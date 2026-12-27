@@ -67,6 +67,9 @@
   html:lang(ar) .main :is(p,li:not(.item-slot),.table-value,.gd,.med-fact dd,figcaption,h1,h2,h3) {
     direction:rtl;text-align:start;unicode-bidi:plaintext
   }
+  html:lang(ar) .main :is(ul,ol):not([class]),html:lang(ar) .main :is(ol.steps,.item-places,#item-places,#item-other-places) {
+    direction:rtl;padding-left:0;padding-right:1.45rem
+  }
   html:lang(ar) :is(.game-action,kbd,.mouse-key) {direction:ltr;unicode-bidi:isolate}
 }
 @media screen and (max-width:540px) {

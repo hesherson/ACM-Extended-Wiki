@@ -86,6 +86,12 @@ try {
   await select('en-US');
   assert.deepEqual(await doses.allTextContents(),['Dose','Dose']);
   assert.equal(await page.locator('select[data-compare-right]').inputValue(),'d-morphine');
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(new URL('menu.html',base).href);
+  await ready();
+  await select('ar');
+  assert.equal(await page.locator('ol.steps').first().evaluate(list => getComputedStyle(list).direction),'rtl');
+  await select('en-US');
   assert.deepEqual(errors,[]);
   console.log('Checked in place translation, persistent language, open items, filters and medication comparisons.');
 } finally {
