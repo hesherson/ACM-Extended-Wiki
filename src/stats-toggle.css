@@ -11,23 +11,16 @@
     letter-spacing:0;text-align:left;text-transform:none
   }
   #statsToggle span {min-width:0;overflow-wrap:anywhere}
-  #statsToggle :where(.nerd-speech,#nerd-name) {
+  #statsToggle .nerd-speech {
     position:absolute;bottom:calc(100% + .38rem);left:1.2rem;z-index:1;
     padding:.42rem .72rem;white-space:nowrap;pointer-events:none;
     font:700 .98rem/1.2 var(--title-face);color:var(--page-bg);background:var(--heading);
     filter:drop-shadow(0 .14rem .24rem rgba(0,0,0,.28));
     visibility:hidden;opacity:0
   }
-  #statsToggle :where(.nerd-speech,#nerd-name)::after {
+  #statsToggle .nerd-speech::after {
     content:"";position:absolute;left:.6rem;top:calc(100% - 1px);
     width:.8rem;height:.65rem;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)
-  }
-  #statsToggle #nerd-name {
-    background:var(--accent);font:600 .88rem/1.25 Roboto,sans-serif
-  }
-  #statsToggle:not(.is-talking):focus-visible #nerd-name {visibility:visible;opacity:1}
-  @media (any-hover:hover) {
-    #statsToggle:not(.is-talking) img:hover ~ #nerd-name {visibility:visible;opacity:1}
   }
   #statsToggle img {
     display:block;width:2.15rem;height:2.15rem;object-fit:contain;flex:none;
@@ -68,10 +61,6 @@
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   #statsToggle img {transition:transform .22s ease,opacity .22s ease,filter .22s ease}
-  /* Leave room for the speech to fade before the name returns. */
-  #statsToggle:not(.is-talking):is(:focus-visible,:has(img:hover)) #nerd-name {
-    transition:opacity .1s ease-out .28s,visibility 0s linear .28s
-  }
   /* The image animation clears is-talking after its last nod. */
   #statsToggle[aria-pressed="true"] .nerd-speech {
     transition:opacity .24s ease-out,visibility 0s linear .24s

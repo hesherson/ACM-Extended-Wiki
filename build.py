@@ -448,9 +448,8 @@ def masthead(current):
            '    <div id="qr" class="tb-res" hidden></div>',
            '  </div>',
            library(current, PAGES),
-           '  <button type="button" id="statsToggle" aria-pressed="false" aria-describedby="nerd-name"><img src="img/stats-nerd.png" width="36" height="36" alt=""><span>Stats for Nerds</span>'
-           '<span class="nerd-speech" aria-hidden="true">well actually...</span>'
-           '<span id="nerd-name" role="tooltip" aria-hidden="true" translate="no">St. Miner</span></button>',
+           '  <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" title="St. Miner" aria-hidden="true" width="36" height="36" alt=""><span>Stats for Nerds</span>'
+           '<span class="nerd-speech" aria-hidden="true">well actually...</span></button>',
            '  <div class="sidebar-tools">',
            '    <details class="preferences notranslate" data-language-picker translate="no">',
            '      <summary id="wiki-language" title="Choose language">',

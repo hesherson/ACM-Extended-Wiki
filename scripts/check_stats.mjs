@@ -37,9 +37,6 @@ async function checkTalk(icon, reduced) {
       return {duration, iterations, moves};
     });
     const speaking = visible();
-    if (speaking && getComputedStyle(button.querySelector('#nerd-name')).visibility !== 'hidden') {
-      throw new Error('Name overlaps speech');
-    }
     button.click();
     return {runs, afterOff:talk().length, speaking, afterOffVisible:visible()};
   });
@@ -60,10 +57,11 @@ async function toggle(page, enabled, checkHover = false) {
     assert.equal(await speech.textContent(), 'well actually...');
     assert.equal(await speech.getAttribute('aria-hidden'), 'true');
     await icon.evaluate(img => img.decode());
-    const name = button.locator('#nerd-name');
-    assert.equal(await name.textContent(),'St. Miner');
+    assert.equal(await icon.getAttribute('title'), 'St. Miner');
+    assert.equal(await button.getAttribute('title'), null);
+    assert.equal(await button.locator('[role="tooltip"]').count(), 0);
     await icon.hover();
-    await name.waitFor({state:'visible',timeout:2500});
+    assert(await speech.isHidden(), 'Hover should only show the native image tooltip');
     await page.waitForFunction(() => {
       const tilt = new DOMMatrix(getComputedStyle(document.querySelector('#statsToggle img')).transform);
       return Math.abs(tilt.m12) > .04 && Math.abs(tilt.m12) < .25;
