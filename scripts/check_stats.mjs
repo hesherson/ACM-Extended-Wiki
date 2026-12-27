@@ -22,6 +22,12 @@ async function checkTalk(icon, reduced) {
   // Sample both clicks in one frame so a slow runner cannot miss the animation.
   const result = await icon.evaluate(img => {
     const button = img.closest('button');
+    const bubble = button.querySelector('.nerd-speech');
+    const visible = () => {
+      for (const a of bubble.getAnimations()) if (a.transitionProperty === 'opacity') a.finish();
+      const style = getComputedStyle(bubble);
+      return style.visibility === 'visible' && style.opacity === '1';
+    };
     const talk = () => img.getAnimations().filter(a => a.animationName === 'nerd-talk');
     button.click();
     const runs = talk().map(({effect}) => {
@@ -30,10 +36,15 @@ async function checkTalk(icon, reduced) {
       const moves = ['translate','rotate','scale'].every(key => new Set(frames.map(f => f[key])).size > 1);
       return {duration, iterations, moves};
     });
+    const speaking = visible();
+    if (speaking && getComputedStyle(button.querySelector('#nerd-name')).visibility !== 'hidden') {
+      throw new Error('Name overlaps speech');
+    }
     button.click();
-    return {runs, afterOff:talk().length};
+    return {runs, afterOff:talk().length, speaking, afterOffVisible:visible()};
   });
-  assert.deepEqual(result, {runs:reduced ? [] : [{duration:1200, iterations:1, moves:true}], afterOff:0});
+  assert.deepEqual(result, {runs:reduced ? [] : [{duration:1200, iterations:1, moves:true}],
+    afterOff:0, speaking:!reduced, afterOffVisible:false});
 }
 
 async function toggle(page, enabled, checkHover = false) {
@@ -45,8 +56,14 @@ async function toggle(page, enabled, checkHover = false) {
   await button.scrollIntoViewIfNeeded();
   assert(await icon.isVisible(), 'Stats icon missing from sidebar');
   if (checkHover) {
+    const speech = button.locator('.nerd-speech');
+    assert.equal(await speech.textContent(), 'well actually...');
+    assert.equal(await speech.getAttribute('aria-hidden'), 'true');
     await icon.evaluate(img => img.decode());
+    const name = button.locator('#nerd-name');
+    assert.equal(await name.textContent(),'St. Miner');
     await icon.hover();
+    await name.waitFor({state:'visible',timeout:2500});
     await page.waitForFunction(() => {
       const tilt = new DOMMatrix(getComputedStyle(document.querySelector('#statsToggle img')).transform);
       return Math.abs(tilt.m12) > .04 && Math.abs(tilt.m12) < .25;
@@ -59,6 +76,10 @@ async function toggle(page, enabled, checkHover = false) {
   }
   await button.click();
   await checkMaster(page, enabled);
+  if (checkHover) {
+    assert.equal(await page.getByRole('button', {name:'Stats for Nerds', exact:true}).count(), 1);
+    await button.locator('.nerd-speech').waitFor({state:'hidden',timeout:3500});
+  }
   await page.waitForFunction(on => {
     const filter = getComputedStyle(document.querySelector('#statsToggle img')).filter;
     const gray = filter.match(/grayscale\(([\d.]+)(%?)\)/);
@@ -165,6 +186,7 @@ try {
     await checkMaster(page, true);
     assert.equal(await page.locator('#statsToggle img').evaluate(img =>
       img.getAnimations().some(a => a.animationName === 'nerd-talk')), false, 'Restoring a saved preference must stay still');
+    assert(await page.locator('#statsToggle .nerd-speech').isHidden(), 'Restoring a saved preference must not show speech');
     await checkStats(page, 'stats-fluids');
     await checkStats(page, 'stats-ventilation', 'ppv-delivery');
     await toggle(page, false);

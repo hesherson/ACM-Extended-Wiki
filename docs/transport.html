@@ -3589,13 +3589,31 @@ body .main .item-actions>.game-action {
   html.stats-ready:not(.show-stats) :is(.nerd-stats,[data-extra-stats]) {display:none!important}
 
   html.stats-ready .side #statsToggle {
-    display:flex;align-items:center;gap:.5rem;flex:none;order:9;
+    position:relative;display:flex;align-items:center;gap:.5rem;flex:none;order:9;
     width:100%;min-width:0;min-height:44px;margin:.35rem 0;padding:.24rem .55rem .24rem .35rem;
     border:0;background:var(--panel-bg);cursor:pointer;
     color:var(--text);font:520 .94rem/1.3 Roboto,sans-serif;
     letter-spacing:0;text-align:left;text-transform:none
   }
   #statsToggle span {min-width:0;overflow-wrap:anywhere}
+  #statsToggle :where(.nerd-speech,#nerd-name) {
+    position:absolute;bottom:calc(100% + .38rem);left:1.2rem;z-index:1;
+    padding:.42rem .72rem;white-space:nowrap;pointer-events:none;
+    font:700 .98rem/1.2 var(--title-face);color:var(--page-bg);background:var(--heading);
+    filter:drop-shadow(0 .14rem .24rem rgba(0,0,0,.28));
+    visibility:hidden;opacity:0
+  }
+  #statsToggle :where(.nerd-speech,#nerd-name)::after {
+    content:"";position:absolute;left:.6rem;top:calc(100% - 1px);
+    width:.8rem;height:.65rem;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)
+  }
+  #statsToggle #nerd-name {
+    background:var(--accent);font:600 .88rem/1.25 Roboto,sans-serif
+  }
+  #statsToggle:not(.is-talking):focus-visible #nerd-name {visibility:visible;opacity:1}
+  @media (any-hover:hover) {
+    #statsToggle:not(.is-talking) img:hover ~ #nerd-name {visibility:visible;opacity:1}
+  }
   #statsToggle img {
     display:block;width:2.15rem;height:2.15rem;object-fit:contain;flex:none;
     filter:grayscale(1);opacity:.75
@@ -3635,6 +3653,17 @@ body .main .item-actions>.game-action {
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   #statsToggle img {transition:transform .22s ease,opacity .22s ease,filter .22s ease}
+  /* Leave room for the speech to fade before the name returns. */
+  #statsToggle:not(.is-talking):is(:focus-visible,:has(img:hover)) #nerd-name {
+    transition:opacity .1s ease-out .28s,visibility 0s linear .28s
+  }
+  /* The image animation clears is-talking after its last nod. */
+  #statsToggle[aria-pressed="true"] .nerd-speech {
+    transition:opacity .24s ease-out,visibility 0s linear .24s
+  }
+  #statsToggle[aria-pressed="true"].is-talking .nerd-speech {
+    visibility:visible;opacity:1;transition:opacity .1s ease-out
+  }
   /* Independent transforms leave the hover tilt in place while he talks. */
   #statsToggle.is-talking img {animation:nerd-talk 1.2s ease-in-out}
   @keyframes nerd-talk {
@@ -3890,7 +3919,7 @@ try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.class
     <div id="qr" class="tb-res" hidden></div>
   </div>
 <nav class="shortcuts" aria-label="Reference"><a href="index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</a><a href="medications.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM8.5 8.5l7 7"/></svg>Medications</a><a href="quick-reference.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3h16v18H4ZM4 9h16M4 15h16M10 9v12"/></svg>Charts</a><a href="glossary.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Glossary</a></nav><nav class="nav library" aria-label="All guides"><details class="nav-topic"><summary><span class="topic-label">Assessment</span></summary><div><a href="menu.html">Medical menu</a><a href="descriptors.html">Exam findings</a><a href="obtunded.html">Confusion and response</a><a href="ov_intro.html">How systems connect</a></div></details><details class="nav-topic"><summary><span class="topic-label">Monitors &amp; Ventway</span></summary><div><a href="monitors.html">Tempus &amp; LifePak</a><a href="ventilator.html">Ventway Sparrow</a></div></details><details class="nav-topic"><summary><span class="topic-label">Airway &amp; Breathing</span></summary><div><a href="airway.html">Airway and chest</a><a href="ov_chest.html">Breathing support</a><a href="oxygen.html">Oxygen delivery</a><a href="ov_oxygen.html">Check oxygen readings</a></div></details><details class="nav-topic"><summary><span class="topic-label">Bleeding &amp; Rhythms</span></summary><div><a href="bleeding.html">Bleeding and shock</a><a href="ov_bleeding.html">Resuscitation</a><a href="circulation.html">Cardiac rhythms</a><a href="ov_circ.html">Rhythm treatment</a></div></details><details class="nav-topic"><summary><span class="topic-label">IV Access &amp; Fluids</span></summary><div><a href="access.html">IV access &amp; infusions</a><a href="fluids.html">IV fluids</a><a href="iv-sets.html">IV sets &amp; blood storage</a><a href="ov_access.html">Calculate flow</a></div></details><details class="nav-topic"><summary><span class="topic-label">Injuries</span></summary><div><a href="injuries.html">Burns, infection &amp; eyes</a><a href="blast.html">Blast overpressure</a><a href="tbi.html">Traumatic brain injury</a><a href="ov_tbi.html">Head injury assessment</a></div></details><details class="nav-topic" open><summary><span class="topic-label">Transport</span></summary><div><a href="transport.html" class="on" aria-current="page">SKED &amp; Talon II</a><a href="flight.html">Flight Physiology</a></div></details><details class="nav-topic"><summary><span class="topic-label">Setup &amp; Training</span></summary><div><a href="settings.html">Addon options</a><a href="accessibility.html">Accessibility</a><a href="zeus.html">Zeus modules</a><a href="debug.html">Debug menu</a></div></details></nav>
-  <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" width="36" height="36" alt=""><span>Stats for Nerds</span></button>
+  <button type="button" id="statsToggle" aria-pressed="false" aria-describedby="nerd-name"><img src="img/stats-nerd.png" width="36" height="36" alt=""><span>Stats for Nerds</span><span class="nerd-speech" aria-hidden="true">well actually...</span><span id="nerd-name" role="tooltip" aria-hidden="true" translate="no">St. Miner</span></button>
   <div class="sidebar-tools">
     <details class="preferences notranslate" data-language-picker translate="no">
       <summary id="wiki-language" title="Choose language">
