@@ -1,0 +1,52 @@
+/* One comparison menu for the single card and both comparison headers. */
+.med-picker[hidden],.med-choice[hidden] {display:none}
+@media screen {
+  .main :is(.med-add,.med-identity):has(.drug-select[aria-expanded=true])::after {
+    transform:translateY(-50%)
+  }
+  .main .med-add .drug-select {text-align:left}
+  .main .med-add .drug-select[aria-expanded=true],
+  .main.comparing .med-identity:has(.drug-select[aria-expanded=true]) {
+    background:var(--active-bg);border-color:var(--accent)
+  }
+  .med-picker {
+    position:fixed;z-index:200;display:flex;flex-direction:column;box-sizing:border-box;
+    margin:0;padding:.68rem;gap:.48rem;max-width:calc(100vw - 1rem);
+    border:1px solid var(--accent);background:var(--panel-bg);color:var(--text);
+    box-shadow:0 .8rem 2rem #0005;font:400 1rem/1.35 Roboto,sans-serif
+  }
+  .med-picker input {
+    box-sizing:border-box;flex:none;width:100%;height:2.78rem;min-width:0;
+    background:var(--page-bg);border:1px solid var(--control-edge);color:var(--heading);
+    font:inherit;padding:.48rem .72rem;text-overflow:ellipsis
+  }
+  .med-picker input::placeholder {color:var(--muted)}
+  .med-picker input:focus {border-color:var(--accent);outline-offset:1px}
+  .med-picker .result-bar {min-height:1.5rem;padding-inline:.28rem}
+  .med-choices {
+    min-height:0;max-height:22.5rem;overflow-y:auto;scrollbar-gutter:stable;
+    scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;
+    overscroll-behavior:contain;overflow-anchor:none
+  }
+  .med-choice {
+    display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:center;
+    gap:.68rem;min-height:2.82rem;box-sizing:border-box;padding:.38rem .54rem;
+    cursor:pointer;color:var(--text);font:450 1rem/1.3 Roboto,sans-serif
+  }
+  .med-choice img {display:block;width:2rem;height:2rem;object-fit:contain}
+  .med-choice[data-drug="d-paracetamol"] img {object-view-box:inset(27% 29% 31%)}
+  .med-choice[aria-selected=true] {
+    color:var(--link-ink);background:var(--active-bg);box-shadow:inset 2px 0 var(--accent)
+  }
+  .med-choice:hover {background:var(--raised-bg);color:var(--heading)}
+}
+@media screen and (max-width:600px),(min-width:820px) and (max-width:914px) {
+  .main.comparing .med-identity:has(.drug-select[aria-expanded=true])::after {transform:none}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .med-picker:not([hidden]) {animation:med-picker-in .14s ease-out}
+  @keyframes med-picker-in {from {opacity:0} to {opacity:1}}
+}
+@media print {
+  .med-picker {display:none}
+}

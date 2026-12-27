@@ -48,10 +48,10 @@ try {
     for (const selector of ['#d-atropine', '#d-atropine+d-paracetamol']) {
       await page.evaluate(hash => {location.hash=hash},selector);
       await page.waitForFunction(pair => document.querySelector('main').classList.contains('comparing') === pair,selector.includes('+'));
-      const rows = page.locator('.drug:not([hidden]) .med-fact');
-      assert.equal(await rows.count(),selector.includes('+')?18:9);
+      const rows = page.locator('.drug:not([hidden]) .med-brief');
+      assert.equal(await rows.count(),selector.includes('+')?4:2);
       assert(await rows.evaluateAll(items=>items.every(row=>{
-        const dt=row.querySelector('dt');
+        const dt=row.querySelector('.med-label');
         const style=getComputedStyle(row);
         return style.borderTopWidth==='0px' && style.borderBottomWidth==='0px' && getComputedStyle(dt,'::after').content==='none';
       })), 'No horizontal rules beside labels or between rows');

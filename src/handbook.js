@@ -201,6 +201,7 @@
     fields.append(input, resultBar);
     list.replaceChildren(list.querySelector('.outline-head'), fields, index);
     rail.classList.add('med-rail');
+    const indications = card => [...card.querySelectorAll('.med-use')].map(use => use.textContent);
     const entries = links.map(link => {
       const card = document.getElementById(link.hash.slice(1));
       const data = info[card.id];
@@ -214,7 +215,7 @@
       name.after(create('em', 'drug-class', data.class));
       const names = WikiMatch.normalize([name.textContent, data.aliases].join(' ')).split(' ');
       const descriptions = WikiMatch.normalize([data.class, data.category,
-        card.querySelector('.med-fact dd').textContent].join(' ')).split(' ');
+        ...indications(card)].join(' ')).split(' ');
       return {link, card, name, data, names, descriptions};
     });
     const sections = [...main.querySelectorAll(':scope > .sec')];
@@ -240,12 +241,14 @@
     again.addEventListener('click', () => { reset(); input.focus(); });
     empty.append(again);
     sections[1].before(empty);
-    function exactDrug() {
-      const query = WikiMatch.expand(input.value);
-      return query && entries.find(e => !e.link.hidden && WikiMatch.normalize(e.name.textContent) === query);
+    // Both searches use the same names, aliases, translated uses and exact match rules.
+    function exactDrug(query, matches) {
+      const name = WikiMatch.expand(query);
+      return name && matches.find(entry => WikiMatch.normalize(entry.name.textContent) === name);
     }
-    function filter(update = true) {
-      const typed = input.value.trim().toLowerCase();
+    function matchingDrugs(query) {
+      const typed = query.trim().toLowerCase();
+      if (!typed) return entries;
       const words = WikiMatch.expand(typed).split(' ').filter(Boolean);
       // A named medicine can occur in another drug's description. For example,
       // phentolamine mentions epinephrine but should not appear as an adrenaline vial.
@@ -254,30 +257,31 @@
         WikiLanguage.text(data.category).toLowerCase() === typed)?.data.category;
       const medicineQuery = !purpose && words.length && entries.some(entry =>
         words.every(word => WikiMatch.normalize(entry.name.textContent).split(' ').includes(word)));
-      let count = 0;
-      for (const entry of entries) {
-        const {link, names, descriptions} = entry;
-        let match = true;
-        if (purpose) match = entry.data.category === purpose;
-        else if (medicineQuery) match = words.every(word => names.includes(word));
-        else if (typed) match = entry.localized?.includes(typed) || (words.length && words.every(word =>
+      return entries.filter(({data,names,descriptions,localized}) => {
+        if (purpose) return data.category === purpose;
+        if (medicineQuery) return words.every(word => names.includes(word));
+        return localized?.includes(typed) || (words.length && words.every(word =>
           names.some(part => part.startsWith(word) || WikiMatch.near(word,part)) ||
           descriptions.some(part => part.startsWith(word))));
-        link.hidden = !match;
-        if (match) count++;
-      }
-      const tally = count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches';
-      status.textContent = WikiLanguage.text(tally);
+      });
+    }
+    function countText(count) {
+      return WikiLanguage.text(count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches');
+    }
+    function filter(update = true) {
+      const matches = matchingDrugs(input.value);
+      for (const entry of entries) entry.link.hidden = !matches.includes(entry);
+      status.textContent = countText(matches.length);
       clear.hidden = !input.value;
       index.scrollTop = 0;
       if (!update || !wide.matches) return;
       const current = entries.find(entry => entry.link.matches('.on'));
-      const first = entries.find(entry => !entry.link.hidden);
+      const first = matches[0];
       if (!first) {
         main.classList.add('no-results');
         empty.hidden = false;
       } else {
-        const selection = exactDrug() || (current && !current.link.hidden ? current : first);
+        const selection = exactDrug(input.value, matches) || (current && !current.link.hidden ? current : first);
         display(selection.card);
         if (current !== selection) history.replaceState(null,'',selection.link.hash);
       }
@@ -288,11 +292,14 @@
     // the fragment is the visual order, independent of alphabetical order.
     const byId = new Map(entries.map(entry => [entry.card.id, entry]));
     function drugSelect(slot, prompt) {
-      const control = create('select', 'drug-select');
+      const control = create('button', 'drug-select', slot === 'with' ? 'Compare with…' : '');
+      control.type = 'button';
       control.setAttribute('data-compare-' + slot, '');
       control.setAttribute('aria-label', prompt);
-      if (slot === 'with') control.add(new Option('Compare with…', ''));
-      for (const {card, name} of entries) control.add(new Option(name.textContent, card.id));
+      control.setAttribute('aria-haspopup','dialog');
+      control.setAttribute('aria-controls','medPicker');
+      control.setAttribute('aria-expanded','false');
+      control.addEventListener('click', () => togglePicker(control));
       return control;
     }
     const add = drugSelect('with', 'Compare with another medication');
@@ -311,20 +318,166 @@
     function choose(a, b) {
       if (byId.has(a) && byId.has(b) && a !== b) location.hash = a + '+' + b;
     }
-    add.addEventListener('change', () => choose(primary, add.value));
-    left.addEventListener('change', () => choose(left.value, secondary));
-    right.addEventListener('change', () => choose(primary, right.value));
+    // A single picker lives outside both sticky headers. The list remains
+    // independent from the directory's current search and scroll position.
+    const popup = create('div','med-picker');
+    popup.id = 'medPicker';
+    popup.hidden = true;
+    popup.setAttribute('role','dialog');
+    const find = create('input');
+    find.type = 'search';
+    find.autocomplete = 'off';
+    find.spellcheck = false;
+    find.placeholder = input.placeholder;
+    find.setAttribute('aria-label', input.getAttribute('aria-label'));
+    find.setAttribute('role','combobox');
+    find.setAttribute('aria-autocomplete','list');
+    find.setAttribute('aria-expanded','false');
+    const matchesLabel = create('div','result-count');
+    matchesLabel.setAttribute('role','status');
+    const resetChoices = create('button','','Reset');
+    resetChoices.type = 'button';
+    const countLine = create('div','result-bar');
+    countLine.append(matchesLabel,resetChoices);
+    const choices = create('div','med-choices');
+    choices.id = 'medChoices';
+    choices.setAttribute('role','listbox');
+    choices.setAttribute('aria-label','Medications');
+    find.setAttribute('aria-controls',choices.id);
+    for (const entry of entries) {
+      const row = create('div','med-choice');
+      row.id = 'choice-' + entry.card.id;
+      row.dataset.drug = entry.card.id;
+      row.setAttribute('role','option');
+      row.translate = false;
+      const icon = entry.link.querySelector('img').cloneNode();
+      icon.draggable = false;
+      row.append(icon,create('span','',entry.name.textContent));
+      entry.choice = row;
+      choices.append(row);
+    }
+    popup.append(find,countLine,choices);
+    document.body.append(popup);
+    let trigger, results = [], highlighted;
+    // Use the visual viewport so an onscreen keyboard cannot cover the results.
+    function placePicker() {
+      if (!trigger) return;
+      const box = trigger.getBoundingClientRect();
+      const view = window.visualViewport;
+      const top = (view?.offsetTop || 0) + 8;
+      const bottom = top + (view?.height || innerHeight) - 16;
+      const start = (view?.offsetLeft || 0) + 8;
+      const end = start + (view?.width || document.documentElement.clientWidth) - 16;
+      const em = parseFloat(getComputedStyle(find).fontSize);
+      const width = Math.min(end - start,Math.max(box.width,21 * em));
+      const above = box.top - top - 6, below = bottom - box.bottom - 6;
+      const up = below < 18 * em && above > below;
+      // Reserve room for the search field and multiple choices at larger text sizes.
+      const room = Math.min(bottom - top,Math.max(up ? above : below,13 * em));
+      popup.style.width = width + 'px';
+      popup.style.maxHeight = room + 'px';
+      popup.style.left = Math.max(start, Math.min(end - width,
+        trigger === add ? box.right - width : box.left)) + 'px';
+      const y = up ? box.top - 6 - popup.offsetHeight : box.bottom + 6;
+      popup.style.top = Math.max(top, Math.min(bottom - popup.offsetHeight,y)) + 'px';
+    }
+    function highlight(entry) {
+      highlighted?.choice.setAttribute('aria-selected','false');
+      highlighted = entry;
+      if (!entry) { find.removeAttribute('aria-activedescendant'); return; }
+      entry.choice.setAttribute('aria-selected','true');
+      find.setAttribute('aria-activedescendant',entry.choice.id);
+      position(entry.choice,choices);
+    }
+    function updateChoices() {
+      if (!trigger) return;
+      resetChoices.hidden = !find.value;
+      results = matchingDrugs(find.value).filter(entry => entry.card.id !== trigger.dataset.exclude);
+      for (const entry of entries) entry.choice.hidden = !results.includes(entry);
+      matchesLabel.textContent = countText(results.length);
+      choices.scrollTop = 0;
+      placePicker();
+      const initial = find.value ? exactDrug(find.value,results) : byId.get(trigger.value);
+      highlight(initial || results[0]);
+    }
+    function closePicker(restoreFocus = false) {
+      if (!trigger) return;
+      const control = trigger;
+      trigger = null;
+      popup.hidden = true;
+      control.setAttribute('aria-expanded','false');
+      find.setAttribute('aria-expanded','false');
+      if (restoreFocus) control.focus({preventScroll:true});
+    }
+    function togglePicker(control) {
+      if (control === trigger) return closePicker(true);
+      closePicker();
+      trigger = control;
+      popup.setAttribute('aria-label',control.getAttribute('aria-label'));
+      popup.hidden = false;
+      control.setAttribute('aria-expanded','true');
+      find.setAttribute('aria-expanded','true');
+      find.value = '';
+      updateChoices();
+      find.focus({preventScroll:true});
+    }
+    function accept(entry) {
+      if (!entry || !results.includes(entry)) return;
+      const first = trigger === left;
+      closePicker(true);
+      if (first) choose(entry.card.id,secondary);
+      else choose(primary,entry.card.id);
+    }
+    find.addEventListener('input',updateChoices);
+    resetChoices.addEventListener('click', () => {
+      find.value = '';
+      updateChoices();
+      find.focus({preventScroll:true});
+    });
+    popup.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Tab') {
+        if (resetChoices.hidden || (event.shiftKey ? event.target === find : event.target === resetChoices))
+          closePicker(true);
+        return;
+      }
+      if (event.key === 'Escape') closePicker(true);
+      else if (event.target !== find) return;
+      else if (event.key === 'Enter') accept(highlighted);
+      else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        const i = results.indexOf(highlighted) + (event.key === 'ArrowDown' ? 1 : -1);
+        highlight(results[Math.max(0,Math.min(i,results.length - 1))]);
+      } else return;
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    choices.addEventListener('mousedown',event => event.preventDefault());
+    choices.addEventListener('click',event => {
+      const option = event.target.closest('[data-drug]');
+      if (option) accept(byId.get(option.dataset.drug));
+    });
+    function outside(event) {
+      if (trigger && !popup.contains(event.target) && !trigger.contains(event.target)) closePicker();
+    }
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('focusin',outside);
+    window.addEventListener('scroll',placePicker,{passive:true});
+    window.addEventListener('resize',placePicker);
+    window.visualViewport?.addEventListener('resize',placePicker);
+    window.visualViewport?.addEventListener('scroll',placePicker);
     close.addEventListener('click', () => { location.hash = primary; });
     swap.addEventListener('click', () => choose(secondary, primary));
 
     function mount(control, entry, exclude, value) {
-      for (const option of control.options) option.disabled = option.value === exclude || !option.value;
+      control.dataset.exclude = exclude;
+      if (control !== add) control.setAttribute('aria-description',entry.name.textContent);
       control.value = value;
       const header = entry.card.querySelector('header');
       if (control === add) header.append(compareWith);
       else header.querySelector('.med-identity').append(control);
     }
     function display(el) {
+      closePicker();
       const fragment = location.hash.slice(1).split('+');
       const pair = !el && fragment.length === 2 && fragment[0] !== fragment[1] &&
         fragment.every(key => byId.has(key));
@@ -379,17 +532,24 @@
       for (const entry of entries) {
         const {data,card} = entry;
         entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
-          card.querySelector('.med-fact dd').textContent].join(' ').toLowerCase();
+          ...indications(card)].join(' ').toLowerCase();
       }
       filter(false);
+      if (trigger) updateChoices();
       position(byId.get(primary).link, index);
     });
     wide.addEventListener('change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
     clear.addEventListener('click', () => { reset(); input.focus(); });
     input.addEventListener('keydown', event => {
-      const first = links.find(link => !link.hidden);
-      if (event.key === 'Enter' && first) { (exactDrug()?.link || first).click(); input.blur(); }
-      if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.focus(); }
+      if (event.isComposing || !['Enter','ArrowDown'].includes(event.key)) return;
+      const matches = entries.filter(entry => !entry.link.hidden);
+      if (!matches.length) return;
+      event.preventDefault();
+      if (event.key === 'ArrowDown') matches[0].link.focus();
+      else {
+        (exactDrug(input.value, matches) || matches[0]).link.click();
+        input.blur();
+      }
     });
     index.addEventListener('click', event => {
       if (!wide.matches && event.target.closest('a')) picker.focus({preventScroll:true});

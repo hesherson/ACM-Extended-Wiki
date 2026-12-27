@@ -24,6 +24,7 @@ jobs:
           node --check src/items.js
           node --check src/reference.js
           node --check src/screens.js
+          node --check src/tempus/callout.js
           node --check src/tempus/hover.js
           node --check src/tempus/bridge.js
           node --check src/tempus/pro-demo.js
@@ -65,6 +66,7 @@ jobs:
           node scripts/check_options.mjs
           node scripts/check_items.mjs
           node scripts/check_medication_list.mjs
+          node scripts/check_med_picker.mjs
           node scripts/check_blood_match.mjs
           node scripts/check_guide_style.mjs
           node scripts/check_browser.mjs

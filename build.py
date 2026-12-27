@@ -506,7 +506,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "language-control.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
@@ -533,7 +533,7 @@ def build():
     # Opaque local frames cannot fetch sibling scripts in Chrome. Inline them here.
     instrument_src, instrument_out = os.path.join(SRC, "tempus"), os.path.join(OUT, "tempus")
     os.makedirs(instrument_out, exist_ok=True)
-    for name in ("tour.css", "hover.js", "tour.js"):
+    for name in ("tour.css", "callout.js", "hover.js", "tour.js"):
         shutil.copyfile(os.path.join(instrument_src, name), os.path.join(instrument_out, name))
     for name in ("pro.html", "ls.html"):
         screen = open(os.path.join(instrument_src, name), encoding="utf-8-sig").read()
@@ -654,14 +654,15 @@ def build():
                 page = page.replace("</body>", "<script>" + script.read() + "</script></body>")
         if slug == "settings":
             page, option_images = render_options(page)
+        if slug in ("monitors", "ventilator"):
+            page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css"></head>', 1)
+            page = page.replace("</body>", '<script src="tempus/callout.js"></script></body>')
         if slug == "ventilator":
-            page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css">'
-                                '<link rel="stylesheet" href="ventway/guide.css">'
+            page = page.replace("</head>", '<link rel="stylesheet" href="ventway/guide.css">'
                                 '<link rel="stylesheet" href="ventway/live.css"></head>', 1)
             device_js = "".join(f'<script src="ventway/{f}.js"></script>' for f in ("fields", "live", "graph", "guide"))
             page = page.replace("</body>", device_js + "</body>")
         if slug == "monitors":
-            page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css"></head>', 1)
             page = page.replace("</body>", '<script src="tempus/hover.js"></script><script src="tempus/tour.js"></script></body>')
         open(os.path.join(OUT, fname), "w", encoding="utf-8").write(page)
 

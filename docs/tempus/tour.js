@@ -91,41 +91,21 @@
 
   const grid = $('.tp-grid'), screen = $('.tp-screen'), frame = $('iframe');
   const index = $('#tp-index'), note = $('.tp-note'), head = $('.tp-name');
-  const line = $('.tp-line'), edge = $('.tp-target');
+  const pointTo = window.createTourCallout(grid);
   const menu = { pro, ls };
   let device = 'pro', list = [], pos = 0, guided = true, ready = false, serial = 0;
-  let anchor = null, hardware = '', animation, lastFocus;
+  let anchor = null, hardware = '', lastFocus;
   function send(data) {
     frame.contentWindow.postMessage({source:'wikiLesson', ...data}, '*');
   }
-  function draw(animate = false) {
-    const g = grid.getBoundingClientRect(), f = screen.getBoundingClientRect();
-    const dest = $('.tp-stop').getBoundingClientRect();
+  function draw() {
+    const f = screen.getBoundingClientRect();
     const button = hardware && $$('[data-key]').find(b => b.dataset.key === hardware);
     const r = button ? button.getBoundingClientRect() : anchor ? {
       left:f.left + f.width*anchor[0], top:f.top + f.height*anchor[1],
       width:f.width*anchor[2], height:f.height*anchor[3]
     } : null;
-    const visible = r && r.width > 0 && r.height > 0;
-    line.style.display = edge.style.display = visible ? 'block' : 'none';
-    if (!visible) return;
-    const x = r.left - g.left, y = r.top - g.top;
-    const w = r.width, h = r.height;
-    Object.assign(edge.style, {left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-    const side = dest.left > f.right;
-    const sx = x+w, sy = y+h/2;
-    const tx = dest.left-g.left+1;
-    const ty = side ? dest.top-g.top+20 : dest.top-g.top;
-    const bend = side ? (f.right-g.left+tx)/2 : (grid.querySelector('.tp-device').getBoundingClientRect().bottom-g.top+ty)/2;
-    const d = side ? 'M'+sx+' '+sy+' H'+bend+' V'+ty+' H'+tx :
-      'M'+sx+' '+sy+' H'+(f.right-g.left+6)+' V'+Math.max(sy,bend)+' H'+tx+' V'+ty;
-    for (const p of line.querySelectorAll('path')) p.setAttribute('d',d);
-    line.querySelector('circle').setAttribute('cx',sx);
-    line.querySelector('circle').setAttribute('cy',sy);
-    if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      animation?.cancel();
-      animation = $('.tp-pointer').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:450,easing:'ease-out'});
-    }
+    pointTo(r, device);
   }
   function fit() {
     // Give the game an exact 4:3 viewport. Its React renderer scales both
@@ -290,7 +270,7 @@
     const hover = m.type === 'preview' && m.pointer;
     anchor = hover ? m.anchor : null;
     hardware = hover ? m.hw : '';
-    draw(hover);
+    draw();
   }
   let saved = null;
   function restore(source) {

@@ -69,11 +69,15 @@ try {
     }
     await page.goto(pathToFileURL(resolve(root, "docs/medications.html")).href);
     assert.equal(await page.locator(".drug").count(), 32);
-    const required = ["Use", "Dose", "Route", "Onset", "Peak", "Limits", "Effects", "Interactions", "Notes"];
+    const required = ["Indication", "Dose", "Peak"];
     assert.equal(await page.locator('.med-timing:not([open])').count(),28);
     for (const card of await page.locator(".drug").all()) {
-      assert.deepEqual(await card.locator("dt").allTextContents(), required);
-      for (const value of await card.locator("dd:not(.dd)").allTextContents()) assert(value.trim());
+      assert.deepEqual(await card.locator('.med-columns > span').allTextContents(),required);
+      assert.deepEqual(await card.locator('.med-label').allTextContents(),['Effect','Caution']);
+      assert.equal(await card.locator('.game-action, .menu-close').count(),0);
+      assert(await card.locator('.med-indication').evaluateAll(groups => groups.length && groups.every(group =>
+        group.querySelector('.med-use').textContent.trim() && group.querySelector('.med-dose-row') &&
+        [...group.querySelectorAll('.med-route,.med-amount,.peak-time')].every(node => node.textContent.trim()))));
     }
     assert.equal(await page.locator(".med-curve svg").count(), 38);
     for (const graph of await page.locator(".med-curve svg").all()) {
@@ -183,8 +187,8 @@ try {
     await graph.evaluate(el=>el.closest("details").open=true);
     const time=graph.locator('input[type="number"]');
     await time.fill("0.5");
-    assert((await graph.locator(".chart-readout").textContent()).includes("0.5 s"));
-    assert((await graph.locator(".chart-readout").textContent()).includes("6 mg"));
+    assert((await graph.locator(".chart-readout").textContent()).includes("0.5s"));
+    assert((await graph.locator(".chart-readout").textContent()).includes("6mg"));
     const half=await graph.locator(".chart-cursor circle").first().evaluate(el=>({x:+el.getAttribute("cx"),y:+el.getAttribute("cy")}));
     assert(Math.abs(half.x-(68+622*.5/15))<1e-7);
     assert(Math.abs(half.y-(184-144*.5))<1e-7);
@@ -204,13 +208,15 @@ try {
     assert(!(await graph.locator(".chart-cursor").isVisible()));
     await svg.evaluate(el=>{const p=el.createSVGPoint();p.x=223.5;p.y=100;const screen=p.matrixTransform(el.getScreenCTM());el.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",clientX:screen.x,clientY:screen.y,bubbles:true}));});
     assert(Math.abs(Number(await time.inputValue())-3.75)<.001);
-    const peakFact=page.locator("#d-atropine .med-fact").filter({has:page.locator("dt",{hasText:/^Peak$/})});
-    const peakLists=peakFact.locator(".route-peaks li");
-    assert.equal(await peakLists.count(),2);
-    assert.deepEqual(await peakLists.locator("strong").allTextContents(),["IV / IO","IM"]);
-    assert.deepEqual(await peakLists.locator(":scope > span").allTextContents(),["5 s","30 s"]);
     await selectMedication(page,"d-atropine");
-    assert(await peakFact.isVisible());
+    const groups=page.locator("#d-atropine .med-indication");
+    assert.deepEqual(await groups.locator(".med-use").allTextContents(),["Low heart rate","Sarin exposure"]);
+    for(const group of await groups.all()){
+      assert.deepEqual(await group.locator(".med-route").allTextContents(),["IV / IO","IM"]);
+      assert.deepEqual(await group.locator(".med-amount").allTextContents(),["1mg","2mg"]);
+      assert.deepEqual(await group.locator(".med-volume").allTextContents(),["1mL","2mL"]);
+      assert.deepEqual(await group.locator(".peak-time").allTextContents(),["5s","30s"]);
+    }
     assert.equal(await page.locator(".drug .dn:visible").count(),1);
     await page.goto(pathToFileURL(resolve(root,"docs/bleeding.html")).href);
     const definition=page.locator('.gl[data-t="afterload"]').first();

@@ -6,7 +6,6 @@ import { chromium } from 'playwright';
 const root = resolve(import.meta.dirname, '..');
 const medications = pathToFileURL(resolve(root, 'docs/medications.html')).href;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
-const labels = ['Use', 'Dose', 'Route', 'Onset', 'Peak', 'Limits', 'Effects', 'Interactions', 'Notes'];
 const errors = [];
 
 async function checkTopicPositions() {
@@ -136,6 +135,14 @@ async function checkNavigation(page, width) {
   }
 }
 
+async function chooseDrug(page, side, id) {
+  await page.locator('button[data-compare-' + side + ']').click();
+  const field = page.locator('#medPicker [role=combobox]');
+  await field.fill(await page.locator('#' + id + ' .dn').textContent());
+  await page.locator('#medPicker [role=option][data-drug="' + id + '"]').click();
+  await field.waitFor({ state: 'hidden' });
+}
+
 async function checkCards(page, left, right) {
   const ids = right ? [left, right] : [left];
   const hash = '#' + ids.join('+');
@@ -143,12 +150,11 @@ async function checkCards(page, left, right) {
   await page.waitForURL(url => url.hash === hash);
   const controls = right ? ['left', 'right'] : ['with'];
   for (const [index, key] of controls.entries()) {
-    const picker = page.locator('select[data-compare-' + key + ']');
+    const picker = page.locator('button[data-compare-' + key + ']');
     await picker.waitFor({ state: 'visible' });
-    if (right) assert.equal(await picker.inputValue(), ids[index], context + ': ' + key + ' selector');
+    if (right) assert.equal(await picker.getAttribute('value'), ids[index], context + ': ' + key + ' selector');
     const other = right ? ids[1 - index] : left;
-    assert.equal(await picker.locator('option[value="' + other + '"]:enabled').count(), 0,
-      context + ': do not offer the other medication twice');
+    assert.equal(await picker.getAttribute('data-exclude'), other, context + ': exclude the other drug');
   }
   for (const id of ids) await page.locator('#' + id + ':not([hidden]) .dn').waitFor();
   const active = page.locator('.drug:not([hidden])');
@@ -156,6 +162,7 @@ async function checkCards(page, left, right) {
   assert.equal(await page.locator('.drug .dn:visible').count(), ids.length);
   assert.equal(await page.locator('.drug').count(), 32, 'Compare must reuse the medication cards');
   assert.equal(await page.locator('button[data-compare-close]').isVisible(), !!right);
+  await page.evaluate(() => document.fonts.ready);
   const headers = await active.evaluateAll(cards => cards.map(card => {
     const frame = card.querySelector('.med-identity');
     const box = frame.getBoundingClientRect();
@@ -165,7 +172,7 @@ async function checkCards(page, left, right) {
     const control = card.querySelector('.med-add') || frame;
     return {
       art:picture.width, title:title.x-box.x, imageFirst:picture.right <= title.x,
-      height:box.height, border:getComputedStyle(control === frame ? frame : control.querySelector('select')).borderTopStyle,
+      height:box.height, border:getComputedStyle(control === frame ? frame : control.querySelector('.drug-select')).borderTopStyle,
       triangle:getComputedStyle(control,'::after').clipPath,
       hit:select.width >= box.width - 3 && select.height >= box.height - 3
     };
@@ -181,25 +188,22 @@ async function checkCards(page, left, right) {
   assert.equal(headers[0].title,headers[1].title,context + ': names should start at the same offset');
   assert.equal(headers[0].height,headers[1].height,context + ': equal selector heights');
 
-  // Measure visual order, not the alphabetical order of nodes in the source.
-  await page.evaluate(() => document.fonts.ready);
+  // The pair can have different numbers of indications and routes. Compare
+  // the starts of both sections in display order, regardless of source order.
   const [a, b] = await page.evaluate(ids => ids.map(id => {
     const card = document.getElementById(id);
-    return [...card.querySelectorAll('.med-fact')].map(fact => {
-      const title = fact.querySelector('dt');
-      const rect = title.getBoundingClientRect();
-      const value = fact.querySelector('dd');
-      const content = value.getBoundingClientRect();
-      return { name: title.textContent.trim(), x: Math.min(rect.left, content.left), y: rect.top,
-        right: Math.max(rect.right, content.right), visible: rect.width > 0 && content.height > 0 && !!value.innerText.trim() };
+    return ['.med-indications', '.med-briefs'].map(selector => {
+      const el = card.querySelector(selector);
+      const rect = el.getBoundingClientRect();
+      return { selector, left:rect.left, top:rect.top, right:rect.right,
+        visible:rect.width > 0 && rect.height > 0 && !!el.innerText.trim() };
     });
   }), ids);
-  for (const rows of [a, b]) assert.deepEqual(rows.map(row => row.name), labels, context);
-  for (const [i, row] of a.entries()) {
-    const hint = context + ': ' + row.name;
-    assert(row.visible && b[i].visible, hint + ' needs both values');
-    assert(Math.abs(row.y - b[i].y) <= 1, hint + ' labels must line up');
-    assert(row.right <= b[i].x + 1, hint + ' left value must precede right value');
+  for (const [i, section] of a.entries()) {
+    const hint = context + ': ' + section.selector;
+    assert(section.visible && b[i].visible, hint + ' needs both values');
+    assert(Math.abs(section.top - b[i].top) <= 1, hint + ' sections must line up');
+    assert(section.right <= b[i].left + 1, hint + ' left card must precede right card');
   }
   await checkFit(page, context);
 }
@@ -207,7 +211,7 @@ async function checkCards(page, left, right) {
 async function checkFit(page, context) {
   const overflow = await page.evaluate(() => {
     const bad = document.documentElement.scrollWidth > innerWidth + 1 ? ['document'] : [];
-    for (const el of document.querySelectorAll('.drug:not([hidden]) :is(.dn,.med-fact,dd,.med-timing),[data-compare-left],[data-compare-right]')) {
+    for (const el of document.querySelectorAll('.drug:not([hidden]) :is(.dn,.med-indications,.med-use,.med-dose-row,.med-amount,.med-brief,.med-timing),[data-compare-left],[data-compare-right]')) {
       const box = el.getBoundingClientRect();
       if (box.width && (box.x < -1 || box.right > innerWidth + 1 || (el.clientWidth && el.scrollWidth > el.clientWidth + 2))) {
         bad.push(el.tagName + ' ' + el.className + ' ' + el.textContent.trim().slice(0, 25));
@@ -244,19 +248,19 @@ try {
     await page.goto(medications + '#d-ketamine');
     await checkCards(page, 'd-ketamine');
     await checkNavigation(page, width);
-    await page.locator('select[data-compare-with]').selectOption('d-morphine');
+    await chooseDrug(page, 'with', 'd-morphine');
     await checkCards(page, 'd-ketamine', 'd-morphine');
     await checkTiming(page, 'd-ketamine');
     await checkTiming(page, 'd-morphine');
-    await page.locator('select[data-compare-left]').selectOption('d-norepinephrine');
+    await chooseDrug(page, 'left', 'd-norepinephrine');
     await checkCards(page, 'd-norepinephrine', 'd-morphine');
-    await page.locator('select[data-compare-right]').selectOption('d-ketamine');
+    await chooseDrug(page, 'right', 'd-ketamine');
     await checkCards(page, 'd-norepinephrine', 'd-ketamine');
     await page.goBack();
     await checkCards(page, 'd-norepinephrine', 'd-morphine');
     await page.goForward();
     await checkCards(page, 'd-norepinephrine', 'd-ketamine');
-    await page.locator('select[data-compare-left]').selectOption('d-morphine');
+    await chooseDrug(page, 'left', 'd-morphine');
     await checkCards(page, 'd-morphine', 'd-ketamine');
     await page.reload();
     await checkCards(page, 'd-morphine', 'd-ketamine');

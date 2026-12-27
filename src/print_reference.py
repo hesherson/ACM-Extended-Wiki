@@ -2,6 +2,7 @@
 from pathlib import Path
 from html import escape
 import json
+from med_cards import compact_units
 import re
 
 ROOT = Path(__file__).parent
@@ -64,7 +65,7 @@ def render_print_reference():
         footer = ('Read the <a href="medications.html">full medication cards</a> and '
                   '<a href="access.html#infusion-dose-ranges">infusion rate / accumulation limits</a>. '
                   'HR = heart rate; BP = blood pressure; AT = atrial tachycardia; RVR = rapid ventricular response.')
-        medication_sheets.append(sheet(group['title'], f'M{index} / 3', content, footer))
+        medication_sheets.append(sheet(group['title'], f'M{index} / 3', compact_units(content), footer))
     out.append(pack('medications','Medication chart','Select any of the 32 medication names to open its full card.', ''.join(medication_sheets)))
 
     vent_rows = [

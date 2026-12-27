@@ -38,6 +38,29 @@ async function aligned(control,label) {
   assert(dot && Math.abs(dot.x+dot.width/2 - hit.x-hit.width) < 2 &&
     Math.abs(dot.y+dot.height/2 - hit.y-hit.height/2) < 2,label+' pointer endpoint');
 }
+async function checkMotion() {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const first = await box.evaluate(async guide => {
+    const key = name => guide.querySelector('[data-key="'+name+'"]');
+    const mark = guide.querySelector('.tp-target'), line = guide.querySelector('.tp-line');
+    const hover = async name => {
+      key(name).dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse'}));
+      await new Promise(requestAnimationFrame);
+    };
+    await hover('home');
+    const opacity = Number(getComputedStyle(mark).opacity);
+    const synced = opacity === Number(getComputedStyle(line).opacity);
+    await hover('main');
+    // A change of target must not jump to the next key in the first frame.
+    return {opacity,synced,drift:Math.abs(mark.getBoundingClientRect().left - key('home').getBoundingClientRect().left)};
+  });
+  assert(first.opacity < 1 && first.synced && first.drift < 1, 'Fade and retarget the Tempus outline and leader together');
+  await page.waitForFunction(()=>document.querySelector('.tp-target').style.opacity === '1');
+  await aligned(box.locator('[data-key=main]'),'Tempus animated key');
+  await box.dispatchEvent('pointerleave');
+  await target.waitFor({state:'hidden'});
+  await page.emulateMedia({reducedMotion:'reduce'});
+}
 // Wait beyond the delayed frame click report and hover preview.
 async function afterClick(label) {
   await page.waitForTimeout(275);
@@ -91,6 +114,7 @@ async function checkDevice(name, count, ratio) {
 try {
   await page.goto(pathToFileURL(resolve(folder,'monitors.html')).href+'#tempus-tour');
   await checkDevice('Pro',47,4/3);
+  await checkMotion();
   let frame = current();
   const spo2 = frame.locator('[aria-label="SpO2 settings"]');
   await spo2.hover(); await until('Pulse oximeter');

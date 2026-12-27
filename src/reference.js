@@ -218,11 +218,14 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       if(fromPointer)input.value=String(Number(x.toFixed(med?3:2)));
       readout.replaceChildren();
       const row=(label,value)=>{const span=document.createElement("span"),strong=document.createElement("strong");strong.textContent=label+": ";span.append(strong,document.createTextNode(value));readout.append(span);};
-      row(cfg.label,pretty(x,3)+" "+cfg.unit+(med&&x>=60?" ("+Math.floor(x/60)+" min "+pretty(x%60,3)+" s)":""));
+      const measure=pretty(x,3)+(med?"":" ")+cfg.unit;
+      const minutes=Math.floor(x/60), remain=x%60;
+      const elapsed=minutes+(minutes===1?"min":"mins")+(remain?" "+pretty(remain,3)+"s":"");
+      row(cfg.label,measure+(med&&minutes?" ("+elapsed+")":""));
       if(med)row("Delivered reference dose",figure.dataset.dose);
 
       values.forEach((v,i)=>row(cfg.names[i],pretty(v,3)+(cfg.valueUnit||"%")));
-      const bubbleLines=[cfg.label+": "+pretty(x,3)+" "+cfg.unit];
+      const bubbleLines=[cfg.label+": "+measure];
       if(med)bubbleLines.push("Dose: "+figure.dataset.dose);
       values.forEach((v,i)=>bubbleLines.push((med?"Effect":cfg.names[i])+": "+pretty(v,3)+(cfg.valueUnit||"%")));
       bubbleText.replaceChildren();

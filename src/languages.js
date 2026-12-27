@@ -39,7 +39,7 @@
 
   const root=document.documentElement;
   const packs=window.WikiPacks;
-  const skip='script,style,code,pre,noscript,kbd,svg,textarea,iframe,[translate="no"],.notranslate,.game-action,.mouse-key,.question-prompt,.ver,.brand-name,.dn,.med-identity .dc,.item-copy strong,.item-place,.item-variant option,.item-preview,#opt-targets,.med-index,.med-identity select,.drug-select option:not([value=""]),.item-intro b,.item-name,.item-identity,.item-switch option,#item-variant option,#item-other-variant option,.item-alternate a,.item-alternate button,.item-group .item-section-head span,.item-places,#item-places,#item-other-places,#item-source optgroup option,#item-origin';
+  const skip='script,style,code,pre,noscript,kbd,svg,textarea,iframe,[translate="no"],.notranslate,.game-action,.mouse-key,.question-prompt,.ver,.brand-name,.dn,.med-identity .dc,.item-copy strong,.item-place,.item-variant option,.item-preview,#opt-targets,.med-index,.item-intro b,.item-name,.item-identity,.item-switch option,#item-variant option,#item-other-variant option,.item-alternate a,.item-alternate button,.item-group .item-section-head span,.item-places,#item-places,#item-other-places,#item-source optgroup option,#item-origin';
   const labels=['aria-label','title','placeholder','alt','label'];
   const records=new WeakMap();
   let active='en-US', terms={}, revision=0;
@@ -165,7 +165,7 @@
   function reference(){
     if(scrollY<12)return null;
     const top=document.querySelector('#sbNow')?.getBoundingClientRect().bottom||0;
-    const candidates=document.querySelectorAll('main :is(.item-disclosure[open],.med-fact,h2,h3,p,li,figure)');
+    const candidates=document.querySelectorAll('main :is(.item-disclosure[open],.med-indication,.med-brief,h2,h3,p,li,figure)');
     for(const node of candidates){
       const rect=node.getBoundingClientRect();
       if(rect.height&&rect.top>=top && rect.top<innerHeight)return {node,offset:rect.top};

@@ -69,11 +69,21 @@ for item in guided:
     require(item.get("guideTitle") and anchor and f'id="{anchor}"' in pages.get(page, ""),
             f"{item['title']}: add a named guide link to the exact section")
 
-fields = ["Use", "Dose", "Route", "Onset", "Peak", "Limits", "Effects", "Interactions", "Notes"]
-meds = re.findall(r'<dl class="med-facts">(.*?)</dl>', pages["medications.html"], re.S)
-require(meds and len(meds) == pages["medications.html"].count('<div class="drug"'), "Missing medication facts")
-for index, med in enumerate(meds, 1):
-    require(re.findall(r"<dt>(.*?)</dt>", med, re.S) == fields, f"Medication {index}: inconsistent fact order")
+meds = re.findall(r'<div class="drug" id="([^"]+)">(<header>.*?)(?=<div class="med-details">)', pages["medications.html"], re.S)
+data = json.loads(read(SRC / "medication_cards.json"))
+require(len(meds) == len(data) and set(dict(meds)) == set(data), "Missing medication grid")
+for key, med in meds:
+    groups = data[key]['indications']
+    require(groups and len(groups) == med.count('class="med-indication"'), f"{key}: missing indications")
+    require('class="game-action"' not in med, f"{key}: move controls to a procedure guide")
+    require(not re.search(r'\d\s+(?:mL|mcg|mg|kg|g|s|min|mins)\b', plain(med)), f"{key}: attach units to quantities")
+    for group in groups:
+        require(group['routes'] and group['use'], f"{key}: missing indication or route")
+        for row in group['routes']:
+            require(all(row[k] for k in ('route', 'dose', 'peak')), f"{key}: incomplete route")
+            require(len(row['dose'].split()) <= 2, f"{key}: keep explanations outside dose cells")
+            if 'volume' in row:
+                require(re.fullmatch(r'[\d.]+mL', row['volume']), f"{key}: use a separate volume")
 
 issues = re.findall(r'<h2 id="([^"]+)">.*?</h2>(.*?)(?=<h2 |$)', pages["troubleshooting.html"], re.S)
 require(len(issues) >= 5, "Missing troubleshooting scenarios")

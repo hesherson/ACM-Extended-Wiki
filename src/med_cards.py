@@ -1,28 +1,71 @@
-"""Keep the source fields searchable while presenting one compact reference per drug."""
+"""Build the compact indication and route grid from the v1.5 game data."""
+from html import escape
+import json
+from pathlib import Path
 import re
 
-# Keep the same reading order on desktop, phones and assistive technology.
-FACTS = (
-    ("Indications", "Use"),
-    ("Dose", "Dose"),
-    ("Route", "Route"),
-    ("Onset", "Onset"),
-    ("Peak effect", "Peak"),
-    ("Contraindications", "Limits"),
-    ("Side effects", "Effects"),
-    ("Medication interactions", "Interactions"),
-    ("Special considerations", "Notes"),
-)
+
+CARDS = json.loads(Path(__file__).with_name('medication_cards.json').read_text(encoding='utf8'))
+
+
+# Apply to rendered reference text only, never chart geometry or menu labels.
+QUANTITY = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)\s+(min|s|h|ms|mL|mcg|mg|kg|g|mmHg|mEq|mmol|L)\b')
+
+
+def compact_units(text):
+    def unit(match):
+        value, suffix = match.groups()
+        if suffix == 'min' and value != '1':
+            suffix = 'mins'
+        return value + suffix
+
+    def token(match):
+        part = match[0]
+        if part.startswith('<'):
+            return re.sub(r'data-dose="([^"]+)"', lambda dose: QUANTITY.sub(unit, dose[0]), part)
+        part = QUANTITY.sub(unit, part)
+        return re.sub(r'(?<=\d)(mcg|mg|g|units) */ *(?=\d|mL)', r'\1/', part)
+    return re.sub(r'<[^>]*>|[^<]+', token, text)
+
+
+def render_card(key):
+    card = CARDS[key]
+    out = ['<div class="med-indications" role="table" data-no-glossary>',
+           '<div class="med-columns" role="row"><span role="columnheader">Indication</span>'
+           '<span role="columnheader">Dose</span><span role="columnheader">Peak</span></div>']
+    for index, indication in enumerate(card["indications"]):
+        label = f'{key}-use-{index}'
+        out.append(f'<div class="med-indication" role="rowgroup" aria-labelledby="{label}">'
+                   f'<div role="row" class="med-caption"><span class="med-use" role="rowheader" '
+                   f'aria-colspan="3" id="{label}">{escape(indication["use"])}</span></div>')
+        if not indication["routes"]:
+            raise ValueError(f'Missing route for {label}')
+        for row in indication["routes"]:
+            route, dose, peak = (escape(row[k]) for k in ("route", "dose", "peak"))
+            if 'guide' in row:
+                route = f'<a href="access.html#infusion-risk-{escape(row["guide"])}">{route}</a>'
+            volume = (f' <small class="med-volume" translate="no">{escape(row["volume"])}</small>'
+                      if "volume" in row else '')
+            locked = ' translate="no"' if re.fullmatch(r'[\d.]+(?:mg|g|mcg|U)(?:/kg)?', dose) else ''
+            fixed = ' translate="no"' if re.fullmatch(r'[\d.]+(?:s|mins?)', peak) else ''
+            out.append(f'<div class="med-dose-row" role="row">'
+                       f'<span class="med-route" role="rowheader">{route}</span>'
+                       f'<span class="med-dose" role="cell"><strong class="med-amount"{locked}>{dose}</strong>{volume}</span>'
+                       f'<span class="med-peak" role="cell"><span class="peak-caption">Peak</span><span class="peak-time"{fixed}>{peak}</span></span></div>')
+        out.append('</div>')
+    out.append('</div><div class="med-briefs">')
+    for field in ("effect", "caution"):
+        out.append(f'<div class="med-brief"><span class="med-label" role="heading" aria-level="3">'
+                   f'{field.title()}</span><span class="med-text">{escape(card[field])}</span></div>')
+    out.append('</div>')
+    return ''.join(out)
 
 
 def compact_med_cards(body):
-    def order(match):
-        facts = dict(re.findall(r'<div class="med-fact"><dt>(.*?)</dt><dd>(.*?)</dd></div>', match[1], re.S))
-        if set(facts) != {key for key, _ in FACTS}:
-            raise ValueError("Unexpected fields in medication card")
-        return '<dl class="med-facts">' + ''.join(
-            f'<div class="med-fact"><dt>{short}</dt><dd>{facts[key]}</dd></div>'
-            for key, short in FACTS) + '</dl>'
+    marker = r'<!-- MED_CARD (d-[\w-]+) -->'
+    if sorted(re.findall(marker, body)) != sorted(CARDS):
+        raise ValueError('Expected one indication grid per medication')
+    body = re.sub(marker, lambda m: render_card(m[1]), body)
 
     def timing(match):
         info = match[1]
@@ -35,6 +78,8 @@ def compact_med_cards(body):
         return ('<div class="med-details"><details class="med-timing"><summary>Timing</summary>'
                 + info + '</details></div></div>')
 
-    body = re.sub(r'<dl class="med-facts">(.*?)</dl>', order, body, flags=re.S)
+    # Keep the exact menu wording on the separate settings reference.
+    pieces = re.split(r'(<span class="game-action"[^>]*>[^<]+</span>)', body)
+    body = ''.join(part if i % 2 else compact_units(part) for i, part in enumerate(pieces))
     return re.sub(r'<div class="med-details">((?:(?!<div class="drug").)*?</details>|)</div></div>(?=\s*(?:<div class="drug"|</div></section>))',
                   timing, body, flags=re.S)

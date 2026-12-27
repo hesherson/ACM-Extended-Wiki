@@ -475,27 +475,11 @@
     if(!key) return null;
     return $$('[data-vw]').find(b=>b.dataset.vw===key && b.offsetWidth);
   }
+  const pointTo = window.createTourCallout($('.tp-grid'));
   function pointer() {
-    const target=control(highlighted||pinned), grid=$('.tp-grid');
-    const edge=$('.tp-target'),line=$('.tp-line');
+    const target=control(highlighted||pinned);
     box.dataset.target=target?.dataset.vw||'';
-    edge.style.display=line.style.display=target?'block':'none';
-    if(!target) return;
-    const g=grid.getBoundingClientRect(), t=target.getBoundingClientRect();
-    const d=$('.tp-device').getBoundingClientRect(), label=$('.tp-stop').getBoundingClientRect();
-    const x=t.left-g.left, y=t.top-g.top;
-    Object.assign(edge.style,{left:x+'px',top:y+'px',width:t.width+'px',height:t.height+'px'});
-    const px=x+t.width,py=y+t.height/2,tx=label.left-g.left+1;
-    const side=label.left>d.right;
-    const bend=side?(d.right+label.left)/2-g.left:d.right-g.left+6;
-    const path='M'+px+' '+py+' H'+bend+' V'+(side?label.top-g.top+18:d.bottom-g.top+7)+' H'+tx+(side?'':' V'+(label.top-g.top));
-    for(const p of line.querySelectorAll('path')) p.setAttribute('d',path);
-    line.querySelector('circle').setAttribute('cx',px);
-    line.querySelector('circle').setAttribute('cy',py);
-    if(line.dataset.key!==box.dataset.target && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      $('.tp-pointer').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:300,easing:'ease-out'});
-    }
-    line.dataset.key=box.dataset.target;
+    pointTo(target?.getBoundingClientRect(), view+'/'+page+'/'+popup);
   }
   function showSelected() {
     const t=stops[stop],el=control(highlighted||pinned);
@@ -583,6 +567,9 @@
   }
   function restore(e) {
     if(!highlighted || e.target.closest('[data-vw]')?.contains(e.relatedTarget)) return;
+    // Moving directly to another control never needs an intermediate pinned frame.
+    const next=e.relatedTarget?.closest?.('[data-vw]');
+    if(e.type==='pointerout' && next && stage.contains(next) && (!popup||modal.contains(next))) return;
     highlighted='';showSelected();
   }
   stage.addEventListener('pointerover',preview);

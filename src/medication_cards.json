@@ -1,0 +1,456 @@
+{
+  "d-paracetamol": {
+    "indications": [
+      {
+        "use": "Pain while awake",
+        "routes": [
+          {"route": "Oral", "dose": "1 dose", "peak": "4mins"}
+        ]
+      }
+    ],
+    "effect": "Reduces pain over several minutes.",
+    "caution": "An unconscious casualty cannot take it."
+  },
+  "d-adenosine": {
+    "indications": [
+      {
+        "use": "Regular SVT with a pulse",
+        "routes": [
+          {"route": "Rapid IV / IO", "dose": "6mg", "peak": "1s", "volume": "2mL"}
+        ]
+      }
+    ],
+    "effect": "Can restore sinus rhythm and briefly slow the pulse.",
+    "caution": "In Hardcore, a push longer than 5s loses strength."
+  },
+  "d-amiodarone": {
+    "indications": [
+      {
+        "use": "VF or pulseless VT",
+        "routes": [
+          {"route": "IV / IO", "dose": "150mg", "peak": "10s", "volume": "3mL"}
+        ]
+      },
+      {
+        "use": "AFib with RVR, atrial tachycardia or SVT",
+        "routes": [
+          {"route": "IV / IO", "dose": "150mg", "peak": "10s", "volume": "3mL"}
+        ]
+      }
+    ],
+    "effect": "Improves shock success and slows AFib. May stop atrial tachycardia or SVT.",
+    "caution": "Rapid delivery can lower blood pressure. Buildup can trigger torsades."
+  },
+  "d-ammonia-inhalant": {
+    "indications": [
+      {
+        "use": "Unconscious with stable vital signs",
+        "routes": [
+          {"route": "Inhaled", "dose": "1 use", "peak": "3s"}
+        ]
+      }
+    ],
+    "effect": "May wake the casualty and briefly raise heart and breathing rates.",
+    "caution": "Using it again before 10s resets the timer without a wake check."
+  },
+  "d-atropine": {
+    "indications": [
+      {
+        "use": "Low heart rate",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mg", "peak": "5s", "volume": "1mL"},
+          {"route": "IM", "dose": "2mg", "peak": "30s", "volume": "2mL"}
+        ]
+      },
+      {
+        "use": "Sarin exposure",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mg", "peak": "5s", "volume": "1mL"},
+          {"route": "IM", "dose": "2mg", "peak": "30s", "volume": "2mL"}
+        ]
+      }
+    ],
+    "effect": "Raises heart rate. Sarin levels fall at 3 active dose equivalents.",
+    "caution": "Both routes count together. Excess atropine can cause tachycardia."
+  },
+  "d-calcium-chloride": {
+    "indications": [
+      {
+        "use": "Low calcium during transfusion",
+        "routes": [
+          {"route": "IV / IO", "dose": "1g", "peak": "5mins", "volume": "10mL"}
+        ]
+      }
+    ],
+    "effect": "Supplies 273mg of elemental calcium.",
+    "caution": "Both calcium salts add up. Rapid delivery can cause cardiac arrest."
+  },
+  "d-calcium-gluconate": {
+    "indications": [
+      {
+        "use": "Low calcium during transfusion",
+        "routes": [
+          {"route": "IV / IO", "dose": "3g", "peak": "7mins", "volume": "30mL"}
+        ]
+      }
+    ],
+    "effect": "Supplies 279mg of elemental calcium.",
+    "caution": "Giving 3g in 120s exceeds the default rate limit and risks cardiac arrest."
+  },
+  "d-ceftriaxone": {
+    "indications": [
+      {
+        "use": "Wound infection",
+        "routes": [
+          {"route": "IV / IO", "dose": "1g", "peak": "5s", "volume": "10mL"},
+          {"route": "IM", "dose": "1g", "peak": "30s", "volume": "10mL"}
+        ]
+      }
+    ],
+    "effect": "Provides antibiotic coverage for 60mins by default.",
+    "caution": "Mixing either calcium salt into the same syringe triggers a warning."
+  },
+  "d-epinephrine": {
+    "indications": [
+      {
+        "use": "Cardiac arrest",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mg", "peak": "5s", "volume": "1mL"}
+        ]
+      },
+      {
+        "use": "Low heart rate or slow breathing",
+        "routes": [
+          {"route": "IM autoinjector", "dose": "0.3mg", "peak": "30s"}
+        ]
+      },
+      {
+        "use": "Low blood pressure",
+        "routes": [
+          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "epinephrine"}
+        ]
+      }
+    ],
+    "effect": "IV / IO supports circulation during CPR. The autoinjector raises heart and breathing rates.",
+    "caution": "This vial is 10 times as concentrated as the cardiac vial."
+  },
+  "d-epinephrine-cardiac-vial": {
+    "indications": [
+      {
+        "use": "Cardiac arrest",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mg", "peak": "5s", "volume": "10mL"}
+        ]
+      },
+      {
+        "use": "Low blood pressure after dilution to 10mcg/mL",
+        "routes": [
+          {"route": "IV / IO", "dose": "10mcg", "peak": "5s", "volume": "1mL"},
+          {"route": "IV / IO", "dose": "20mcg", "peak": "5s", "volume": "2mL"}
+        ]
+      }
+    ],
+    "effect": "Raises blood pressure and heart rate.",
+    "caution": "The diluted syringe contains 100mcg in total. Both vials count together."
+  },
+  "d-ertapenem": {
+    "indications": [
+      {
+        "use": "Wound infection",
+        "routes": [
+          {"route": "IV / IO", "dose": "1g", "peak": "5s", "volume": "3.2mL"},
+          {"route": "IM", "dose": "1g", "peak": "30s", "volume": "3.2mL"}
+        ]
+      }
+    ],
+    "effect": "Provides antibiotic coverage for 60mins by default.",
+    "caution": "An early dose does not restart the timer."
+  },
+  "d-esketamine": {
+    "indications": [
+      {
+        "use": "Pain relief",
+        "routes": [
+          {"route": "Intranasal", "dose": "50mg", "peak": "10mins"}
+        ]
+      }
+    ],
+    "effect": "Relieves pain without IV access.",
+    "caution": "Adds to ketamine exposure. Opioids and midazolam can further slow breathing."
+  },
+  "d-esmolol": {
+    "indications": [
+      {
+        "use": "AFib with RVR, atrial tachycardia or SVT",
+        "routes": [
+          {"route": "IV / IO", "dose": "0.5mg/kg", "peak": "20s"},
+          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "esmolol"}
+        ]
+      }
+    ],
+    "effect": "Slows AFib and may stop atrial tachycardia or SVT.",
+    "caution": "Amiodarone can further lower heart rate and blood pressure."
+  },
+  "d-fentanyl": {
+    "indications": [
+      {
+        "use": "Pain relief",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mcg/kg", "peak": "10s"},
+          {"route": "IM", "dose": "1mcg/kg", "peak": "30s"}
+        ]
+      }
+    ],
+    "effect": "Relieves pain without inducing sedation on its own.",
+    "caution": "Lozenges and morphine add to the risk of slow breathing."
+  },
+  "d-fentanyl-lozenge": {
+    "indications": [
+      {
+        "use": "Pain while awake",
+        "routes": [
+          {"route": "Buccal", "dose": "1 lozenge", "peak": "90s"}
+        ]
+      }
+    ],
+    "effect": "Absorbs through the cheek for up to 180s.",
+    "caution": "Standing up or losing consciousness stops absorption. Earlier doses stay active."
+  },
+  "d-hyaluronidase": {
+    "indications": [
+      {
+        "use": "IV leak of calcium, amiodarone, magnesium, esmolol, hypertonic saline or mannitol",
+        "routes": [
+          {"route": "Local IM", "dose": "150 units", "peak": "Local", "volume": "1mL"}
+        ]
+      }
+    ],
+    "effect": "Speeds recovery at the leak site. Partial doses add up for 90s.",
+    "caution": "Epinephrine and norepinephrine leaks need phentolamine."
+  },
+  "d-hypertonic-saline-3": {
+    "indications": [
+      {
+        "use": "Raised ICP after a head injury",
+        "routes": [
+          {"route": "IV / IO infusion", "dose": "7.5g", "peak": "By flow", "volume": "250mL"}
+        ]
+      }
+    ],
+    "effect": "A full bag can lower ICP by up to 8mmHg and raises sodium.",
+    "caution": "The effect stops at 160mEq/L of sodium or 155mEq/L in Hardcore TBI."
+  },
+  "d-ketamine": {
+    "indications": [
+      {
+        "use": "Pain relief",
+        "routes": [
+          {"route": "IV / IO", "dose": "0.2mg/kg", "peak": "5s"},
+          {"route": "IM", "dose": "0.75mg/kg", "peak": "20s"}
+        ]
+      },
+      {
+        "use": "Induction with ketamine alone",
+        "routes": [
+          {"route": "IV / IO", "dose": "1.75mg/kg", "peak": "5s"},
+          {"route": "IM", "dose": "4.375mg/kg", "peak": "20s"}
+        ]
+      }
+    ],
+    "effect": "The induction dose can cause unconsciousness without another sedative.",
+    "caution": "Other sedatives deepen sedation. High doses can stop breathing."
+  },
+  "d-lidocaine": {
+    "indications": [
+      {
+        "use": "VT with a pulse, VF or pulseless VT",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mg/kg", "peak": "5s"}
+        ]
+      },
+      {
+        "use": "Needle pain",
+        "routes": [
+          {"route": "Local IM", "dose": "100mg", "peak": "10s", "volume": "5mL"}
+        ]
+      }
+    ],
+    "effect": "May stop VT with a pulse and improve shock success in VF or pulseless VT.",
+    "caution": "Local relief applies only at the injection site. Toxicity can cause seizures."
+  },
+  "d-magnesium-sulfate": {
+    "indications": [
+      {
+        "use": "Torsades de pointes",
+        "routes": [
+          {"route": "IV / IO infusion", "dose": "2g", "peak": "90s", "volume": "50mL"}
+        ]
+      }
+    ],
+    "effect": "Can stop torsades and reduce recurrence. Infusion time delays the peak.",
+    "caution": "Rapid delivery can lower heart rate and blood pressure."
+  },
+  "d-mannitol": {
+    "indications": [
+      {
+        "use": "Raised ICP after a head injury",
+        "routes": [
+          {"route": "IV / IO push", "dose": "50g", "peak": "On delivery", "volume": "250mL"},
+          {"route": "IV / IO infusion", "dose": "100g", "peak": "By flow", "volume": "500mL"}
+        ]
+      }
+    ],
+    "effect": "Lowers ICP. The push also adds 250mL of crystalloid volume.",
+    "caution": "The same sodium limit applies to mannitol and hypertonic saline."
+  },
+  "d-midazolam": {
+    "indications": [
+      {
+        "use": "Sedation",
+        "routes": [
+          {"route": "IV / IO", "dose": "5mg", "peak": "4mins"},
+          {"route": "IM", "dose": "10mg", "peak": "15mins"}
+        ]
+      },
+      {
+        "use": "Seizures from head injury, sarin or lidocaine toxicity",
+        "routes": [
+          {"route": "IV / IO", "dose": "5mg", "peak": "4mins"},
+          {"route": "IM", "dose": "10mg", "peak": "15mins"}
+        ]
+      }
+    ],
+    "effect": "Suppresses seizures and deepens sedation without relieving pain.",
+    "caution": "The IM dose peaks slowly. Repeating it too soon can stop breathing."
+  },
+  "d-morphine": {
+    "indications": [
+      {
+        "use": "Pain relief",
+        "routes": [
+          {"route": "IV / IO", "dose": "0.1mg/kg", "peak": "25s"},
+          {"route": "IM vial", "dose": "0.1mg/kg", "peak": "100s"},
+          {"route": "IM autoinjector", "dose": "5mg", "peak": "100s"}
+        ]
+      }
+    ],
+    "effect": "Relieves pain. Poor circulation delays IM absorption.",
+    "caution": "Fentanyl and sedatives increase the risk of slow breathing."
+  },
+  "d-naloxone": {
+    "indications": [
+      {
+        "use": "Opioid reversal",
+        "routes": [
+          {"route": "Intranasal", "dose": "4mg", "peak": "3s", "volume": "0.1mL"}
+        ]
+      }
+    ],
+    "effect": "Reverses one full opioid dose or the last slow push.",
+    "caution": "Earlier doses can remain active. New opioid doses are weaker for up to 6mins."
+  },
+  "d-norepinephrine": {
+    "indications": [
+      {
+        "use": "Low blood pressure",
+        "routes": [
+          {"route": "IV / IO push", "dose": "80mcg", "peak": "30s", "volume": "0.08mL"},
+          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "norepinephrine"}
+        ]
+      }
+    ],
+    "effect": "Raises mean arterial pressure and supports blood flow to the brain.",
+    "caution": "Low blood volume, low calcium and acidosis weaken the response."
+  },
+  "d-ondansetron": {
+    "indications": [
+      {
+        "use": "Nausea from medication",
+        "routes": [
+          {"route": "IV / IO", "dose": "4mg", "peak": "15s", "volume": "2mL"},
+          {"route": "IM", "dose": "4mg", "peak": "45s", "volume": "2mL"}
+        ]
+      }
+    ],
+    "effect": "Reduces nausea from opioids, ketamine, amiodarone and lidocaine.",
+    "caution": "The IM dose controls less nausea than the IV / IO dose."
+  },
+  "d-penthrox": {
+    "indications": [
+      {
+        "use": "Pain while awake",
+        "routes": [
+          {"route": "Inhaled", "dose": "1 use", "peak": "3s"}
+        ]
+      }
+    ],
+    "effect": "Relieves pain for 4mins.",
+    "caution": "Repeated doses weaken breathing. Naloxone cannot reverse Penthrox."
+  },
+  "d-phentolamine": {
+    "indications": [
+      {
+        "use": "IV leak of epinephrine or norepinephrine",
+        "routes": [
+          {"route": "Local IM", "dose": "5mg", "peak": "Local", "volume": "1mL"}
+        ]
+      }
+    ],
+    "effect": "Speeds recovery at the leak site. Partial doses add up for 90s.",
+    "caution": "Other irritant leaks need hyaluronidase."
+  },
+  "d-propofol": {
+    "indications": [
+      {
+        "use": "Induction at 83kg",
+        "routes": [
+          {"route": "IV / IO", "dose": "100mg", "peak": "90s", "volume": "10mL"}
+        ]
+      },
+      {
+        "use": "Ongoing sedation",
+        "routes": [
+          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "propofol"}
+        ]
+      }
+    ],
+    "effect": "The induction dose scales with weight. Propofol does not relieve pain.",
+    "caution": "Low blood volume worsens the pressure drop. Opioids further slow breathing."
+  },
+  "d-rocuronium": {
+    "indications": [
+      {
+        "use": "Paralysis for intubation or procedures",
+        "routes": [
+          {"route": "IV / IO", "dose": "1mg/kg", "peak": "60s"}
+        ]
+      }
+    ],
+    "effect": "Paralysis starts around 20s and stops spontaneous breathing.",
+    "caution": "The casualty can remain awake and feel pain. Sugammadex reverses paralysis."
+  },
+  "d-sugammadex": {
+    "indications": [
+      {
+        "use": "Reversal of rocuronium paralysis",
+        "routes": [
+          {"route": "IV / IO", "dose": "16mg/kg", "peak": "150s"}
+        ]
+      }
+    ],
+    "effect": "At full effect, this binds up to 1.2mg/kg of rocuronium.",
+    "caution": "Smaller doses bind less. Opioids and sedatives remain active."
+  },
+  "d-tranexamic-acid-txa": {
+    "indications": [
+      {
+        "use": "External or internal bleeding",
+        "routes": [
+          {"route": "IV / IO", "dose": "1g", "peak": "15s", "volume": "10mL"}
+        ]
+      }
+    ],
+    "effect": "Stabilizes existing clots without replacing lost blood.",
+    "caution": "Benefit falls after 1h from the first bleed and ends at 3h 30mins."
+  }
+}

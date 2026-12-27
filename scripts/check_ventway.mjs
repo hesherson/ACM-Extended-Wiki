@@ -75,6 +75,27 @@ async function checkTour() {
   }
   console.log('Ventway',topics.length,'guide stops and six viewport checks passed');
 }
+async function checkMotion() {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const initial = await guide.evaluate(el => {
+    const index = el.querySelector('#vw-index');
+    const box = el.querySelector('.tp-target'), line = el.querySelector('.tp-line');
+    index.value = '9';
+    index.dispatchEvent(new Event('change'));
+    const opacity = Number(getComputedStyle(box).opacity);
+    const synced = opacity === Number(getComputedStyle(line).opacity);
+    const top = box.getBoundingClientRect().top;
+    for (const key of ['new','start','new'])
+      el.querySelector('[data-vw="'+key+'"]').dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}));
+    return {opacity,synced,drift:Math.abs(top - box.getBoundingClientRect().top)};
+  });
+  assert(initial.opacity < 1 && initial.synced && initial.drift < 1, 'Ventway should fade in and glide to the last control');
+  await page.waitForFunction(()=>document.querySelector('.tp-target').style.opacity === '1');
+  assert.equal(await attr('target'),'new');
+  await checkPin('Ventway interrupted motion');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await stop(0,'Return to live without motion');
+}
 async function checkDial() {
   await guide.locator('.tp-reset').click();
   await guide.locator('[data-mode="explore"]').click();
@@ -239,6 +260,7 @@ try {
   await page.goto(pathToFileURL(resolve(folder,'ventilator.html')).href+'#ventway-tour');
   await page.waitForSelector('.vw-guide[data-screen]');
   await checkTour();
+  await checkMotion();
   await checkDial();
   await checkGraphs();
   await checkAlarms();

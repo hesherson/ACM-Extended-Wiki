@@ -38,7 +38,7 @@
           "use": "Arrest support; measured pressor support",
           "route": "IV / IO / IM",
           "stock": "1 mg / 1 mL\n1 mg/mL",
-          "dose": "1 mg IV / IO; 0.3 mg IM reference\nThese are NOT push dose amounts.",
+          "dose": "Arrest IV / IO 1mg\nIM autoinjector 0.3mg",
           "watch": "Push dose action uses mcg. Monitor HR/BP and leakage; excess can trigger AT/SVT."
         },
         {
@@ -81,9 +81,9 @@
           "id": "norepinephrine",
           "name": "Norepinephrine",
           "use": "Titrated pressure support",
-          "route": "IV / IO infusion",
+          "route": "IV / IO",
           "stock": "4 mg / 4 mL\n1 mg/mL",
-          "dose": "Model start: 0.05 to 0.1 mcg/kg/min\nAt 83 kg: 4.15 to 8.3 mcg/min",
+          "dose": "IV / IO reference 80mcg\nInfusion varies by rate",
           "watch": "MAP support scales from zero at 3.6 L to full at 5.1 L of blood, plasma and saline."
         },
         {
@@ -125,7 +125,7 @@
           "use": "Analgesia; adjunct to a sedative",
           "route": "IV / IO / IM",
           "stock": "10 mg / 2 mL\n5 mg/mL",
-          "dose": "0.1 mg/kg reference = 8.3 mg at 83 kg",
+          "dose": "IV / IO or IM vial 0.1mg/kg\nIM autoinjector 5mg",
           "watch": "Can slow breathing and HR and lower BP. Poor perfusion delays the IM effect."
         },
         {

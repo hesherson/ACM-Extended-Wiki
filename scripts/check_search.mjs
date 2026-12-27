@@ -88,9 +88,9 @@ async function checkKeyboard(page) {
   await search(page, dose, doseLink);
   await page.keyboard.press('Enter');
   await page.waitForURL(new URL(doseLink, home).href);
-  const answer = page.locator('#d-fentanyl .med-fact').filter({ hasText: /^Dose/ }).locator('dd');
+  const answer = page.locator('#d-fentanyl .med-indication .med-dose-row .med-amount').first();
   await answer.waitFor({ state: 'visible' });
-  assert.match(await answer.innerText(), /\b1 mcg\/kg\b/);
+  assert.equal(await answer.textContent(), '1mcg/kg');
   assert(await page.locator('#d-fentanyl-lozenge').isHidden());
 }
 
@@ -100,9 +100,9 @@ async function checkPair(page, query, left, right) {
   await link.click();
   await page.waitForURL(new URL(href, home).href);
   for (const [side, id] of [['left', left], ['right', right]]) {
-    const picker = page.locator('select[data-compare-' + side + ']');
+    const picker = page.locator('button[data-compare-' + side + ']');
     await picker.waitFor({ state: 'visible' });
-    assert.equal(await picker.inputValue(), id, query);
+    assert.equal(await picker.getAttribute('value'), id, query);
     assert(await page.locator('#' + id + ' .dn').isVisible(), query);
   }
   assert.equal(await page.locator('.drug:visible').count(), 2, query);

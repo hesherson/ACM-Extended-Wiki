@@ -76,17 +76,16 @@ try {
   for(const width of widths){
     await page.setViewportSize({width,height:850});
     await fits();
-    const rows=await drug.locator('.med-fact').evaluateAll(list=>list.map(el=>{
+    const rows=await drug.locator('.med-dose-row').evaluateAll(list=>list.map(el=>{
       const box=el.getBoundingClientRect();
-      return [box.y,box.bottom,el.querySelector('dd').getBoundingClientRect().x];
+      return [box.y,box.bottom,el.querySelector('.med-amount').getBoundingClientRect().x];
     }));
-    assert.equal(rows.length,9);
+    assert.equal(rows.length,2);
     rows.forEach(([top,bottom,left],i)=>{
-      assert(bottom>top && (!i || top>=rows[i-1][1]-1),'Stack each medication fact');
-      assert(Math.abs(left-rows[0][2])<1,'Align values at '+width);
+      assert(bottom>top && (!i || top>=rows[i-1][1]-1),'Stack each route');
+      assert(Math.abs(left-rows[0][2])<1,'Align doses at '+width);
     });
-    const peak=await drug.locator('.route-peaks li').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().top));
-    assert(peak[1]>peak[0]+10);
+    assert.deepEqual(await drug.locator('.peak-time').allTextContents(),['10s','30s']);
   }
   await visit('tbi.html');
   assert.doesNotMatch(await page.locator('main').innerText(),/\b(?:PerfOK|Autoreg)\b/);

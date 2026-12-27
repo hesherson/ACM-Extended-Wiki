@@ -85,20 +85,27 @@ try {
   await page.goto(new URL('medications.html#d-fentanyl',base).href);
   await ready();
   assert.equal(await page.locator('html').getAttribute('lang'),'de');
-  // Glossary links must preserve complete translated sentences.
-  const limits = page.locator('#d-fentanyl .med-fact:nth-child(6) dd');
-  const translated = await page.evaluate(() => WikiLanguage.text(
-    'Fentanyl alone cannot induce sedation. Poor breathing or low pressure increases risk.'));
-  assert.equal(await limits.textContent(), translated);
-  assert(await limits.locator('.gl').count() > 0);
-  await page.locator('select[data-compare-with]').selectOption('d-morphine');
-  const doses = page.locator('.med-card-grid .med-fact:nth-child(2) dt:visible');
-  assert.deepEqual(await doses.allTextContents(),['Dosis','Dosis']);
+  const use = page.locator('#d-fentanyl .med-use').first();
+  const translated = await page.evaluate(() => WikiLanguage.text('Pain relief'));
+  assert.notEqual(translated,'Pain relief');
+  assert.equal(await use.textContent(),translated);
+  await page.locator('button[data-compare-with]').click();
+  await page.locator('#medPicker [role=combobox]').fill('Morphine');
+  await page.locator('#medPicker [data-drug="d-morphine"]').click();
+  await page.locator('button[data-compare-right]').waitFor();
+  const cards = page.locator('.drug:not([hidden])');
+  const headings = () => cards.evaluateAll(rows => rows.map(card =>
+    [...card.querySelector('.med-columns').children].slice(1).map(label => label.textContent.trim())));
+  assert.deepEqual(await headings(),[['Dosis','Wirkmaximum'],['Dosis','Wirkmaximum']]);
+  const doses = await cards.locator('.med-amount').allTextContents();
   await select('es');
-  assert.deepEqual(await doses.allTextContents(),['Dosis','Dosis']);
+  assert.deepEqual(await headings(),[['Dosis','Pico'],['Dosis','Pico']]);
+  assert.deepEqual(await cards.locator('.med-amount').allTextContents(),doses);
   await select('en-US');
-  assert.deepEqual(await doses.allTextContents(),['Dose','Dose']);
-  assert.equal(await page.locator('select[data-compare-right]').inputValue(),'d-morphine');
+  assert.equal(await use.textContent(),'Pain relief');
+  assert.deepEqual(await headings(),[['Dose','Peak'],['Dose','Peak']]);
+  assert.deepEqual(await cards.locator('.med-amount').allTextContents(),doses);
+  assert.equal(await page.locator('button[data-compare-right]').getAttribute('value'),'d-morphine');
   await page.setViewportSize({width:390,height:844});
   await page.goto(new URL('menu.html',base).href);
   await ready();

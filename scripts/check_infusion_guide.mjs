@@ -62,13 +62,17 @@ try {
     const vial = card.locator('.med-vial');
     await vial.scrollIntoViewIfNeeded();
     await vial.evaluate(image => image.decode());
-    assert(await card.locator('.med-fact dt').evaluateAll(headings =>
-      headings.length === 9 && headings.every(h => getComputedStyle(h).color === 'rgb(181, 200, 206)')), id + ': label color');
+    assert(await card.evaluate(el => {
+      const body = getComputedStyle(el.querySelector('.med-text'));
+      const head = getComputedStyle(el.querySelector('.med-label'));
+      return parseFloat(head.fontSize) > parseFloat(body.fontSize) &&
+        getComputedStyle(el).backgroundColor !== getComputedStyle(el.parentElement).backgroundColor;
+    }), id + ': distinct card with clear titles');
     if (id === 'd-norepinephrine') {
-      assert.match(await card.locator('.med-fact').filter({ hasText: /^Dose/ }).textContent(), /254 mL/);
+      assert.equal(await card.locator('.med-amount').first().textContent(), '80mcg');
     }
     assert(await card.evaluate(card => {
-      const facts = card.querySelector('.med-facts').getBoundingClientRect();
+      const facts = card.querySelector('.med-briefs').getBoundingClientRect();
       const details = card.querySelector('.med-details').getBoundingClientRect();
       const header = card.querySelector('header').getBoundingClientRect();
       return facts.height > 0 && header.height > 0 && facts.top >= header.bottom - 1

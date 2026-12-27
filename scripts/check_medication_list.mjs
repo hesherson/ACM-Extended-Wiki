@@ -26,14 +26,18 @@ async function checkDirectory(page) {
   assert.equal(await icons.count(),cards.length);
   const widths = await icons.evaluateAll(imgs => imgs.map(i => i.getBoundingClientRect().width));
   assert(widths[0] > 0 && new Set(widths).size === 1,'Reserve a fixed column for icons');
-  return cards.map(([id,name]) => [id,name]);
+  return cards;
 }
 
-async function checkSelector(page,side,expected) {
-  const control = page.locator('select[data-compare-' + side + ']');
-  assert.equal(await control.locator('optgroup').count(),0);
-  const choices = await control.evaluate(el => [...el.options].filter(o => o.value).map(o => [o.value,o.text]));
-  assert.deepEqual(choices,expected,'Comparison choices follow the medication list');
+async function checkSelector(page,side,expected,exclude) {
+  const control = page.locator('button[data-compare-' + side + ']');
+  await control.click();
+  const choices = await page.locator('#medPicker [role=option]:visible').evaluateAll(options =>
+    options.map(option => [option.dataset.drug,option.textContent.trim(),option.querySelector('img')?.src]));
+  assert.deepEqual(choices,expected.filter(([id]) => id !== exclude),
+    'Comparison choices keep the names, icons and order while excluding the other medication');
+  await page.keyboard.press('Escape');
+  assert.equal(await control.getAttribute('aria-expanded'),'false');
 }
 
 try {
@@ -47,7 +51,6 @@ try {
     await page.goto(url.href);
     await page.evaluate(() => window.WikiLanguage.ready);
     const expected = await checkDirectory(page);
-    await checkSelector(page,'with',expected);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await input.fill('Fentanyl');
     assert.deepEqual(await index.locator('a:visible').evaluateAll(list => list.map(a => a.hash)),
@@ -65,19 +68,23 @@ try {
     await page.reload();
     await page.locator('#d-fentanyl .dn').waitFor();
     if (width < 1200) assert(await index.isHidden(),'Direct links open the card');
-    await page.locator('select[data-compare-with]').selectOption('d-morphine');
-    await page.locator('select[data-compare-right]').waitFor();
+    await checkSelector(page,'with',expected,'d-fentanyl');
+    await page.locator('button[data-compare-with]').click();
+    await page.locator('#medPicker [role=combobox]').fill('Morphine');
+    await page.locator('#medPicker [data-drug="d-morphine"]').click();
+    await page.locator('button[data-compare-right]').waitFor();
     if (width === 1440) {
       await page.locator('#wiki-language').click();
       await page.locator('button[data-language="de"]').click();
       await page.waitForFunction(() => document.documentElement.lang === 'de');
       assert.equal(await page.locator('.med-index').isVisible(),false,'Comparison uses the full reading area');
     }
-    for (const side of ['left','right']) await checkSelector(page,side,expected);
-    assert.equal(await page.locator('select[data-compare-left]').inputValue(),'d-fentanyl');
-    assert.equal(await page.locator('select[data-compare-right]').inputValue(),'d-morphine');
+    await checkSelector(page,'left',expected,'d-morphine');
+    await checkSelector(page,'right',expected,'d-fentanyl');
+    assert.equal(await page.locator('button[data-compare-left]').getAttribute('value'),'d-fentanyl');
+    assert.equal(await page.locator('button[data-compare-right]').getAttribute('value'),'d-morphine');
     await page.locator('button[data-compare-close]').click();
-    await page.locator('select[data-compare-with]').waitFor();
+    await page.locator('button[data-compare-with]').waitFor();
     if (width === 1440) assert.deepEqual(await checkDirectory(page),expected);
     await page.close();
   }
