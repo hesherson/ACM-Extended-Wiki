@@ -75,6 +75,17 @@ try {
     }), 'The guide line must sit beside the content and stop before each title');
     assert.equal(await page.locator('.side .tb-wrap').evaluate(el =>
       getComputedStyle(el, '::after').content.includes('/')), false, 'No slash in the search field');
+    const drawer = page.locator('#navBtn');
+    if (await drawer.isVisible()) await drawer.click();
+    assert(await page.evaluate(() => {
+      const title = document.querySelector('.side-head .brand-name').getBoundingClientRect();
+      const version = document.querySelector('.side-head .ver');
+      const box = version.getBoundingClientRect();
+      const field = document.querySelector('.side #q').getBoundingClientRect();
+      return /^v\d+\.\d+\.\d+ \(B\d+\)$/.test(version.textContent) && box.height > 0 &&
+        title.bottom <= box.top && box.bottom < field.top && Math.abs(title.left - box.left) < 1;
+    }), 'Place version and build below the brand and above search');
+    if (await drawer.isVisible()) await page.keyboard.press('Escape');
     await page.goto(new URL('oxygen.html', docs).href);
     await page.evaluate(() => document.fonts.ready);
     await checkGuideLayout(page);

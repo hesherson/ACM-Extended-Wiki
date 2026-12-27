@@ -435,8 +435,8 @@ def masthead(current):
     """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
            '  <div class="side-head">',
-           '    <a class="brand-text" href="index.html"><img class="brand-logo" src="img/acme-logo.png" width="112" height="112" alt="ACM Extended logo">ACM Extended</a>',
-           f'    <div class="ver">v{VERSION}</div>',
+           '    <a class="brand-text" href="index.html" aria-label="ACM Extended"><img class="brand-logo" src="img/acme-logo.png" width="112" height="112" alt="">'
+           f'<span class="brand-name">ACM Extended</span><span class="ver">v{VERSION}</span></a>',
            '  </div>',
            '  <div class="tb-wrap">',
            '    <input id="q" class="tb-q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" spellcheck="false">',
