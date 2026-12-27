@@ -1,4 +1,4 @@
-<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Oxygen delivery</h1><p class="lede">Blood loss can reduce oxygen delivery even at 97% SpO₂. Compare saturation with pulse and pressure.</p><div class="rule"></div>
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Oxygen delivery</h1><p class="lede">A casualty can lose enough blood to reduce oxygen delivery while the monitor still reads 97% SpO₂. Check their pulse and blood pressure as well.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="spo2-and-poor-perfusion">Check the oximeter</h2></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Finding, Next check"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Next check</th></tr></thead><tbody>
 <tr><th scope="row">High SpO₂, weak pulse</th><td>Check <a href="bleeding.html#hemorrhage-classes">blood loss</a> and blood pressure.</td></tr>
@@ -14,7 +14,7 @@
 <figcaption>An empty cylinder leaves the reservoir limp.</figcaption></figure><p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_nrbApply.sqf">Mask placement</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_nrbGiveBottle.sqf">Bottle transfer</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="pulse-oximeter-game-behavior">Check for misleading readings</h2></div>
-<p>Volume and pressure can change the reading even at constant oxygen levels.</p><div class="scroll" tabindex="0" role="region" aria-label="Variable, Default display effect"><table class="t"><thead><tr><th scope="col">Change</th><th scope="col">Effect on SpO₂</th></tr></thead><tbody>
+<p>Changes in blood volume or pressure can affect the reading even when the casualty’s oxygen level stays the same.</p><div class="scroll" tabindex="0" role="region" aria-label="Variable, Default display effect"><table class="t"><thead><tr><th scope="col">Change</th><th scope="col">Effect on SpO₂</th></tr></thead><tbody>
 <tr><th scope="row">Blood volume drops from 5.5 L to 3 L</th><td>The reading can fall by up to 25 points, scaled by current oxygen ÷ target oxygen.</td></tr>
 <tr><th scope="row">Systolic pressure drops from 90 to 80 mmHg</th><td>The reading can rise by up to 15 points before disappearing below 80 mmHg.</td></tr>
 <tr><th scope="row">Lower oxygen</th><td>Random variation rises from about one point at 95% to five at 75%.</td></tr>
@@ -22,10 +22,10 @@
 </tbody></table></div><p>For example, the probe reading can rise from <b>82% to 97%</b> as systolic pressure falls from 90 to 80 mmHg. This assumes 4 L of blood, a detectable pulse and both actual and target oxygen at 97%.</p><p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/breathing/functions/fnc_getSpO2.sqf">SpO₂ calculation</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/breathing/functions/fnc_handlePulseOximeter.sqf">Fingertip device</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="oxygen-delivery-do2">What determines delivery</h2></div>
-<p><b>100% oxygen delivery (DO₂)</b> assumes 6 L of blood, 75 BPM, 97% oxygen and no positive pressure.</p><ul><li><b>Oxygen content</b> depends on saturation and the share of fluid carrying red cells.</li><li><b>Flow</b> depends on heart rate and stroke volume. Blood loss reduces filling.</li><li><b>Delivery</b> combines both. A higher cuff reading alone changes neither.</li></ul>
+<p><b>100% oxygen delivery (DO₂)</b> assumes 6 L of blood, 75 BPM, 97% oxygen and no positive pressure.</p><ul><li><b>Oxygen content</b> depends on saturation and the share of fluid carrying red cells.</li><li><b>Blood flow</b> depends on how fast the heart beats and how much blood it pumps with each beat.</li><li><b>Oxygen delivery</b> is blood flow multiplied by oxygen content. A rise in blood pressure alone doesn’t tell you whether delivery has improved.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="hemorrhage-examples">Compare blood loss and fluids</h2></div>
-<p>Blood and saline both restore volume, but only blood replaces red cells. Check pulse and pressure even if SpO₂ looks normal.</p>
+<p>A liter of saline and a liter of whole blood can raise stroke volume by the same amount. Whole blood delivers more oxygen because it also replaces lost red cells.</p>
 <!-- STATS fluids -->
 <p>At 97% SpO₂ without added fluids or positive pressure, blood loss reduces stroke volume and delivery.</p><div class="scroll" tabindex="0" role="region" aria-label="Blood loss and oxygen delivery">
 <table class="t"><thead><tr><th scope="col">Blood loss</th><th scope="col">Blood</th><th scope="col">HR (BPM)</th><th scope="col">Stroke volume</th><th scope="col">DO₂</th></tr></thead><tbody>
