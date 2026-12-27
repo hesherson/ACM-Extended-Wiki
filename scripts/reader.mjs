@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // box while none of its text is readable.
 export async function checkGuideLayout(page) {
   const file = new URL(page.url()).pathname.split('/').pop();
-  if (['index.html', 'quick-reference.html', 'glossary.html', 'medications.html'].includes(file)) return;
+  if (['index.html', 'quick-reference.html', 'glossary.html', 'items.html', 'medications.html'].includes(file)) return;
   assert.equal(await page.locator('[data-read-all], .reader-turn, .single-topic').count(), 0, file + ': no paging controls');
   const sections = await page.locator('main .sec').evaluateAll(items => items.map(section => {
     const heading = section.querySelector('.sec-head :is(h2,h3)');

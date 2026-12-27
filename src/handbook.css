@@ -135,8 +135,8 @@
   .side .side-head {padding:1.28rem .22rem 1.1rem;flex:none}
   .side .tb-wrap {width:100%;flex:none}
   .side .tb-res {position:fixed}
-  .side .shortcuts {display:grid;gap:0;flex:none;margin:.87rem 0 0;padding-bottom:.85rem;border-bottom:1px solid var(--rule)}
-  .side .shortcuts a {display:flex;align-items:center;gap:.83rem;padding:.59rem .68rem;line-height:1.35}
+  .side .shortcuts {display:grid;gap:0;flex:none;margin:.68rem 0 0;padding-bottom:.65rem;border-bottom:1px solid var(--rule)}
+  .side .shortcuts a {display:flex;align-items:center;gap:.83rem;padding:.48rem .68rem;line-height:1.35}
   .side .shortcuts svg {flex:none;color:var(--label)}
   .side .shortcuts a.on svg {color:var(--accent)}
   .side .nav.library {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.8rem 0 0;padding:0 .8rem 1rem 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}

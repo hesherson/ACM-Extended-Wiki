@@ -82,7 +82,7 @@ async function checkNavigation(page, width) {
   }
   assert(await side.locator('#q').isVisible(), 'Search belongs in the sidebar');
   assert(await side.locator('.shortcuts a[href="medications.html"]').isVisible());
-  assert.equal(await links.count(), 28);
+  assert.equal(await links.count(), 29);
   const groups = side.locator('.nav .nav-topic');
   assert.equal(await groups.count(), 8);
   assert.equal(await side.locator('.nav a:visible').count(), 0, 'Only shortcuts are expanded on the medication page');
@@ -90,7 +90,7 @@ async function checkNavigation(page, width) {
   const guideIndex = page.locator('dialog.guide-index[open]');
   assert.equal(await guideIndex.locator('.guide-column').count(), 9);
   const destinations = await guideIndex.locator('a').evaluateAll(items => items.map(el => el.href));
-  assert.equal(new Set(destinations).size, 32);
+  assert.equal(new Set(destinations).size, 34);
   assert(await guideIndex.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await page.keyboard.press('Escape');
   await guideIndex.waitFor({ state:'hidden' });
@@ -102,7 +102,11 @@ async function checkNavigation(page, width) {
     assert.equal(await openGroups.count(), i + 1, 'Opening a topic must leave earlier topics open');
     const visible = group.locator('a:visible');
     const count = await visible.count();
-    assert(count >= 2 && count <= 4, 'Topics use small groups of related guides');
+    if (await group.locator('a[href="clotting.html"]').count()) {
+      assert.equal(count, 5, 'Bleeding and Rhythms includes Clotting');
+    } else {
+      assert(count >= 2 && count <= 4, 'Topics use small groups of related guides');
+    }
     assert(await visible.evaluateAll(items => items.every(el => {
       const style = getComputedStyle(el);
       const indent = parseFloat(style.textIndent);

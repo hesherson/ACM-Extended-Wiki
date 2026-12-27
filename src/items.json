@@ -1,0 +1,4268 @@
+{
+  "Bleeding & dressings": [
+    {
+      "title": "CAT Tourniquet",
+      "use": "Stops bleeding below the tourniquet on an arm or leg.",
+      "guide": "bleeding.html",
+      "tags": "limb",
+      "variants": [
+        {
+          "key": "ACE_tourniquet",
+          "name": "Tourniquet (CAT)",
+          "image": "img/items/tourniquet_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pressure Bandage",
+      "use": "Covers an open wound. You can apply it to yourself.",
+      "guide": "bleeding.html",
+      "variants": [
+        {
+          "key": "ACME_PressureBandage",
+          "name": "Pressure Bandage",
+          "image": "img/items/pressurebandage.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Emergency Trauma Dressing",
+      "use": "Covers several wounds on a teammate. Large wounds are less likely to reopen.",
+      "guide": "bleeding.html",
+      "tags": "ETD",
+      "variants": [
+        {
+          "key": "ACME_EmergencyTraumaDressing",
+          "name": "Emergency Trauma Dressing",
+          "image": "img/items/etd.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Elastic Wrap",
+      "use": "Secures dressings, clots and splints so they stay in place.",
+      "guide": "clotting.html#secure-a-clot",
+      "variants": [
+        {
+          "key": "ACME_ElasticWrap",
+          "name": "Elastic Wrap",
+          "image": "img/items/elasticbandage_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Combat Gauze",
+      "use": "Packs a groin or armpit wound. Cover the packing to stop the remaining bleed.",
+      "guide": "bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "tags": "junctional",
+      "variants": [
+        {
+          "key": "ACME_CombatGauze",
+          "name": "Combat Gauze",
+          "image": "img/items/combat_gauze_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "XStat 30",
+      "use": "Expanding sponges stop groin or armpit bleeding. You cannot remove them in the field.",
+      "guide": "bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "tags": "junctional",
+      "variants": [
+        {
+          "key": "ACME_XStat",
+          "name": "XStat 30",
+          "image": "img/items/xstat_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AAJT-S",
+      "use": "Stops groin or armpit bleeding and blocks IV and IO flow in the affected limb.",
+      "guide": "bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "tags": "abdominal aortic junctional tourniquet",
+      "variants": [
+        {
+          "key": "ACME_AAJT_S",
+          "name": "NAR AAJT-S",
+          "image": "img/items/aajt-s_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Surgical Kit",
+      "use": "Stitches dressed or clotted wounds to keep them closed.",
+      "guide": "clotting.html#secure-a-clot",
+      "variants": [
+        {
+          "key": "ACE_surgicalKit",
+          "name": "Surgical Kit",
+          "image": "img/items/surgicalkit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Suture",
+      "use": "Supplies thread when the mission requires sutures for stitching.",
+      "guide": "clotting.html#secure-a-clot",
+      "variants": [
+        {
+          "key": "ACE_suture",
+          "name": "Suture",
+          "image": "img/items/suture_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SAM Splint",
+      "use": "Immobilizes a fractured limb. An elastic wrap keeps the splint secure.",
+      "guide": "bleeding.html",
+      "variants": [
+        {
+          "key": "ACME_SAMSplint",
+          "name": "SAM Splint",
+          "image": "img/items/samsplint.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "HPMK-I",
+      "use": "Insulates and warms the casualty to slow heat loss and help clotting.",
+      "guide": "bleeding.html#hypothermia-amp-active-rewarming-hpmk",
+      "tags": "hypothermia warming blanket",
+      "variants": [
+        {
+          "key": "ACME_HPMK",
+          "name": "NAR HPMK",
+          "image": "img/items/icon_hpmk_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Eden > ACME > Hypothermia"
+          ]
+        }
+      ]
+    }
+  ],
+  "Airway": [
+    {
+      "title": "OPA",
+      "use": "Holds a mildly collapsed airway open through the mouth. Vomiting ejects it.",
+      "guide": "airway.html",
+      "tags": "oropharyngeal airway",
+      "variants": [
+        {
+          "key": "ACME_OPA",
+          "name": "OPA",
+          "image": "img/items/opa_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "NPA",
+      "use": "Supports a mildly collapsed airway through the nose and stays in during vomiting.",
+      "guide": "airway.html",
+      "tags": "nasopharyngeal airway",
+      "variants": [
+        {
+          "key": "ACME_NPA",
+          "name": "NPA",
+          "image": "img/items/npa_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "iGel",
+      "use": "Keeps the airway open even with severe collapse and accepts a BVM.",
+      "guide": "airway.html",
+      "tags": "igel supraglottic",
+      "variants": [
+        {
+          "key": "ACME_IGel",
+          "name": "i-gel",
+          "image": "img/items/igel_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Disposable Suction Bag",
+      "use": "Clears blood or vomit from the mouth for one use.",
+      "guide": "airway.html#suction-controls-and-sweep",
+      "variants": [
+        {
+          "key": "ACME_SuctionBag",
+          "name": "Emergency Disposable Suction Bag",
+          "image": "img/items/suctionbag_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ACCUVAC",
+      "use": "Provides continuous suction to clear blood or vomit during intubation.",
+      "guide": "airway.html#suction-controls-and-sweep",
+      "variants": [
+        {
+          "key": "ACME_ACCUVAC",
+          "name": "ACCUVAC",
+          "image": "img/items/icon_accuvac_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate",
+            "Eden > ACME > Suction"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Laryngoscope",
+      "use": "Lifts the tongue so you can see the vocal cords and place the tube.",
+      "guide": "airway.html#endotracheal-tube-checks",
+      "variants": [
+        {
+          "key": "ACME_Laryngoscope",
+          "name": "Laryngoscope",
+          "image": "img/items/laryngoscope_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Endotracheal Tube",
+      "use": "Carries breaths into the trachea. The inflated cuff seals the airway.",
+      "guide": "airway.html#endotracheal-tube-checks",
+      "tags": "ETT intubation",
+      "variants": [
+        {
+          "key": "ACME_ETTube",
+          "name": "Endotracheal Tube",
+          "image": "img/items/et_tube_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cric Kit",
+      "use": "Creates an airway through the neck when the upper airway is blocked.",
+      "guide": "airway.html",
+      "tags": "cricothyrotomy",
+      "variants": [
+        {
+          "key": "ACME_CricKit",
+          "name": "Cric Kit",
+          "image": "img/items/crickit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    }
+  ],
+  "Breathing & oxygen": [
+    {
+      "title": "Pocket BVM",
+      "use": "Delivers one breath per squeeze. The stored mask unfolds on first use.",
+      "guide": "airway.html",
+      "tags": "bag valve mask ventilation",
+      "variants": [
+        {
+          "key": "ACME_PocketBVM_Stored",
+          "name": "Pocket BVM (Stored)",
+          "image": "img/items/pocketbvm_stored_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_PocketBVM",
+          "name": "Pocket BVM",
+          "image": "img/items/pocketbvm_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bag Valve Mask",
+      "use": "Provides manual breaths in missions that still issue the original mask.",
+      "guide": "airway.html",
+      "tags": "BVM",
+      "variants": [
+        {
+          "key": "ACME_BVM",
+          "name": "Bag-Valve-Mask",
+          "image": "img/items/bvm_ca.png",
+          "where": [
+            "Mission supplied"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Nonrebreather Mask",
+      "use": "Supplies oxygen from a tank while the casualty breathes on their own.",
+      "guide": "airway.html",
+      "tags": "NRB",
+      "variants": [
+        {
+          "key": "ACME_NRBMask",
+          "name": "Non-Rebreather Mask",
+          "image": "img/items/nrbmask_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Oxygen Tank",
+      "use": "Supplies oxygen to the mask, BVM or Ventway. The M9 holds 255 L and the D holds 425 L.",
+      "guide": "airway.html",
+      "tags": "cylinder",
+      "variants": [
+        {
+          "key": "ACME_OxygenTank_255",
+          "name": "Oxygen Tank (M9)",
+          "image": "img/items/oxygentank_m9_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_OxygenTank_425",
+          "name": "Oxygen Tank (D)",
+          "image": "img/items/oxygentank_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Empty Oxygen Tank",
+      "use": "An empty cylinder supplies no oxygen. Replace it to restore flow.",
+      "guide": "airway.html",
+      "variants": [
+        {
+          "key": "ACME_OxygenTank_255_Empty",
+          "name": "Oxygen Tank (M9, Empty)",
+          "image": "img/items/oxygentank_m9_ca.png",
+          "where": [
+            "After oxygen runs out"
+          ]
+        },
+        {
+          "key": "ACME_OxygenTank_425_Empty",
+          "name": "Oxygen Tank (D, Empty)",
+          "image": "img/items/oxygentank_ca.png",
+          "where": [
+            "After oxygen runs out"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ventway Sparrow",
+      "use": "Delivers automatic breaths or assists the casualty’s own breathing.",
+      "guide": "ventilator.html",
+      "tags": "ventilator robust",
+      "variants": [
+        {
+          "key": "ACME_Ventilator",
+          "name": "Ventway Sparrow Robust",
+          "image": "img/items/icon_ventway_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Eden > ACME > Ventilation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ventway Battery",
+      "use": "Powers the ventilator away from vehicle power.",
+      "guide": "ventilator.html#battery-and-vehicle-power",
+      "variants": [
+        {
+          "key": "ACME_VentBattery",
+          "name": "Ventway Sparrow Battery",
+          "image": "img/items/ventway_sparrow_robust_battery_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ventway Mixer & Circuit",
+      "use": "The mixer blends air and oxygen. The circuit carries breaths to the casualty.",
+      "guide": "ventilator.html",
+      "variants": [
+        {
+          "key": "ACME_VentwaySparrow_MixerCircuit",
+          "name": "Ventway Sparrow Robust, FiO2 Mixer, Patient Circuit",
+          "image": "img/gear/ventwaysparrow_mixercircuit.png",
+          "where": [
+            "Eden > ACME > Ventilation"
+          ]
+        }
+      ]
+    }
+  ],
+  "Chest injuries": [
+    {
+      "title": "Chest Seal",
+      "use": "Covers a hole in the chest wall to stop air entering through the wound.",
+      "guide": "airway.html#chest-seals-and-thoracostomy",
+      "variants": [
+        {
+          "key": "ACME_ChestSeal",
+          "name": "Chest Seal",
+          "image": "img/items/chestseal_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "NCD Kit",
+      "use": "Vents trapped air from the selected side of the chest through a needle.",
+      "guide": "airway.html#needle-decompression",
+      "tags": "needle decompression pneumothorax",
+      "variants": [
+        {
+          "key": "ACME_NCDKit",
+          "name": "NCD Kit",
+          "image": "img/items/ncdkit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "NAR SPEAR",
+      "use": "Releases trapped air through a needle placed in the chest procedure window.",
+      "guide": "airway.html#needle-decompression",
+      "tags": "NCD pneumothorax",
+      "variants": [
+        {
+          "key": "ACME_NARSPEAR",
+          "name": "NAR SPEAR",
+          "image": "img/items/nar_spear_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Thoracostomy Kit",
+      "use": "Opens the chest wall to release trapped air and allow chest tube placement.",
+      "guide": "airway.html#chest-seals-and-thoracostomy",
+      "variants": [
+        {
+          "key": "ACME_ThoracostomyKit",
+          "name": "Thoracostomy Kit",
+          "image": "img/items/thoracostomykit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chest Tube Kit",
+      "use": "Drains air and blood through an existing thoracostomy.",
+      "guide": "airway.html#chest-seals-and-thoracostomy",
+      "tags": "hemothorax pneumothorax",
+      "variants": [
+        {
+          "key": "ACME_ChestTubeKit",
+          "name": "Chest Tube Kit",
+          "image": "img/items/chesttubekit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    }
+  ],
+  "Assessment & monitors": [
+    {
+      "title": "Stethoscope",
+      "use": "Lets you listen to the heart and compare breath sounds in each lung.",
+      "guide": "airway.html#quick-assessment",
+      "tags": "auscultation",
+      "variants": [
+        {
+          "key": "ACME_Stethoscope",
+          "name": "Stethoscope",
+          "image": "img/items/stethoscope_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pulse Oximeter",
+      "use": "Displays pulse rate and oxygen saturation on the selected limb.",
+      "guide": "monitors.html",
+      "tags": "SpO2 oxygen",
+      "variants": [
+        {
+          "key": "ACME_PulseOximeter",
+          "name": "Pulse Oximeter",
+          "image": "img/items/pulseoximeter_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pressure Cuff",
+      "use": "Measures blood pressure on a limb.",
+      "guide": "monitors.html",
+      "tags": "NIBP BP",
+      "variants": [
+        {
+          "key": "ACME_PressureCuff",
+          "name": "Pressure Cuff",
+          "image": "img/items/pressurecuff_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SureTemp Plus 690",
+      "use": "Measures body temperature to check for fever or hypothermia.",
+      "guide": "monitors.html",
+      "tags": "thermometer",
+      "variants": [
+        {
+          "key": "ACME_Thermometer",
+          "name": "SureTemp Plus 690",
+          "image": "img/items/suretemp690_thermometer_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "EMMA Capnograph",
+      "use": "Measures exhaled CO₂ and breathing rate at the airway.",
+      "guide": "airway.html#capnography-explorer",
+      "tags": "capnography etco2",
+      "variants": [
+        {
+          "key": "ACME_EMMA",
+          "name": "EMMA Capnograph",
+          "image": "img/items/emma_etco2_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 07 (AIRWAY)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AED",
+      "use": "Analyzes the heart rhythm and prompts a shock when appropriate.",
+      "guide": "circulation.html",
+      "tags": "automated external defibrillator",
+      "variants": [
+        {
+          "key": "ACME_AED",
+          "name": "Automated External Defibrillator",
+          "image": "img/items/aed_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tempus Pro",
+      "use": "Displays vital signs and waveforms from connected sensors.",
+      "guide": "monitors.html#tempus-tour",
+      "variants": [
+        {
+          "key": "ACME_TempusPro_Item",
+          "name": "Tempus Pro Monitor",
+          "image": "img/items/tempus_icon_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Eden > Things > Electronics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tempus Pro Mount",
+      "use": "Holds a Tempus Pro placed within 2.5 m.",
+      "guide": "monitors.html",
+      "variants": [
+        {
+          "key": "ACME_TempusPro_Mount",
+          "name": "Tempus Pro Field Mount",
+          "image": "img/gear/tempuspro_mount.png",
+          "where": [
+            "Eden > Things > Storage"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tempus LS",
+      "use": "Delivers shocks, synchronized cardioversion and pacing.",
+      "guide": "monitors.html#tempus-tour",
+      "variants": [
+        {
+          "key": "ACME_TempusLS_Item",
+          "name": "Tempus LS Defibrillator",
+          "image": "img/items/tempusls_icon_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Eden > Things > Electronics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tempus LS Mount",
+      "use": "Holds a Tempus LS placed within 2.5 m.",
+      "guide": "monitors.html",
+      "variants": [
+        {
+          "key": "ACME_TempusLS_Mount",
+          "name": "Tempus LS Field Mount",
+          "image": "img/gear/tempusls_mount.png",
+          "where": [
+            "Eden > Things > Storage"
+          ]
+        }
+      ]
+    }
+  ],
+  "IV & IO access": [
+    {
+      "title": "IV Start Kit",
+      "use": "Packs two catheters, a BOA, prep pad, dressing, lock, extension and flush.",
+      "guide": "access.html",
+      "tags": "14G 16G 18G 20G",
+      "variants": [
+        {
+          "key": "ACME_IVStartKit_14g",
+          "name": "IV Start Kit (14G)",
+          "image": "img/items/iv_start_kit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_IVStartKit_16g",
+          "name": "IV Start Kit (16G)",
+          "image": "img/items/iv_start_kit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_IVStartKit_18g",
+          "name": "IV Start Kit (18G)",
+          "image": "img/items/iv_start_kit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_IVStartKit_20g",
+          "name": "IV Start Kit (20G)",
+          "image": "img/items/iv_start_kit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "14G IV Catheter",
+      "use": "Allows up to 375 mL/min before flow modifiers. Needs the most precise placement.",
+      "guide": "access.html#gauge-selection",
+      "tags": "cannula gauge",
+      "variants": [
+        {
+          "key": "ACME_IV_14g",
+          "name": "14g IV",
+          "image": "img/items/iv_14g_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "16G IV Catheter",
+      "use": "Allows up to 250 mL/min before flow modifiers. Allows rapid fluid replacement.",
+      "guide": "access.html#gauge-selection",
+      "tags": "cannula gauge",
+      "variants": [
+        {
+          "key": "ACME_IV_16g",
+          "name": "16g IV",
+          "image": "img/items/iv_16g_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "18G IV Catheter",
+      "use": "Allows up to 137.5 mL/min before flow modifiers. Fits a smaller vein.",
+      "guide": "access.html#gauge-selection",
+      "tags": "cannula gauge",
+      "variants": [
+        {
+          "key": "ACME_IV_18g",
+          "name": "18g IV",
+          "image": "img/items/iv_18g_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "20G IV Catheter",
+      "use": "Allows up to 87.5 mL/min before flow modifiers. Has the widest placement tolerance.",
+      "guide": "access.html#gauge-selection",
+      "tags": "cannula gauge",
+      "variants": [
+        {
+          "key": "ACME_IV_20g",
+          "name": "20g IV",
+          "image": "img/items/iv_20g_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "BOA Band",
+      "use": "Fills the veins below the band to make IV placement easier.",
+      "guide": "access.html",
+      "variants": [
+        {
+          "key": "ACME_NARBOA",
+          "name": "NAR BOA Constricting Band",
+          "image": "img/items/nar_boa_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Alcohol Prep Pad",
+      "use": "Cleans the selected IV site before needle insertion.",
+      "guide": "access.html",
+      "variants": [
+        {
+          "key": "ACME_AlcoholPrepPad",
+          "name": "Alcohol Prep Pad",
+          "image": "img/items/alcohol_pad_left_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Saline Lock",
+      "use": "Adds a port to the IV catheter for medication and fluid lines.",
+      "guide": "access.html#field-iv",
+      "variants": [
+        {
+          "key": "ACME_SalineLock",
+          "name": "Saline Lock",
+          "image": "img/items/icon_lock_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "IV Extension Set",
+      "use": "Extends the line from the catheter or saline lock so you can reach the port.",
+      "guide": "access.html",
+      "variants": [
+        {
+          "key": "ACME_IVExtension",
+          "name": "IV Extension Set",
+          "image": "img/items/icon_extension_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tegaderm",
+      "use": "Secures the IV catheter with a clear adhesive dressing.",
+      "guide": "access.html",
+      "variants": [
+        {
+          "key": "ACME_Tegaderm",
+          "name": "Tegaderm (Transparent IV Dressing)",
+          "image": "img/items/icon_dressing_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Saline Flush",
+      "use": "Checks the line for blood return and clears medication left after a push.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "variants": [
+        {
+          "key": "ACME_SalineFlush_10",
+          "name": "Saline Flush (10ml)",
+          "image": "img/items/salineflush_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "EZ IO",
+      "use": "Provides access through the upper arm or shin when a vein is hard to reach.",
+      "guide": "access.html#io-access",
+      "tags": "intraosseous humeral tibial",
+      "variants": [
+        {
+          "key": "ACME_IO_EZ",
+          "name": "EZ-IO",
+          "image": "img/items/io_ez_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "FAST1 IO",
+      "use": "Provides access through the sternum even when limb tourniquets block flow.",
+      "guide": "access.html#io-access",
+      "tags": "intraosseous sternal",
+      "variants": [
+        {
+          "key": "ACME_IO_FAST",
+          "name": "FAST1 IO",
+          "image": "img/items/io_fast1_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    }
+  ],
+  "IV lines & equipment": [
+    {
+      "title": "IV Line",
+      "use": "Connects a fluid bag to an IV or IO site and controls the drip rate.",
+      "guide": "iv-sets.html#hang-bag",
+      "tags": "tubing qtts administration set",
+      "variants": [
+        {
+          "key": "ACME_IVLine",
+          "name": "IV Line (Administration Set) (QTTS)",
+          "image": "img/items/iv_line_qtts_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Y Blood Tubing",
+      "use": "Connects blood and a saline reserve so you can flush between units.",
+      "guide": "iv-sets.html#y-set",
+      "variants": [
+        {
+          "key": "ACME_YTubing",
+          "name": "Y-Type Blood Tubing Set (QTTS)",
+          "image": "img/items/y_tubing_qtts_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pressure Infuser",
+      "use": "Squeezes a hanging bag to increase the infusion rate.",
+      "guide": "iv-sets.html#hang-bag",
+      "tags": "rapid transfuser pump",
+      "variants": [
+        {
+          "key": "ACME_PressureInfuser",
+          "name": "Pressure Infuser Bag",
+          "image": "img/items/pressure_infuser_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "LifeWarmer Quantum",
+      "use": "Warms fluid in the line to limit cooling during a transfusion.",
+      "guide": "iv-sets.html#hang-bag",
+      "tags": "blood warmer",
+      "variants": [
+        {
+          "key": "ACME_BloodWarmer",
+          "name": "LifeWarmer Quantum",
+          "image": "img/items/quantum_bloodwarmer_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Prepared IV Set",
+      "use": "Keeps the tubing attached so you can connect the bag later.",
+      "guide": "iv-sets.html#hang-bag",
+      "variants": [
+        {
+          "key": "ACME_PreparedIVSet",
+          "name": "Prepared IV Set",
+          "image": "img/items/iv_line_qtts_ca.png",
+          "where": [
+            "After spiking a bag"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unspiked Fluid Bag",
+      "use": "Keeps the remaining fluid or mixture. It needs a new IV line.",
+      "guide": "iv-sets.html#hang-bag",
+      "variants": [
+        {
+          "key": "ACME_UnspikedBag",
+          "name": "Fluid Bag (IV Line Required)",
+          "image": "img/items/iv_line_qtts_ca.png",
+          "where": [
+            "After removing the tubing"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "IV Stand",
+      "use": "Holds raised fluid bags beside the casualty.",
+      "guide": "iv-sets.html#hang-bag",
+      "tags": "pole intravenous drip stand",
+      "variants": [
+        {
+          "key": "Land_IntravenStand_01_empty_F",
+          "name": "IV Stand (Empty)",
+          "image": "img/gear/land_intravenstand_01_empty_f.png",
+          "where": [
+            "Eden > Things > Medicine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Talon IV Pole",
+      "use": "Holds fluid bags on a Talon II during transport.",
+      "guide": "transport.html#care-in-motion",
+      "variants": [
+        {
+          "key": "ACME_Talon_IVPole",
+          "name": "NAR adjustable IV pole",
+          "image": "img/gear/talon_open.png",
+          "where": [
+            "Talon II > IV pole"
+          ]
+        }
+      ]
+    }
+  ],
+  "Fluids": [
+    {
+      "title": "Normal Saline",
+      "use": "Replaces fluid, flushes lines and carries mixed medication. Large volumes can worsen acidosis.",
+      "guide": "fluids.html#normal-saline",
+      "tags": "0.9% sodium chloride crystalloid",
+      "variants": [
+        {
+          "key": "ACME_SalineBag_50",
+          "name": "Saline IV (50mL)",
+          "image": "img/items/salineiv_50ml_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)"
+          ]
+        },
+        {
+          "key": "ACME_SalineBag_100",
+          "name": "Saline IV (100mL)",
+          "image": "img/items/salineiv_100ml_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)"
+          ]
+        },
+        {
+          "key": "ACE_salineIV_250",
+          "name": "Saline IV (250ml)",
+          "image": "img/items/salineiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACE_salineIV_500",
+          "name": "Saline IV (500ml)",
+          "image": "img/items/salineiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACE_salineIV",
+          "name": "Saline IV (1000ml)",
+          "image": "img/items/salineiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "PlasmaLyte-A",
+      "use": "Replaces fluid and reduces metabolic acidosis. The game counts its volume as saline.",
+      "guide": "fluids.html#plasmalyte-a",
+      "tags": "balanced crystalloid",
+      "variants": [
+        {
+          "key": "ACME_PlasmaLyteBag_100",
+          "name": "Plasma-Lyte A (100mL)",
+          "image": "img/items/plasmalyte-a_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)"
+          ]
+        },
+        {
+          "key": "ACME_PlasmaLyteBag_250",
+          "name": "Plasma-Lyte A (250mL)",
+          "image": "img/items/plasmalyte-a_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)"
+          ]
+        },
+        {
+          "key": "ACME_PlasmaLyteBag_500",
+          "name": "Plasma-Lyte A (500mL)",
+          "image": "img/items/plasmalyte-a_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)"
+          ]
+        },
+        {
+          "key": "ACME_PlasmaLyteBag",
+          "name": "Plasma-Lyte A (1000mL)",
+          "image": "img/items/plasmalyte-a_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Plasma",
+      "use": "Restores volume and supplies platelets to help wounds clot. It contains no red cells.",
+      "guide": "fluids.html#plasma",
+      "variants": [
+        {
+          "key": "ACE_plasmaIV_500",
+          "name": "Plasma IV (500ml)",
+          "image": "img/items/plasmaiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACE_plasmaIV_250",
+          "name": "Plasma IV (250ml)",
+          "image": "img/items/plasmaiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACE_plasmaIV",
+          "name": "Plasma IV (1000ml)",
+          "image": "img/items/plasmaiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hypertonic Saline 3%",
+      "use": "Lowers pressure inside the skull and raises sodium.",
+      "guide": "fluids.html#hypertonic-saline",
+      "tags": "HTS premix",
+      "variants": [
+        {
+          "key": "ACME_HTSBag",
+          "name": "Hypertonic Saline 3% (250mL)",
+          "image": "img/items/htsiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mannitol 20% Bag",
+      "use": "Lowers pressure inside the skull without raising sodium.",
+      "guide": "fluids.html#mannitol",
+      "tags": "premix",
+      "variants": [
+        {
+          "key": "ACME_MannitolBag",
+          "name": "Mannitol 20% (500mL)",
+          "image": "img/items/mannitolbag_iv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Magnesium Sulfate Bag",
+      "use": "Can stop torsades de pointes and prevent it from returning.",
+      "guide": "fluids.html#magnesium",
+      "tags": "premix",
+      "variants": [
+        {
+          "key": "ACME_MagnesiumBag",
+          "name": "Magnesium Sulfate (2g / 50mL)",
+          "image": "img/items/mgbag_50ml_iv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Esmolol Bag",
+      "use": "Slows the heart during rapid atrial fibrillation.",
+      "guide": "fluids.html#esmolol",
+      "tags": "AFib premix",
+      "variants": [
+        {
+          "key": "ACME_EsmololBag",
+          "name": "Esmolol 2500mg/250ml (10mg/ml)",
+          "image": "img/items/esmololbagiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    }
+  ],
+  "Blood & storage": [
+    {
+      "title": "Stored Whole Blood",
+      "use": "Compatible blood replaces lost volume and red cells as soon as it enters circulation.",
+      "guide": "fluids.html#stored-blood",
+      "tags": "transfusion blood type packed blood bag",
+      "variants": [
+        {
+          "key": "ACME_BloodBag_ON_500",
+          "name": "Blood Bag O- (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_ON_250",
+          "name": "Blood Bag O- (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_ON_1000",
+          "name": "Blood Bag O- (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_O_500",
+          "name": "Blood Bag O+ (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_O_250",
+          "name": "Blood Bag O+ (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_O_1000",
+          "name": "Blood Bag O+ (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_AN_500",
+          "name": "Blood Bag A- (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_AN_250",
+          "name": "Blood Bag A- (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_AN_1000",
+          "name": "Blood Bag A- (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_A_500",
+          "name": "Blood Bag A+ (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_A_250",
+          "name": "Blood Bag A+ (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_A_1000",
+          "name": "Blood Bag A+ (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_BN_500",
+          "name": "Blood Bag B- (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_BN_250",
+          "name": "Blood Bag B- (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_BN_1000",
+          "name": "Blood Bag B- (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_B_500",
+          "name": "Blood Bag B+ (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_B_250",
+          "name": "Blood Bag B+ (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_B_1000",
+          "name": "Blood Bag B+ (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_ABN_500",
+          "name": "Blood Bag AB- (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_ABN_250",
+          "name": "Blood Bag AB- (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_ABN_1000",
+          "name": "Blood Bag AB- (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_AB_500",
+          "name": "Blood Bag AB+ (500ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Blood Fridge"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_AB_250",
+          "name": "Blood Bag AB+ (250ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        },
+        {
+          "key": "ACME_BloodBag_AB_1000",
+          "name": "Blood Bag AB+ (1000ml)",
+          "image": "img/items/bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Field Blood Transfusion Kit",
+      "use": "Collects blood from a donor for a fresh transfusion.",
+      "guide": "fluids.html#fresh-blood",
+      "tags": "FBTK draw",
+      "variants": [
+        {
+          "key": "ACME_FieldBloodTransfusionKit_500",
+          "name": "Field Blood Transfusion Kit (500ml)",
+          "image": "img/items/fieldbloodtransfusionkit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_FieldBloodTransfusionKit_250",
+          "name": "Field Blood Transfusion Kit (250ml)",
+          "image": "img/items/fieldbloodtransfusionkit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fresh Whole Blood",
+      "use": "Replaces volume and red cells. Fresh blood can speed up conversion of plasma and saline to blood.",
+      "guide": "fluids.html#fresh-blood",
+      "variants": [
+        {
+          "key": "ACME_FreshBloodBag_500",
+          "name": "Fresh Blood Bag (500ml)",
+          "image": "img/items/fieldbloodtransfusionkit_full_ca.png",
+          "where": [
+            "Filled transfusion kit"
+          ]
+        },
+        {
+          "key": "ACME_FreshBloodBag_250",
+          "name": "Fresh Blood Bag (250ml)",
+          "image": "img/items/fieldbloodtransfusionkit_full_ca.png",
+          "where": [
+            "Filled transfusion kit"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Spoiled Blood",
+      "use": "Blood that expired or lost refrigeration. Discard it.",
+      "guide": "iv-sets.html#cold-chain",
+      "variants": [
+        {
+          "key": "ACME_SpoiledBlood",
+          "name": "Blood Bag (SPOILED)",
+          "image": "img/items/spoiled_bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items",
+            "Expired blood bag"
+          ]
+        },
+        {
+          "key": "ACME_SpoiledBlood_250",
+          "name": "Spoiled Blood (250 mL)",
+          "image": "img/items/spoiled_bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items",
+            "Expired blood bag"
+          ]
+        },
+        {
+          "key": "ACME_SpoiledBlood_500",
+          "name": "Spoiled Blood (500 mL)",
+          "image": "img/items/spoiled_bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items",
+            "Expired blood bag"
+          ]
+        },
+        {
+          "key": "ACME_SpoiledBlood_1000",
+          "name": "Spoiled Blood (1000 mL)",
+          "image": "img/items/spoiled_bloodiv_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items",
+            "Expired blood bag"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1U Blood Cooler",
+      "use": "Keeps up to 500 mL of blood cold during transport.",
+      "guide": "iv-sets.html#cold-chain",
+      "variants": [
+        {
+          "key": "ACME_BloodCooler_CSWB1U",
+          "name": "Golden Hour CSWB-1U",
+          "image": "img/items/icon_bloodcooler1u_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Eden > ACME > Blood Transport"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2U Blood Cooler",
+      "use": "Keeps up to 1000 mL of blood cold during transport.",
+      "guide": "iv-sets.html#cold-chain",
+      "variants": [
+        {
+          "key": "ACME_BloodCooler_CSWB2U",
+          "name": "Golden Minute CSWB-2U",
+          "image": "img/items/icon_bloodcooler2u_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Eden > ACME > Blood Transport"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "4U Blood Cooler",
+      "use": "Keeps up to 2000 mL of blood cold during transport.",
+      "guide": "iv-sets.html#cold-chain",
+      "variants": [
+        {
+          "key": "ACME_BloodCooler_CSWB4U",
+          "name": "Golden Hour CSWB-4U",
+          "image": "img/items/icon_bloodcooler4u_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 08 (BLOOD)",
+            "Eden > ACME > Blood Transport"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Blood Fridge",
+      "use": "Stores and dispenses 500 mL bags by blood type.",
+      "guide": "zeus.html#using-the-fridge",
+      "variants": [
+        {
+          "key": "ACME_BloodFridge_Closed",
+          "name": "Blood Fridge",
+          "image": "img/gear/bloodfridge.png",
+          "where": [
+            "Zeus > ACM Extended > Place Blood Fridge"
+          ]
+        }
+      ]
+    }
+  ],
+  "Syringes": [
+    {
+      "title": "Empty Syringe",
+      "use": "Draws a measured dose from a vial for injection or mixing.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "tags": "narc box",
+      "variants": [
+        {
+          "key": "ACME_Syringe_1",
+          "name": "Syringe (1ml)",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3",
+          "name": "Syringe (3ml)",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5",
+          "name": "Syringe (5ml)",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10",
+          "name": "Syringe (10ml)",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 06 (IV FLUIDS)",
+            "Medical Chest 03 (OR)",
+            "Medical Chest 08 (BLOOD)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Prepared Syringe",
+      "use": "Stores a measured dose for later use.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "tags": "narc box",
+      "variants": [
+        {
+          "key": "ACME_PreparedSyringe_1",
+          "name": "Prepared Syringe (1 mL)",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After preparing a syringe"
+          ]
+        },
+        {
+          "key": "ACME_PreparedSyringe_3",
+          "name": "Prepared Syringe (3 mL)",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After preparing a syringe"
+          ]
+        },
+        {
+          "key": "ACME_PreparedSyringe_5",
+          "name": "Prepared Syringe (5 mL)",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After preparing a syringe"
+          ]
+        },
+        {
+          "key": "ACME_PreparedSyringe_10",
+          "name": "Prepared Syringe (10 mL)",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After preparing a syringe"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1 mL Drawn Syringe",
+      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "tags": "narc box filled",
+      "variants": [
+        {
+          "key": "ACME_Syringe_1_Adenosine",
+          "name": "Syringe (1ml) [Adenosine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Amiodarone",
+          "name": "Syringe (1ml) [Amiodarone]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Atropine",
+          "name": "Syringe (1ml) [Atropine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_CalciumChloride",
+          "name": "Syringe (1ml) [Calcium Chloride]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_CalciumGluconate",
+          "name": "Syringe (1ml) [CalciumGluconate]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Ceftriaxone",
+          "name": "Syringe (1ml) [Ceftriaxone]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Dimercaprol",
+          "name": "Syringe (1ml) [Dimercaprol]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Epinephrine",
+          "name": "Syringe (1ml) [Epinephrine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_EpinephrineCardiac",
+          "name": "Syringe (1 mL) [Epinephrine 1:10,000]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Ertapenem",
+          "name": "Syringe (1ml) [Ertapenem]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Esmolol",
+          "name": "Syringe (1ml) [Esmolol]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Fentanyl",
+          "name": "Syringe (1ml) [Fentanyl]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Hyaluronidase",
+          "name": "Syringe (1ml) [Hyaluronidase]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Ketamine",
+          "name": "Syringe (1ml) [Ketamine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Lidocaine",
+          "name": "Syringe (1ml) [Lidocaine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Midazolam",
+          "name": "Syringe (1ml) [Midazolam]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Morphine",
+          "name": "Syringe (1ml) [Morphine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Norepinephrine",
+          "name": "Syringe (1ml) [Norepinephrine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Ondansetron",
+          "name": "Syringe (1ml) [Ondansetron]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Phentolamine",
+          "name": "Syringe (1ml) [Phentolamine]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Propofol",
+          "name": "Syringe (1ml) [Propofol]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Rocuronium",
+          "name": "Syringe (1ml) [Rocuronium]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_Sugammadex",
+          "name": "Syringe (1ml) [Sugammadex]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_1_TXA",
+          "name": "Syringe (1ml) [TXA]",
+          "image": "img/items/syringe_1_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "3 mL Drawn Syringe",
+      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "tags": "narc box filled",
+      "variants": [
+        {
+          "key": "ACME_Syringe_3_Adenosine",
+          "name": "Syringe (3ml) [Adenosine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Amiodarone",
+          "name": "Syringe (3ml) [Amiodarone]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Atropine",
+          "name": "Syringe (3ml) [Atropine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_CalciumChloride",
+          "name": "Syringe (3ml) [Calcium Chloride]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_CalciumGluconate",
+          "name": "Syringe (3ml) [CalciumGluconate]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Ceftriaxone",
+          "name": "Syringe (3ml) [Ceftriaxone]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Dimercaprol",
+          "name": "Syringe (3ml) [Dimercaprol]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Epinephrine",
+          "name": "Syringe (3ml) [Epinephrine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_EpinephrineCardiac",
+          "name": "Syringe (3 mL) [Epinephrine 1:10,000]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Ertapenem",
+          "name": "Syringe (3ml) [Ertapenem]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Esmolol",
+          "name": "Syringe (3ml) [Esmolol]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Fentanyl",
+          "name": "Syringe (3ml) [Fentanyl]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Hyaluronidase",
+          "name": "Syringe (3ml) [Hyaluronidase]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Ketamine",
+          "name": "Syringe (3ml) [Ketamine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Lidocaine",
+          "name": "Syringe (3ml) [Lidocaine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Midazolam",
+          "name": "Syringe (3ml) [Midazolam]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Morphine",
+          "name": "Syringe (3ml) [Morphine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Norepinephrine",
+          "name": "Syringe (3ml) [Norepinephrine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Ondansetron",
+          "name": "Syringe (3ml) [Ondansetron]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Phentolamine",
+          "name": "Syringe (3ml) [Phentolamine]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Propofol",
+          "name": "Syringe (3ml) [Propofol]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Rocuronium",
+          "name": "Syringe (3ml) [Rocuronium]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_Sugammadex",
+          "name": "Syringe (3ml) [Sugammadex]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_3_TXA",
+          "name": "Syringe (3ml) [TXA]",
+          "image": "img/items/syringe_3_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "5 mL Drawn Syringe",
+      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "tags": "narc box filled",
+      "variants": [
+        {
+          "key": "ACME_Syringe_5_Adenosine",
+          "name": "Syringe (5ml) [Adenosine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Amiodarone",
+          "name": "Syringe (5ml) [Amiodarone]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Atropine",
+          "name": "Syringe (5ml) [Atropine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_CalciumChloride",
+          "name": "Syringe (5ml) [Calcium Chloride]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_CalciumGluconate",
+          "name": "Syringe (5ml) [CalciumGluconate]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Ceftriaxone",
+          "name": "Syringe (5ml) [Ceftriaxone]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Dimercaprol",
+          "name": "Syringe (5ml) [Dimercaprol]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Epinephrine",
+          "name": "Syringe (5ml) [Epinephrine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_EpinephrineCardiac",
+          "name": "Syringe (5 mL) [Epinephrine 1:10,000]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Ertapenem",
+          "name": "Syringe (5ml) [Ertapenem]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Esmolol",
+          "name": "Syringe (5ml) [Esmolol]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Fentanyl",
+          "name": "Syringe (5ml) [Fentanyl]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Hyaluronidase",
+          "name": "Syringe (5ml) [Hyaluronidase]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Ketamine",
+          "name": "Syringe (5ml) [Ketamine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Lidocaine",
+          "name": "Syringe (5ml) [Lidocaine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Midazolam",
+          "name": "Syringe (5ml) [Midazolam]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Morphine",
+          "name": "Syringe (5ml) [Morphine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Norepinephrine",
+          "name": "Syringe (5ml) [Norepinephrine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Ondansetron",
+          "name": "Syringe (5ml) [Ondansetron]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Phentolamine",
+          "name": "Syringe (5ml) [Phentolamine]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Propofol",
+          "name": "Syringe (5ml) [Propofol]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Rocuronium",
+          "name": "Syringe (5ml) [Rocuronium]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_Sugammadex",
+          "name": "Syringe (5ml) [Sugammadex]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_5_TXA",
+          "name": "Syringe (5ml) [TXA]",
+          "image": "img/items/syringe_5_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "10 mL Drawn Syringe",
+      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "guide": "access.html#preparing-and-flushing-medication",
+      "tags": "narc box filled",
+      "variants": [
+        {
+          "key": "ACME_Syringe_10_Adenosine",
+          "name": "Syringe (10ml) [Adenosine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Amiodarone",
+          "name": "Syringe (10ml) [Amiodarone]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Atropine",
+          "name": "Syringe (10ml) [Atropine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_CalciumChloride",
+          "name": "Syringe (10ml) [Calcium Chloride]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_CalciumGluconate",
+          "name": "Syringe (10ml) [CalciumGluconate]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Ceftriaxone",
+          "name": "Syringe (10ml) [Ceftriaxone]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Dimercaprol",
+          "name": "Syringe (10ml) [Dimercaprol]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Epinephrine",
+          "name": "Syringe (10ml) [Epinephrine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_EpinephrineCardiac",
+          "name": "Syringe (10 mL) [Epinephrine 1:10,000]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Ertapenem",
+          "name": "Syringe (10ml) [Ertapenem]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Esmolol",
+          "name": "Syringe (10ml) [Esmolol]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Fentanyl",
+          "name": "Syringe (10ml) [Fentanyl]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Hyaluronidase",
+          "name": "Syringe (10ml) [Hyaluronidase]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Ketamine",
+          "name": "Syringe (10ml) [Ketamine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Lidocaine",
+          "name": "Syringe (10ml) [Lidocaine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Midazolam",
+          "name": "Syringe (10ml) [Midazolam]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Morphine",
+          "name": "Syringe (10ml) [Morphine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Norepinephrine",
+          "name": "Syringe (10ml) [Norepinephrine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Ondansetron",
+          "name": "Syringe (10ml) [Ondansetron]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Phentolamine",
+          "name": "Syringe (10ml) [Phentolamine]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Propofol",
+          "name": "Syringe (10ml) [Propofol]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Rocuronium",
+          "name": "Syringe (10ml) [Rocuronium]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_Sugammadex",
+          "name": "Syringe (10ml) [Sugammadex]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        },
+        {
+          "key": "ACME_Syringe_10_TXA",
+          "name": "Syringe (10ml) [TXA]",
+          "image": "img/items/syringe_10_ca.png",
+          "where": [
+            "After drawing medication"
+          ]
+        }
+      ]
+    }
+  ],
+  "Medication": [
+    {
+      "title": "ATNA Autoinjector",
+      "use": "Delivers atropine to reduce the effects of sarin exposure.",
+      "guide": "medications.html#d-atropine",
+      "variants": [
+        {
+          "key": "ACME_Autoinjector_ATNA",
+          "name": "ATNA Autoinjector",
+          "image": "img/items/autoinjector_atna_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "CBRN Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Acetaminophen",
+      "use": "Relieves mild to moderate pain in an awake casualty.",
+      "guide": "medications.html#d-paracetamol",
+      "variants": [
+        {
+          "key": "ACME_Paracetamol",
+          "name": "Acetaminophen",
+          "image": "img/items/paracetamol_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adenosine Vial",
+      "use": "Can restore a normal rhythm during regular SVT with a pulse.",
+      "guide": "medications.html#d-adenosine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Adenosine",
+          "name": "Adenosine Vial (12mg/4ml)",
+          "image": "img/items/vial_adenosine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Amiodarone Vial",
+      "use": "Improves shock success in VF or pulseless VT and slows rapid AFib.",
+      "guide": "medications.html#d-amiodarone",
+      "variants": [
+        {
+          "key": "ACME_Vial_Amiodarone",
+          "name": "Amiodarone Vial (150mg/3ml)",
+          "image": "img/items/vial_amiodarone_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ammonia Inhalant",
+      "use": "Can wake an unconscious casualty once vital signs are stable.",
+      "guide": "medications.html#d-ammonia-inhalant",
+      "variants": [
+        {
+          "key": "ACME_AmmoniaInhalant",
+          "name": "Ammonia Inhalant",
+          "image": "img/items/inhalant_ammonia_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Atropine Vial",
+      "use": "Raises heart rate and reduces the effects of sarin exposure.",
+      "guide": "medications.html#d-atropine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Atropine",
+          "name": "Atropine Vial (1mg/1ml)",
+          "image": "img/items/vial_atropine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Burn Cream",
+      "use": "Soothes open first degree burns and has no effect on deeper burns.",
+      "guide": "injuries.html#burns",
+      "variants": [
+        {
+          "key": "ACME_BurnCream",
+          "name": "Burn Cream",
+          "image": "img/items/cream.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calcium Chloride Vial",
+      "use": "Restores calcium when blood transfusions lower it.",
+      "guide": "medications.html#d-calcium-chloride",
+      "variants": [
+        {
+          "key": "ACME_Vial_CalciumChloride",
+          "name": "Calcium Chloride Vial (1g/10ml)",
+          "image": "img/items/vial_calciumchloride_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Calcium Gluconate Vial",
+      "use": "Replaces calcium during transfusions but supplies less per gram than calcium chloride.",
+      "guide": "medications.html#d-calcium-gluconate",
+      "variants": [
+        {
+          "key": "ACME_Vial_CalciumGluconate",
+          "name": "Calcium Gluconate (5g/50ml)",
+          "image": "img/items/vial_calcium_gluconate_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ceftriaxone Vial",
+      "use": "Treats wound infection and is required to evacuate surgical casualties.",
+      "guide": "medications.html#d-ceftriaxone",
+      "variants": [
+        {
+          "key": "ACME_Vial_Ceftriaxone",
+          "name": "Ceftriaxone (1g/10ml)",
+          "image": "img/items/vial_ceftriaxone_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dimercaprol Ampule",
+      "use": "Reduces Lewisite buildup if a mission supplies the ampule.",
+      "guide": "injuries.html#cbrn",
+      "variants": [
+        {
+          "key": "ACME_Ampule_Dimercaprol",
+          "name": "Dimercaprol Ampule (300mg/3ml)",
+          "image": "img/items/ampule_dimercaprol_ca.png",
+          "where": [
+            "Mission supplied"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Epinephrine 1:10,000 Vial",
+      "use": "Provides dilute epinephrine for cardiac arrest or measured IV and IO pushes.",
+      "guide": "medications.html#d-epinephrine-cardiac-vial",
+      "variants": [
+        {
+          "key": "ACME_Vial_EpinephrineCardiac",
+          "name": "Epinephrine 1:10,000 (1 mg / 10 mL)",
+          "image": "img/items/vial_epinephrine_1_10000_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Epinephrine Autoinjector",
+      "use": "Raises heart rate and blood pressure without IV access.",
+      "guide": "medications.html#d-epinephrine",
+      "variants": [
+        {
+          "key": "ACE_epinephrine",
+          "name": "Epinephrine Autoinjector",
+          "image": "img/items/epinephrine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Epinephrine Vial",
+      "use": "Raises blood pressure and supports resuscitation during cardiac arrest.",
+      "guide": "medications.html#d-epinephrine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Epinephrine",
+          "name": "Epinephrine Vial (1mg/1ml)",
+          "image": "img/items/vial_epinephrine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ertapenem Vial",
+      "use": "Treats wound infection and meets the optional antibiotic requirement for evacuation.",
+      "guide": "medications.html#d-ertapenem",
+      "variants": [
+        {
+          "key": "ACME_Vial_Ertapenem",
+          "name": "Ertapenem Vial (1g/3.2ml)",
+          "image": "img/items/vial_ertapenem_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Esketamine Atomizer",
+      "use": "Provides nasal pain relief without IV or IO access.",
+      "guide": "medications.html#d-esketamine",
+      "variants": [
+        {
+          "key": "ACME_Spray_Esketamine",
+          "name": "Esketamine Atomizer (IN, 50mg)",
+          "image": "img/items/esketamine_in_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Esmolol Vial",
+      "use": "Slows rapid AFib and can stop some episodes of SVT.",
+      "guide": "medications.html#d-esmolol",
+      "variants": [
+        {
+          "key": "ACME_Vial_Esmolol",
+          "name": "Esmolol Vial (100mg/10ml)",
+          "image": "img/items/vial_esmolol_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fentanyl Vial",
+      "use": "Relieves pain quickly through an IV or IO but can slow breathing.",
+      "guide": "medications.html#d-fentanyl",
+      "variants": [
+        {
+          "key": "ACME_Vial_Fentanyl",
+          "name": "Fentanyl (500mcg/10ml)",
+          "image": "img/items/vial_midazolam_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fentanyl Lozenge",
+      "use": "An awake casualty absorbs fentanyl through the cheek for pain relief.",
+      "guide": "medications.html#d-fentanyl-lozenge",
+      "variants": [
+        {
+          "key": "ACME_Lozenge_Fentanyl",
+          "name": "Fentanyl Lozenge",
+          "image": "img/items/lozenge_fentanyl_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hyaluronidase Vial",
+      "use": "Treats IV leaks of calcium, amiodarone and other irritants.",
+      "guide": "medications.html#d-hyaluronidase",
+      "variants": [
+        {
+          "key": "ACME_Vial_Hyaluronidase",
+          "name": "Hyaluronidase (150U/1ml)",
+          "image": "img/items/vial_norepinephrine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hypertonic Saline 23.4%",
+      "use": "Lowers pressure inside the skull after a brain injury and raises sodium.",
+      "guide": "medications.html#other-osmotherapy-presentations",
+      "variants": [
+        {
+          "key": "ACME_HTSBullet",
+          "name": "Hypertonic Saline 23.4% (30mL)",
+          "image": "img/items/htsiv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ketamine Vial",
+      "use": "Relieves pain at lower doses and sedates for procedures at higher doses.",
+      "guide": "medications.html#d-ketamine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Ketamine",
+          "name": "Ketamine Vial (500mg/10ml)",
+          "image": "img/items/vial_ketamine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lidocaine Vial",
+      "use": "Can stop VT with a pulse and improve shock success in VF or pulseless VT.",
+      "guide": "medications.html#d-lidocaine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Lidocaine",
+          "name": "Lidocaine Vial (100mg/5ml)",
+          "image": "img/items/vial_lidocaine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mannitol 20% Push",
+      "use": "Lowers pressure inside the skull after a brain injury without raising sodium.",
+      "guide": "medications.html#other-osmotherapy-presentations",
+      "variants": [
+        {
+          "key": "ACME_MannitolVial",
+          "name": "Mannitol 20% (50g Push)",
+          "image": "img/items/mannitolbag_iv_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Midazolam Vial",
+      "use": "Sedates the casualty and can stop seizures.",
+      "guide": "medications.html#d-midazolam",
+      "variants": [
+        {
+          "key": "ACME_Vial_Midazolam",
+          "name": "Midazolam (5mg/5ml)",
+          "image": "img/items/vial_midazolam_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Midazolam Autoinjector",
+      "use": "Delivers midazolam into a muscle to control seizures.",
+      "guide": "medications.html#d-midazolam",
+      "variants": [
+        {
+          "key": "ACME_Autoinjector_Midazolam",
+          "name": "Midazolam Autoinjector",
+          "image": "img/items/autoinjector_midazolam_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "CBRN Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Morphine Autoinjector",
+      "use": "Relieves pain with a fixed injection into a muscle.",
+      "guide": "medications.html#d-morphine",
+      "variants": [
+        {
+          "key": "ACE_morphine",
+          "name": "Morphine Autoinjector",
+          "image": "img/items/morphine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Morphine Vial",
+      "use": "Relieves pain but can slow breathing and lower blood pressure.",
+      "guide": "medications.html#d-morphine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Morphine",
+          "name": "Morphine Vial (10mg/2ml)",
+          "image": "img/items/vial_morphine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Moxifloxacin Tablets",
+      "use": "Provides oral antibiotic coverage against wound infection.",
+      "guide": "injuries.html#infection",
+      "variants": [
+        {
+          "key": "ACME_Moxifloxacin",
+          "name": "Moxifloxacin (400mg x5)",
+          "image": "img/items/moxiflox.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Naloxone Nasal Spray",
+      "use": "Reverses the effects of morphine and fentanyl, including slowed breathing.",
+      "guide": "medications.html#d-naloxone",
+      "variants": [
+        {
+          "key": "ACME_Spray_Naloxone",
+          "name": "Naloxone Nasal Spray",
+          "image": "img/items/spray_naloxone_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Norepinephrine Vial",
+      "use": "Raises blood pressure to support blood flow to the brain.",
+      "guide": "medications.html#d-norepinephrine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Norepinephrine",
+          "name": "Norepinephrine (4mg/4ml)",
+          "image": "img/items/vial_norepinephrine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ondansetron Vial",
+      "use": "Reduces nausea caused by other medications.",
+      "guide": "medications.html#d-ondansetron",
+      "variants": [
+        {
+          "key": "ACME_Vial_Ondansetron",
+          "name": "Ondansetron Vial (4mg/2ml)",
+          "image": "img/items/vial_ondansetron_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Penthrox Inhaler",
+      "use": "Provides brief inhaled pain relief for an awake casualty.",
+      "guide": "medications.html#d-penthrox",
+      "variants": [
+        {
+          "key": "ACME_Inhaler_Penthrox",
+          "name": "Penthrox Inhaler",
+          "image": "img/items/inhaler_penthrox_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Basic Medical Supply Crate",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phentolamine Vial",
+      "use": "Treats tissue injury when epinephrine or norepinephrine leaks from an IV.",
+      "guide": "medications.html#d-phentolamine",
+      "variants": [
+        {
+          "key": "ACME_Vial_Phentolamine",
+          "name": "Phentolamine (5mg/1ml)",
+          "image": "img/items/vial_norepinephrine_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Propofol Vial",
+      "use": "Starts or maintains sedation without relieving pain.",
+      "guide": "medications.html#d-propofol",
+      "variants": [
+        {
+          "key": "ACME_Vial_Propofol",
+          "name": "Propofol (500mg/50ml)",
+          "image": "img/items/vial_propofol_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rocuronium Bromide Vial",
+      "use": "Paralyzes muscles for intubation and stops breathing without causing sedation.",
+      "guide": "medications.html#d-rocuronium",
+      "variants": [
+        {
+          "key": "ACME_Vial_Rocuronium",
+          "name": "Rocuronium Bromide (100mg/10ml)",
+          "image": "img/items/vial_rocuronium_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sugammadex Vial",
+      "use": "Reverses rocuronium paralysis so the casualty can breathe again.",
+      "guide": "medications.html#d-sugammadex",
+      "variants": [
+        {
+          "key": "ACME_Vial_Sugammadex",
+          "name": "Sugammadex (500mg/5ml)",
+          "image": "img/items/vial_sugammadex_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "TXA Vial",
+      "use": "Helps clots resist breakdown during internal and external bleeding.",
+      "guide": "medications.html#d-tranexamic-acid-txa",
+      "tags": "tranexamic acid",
+      "variants": [
+        {
+          "key": "ACME_Vial_TXA",
+          "name": "TXA Vial (1g/10ml)",
+          "image": "img/items/vial_txa_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 03 (OR)",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Acetaminophen Pack",
+      "use": "Carries one or two tablets for pain relief.",
+      "guide": "medications.html#d-paracetamol",
+      "tags": "paracetamol",
+      "variants": [
+        {
+          "key": "ACME_Paracetamol_SinglePack",
+          "name": "Acetaminophen (Single Pack)",
+          "image": "img/items/paracetamol_singlepack_ca.png",
+          "where": [
+            "Acetaminophen packet"
+          ]
+        },
+        {
+          "key": "ACME_Paracetamol_DoublePack",
+          "name": "Acetaminophen (Double Pack)",
+          "image": "img/items/paracetamol_doublepack_ca.png",
+          "where": [
+            "Acetaminophen packet"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Moxifloxacin Tablet",
+      "use": "Provides one oral dose from a pack of five tablets.",
+      "guide": "injuries.html#infection",
+      "variants": [
+        {
+          "key": "ACME_Moxifloxacin_SinglePack",
+          "name": "Moxifloxacin 400mg",
+          "image": "img/items/moxiflox.png",
+          "where": [
+            "Moxifloxacin packet"
+          ]
+        }
+      ]
+    }
+  ],
+  "Burns, eyes & gloves": [
+    {
+      "title": "Silver Nylon Dressing",
+      "use": "Covers second and third degree burns without the extra pain of ordinary dressings.",
+      "guide": "injuries.html#burns",
+      "variants": [
+        {
+          "key": "ACME_SilverNylonDressing",
+          "name": "Silver Nylon Dressing",
+          "image": "img/items/silverdressing.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eye Shield",
+      "use": "Protects the more injured eye while it heals. It uses the night vision slot.",
+      "guide": "injuries.html#eyes",
+      "variants": [
+        {
+          "key": "ACME_EyeCover",
+          "name": "Eye Shield",
+          "image": "img/items/icon_eyeshield.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eye Washer",
+      "use": "Rinses debris from the eyes. It cannot repair a damaged eye.",
+      "guide": "injuries.html#eyes",
+      "variants": [
+        {
+          "key": "ACME_Eyewasher",
+          "name": "Eye Washer",
+          "image": "img/items/icon_eyewasher.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Water Bottle",
+      "use": "Provides water to rinse debris from the eyes.",
+      "guide": "injuries.html#eyes",
+      "variants": [
+        {
+          "key": "ACE_WaterBottle",
+          "name": "Water Bottle",
+          "image": "img/items/item_waterbottle_full_co.png",
+          "where": [
+            "ACE Arsenal > Misc. Items"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Canteen",
+      "use": "Provides water for an eye wash when saline is unavailable.",
+      "guide": "injuries.html#eyes",
+      "variants": [
+        {
+          "key": "ACE_Canteen",
+          "name": "Canteen",
+          "image": "img/items/item_canteen_co.png",
+          "where": [
+            "ACE Arsenal > Misc. Items"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Nitrile Gloves",
+      "use": "Show blood buildup and tears during treatment. A gas mask takes priority.",
+      "guide": "menu.html#gloves",
+      "tags": "exam gloves",
+      "variants": [
+        {
+          "key": "ACME_ExamGloves_Blue_0",
+          "name": "Nitrile Gloves (Blue)",
+          "image": "img/items/exam_gloves_blue_ca.png",
+          "where": [
+            "ACE Arsenal > Facewear"
+          ]
+        },
+        {
+          "key": "ACME_ExamGloves_Black_0",
+          "name": "Nitrile Gloves (Black)",
+          "image": "img/items/exam_gloves_black_ca.png",
+          "where": [
+            "ACE Arsenal > Facewear"
+          ]
+        },
+        {
+          "key": "ACME_ExamGloves_Grey_0",
+          "name": "Nitrile Gloves (Gray)",
+          "image": "img/items/exam_gloves_grey_ca.png",
+          "where": [
+            "ACE Arsenal > Facewear"
+          ]
+        },
+        {
+          "key": "ACME_ExamGloves_Khaki_0",
+          "name": "Nitrile Gloves (Khaki)",
+          "image": "img/items/exam_gloves_khaki_ca.png",
+          "where": [
+            "ACE Arsenal > Facewear"
+          ]
+        },
+        {
+          "key": "ACME_ExamGloves_Purple_0",
+          "name": "Nitrile Gloves (Purple)",
+          "image": "img/items/exam_gloves_purple_ca.png",
+          "where": [
+            "ACE Arsenal > Facewear"
+          ]
+        }
+      ]
+    }
+  ],
+  "Transport": [
+    {
+      "title": "Drag Straps",
+      "use": "Let you drag a casualty who has no plate carrier.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_DragStraps",
+          "name": "Drag Straps",
+          "image": "img/items/drag_straps_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SKED Rescue Stretcher",
+      "use": "Wraps around one casualty for dragging or lifting.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_SKED_Item",
+          "name": "SKED Rescue Stretcher",
+          "image": "img/items/sked_packed_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SKED Carry Bag",
+      "use": "Carries a packed SKED over the shoulder so your backpack stays free.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_SKEDCarryBag",
+          "name": "SKED Rescue Stretcher Bag",
+          "image": "img/items/sked_bag_x_ca.png",
+          "where": [
+            "ACE Arsenal > Launcher"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Open SKED",
+      "use": "Holds a casualty while you fasten the straps for transport.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_SKED_Open",
+          "name": "SKED (laid out)",
+          "image": "img/gear/sked_open.png",
+          "where": [
+            "Eden > ACME > Litters"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Folded Talon II",
+      "use": "Unfolds into a rigid litter for one casualty.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_TestZone_Talon",
+          "name": "Talon II (folded)",
+          "image": "img/gear/talon_folded.png",
+          "where": [
+            "ACE Arsenal > Misc. Items",
+            "Eden > ACME > Litters"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Talon II Carry Bag",
+      "use": "Carries the folded Talon II in the launcher slot.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_TalonCarryBag",
+          "name": "NAR Talon® II 90C Bag",
+          "image": "img/items/talon_carry_bag_x_ca.png",
+          "where": [
+            "ACE Arsenal > Launcher"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Talon II Litter",
+      "use": "Supports team carries, a wheeled carrier and an adjustable IV pole.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACME_Talon_Open",
+          "name": "Talon II (deployed)",
+          "image": "img/gear/talon_open.png",
+          "where": [
+            "Eden > ACME > Litters"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Wheeled Litter Carrier",
+      "use": "Rolls a loaded litter so one player can move the casualty.",
+      "guide": "transport.html#carrier",
+      "variants": [
+        {
+          "key": "ACME_WheeledLitterCarrier",
+          "name": "NAR Wheeled Litter Carrier",
+          "image": "img/gear/wheeledlittercarrier.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Litter Carrier Case",
+      "use": "Packs the carrier frame and both wheels for transport.",
+      "guide": "transport.html#carrier",
+      "variants": [
+        {
+          "key": "ACME_WheelCase",
+          "name": "NAR Wheeled Litter Carrier (transport case)",
+          "image": "img/gear/wheelcase.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Body Bag",
+      "use": "Encloses a dead casualty for recovery.",
+      "guide": "transport.html",
+      "variants": [
+        {
+          "key": "ACE_bodyBag",
+          "name": "Body Bag (Black)",
+          "image": "img/items/bodybag_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        },
+        {
+          "key": "ACE_bodyBag_blue",
+          "name": "Body Bag (Blue)",
+          "image": "img/items/bodybag_blue_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        },
+        {
+          "key": "ACE_bodyBag_white",
+          "name": "Body Bag (White)",
+          "image": "img/items/bodybag_white_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    }
+  ],
+  "CBRN": [
+    {
+      "title": "CBRN Suit",
+      "use": "Covers exposed skin in a contaminated area. Wear a respirator for breathing protection.",
+      "guide": "injuries.html#cbrn",
+      "variants": [
+        {
+          "key": "U_C_CBRN_Suit_01_Blue_F",
+          "name": "CBRN Suit (Blue)",
+          "image": "img/items/icon_u_c_cbrn_suit_01_blue_f_ca.png",
+          "where": [
+            "ACE Arsenal > Uniform",
+            "CBRN PPE Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Air Purifying Respirator",
+      "use": "Filters contaminated air while a working filter is fitted.",
+      "guide": "injuries.html#cbrn",
+      "tags": "gas mask",
+      "variants": [
+        {
+          "key": "G_AirPurifyingRespirator_02_black_F",
+          "name": "APR (Black) [CSAT]",
+          "image": "img/items/icon_g_airpurifyingrespirator_02_black_f_ca.png",
+          "where": [
+            "ACE Arsenal > Facewear",
+            "CBRN PPE Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Gas Mask Filter",
+      "use": "Restores gas mask protection when the old filter runs out.",
+      "guide": "injuries.html#cbrn",
+      "variants": [
+        {
+          "key": "ACME_GasMaskFilter",
+          "name": "Gas Mask Filter",
+          "image": "img/items/gasmaskfilter_ca.png",
+          "where": [
+            "ACE Arsenal > Misc. Items",
+            "CBRN Supply Crate",
+            "CBRN PPE Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemical Detector",
+      "use": "Warns of chemical exposure when switched on.",
+      "guide": "injuries.html#cbrn",
+      "variants": [
+        {
+          "key": "ChemicalDetector_01_watch_F",
+          "name": "Chemical Detector",
+          "image": "img/items/gear_chemicaldetector_01_ca.png",
+          "where": [
+            "ACE Arsenal > Watch",
+            "CBRN PPE Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "CS Grenade",
+      "use": "Releases tear gas that irritates the eyes and airway.",
+      "guide": "injuries.html#cbrn",
+      "variants": [
+        {
+          "key": "ACME_Grenade_CS",
+          "name": "CS Grenade",
+          "image": "img/items/grenade_cs_ca.png",
+          "where": [
+            "ACE Arsenal > Grenades"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "CS Grenade Shell",
+      "use": "Carries tear gas for a compatible grenade launcher.",
+      "guide": "injuries.html#cbrn",
+      "tags": "40 mm",
+      "variants": [
+        {
+          "key": "ACME_Grenade_Shell_CS",
+          "name": "CS Grenade Shell",
+          "image": "img/items/40mm_cs_ca.png",
+          "where": [
+            "ACE Arsenal > Launcher magazines"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "CS Mortar Shells",
+      "use": "Carries eight rounds that create a tear gas cloud on impact.",
+      "guide": "injuries.html#cbrn",
+      "tags": "chemical payload",
+      "variants": [
+        {
+          "key": "ACME_Mortar_Shell_8Rnd_CS",
+          "name": "Chemical Payload Shell (CS)",
+          "image": "img/gear/magazine.png",
+          "where": [
+            "Mission supplied > 82 mm mortar"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chlorine Mortar Shells",
+      "use": "Carries eight rounds that create a chlorine cloud on impact.",
+      "guide": "injuries.html#cbrn",
+      "tags": "chemical payload",
+      "variants": [
+        {
+          "key": "ACME_Mortar_Shell_8Rnd_Chlorine",
+          "name": "Chemical Payload Shell (Chlorine Gas)",
+          "image": "img/gear/magazine.png",
+          "where": [
+            "Mission supplied > 82 mm mortar"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lewisite Mortar Shells",
+      "use": "Carries eight rounds that create a lewisite cloud on impact.",
+      "guide": "injuries.html#cbrn",
+      "tags": "chemical payload",
+      "variants": [
+        {
+          "key": "ACME_Mortar_Shell_8Rnd_Lewisite",
+          "name": "Chemical Payload Shell (Lewisite)",
+          "image": "img/gear/magazine.png",
+          "where": [
+            "Mission supplied > 82 mm mortar"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sarin Mortar Shells",
+      "use": "Carries eight rounds that create a sarin cloud on impact.",
+      "guide": "injuries.html#cbrn",
+      "tags": "chemical payload",
+      "variants": [
+        {
+          "key": "ACME_Mortar_Shell_8Rnd_Sarin",
+          "name": "Chemical Payload Shell (Sarin Gas)",
+          "image": "img/gear/magazine.png",
+          "where": [
+            "Mission supplied > 82 mm mortar"
+          ]
+        }
+      ]
+    }
+  ],
+  "Medical chests & crates": [
+    {
+      "title": "Medical Chest (Full Stock)",
+      "use": "Holds the full supply list. Chests 01, 02, 04, 09, 10 and 11 carry the same stock.",
+      "variants": [
+        {
+          "key": "ACME_MedicalChest",
+          "name": "Medical Chest (Full Stock)",
+          "image": "img/gear/medicalchest.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        },
+        {
+          "key": "ACME_MedicalChest_01",
+          "name": "Medical Chest 01 (MED CHEST 1)",
+          "image": "img/gear/medicalchest_01.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        },
+        {
+          "key": "ACME_MedicalChest_02",
+          "name": "Medical Chest 02 (Field Markings)",
+          "image": "img/gear/medicalchest_02.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        },
+        {
+          "key": "ACME_MedicalChest_04",
+          "name": "Medical Chest 04 (MED)",
+          "image": "img/gear/medicalchest_04.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        },
+        {
+          "key": "ACME_MedicalChest_09",
+          "name": "Medical Chest 09 (Black Cross)",
+          "image": "img/gear/medicalchest_09.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        },
+        {
+          "key": "ACME_MedicalChest_10",
+          "name": "Medical Chest 10 (Red Cross)",
+          "image": "img/gear/medicalchest_10.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        },
+        {
+          "key": "ACME_MedicalChest_11",
+          "name": "Medical Chest 11 (Black Lid)",
+          "image": "img/gear/medicalchest_11.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medical Chest 03 (OR)",
+      "use": "Stocks surgical supplies, medication, airway equipment and IV access kits.",
+      "variants": [
+        {
+          "key": "ACME_MedicalChest_03",
+          "name": "Medical Chest 03 (OR)",
+          "image": "img/gear/medicalchest_03.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medical Chest 05 (PAD)",
+      "use": "Stocks dressings, tourniquets and other bleeding control supplies.",
+      "variants": [
+        {
+          "key": "ACME_MedicalChest_05",
+          "name": "Medical Chest 05 (PAD)",
+          "image": "img/gear/medicalchest_05.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medical Chest 06 (IV FLUIDS)",
+      "use": "Stocks fluids, catheters and infusion equipment.",
+      "variants": [
+        {
+          "key": "ACME_MedicalChest_06",
+          "name": "Medical Chest 06 (IV FLUIDS)",
+          "image": "img/gear/medicalchest_06.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medical Chest 07 (AIRWAY)",
+      "use": "Stocks airway devices, oxygen and breathing equipment.",
+      "variants": [
+        {
+          "key": "ACME_MedicalChest_07",
+          "name": "Medical Chest 07 (AIRWAY)",
+          "image": "img/gear/medicalchest_07.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medical Chest 08 (BLOOD)",
+      "use": "Stocks blood bags, transfusion supplies and IV access equipment.",
+      "variants": [
+        {
+          "key": "ACME_MedicalChest_08",
+          "name": "Medical Chest 08 (BLOOD)",
+          "image": "img/gear/medicalchest_08.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Basic Medical Supply Crate",
+      "use": "Supplies dressings, tourniquets and basic airway equipment.",
+      "variants": [
+        {
+          "key": "ACME_MedicalSupplyCrate_Basic",
+          "name": "[ACM] Basic Medical Supply Crate",
+          "image": "img/gear/medicalsupplycrate_basic.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Advanced Medical Supply Crate",
+      "use": "Adds IV access, medication and advanced chest equipment.",
+      "variants": [
+        {
+          "key": "ACME_MedicalSupplyCrate_Advanced",
+          "name": "[ACM] Advanced Medical Supply Crate",
+          "image": "img/gear/medicalsupplycrate_advanced.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "CBRN PPE Supply Crate",
+      "use": "Supplies suits, respirators, filters and chemical detectors.",
+      "variants": [
+        {
+          "key": "ACME_CBRN_PPE_SupplyCrate",
+          "name": "[ACM] CBRN PPE Supply Crate",
+          "image": "img/gear/cbrn_ppe_supplycrate.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "CBRN Supply Crate",
+      "use": "Supplies ATNA and midazolam autoinjectors plus gas mask filters.",
+      "variants": [
+        {
+          "key": "ACME_CBRN_SupplyCrate",
+          "name": "[ACM] CBRN Supply Crate",
+          "image": "img/gear/cbrn_supplycrate.png",
+          "where": [
+            "Eden > Supplies > ACME Equipment"
+          ]
+        }
+      ]
+    }
+  ],
+  "Other chest supplies": [
+    {
+      "title": "Basic Bandage",
+      "use": "Covers an open wound to control bleeding when ACE bandages are enabled.",
+      "variants": [
+        {
+          "key": "ACE_fieldDressing",
+          "name": "Bandage (Basic)",
+          "image": "img/items/fielddressing_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Elastic Bandage",
+      "use": "Covers open wounds. Use an Elastic Wrap to secure an existing dressing.",
+      "variants": [
+        {
+          "key": "ACE_elasticBandage",
+          "name": "Bandage (Elastic)",
+          "image": "img/items/elasticbandage_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Packing Bandage",
+      "use": "Packs an open wound. Groin and armpit wounds require Combat Gauze.",
+      "variants": [
+        {
+          "key": "ACE_packingBandage",
+          "name": "Bandage (Packing)",
+          "image": "img/items/packingbandage_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "QuikClot Bandage",
+      "use": "Controls bleeding on an open wound when ACE bandages are enabled.",
+      "variants": [
+        {
+          "key": "ACE_quikclot",
+          "name": "Bandage (QuikClot)",
+          "image": "img/items/quickclot_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Medical Chest 05 (PAD)",
+            "Medical Chest 03 (OR)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Personal Aid Kit",
+      "use": "Restores a casualty to full health where the mission allows ACE full healing.",
+      "tags": "PAK",
+      "variants": [
+        {
+          "key": "ACE_personalAidKit",
+          "name": "Personal Aid Kit",
+          "image": "img/items/personal_aid_kit_ca.png",
+          "where": [
+            "ACE Arsenal > Medical Items",
+            "Medical Chest Full Stock",
+            "Advanced Medical Supply Crate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "First Aid Kit",
+      "use": "Standard first aid supplies with no dedicated action in ACM Extended.",
+      "variants": [
+        {
+          "key": "FirstAidKit",
+          "name": "First Aid Kit",
+          "image": "img/items/gear_firstaidkit_ca.png",
+          "where": [
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medikit",
+      "use": "Standard medic equipment with no dedicated action in ACM Extended.",
+      "variants": [
+        {
+          "key": "Medikit",
+          "name": "Medikit",
+          "image": "img/items/gear_medikit_ca.png",
+          "where": [
+            "Medical Chest Full Stock"
+          ]
+        }
+      ]
+    }
+  ]
+}

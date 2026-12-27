@@ -24,6 +24,7 @@ sys.dont_write_bytecode = True   # keep src/ free of __pycache__
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 from glossary_terms import TERMS
 from option_browser import render_options
+from item_catalog import build_catalog
 from infusion_guide import render_infusion_guide
 from infusion_explorer import render_infusion_explorer
 from mixture_guide import render_mixture_guide
@@ -44,7 +45,7 @@ OUT = os.path.join(ROOT, "docs")
 
 VERSION = "1.5.0 (B455)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
-REVIEWED = {"iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
+REVIEWED = {"clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
 # Order here is the order in the sidebar. Groups are emitted in first-seen order.
@@ -57,6 +58,7 @@ PAGES = [
     ("fluids", "fluids.html", "IV fluids", "Quick reference"),
     ("descriptors", "descriptors.html", "Clinical descriptors", "Quick reference"),
     ("glossary", "glossary.html", "Glossary", "Quick reference"),
+    ("items", "items.html", "Items", "Quick reference"),
     ("transport", "transport.html", "SKED & Talon II", "Systems"),
     ("monitors", "monitors.html", "Tempus & LifePak", "Systems"),
     ("injuries", "injuries.html", "Burns, infection & eyes", "Systems"),
@@ -64,6 +66,7 @@ PAGES = [
     ("airway", "airway.html", "Airway & Breathing", "Systems"),
     ("oxygen", "oxygen.html", "Oxygen Delivery (DO2)", "Systems"),
     ("bleeding", "bleeding.html", "Hemorrhage & Shock", "Systems"),
+    ("clotting", "clotting.html", "Clotting", "Systems"),
     ("circulation", "circulation.html", "Cardiac rhythms", "Systems"),
     ("tbi", "tbi.html", "Traumatic Brain Injury", "Systems"),
     ("obtunded", "obtunded.html", "Obtunded states", "Systems"),
@@ -548,6 +551,10 @@ def build():
     # PASS 1: read and transform every body, and build the search index from the result.
     bodies, index, missing, badterms = {}, [], [], []
     for slug, fname, title, group in PAGES:
+        if slug == "items":
+            bodies[slug], records = build_catalog()
+            index.extend(records)
+            continue
         if slug == "glossary":
             body = glossary_page()
         elif slug == "quick-reference":
@@ -613,6 +620,11 @@ def build():
                 + masthead(slug) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
+        if slug == "items":
+            with open(os.path.join(SRC, "items.css"), encoding="utf-8") as style:
+                page = page.replace("</head>", "<style>" + style.read() + "</style></head>", 1)
+            with open(os.path.join(SRC, "items.js"), encoding="utf-8") as script:
+                page = page.replace("</body>", "<script>" + script.read() + "</script></body>")
         if slug == "settings":
             page, option_images = render_options(page)
         if slug == "ventilator":

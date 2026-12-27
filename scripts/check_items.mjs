@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {chromium} from 'playwright';
+
+const root = resolve(import.meta.dirname, '..');
+const catalog = JSON.parse(readFileSync(resolve(root, 'src/items.json'), 'utf8'));
+const entries = Object.values(catalog).flat();
+const variants = entries.flatMap(item => item.variants);
+const keys = new Set(variants.map(v => v.key));
+const pictures = [...new Set(variants.map(v => v.image))];
+assert(entries.length >= 120);
+assert.equal(keys.size, variants.length, 'Duplicate inventory class');
+for (const item of entries) {
+  assert(item.title.trim() && item.use.trim() && item.variants.length);
+  for (const v of item.variants) {
+    assert(v.key && v.name.trim() && v.image && v.where.length && v.where.every(s => s.trim()), item.title);
+  }
+}
+
+// B455 classes visible in the Arsenal or present in the full medical chest.
+// Additional prepared items, equipment and mission supplies are welcome.
+const required = new Set(['FirstAidKit', 'Medikit']);
+function requireClasses(prefix, names) {
+  for (const name of names.trim().split(/\s+/)) required.add(prefix + name);
+}
+requireClasses('ACE_', [
+  'bodyBag bodyBag_blue bodyBag_white elasticBandage epinephrine fieldDressing morphine',
+  'packingBandage personalAidKit plasmaIV plasmaIV_250 plasmaIV_500 quikclot salineIV',
+  'salineIV_250 salineIV_500 surgicalKit suture tourniquet'
+].join(' '));
+requireClasses('ACME_', [
+  'AAJT_S ACCUVAC AED AlcoholPrepPad AmmoniaInhalant Autoinjector_ATNA Autoinjector_Midazolam',
+  'BloodCooler_CSWB1U BloodCooler_CSWB2U BloodCooler_CSWB4U BloodWarmer BurnCream ChestSeal',
+  'ChestTubeKit CombatGauze CricKit DragStraps EMMA ETTube ElasticWrap EmergencyTraumaDressing',
+  'EsmololBag ExamGloves_Black_0 ExamGloves_Blue_0 ExamGloves_Grey_0 ExamGloves_Khaki_0',
+  'ExamGloves_Purple_0 EyeCover Eyewasher FieldBloodTransfusionKit_250 FieldBloodTransfusionKit_500',
+  'GasMaskFilter Grenade_CS Grenade_Shell_CS HPMK HTSBag HTSBullet IGel IO_EZ IO_FAST IVExtension IVLine',
+  'IVStartKit_14g IVStartKit_16g IVStartKit_18g IVStartKit_20g IV_14g IV_16g IV_18g IV_20g',
+  'Inhaler_Penthrox Laryngoscope Lozenge_Fentanyl MagnesiumBag MannitolBag MannitolVial',
+  'Mortar_Shell_8Rnd_CS Mortar_Shell_8Rnd_Chlorine Mortar_Shell_8Rnd_Lewisite Mortar_Shell_8Rnd_Sarin',
+  'Moxifloxacin NARBOA NARSPEAR NCDKit NPA NRBMask OPA OxygenTank_255 OxygenTank_425 Paracetamol',
+  'PlasmaLyteBag PlasmaLyteBag_100 PlasmaLyteBag_250 PlasmaLyteBag_500 PocketBVM PocketBVM_Stored',
+  'PressureBandage PressureCuff PressureInfuser PulseOximeter SAMSplint SKEDCarryBag SKED_Item',
+  'SalineBag_100 SalineBag_50 SalineFlush_10 SalineLock SilverNylonDressing SpoiledBlood',
+  'SpoiledBlood_1000 SpoiledBlood_250 SpoiledBlood_500 Spray_Esketamine Spray_Naloxone Stethoscope',
+  'SuctionBag Syringe_1 Syringe_10 Syringe_3 Syringe_5 TalonCarryBag Tegaderm TempusLS_Item',
+  'TempusPro_Item TestZone_Talon Thermometer ThoracostomyKit VentBattery Ventilator XStat YTubing'
+].join(' '));
+requireClasses('ACME_Vial_', [
+  'Adenosine Amiodarone Atropine CalciumChloride CalciumGluconate Ceftriaxone Epinephrine',
+  'EpinephrineCardiac Ertapenem Esmolol Fentanyl Hyaluronidase Ketamine Lidocaine Midazolam',
+  'Morphine Norepinephrine Ondansetron Phentolamine Propofol Rocuronium Sugammadex TXA'
+].join(' '));
+for (const type of ['A', 'AN', 'AB', 'ABN', 'B', 'BN', 'O', 'ON']) {
+  requireClasses('ACME_BloodBag_' + type + '_', '250 500 1000');
+}
+assert.equal(required.size, 179);
+assert.deepEqual([...required].filter(k => !keys.has(k)), [], 'Missing public or stocked items');
+
+const url = process.argv[2] || pathToFileURL(resolve(root, 'docs/items.html')).href;
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+try {
+  for (const width of [1440, 390]) {
+    const page = await browser.newPage({viewport:{width,height:860},hasTouch:width<600,reducedMotion:'reduce'});
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const fits = async () => assert(await page.evaluate(() =>
+      document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow at ' + width);
+    await page.goto(url);
+    assert.equal(await page.locator('.shortcuts a[href="glossary.html"] + a[href="items.html"]').count(), 1);
+    const clotting = page.locator('.nav-topic a[href="bleeding.html"] + a[href="clotting.html"]');
+    assert.equal(await clotting.count(), 1);
+    const cards = page.locator('button.item-card:visible');
+    const search = page.locator('#item-search');
+    const reset = page.locator('#item-reset');
+    await search.waitFor();
+    assert.equal(await cards.count(), entries.length);
+    assert.equal(await cards.locator('img').count(), entries.length);
+    await fits();
+    if (width === 1440) {
+      // Small batches keep memory bounded even with full screen equipment photos.
+      await page.evaluate(async files => {
+        for (let i = 0; i < files.length; i += 6) {
+          await Promise.all(files.slice(i, i + 6).map(async src => {
+            const img = new Image();
+            img.src = src;
+            try { await img.decode(); } catch { throw new Error('Unreadable item picture ' + src); }
+          }));
+        }
+      }, pictures);
+    }
+    const filter = async (id, label) => {
+      await page.locator(id).selectOption({label});
+      const count = await cards.count();
+      assert(count > 0 && count < entries.length, label);
+      await fits();
+      await reset.click();
+      assert.equal(await cards.count(), entries.length);
+    };
+    await filter('#item-group', 'Blood & storage');
+    await filter('#item-source', 'Medical Chest 05 (PAD)');
+    for (const term of ['14G', 'XStat']) {
+      await search.fill(term);
+      assert((await cards.count()) < entries.length);
+      assert(await cards.filter({hasText:term}).count(), term);
+    }
+    await search.fill('no_such_inventory_item_530');
+    assert.equal(await cards.count(), 0);
+    await reset.click();
+    assert.equal(await cards.count(), entries.length);
+    await search.fill('Stored Whole Blood');
+    await cards.filter({hasText:'Stored Whole Blood'}).click();
+    const dialog = page.locator('dialog#item-detail');
+    await dialog.waitFor();
+    const picker = dialog.locator('select#item-variant');
+    const names = await picker.locator('option').allTextContents();
+    assert.equal(names.length, 24);
+    assert(names.some(n => /O-\s*\(500\s*ml\)/i.test(n)));
+    const index = await picker.evaluate(el => (el.selectedIndex + 1) % el.length);
+    await picker.selectOption({index});
+    assert.equal(await picker.evaluate(el => el.selectedIndex), index);
+    assert(await dialog.isVisible());
+    assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await fits();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    assert(await cards.filter({hasText:'Stored Whole Blood'}).isVisible());
+    await reset.click();
+    await page.goto(new URL('#item-medical-chest-05-pad', url).href);
+    const chest = page.locator('#item-medical-chest-05-pad .item-card');
+    await page.waitForFunction(() => document.querySelector('#item-medical-chest-05-pad').getBoundingClientRect().top >=
+      document.querySelector('.item-tools').getBoundingClientRect().bottom);
+    await chest.click();
+    await page.locator('#item-stock').click();
+    assert.equal(await page.locator('#item-source').inputValue(), 'Medical Chest 05 (PAD)');
+    assert.equal(await cards.count(), 16);
+    await page.goto(new URL(await clotting.getAttribute('href'), url).href);
+    const main = page.locator('main.page-clotting');
+    await main.locator('#read-the-wound-list').waitFor();
+    assert.equal(await main.locator('h2[id]').count(), 6);
+    assert.equal(await main.locator('#clot-strength').count(), 1);
+    const screenshots = main.locator('figure.game-shot img');
+    assert(await screenshots.count() >= 4);
+    await screenshots.evaluateAll(images => Promise.all(images.map(img => { img.loading = 'eager'; return img.decode(); })));
+    await fits();
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
+console.log('Checked', entries.length, 'items,', keys.size, 'variants,', pictures.length, 'pictures and the clotting guide.');

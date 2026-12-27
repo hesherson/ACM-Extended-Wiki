@@ -1,0 +1,88 @@
+/* Keep a consistent image column for inventory art and placed equipment. */
+.page-items [hidden] {display:none!important}
+.page-items .item-intro {max-width:68ch;margin:.75rem 0 0;line-height:1.55}
+.item-tools {position:sticky;top:0;z-index:4;background:var(--page-bg);padding:1.1rem 0 .45rem}
+.item-controls {display:grid;grid-template-columns:minmax(15rem,1.55fr) repeat(2,minmax(0,1fr));gap:.75rem}
+.item-query,.item-picker {display:flex;align-items:center;position:relative;min-width:0;color:var(--label)}
+.item-query svg,.item-close svg {stroke:currentColor;stroke-width:1.8;fill:none;pointer-events:none}
+.item-query svg {position:absolute;left:.85rem}
+.item-picker::after {content:"";position:absolute;right:1rem;pointer-events:none;border:.37rem solid transparent;border-top:.46rem solid var(--accent);transform:translateY(25%)}
+.page-items :is(.item-picker select,.item-query input) {
+  appearance:none;box-sizing:border-box;min-width:0;width:100%;height:2.85rem;background:var(--panel-bg);
+  color:var(--heading);border:1px solid var(--control-edge);font-weight:500;line-height:1.3;
+  font-family:inherit;font-size:1rem;padding:0 2.25rem 0 .85rem;text-overflow:ellipsis;border-radius:0;
+}
+.page-items .item-picker select {cursor:pointer}
+.page-items .item-query input {padding:0 .7rem 0 2.65rem}
+.item-query input::placeholder {color:var(--muted);opacity:1}
+.page-items :is(select,input,button):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.item-feedback {display:flex;align-items:center;gap:1rem;min-height:2rem;margin-top:.2rem;font:550 .94rem var(--label-face);color:var(--muted)}
+#item-reset,#item-stock {padding:.25rem 0;border:0;background:none;color:var(--link-ink);cursor:pointer;font:inherit;text-decoration:underline dotted;text-underline-offset:4px}
+#item-reset:hover,#item-stock:hover {text-decoration:underline solid 2px;color:var(--heading)}
+.page-items .item-group {padding:0;margin:.3rem 0 2.1rem}
+.page-items .item-group h2,#item-title {font:800 1.48rem/1.18 var(--title-face);letter-spacing:.005em;text-transform:uppercase;margin:0 0 .85rem;padding:0;color:var(--accent)}
+.item-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:.75rem}
+body .shell > .main.page-items .item-slot {min-width:0;scroll-margin-top:8rem}
+.page-items .item-card {
+  cursor:pointer;color:var(--text);background:var(--panel-bg);border:none;box-shadow:inset 2px 0 var(--rule-2);
+  width:100%;height:100%;display:grid;grid-template-columns:5.75rem minmax(0,1fr);align-items:center;
+  padding:1.05rem 1.15rem 1.05rem .75rem;gap:1rem;position:relative;text-align:left;
+  font:inherit;line-height:1.4;transition:background-color .17s ease,box-shadow .17s ease;
+}
+.page-items .item-card::after {content:"+";color:var(--muted);position:absolute;right:.8rem;top:.65rem;font:400 1.18rem/1.3 var(--label-face)}
+.page-items :is(.item-card:hover,.item-card:focus-visible,.item-slot:target .item-card) {
+  box-shadow:inset 3px 0 var(--accent);background:var(--raised-bg)
+}
+.item-art {width:100%;aspect-ratio:1;display:grid;align-items:center;overflow:hidden}
+.item-art img,.item-preview img {display:block;object-fit:contain;width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:0;border:0}
+.item-art.is-photo img {object-fit:cover;transform:scale(1.12)}
+.item-copy {display:flex;flex-direction:column;align-self:stretch;align-items:flex-start;gap:.28rem}
+.item-card .item-copy strong {font:800 1.17rem/1.22 var(--title-face);color:var(--heading);padding-right:.7rem}
+.item-use {font-size:.98rem}
+.item-place {margin-top:auto;font:550 .91rem/1.3 var(--label-face);color:var(--link-ink);padding-top:.25rem}
+html:has(#item-detail[open]) {overflow:hidden}
+#item-detail {padding:0;box-sizing:border-box;background:var(--panel-bg);color:var(--text);width:min(42rem,94vw);max-height:90dvh;max-width:94vw;margin:auto;border:1px solid var(--rule-2);overscroll-behavior:contain}
+#item-detail::backdrop {background:rgba(2,6,9,.74)}
+.item-overlay {display:grid;position:relative;grid-template-columns:39% minmax(0,1fr)}
+.item-close {background:var(--panel-bg);color:var(--heading);position:absolute;right:.45rem;top:.45rem;width:2.35rem;height:2.35rem;display:grid;place-items:center;cursor:pointer;border:none;z-index:1}
+.item-close:hover {background:var(--raised-bg)}
+.item-preview {background:var(--page-bg);display:grid;place-items:center;overflow:hidden;min-width:0;padding:1rem}
+.item-preview img {height:auto;max-height:17rem}
+.item-preview.is-photo {padding:0}
+.item-preview.is-photo img {aspect-ratio:1;align-self:center;height:auto;object-fit:cover}
+.item-description {min-width:0;padding:2.35rem 1.4rem 1.6rem}
+#item-title {padding-right:1.4rem;margin:0 0 .45rem;color:var(--heading)}
+#item-purpose,#item-places {margin:0;line-height:1.45}
+.item-label {display:block;margin:1.25rem 0 .32rem;color:var(--accent);font:650 .92rem/1.25 var(--label-face);text-transform:uppercase;letter-spacing:.045em}
+#item-places {padding-left:1.1rem}
+#item-places li {margin:0 0 .24rem}
+#item-guide,#item-stock {display:inline-block;margin-top:1rem}
+@media screen and (max-width:819px) {
+  .item-tools {top:58px}
+}
+@media screen and (max-width:1020px) {
+  .item-tools {padding:.65rem 0 .25rem}
+  .item-controls {grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+  .item-query {grid-column:1/-1}
+  .item-feedback {min-height:1.7rem}
+  .page-items :is(.item-query input,.item-picker select) {height:2.55rem}
+  body .shell > .main.page-items .item-slot {scroll-margin-top:14rem}
+}
+@media screen and (max-width:600px) {
+  .item-overlay {grid-template-columns:minmax(0,1fr)}
+  .item-preview {height:10rem;padding:.4rem}
+  .item-preview img {width:auto;height:100%;max-width:100%;max-height:10rem}
+  .item-preview.is-photo img {object-fit:contain;max-height:10rem;aspect-ratio:auto}
+  .item-description {padding:1rem}
+  .item-close {right:.2rem;top:.2rem}
+  .page-items .item-card {padding:.95rem 1rem .95rem .55rem;grid-template-columns:clamp(3.75rem,18vw,5rem) minmax(0,1fr);gap:.7rem}
+  .item-grid {gap:.55rem}
+  .page-items .item-picker select {padding-left:.55rem;padding-right:1.45rem}
+  .item-picker::after {right:.55rem}
+}
+@media screen and (max-height:520px) { .item-tools {position:static} }
+@media print {
+  .item-tools,.item-card::after {display:none}
+  .item-slot {break-inside:avoid}
+  .item-grid {display:block}
+}

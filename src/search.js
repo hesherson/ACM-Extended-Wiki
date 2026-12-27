@@ -100,7 +100,12 @@
   }
   function run(){
     const raw = normalize(q.value);
-    const words = wordsOf(raw);
+    // A question about stock should lead to the item, while a treatment
+    // search should still lead to the procedure or medication card.
+    const lookingForGear = /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
+    const queryWords = wordsOf(raw);
+    const gearWords = queryWords.filter(word => !/^(?:find|inventory|items?|gear|picture|supplies)$/.test(word));
+    const words = lookingForGear && gearWords.length ? gearWords : queryWords;
     const v = words.join(' ');
     if (v.length < 2) {
       if (box && (!raw || !words.length)) {
@@ -134,6 +139,10 @@
       else if(item.heading.startsWith(v))sc+=14;
       if((' '+item.body+' ').includes(' '+v+' '))sc+=8;
       if(r.f==='glossary.html' && r.a)sc-=14;
+      if (r.f === 'items.html' && r.a) {
+        if (lookingForGear && gearWords.length) sc += 110;
+        else if (item.heading !== v) sc -= 39;
+      }
       if(r.f==='index.html')sc-=9;
       if(r.f==='quick-reference.html' && r.a)sc-=4;
       for(var w=0;w<words.length;w++){

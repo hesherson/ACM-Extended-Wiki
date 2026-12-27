@@ -1,0 +1,52 @@
+<h1>Clotting</h1>
+<section class="sec"><div class="sec-head"><h2 id="read-the-wound-list">Read the wound list</h2></div>
+<p>Press <kbd>H</kbd> and select the injured area. In <b>Overview</b>, an orange <b>[C]</b> marks a clot. If a wound clots only partly, the part still bleeding appears on a separate line without a letter.</p>
+<div class="shot-pair menu-pair">
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1105;--my:272;--mw:300;--mh:120;--limit:381px"><a href="img/menus/bandages.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The open wound on the left arm has no letter beside it."><img src="img/menus/bandages.png" width="1920" height="1080" alt="The open wound on the left arm has no letter beside it." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The open wound on the left arm has no letter beside it.</figcaption></figure>
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1105;--my:272;--mw:300;--mh:120;--limit:381px"><a href="img/menus/wound.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The orange [C] marks a clotted puncture wound on the torso."><img src="img/menus/wound.png" width="1920" height="1080" alt="The orange [C] marks a clotted puncture wound on the torso." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The orange [C] marks a clotted puncture wound on the torso.</figcaption></figure>
+</div>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="how-clots-form">How clots form</h2></div>
+<p>ACM Extended checks one body part at a time, smallest wounds first. Clotting continues during cardiac arrest. A tourniquet pauses automatic clotting on that limb.</p>
+<p>Mean arterial pressure (MAP) limits which external wounds can clot on their own.</p>
+<ul>
+<li><b>Minor wounds</b> can clot at any MAP.</li>
+<li><b>Medium wounds</b> can clot at 110 mmHg or less.</li>
+<li><b>Large wounds</b> can clot at 65 mmHg or less. Sealing one takes at least two successful checks.</li>
+</ul>
+<p>The game checks <b>internal bleeding</b> separately, starting with minor bleeds. Major internal bleeds rarely stop on their own.</p>
+<p data-extra-stats>The first external check starts about 9 to 14 seconds after bleeding begins. One successful check can seal two minor wounds, one medium wound or two thirds of a large wound.</p>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_hemostasis.sqf#L29">MAP limits</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/damage/functions/fnc_handleCoagulationPFH.sqf#L68">External wounds</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/damage/functions/fnc_clotWoundsOnBodyPart.sqf#L115">Partial clots</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/damage/functions/fnc_handleIBCoagulationPFH.sqf#L74">Internal bleeding</a></p>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="direct-pressure">Apply direct pressure</h2></div>
+<p>Select the injured area &gt; bandage icon &gt; <span class="game-action" data-no-glossary>Apply Direct Pressure</span>. Pressure immediately slows limb bleeding and lets large wounds clot even above 65 mmHg.</p>
+<p>The first extra clotting check happens after <b>15 seconds</b>, or <b>25 seconds</b> with <a href="settings.html#hardcore-direct-pressure">Hardcore Direct Pressure</a>. Keep holding for another check every <b>2 seconds</b>.</p>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_initPressureAndAuscultationConfig.sqf#L22">Limb bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_directPressureTick.sqf#L189">Pressure timer</a></p>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="secure-a-clot">Secure a clot</h2></div>
+<p>A sudden rise in blood pressure can reopen a fresh clot. Recheck <b>Overview</b> after fluids, pressors or the return of a pulse.</p>
+<p><a href="bleeding.html#hemorrhage-classes">Bandage</a> any remaining open wounds on that body part before wrapping or stitching.</p>
+<ul>
+<li><b>Bandage icon</b> &gt; <span class="game-action" data-no-glossary>Wrap Clotted Wounds</span> secures all clots on that body part with an Elastic Wrap, marking them <b>[W]</b>.</li>
+<li><b>ECG icon</b> &gt; <span class="game-action" data-no-glossary>Use Surgical Kit (Clotted)</span> stitches one wound at a time, marking it <b>[S]</b>.</li>
+</ul>
+<div class="shot-pair menu-pair">
+<figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:126;--limit:390px"><a href="img/menus/wound.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The bandage menu lists wrapping below direct pressure."><img src="img/menus/wound.png" width="1920" height="1080" alt="The bandage menu lists wrapping below direct pressure." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The bandage menu lists wrapping below direct pressure.</figcaption></figure>
+<figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:126;--limit:390px"><a href="img/menus/tempus-pro.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The ECG menu lists the surgical kit below CPR."><img src="img/menus/tempus-pro.png" width="1920" height="1080" alt="The ECG menu lists the surgical kit below CPR." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The ECG menu lists the surgical kit below CPR.</figcaption></figure>
+</div>
+<p data-extra-stats>Below 5.1 L of blood, connecting saline or PlasmaLyte-A adds a small chance that an unsecured clot will reopen. Wrapped or stitched wounds are exempt.</p>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_rebleedWatch.sqf#L40">Pressure changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_clotPopTick.sqf#L27">Fluid checks</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/damage/functions/fnc_wrapBodyPartLocal.sqf#L35">Wrapping</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/damage/functions/fnc_canStitch.sqf#L28">Stitching</a></p>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="clot-strength">What weakens a clot</h2></div>
+<ul>
+<li><b>Low platelets</b> make larger wounds harder to seal. Saline and PlasmaLyte-A dilute clotting factors. <a href="fluids.html#plasma">Plasma</a> supplies platelets and clotting factors.</li>
+<li><b>Cold, acidosis and <a href="fluids.html#calcium-during-transfusion">low calcium</a></b> weaken clots. The temperature penalty starts below <a href="bleeding.html#hypothermia-amp-active-rewarming-hpmk">35 °C</a>.</li>
+<li><b>Shock</b> can break down new clots. <a href="medications.html#d-tranexamic-acid-txa">Tranexamic acid (TXA)</a> protects them best when started within an hour of the first bleed. TXA cannot replace platelets.</li>
+</ul>
+<p data-extra-stats>The game measures the time from the first bleed to the earliest active TXA dose. Starting TXA at 3 hours gives 60% of the full effect. Starting at 3 hours and 30 minutes gives none.</p>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_coagulationTick.sqf#L39">Platelets and dilution</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_coagulationBase.sqf#L20">Calcium, temperature and acidosis</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_txaWindow.sqf#L27">TXA timing</a></p>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="clotting-settings">Clotting settings</h2></div>
+<p>Open <a href="settings.html#where-to-find-an-option">Addon Options</a> &gt; <b>ACME: Circulation</b> &gt; <b>Coagulation</b>. <b>Enable Clotting</b> allows wounds to clot automatically. <b>Clotting for AI</b> includes AI casualties. Both are on by default.</p>
+<figure class="game-shot menu-close" data-build="B455" style="--mx:530;--my:630;--mw:441;--mh:78;--limit:560px"><a href="img/options/circulation1.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The two clotting settings under Coagulation."><img src="img/options/circulation1.png" width="1920" height="1080" alt="The two clotting settings under Coagulation." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The two clotting settings under Coagulation.</figcaption></figure>
+</section>
