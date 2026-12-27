@@ -166,7 +166,7 @@
       const converted = values(minutes);
       const x = 65 + minutes / 25 * 605;
       view.update([["Time", pretty(minutes) + " min"], ["Plasma", pretty(converted[0]) + " mL"],
-        ["Crystalloid", pretty(converted[1]) + " mL"]], converted.map((volume, index) => ({
+        ["Saline", pretty(converted[1]) + " mL"]], converted.map((volume, index) => ({
           x, y: 260 - volume / 1000 * 220, color: ["#55a9fa", "#e5be73"][index]
         })), { left: 65, right: 680, top: 35, bottom: 260 });
     }

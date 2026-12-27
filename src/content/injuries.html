@@ -1,0 +1,32 @@
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Burns, infection &amp; eye injuries</h1><p class="lede">Select the injured body part for wound and eye care. Check Hardcore settings before planning evacuation.</p><div class="rule"></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="burns">Check burns and heat loss</h2></div>
+<ol class="steps">
+<li>Examine burned parts and check the <a href="airway.html">airway</a> separately. Second or third degree head burns can trigger <b>Airway Burned</b>.</li>
+<li>Select <span class="game-action" data-no-glossary>Apply Burn Cream</span> where available. Watch temperature and pressure as the casualty loses heat and fluid.</li>
+</ol>
+<p><b>Systemic burn recovery time</b> defaults to 25 minutes after the acute phase. Wounds and infection risk remain.</p>
+<p>With <a href="settings.html#hardcore-burns">Major Burns</a> enabled, lasting effects can require evacuation. The default threshold is a weighted burn score of 0.40.</p>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="infection">Check wounds for infection</h2></div>
+<ol class="steps">
+<li>Select <span class="game-action" data-no-glossary>Check Wound</span>. Compare local warmth and inflammation with body temperature and circulation. Shock and cooling can mask fever.</li>
+<li>Each suture closes one wound. Recheck for others.</li>
+<li>Apply antiseptic before a chest incision to reduce infection risk.</li>
+</ol>
+<p>An effective dose of ertapenem, ceftriaxone or moxifloxacin provides <b>60 minutes of antibiotic coverage</b> by default, even after the medication effect fades. Adjust <b>ACME: Trauma &gt; Infection &gt; Antibiotic course length</b>.</p>
+<p>With <a href="settings.html#hardcore-infection">Infection / Sepsis</a> enabled, 10 continuous minutes of septic shock can leave lasting organ dysfunction. Report it at handoff.</p>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="eyes">Treat eye irritation or injury</h2></div>
+<div class="scroll" role="region" aria-label="Eye injury controls and recovery" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Action</th><th scope="col">Recovery</th></tr></thead><tbody>
+<tr><th scope="row">Dust, rotor wash or debris</th><td>Blink with <b>Shift + Ctrl + F</b> or select <span class="game-action" data-no-glossary>Wash eyes</span> with an Eye Washer.</td><td>Light irritation at full strength clears in two minutes by default. Heavy debris takes five times longer.</td></tr>
+<tr><th scope="row">Structural injury</th><td>Choose <span class="game-action" data-no-glossary>Apply Eye Shield</span> on the injured side.</td><td>Recovery takes 12 minutes by default with a shield and longer without one.</td></tr>
+<tr><th scope="row">Hardcore ocular trauma</th><td>Shield the eye during transport.</td><td>Structural injury persists until evacuation. Washing still clears irritation.</td></tr>
+</tbody></table></div>
+<p>Set recovery under <b>ACME: Trauma &gt; Eye injuries</b> and blinking under <b>Configure Addons &gt; ACME: Eye Injuries</b>.</p>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="cbrn">Check a contaminated vehicle</h2></div>
+<p>Find carried equipment under <b>ACME Functions &gt; CBRN</b>. A gas zone cannot be taller than it is wide.</p>
+<p>A contaminated sealed vehicle needs <b>five minutes in clean air</b>. Recheck the vehicle and detector.</p>
+<p>See <a href="blast.html">Blast overpressure</a> and <a href="transport.html#vehicle">vehicle transfers</a>.</p>
+</section>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/burns/XEH_preInit.sqf">Burn options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/infection/XEH_preInit.sqf">Infection timers</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/ophthalmology/initSettings.inc.sqf">Eye injury options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/docs/patch-notes/1.5.0-b455-full.txt">CBRN changes</a></p>

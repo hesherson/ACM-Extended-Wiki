@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { checkGuideLayout, selectMedication } from "./reader.mjs";
 import { chromium } from "playwright";
 
 const root = resolve(import.meta.dirname, "..");
@@ -11,14 +12,18 @@ let disclosures = 0;
 try {
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+    await page.addInitScript(() => { if (window.top === window) localStorage.setItem('pillarStats', '1'); });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     for (const file of files) {
       await page.goto(pathToFileURL(resolve(root, "docs", file)).href);
+      await checkGuideLayout(page);
+      assert.equal(await page.locator('main .copy-section-link, main [aria-label^="Copy link to "]').count(), 0,
+        file + ": headings should not show copy controls");
       assert.equal(await page.locator('a[href*="ov_traps"]').count(), 0, file + ": removed page remains linked");
       assert(await page.locator(".brand-logo").evaluate(el => el.complete && el.naturalWidth > 0), file + ": logo failed to load");
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "img/acme-favicon.png");
-      assert.equal(await page.locator('.nav > a[href="flight.html"]').textContent(), "Flight Physiology");
+      assert.equal(await page.locator('.nav a[href="flight.html"]').textContent(), "Flight Physiology");
       if (!["medications.html", "circulation.html", "settings.html", "menu.html", "bleeding.html", "oxygen.html", "flight.html", "access.html", "ventilator.html", "accessibility.html"].includes(file)) continue;
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         file + ": page overflows at " + width);
@@ -26,6 +31,8 @@ try {
       for (let i = 0; i < await summaries.count(); i++) {
         const summary = summaries.nth(i);
         await summary.evaluate(el => {
+          const stats = el.closest('.nerd-stats');
+          if (stats) stats.open = true;
           el.parentElement.open = false;
           el.scrollIntoView({ block: "center", behavior: "instant" });
         });
@@ -42,7 +49,7 @@ try {
         await summary.click();
         disclosures++;
       }
-      if (await page.locator("#sbNow").count()) {
+      if (await page.locator("#sbNow").isVisible()) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
         const button = page.locator("#sbNow");
@@ -57,14 +64,14 @@ try {
       }
     }
     await page.goto(pathToFileURL(resolve(root, "docs/medications.html")).href);
-    assert.equal(await page.locator(".drug").count(), 33);
-    const required = ["Indications", "Contraindications", "Route", "Dose", "Onset", "Peak effect",
-      "Side effects", "Special considerations", "Medication interactions"];
+    assert.equal(await page.locator(".drug").count(), 32);
+    const required = ["Use", "Dose", "Route", "Onset", "Peak", "Limits", "Effects", "Interactions", "Notes"];
+    assert.equal(await page.locator('.med-timing:not([open])').count(),28);
     for (const card of await page.locator(".drug").all()) {
       assert.deepEqual(await card.locator("dt").allTextContents(), required);
       for (const value of await card.locator("dd:not(.dd)").allTextContents()) assert(value.trim());
     }
-    assert.equal(await page.locator(".med-curve svg").count(), 39);
+    assert.equal(await page.locator(".med-curve svg").count(), 38);
     for (const graph of await page.locator(".med-curve svg").all()) {
       const labels = await graph.locator("text").allTextContents();
       for (const label of ["0%", "50%", "100%"]) assert(labels.includes(label), "Missing graph axis mark");
@@ -76,14 +83,35 @@ try {
     await page.keyboard.press("Escape");
 
     assert.equal(await page.locator(".med-card-grid").count(), 1);
-    const columns = await page.locator(".med-card-grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-    assert.equal(columns, width >= 1280 ? 2 : 1, "Medication grid column count");
-    const cards = page.locator(".med-card-grid > .drug");
-    const first = await cards.nth(0).boundingBox(), second = await cards.nth(1).boundingBox();
-    if (width >= 1280) assert(Math.abs(first.y-second.y)<1 && second.x>first.x, "Cards are not aligned in a grid");
+    assert.equal(await page.locator(".drug .dn:visible").count(), 1);
+    const medIndex = page.locator(".med-index");
+    if(width<820) await page.locator("#sbNow").click();
+    const search = page.locator(".med-search input");
+    await search.fill("Paracetamol");
+    assert.equal(await medIndex.locator("a:visible").count(),1);
+    await search.fill("adrenaline");
+    assert.equal(await medIndex.locator("a:visible").count(),2);
+    await search.fill("nonexistent");
+    assert.equal(await medIndex.locator("a:visible").count(),0);
+    await page.locator(".med-clear").click();
+    await page.locator(".med-search select").selectOption("Cardiac");
+    await medIndex.locator('a[href="#d-adenosine"]').click();
+    await page.locator("#d-adenosine .dn").waitFor({state:"visible"});
+    assert.equal(await page.locator(".drug .dn:visible").count(),1);
     await page.goto(pathToFileURL(resolve(root, "docs/access.html")).href);
-    assert.equal(await page.locator("tr[data-infusion]").count(), 33, "Incomplete medication infusion coverage");
+    assert.equal(await page.locator("tr[data-infusion]").count(), 32, "Incomplete medication infusion coverage");
     if (width < 820) await page.locator("#mSearch").click();
+    for(const [term,target] of Object.entries({
+      "field IV":"access.html#field-iv","tourniquet":"bleeding.html#hemorrhage-classes",
+      "AAJT S":"bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "HPMK I":"bleeding.html#hypothermia-amp-active-rewarming-hpmk",
+      "LifeWarmer":"iv-sets.html#hang-bag","BVM":"airway.html#positive-pressure-and-circulation",
+      "ketamine":"medications.html#d-ketamine","paracetamol":"medications.html#d-paracetamol",
+      "OTFC":"medications.html#d-fentanyl-lozenge","noradrenaline":"medications.html#d-norepinephrine"
+    })){
+      await page.locator("#q").fill(term);
+      assert.equal(await page.locator("#qr a").first().getAttribute("href"),target,term);
+    }
     await page.locator("#q").fill("propofol infusion");
     assert(await page.locator('#qr a[href="access.html#infusion-propofol"]').count()>0, "Infusion rows missing from search");
     await page.locator("#q").fill("magnesium push time");
@@ -139,8 +167,9 @@ try {
 
     // Curve readouts must track the plot and retain exact keyboard-entered time.
     await page.goto(pathToFileURL(resolve(root,"docs/medications.html")).href);
-    assert.equal(await page.locator(".chart-inspector").count(),39);
-    const graph=page.locator(".med-curve").first();
+    assert.equal(await page.locator(".chart-inspector").count(),38);
+    await selectMedication(page,"d-adenosine");
+    const graph=page.locator("#d-adenosine .med-curve").first();
     await graph.evaluate(el=>el.closest("details").open=true);
     const time=graph.locator('input[type="number"]');
     await time.fill("0.5");
@@ -148,7 +177,9 @@ try {
     assert((await graph.locator(".chart-readout").textContent()).includes("6 mg"));
     const half=await graph.locator(".chart-cursor circle").first().evaluate(el=>({x:+el.getAttribute("cx"),y:+el.getAttribute("cy")}));
     assert(Math.abs(half.x-(68+622*.5/15))<1e-7);
-    assert(Math.abs(half.y-(184-144*Math.sin(.5/(2/3.113))))<1e-7);
+    assert(Math.abs(half.y-(184-144*.5))<1e-7);
+    await time.fill("4");
+    assert((await graph.locator(".chart-readout").textContent()).includes("Relative game effect: 50%"));
     await time.press("End");
     assert((await graph.locator(".chart-readout").textContent()).includes("Relative game effect: 0%"));
     await time.fill("");
@@ -163,30 +194,32 @@ try {
     assert(!(await graph.locator(".chart-cursor").isVisible()));
     await svg.evaluate(el=>{const p=el.createSVGPoint();p.x=223.5;p.y=100;const screen=p.matrixTransform(el.getScreenCTM());el.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",clientX:screen.x,clientY:screen.y,bubbles:true}));});
     assert(Math.abs(Number(await time.inputValue())-3.75)<.001);
-    const peakFact=page.locator("#d-atropine .med-fact").filter({has:page.locator("dt",{hasText:/^Peak effect$/})});
+    const peakFact=page.locator("#d-atropine .med-fact").filter({has:page.locator("dt",{hasText:/^Peak$/})});
     const peakLists=peakFact.locator(".route-peaks li");
-    assert.equal(await peakLists.count(),3);
-    assert.deepEqual(await peakLists.locator("strong").allTextContents(),["IV","IO","IM"]);
-    assert.deepEqual(await peakLists.locator(":scope > span").allTextContents(),["5 s","5 s","30 s"]);
-    if(width>=1280){
-      const aligned=await page.locator(".med-card-grid>.drug").evaluateAll(cards=>[cards[0],cards[1]].map(card=>Array.from(card.querySelectorAll(".med-fact")).map(el=>({y:el.getBoundingClientRect().y,h:el.getBoundingClientRect().height}))));
-      for(let i=0;i<9;i++){assert(Math.abs(aligned[0][i].y-aligned[1][i].y)<1);assert(Math.abs(aligned[0][i].h-aligned[1][i].h)<1);}
-      const center=await page.locator(".side-head").evaluate(el=>{const head=el.getBoundingClientRect(),logo=el.querySelector(".brand-logo").getBoundingClientRect();return Math.abs(head.x+head.width/2-logo.x-logo.width/2);});
-      assert(center<1,"Sidebar logo is not centered");
-    }
+    assert.equal(await peakLists.count(),2);
+    assert.deepEqual(await peakLists.locator("strong").allTextContents(),["IV / IO","IM"]);
+    assert.deepEqual(await peakLists.locator(":scope > span").allTextContents(),["5 s","30 s"]);
+    await selectMedication(page,"d-atropine");
+    assert(await peakFact.isVisible());
+    assert.equal(await page.locator(".drug .dn:visible").count(),1);
     await page.goto(pathToFileURL(resolve(root,"docs/bleeding.html")).href);
     const definition=page.locator('.gl[data-t="afterload"]').first();
     assert(await definition.count()>0,"Afterload is missing its definition");
     await definition.focus();await definition.press("Enter");
     assert(await page.locator("#glpop").isVisible());
-    assert((await page.locator(".glpop-d").textContent()).includes("separate afterload"));
+    assert((await page.locator(".glpop-d").textContent()).includes("pressure and resistance"));
     await page.keyboard.press("Escape");
     await page.waitForTimeout(200);
     assert(!(await page.locator("#glpop").isVisible()));
-    assert.equal(await page.locator('.nav > a[href="ventilator.html"]').textContent(),"Ventilator Settings & Tips");
-    assert.equal(await page.locator(".chart-inspector").count(),2);
+    assert.equal(await page.locator('.nav a[href="ventilator.html"]').textContent(),"Ventway Sparrow");
+    assert.equal(await page.locator(".nerd-stats .physiology-chart .chart-readout").count(),2);
+    assert.equal(await page.locator('.nerd-stats .physiology-chart input[type="range"]').count(),2);
     assert.equal(await page.locator("a .gl,button .gl,summary .gl,svg .gl").count(),0,"Glossary links nested in controls");
-    assert(await page.locator(".hemorrhage-classes td:nth-child(3)").first().evaluate(el=>el.scrollWidth<=el.clientWidth+1), "Baseline volume must fit its cell");
+    const placement = page.locator("table.t").filter({hasText: "Apply AAJT-S (Zone 3 REBOA)"});
+    assert.equal(await placement.count(),1,"AAJT-S site controls must be present");
+    assert.match(await page.locator("#hypothermia-amp-active-rewarming-hpmk").textContent(), /\bHPMK-I\b/);
+    assert.equal(await page.locator('main .game-action').filter({hasText:/^\[Prep HPMK\]$/}).count(),1,"Preserve the B455 action label");
+    assert(await placement.locator("td,th").evaluateAll(cells=>cells.every(el=>el.scrollWidth<=el.clientWidth+1)), "Tourniquet and coverage labels must fit");
     await page.goto(pathToFileURL(resolve(root,"docs/access.html")).href);
     const concentrations=await page.locator("[data-concentration-mg]").evaluateAll(cells=>cells.map(el=>({actual:+el.dataset.concentrationMg,text:el.textContent,title:el.title})));
     assert.equal(concentrations.length,15);

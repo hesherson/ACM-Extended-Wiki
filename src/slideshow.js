@@ -16,6 +16,14 @@
     const frames = slides.map(slide => [...slide.querySelectorAll('[data-motion-frame]')]);
     // Buffer the original motion frames before a fast sequence starts.
     frames.flat().forEach(frame => { frame.loading = 'eager'; });
+    const seek = root.querySelector('.iv-seek');
+    const slider = seek.querySelector('input');
+    const position = seek.querySelector('output');
+    const stills = slides.map(slide => [...slide.querySelectorAll('.iv-art img')]);
+    const timeline = stills.flatMap((group, scene) => group.map((_, frame) => ({scene, frame})));
+    const start = slides.map((_, i) => timeline.findIndex(item => item.scene === i));
+    slider.max = timeline.length - 1;
+    let inspected = null, lastFrame = -1;
     const FRAME_TIME = 220, END_HOLD = 900;
     let index = 0, paused = reduced.matches, showAll = false, inView = false;
     let elapsed = 0, lastTick = 0, animation = 0, fadeTimer;
@@ -27,9 +35,17 @@
     function render() {
       if (progress) progress.style.transform = 'scaleX(' + Math.min(1, elapsed / duration()) + ')';
       const group = frames[index];
-      if (!group.length || reduced.matches) return;
+
       const cycle = FRAME_TIME * (group.length - 1) + END_HOLD;
-      const current = Math.min(group.length - 1, Math.floor((elapsed % cycle) / FRAME_TIME));
+      const current = inspected ?? (!group.length || reduced.matches ? 0 :
+        Math.min(group.length - 1, Math.floor((elapsed % cycle) / FRAME_TIME)));
+      const n = start[index] + current;
+      if (lastFrame !== n) {
+        lastFrame = n;
+        slider.value = n;
+        position.textContent = (n + 1) + ' / ' + timeline.length;
+        slider.setAttribute('aria-valuetext', select.options[index].text + ', frame ' + (n + 1) + ' of ' + timeline.length);
+      }
       group.forEach((frame, i) => frame.classList.toggle('frame-active', i === current));
     }
     function stopClock() {
@@ -60,6 +76,7 @@
       animation = requestAnimationFrame(tick);
     }
     function controls(announce = false) {
+      seek.hidden = showAll;
       select.value = String(index);
       select.disabled = showAll;
       previous.disabled = showAll;
@@ -73,9 +90,10 @@
       status.textContent = showAll ? 'All ' + slides.length + ' stages shown.' :
         'Stage ' + (index + 1) + ' of ' + slides.length + ': ' + slides[index].querySelector('h3,h4').textContent;
     }
-    function change(value, manual = true, carry = 0) {
+    function change(value, manual = true, carry = 0, frame = null) {
       clearTimeout(fadeTimer);
       stopClock();
+      inspected = frame;
       const old = slides[index];
       index = (value + slides.length) % slides.length;
       elapsed = Math.max(0, carry);
@@ -87,7 +105,7 @@
         slide.removeAttribute('aria-hidden');
       });
       frames[index].forEach((frame, i) => frame.classList.toggle('frame-active', i === 0));
-      if (old !== current && !reduced.matches) {
+      if (old !== current && !reduced.matches && frame === null) {
         old.hidden = false;
         old.classList.add('slide-leaving');
         old.setAttribute('aria-hidden', 'true');
@@ -103,10 +121,15 @@
       schedule();
       window.dispatchEvent(new Event('scroll'));
     }
+    slider.addEventListener('input', () => {
+      const {scene, frame} = timeline[slider.valueAsNumber];
+      paused = true;
+      change(scene, false, frame * FRAME_TIME, frame);
+    });
     previous.addEventListener('click', () => change(index - 1));
     next.addEventListener('click', () => change(index + 1));
     select.addEventListener('change', () => change(Number(select.value)));
-    play.addEventListener('click', () => { paused = !paused; controls(true); schedule(); });
+    play.addEventListener('click', () => { paused = !paused; inspected = null; controls(true); schedule(); });
     all.addEventListener('click', () => {
       showAll = !showAll;
       stopClock();
@@ -149,6 +172,16 @@
     root.classList.add('is-enhanced');
     root.querySelector('[data-slide-controls]').hidden = false;
     root.querySelector('[data-slide-hint]').hidden = false;
-    change(0, false);
+    function linkedStage() {
+      const target = slides.findIndex(slide => '#' + slide.getAttribute('aria-labelledby') === location.hash);
+      if (target < 0) return false;
+      if (showAll) all.click();
+      paused = true;
+      change(target, false);
+      root.scrollIntoView({block: 'center'});
+      return true;
+    }
+    window.addEventListener('hashchange', linkedStage);
+    if (!linkedStage()) change(0, false);
   });
 })();

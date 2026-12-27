@@ -1,0 +1,77 @@
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Tempus Pro, Tempus LS &amp; LifePak</h1><p class="lede">Use the Tempus Pro to monitor and record readings. Pair it with the LS for shocks and pacing. <a href="#tempus-tour">Practice with sample readings</a>.</p><div class="rule"></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="connect">Place and connect a monitor</h2></div>
+<ol class="steps"><li>Open self interaction &gt; <b>ACME Functions &gt; Monitors and Devices</b>. Select a Tempus unit and choose <span class="game-action" data-no-glossary>Place</span> beside the casualty.</li>
+<li>On the unit, choose <span class="game-action" data-no-glossary>Turn On</span>, then <span class="game-action" data-no-glossary>Use Screen</span>.</li>
+<li>In the casualty’s medical menu, select <span class="game-action" data-no-glossary>Attach ECG Leads (Tempus Pro)</span> and attach the other sensors.</li>
+<li>With both units powered on and connected to the same casualty, keep them within <b>2 m</b> and choose <span class="game-action" data-no-glossary>Pair Tempus LS with Pro</span> in the medical menu. The LS reports an existing connection.</li></ol>
+<p>Readings also appear in the medical menu. Two dashes mean the sensor is missing or has no reading yet. If you cannot see the leads, check <b>ACME: Systems &gt; Performance &gt; Tubing physics</b>. Turning it off hides the leads.</p>
+
+<figure class="game-shot compact-shot" data-build="B451">
+<a href="img/game/tempus.webp" class="shot-view" aria-label="Enlarge screenshot. Tempus monitor attached between the legs of a casualty on a Talon II."><img src="img/game/tempus.webp" width="1920" height="1080" alt="Tempus monitor attached between the legs of a casualty on a Talon II." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>A Tempus on the Talon travels with the litter. Select the unit to use its screen.</figcaption></figure>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="tempus-pro">Read the Tempus Pro</h2></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Display, What to check"><table class="t"><thead><tr><th scope="col">Display</th><th scope="col">What to check</th></tr></thead><tbody>
+<tr><th scope="row">HR / PR</th><td>HR comes from the ECG. The oximeter supplies PR when you select Pulse or no ECG leads are attached.</td></tr>
+<tr><th scope="row">No cuff / NIBP failed</th><td>Check the cuff connection first. NIBP failed means the cuff detected no pulse. The cuff deflates in steps, and Auto continues with the screen closed.</td></tr>
+<tr><th scope="row">Alarms</th><td>The status line flags missing sensors and disabled alarms. Warnings rotate and highlight crossed limits. Settings stay on the unit.</td></tr>
+<tr><th scope="row">Rhythm and breathing</th><td>The Pro flags asystole, VF, VT, missed breaths and detached sensors. Check the casualty, connections and <a href="circulation.html">rhythm trace</a>.</td></tr>
+<tr><th scope="row">SpHb</th><td>Large saline volumes can lower estimated hemoglobin even as blood volume rises.</td></tr>
+</tbody></table></div>
+<p><b>Display &gt; High contrast</b> improves visibility. Both units show mission time and pacing. A paired LS reports shocks to the Pro.</p>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="records">Trends and the TC3 card</h2></div>
+<p>Check the name before selecting <span class="game-action" data-no-glossary>New patient</span> to switch casualties. Repacking preserves the last pressure, trends and past records.</p>
+<ol><li><b>Trends</b> shows one sample per minute for the past hour. <span class="game-action" data-no-glossary>Snapshot</span> saves current readings. <b>Events</b> shows the timeline.</li>
+<li>On the TC3 card, <span class="game-action" data-no-glossary>Update from patient</span> adds the name, tourniquets, treatments, drugs, fluids and times. Each limb accepts one timed TQ marker.</li>
+<li>For a 12 lead ECG, check the connections and record the rhythm and rate.</li></ol>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="tempus-ls">Operate the Tempus LS</h2></div>
+<p>One medic controls the LS while others see the operator’s name. <b>Tactical</b> lowers volume and turns off the lamps.</p>
+<p>With <b>SYNC</b> on, hold the shock key until the LS delivers the shock. Starting CPR cancels a pending synchronized shock and stops AED analysis. Read the refusal message if the shock key does nothing. The log records delivered shocks and energy.</p>
+<p>During <b>pacing</b>, check for <b>CAPTURE</b> or <b>NO CAPTURE</b>. On Demand shows <b>STANDBY</b> when the patient rate meets or exceeds the set rate. Fix takes over only below the set rate.</p>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="tempus-tour">Tempus tour</h2></div>
+<div class="tp-guide" data-device="pro" data-guided="true" aria-label="Interactive Tempus" role="region">
+ <div class="tp-bar">
+  <div class="tp-tabs" role="group" aria-label="Monitor">
+   <button type="button" data-unit="pro" aria-pressed="true">Tempus Pro</button><button type="button" data-unit="ls" aria-pressed="false">Tempus LS</button>
+  </div>
+  <button class="tp-zoom" type="button" aria-pressed="false">Expand</button>
+ </div>
+ <div class="tp-grid">
+  <div class="tp-device">
+   <div class="tp-screen"><iframe title="Tempus Pro with sample readings" sandbox="allow-scripts" src="tempus/pro.html" width="800" height="600"></iframe></div>
+   <div class="tp-keys" role="group" aria-label="Tempus Pro keys">
+    <button type="button" data-key="home">Home</button><button type="button" data-key="main">Main menu</button><button type="button" data-key="previous">Previous</button><button type="button" data-key="alarms">All alarms</button>
+    <button type="button" data-key="display">Display</button><button type="button" data-key="tc3">TC3 card</button><button type="button" data-key="events">Events</button><button type="button" data-key="snapshot">Snapshot</button>
+   </div>
+   <div class="tp-samples" hidden>
+    <select aria-label="Sample rhythm" data-field="rhythm"><option value="sinus">Sinus rhythm</option><option value="brady">Bradycardia</option><option value="vf">VF</option><option value="vt">VT</option><option value="asystole">Asystole</option></select>
+    <label><input type="checkbox" checked data-field="pads"> Pads</label>
+    <label><input type="checkbox" checked data-field="ecg"> ECG</label>
+    <label><input type="checkbox" data-field="cpr"> CPR</label>
+   </div>
+  </div>
+  <div class="tp-panel">
+   <div class="tp-tabs" role="group" aria-label="Guide mode"><button type="button" data-mode="tour" aria-pressed="true">Guided tour</button><button type="button" data-mode="explore" aria-pressed="false">Explore</button></div>
+   <div class="tp-select"><label for="tp-index">Jump to</label><select id="tp-index"></select></div>
+   <div class="tp-stop" aria-live="polite" aria-atomic="true"><span class="tp-count"></span><strong class="tp-name"></strong><div class="tp-note"></div></div>
+   <div class="tp-next"><button type="button" data-step="-1">Back</button><button type="button" data-step="1">Next</button></div>
+   <div class="tp-meta"><span>Sample data</span><button type="button" data-key="boot">Restart Pro</button><button type="button" class="tp-reset">Reset</button></div>
+  </div>
+  <svg class="tp-line" aria-hidden="true"><path class="tp-shadow"/><path class="tp-pointer" pathLength="1"/><circle r="4"/></svg>
+  <div class="tp-target" aria-hidden="true"></div>
+ </div>
+</div>
+<noscript>Enable JavaScript to explore both monitors.</noscript>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="lifepak">LifePak and EMMA handoff</h2></div>
+<p>Connect the AED in the casualty’s medical menu and use <span class="game-action" data-no-glossary>View Monitor</span>. The LifePak shows the remaining CPR cycle time. If the original medic disconnects, a nearby medic with a LifePak can take over the sensors.</p>
+<figure class="game-shot lp-shot" data-build="B451">
+<a href="img/game/lifepak.webp" class="shot-view" aria-label="Enlarge screenshot. LifePak 15 screen showing heart rate, saturation, end tidal CO₂ and blood pressure."><img src="img/game/lifepak.webp" width="1920" height="1080" alt="LifePak 15 screen showing heart rate, saturation, end tidal CO₂ and blood pressure." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>Read the ECG in green, pulse oximeter trace in blue and capnogram in orange.</figcaption></figure>
+
+<p>EMMA attaches to your BVM, an i gel or a breathing tube. During compressions, EtCO₂ varies with CPR quality. Compare the trace with the <a href="airway.html#capnography-explorer">capnography examples</a>.</p>
+</section>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Monitor controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/docs/patch-notes/1.5.0-b455-full.txt">Monitor behavior</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_tempus/config.cpp">Tempus Pro</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_tempusls/config.cpp">Tempus LS</a></p>

@@ -8,11 +8,47 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXE
 const errors = [];
 const monitor = page => page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
 const visit = (page, file) => page.goto(pathToFileURL(resolve(root, 'docs', file)).href);
+// The browser delivers IntersectionObserver updates outside the virtual clock.
+async function checkSealVisibility(demo, expected) {
+  const visible = await demo.locator('[data-seal-stage]').evaluate(stage =>
+    new Promise(resolve => {
+      const observer = new IntersectionObserver(([entry]) => {
+        observer.disconnect();
+        resolve(entry.isIntersecting);
+      }, { threshold: .1 });
+      observer.observe(stage);
+    }));
+  assert.equal(visible, expected);
+}
 const rhythmNames = [
   'sinus', 'sinus-bradycardia', 'sinus-tachycardia', 'atrial-fibrillation',
   'afib-rvr', 'atrial-tachycardia', 'svt', 'vt-with-pulse', 'pulseless-vt',
   'vf', 'torsades', 'pea', 'asystole'
 ];
+
+// Exercise a live resize in both directions. A fixed CSS height can make an ECG
+// either stretch or acquire blank margins even when the sample data is intact.
+async function checkTraceScale(page, selector, count, widths = [1920, 940, 390, 320, 1440]) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 1000 });
+    const plots = await page.locator(selector).evaluateAll(elements => elements.map(svg => {
+      const matrix = svg.getScreenCTM();
+      const view = svg.viewBox.baseVal;
+      const x = Math.hypot(matrix.a, matrix.b);
+      const y = Math.hypot(matrix.c, matrix.d);
+      return { x, y, width: svg.clientWidth, parent: svg.parentElement.clientWidth,
+        horizontalGap: svg.clientWidth - view.width * x, verticalGap: svg.clientHeight - view.height * y };
+    }));
+    assert.equal(plots.length, count);
+    for (const [index, plot] of plots.entries()) {
+      const context = selector + ' #' + (index + 1) + ' at ' + width + 'px';
+      assert(plot.x > 0 && Math.abs(plot.x - plot.y) < .00001, context + ' must scale both axes equally');
+      assert(plot.width <= plot.parent + 1, context + ' must fit the available width');
+      assert(Math.abs(plot.horizontalGap) < 1 && Math.abs(plot.verticalGap) < 1,
+        context + ' must fit its viewBox without stretching, clipping or letterboxing');
+    }
+  }
+}
 
 async function checkStaticStrips(page) {
   const strips = page.locator('.rhythm-monitor[data-rhythm]');
@@ -51,7 +87,7 @@ try {
   const slider = demo.locator('[data-seal-position]');
   const frame = () => demo.getAttribute('data-seal-frame').then(Number);
   await demo.locator('[data-seal-stage]').scrollIntoViewIfNeeded();
-  await motion.waitForTimeout(80); // IntersectionObserver is delivered by the browser, outside the virtual clock.
+  await checkSealVisibility(demo, true);
   assert.equal(await demo.locator('[data-seal-image]').count(), 11);
   await demo.locator('[data-seal-image]').evaluateAll(images => Promise.all(images.map(image => image.decode())));
   assert.equal(await toggle.textContent(), 'Pause animation');
@@ -101,7 +137,7 @@ try {
   await motion.clock.runFor(100);
   assert(await frame() >= 2 && await frame() < 2.6, 'Resume after seeking must account for easing');
   await motion.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await motion.waitForTimeout(80);
+  await checkSealVisibility(demo, false);
   const offscreen = await frame();
   await motion.clock.runFor(2000);
   assert.equal(await frame(), offscreen, 'An offscreen demonstration should pause');
@@ -110,16 +146,18 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   monitor(page);
   await visit(page, 'airway.html');
+  await checkTraceScale(page, '[data-capno-wave]', 1);
   assert(await page.locator('[data-seal-toggle]').isDisabled(), 'Reduced motion must prevent automatic playback');
   assert(await page.locator('[data-seal-replay]').isDisabled());
   await page.locator('[data-seal-position]').fill('5');
   assert.equal(await page.locator('[data-chest-seal-demo]').getAttribute('data-seal-frame'), '5.000');
-  await page.waitForTimeout(150);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.equal(await page.locator('[data-chest-seal-demo]').getAttribute('data-seal-frame'), '5.000',
     'Manual frame inspection remains available with reduced motion');
 
   await visit(page, 'circulation.html');
   await checkStaticStrips(page);
+  await checkTraceScale(page, '.rhythm-ecg', rhythmNames.length);
   for (const strip of await page.locator('.rhythm-monitor[data-rhythm]').all()) {
     const name = await strip.getAttribute('data-rhythm');
     const control = strip.locator('[data-rhythm-time]');
@@ -162,21 +200,29 @@ try {
   console.log('All 13 green rhythm strips, dot alignment, relative readouts, keyboard, bounds and pointer/touch inspection passed');
 
   await visit(page, 'ventilator.html');
+  await checkTraceScale(page, '.wavefig', 1);
   const mv = page.locator('.gl[data-t="minute-ventilation"]').filter({ hasText: /^MV$/ }).first();
   assert(await mv.count(), 'MV needs its glossary definition in ventilator settings');
   await mv.hover();
   await page.locator('#glpop.on').waitFor({ state: 'visible' });
   assert.match(await page.locator('#glpop').textContent(), /Minute ventilation \(MV\)/);
   assert.match(await page.locator('.glpop-d').textContent(), /L\/min/);
-  assert.match(await page.locator('.glpop-d').textContent(), /game support ratio/);
+  assert.match(await page.locator('.glpop-d').textContent(), /MV adequacy.*ventilation.*demand/);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(200);
+  await page.locator('#glpop').waitFor({ state: 'hidden' });
   assert(!(await page.locator('#glpop').isVisible()));
+
+  await visit(page, 'quick-reference.html');
+  await checkTraceScale(page, '.print-rhythm .rhythm-ecg', rhythmNames.length);
+  await page.emulateMedia({ media: 'print' });
+  await checkTraceScale(page, '.print-rhythm .rhythm-ecg', rhythmNames.length, [1038]);
+  console.log('Clinical waveforms preserved their proportions across screen sizes and print');
 
   const noJS = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } });
   monitor(noJS);
   await visit(noJS, 'circulation.html');
   await checkStaticStrips(noJS);
+  await checkTraceScale(noJS, '.rhythm-ecg', rhythmNames.length, [375, 1440]);
   assert.equal(await noJS.locator('.rhythm-inspector:visible').count(), 0);
   await visit(noJS, 'airway.html');
   assert(await noJS.locator('[data-seal-image="0"]').isVisible());

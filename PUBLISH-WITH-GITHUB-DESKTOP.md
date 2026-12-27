@@ -9,7 +9,7 @@ The ZIP includes the rebuilt site in `docs`, the editable source and the build s
 3. Choose **Repository > Show in Explorer**.
 4. Extract this ZIP somewhere else. Copy the contents of its `ACM-Extended-Wiki` folder into the repository folder. Replace matching files. `build.py`, `src` and `docs` belong directly inside the repository, not inside a second nested folder.
 5. Delete `docs/ov_traps.html` if that retired page remains from an older build. The source copy is no longer part of the published site.
-6. Open `docs/index.html` in a browser. Check the grouped IV access, airway, ventilator and Settings pages on desktop and at phone width. Try the section menu, IV slideshow and a copy-section link. Check Printable charts in the A4 or US Letter preview.
+6. Open `docs/index.html` in a browser. Check the grouped IV access, airway, ventilator and Settings pages on desktop and at phone width. Try the section menu, IV slideshow and a saved link to a heading. Check Printable charts in the A4 or US Letter preview.
 7. Return to GitHub Desktop. Review **Changes**, enter `Explain ACME calcium timing during transfusion`, click **Commit to main**, then **Push origin**.
 8. On GitHub, check the **Actions** tab for the wiki checks and Pages deployment. Wait for deployment to finish before refreshing the live site.
 
@@ -22,7 +22,7 @@ The repository's documented publishing source is **Settings > Pages > Deploy fro
 | Article text | `src/content/<page>.html` |
 | Shared colors and layout | `src/_pillar.css` and `src/visual-reference.css` |
 | Topic groups and subsection hierarchy | `src/page-groups.json` and `src/reading_layout.py` |
-| Reading layout and section links | `src/reading-layout.css` and `src/reading-layout.js` |
+| Reading layout | `src/reading-layout.css` |
 | Tooltip definitions | `src/glossary_terms.py` |
 | Graph controls and calculators | `src/reference.js` and `src/chart-readouts.js` |
 | IV slideshow timing and controls | `src/slideshow.js` |

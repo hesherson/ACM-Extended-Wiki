@@ -17,9 +17,23 @@ jobs:
       - name: Check browser script syntax
         run: |
           node --check src/reference.js
+          node --check src/screens.js
+          node --check src/tempus/hover.js
+          node --check src/tempus/bridge.js
+          node --check src/tempus/pro-demo.js
+          node --check src/tempus/tour.js
+          node --check src/ventway/fields.js
+          node --check src/ventway/live.js
+          node --check src/ventway/graph.js
+          node --check src/ventway/guide.js
           node --check src/slideshow.js
           node --check src/chart-readouts.js
           node --check src/suction-guide.js
+          node --check src/search.js
+          node --check src/stats.js
+          node --check src/stats-toggle.js
+          node --check src/code-view.js
+          node --check src/handbook.js
           node --check src/capnography.js
           node --check src/languages.js
           node --check src/rhythm-waveforms.js
@@ -28,7 +42,6 @@ jobs:
           node --check src/infusion-explorer.js
           node --check src/mixture-guide.js
           node --check src/print-reference.js
-          node --check src/reading-layout.js
 
       - name: Install browser checks
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.63.0
@@ -37,6 +50,13 @@ jobs:
       - name: Check desktop and mobile behavior
         run: |
           node scripts/check_browser.mjs
+          node scripts/check_code_view.mjs
+          node scripts/check_compare.mjs
+          node scripts/check_continuous.mjs
+          node scripts/check_search.mjs
+          node scripts/check_stats.mjs
+          node scripts/check_tempus.mjs
+          node scripts/check_ventway.mjs
           node scripts/check_visual_update.mjs
           node scripts/check_reference_expansion.mjs
           node scripts/check_chest_rhythms.mjs

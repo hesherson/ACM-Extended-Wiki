@@ -1,0 +1,281 @@
+/* Screen colors only. The print sheets use their own paper palette. */
+@media screen {
+  :root, html.night {
+    color-scheme: dark;
+    --page-bg: #151e25;
+    --panel-bg: #1b262e;
+    --card-bg: #1b272f;
+    --raised-bg: #23323b;
+    --heading: #e8eff1;
+    --text: #cbd6dc;
+    --muted: #a0b2bc;
+    --label: #b5c8ce;
+    --accent-rgb: 131, 193, 187;
+    --accent: rgb(var(--accent-rgb));
+    --link-ink: #99d2cd;
+    --active-bg: rgba(var(--accent-rgb), .10);
+    --rule: rgba(179, 205, 217, .15);
+    --rule-2: #40535e;
+    --control-edge: #607783;
+    --fill-rgb: 197, 218, 225;
+    --scrim-rgb: 5, 12, 16;
+
+    --safe: #91c4ae;
+    --warning: #daba8e;
+    --danger: #d9938b;
+    --bad-ink: #f0b3ab;
+    --chart-main: var(--accent);
+    --chart-compare: #a3b7e0;
+    --chart-other: #deb78b;
+    --chart-grid: #607682;
+
+    /* Component aliases for the original wiki templates. */
+    --navy: var(--page-bg);
+    --navy-2: var(--panel-bg);
+    --med-surface: var(--card-bg);
+    --med-head: var(--raised-bg);
+    --surface-key: var(--raised-bg);
+    --cream: var(--heading);
+    --body-ink: var(--text);
+    --cream-dim: var(--muted);
+    --sub-ink: var(--muted);
+    --amber: var(--accent);
+    --amber-dim: var(--label);
+    --amber-rgb: var(--accent-rgb);
+    --green: var(--safe);
+    --red: var(--danger);
+    accent-color: var(--accent);
+    scrollbar-color: var(--control-edge) var(--page-bg);
+  }
+  /* Leave the main surfaces black. Separate controls with low red borders
+     and reserve the lighter tones for headings and important readings. */
+  html.night {
+    --page-bg: #000;
+    --panel-bg: #000;
+    --card-bg: #0f0403;
+    --raised-bg: #1c0907;
+    --heading: #e88372;
+    --text: #cf7065;
+    --label: #ce7666;
+    --muted: #ba675f;
+    --accent-rgb: 222, 93, 75;
+    --link-ink: #ea6554;
+    --active-bg: rgba(var(--accent-rgb), .135);
+    --rule: #341311;
+    --rule-2: #5c2822;
+    --control-edge: #a04c40;
+    --fill-rgb: 208, 94, 79;
+    --scrim-rgb: 0, 0, 0;
+    --safe: #c7836a;
+    --warning: #df9055;
+    --danger: #ef5651;
+    --bad-ink: #f17366;
+    --chart-compare: #d89d70;
+    --chart-other: #c37885;
+    --chart-grid: #823c31;
+    color:var(--text);
+    background:#000;
+  }
+  html.night :is(.guide-index,.language-options,.tb-res,.glpop-in) {border:1px solid var(--rule-2)}
+  html.night .brand-logo {filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-40deg) brightness(.72)}
+  /* Temper bright media without losing distinctions between instrument traces.
+     Apply the transform once to each device, including its enlarged view. */
+  html.night :is(.vw-stage,.photo-dialog>img,.main img:not(.vw-photo,.inv)) {
+    filter:url(#night-media)
+  }
+  /* Use CSS adjustments for sandboxed screens, where SVG filters can be skipped. */
+  html.night .tp-screen {filter:brightness(.71) sepia(.3)}
+  html.night .tp-target {border-color:var(--heading);box-shadow:0 0 0 2px #000c,inset 0 0 0 1px #000a}
+  html.night .tp-line {fill:var(--heading)}
+  html.night .tp-pointer {stroke:var(--heading)}
+  html.night .tp-shadow {stroke:#000c}
+  html.night .question-box .tb-res:not([hidden]) {border:1px solid var(--rule-2)}
+  html.night .rhythm-monitor {
+    --ecg-green:var(--link-ink);
+    background:var(--page-bg);border-color:var(--rule-2)
+  }
+  html.night .rhythm-monitor :is(.rhythm-ecg,.rhythm-axis) {background:var(--page-bg)}
+  html.night .rhythm-monitor :is(.rhythm-axis,.rhythm-rate,figcaption) {color:var(--muted)}
+  html.night .rhythm-monitor .rhythm-grid {stroke:var(--rule)}
+  html.night .rhythm-monitor .rhythm-grid-major {stroke:var(--rule-2)}
+  html.night .rhythm-monitor :is(.rhythm-guide,.rhythm-zero) {stroke:var(--chart-grid)}
+  html.night .rhythm-monitor .rhythm-monitor-head {border-color:var(--rule)}
+  html.night .rhythm-monitor .rhythm-inspector {background:var(--card-bg);border-color:var(--rule)}
+  html.night .rhythm-monitor .rhythm-bubble rect {fill:var(--raised-bg);stroke:var(--control-edge)}
+
+  /* Titles lead with lightness. Reserve the accent for links and the
+     current selection, even within dense tables and medication cards. */
+  body { color: var(--text); hyphens: none; }
+  .main :is(h1,h2,h3,h4,h5,h6), .main .topic-group h3[data-wiki-nav],
+  .main .topic-group .sec > h4, .main .drug .dn, .main .icard .iname,
+  .main .dd-name, .main .card .name, .side .brand-text, .mbar .mbar-title,
+  .main .gitem .gt, .glpop .glpop-t, .main .reading-label, .main .task-link strong {
+    color: var(--heading);
+  }
+  .main .lede, .main .principle p, .side .nav > a, .main .sec :is(p,li) {
+    color: var(--text);
+  }
+  .main :is(strong,b), .main table.t tbody th { color: var(--heading); }
+  .main .sec .game-shot figcaption, .main .sec .source-note, .side .ver,
+  .main .task-link span, .side .nav .grp, .tb-s, .main .step-count,
+  .main .sec .dim, .main .med-facts .route-peaks strong, .main .drug .dc,
+  .main .photo-credit, .sb-lab, .sb-caret { color: var(--muted); }
+  .main table.t thead th, .main .med-fact dt, .main .infusion-band :is(h3,h4),
+  .main .principle .lab, .main .grid .k, .main .sgrid .sk, .main .sec .reading-label,
+  .main .metric small, .main .math-term small, .main .kv .k, .main .pk .k,
+  .main .icard .gate .gk, .main .formula > strong, .main .gauge-number { color: var(--label); }
+  .main .sec ol > li::marker, .main .steps li::marker { color: var(--accent); }
+  .main a[href]:not(.gl), .main a[href]:not(.gl) :is(strong,b) {
+    color: var(--link-ink);
+    text-decoration-color: rgba(var(--accent-rgb),.58);
+  }
+  .main a[href]:not(.gl):is(:hover,:focus-visible) {
+    color: var(--heading);
+    text-decoration-color: var(--link-ink);
+    background-color: var(--active-bg);
+  }
+
+  /* Mark words on each line without adding a border or shifting the text.
+     Navigation, search results and image links keep their own treatments. */
+  main.main :is(
+    button.gl, .gl[role="button"],
+    a[href]:not([role="button"],.task-link,.shot-view,.start-photo,nav a,.home-directory a,.tb-res a,:has(img,picture,svg))
+  ) {
+    color: inherit;
+    background: transparent;
+    text-decoration: underline dotted currentColor 1px;
+    text-underline-offset: .2em;
+    text-decoration-skip-ink: none;
+
+    & :is(strong,b) { color: inherit; }
+    &:is(:hover,:focus-visible) {
+      color: var(--link-ink);
+      background: transparent;
+      text-decoration: underline solid currentColor 2px;
+    }
+    &:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  }
+  main.main :is(button.gl,.gl[role="button"]) {
+    border-color: transparent;
+    border-bottom-style: solid;
+    cursor: help;
+    transition: none;
+  }
+  main.main :is(button.gl,.gl[role="button"]):is(:hover,:focus-visible,.arming) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .main :is(.sec,.info-body) > .scroll table.t tbody td { color: var(--text); }
+  .main :is(.game-shot,.start-guide) a.shot-view, .main .start-guide .start-photo {
+    border-color: var(--rule);
+  }
+  .main .start-guide a.task-link[href] { border-left-width: 1px; }
+  .main .start-guide .task-link::after { color: var(--muted); }
+  .main .start-guide a.task-link[href] strong { color: var(--heading); }
+  .main .start-guide a.task-link[href]:is(:hover,:focus-visible),
+  .main .start-guide a.task-link[href].previewing {
+    background: var(--active-bg);
+    border-left-color: var(--accent);
+  }
+  .main .start-guide a.task-link[href]:is(:hover,:focus-visible) :is(strong),
+  .main .start-guide a.task-link[href]:is(:hover,:focus-visible)::after { color: var(--link-ink); }
+  .side .nav a:hover, .side .nav .subnav a:hover { background: rgba(var(--fill-rgb),.05); color: var(--heading); }
+  .side .nav a, .side .nav .subnav a { border-left-width: 1px; }
+  .side .nav a.on, .side .nav .subnav a.on {
+    color: var(--link-ink); border-left-color: var(--accent); background: var(--active-bg);
+  }
+  .side .nav .subnav a.on { background: transparent; }
+  .side, .mbar { border-color: var(--rule); }
+  .secbar, .secbar.thin { background: var(--page-bg); box-shadow: none; border-color: var(--rule); }
+  .secbar .sb-cur, .tb-h { color: var(--heading); }
+  .main .med-card-grid .drug, .main .iv-slideshow, .main .iv-slide,
+  .main .med-index a, .main details.dd, .main .reference-chart { border-color: var(--rule); }
+  .main .med-index a[href]:not(.gl) { text-decoration: none; background: var(--card-bg); }
+  .main .med-index a[href]:not(.gl):is(:hover,:focus-visible) { background: var(--active-bg); border-color: var(--accent); }
+  .main .principle, .main .reference-note, .main .callout { border-left-width: 1px; }
+  .main .warning, .main .badge.warn, .main .bnd.warn { color: var(--warning); }
+  .main .bnd.ok { color: var(--safe); }
+  .main .badge.bad, .main .bnd.bad, .main .ref-error { color: var(--bad-ink); }
+  .expand-shot { color: var(--heading); background: rgb(var(--scrim-rgb),.84); }
+
+  /* Controls, native selection and input states. */
+  input, select, textarea { caret-color: var(--accent); }
+  :is(input,select,textarea):not([type=range],[type=checkbox],[type=radio]),
+  .side .language-picker :is(select,button), .side .tb-q { border-color: var(--control-edge); }
+  .side .tb-q { color: var(--heading); background: var(--page-bg); }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  :focus-visible { outline-color: var(--accent); }
+  .side .tb-q:focus, :is(input,select,textarea):focus-visible { border-color: var(--accent); box-shadow: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: var(--link-ink); color: var(--page-bg); }
+
+  /* Authored SVGs and their interactive cursors use the same series colors.
+     Use attribute selectors to preserve the fallback colors in print. */
+  svg :is([stroke="#55a9fa"],[stroke="#65b2ff"],[stroke="#55baf3"],[stroke="#dfb85f"],[stroke="#e8bd62"]) { stroke: var(--chart-main); }
+  svg :is([fill="#55a9fa"],[fill="#65b2ff"],[fill="#edbd58"],[fill="#f1bd59"]) { fill: var(--chart-main); }
+  svg :is([stroke="#e8cc94"],[stroke="#e5be73"]) { stroke: var(--chart-compare); }
+  svg :is([fill="#e8cc94"],[fill="#e5be73"],[fill="#88c9a9"]) { fill: var(--chart-compare); }
+  svg :is([stroke="#cfaa65"],[stroke="#e5d6b8"],[stroke="#f08f94"]) { stroke: var(--chart-other); }
+  svg :is([fill="#e5d6b8"],[fill="#f08f94"]) { fill: var(--chart-other); }
+  svg :is([stroke="#748193"],[stroke="#536171"],[stroke="#667685"]) { stroke: var(--chart-grid); }
+  svg [stroke="#203440"] { stroke: var(--rule-2); }
+  svg :is([fill="#111c29"],[fill="#0e1925"]) { fill: var(--panel-bg); }
+  svg [stroke="#8ac3fb"] { stroke: var(--accent); }
+  svg [stroke="#f2e8d2"] { stroke: var(--heading); }
+  svg [fill="#f2e8d2"] { fill: var(--heading); }
+}
+
+@media screen and (min-width:981px) {
+  .main .start-guide a.task-link[href].previewing strong, .main .start-guide a.task-link[href].previewing::after { color: var(--link-ink); }
+}
+@media screen and (max-width:980px) {
+  .main .start-guide a.task-link[href].previewing:not(:hover,:focus-visible) { border-left-color: transparent; background: transparent; }
+}
+
+
+/* Straight edges on all wiki surfaces, including dialogs and generated controls. */
+html body *,html body *::before,html body *::after {border-radius:0!important}
+@media screen {
+ .main .med-card-grid {gap:1rem;align-items:start}
+ .main .med-card-grid>.drug {display:block;margin:0;padding:0;min-width:0}
+ .main .med-card-grid>.drug>header {
+   display:grid;grid-template-columns:3.25rem minmax(0,1fr);grid-template-rows:auto auto;
+   padding:.55rem .9rem;gap:.1rem .85rem;min-height:0;align-items:center
+ }
+ .main .drug>header .med-vial {width:3.2rem;height:4.3rem;object-fit:contain}
+ .main .drug>header .dn {font:650 1.27rem/1.2 var(--title-face);letter-spacing:-.01em}
+ .main .drug>header .dc {font:500 .95rem/1.36 Roboto,sans-serif;color:var(--label)}
+ .main .med-card-grid .med-facts {display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;border:0}
+ .main .med-card-grid .med-fact {
+   display:grid;grid-template-columns:6.1rem minmax(0,1fr);grid-column:1;align-items:baseline;
+   gap:.65rem;padding:.51rem 1rem;min-height:0;margin:0;border:0;border-bottom:1px solid var(--rule);
+   background:transparent;line-height:1.4;font-size:.98rem
+ }
+ .main .med-card-grid .med-fact dt {font:550 .9rem/1.42 Roboto,sans-serif;margin:0;letter-spacing:0;text-transform:none;color:var(--label)}
+ .main .med-card-grid .med-fact dd {font:400 .98rem/1.42 Roboto,sans-serif;padding:0;margin:0;overflow-wrap:anywhere;color:var(--text)}
+ .main .med-card-grid .med-fact:nth-child(2) dd {color:var(--heading);font-weight:570}
+ .main .med-card-grid .med-fact :is(.route-peaks,.route-names) {display:flex;flex-wrap:wrap;gap:.12rem 1rem;list-style:none;padding:0;margin:0}
+ .main .med-card-grid .med-fact :is(.route-peaks,.route-names)>li {display:flex;flex-direction:row;gap:.4rem;align-items:baseline;margin:0;padding:0;font-size:inherit;line-height:1.4}
+ .main .med-card-grid .med-fact .route-note {margin:.25rem 0 0}
+ .main .med-timing {border:0;color:var(--text);margin:0}
+ .main .med-timing>summary {display:flex;gap:.65rem;align-items:center;padding:.7rem 1rem;color:var(--link-ink);font:550 .94rem/1.45 Roboto,sans-serif;cursor:pointer;list-style:none}
+ .main .med-timing>summary::before {content:'>';font:500 1rem/1 Roboto,sans-serif}
+ .main .med-timing[open]>summary::before {transform:rotate(90deg)}
+ .main .med-timing>summary:hover {background:var(--active-bg)}
+ .main .med-timing .med-plot {padding:1rem .8rem 0;border-top:1px solid var(--rule)}
+ .main .med-timing .med-plot-name {font-size:.95rem}
+ .main .med-timing .dd-body {padding:.25rem 0}
+ .main .med-index {gap:.3rem .8rem}
+ .main .med-index>a {min-height:2rem;padding:.32rem .4rem;font-size:.92rem;line-height:1.3}
+}
+@media screen and (min-width:1280px) {
+ @supports (grid-template-rows:subgrid) {
+   .main .med-card-grid>.drug {display:grid;grid-template-rows:subgrid;grid-row:span 11;row-gap:0;align-self:stretch}
+   .main .med-card-grid>.drug>.med-facts {grid-template-rows:subgrid;grid-row:span 9;row-gap:0}
+ }
+}
+@media screen and (max-width:510px) {
+ .main .med-card-grid .med-fact {padding:.58rem .7rem;grid-template-columns:5.4rem minmax(0,1fr);gap:.44rem}
+ .main .med-card-grid .med-fact dt {font-size:.85rem}
+ .main .med-card-grid .med-fact dd {font-size:.9375rem}
+ .main .med-card-grid .drug>header .dn {font-size:1.13rem}
+}

@@ -1,82 +1,93 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div>
 <h1>Traumatic brain injury</h1>
-<p class="lede">Separate lasting injury history from the active burden that can recover. Follow brain pressure, oxygen delivery and changing vascular tone together.</p>
-<p class="print-shortcut"><a href="quick-reference.html#tbi-chart">Open the printable TBI chart</a></p><div class="rule"></div>
+<p class="lede">Check responses, pupils and breathing after a head impact or blast. Traumatic brain injury (TBI) can occur without a visible head wound.</p>
+<p class="print-entry"><a class="print-link" href="quick-reference.html#tbi-chart">Printable TBI chart</a></p>
+<div class="rule"></div>
 
-<section class="sec"><div class="sec-head"><h2 id="acute-and-structural-injury">Acute and structural injury</h2></div>
-<div class="quick-grid">
-<article class="quick-card"><h3>Structural severity: injury history</h3><p>The lasting, high-water injury grade. It sets the patient's remaining cerebrovascular and autonomic reserve and the pressure requirements for recovery. Severe and critical structural injury remain vulnerable after acute symptoms settle.</p></article>
-<article class="quick-card"><h3>Acute severity: active burden</h3><p>The current secondary injury burden. It can rise with new insults and fall when oxygen delivery, ventilation, ICP and perfusion improve. Stable mild or moderate TBI can resolve toward zero, subject to any herniation injury floor.</p></article>
-<article class="quick-card"><h3>Resolved does not mean erased</h3><p>A concussion can remain in the history without continuing to generate ICP, unconsciousness or deterioration. As acute burden resolves, the ICP target returns toward the normal <b>10 mmHg</b> baseline, rather than zero.</p></article>
-</div>
-<p>Both severity values use a 0–1 scale. A fresh injury initializes both. Repeat impact or blast compares incoming severity with the current acute value, while structural severity preserves the greater historical injury grade. A previously resolved injury can therefore become active again.</p>
+<section class="sec"><div class="sec-head"><h2 id="acute-and-structural-injury">Injury progression threshold</h2></div>
+<p>The <a href="debug.html">debug menu</a> scores peak injury (<b>Brain damage</b>) and current injury (<b>Acute</b>) from 0 to 1. Another hit can raise either score.</p>
+<ul>
+<li>With <b>Brain damage below 0.50</b>, a concussion can heal and does not progress on its own. ICP caps at 20 mmHg by default.</li>
+<li><b>At 0.50 or higher</b>, rising ICP can affect pulse and blood pressure. Sustained high ICP can cause herniation.</li>
+</ul>
+<p>In <b>ACME: Neuro &gt; TBI</b>, the default <b>TBI progression threshold</b> is 0.50. Zero allows progression at any severity.</p>
 </section>
 
-<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="secondary-insult-hypoxia-amp-hypotension"></span><h2>Assessment priorities</h2></div>
-<ol class="steps"><li><b>Response and pupils.</b> Reassess equal, reactive, sluggish or fixed pupils alongside sedation and the patient's ability to respond.</li><li><b>Hemorrhage and circulation.</b> Check volume, pressure and perfusion trends. Well saturated but severely depleted blood can still deliver too little oxygen to the brain.</li><li><b>Airway and effective ventilation.</b> Check the chest, delivered breathing support and oxygenation. Ventilator settings alone do not establish adequate ventilation.</li><li><b>Response to treatment.</b> Reassess after positioning, fluids, pressors, osmotherapy or ventilator changes. Rising pressure can represent compensation; a later fall can signal failing vascular control.</li></ol>
-<p>Head impact and blast exposure can enter the TBI system. A visible head wound is not required for blast related TBI.</p></section>
-
-<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="icp-cpp-amp-the-monro-kellie-doctrine"></span><h2>ICP and brain perfusion</h2></div>
-<p>Intracranial pressure opposes the pressure supplying the brain. The recovery calculation uses effective brain MAP:</p>
-<div class="formula" aria-label="Cerebral perfusion pressure equals effective brain mean arterial pressure minus intracranial pressure"><div class="equation-row"><span class="math-term"><strong>CPP</strong><small>Brain perfusion pressure</small></span><span class="math-operator">=</span><span class="math-term"><strong>Effective MAP</strong><small>MAP used by the brain</small></span><span class="math-operator">−</span><span class="math-term"><strong>ICP</strong><small>Pressure inside the skull</small></span></div></div>
-<p>Head elevation subtracts a default <b>6 mmHg</b> from the MAP used by this calculation. The debug overlay currently subtracts ICP from systemic MAP instead, so displayed CPP can differ from the recovery calculation when the head is elevated.</p>
-<div class="reference-note note-game"><p class="reading-label"><span class="note-kind">In game</span>What raises ICP</p><p>Active injury burden, poor ventilation, altered cerebral blood volume, fluid overload, positive pressure and ventilator dyssynchrony can raise ICP. The burden component uses the greater of baseline ICP and <b>40 × acute severity</b>; 40 mmHg is not an absolute cap on combined effects. Structural history alone no longer sustains the old severity driven ICP burden.</p></div>
-<details class="dd"><summary>Pressure changes over time</summary><div class="dd-body"><p>The base injury rise coefficient is 0.015 per second, scaled by acute severity. The maximum configured CO₂ coefficient is 0.12 per second, scaled by the ventilation disturbance. The ordinary global rise cap is 0.025 mmHg per second and the fall cap is 0.04 mmHg per second. These are coefficients and limits, not a guaranteed patient slope. Procedure effects can be applied separately.</p></div></details>
+<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="secondary-insult-hypoxia-amp-hypotension"></span><h2 id="assessment-priorities">Assess a head injury</h2></div>
+<ol class="steps">
+<li>Check responsiveness. On the head, select Examine &gt; <span class="game-action" data-no-glossary>Assess Pupils</span>. After four seconds, compare the result with the previous log entry.</li>
+<li>On the head or torso, choose Airway &gt; <span class="game-action" data-no-glossary>Measure Respirations</span>. Check rate and pattern for obstruction, chest injury or poor ventilation.</li>
+<li>Check pulse, blood pressure, SpO₂ and bleeding. Blood loss can limit oxygen delivery even at normal SpO₂.</li>
+<li>Recheck after treatment or repositioning. When intracranial pressure (ICP) reaches 25 mmHg, the Cushing response can raise blood pressure and slow the pulse. Breathing may become irregular.</li>
+</ol>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="pressure-and-recovery-gates">Pressure and recovery gates</h2></div>
-<p>There is no longer a universal <b>MAP below 85 means ongoing TBI injury</b> rule. Structural grade sets the pressure requirement. Mild and moderate injury can recover within the normal MAP recovery band.</p>
-<div class="scroll" role="region" aria-label="Structural injury and default pressure gates" tabindex="0"><table class="t"><thead><tr><th scope="col">Structural grade</th><th scope="col">Severity</th><th scope="col">Direct hypotension floor</th><th scope="col">Recovery MAP minimum</th><th scope="col">Additional CPP minimum</th></tr></thead><tbody>
-<tr><th scope="row">Mild</th><td>Up to 0.35</td><td>60 mmHg</td><td>65 mmHg</td><td>No fixed CPP floor</td></tr>
-<tr><th scope="row">Moderate</th><td>Above 0.35 to 0.60</td><td>60–65 mmHg</td><td>65 mmHg</td><td>No fixed CPP floor</td></tr>
-<tr><th scope="row">Severe</th><td>Above 0.60 to 0.80</td><td>65–75 mmHg</td><td>Same rising floor</td><td>55 mmHg</td></tr>
-<tr><th scope="row">Critical</th><td>Above 0.80 to 1.00</td><td>75–85 mmHg</td><td>Same rising floor</td><td>60 mmHg</td></tr>
+<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="icp-cpp-amp-the-monro-kellie-doctrine"></span><h2 id="icp-and-brain-perfusion">Calculate brain perfusion</h2></div>
+<div aria-label="Cerebral perfusion pressure equals effective brain mean arterial pressure minus intracranial pressure" class="formula"><div class="equation-row"><span class="math-term"><strong>CPP</strong><small>Cerebral perfusion pressure</small></span><span class="math-operator">=</span><span class="math-term"><strong>Effective MAP</strong><small>Mean arterial pressure at the brain</small></span><span class="math-operator">minus</span><span class="math-term"><strong>ICP</strong><small>Pressure inside the skull</small></span></div></div>
+<p>With the head raised, recovery uses MAP minus <b>6 mmHg</b>. Debug CPP still uses systemic MAP and reads 6 mmHg higher.</p>
+<p>Poor ventilation, excess fluid and ventilation pressure can raise ICP. During recovery, ICP approaches 10 mmHg.</p>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="pressure-and-recovery-gates">Check recovery requirements</h2></div>
+<p><b>PerfOK</b> requires ICP ≤ 25 mmHg and the minimum pressures for the injury grade.</p>
+<div class="scroll" role="region" aria-label="Minimum pressure for recovery" tabindex="0"><table class="t"><thead><tr><th scope="col">Grade</th><th scope="col">Brain damage</th><th scope="col">Minimum effective MAP</th><th scope="col">Minimum CPP</th></tr></thead><tbody>
+<tr><th scope="row">Mild</th><td>0 to 0.35</td><td>65 mmHg</td><td>No minimum</td></tr>
+<tr><th scope="row">Moderate</th><td>Above 0.35 to 0.60</td><td>65 mmHg</td><td>No minimum</td></tr>
+<tr><th scope="row">Severe</th><td>Above 0.60 to 0.80</td><td>65 to 75 mmHg</td><td>55 mmHg</td></tr>
+<tr><th scope="row">Critical</th><td>Above 0.80 to 1.00</td><td>75 to 85 mmHg</td><td>60 mmHg</td></tr>
 </tbody></table></div>
-<div class="reading-block"><p class="reading-label">Read the recovery ranges</p><p>Ranges show linear scaling within each grade, not a choice of targets. The recovery minimum is the greater of <b>65 mmHg</b> and the structural hypotension floor. All MAP values above mean effective brain MAP. The lower mild hypotension floor does not make MAP 60 sufficient for recovery: below the recovery MAP gate, the separate low CPP injury path can still add acute burden.</p></div>
-<div class="metric-strip" aria-label="Other recovery requirements"><div class="metric"><small>ICP</small><strong>≤25 mmHg</strong><span>Pressure controlled</span></div><div class="metric"><small>SpO₂</small><strong>≥90%</strong><span>Underlying game oxygen state</span></div><div class="metric"><small>Ventilation ratio</small><strong>≥0.9</strong><span>Adequate modeled ventilation</span></div><div class="metric"><small>Oxygen delivery</small><strong>No active deficit</strong><span>Saturation alone is insufficient</span></div></div>
-<div class="reference-note note-caution"><p class="reading-label"><span class="note-kind">Caution</span>Recovery gates act together</p><p><b>All conditions must be met together.</b> Oxygen delivery deficit starts below 70% of the model reference and, once active, clears at 78% or more. The higher clearing threshold prevents repeated switching near the boundary. A 45-second reperfusion window limits renewed delivery related injury after recovery, but does not bypass the recovery gates.</p></div>
-<div class="quick-grid">
-<article class="quick-card"><h3>Mild or moderate: stable recovery</h3><p>Effective MAP <b>70</b>, ICP <b>10</b>, CPP <b>60</b>: the pressure gate passes. With adequate oxygen delivery and ventilation, acute burden can resolve. CPP 70 is not required.</p></article>
-<article class="quick-card"><h3>Severe: preserve pressure</h3><p>Structural <b>0.75</b> gives a MAP floor of <b>72.5</b>. Effective MAP <b>80</b> and ICP <b>14</b> give CPP <b>66</b>, passing the 55 minimum. Recovery can occur while reduced reserve remains.</p></article>
-<article class="quick-card"><h3>Critical: check both gates</h3><p>Structural <b>0.90</b> gives a MAP floor of <b>80</b>. At effective MAP <b>80</b> and ICP <b>25</b>, CPP is only <b>55</b>. MAP and ICP pass, but the critical CPP minimum of 60 does not.</p></article>
-</div>
-<p>The legacy CPP 70 target and debug CPP warning colors are not universal healing gates. <b>PerfOK</b> reports the pressure predicate only; it does not confirm oxygen delivery, SpO₂ or ventilation. See the <a href="debug.html">debug field reference</a>.</p>
+<p>The MAP minimum rises linearly in severe and critical injuries. At <b>Brain damage 0.90</b>, 80 mmHg meets the MAP target. If ICP is 25 mmHg, CPP is only 55 mmHg, below the required 60.</p>
+<p><b>If Acute stays high</b>, check for SpO₂ ≥ 90%, a ventilation ratio ≥ 0.90 and no <a href="oxygen.html">oxygen delivery deficit</a>. Recovery requires all three.</p>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="autoregulation-and-autonomic-tone">Autoregulation and autonomic tone</h2></div>
-<div class="quick-grid"><article class="quick-card"><h3>Autoreg: control inside the brain</h3><p>Cerebral autoregulatory integrity describes how well brain vessels adjust to pressure. Mild TBI retains essentially normal control, moderate injury only mild impairment, and severe or critical structural injury progressively less reserve. Secondary injury, exhausted compensation and herniation can reduce it further.</p><p>Impaired autoregulation makes low CPP more damaging. High CPP becomes increasingly pressure passive: excessive pressure can add to ICP. Raising pressure indefinitely is not always protective.</p></article><article class="quick-card"><h3>Auto: systemic vascular control</h3><p>Autonomic integrity is the remaining ability to regulate systemic vascular tone. Signed tone shows the direction: <b>positive</b> means vasoconstriction, <b>zero</b> neutral, and <b>negative</b> vasodilation. Tone ranges from −1 to +1 and changes progressively over time.</p><p>These are separate integrity states. A historical severe injury can have stable acute symptoms while both retain reduced reserve.</p></article></div>
-<ol class="steps"><li><b>Stable physiology:</b> systemic TBI tone stays near neutral.</li><li><b>ICP rising:</b> sympathetic tone becomes positive and increases peripheral resistance.</li><li><b>Compensated severe pressure:</b> a Cushing response supports MAP through resistance, with associated vital changes.</li><li><b>Reserve failing:</b> tone becomes labile and may swing between constriction and dilation.</li><li><b>Advanced or terminal failure:</b> dominant vasodilation removes pressure support and contributes to falling perfusion.</li></ol>
-<div class="callout"><p><b>Vascular failure can appear without the full Cushing pattern.</b> Once autonomic reserve is exhausted, the separate vascular path can alter peripheral resistance without imposing Cushing bradycardia, abnormal breathing or a hypertensive target. Do not wait for all three vital signs to change before reassessing.</p></div>
-<details class="dd"><summary>What reduced reserve means in the model</summary><div class="dd-body"><p>Structural autoregulation baselines are 1.00 through mild injury, then interpolate to 0.95 at moderate, 0.70 at severe and 0.35 at critical maximum severity. Autonomic baselines interpolate from 1.00 to 0.97, 0.80 and 0.55 respectively. Acute burden, compensation exhaustion and herniation can push the live values below these baselines; both live integrities are bounded between 0.05 and 1.</p><p>With impaired autoregulation, the pressure passive component begins above CPP 70 and scales to its full fraction at 100 mmHg, weighted by lost integrity. Its configured maximum contribution is 8 mmHg. These are internal model thresholds, not an instruction to target CPP 100.</p><p>The default compensation budget is 600 seconds. It accumulates only when the pressure predicate fails and the injury is eligible: structural severity at least 0.60, acute severity at least 0.65, or ICP at least 25. Otherwise the budget recovers. A stable, well perfused mild or moderate injury does not exhaust a timer simply because its history remains.</p></div></details>
+<section class="sec"><div class="sec-head"><h2 id="autoregulation-and-autonomic-tone">Read Autoreg and Auto</h2></div>
+<ul>
+<li><b>Autoreg</b> tracks control of brain blood flow. As it weakens, low CPP causes more damage and high CPP can raise ICP.</li>
+<li><b>Auto</b> tracks vascular tone throughout the body. Positive means constriction and negative means dilation. Loss of control can lower blood pressure without a full Cushing response.</li>
+</ul>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="tbi-and-junctional-bleeding">TBI and junctional bleeding</h2></div>
-<p>The interaction runs through circulation rather than a fixed TBI bleeding multiplier. These directions describe the custom junctional channel with other inputs held equal; changing MAP, volume, wound control and coagulation still affect actual loss.</p>
-<div class="quick-grid"><article class="quick-card"><h3>Compensation: more resistance</h3><p>Positive sympathetic tone increases peripheral resistance, tending to reduce junctional flow. This temporary protection does not close the wound.</p></article><article class="quick-card"><h3>Failure: less resistance</h3><p>Negative tone lowers resistance, tending to increase junctional flow. Lost autonomic integrity also weakens the vessel's temporary spasm and compensation.</p></article></div>
-<div class="formula"><strong>Remaining compensation ability</strong><p>25% + (75% × autonomic integrity)</p><p>Integrity <b>1.00</b> preserves <b>100%</b> of ordinary compensation. At the equation's zero-integrity endpoint, <b>25%</b> remains. The current controller stops at 0.05, corresponding to <b>28.75%</b>.</p></div>
-<div class="reference-note note-game"><p class="reading-label"><span class="note-kind">In game</span>How compensation is counted</p><p>This scales the existing compensation mechanism, not total blood loss. Signed tone is already carried by systemic peripheral resistance and is not applied a second time in the junctional equation. The combined circulation update debits the blood compartment once. See <a href="bleeding.html">Hemorrhage &amp; shock</a> for wound control and other loss factors.</p></div>
+<section class="sec"><div class="sec-head"><h2 id="tbi-and-junctional-bleeding">Recheck junctional wounds</h2></div>
+<p>Recheck a <a href="bleeding.html">junctional bleed</a> when pressure or pulse changes. Vessel constriction can slow bleeding temporarily. It may resume as control weakens.</p>
 </section>
 
-<section class="sec"><div class="sec-head"><h2>Pupil findings</h2></div><div aria-label="Finding reference" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Meaning in the examination</th></tr></thead><tbody><tr><th scope="row">Equal and reactive / PERRL</th><td>No abnormal pupil state and ICP below the early warning threshold</td></tr><tr><th scope="row">Both equal but slow</th><td>ICP at least 18 mmHg by default, or a Cushing state</td></tr><tr><th scope="row">One larger and slower / anisocoria</th><td>Asymmetric pupil state, with the affected side recorded by the injury</td></tr><tr><th scope="row">One fixed and dilated</th><td>Impending herniation can produce this finding while the other pupil still reacts</td></tr><tr><th scope="row">Both fixed and dilated</th><td>Can accompany established or terminal herniation; assess the complete patient</td></tr><tr><th scope="row">Nystagmus / rapidly moving eyes</th><td>Separate ketamine finding; review the sedation explanation linked below</td></tr></tbody></table></div></section>
-<p id="ketamine-sedation-and-nystagmus">For ketamine sedation and pupil findings, see <a href="ventilator.html#ketamine-sedation-and-nystagmus">Ventilator Settings &amp; Tips</a>.</p>
-
-<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="herniation-stages-amp-reversibility"></span><h2>Recovery and persistent injury</h2></div>
-<div class="reading-block"><p class="reading-label">Rate of recovery</p><p>When all recovery conditions hold, acute severity falls by a default <b>0.0025 per second</b> toward its injury floor. This is an uninterrupted model rate, not a guaranteed recovery time. Recent hypertonic saline or mannitol can double the rate for 120 seconds; the physiology gates still apply.</p></div>
-<div class="scroll" role="region" aria-label="Herniation history and acute recovery limits" tabindex="0"><table class="t"><thead><tr><th scope="col">Furthest herniation stage</th><th scope="col">Acute recovery limit</th><th scope="col">Practical meaning</th></tr></thead><tbody>
-<tr><th scope="row">Never reached stage 1</th><td>Can recover toward zero</td><td>Structural injury history remains. Its grade still determines reserve and pressure requirements.</td></tr>
-<tr><th scope="row">Stage 1: impending</th><td>Floor of 0.01–0.30, scaled to the depth of the impending episode</td><td>Can stabilize in the field. The TBI evacuation requirement can clear after the impending state resolves and acute severity returns close to its floor.</td></tr>
-<tr><th scope="row">Stage 2 or beyond</th><td>Persistent default floor of 0.85</td><td>Established injury requires evacuation. Reducing ICP does not erase this damage.</td></tr>
-<tr><th scope="row">Stage 3: terminal</th><td>Dedicated arrest timer defaults to 20 seconds</td><td>Other causes, including hemorrhage or hypoxia, can cause arrest before this stage.</td></tr>
+<section class="sec"><div class="sec-head"><h2 id="pupil-findings">Interpret pupil changes</h2></div>
+<div class="scroll" role="region" aria-label="Pupil findings" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Possible cause</th></tr></thead><tbody>
+<tr><th scope="row">Equal and reactive (PERRL)</th><td>ICP below 18 mmHg with no other pupil changes.</td></tr>
+<tr><th scope="row">Both sluggish</th><td>ICP ≥ 18 mmHg or a Cushing response.</td></tr>
+<tr><th scope="row">One larger and slower (anisocoria)</th><td>Sustained high ICP can affect one side before stage 1.</td></tr>
+<tr><th scope="row">One fixed and dilated</th><td>In stage 1, the other pupil still reacts.</td></tr>
+<tr><th scope="row">Both fixed and dilated</th><td>If you suspect stage 2 or 3, check the motor response.</td></tr>
 </tbody></table></div>
-<p>The full TBI vital-pattern controller retains nonterminal limits on its HR, MAP and breathing targets. Those limits are not a survival guarantee: the separate vascular path and simultaneous blood loss or hypoxia still matter.</p>
+<p>Cardiac arrest can impair both pupils without TBI. Recheck when circulation returns.</p>
+<p id="ketamine-sedation-and-nystagmus"><a href="ventilator.html#ketamine-sedation-and-nystagmus">Ketamine</a> can cause nystagmus. Check the medication log.</p>
 </section>
 
-<section class="sec"><div class="sec-head"><h2>Positioning, treatment and transport</h2></div>
-<p>In this game implementation, elevated head positioning blocks new herniation progression and allows the cascade to recede. It also lowers effective brain MAP by 6 mmHg, so reassess pressure gates after positioning.</p>
-<p>Hypertonic saline and mannitol can reduce pressure through osmotherapy. Address inadequate circulating volume and perfusion as well. Excessive ventilation can lower ICP while adding ischemic injury; pressure support and ventilation need reassessment rather than indefinite escalation.</p>
-<div class="reference-note note-caution"><p class="reading-label"><span class="note-kind">Caution</span>What vehicle evacuation changes</p><p>When the vehicle evacuation option is enabled, entering a vehicle marks the patient as evacuated for the herniation calculation and pauses cascade progression. This does not erase structural history, established injury or other physiological problems. Vehicle evacuation does not stop an already active stage 3 terminal arrest timer. Continue monitoring during transport.</p></div></section>
+<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="herniation-stages-amp-reversibility"></span><h2 id="recovery-and-persistent-injury">Herniation and evacuation</h2></div>
+<div class="scroll" role="region" aria-label="Herniation stages" tabindex="0"><table class="t"><thead><tr><th scope="col">Highest stage</th><th scope="col">Motor at onset</th><th scope="col">After pressure falls</th></tr></thead><tbody>
+<tr><th scope="row">None</th><td>Varies</td><td>Acute injury can resolve while the structural history remains.</td></tr>
+<tr><th scope="row">1 · Impending</th><td>M5</td><td>Time in stage 1 sets the minimum Acute score from 0.01 to 0.30. Recovery can clear the evacuation flag.</td></tr>
+<tr><th scope="row">2 · Established</th><td>M3</td><td>The Acute score stays at or above 0.85 and evacuation is still required.</td></tr>
+<tr><th scope="row">3 · Terminal</th><td>M1</td><td>A separate arrest timer runs for 20 seconds, even in a vehicle.</td></tr>
+</tbody></table></div>
+</section>
 
-<section class="sec"><div class="sec-head"><h2>Progression timing</h2></div>
-<div class="reference-note note-game"><p class="reading-label"><span class="note-kind">In game</span>Herniation timing</p><p>At default settings, ICP at or above 30 mmHg accumulates time toward a 600-second herniation gate while the head is not elevated. Below that pressure, or with the head elevated, accumulated time falls at half speed. Once the gate is open, progression uses 360-second stage intervals. Pressure control, elevated head positioning and evacuation can interrupt or pause progression. This herniation clock is separate from the compensation budget.</p></div></section>
+<section class="sec"><div class="sec-head"><h2 id="positioning-treatment-and-transport">Positioning, treatment and transport</h2></div>
+<ul>
+<li>On the head, select Examine &gt; <span class="game-action" data-no-glossary>Elevate Head to 30°</span>. Holding this position blocks progression and lets herniation recede. Recheck pressure.</li>
+<li><a href="medications.html#d-hypertonic-saline-3">Hypertonic saline</a> and <a href="medications.html#d-mannitol">mannitol</a> can lower ICP. A bolus can speed recovery if oxygen delivery, ventilation and perfusion are adequate.</li>
+<li>With <b>vehicle evacuation</b> enabled, entering a vehicle pauses stage progression. The high ICP timer can still advance.</li>
+</ul>
+</section>
 
-<p class="source-note">TBI behavior checked against ACM Extended B119 on <b>dev</b>, revision <a href="https://github.com/hesherson/ACM-Extended/commit/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f">98d18bb</a> (14 September 2026). The supplied patch reports source and model checks; in-engine physiology and multiplayer staging remain pending. These are game defaults and mission settings can change them. <a href="https://github.com/hesherson/ACM-Extended/blob/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f/addons/acm_extended/functions/fn_tbiHandle.sqf">Recovery and pressure gates</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f/addons/acm_extended/functions/fn_initTbiProgressionConfig.sqf">Defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f/addons/acm_extended/functions/fn_tbiApplyVitals.sqf">Vascular and vital responses</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f/addons/acm_extended/functions/fn_junctionalStartBleed.sqf">Junctional coupling</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f/addons/acm_extended/functions/fn_debugMenuClinical.sqf">Debug display</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/4848f63b200a45362eb576dcef469484202b6a80/addons/acm_extended/functions/fn_tbiAssessPupils.sqf">Unchanged pupil assessment</a>.</p>
+<section class="sec"><div class="sec-head"><h2 id="progression-timing">Track progression timers</h2></div>
+<p>Compensation tracks tolerance to poor perfusion. With the head down, <b>ICP ≥ 30 mmHg</b> starts the high ICP timer. Once it fills, each stage has its own countdown.</p><div class="scroll" role="region" aria-label="Default and Hardcore TBI settings" tabindex="0"><table class="t"><thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">[HARDCORE] TBI</th></tr></thead><tbody>
+<tr><th scope="row">Compensation time</th><td>10 min</td><td>8 min</td></tr>
+<tr><th scope="row">High ICP before the first countdown</th><td>10 min</td><td>7 min 30 s</td></tr>
+<tr><th scope="row">Each stage countdown</th><td>4 min</td><td>3 min</td></tr>
+<tr><th scope="row">Sodium ceiling</th><td>160 mEq/L</td><td>155 mEq/L</td></tr>
+</tbody></table></div>
+<p>Below 30 mmHg or with the head raised, the high ICP timer loses one second every two seconds. Stages can recede, but the highest stage still limits recovery.</p>
+<p><b>ACME: Systems &gt; Hardcore &gt; [HARDCORE] TBI</b> lowers the mission’s sodium ceiling by 5 mEq/L.</p>
+<p class="source-note">B455 · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiHandle.sqf">Injury and recovery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiApplyVitals.sqf">Vital signs</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiAssessPupils.sqf">Pupil exam</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_applyHardcore.sqf">Hardcore settings</a></p>
+</section>

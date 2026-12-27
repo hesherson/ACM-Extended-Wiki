@@ -1,4 +1,4 @@
-# TBI reference update — B119
+# TBI reference update: B119
 
 Reviewed 14 September 2026 against [ACM Extended dev revision 98d18bb](https://github.com/hesherson/ACM-Extended/commit/98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f). At review, main remained `5416332cf899f11f5170c9bcb9768edabb8827e5`. This wiki update documents the supplied TBI patch; it does not modify, publish or merge the mod.
 

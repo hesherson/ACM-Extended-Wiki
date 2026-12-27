@@ -1,0 +1,132 @@
+/* fn_ventPanelInit places the rows at 15% to 85.5% of the full LCD. */
+.vw-body .vw-live {
+  position: absolute;
+  inset: 2.055% 0 1.37%;
+  color: white;
+  background: black;
+  font: 400 10cqw/1 "Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.vw-body .vw-live .vw-reading {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  position: absolute;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: help;
+}
+.vw-body .vw-live .vw-read-row {
+  left: 4%;
+  width: 70%;
+  height: 26.241%;
+}
+.vw-body .vw-live .vw-read-row:nth-child(1) { top: 0; cursor: pointer; }
+.vw-body .vw-live .vw-read-row:nth-child(2) { top: 26.241%; }
+.vw-body .vw-live .vw-read-row:nth-child(3) { top: 52.482%; }
+.vw-body .vw-live :is([data-vw="vt"], [data-vw="pinsp"]) { cursor: pointer; }
+.vw-body .vw-live .vw-read-name {
+  width: 37.143%;
+  flex-shrink: 0;
+  transform-origin: left;
+  transform: scaleX(.93);
+}
+.vw-body .vw-live [data-vw="pinsp"] .vw-read-name { transform: scaleX(.82); }
+.vw-body .vw-live .vw-read-value {
+  display: flex;
+  align-items: center;
+  width: 62.857%;
+  height: 100%;
+  box-sizing: border-box;
+  padding-left: 2cqw;
+  font-size: 11cqw;
+}
+.vw-body .vw-live [data-vw="liveMv"] .vw-read-value { color: #8fd6ff; }
+.vw-body .vw-live .vw-active .vw-read-value { background: #00fcfd; color: #0000fe; }
+.vw-body .vw-live .vw-editing .vw-read-value { background: #0000fe; color: #b3e0ff; }
+.vw-body .vw-live .vw-read-edit,
+.vw-body .vw-live .vw-editing .vw-read-normal { display: none; }
+.vw-body .vw-live .vw-editing .vw-read-edit { display: inline; }
+.vw-body .vw-live :is(.vw-read-peep, .vw-read-ie) {
+  top: 78.723%;
+  height: 21.277%;
+  font-size: 6.3cqw;
+  color: #ccc;
+}
+.vw-body .vw-live .vw-read-peep { left: 4%; width: 45.5%; }
+.vw-body .vw-live .vw-read-warn { color: #f2731a; }
+.vw-body .vw-live .vw-read-peep span {
+  transform-origin: left;
+  transform: scaleX(.88);
+}
+.vw-body .vw-live .vw-read-peep small {
+  position: absolute;
+  left: 28.5cqw;
+  font-size: 4.6cqw;
+}
+.vw-body .vw-live .vw-read-ie { left: 49.5%; width: 26.5%; }
+.vw-body .vw-live .vw-read-gauge {
+  left: 76%;
+  top: 0;
+  height: 100%;
+  width: 20%;
+  font-size: 4.65cqw;
+}
+.vw-body .vw-live .vw-read-tick {
+  position: absolute;
+  right: 55%;
+  transform: translateY(-50%);
+}
+.vw-body .vw-live .vw-read-tick::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + .2cqw);
+  top: 50%;
+  width: 1.8cqw;
+  height: max(1px, .65cqw);
+  transform: translateY(-50%);
+  background: #fff;
+}
+.vw-body .vw-live .vw-read-track {
+  position: absolute;
+  inset: 5% 0 5% 55%;
+  --pressure-color: #59d973;
+  --peak-color: #478ceb;
+}
+.vw-body .vw-live .vw-read-caution { --pressure-color: #fab826; --peak-color: #bf801a; }
+.vw-body .vw-live .vw-read-danger { --pressure-color: #f24033; --peak-color: #b32626; }
+.vw-body .vw-live .vw-read-track > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+}
+.vw-body .vw-live .vw-read-peak {
+  background: var(--peak-color);
+  transform: scaleY(var(--high));
+  animation: vw-read-hold var(--cycle) linear infinite;
+}
+.vw-body .vw-live .vw-read-pressure {
+  background: var(--pressure-color);
+  transform: scaleY(var(--low));
+  animation: vw-read-breath var(--cycle) linear infinite;
+}
+@keyframes vw-read-breath {
+  0%, 100% { transform: scaleY(var(--low)); }
+  35%, 55% { transform: scaleY(var(--high)); }
+}
+@keyframes vw-read-hold {
+  0%, 100% { transform: scaleY(var(--held)); }
+  35%, 55% { transform: scaleY(var(--high)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw-body .vw-live .vw-read-track > span { animation: none; }
+}

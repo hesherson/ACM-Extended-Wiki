@@ -1,8 +1,30 @@
-<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Airway and chest</h1><p class="lede">Assess airway patency, chest injury and delivered breaths before choosing the next intervention.</p><div class="rule"></div>
-<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2>Quick assessment</h2></div><div aria-label="Finding reference" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Next checks</th></tr></thead><tbody><tr><th scope="row">Blood or vomit in the airway</th><td>Use the available suction action and reassess airflow</td></tr><tr><th scope="row">Poor chest movement or falling oxygenation</th><td>Check airway position, delivered breaths and both sides of the chest</td></tr><tr><th scope="row">One sided abnormal chest findings</th><td>Assess for pneumothorax, hemothorax and a tube that has advanced too far</td></tr><tr><th scope="row">Deterioration after a procedure</th><td>Recheck device placement, remaining leak, drainage and ventilation</td></tr><tr><th scope="row">Deterioration after a blast</th><td>Assess both chest injury and the separate <a href="blast.html">blast lung model</a></td></tr></tbody></table></div></section>
-<section class="sec">
-<div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="56" src="img/trauma/accuvac.png" width="56"/><h2>Suction controls and sweep</h2></div>
-<p>Open <b>Use ACCUVAC</b> or <b>Use Suction Bag</b> from the airway actions. Your carried equipment selects the device, with ACCUVAC taking priority when you carry both. Keep the suction tip inside the mouth and watch the fluid clear.</p>
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Airway and chest</h1><p class="lede">Select the head for airway devices, suction or breathing support. Select the torso for chest checks, seals or drainage.</p><div class="rule"></div>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2 id="quick-assessment">Assess airway and breathing</h2></div>
+<article class="item-entry"><h4 id="airway-collapse">Airway collapse</h4>
+<div class="item-actions" data-no-glossary><b>Check Airway</b><b>Perform Head Tilt-Chin Lift</b></div>
+<p>On the head, check for collapse, fluid and swelling. For collapse, maintain a head tilt until you are ready to switch to an adjunct. Left click to release.</p>
+<p><strong>Limit</strong> Positioning cannot clear blood or vomit. <a href="#suction-controls-and-sweep">Suction</a> the fluid and check again before inserting an adjunct.</p>
+</article>
+<article class="item-entry"><h4 id="recovery-position">Recovery position</h4>
+<div class="item-actions" data-no-glossary><b>Establish Recovery Position</b><b>Cancel Recovery Position</b></div>
+<p>Select the torso of an unconscious casualty outside a vehicle. The recovery position holds the airway open against collapse and frees your hands. Cancel it before intubation.</p>
+</article>
+<article class="item-entry"><h4 id="airway-swelling">Airway swelling</h4>
+<div class="item-actions" data-no-glossary><b>Check Airway</b></div>
+<p>Burns and chemical exposure can narrow the airway. Recheck for increasing inflammation. A tube in the trachea bypasses this swelling, but an i-gel does not.</p>
+</article>
+<article class="item-entry"><h4 id="breathing-check">Breathing</h4>
+<div class="item-actions" data-no-glossary><b>Measure Respirations</b></div>
+<p>Select the head or torso and watch several breaths. Check the log for rate and quality. If breaths are slow or absent, check for a blockage before starting <a href="#positive-pressure-and-circulation">BVM support</a>.</p>
+</article>
+<article class="item-entry"><h4 id="chest-examination">Chest examination</h4>
+<div class="item-actions" data-no-glossary><b>Inspect Chest</b><b>Inspect Chest With Stethoscope</b></div>
+<p>Select the torso to check wounds, seals and previous decompressions. Use <span class="game-action" data-no-glossary>Flip</span> to see the back. With Clinical Descriptors enabled, the stethoscope action reads <span class="game-action" data-no-glossary>Auscultate Chest</span>.</p>
+<p>Compare left and right breath sounds. Air or blood can muffle one side. After intubation, check <a href="#endotracheal-tube-checks">tube depth</a> too. After an explosion, <a href="blast.html#delayed-blast-lung">blast lung</a> can lower oxygenation even after chest treatment.</p>
+</article>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">02</span><img alt="" class="clinical-icon" height="56" src="img/trauma/accuvac.png" width="56"/><h2 id="suction-controls-and-sweep">Suction and airway adjuncts</h2></div>
+<p>Keep the tip inside the mouth and recheck SpO₂ after suction. Continuous suction can lower oxygenation after 10 seconds by default.</p>
 <div aria-label="Suction sweep demonstration" class="suction-demo">
 <figure class="suction-visual">
 <svg aria-labelledby="suction-title suction-description" class="suction-stage" role="img" viewbox="0 0 440 350">
@@ -18,118 +40,76 @@
 <text fill="currentColor" font-size="14" x="35" y="220">Start</text>
 <text fill="currentColor" font-size="13" text-anchor="middle" x="220" y="338">Tip stays inside the mouth</text>
 </svg>
-<figcaption>Start at the bottom and use short side to side sweeps toward the top. Pause, release and reassess. The illustrated path is a visual aid, not an exact target.</figcaption>
-<div class="suction-controls"><button aria-pressed="false" data-suction-toggle="" hidden="" type="button">Pause sweep</button><span class="suction-phase">Sweep side to side, then release and reassess.</span></div>
+<figcaption>Keep the tip in the mouth and reverse direction to clear fluid.</figcaption>
+<div class="suction-controls"><button aria-pressed="false" data-suction-toggle="" hidden="" type="button">Pause sweep</button><span class="suction-phase">Release and reassess after each sweep.</span></div>
 </figure>
 <div class="suction-instructions">
-<h3>ACCUVAC</h3>
-<ol class="procedure-steps">
-<li><b>Take the tool.</b> In the suction screen it starts in your hand. During laryngoscopy, select its tray slot.</li>
-<li><b>Hold <kbd>Left mouse</kbd> and sweep.</b> Move side to side inside the mouth. Direction changes count as a sweep; holding the tip still stops effective clearance.</li>
-<li><b>Release and reassess.</b> Confirm that the airway fluid clears and check oxygenation. Continuous suction has a separate oxygenation cost in the mod.</li>
-</ol>
-<div class="callout"><b>Need both hands for the airway?</b> Bring the ACCUVAC tip into the mouth and press <kbd>Middle mouse</kbd> to park it for SALAD. It continues suction while you use the laryngoscope and tube. Press <kbd>Middle mouse</kbd> again to remove it. The manual bag cannot be parked.</div>
-<h3 class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/suction-bag.png" width="48"/>Manual suction bag</h3>
-<p><kbd>Left mouse</kbd> gives one squeeze. Keep the tip in the mouth and click again after each squeeze completes. Holding the button does not repeat squeezes. Watch the collection bag fill; a full bag stops drawing.</p>
+<article class="item-entry"><h4 id="accuvac">ACCUVAC</h4>
+<div class="item-actions" data-no-glossary><b>Use ACCUVAC</b></div>
+<p>Hold <b>left mouse</b> and sweep the tip from side to side inside the mouth. A stationary tip stops clearing fluid.</p>
+<p><strong>During intubation</strong> If you carry both devices, the tray offers the ACCUVAC first. Press <kbd>Middle mouse</kbd> with the tip in the mouth to park it for SALAD. Suction continues while you use the scope. Press again to remove it.</p>
+</article>
+<article class="item-entry"><h4 id="suction-bag" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/suction-bag.png" width="48"/>Suction bag</h4>
+<div class="item-actions" data-no-glossary><b>Use Suction Bag</b></div>
+<p>Click once to draw up to 50 mL, then wait for the bulb to reopen before clicking again.</p>
+<p><strong>Limit</strong> The bag stops drawing at 1,000 mL. It cannot be parked or run continuously.</p>
+</article>
 </div>
 </div>
-<h3>Recognize the sound</h3>
-<p>Original mod audio. Select Play to hear each clip.</p>
+<h3>Suction sounds</h3>
+
 <div class="sound-grid">
-<div class="sound-card"><h4>ACCUVAC running</h4><p>Steady powered suction.</p><audio aria-label="ACCUVAC running sound" controls="" preload="none"><source src="audio/suction.ogg" type="audio/ogg"/>Your browser cannot play this clip. <a href="audio/suction.ogg">Open the suction sound</a>.</audio></div>
-<div class="sound-card"><h4>Manual bag squeeze</h4><p>One squeeze of the bulb.</p><audio aria-label="Manual suction bag squeeze sound" controls="" preload="none"><source src="audio/manual_suction_sfx.ogg" type="audio/ogg"/>Your browser cannot play this clip. <a href="audio/manual_suction_sfx.ogg">Open the bag squeeze sound</a>.</audio></div>
-<div class="sound-card"><h4>ACCUVAC stops</h4><p>The suction power down sound.</p><audio aria-label="ACCUVAC power-down sound" controls="" preload="none"><source src="audio/suction_off_sfx.ogg" type="audio/ogg"/>Your browser cannot play this clip. <a href="audio/suction_off_sfx.ogg">Open the power down sound</a>.</audio></div>
+<div class="sound-card"><h4>ACCUVAC running</h4><audio aria-label="ACCUVAC running sound" controls="" preload="none"><source src="audio/suction.ogg" type="audio/ogg"/>Your browser cannot play this clip. <a href="audio/suction.ogg">Open the suction sound</a>.</audio></div>
+<div class="sound-card"><h4>Manual bag squeeze</h4><audio aria-label="Manual suction bag squeeze sound" controls="" preload="none"><source src="audio/manual_suction_sfx.ogg" type="audio/ogg"/>Your browser cannot play this clip. <a href="audio/manual_suction_sfx.ogg">Open the bag squeeze sound</a>.</audio></div>
+<div class="sound-card"><h4>ACCUVAC stops</h4><audio aria-label="ACCUVAC shutdown sound" controls="" preload="none"><source src="audio/suction_off_sfx.ogg" type="audio/ogg"/>Your browser cannot play this clip. <a href="audio/suction_off_sfx.ogg">Open the power down sound</a>.</audio></div>
 </div>
-<p class="source-note">Suction controls, device selection and sounds checked against <a href="https://github.com/hesherson/ACM-Extended/blob/21f86948b8a03507146297742ea84983987d5be1/addons/acm_extended/functions/fn_laryngoSuction.sqf">ACM Extended 21f8694</a>. <a href="https://github.com/hesherson/ACM-Extended/blob/21f86948b8a03507146297742ea84983987d5be1/addons/acm_extended/functions/fn_laryngoClick.sqf">Mouse controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/21f86948b8a03507146297742ea84983987d5be1/addons/acm_extended/functions/fn_laryngoSuctionPin.sqf">SALAD parking</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/21f86948b8a03507146297742ea84983987d5be1/addons/acm_extended/functions/fn_suctionPhysiologyTick.sqf">Oxygenation effect</a></p>
+<article class="item-entry"><h4 id="opa">OPA</h4>
+<div class="item-actions" data-no-glossary><b>Insert OPA</b><b>Remove OPA</b></div>
+<p>An OPA holds the airway open during mild collapse in an unconscious casualty. Remove it before inserting an i-gel.</p>
+<p><strong>Limit</strong> Vomiting ejects the OPA and destroys it. Check the airway again before replacing it.</p>
+</article>
+<article class="item-entry"><h4 id="npa">NPA</h4>
+<div class="item-actions" data-no-glossary><b>Insert NPA</b><b>Remove NPA</b></div>
+<p>An NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</p>
+<p><strong>Limit</strong> Neither an OPA nor an NPA helps once collapse becomes moderate or severe.</p>
+</article>
+<article class="item-entry"><h4 id="i-gel">i-gel</h4>
+<div class="item-actions" data-no-glossary><b>Insert i-gel</b><b>Remove i-gel</b></div>
+<p>Remove the OPA and non-rebreather mask first. An i-gel holds the airway open even with severe collapse and stays in place during vomiting. Use a BVM or ventilator for assisted breaths.</p>
+<p><strong>Limit</strong> Serious swelling prevents insertion. If airflow falls, recheck for blood or vomit.</p>
+</article>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoSuction.sqf">Suction controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_suctionPhysiologyTick.sqf">Suction effects</a></p>
 </section>
-<section class="sec"><div class="sec-head icon-heading"><span aria-hidden="true" class="legacy-anchor" id="tension-pneumothorax-amp-needle-decompression"></span><img alt="" class="clinical-icon" height="48" src="img/trauma/needle-decompression.png" width="48"/><h2>Needle decompression</h2></div><div class="reference-note note-caution"><p class="reading-label"><span class="note-kind">Caution</span>Before needle placement</p><p>Examine the patient before placing a needle. An unnecessary decompression can create a simple pneumothorax. Continued progression depends on the air leak, available drainage, positive pressure and altitude changes.</p></div><div class="reading-block"><p class="reading-label">Reassess after decompression</p><p>A decompression outlet can relieve pressure while the underlying leak remains. Reassess after placement and if the patient worsens. Repeated needles should prompt a check of the diagnosis, catheter function and need for more durable drainage.</p></div><div class="reference-note note-game"><p class="reading-label"><span class="note-kind">In game</span>Needle decompression option</p><p><b>Addon Options &gt; ACM Extended: Trauma &gt; Procedures &gt; Allow Needle Decompression</b> controls new needle placements. The procedure minigame and available equipment can add their own requirements.</p></div></section>
-<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/><h2>Chest seals and thoracostomy</h2></div><p>Cover the actual chest wound with the seal and inspect the other surface for additional wounds. Seal placement and peeling change the patient’s chest seal state. A seal does not remove pleural blood or clear blast lung.</p><div class="clinical-cards">
-<article class="clinical-card"><h3 class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/>Chest seal</h3><p><b>Purpose:</b> cover the actual open chest wound.</p><p><b>Recheck:</b> seal position, other wounds and the patient’s response.</p></article>
-<article class="clinical-card"><h3 class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/thoracostomy-kit.png" width="48"/>Thoracostomy</h3><p><b>Purpose:</b> create a pleural opening for drainage.</p><p><b>Recheck:</b> opening, remaining air leak and any change after closure.</p></article>
-<article class="clinical-card"><h3 class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-tube-kit.png" width="48"/>Chest tube</h3><p><b>Purpose:</b> maintain a drainage route, including passive pleural blood drainage.</p><p><b>Recheck:</b> tube position, drainage and breathing.</p></article>
-</div><p>Finger thoracostomy and a chest tube create different drainage conditions. The thoracostomy minigame requires site preparation, incision and completion of the opening. Inadequate preparation can seed infection. A placed tube can passively drain pleural blood, with a configured base rate of 0.12 L/min.</p><div class="reference-note note-caution"><p class="reading-label"><span class="note-kind">Caution</span>Reassess after tract closure</p><p>Closing or sealing a thoracostomy tract changes its drainage status. Reassess after closure, tube adjustment or a change in positive pressure. The chest seal tray action on a completed thoracostomy routes through the same clinical closure function as closing the tract.</p></div></section>
+<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="endotracheal-tube-checks">Place an endotracheal tube (ETT)</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Intubate (Endotracheal)</b></div>
+<p>Carry a laryngoscope and endotracheal tube. Remove the non-rebreather mask and any oral adjunct. Check <a href="medications.html#d-rocuronium">paralysis</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> separately because paralyzed casualties can remain aware.</p>
+<ol><li>Clear fluid and move the blade to the mouth. Hold <kbd>Ctrl</kbd> to grip it.</li>
+<li>Use <kbd>W</kbd> to lift, <kbd>S</kbd> to lower and <kbd>Down</kbd> to lever back until you see the cords. Use <kbd>Up</kbd> if the view closes.</li>
+<li>Select the tube, hold <b>left mouse</b> over the cords and scroll to advance. Release <kbd>Ctrl</kbd> to remove the blade.</li>
+<li>Select the syringe and hold <b>left mouse</b> on the pilot balloon to inflate the cuff. Click the collar onto the tube, then select <span class="game-action" data-no-glossary>Done</span>.</li></ol>
+</article>
+<figure class="game-shot scope-shot" data-build="B451">
+<a href="img/game/scope.webp" class="shot-view" aria-label="Enlarge screenshot. Laryngoscope in the mouth with the procedure tray on the right."><img src="img/game/scope.webp" width="1920" height="1080" alt="Laryngoscope in the mouth with the procedure tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>In the head view, use the tray on the right to switch instruments.</figcaption></figure>
+<article class="item-entry"><h4 id="tube-depth">Tube depth and removal</h4>
+<div class="item-actions" data-no-glossary><b>Open Airway View</b><b>Extubate</b></div>
+<p>If one side goes quiet, reopen the airway view to check depth. Before withdrawing the tube, use <b>right mouse</b> with the syringe to deflate the cuff. Pulling against an inflated cuff can injure the airway.</p>
+</article>
+<article class="item-entry"><h4 id="surgical-airway">Surgical airway</h4>
+<div class="item-actions" data-no-glossary><b>Establish Surgical Airway</b><b>Secure Surgical Airway Strap</b></div>
+<p>Remove the non-rebreather mask before starting. Once the tube is in place, secure the strap so dragging or carrying the casualty does not shift it.</p>
+</article>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">04</span><span aria-hidden="true" class="legacy-anchor" id="capnography-etco2-amp-waveform"></span><span id="capnography" class="legacy-anchor" aria-hidden="true"></span><h2 id="capnography-explorer">Read EMMA capnography</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Attach EMMA to My BVM</b><b>Attach EMMA to i-gel</b><b>Attach EMMA to ETT</b></div>
+<p>Choose the matching connection and compare the trace with each breath. EMMA averages several breaths, so the displayed value can lag after a change.</p>
+</article>
+<figure class="game-shot compact-shot" data-build="B451">
+<a href="img/game/emma.webp" class="shot-view" aria-label="Enlarge screenshot. EMMA display alongside an endotracheal tube."><img src="img/game/emma.webp" width="1920" height="1080" alt="EMMA display alongside an endotracheal tube." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>EMMA shows end tidal CO₂ on the left and respiratory rate on the right.</figcaption></figure>
 
-<section class="sec">
-<div class="sec-head icon-heading"><img class="clinical-icon" src="img/trauma/chest-seal.png" alt="" width="48" height="48"><h2>Burping a chest seal</h2></div>
-<p><b>Burping lifts a corner of an applied seal to release trapped pleural air.</b> In ACM Extended, bleeding from penetrating chest wounds can clog the seal’s outlet. If air enters faster than it escapes, the pneumothorax can grow and develop tension. Burping restores venting and gives immediate pressure relief when a seal outlet is present.</p>
-<div class="chest-seal-demo" data-chest-seal-demo>
-<figure>
-<div class="seal-stage" data-seal-stage role="img" aria-label="Original chest seal artwork, shown flat before the corner is lifted.">
-<img src="img/trauma/chest-seal.png" alt="" width="512" height="512" data-seal-image="0">
-<img src="img/chest-seal/chest_seal_burp_left_frame_01_ca.png" alt="" width="1024" height="1024" data-seal-image="1" data-corner="left" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_left_frame_02_ca.png" alt="" width="1024" height="1024" data-seal-image="2" data-corner="left" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_left_frame_03_ca.png" alt="" width="1024" height="1024" data-seal-image="3" data-corner="left" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_left_frame_04_ca.png" alt="" width="1024" height="1024" data-seal-image="4" data-corner="left" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_left_frame_05_ca.png" alt="" width="1024" height="1024" data-seal-image="5" data-corner="left" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_right_frame_01_ca.png" alt="" width="1024" height="1024" data-seal-image="1" data-corner="right" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_right_frame_02_ca.png" alt="" width="1024" height="1024" data-seal-image="2" data-corner="right" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_right_frame_03_ca.png" alt="" width="1024" height="1024" data-seal-image="3" data-corner="right" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_right_frame_04_ca.png" alt="" width="1024" height="1024" data-seal-image="4" data-corner="right" loading="lazy">
-<img src="img/chest-seal/chest_seal_burp_right_frame_05_ca.png" alt="" width="1024" height="1024" data-seal-image="5" data-corner="right" loading="lazy">
-
-</div>
-<p class="seal-caption" data-seal-caption>Lift the corner completely, let the seal vent, then lay it flat and reassess.</p>
-<div class="seal-controls" data-seal-controls hidden data-no-glossary>
-<label for="seal-corner">Corner to lift<select id="seal-corner" data-seal-corner><option value="right">Right corner: scroll down</option><option value="left">Left corner: scroll up</option></select></label>
-<button type="button" data-seal-toggle aria-pressed="false">Pause animation</button>
-<button type="button" data-seal-replay>Replay</button>
-<label class="seal-position" for="seal-position">Inspect the lift <output for="seal-position" data-seal-readout>Seal flat</output><input id="seal-position" data-seal-position type="range" min="0" max="5" value="0" step="1" aria-valuetext="Seal flat"></label>
-</div>
-<figcaption class="seal-source-caption">Original mod frames, eased for this demonstration. In game, each mouse wheel notch advances one frame and the seal stays where you stop. The animation timing is a viewing aid.</figcaption>
-</figure>
-<div class="seal-instructions">
-<h3>Use the mouse wheel</h3>
-<ol class="procedure-steps">
-<li><b>Open the chest seal screen.</b> Put any held seal or NAR SPEAR back in its tray, then place the cursor over an applied seal.</li>
-<li><b>Choose one corner.</b> Start with <kbd>Scroll down</kbd> to lift the right corner, or <kbd>Scroll up</kbd> to lift the left. Continue in that direction for five notches to reach full lift.</li>
-<li><b>Reach full lift.</b> The burping treatment fires at the fifth frame. Stopping partway and rolling back does not trigger it. Holding at full lift does not repeatedly apply treatment.</li>
-<li><b>Lay the seal back down.</b> Reverse the wheel to lower the same corner. Moving the cursor off the seal also lays it flat and releases the corner selection.</li>
-<li><b>Reassess.</b> Check chest findings, delivered breaths, oxygenation and circulation. Check the opposite surface for a missed wound. Escalate drainage if deterioration persists or returns.</li>
-</ol>
-<div class="callout"><b>The important limit:</b> pressure relief leaves the underlying leak and some residual collapse. A better oxygen reading after burping does not prove the pneumothorax has completely resolved.</div>
-</div>
-</div>
-<div class="quick-grid">
-<article class="quick-card"><h3>Why it can help</h3><p>Restoring an outlet lets trapped gas leave. The game reduces its pleural air burden, resets the pressure burden and clears the tension state after a completed burp with a seal outlet.</p></article>
-<article class="quick-card"><h3>Why it can recur</h3><p>Bleeding can obstruct the outlet again. An internal leak, an uncovered entry or exit wound, positive pressure or a pressure change during flight can upset the balance again.</p></article>
-<article class="quick-card"><h3>When to recheck</h3><p>Recheck after new or worsening chest findings, oxygenation or circulation, and after treatment or transport changes. A dry treated wound has no mandatory clog timer, so the mod does not require burping every seal on a fixed schedule.</p></article>
-</div>
-<p class="source-note">Game controls: <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_chestSealScroll.sqf">wheel and full lift</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_chestSealTick.sqf">cursor release</a>. Game effects: <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_chestSealOcclusionTick.sqf">outlet obstruction</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ptxTreat.sqf">burping relief</a>. Background on venting and reassessment: <a href="https://pubmed.ncbi.nlm.nih.gov/24048995/">CoTCCC chest seal rationale</a>.</p>
-</section>
-<section class="sec">
-<div class="sec-head icon-heading"><img class="clinical-icon" src="img/trauma/stethoscope.png" alt="" width="48" height="48"><h2>How pneumothorax improves</h2></div>
-<p>The game tracks the internal air leak, accumulated pleural air, pressure and residual collapse separately. <b>Improvement requires air entry to fall and an effective outlet to remove the trapped air.</b> The leak can settle over time while the remaining collapse still needs drainage.</p>
-<ol class="ptx-recovery-path" aria-label="Pneumothorax recovery priorities">
-<li><h3>Control further air entry</h3><p>Cover every communicating chest wound, including the exit. Treat ongoing bleeding. A missed opening keeps admitting air and sharply reduces the benefit of the other seals. Support breathing while avoiding unnecessary pressure on an injured lung.</p></li>
-<li><h3>Restore air drainage</h3><p>A completed burp, needle decompression or an open pleural tract can relieve pressure. Keep checking the result. A chest tube provides a stronger outlet and clears the model’s residual collapse floor.</p></li>
-<li><h3>Allow the leak to settle</h3><p>The internal leak gradually shrinks. Continued bleeding slows this process. Protect the patient from another chest injury, recheck after changing support, and allow drainage to keep pace while the leak settles.</p></li>
-</ol>
-<h3>What each intervention actually changes</h3>
-<div class="scroll" role="region" aria-label="Pneumothorax treatment effects" tabindex="0"><table class="t ptx-treatment-table"><thead><tr><th scope="col">Intervention</th><th scope="col">What can improve</th><th scope="col">What still matters</th></tr></thead><tbody>
-<tr><th scope="row">Seal every open wound</th><td>Reduces entry through chest wall openings and provides the seal’s venting benefit.</td><td>Ordinary seal placement does not instantly reset established tension. Check for an obstructed outlet and retained air.</td></tr>
-<tr><th scope="row">Burp the seal fully</th><td>Restores the seal outlet and immediately relieves the modeled pressure burden when a seal outlet is present.</td><td>The internal leak remains. Some residual collapse can remain, and the outlet can obstruct again if bleeding continues.</td></tr>
-<tr><th scope="row">Needle decompression</th><td>Provides a drainage outlet and relieves pressure after successful placement.</td><td>It does not close the internal leak or remove the residual collapse floor. Reassess the patient and the actual outlet.</td></tr>
-<tr><th scope="row">Complete finger thoracostomy</th><td>An open, completed tract creates a strong pleural outlet and relieves pressure.</td><td>A partial incision or dissection is not yet a patent outlet. Closing or sealing the completed tract removes its open drainage route.</td></tr>
-<tr><th scope="row">Insert a chest tube</th><td>Maintains a strong outlet, clears the residual collapse floor and allows remaining pleural air to drain toward zero.</td><td>New air entry can still outpace the treatment. Pleural blood, edema and blast lung are separate problems that may keep breathing abnormal.</td></tr>
-<tr><th scope="row">Oxygen and ventilation</th><td>Support oxygenation and delivered breaths while the chest problem is managed.</td><td>Oxygen does not directly drain the pleural space or accelerate the PTX leak settling term. Actual positive pressure increases flow through an existing internal leak.</td></tr>
-</tbody></table></div>
-<div class="callout"><b>Relieved tension is not complete resolution.</b> In the current game model, burping, a needle and an open finger tract can leave a small residual pneumothorax. Simply waiting does not remove that floor. A chest tube clears the floor so ongoing drainage can reduce the remaining air to zero. Separate full heal actions can also reset the condition.</div>
-<h3>Look for a sustained response</h3>
-<div class="quick-grid">
-<article class="quick-card"><h4>Breathing and delivery</h4><p>Falling PTX severity reduces its penalties to lung compliance, delivered ventilation and oxygenation. Reassess chest movement, breath sounds, ventilator pressures and delivered volume together.</p></article>
-<article class="quick-card"><h4>Circulation and oxygenation</h4><p>Relieving tension removes the tension state. Continue reassessing pulse and blood pressure as well as oxygenation; hemorrhage or another injury may still be driving deterioration. <a href="oxygen.html">SpO2 alone is unreliable in a poorly perfused patient.</a></p></article>
-<article class="quick-card"><h4>Remaining chest findings</h4><p>The source keeps diminished lung sounds while any PTX remains. Hemothorax, edema, blast lung or a misplaced ETT can also explain abnormal findings after the air problem improves.</p></article>
-</div>
-<details class="dd"><summary><span class="dd-mark"></span>How the game handles healing time</summary><div class="dd-body">
-<p><b>Pneumothorax leak settling time</b>, under <b>ACM Extended: Trauma &gt; Pneumothorax</b>, defaults to 600 seconds. This is a scale for reducing a normalized leak of 1 to zero, not a fixed ten minute recovery for every patient. A leak of 0.25 takes about 150 seconds with no ongoing bleeding; the same leak takes about 225 seconds at the model’s maximum bleeding modifier. New injury can increase the leak again.</p>
-<p>The leak decreases even if the patient is unconscious or sedated. Sedation, a particular blood pressure and a particular ventilator mode are not prerequisites for this PTX healing term. Open chest wounds still admit air until covered, and actual positive pressure increases entry through an existing leak.</p>
-<p>The default 60 second <b>Pneumothorax stability interval</b> only records a period of controlled air accumulation internally. It does not clear residual collapse, treat tension or produce a provider notification. Established tension still needs venting; a stopped leak and a quiet timer do not remove it.</p>
-</div></details>
-<p class="source-note">Recovery mechanics checked against <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ptxStep.sqf">ACM Extended dd50edf</a>: <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ptxContext.sqf">open wounds, outlets and pressure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ptxTreat.sqf">treatment and residual collapse</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ptxPublish.sqf">clinical state updates</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ventDriveTick.sqf">delivered ventilation</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/acm_extended/functions/fn_ventOxygenation.sqf">oxygenation</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/dd50edf34497588d473ffe3c70797f2eaa52f6f8/addons/breathing/functions/fnc_updateLungState.sqf">lung sounds</a>.</p>
-</section>
-<section class="sec"><div class="sec-head"><h2>Endotracheal tube checks</h2></div><div class="reading-block"><p class="reading-label">Confirm the tube position</p><p>Confirm the tube’s position and reassess after moving it. A tube that advances into one main bronchus reduces the lung available for ventilation; the model reduces effective compliance and oxygenation. A partially placed obstructing tube can produce a flat capnograph.</p></div><div class="reference-note note-caution"><p class="reading-label"><span class="note-kind">Caution</span>Withdrawal and sedation checks</p><p>Deflate the cuff before withdrawing the tube. Pulling repeatedly against an inflated cuff can cause airway injury. Sedation and paralysis have separate effects: rocuronium does not provide sedation or analgesia. Use the <a href="medications.html">medication cards</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">ketamine pupil finding</a> together.</p></div></section>
-<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="capnography-etco2-amp-waveform"></span><span id="capnography" class="legacy-anchor" aria-hidden="true"></span><h2 id="capnography-explorer">Capnography: read the shape</h2></div>
-<p>A capnograph shows CO2 leaving the airway throughout each breath. Read the shape, rate and trend together with the patient’s pulse, chest movement and delivered breaths.</p>
 <div class="capno-explorer" data-capnography>
 <div class="capno-controls" data-capno-controls hidden data-no-glossary>
 <label for="capno-pattern">Waveform<select id="capno-pattern" name="pattern"><option value="normal">Normal plateau</option><option value="shark">Obstruction / shark fin</option><option value="cleft">Curare cleft</option><option value="flat">Flat trace</option></select></label>
@@ -148,17 +128,134 @@
 <g data-capno-cursor class="chart-cursor" aria-hidden="true" style="display:none"><line data-capno-guide x1="72" x2="72" y1="36" y2="276" stroke="#b5c6d6" stroke-dasharray="4 4"></line><circle data-capno-dot cx="72" cy="276" r="6" fill="#f2e8d2" stroke="#0c121a" stroke-width="2"></circle><g data-capno-bubble><rect width="264" height="59" rx="5" fill="#111c29" stroke="#667685"></rect><text x="12" y="23" fill="#f2e8d2" font-size="16" data-capno-bubble-time>0.00 s</text><text x="12" y="45" fill="#f2e8d2" font-size="16" data-capno-bubble-value>CO2: 0.00 mmHg</text></g></g>
 </svg>
 <div class="chart-inspector capno-inspector" data-capno-inspector hidden data-no-glossary><label for="capno-time">Inspect time (s)<input id="capno-time" type="number" min="0" max="10.5" step="0.01" value="0"></label><button class="capno-play" data-capno-play type="button" aria-pressed="false">Play scan</button><output class="chart-readout" id="capno-readout" data-capno-readout aria-live="off">Time: 0.00 s · Example CO2: 0.00 mmHg</output></div>
-<figcaption>Adjustable teaching traces of the four game supported shapes. CO2 values and breathing rate are selected examples, not predicted patient measurements. EMMA’s numeric reading is averaged over breaths and may lag behind a change.</figcaption>
+<figcaption>Adjust rate, peak or severity to compare patterns.</figcaption>
 </figure>
 <div class="capno-patterns">
-<article class="capno-pattern-note" data-capno-pattern-note="normal"><h3>Normal plateau</h3><div class="capno-notes"><div><h4>Recognize</h4><p>A quick rise, a gently rising plateau, then a sharp return toward zero.</p></div><div><h4>In the game</h4><p>The default shape when neither obstruction nor unresolved ventilator effort is selecting another pattern. A normal shape can still have a low or high CO2 value.</p></div><div><h4>Check next</h4><p>Compare the CO2 trend with breathing rate, delivered volume and perfusion. The shape alone does not establish adequate circulation or oxygenation.</p></div></div></article>
-<article class="capno-pattern-note" data-capno-pattern-note="shark"><h3>Obstruction / shark fin</h3><div class="capno-notes"><div><h4>Recognize</h4><p>A slower, slanted rise and a less distinct plateau. Increase obstruction severity to see the fin become more pronounced.</p></div><div><h4>In the game</h4><p>Blood or vomit obstructing the airway, or a partially placed tube, can select this pattern. A separate bronchospasm diagnosis is not required by the current waveform selector.</p></div><div><h4>Check next</h4><p>Reassess airway contents and tube position, use suction where indicated, and check the delivered breaths. Recheck the waveform after correcting the obstruction.</p></div></div></article>
-<article class="capno-pattern-note" data-capno-pattern-note="cleft"><h3>Curare cleft</h3><div class="capno-notes"><div><h4>Recognize</h4><p>A notch interrupts the plateau as the patient makes an effort that is not coordinated with the ventilator. Increasing the example effort makes the notch deeper and wider.</p></div><div><h4>In the game</h4><p>Unresolved respiratory effort or coughing while the ventilator is driving breaths can create a cleft. An awake patient who is completely paralyzed cannot create a notch through awareness alone.</p></div><div><h4>Check next</h4><p>Reassess patient effort, ventilator coordination and the ongoing sedation and paralysis plan. A cleft is not a direct measurement of sedation; <a href="medications.html#d-rocuronium">rocuronium</a> provides paralysis without sedation or analgesia.</p></div></div></article>
-<article class="capno-pattern-note" data-capno-pattern-note="flat"><h3>Flat trace</h3><div class="capno-notes"><div><h4>Recognize</h4><p>No exhaled CO2 waveform. This example stays at zero regardless of the selected rate or peak.</p></div><div><h4>In the game</h4><p>An inserted but incompletely seated, obstructing ETT forces the flat shape. No breathing or no effective exhaled CO2 also removes the waveform.</p></div><div><h4>Check next</h4><p>Check the airway and device position, chest movement, actual delivered breaths and circulation immediately. A flat trace has more than one possible cause.</p></div></div></article>
+<article class="capno-pattern-note" data-capno-pattern-note="normal"><h3>Normal plateau</h3><div class="capno-notes"><div><h4>Pattern</h4><p>The trace rises steeply, levels off briefly and drops sharply.</p></div><div><h4>Cause</h4><p>Airflow matches ventilator effort.</p></div><div><h4>Check</h4><p>Compare EtCO₂ with rate, delivered volume and pulse.</p></div></div></article>
+<article class="capno-pattern-note" data-capno-pattern-note="shark"><h3>Obstruction / shark fin</h3><div class="capno-notes"><div><h4>Pattern</h4><p>The trace slopes upward without a clear plateau.</p></div><div><h4>Cause</h4><p>Blood, vomit or a partially seated tube obstructs airflow.</p></div><div><h4>Check</h4><p>Check contents and tube position. Recheck after suction or adjustment.</p></div></div></article>
+<article class="capno-pattern-note" data-capno-pattern-note="cleft"><h3>Curare cleft</h3><div class="capno-notes"><div><h4>Pattern</h4><p>A notch interrupts the plateau.</p></div><div><h4>Cause</h4><p>The casualty coughs or tries to breathe during a ventilator breath.</p></div><div><h4>Check</h4><p>Compare measured and set rates. Check sedation and timing.</p></div></div></article>
+<article class="capno-pattern-note" data-capno-pattern-note="flat"><h3>Flat trace</h3><div class="capno-notes"><div><h4>Pattern</h4><p>The trace shows no exhaled CO₂.</p></div><div><h4>Cause</h4><p>The casualty is not exhaling or a partially inserted tube blocks airflow.</p></div><div><h4>Check</h4><p>Check tube placement, chest movement, breaths and circulation.</p></div></div></article>
 </div>
 </div>
-<details class="dd"><summary><span class="dd-mark"></span>EMMA display reference</summary><div class="dd-body"><figure><img alt="EMMA capnograph display showing the numeric reading and waveform" src="img/emma_live.gif"/><figcaption>Original EMMA display reference</figcaption></figure><p>Waveform shape, waveform height and the breath averaged number answer different questions. Allow the number to settle after a change and reassess the patient when the shape changes.</p></div></details>
-<p class="source-note">Game patterns: <a href="https://github.com/hesherson/ACM-Extended/blob/21f86948b8a03507146297742ea84983987d5be1/addons/acm_extended/functions/fn_capnoMorph.sqf">waveform selection</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/21f86948b8a03507146297742ea84983987d5be1/addons/acm_extended/functions/fn_emmaTick.sqf">EMMA shape functions</a>. Waveform interpretation: <a href="https://www.masimo.com/siteassets/us/documents/pdf/plm-11098b-quick-reference-guide-capnography-waveforms-global.pdf">Masimo capnography reference</a>.</p>
+<details class="dd"><summary><span class="dd-mark"></span>EMMA display</summary><div class="dd-body"><figure><img alt="EMMA capnograph display showing the numeric reading and waveform" src="img/emma_live.gif"/><figcaption>EMMA display in game</figcaption></figure><p>Compare several breaths after changing support.</p></div></details>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_capnoMorph.sqf">Waveform selection</a></p>
 </section>
-<section class="sec"><div class="sec-head icon-heading"><span aria-hidden="true" class="legacy-anchor" id="positive-pressure-amp-venous-return"></span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><h2>Positive pressure and circulation</h2></div><div class="reference-note note-caution"><p class="reading-label"><span class="note-kind">Caution</span>Reassess circulation after support</p><p>Positive pressure can reduce estimated stroke volume when circulating volume is low. Both active BVM ventilation and the ventilator participate. Higher PEEP can increase the penalty. Treat hemorrhage and inadequate ventilation together, then reassess pressure and pulse after starting support.</p></div><p>See <a href="oxygen.html#positive-pressure-and-preload">the positive pressure and preload calculation</a> and <a href="ventilator.html">Ventilator Settings &amp; Tips</a>.</p></section>
-<p class="source-note">The remaining airway mechanics were reviewed against ACM Extended source 4848f63. The burping and pneumothorax recovery sections use dd50edf; capnography and suction use the revisions linked in their sections. Game defaults can change with mission settings. <a href="https://github.com/hesherson/ACM-Extended/blob/4848f63b200a45362eb576dcef469484202b6a80/addons/acm_extended/functions/fn_capnoMorph.sqf">Waveform conditions</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/4848f63b200a45362eb576dcef469484202b6a80/addons/acm_extended/functions/fn_emmaTick.sqf">EMMA readout</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/4848f63b200a45362eb576dcef469484202b6a80/addons/acm_extended/functions/fn_initAirwayProcedureConfig.sqf">Tube mechanics</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/4848f63b200a45362eb576dcef469484202b6a80/addons/acm_extended/functions/fn_chestSealEffectLocal.sqf">Seal effects</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/4848f63b200a45362eb576dcef469484202b6a80/addons/acm_extended/functions/fn_initThoracostomyConfig.sqf">Thoracostomy defaults</a></p>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">05</span><img alt="" class="clinical-icon" height="48" src="img/trauma/needle-decompression.png" width="48"/><span aria-hidden="true" class="legacy-anchor" id="tension-pneumothorax-amp-needle-decompression"></span><h2 id="needle-decompression">Needle decompression</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Perform NCD (NAR SPEAR)</b></div>
+<p>Inspect and listen to both sides first. With empty hands, hold <b>right mouse</b> to find the rib space. Pick up the needle from the tray and click the site. Recheck both sides and delivered breaths.</p>
+<p><strong>Limit</strong> Needling an unaffected chest can cause pneumothorax. More than two placements worsen breathing until a chest tube is placed.</p>
+<p><strong>Availability</strong> Check <b>Allow Needle Decompression</b> and <b>Needle Decompression: Required Training</b> under <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</p>
+</article>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">06</span><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/><h2 id="chest-seals-and-thoracostomy">Chest seals and thoracostomy</h2></div>
+<article class="item-entry"><h4 id="chest-seal" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/>Chest seal</h4>
+<div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
+<p>With an empty hand, hold <b>left mouse</b> and sweep for holes. Pick up a seal and click the wound. Use <span class="game-action" data-no-glossary>Flip</span> to find and seal exit wounds.</p>
+<p><strong>Tray</strong> Seals and NAR SPEAR needles share the same window. Return items to the tray before feeling for another site.</p>
+</article>
+<figure class="game-shot tray-shot" data-build="B451">
+<a href="img/game/seal.webp" class="shot-view" aria-label="Enlarge screenshot. Chest wound and a seal on the body map with the seal and needle tray on the right."><img src="img/game/seal.webp" width="1920" height="1080" alt="Chest wound and a seal on the body map with the seal and needle tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>Choose a seal or needle on the right and use <span class="game-action" data-no-glossary>Flip</span> to view the back.</figcaption></figure>
+<article class="item-entry"><h4 id="thoracostomy" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/thoracostomy-kit.png" width="48"/>Thoracostomy</h4>
+<div class="item-actions" data-no-glossary><b>Perform Thoracostomy</b><b>Adjust Thoracostomy</b></div>
+<p>Hold <b>left mouse</b> to find the fifth rib space, then release to mark it. Use chlorhexidine before the scalpel to reduce <a href="injuries.html#infection">infection</a> risk. Spread the cut with <b>right mouse</b>, then use the clamp and finger.</p>
+<p><strong>Availability</strong> Check <b>Allow New Thoracostomies</b> and <b>Thoracostomy: Required Training</b> under <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>. Existing tracts still allow aftercare.</p>
+</article>
+<article class="item-entry"><h4 id="chest-tube" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-tube-kit.png" width="48"/>Chest tube</h4>
+<div class="item-actions" data-no-glossary><b>Insert Chest Tube</b><b>Suture Chest Tube</b><b>Reseal Chest Tube</b></div>
+<p>After the finger sweep, apply a seal or insert a tube. A suture secures the tube in place. Recheck its position, seal, drainage, breath sounds and pressure after movement.</p>
+</article>
+<article class="item-entry"><h4 id="fluid-drainage">Fluid drainage</h4>
+<div class="item-actions" data-no-glossary><b>Drain Fluid (ACCUVAC)</b><b>Drain Fluid (Suction Bag)</b></div>
+<p>With a chest tube in place, choose the available suction device to drain pleural blood.</p>
+</article>
+<article class="item-entry"><h4 id="incision-closure">Incision closure</h4>
+<div class="item-actions" data-no-glossary><b>Close Incision (Suture)</b></div>
+<p>Healing continues under a vented seal. Surgical closure requires a settled leak and stable findings. Recheck the chest after closing the incision.</p>
+</article>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">07</span><img class="clinical-icon" src="img/trauma/chest-seal.png" alt="" width="48" height="48"><h2 id="burping-a-chest-seal">Burp a chest seal</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
+<p>If bleeding blocks the outlet, reopen the seal window and return any tools to the tray.</p>
+</article>
+<div class="chest-seal-demo" data-chest-seal-demo>
+<figure>
+<div class="seal-stage" data-seal-stage role="img" aria-label="Original chest seal artwork, shown flat before the corner is lifted.">
+<img src="img/trauma/chest-seal.png" alt="" width="512" height="512" data-seal-image="0">
+<img src="img/chest-seal/chest_seal_burp_left_frame_01_ca.png" alt="" width="1024" height="1024" data-seal-image="1" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_02_ca.png" alt="" width="1024" height="1024" data-seal-image="2" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_03_ca.png" alt="" width="1024" height="1024" data-seal-image="3" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_04_ca.png" alt="" width="1024" height="1024" data-seal-image="4" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_05_ca.png" alt="" width="1024" height="1024" data-seal-image="5" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_01_ca.png" alt="" width="1024" height="1024" data-seal-image="1" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_02_ca.png" alt="" width="1024" height="1024" data-seal-image="2" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_03_ca.png" alt="" width="1024" height="1024" data-seal-image="3" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_04_ca.png" alt="" width="1024" height="1024" data-seal-image="4" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_05_ca.png" alt="" width="1024" height="1024" data-seal-image="5" data-corner="right" loading="lazy">
+
+</div>
+<p class="seal-caption" data-seal-caption>The fifth frame vents the seal. Reverse the wheel to close it.</p>
+<div class="seal-controls" data-seal-controls hidden data-no-glossary>
+<label for="seal-corner">Corner to lift<select id="seal-corner" data-seal-corner><option value="right">Right corner: scroll down</option><option value="left">Left corner: scroll up</option></select></label>
+<button type="button" data-seal-toggle aria-pressed="false">Pause animation</button>
+<button type="button" data-seal-replay>Replay</button>
+<label class="seal-position" for="seal-position">Inspect the lift <output for="seal-position" data-seal-readout>Seal flat</output><input id="seal-position" data-seal-position type="range" min="0" max="5" value="0" step="1" aria-valuetext="Seal flat"></label>
+</div>
+<figcaption class="seal-source-caption">In game, each wheel notch advances one frame.</figcaption>
+</figure>
+<div class="seal-instructions">
+<h3>Mouse wheel controls</h3>
+<ol class="procedure-steps">
+<li>Keep the pointer over the applied seal.</li>
+<li>Scroll <b>down</b> for the right corner or <b>up</b> for the left.</li>
+<li>Turn the wheel <b>five notches</b> in that direction. A partial lift does nothing.</li>
+<li>Reverse the wheel or move off the seal to close it.</li>
+<li>Recheck both sides, delivered breaths and pressure.</li>
+</ol>
+<p>A full lift reopens the outlet and can clear tension. Even if SpO₂ improves, a leak or residual collapse can remain.</p>
+</div>
+</div>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_chestSealScroll.sqf">Seal controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ptxContext.sqf">Drainage</a></p>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">08</span><img class="clinical-icon" src="img/trauma/stethoscope.png" alt="" width="48" height="48"><h2 id="how-pneumothorax-improves">Recheck pneumothorax</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Inspect Chest</b><b>Measure Respirations</b></div>
+<p>Pressure can fall before a leak settles. After treatment or movement, compare breath sounds on both sides and recheck oxygenation and ventilation.</p>
+</article><div class="scroll" tabindex="0" role="region" aria-label="Intervention, Effect in game"><table class="t"><thead><tr><th scope="col">Intervention</th><th scope="col">Effect</th></tr></thead><tbody>
+<tr><th scope="row">Seal entry and exit wounds</th><td>Seals block incoming air, but trapped air can still cause tension.</td></tr>
+<tr><th scope="row">Full seal burp or NCD</th><td>Air escapes, but bleeding, a leak or an open wound can let pressure build again.</td></tr>
+<tr><th scope="row">Completed finger thoracostomy</th><td>Drainage starts after the finger sweep.</td></tr>
+<tr><th scope="row">Chest tube</th><td>A tube clears air faster, but pleural blood and blast lung can still impair breathing.</td></tr>
+<tr><th scope="row">BVM or ventilator</th><td>Positive pressure supports breathing but can force air through a leak.</td></tr>
+</tbody></table></div><details class="dd"><summary>Leak and recovery timers</summary><div class="dd-body">
+<p>Open <b>ACME: Airway &amp; Breathing &gt; Pneumothorax</b>.</p><ul><li><b>Pneumothorax leak settling time</b> defaults to 600 seconds for a full leak. Smaller leaks settle faster. Bleeding delays recovery.</li><li><b>Pneumothorax stability interval</b> defaults to 60 seconds. Cover all holes and relieve tension. With trapped air low and stable, a tube or an open or vented thoracostomy can settle the leak after this interval.</li><li><b>Pneumothorax residual air clearance</b> defaults to 600 seconds per unit once the leak settles. Open finger drainage and tubes speed clearance.</li></ul></div></details><p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ptxStep.sqf">Air and pressure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ptxCanClose.sqf">Closure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ncdAirLeakTick.sqf">Repeated NCD</a></p>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">09</span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><span aria-hidden="true" class="legacy-anchor" id="positive-pressure-amp-venous-return"></span><h2 id="positive-pressure-and-circulation">BVM and oxygen masks</h2></div>
+<article class="item-entry"><h4 id="bvm">Bag valve mask (BVM)</h4>
+<div class="item-actions" data-no-glossary><b>Use BVM</b><b>Use BVM with Oxygen</b><b>Use BVM with Oxygen (Portable)</b><b>Use BVM with Oxygen (Vehicle)</b></div>
+<p>If a ventilator is connected, choose <span class="game-action" data-no-glossary>Disconnect Ventilator</span> before bagging. An awake casualty must be lying down. You can bag through an i-gel, endotracheal tube or surgical airway.</p>
+<p><strong>Oxygen</strong> The plain oxygen option uses a medical facility. Choose Portable for your cylinder or Vehicle for a medical vehicle. If a non-rebreather mask is already delivering oxygen, the BVM temporarily moves it aside and uses its supply.</p>
+</article>
+<article class="item-entry"><h4 id="bvm-controls">Breath controls</h4>
+<div class="item-actions" data-no-glossary><b>Give Breath</b><b>Stop using BVM</b><b>Swap To CPR</b></div>
+<p>Left click for each breath. Compare the rate and chest movement with <a href="#capnography-explorer">EtCO₂</a>. Right click to stop before another airway procedure. Middle click to switch to CPR when the prompt appears.</p>
+<p><strong>Limit</strong> Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support. Positive pressure can <a href="oxygen.html#positive-pressure-and-preload">reduce oxygen delivery</a> when blood volume is low.</p>
+</article>
+<figure class="game-shot compact-shot" data-build="B451">
+<a href="img/game/bagging.webp" class="shot-view" aria-label="Enlarge screenshot. Medic holding the BVM mask over a casualty’s face, seen from the medic’s perspective."><img src="img/game/bagging.webp" width="1920" height="1080" alt="Medic holding the BVM mask over a casualty’s face, seen from the medic’s perspective." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>Watch for chest movement with each squeeze.</figcaption></figure>
+<p>Enable <b>ACME: Interface &gt; Accessibility &gt; BVM ventilation visual cue</b> to mark each squeeze with a blue circle. <b>ACME: Systems &gt; General &gt; Bag beside a moving litter</b> allows bagging while walking beside the head.</p>
+<article class="item-entry"><h4 id="nrb-mask">Non-rebreather mask (NRB)</h4>
+<div class="item-actions" data-no-glossary><b>Apply Non-Rebreather Mask</b><b>Remove Non-Rebreather Mask</b></div>
+<p>The mask supplies oxygen during spontaneous breathing and works with an OPA or NPA. By default, you need a charged M9 or D cylinder.</p>
+<p><strong>Limit</strong> The mask cannot deliver breaths or fit over an i-gel, endotracheal tube, surgical airway or ventilator mask. Hardcore NRB allows placement without a supply, but no oxygen flows.</p>
+</article>
+<article class="item-entry"><h4 id="oxygen-tubing">Oxygen tubing</h4>
+<div class="item-actions" data-no-glossary><b>Give Oxygen Bottle to Patient</b></div>
+<p>At the default flow of 15 L/min, a full M9 lasts about 17 minutes and a D lasts about 28. The mask comes off if its oxygen source moves beyond the default 6 m range.</p>
+<p><strong>Handoff</strong> If the mask uses your bottle, stand or crouch within 3 m of the alert, standing casualty. Both of you must be outside vehicles. Hand over the bottle before walking away.</p>
+</article>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Procedure controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/docs/patch-notes/1.5.0-b455-full.txt">B455 changes</a></p>
+</section>

@@ -3,6 +3,7 @@ import {readdir,mkdir,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
+import {selectMedication} from './reader.mjs';
 
 const root=resolve(import.meta.dirname,'..');
 const output=process.env.WIKI_PRINT_QA_DIR;
@@ -18,32 +19,40 @@ const overflow=()=>{
  }
  return bad;
 };
+async function checkExpandedPage(page,file,description,zoom=false){
+ await visit(page,file);
+ if(zoom)await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
+ const ids=file==='medications.html'?await page.locator('.drug').evaluateAll(cards=>cards.map(card=>card.id)):[null];
+ if(file==='medications.html')assert.equal(new Set(ids).size,32);
+ for(const id of ids){
+  if(id)await selectMedication(page,id);
+  await page.evaluate(()=>document.querySelectorAll('.main details').forEach(e=>e.open=true));
+  if(zoom)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.deepEqual(await page.evaluate(overflow),[],file+(id?'#'+id:'')+' '+description);
+ }
+}
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const width of [320,390,768,1024,1905]){
   await page.setViewportSize({width,height:900});
   for(const file of files){
-   await visit(page,file);
-   await page.evaluate(()=>document.querySelectorAll('details').forEach(e=>e.open=true));
-   assert.deepEqual(await page.evaluate(overflow),[],`${file} must fit, including its internal tables, at ${width}px`);
+   await checkExpandedPage(page,file,`must fit, including its internal tables, at ${width}px`);
   }
   console.log(`Checked ${files.length} pages and expanded table rows at ${width}px`);
  }
  for(const file of ['access.html','medications.html','ventilator.html','quick-reference.html','debug.html','tbi.html']){
-  await page.setViewportSize({width:390,height:844});await visit(page,file);
-  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';document.querySelectorAll('details').forEach(e=>e.open=true)});
-  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  assert.deepEqual(await page.evaluate(overflow),[],`${file} must reflow with 200% root text sizing`);
+  await page.setViewportSize({width:390,height:844});
+  await checkExpandedPage(page,file,'must reflow with 200% root text sizing',true);
  }
  await page.setViewportSize({width:390,height:844});await visit(page,'quick-reference.html');
  assert.equal(await page.locator('.print-sheet').count(),7);
- assert.equal(await page.locator('.medication-print-table tbody tr').count(),33);
+ assert.equal(await page.locator('.medication-print-table tbody tr').count(),32);
  assert.equal(await page.locator('.print-rhythm [data-rhythm]').count(),13);
- assert.equal(await page.locator('.print-unavailable').textContent(),'NOT IN GAME');
+ assert.equal(await page.locator('.print-unavailable').count(),0);
  const data=JSON.parse(await readFile(resolve(root,'src/print-medications.json'),'utf8'));
  const ids=data.groups.flatMap(g=>g.rows.map(r=>'d-'+r.id));
- assert.equal(new Set(ids).size,33);
+ assert.equal(new Set(ids).size,32);
  const medPage=await browser.newPage();await visit(medPage,'medications.html');
  assert.deepEqual((await medPage.locator('.drug').evaluateAll(es=>es.map(e=>e.id))).sort(),ids.sort());await medPage.close();
  await page.evaluate(()=>{window.__printCalls=0;window.print=()=>{window.__printCalls++;window.__printed=[...document.querySelectorAll('[data-print-pack]:not(.print-excluded)')].map(e=>e.dataset.printPack)}});
@@ -63,6 +72,7 @@ try{
   await mkdir(output,{recursive:true});
   for(const file of ['access','medications','quick-reference','tbi']){
    await visit(page,file+'.html');
+   if(file==='medications')await selectMedication(page,'d-ketamine');
    if(file==='access')await page.locator('#full-infusion-list').evaluate(e=>e.scrollIntoView());
    if(file==='medications')await page.locator('#d-ketamine').evaluate(e=>e.scrollIntoView());
    if(file==='tbi')await page.locator('#pressure-and-recovery-gates').evaluate(e=>e.scrollIntoView());
@@ -79,5 +89,5 @@ try{
  await visit(plain,'quick-reference.html');assert.equal(await plain.locator('.print-sheet').count(),7);
  await plain.emulateMedia({media:'print'});assert.equal(await plain.locator('.print-sheet:visible').count(),7);
  await plain.close();
- console.log('Passed mobile row reflow, enlarged text, 33 medication entries, 13 rhythms, all print buttons, selection/reset and no-JS fallbacks.');
+ console.log('Passed mobile row reflow, enlarged text, 32 medication entries, 13 rhythms, all print buttons, selection/reset and no-JS fallbacks.');
 }finally{await browser.close()}

@@ -1,0 +1,309 @@
+/* Shared offline search for the start page and the guide directory. */
+(() => {
+  'use strict';
+  var q=document.getElementById('q'), qr=document.getElementById('qr');
+  function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  // Keep short action names such as IV and IO distinct from word fragments.
+  function normalize(text){
+    return text.toLowerCase().replace(/₂/g,'2').replace(/æ/g,'ae')
+      .replace(/haem/g,'hem').replace(/volaem/g,'volem').replace(/oedem/g,'edem')
+      .replace(/['’]s\b/g,'').replace(/\bkey bind\b/g,'keybind')
+      .replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  var definitions=Object.entries(TERMS).map(function(entry){
+    return {p:'Glossary',f:'glossary.html',a:'term-'+entry[0],h:entry[1][0],t:entry[1][1]};
+  });
+  var search=IDX.concat(definitions).map(function(r){
+    return {record:r, heading:normalize(r.h), title:normalize(r.p), aliases:normalize(r.aliases || ""), body:normalize(r.t)};
+  });
+  const box = document.querySelector('.question-box');
+  const field = q.closest('.tb-wrap');
+  const stopWords = new Set('how can do does did i we you is my me the are am a an to for on of in from at with where what when why it this and please should would could get'.split(' '));
+  const wordsOf = text => normalize(text).split(' ').filter(t => t && !stopWords.has(t));
+  const tasks = QUESTIONS.map(task => {
+    const [file, anchor = ''] = task.href.split('#');
+    const page = IDX.find(r => r.f === file && !r.a);
+    const terms = [task.ask, ...task.aliases].map(phrase => ({
+      phrase:normalize(phrase), words:wordsOf(phrase)
+    }));
+    const r = {p:page?.p || 'Guide', h:task.ask.endsWith('?') ? task.ask : 'How do I ' + task.ask + '?', f:file, a:anchor};
+    return {r, terms, ask:task.ask, href:task.href};
+  });
+  const examplePaths = ['access.html#iv-catheter-slideshow','ventilator.html#ventway-tour',
+    'iv-sets.html#y-set','monitors.html#tempus-tour','medications.html#medication-cards'];
+  const examples = examplePaths.map(href => tasks.find(x => x.href === href)).filter(Boolean);
+  const defaults = [...new Set([...examples,...tasks])].slice(0,5);
+  const directQuestions = tasks.filter(t => t.ask.endsWith('?'));
+  const fromPage = href => directQuestions.find(t => t.href === href);
+  const prompts = [...new Set([
+    examples[0], fromPage('medications.html#d-fentanyl'), fromPage('access.html#iv-step-12'),
+    fromPage('monitors.html#records'), fromPage('iv-sets.html#cold-chain'), examples[1],
+    fromPage('monitors.html#tempus-pro'), examples[2], fromPage('ventilator.html#start-and-reassess'),
+    examples[3], fromPage('medications.html#d-tranexamic-acid-txa'), examples[4], ...directQuestions,
+    ...tasks.filter(t => t.ask.length < 16)
+  ].filter(Boolean))];
+  let example = null;
+  function render(items) {
+    const unique = new Set();
+    const selected = [];
+    for (const hit of items) {
+      const href = hit.r.f + (hit.r.a ? '#' + hit.r.a : '');
+      if (unique.has(href)) continue;
+      unique.add(href);
+      const snippet = !box && hit.sn ? '<span class="tb-s">' + esc(hit.sn) + '</span>' : '';
+      selected.push('<a href="' + esc(href) + '"><span class="tb-p">' + esc(hit.r.p) + '</span>' +
+        '<span class="tb-h">' + esc(hit.r.h) + '</span>' + snippet + '</a>');
+      if (selected.length === (box ? 8 : 12)) break;
+    }
+    qr.innerHTML = selected.join('') || '<div class="tb-none">No matches. Try a shorter phrase.</div>';
+    qr.scrollTop = 0;
+    qr.hidden = false;
+    placeRes();
+  }
+  function questionHits(raw, text, words) {
+    const hits = [];
+    for (const task of tasks) {
+      let best = 0;
+      for (const term of task.terms) {
+        if (term.phrase === raw || term.phrase === text) {
+          best = Math.max(best, term.phrase === raw ? 340 : 280);
+          continue;
+        }
+        const matches = words.filter(w => term.words.some(t => w === t || (w.length >= 3 && t.startsWith(w))));
+        if (!matches.length) continue;
+        if (matches.length === words.length) {
+          const complete = words.every(w => term.words.includes(w)) && words.length === term.words.length;
+          const score = complete && words.length > 1 ? 210 : words.length === 1 ? 19 : 92;
+          best = Math.max(best, score + matches.length * 3 - Math.abs(words.length - term.words.length));
+        } else if (words.length >= 3 && matches.length >= 2 && matches.length >= words.length * .6) {
+          best = Math.max(best, matches.length * 4);
+        }
+      }
+      if (best > 0) hits.push({r: task.r, s:best});
+    }
+    return hits;
+  }
+  const medications = IDX.filter(r => r.f === 'medications.html' && r.a.startsWith('d-'));
+  function pairHit(query) {
+    if (!/\b(vs|versus|compare|difference|and)\b/.test(query)) return null;
+    const names = medications.map(r => {
+      const name = normalize(r.h).replace(/ txa$/,'');
+      const match = (' '+query+' ').indexOf(' '+name+' ');
+      return {r, name, match};
+    }).filter(item => item.match >= 0).sort((a,b) => a.match-b.match || b.name.length-a.name.length);
+    const first = names[0];
+    if (!first) return null;
+    const next = names.find(n => n.match > first.match + first.name.length);
+    if (!next) return null;
+    return {s:500, r:{f:'medications.html', a:first.r.a+'+'+next.r.a, p:'Medications',
+      h:'Compare ' + first.r.h + ' and ' + next.r.h}};
+  }
+  function run(){
+    const raw = normalize(q.value);
+    const words = wordsOf(raw);
+    const v = words.join(' ');
+    if (v.length < 2) {
+      if (box && (!raw || !words.length)) {
+        render(example ? [example,...defaults] : defaults);
+      } else {
+        qr.hidden = true;
+        qr.replaceChildren();
+      }
+      return;
+    }
+    const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
+    const hits = questionHits(raw, stripped, words);
+    const pair = pairHit(raw);
+    if (pair) hits.push(pair);
+    else if (/\b(dose|doses|dosage)\b/.test(raw)) {
+      for (const r of medications) {
+        const name = normalize(r.h).replace(/ txa$/,'');
+        if ((' ' + raw + ' ').includes(' ' + name + ' ')) hits.push({r,s:175 + name.length});
+      }
+    }
+    // Exact alternate medication names outrank definitions. General uses
+    // still yield the procedure heading before related medication cards.
+    var drugName=['paracetamol','otfc','adrenaline','epipen','noradrenaline','norepi','methoxyflurane','lignocaine','txa','hts','cacl2','mgso4','magnesium sulphate'].includes(v);
+    for(var i=0;i<search.length;i++){
+      var item=search[i], r=item.record, sc=0, ok=true;
+      var hay=' '+item.heading+' '+item.title+' '+item.body+' '+item.aliases+' ';
+      if((' '+item.aliases+' ').includes(' '+v+' '))sc+=drugName ? 78 : 22;
+      if(r.f==='glossary.html' && r.a.startsWith('term-') && !item.heading.includes(v))continue;
+      if(item.heading===v)sc+=r.f==='glossary.html' ? 38 : 75;
+      else if((' '+item.heading+' ').includes(' '+v+' '))sc+=34;
+      else if(item.heading.startsWith(v))sc+=14;
+      if((' '+item.body+' ').includes(' '+v+' '))sc+=8;
+      if(r.f==='glossary.html' && r.a)sc-=14;
+      if(r.f==='index.html')sc-=9;
+      if(r.f==='quick-reference.html' && r.a)sc-=4;
+      for(var w=0;w<words.length;w++){
+        var word=words[w], whole=' '+word+' ';
+        if(!hay.includes(word)||(word.length<=2&&!hay.includes(whole))){ok=false;break;}
+        if((' '+item.heading+' ').includes(whole))sc+=15;
+        else if(item.heading.includes(word))sc+=4;
+        if((' '+item.title+' ').includes(whole))sc+=5;
+        if(hay.includes(whole))sc+=2;
+      }
+      if(ok){
+        var k=r.t.toLowerCase().indexOf(words[0]);
+        var sn=k<0?r.t.slice(0,120):r.t.slice(Math.max(0,k-50),k+90);
+        hits.push({r:r,s:sc,sn:sn});
+      }
+    }
+    hits.sort(function(a,b){return b.s-a.s;});
+    render(hits);
+  }
+  var veil=document.getElementById('veil');
+  function focusMode(on){ veil.classList.toggle('on',on && !box); }
+  function dismiss(){ qr.hidden=true; focusMode(false); q.blur(); }
+
+  // RESET ON ARRIVAL. A page restored from the back/forward cache keeps the DOM exactly as it was left,
+  // including a focused search box and a lit veil, which locked the page until a manual reload. Clearing
+  // on pageshow covers both a fresh load and a restore.
+  window.addEventListener('pageshow',function(){
+    qr.hidden=true; veil.classList.remove('on');
+    if(document.activeElement===q) q.blur();
+  });
+
+  // SEARCH PANEL PLACEMENT. Fixed positioning escapes the sidebar's overflow clipping, but fixed
+  // coordinates are viewport relative, so the panel has to be told where the input is. The input
+  // moves when the sidebar scrolls or the window resizes, hence the listeners.
+  function placeRes(){
+    if (box) return;
+    if(window.innerWidth < 820){ qr.style.left=''; qr.style.top=''; return; }
+    var r=q.getBoundingClientRect();
+    qr.style.left=Math.round(r.left)+'px';
+    qr.style.top=Math.round(r.bottom+6)+'px';
+  }
+  var sideEl=document.querySelector('.side');
+  if(sideEl) sideEl.addEventListener('scroll',function(){ if(!qr.hidden) placeRes(); },{passive:true});
+  window.addEventListener('resize',function(){ if(!qr.hidden) placeRes(); });
+
+  if (box) {
+    const prompt = box.querySelector('.question-prompt');
+    const morph = prompt.querySelector('.morph-words');
+    const button = box.querySelector('.question-go');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    q.placeholder = 'How do I ____?';
+    q.setAttribute('aria-label', 'How do I ____? Search the wiki');
+    q.setAttribute('aria-controls', 'qr');
+    qr.setAttribute('aria-label','Search results');
+    box.prepend(field);
+    field.insertBefore(prompt, qr);
+    field.append(button);
+    box.hidden = false;
+    document.querySelector('.start-page').classList.add('ready');
+    // Keep the pause between questions separate from the letter animation.
+    const firstDelay = 1200, questionInterval = 3000, resumeDelay = 2450;
+    let timer = 0, index = -1;
+    const idle = () => !document.hidden && !reduced.matches && !q.value && !field.matches(':focus-within,:hover');
+    function swapText(text, minSize) {
+      const old = morph.querySelector('.live-letters');
+      const chunk = document.createElement('span');
+      chunk.className = 'live-letters';
+      const prefix = text.match(/^(?:How do I|How long does|How do|What is|What keybind|What happens if|Which|Where can I|When does|Why does|Why is|What)\s/)?.[0] || '';
+      for (const letter of text) {
+        const glyph = document.createElement('span');
+        if (chunk.childElementCount < prefix.length) glyph.className = 'question-lead';
+        glyph.textContent = letter;
+        chunk.append(glyph);
+      }
+      if (minSize) {
+        // Measure the separate glyphs so the animated phrase fits without clipping.
+        morph.append(chunk);
+        const size = parseFloat(getComputedStyle(prompt).fontSize);
+        const scale = Math.min(1, (prompt.clientWidth - 6) / chunk.getBoundingClientRect().width);
+        if (scale * size < minSize) {chunk.remove();return false;}
+        if (scale < 1) chunk.style.fontSize = (scale * size - .1) + 'px';
+      }
+      if (!old) {
+        morph.replaceChildren(chunk);
+        return true;
+      }
+      const width = old.offsetWidth;
+      old.className = 'leaving-letters';
+      morph.append(chunk);
+      const timing = {duration:310, easing:'cubic-bezier(.22,.7,.24,1)',fill:'both'};
+      const animate = (node,from,to) => [...node.children].forEach((glyph,i) =>
+        glyph.animate([from,to],{...timing,delay:Math.min(i,22)*11}));
+      animate(old, {opacity:1,transform:'translateY(0)',filter:'blur(0)'},
+        {opacity:0,transform:'translateY(-.32em)',filter:'blur(3px)'});
+      animate(chunk, {opacity:0,transform:'translateY(.33em)',filter:'blur(3px)'},
+        {opacity:1,transform:'translateY(0)',filter:'blur(0)'});
+      morph.animate([{width:width+'px'}, {width:chunk.offsetWidth+'px'}],{duration:460,easing:timing.easing});
+      setTimeout(() => old.remove(), 600);
+      return true;
+    }
+    function cycle() {
+      if (!idle()) return;
+      // Choose only complete questions that fit the input at its current width.
+      const minimum = Math.min(17, parseFloat(getComputedStyle(prompt).fontSize) * .9);
+      for (let attempt = 0; attempt < prompts.length; attempt++) {
+        index = (index + 1) % prompts.length;
+        const next = prompts[index];
+        if (next !== example && swapText(next.r.h, minimum)) {
+          example = next;
+          break;
+        }
+      }
+      timer = setTimeout(cycle, questionInterval);
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (idle()) timer = setTimeout(cycle, example ? resumeDelay : firstDelay);
+    }
+    function reset() {
+      example = null;
+      index = -1;
+      morph.replaceChildren();
+      swapText('How do I ____?');
+      schedule();
+    }
+    reset();
+    field.addEventListener('pointerenter',schedule);
+    field.addEventListener('pointerleave',schedule);
+    field.addEventListener('focusin',schedule);
+    field.addEventListener('focusout', () => setTimeout(() => {
+      if (!field.matches(':focus-within')) qr.hidden = true;
+      schedule();
+    }, 0));
+    document.addEventListener('visibilitychange',schedule);
+    window.addEventListener('resize',reset);
+    reduced.addEventListener('change',reset);
+    button.addEventListener('click', () => {
+      if (!q.value && !example) {q.focus();run();return;}
+      run();
+      const first = qr.querySelector('a');
+      if (first) first.click();
+      else q.focus();
+    });
+  }
+  q.addEventListener('input',run);
+  q.addEventListener('focus',function(){ focusMode(true); run(); });
+  q.addEventListener('blur',function(){ setTimeout(function(){
+    if(!qr.matches(':hover') && !field.matches(':focus-within')) focusMode(false);
+  },120); });
+  veil.addEventListener('click',dismiss);
+  document.addEventListener('click',function(ev){
+    if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil,#mSearch')) { qr.hidden=true; focusMode(false); }
+  });
+  q.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape') dismiss();
+    const first=qr.querySelector('a');
+    if(!qr.hidden && first && ['ArrowDown','Enter'].includes(ev.key)){
+      ev.preventDefault();
+      if(ev.key==='Enter') first.click(); else first.focus();
+    }
+  });
+  qr.addEventListener('keydown',function(ev){
+    const a=ev.target.closest('a');
+    if(!a)return;
+    if(ev.key==='Escape'){dismiss();q.focus();qr.hidden=true;return;}
+    if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+      ev.preventDefault();
+      const next=ev.key==='ArrowDown' ? a.nextElementSibling : a.previousElementSibling;
+      if(next)next.focus();else if(ev.key==='ArrowUp')q.focus();
+    }
+  });
+
+})();

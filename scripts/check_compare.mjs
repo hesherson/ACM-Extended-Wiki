@@ -1,0 +1,272 @@
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = resolve(import.meta.dirname, '..');
+const medications = pathToFileURL(resolve(root, 'docs/medications.html')).href;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
+const labels = ['Use', 'Dose', 'Route', 'Onset', 'Peak', 'Limits', 'Effects', 'Interactions', 'Notes'];
+const errors = [];
+
+async function checkTopicPositions() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1060 }, reducedMotion: 'no-preference' });
+  page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
+  await page.goto(new URL('access.html', medications).href);
+  await page.evaluate(() => document.fonts.ready);
+  const positions = [];
+  for (const selector of ['.side .library', '#sbList']) {
+    const panel = page.locator(selector);
+    const summary = panel.locator('.nav-topic > summary').first();
+    const measure = () => summary.evaluate(async item => {
+      await Promise.all(item.getAnimations({ subtree: true }).map(animation => animation.finished));
+      const style = getComputedStyle(item);
+      const arrow = getComputedStyle(item, '::after');
+      const number = getComputedStyle(item, '::before');
+      return {
+        arrow: item.getBoundingClientRect().left + parseFloat(arrow.left) + parseFloat(arrow.width) / 2,
+        number: item.closest('#sbList') ? item.getBoundingClientRect().left + parseFloat(number.left) : null,
+        label: item.querySelector('.topic-label').getBoundingClientRect().left,
+        background: style.backgroundColor
+      };
+    });
+    assert(await panel.evaluate(el => el.scrollHeight <= el.clientHeight + 1), selector + ': expected space before expansion');
+    const rest = await measure();
+    assert(rest.arrow < rest.label, selector + ': topic arrow must precede its label');
+    if (rest.number !== null) assert(rest.arrow < rest.number && rest.number < rest.label, 'Keep chapter numbers between arrow and label');
+    for (const action of ['hover', 'keyboard']) {
+      if (action === 'hover') await summary.hover();
+      else {
+        await page.mouse.move(0, 0);
+        await page.keyboard.press('Tab');
+        await summary.focus();
+      }
+      const active = await measure();
+      assert(active.label > rest.label && active.label <= rest.label + 6, selector + ': subtle label shift on ' + action);
+      assert.notEqual(active.background, rest.background, selector + ': highlight on ' + action);
+      assert.equal(active.arrow, rest.arrow, selector + ': arrow moved on ' + action);
+    }
+    positions.push({ panel, measure, rest });
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.nav-topic').evaluateAll(groups => groups.forEach(group => { group.open = true; }));
+  await page.setViewportSize({ width: 1440, height: 650 });
+  for (const { panel, measure, rest } of positions) {
+    assert(await panel.evaluate(el => el.scrollHeight > el.clientHeight), 'Expected a scrollable navigation column');
+    const expanded = await measure();
+    assert.equal(expanded.arrow, rest.arrow, 'A scrollbar must not move the topic arrows');
+    assert.equal(expanded.label, rest.label, 'Reduced motion keeps topic text still');
+  }
+  await page.setViewportSize({ width: 320, height: 650 });
+  const toggle = page.locator('#sbNow');
+  await toggle.waitFor({ state: 'visible' });
+  for (const expanded of [false, true]) {
+    if (expanded) await toggle.click();
+    const arrow = await toggle.locator('.sb-caret').boundingBox();
+    const title = await toggle.locator('.sb-lab').boundingBox();
+    assert(arrow.x + arrow.width <= title.x, 'Compact contents arrow must stay to the left');
+  }
+  await page.close();
+}
+
+async function checkNavigation(page, width) {
+  const mobile = width < 820;
+  const side = page.locator('.side');
+  const toggle = page.locator('#navBtn');
+  const links = side.locator('.nav a');
+  assert.equal(await toggle.isVisible(), mobile, 'Navigation breakpoint at ' + width);
+  if (mobile) {
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  }
+  assert(await side.locator('#q').isVisible(), 'Search belongs in the sidebar');
+  assert(await side.locator('.shortcuts a[href="medications.html"]').isVisible());
+  assert.equal(await links.count(), 28);
+  const groups = side.locator('.nav .nav-topic');
+  assert.equal(await groups.count(), 8);
+  assert.equal(await side.locator('.nav a:visible').count(), 0, 'Only shortcuts are expanded on the medication page');
+  await side.locator('.view-topics').click();
+  const guideIndex = page.locator('dialog.guide-index[open]');
+  assert.equal(await guideIndex.locator('.guide-column').count(), 9);
+  const destinations = await guideIndex.locator('a').evaluateAll(items => items.map(el => el.href));
+  assert.equal(new Set(destinations).size, 32);
+  assert(await guideIndex.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  await page.keyboard.press('Escape');
+  await guideIndex.waitFor({ state:'hidden' });
+  assert(await side.locator('.view-topics').isVisible());
+  // A short window must still let a reader reach the last link of each group.
+  const openGroups = side.locator('.nav .nav-topic[open]');
+  for (const [i, group] of (await groups.all()).reverse().entries()) {
+    await group.locator('summary').click();
+    assert.equal(await openGroups.count(), i + 1, 'Opening a topic must leave earlier topics open');
+    const visible = group.locator('a:visible');
+    const count = await visible.count();
+    assert(count >= 2 && count <= 4, 'Topics use small groups of related guides');
+    assert(await visible.evaluateAll(items => items.every(el => {
+      const style = getComputedStyle(el);
+      const indent = parseFloat(style.textIndent);
+      return indent < 0 && parseFloat(style.paddingLeft) + indent > 0;
+    })), 'Child links need a hanging indent');
+    const link = visible.last();
+    await link.click({ trial: true });
+    const box = await link.boundingBox();
+    assert(box.y >= -1 && box.y + box.height <= page.viewportSize().height + 1, 'Guide must scroll into view');
+  }
+  await groups.nth(1).locator('summary').click();
+  assert.equal(await openGroups.count(), 7, 'Close only the chosen topic');
+  assert.equal(await groups.nth(1).evaluate(el => el.open), false);
+  if (mobile) {
+    await page.keyboard.press('Escape');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await page.locator('#mSearch').click();
+    await side.locator('#q:focus').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  } else {
+    const box = await side.boundingBox();
+    const title = await page.locator('#d-ketamine .dn').boundingBox();
+    assert(box.x >= -1 && box.x + box.width <= title.x + 1, 'Desktop navigation must sit to the left of the guide');
+    await page.keyboard.press('Escape');
+    assert(await links.first().isVisible(), 'Desktop guides must stay open');
+  }
+}
+
+async function checkCards(page, left, right) {
+  const ids = right ? [left, right] : [left];
+  const hash = '#' + ids.join('+');
+  const context = hash + ' at ' + page.viewportSize().width + 'px';
+  await page.waitForURL(url => url.hash === hash);
+  const controls = right ? ['left', 'right'] : ['with'];
+  for (const [index, key] of controls.entries()) {
+    const picker = page.locator('select[data-compare-' + key + ']');
+    await picker.waitFor({ state: 'visible' });
+    if (right) assert.equal(await picker.inputValue(), ids[index], context + ': ' + key + ' selector');
+    const other = right ? ids[1 - index] : left;
+    assert.equal(await picker.locator('option[value="' + other + '"]:enabled').count(), 0,
+      context + ': do not offer the other medication twice');
+  }
+  for (const id of ids) await page.locator('#' + id + ':not([hidden]) .dn').waitFor();
+  const active = page.locator('.drug:not([hidden])');
+  assert.deepEqual((await active.evaluateAll(cards => cards.map(c => c.id))).sort(), [...ids].sort(), context);
+  assert.equal(await page.locator('.drug .dn:visible').count(), ids.length);
+  assert.equal(await page.locator('.drug').count(), 32, 'Compare must reuse the medication cards');
+  assert.equal(await page.locator('button[data-compare-close]').isVisible(), !!right);
+  const headers = await active.evaluateAll(cards => cards.map(card => {
+    const frame = card.querySelector('.med-identity');
+    const box = frame.getBoundingClientRect();
+    const picture = frame.querySelector('.med-vial').getBoundingClientRect();
+    const title = frame.querySelector('.dn').getBoundingClientRect();
+    const select = card.querySelector('.drug-select').getBoundingClientRect();
+    const control = card.querySelector('.med-add') || frame;
+    return {
+      art:picture.width, title:title.x-box.x, imageFirst:picture.right <= title.x,
+      height:box.height, border:getComputedStyle(control === frame ? frame : control.querySelector('select')).borderTopStyle,
+      triangle:getComputedStyle(control,'::after').clipPath,
+      hit:select.width >= box.width - 3 && select.height >= box.height - 3
+    };
+  }));
+  for (const header of headers) {
+    assert(header.art > 0 && header.imageFirst,context + ': image must sit left of the drug name');
+    assert.equal(header.border,'solid',context + ': selector border');
+    assert.match(header.triangle,/^polygon/,context + ': selector triangle');
+    if (right) assert(header.hit,context + ': entire comparison header must open the selector');
+  }
+  if (!right) return;
+  assert.equal(headers[0].art,headers[1].art,context + ': equal image slots');
+  assert.equal(headers[0].title,headers[1].title,context + ': names should start at the same offset');
+  assert.equal(headers[0].height,headers[1].height,context + ': equal selector heights');
+
+  // Measure visual order, not the alphabetical order of nodes in the source.
+  await page.evaluate(() => document.fonts.ready);
+  const [a, b] = await page.evaluate(ids => ids.map(id => {
+    const card = document.getElementById(id);
+    return [...card.querySelectorAll('.med-fact')].map(fact => {
+      const title = fact.querySelector('dt');
+      const rect = title.getBoundingClientRect();
+      const value = fact.querySelector('dd');
+      const content = value.getBoundingClientRect();
+      return { name: title.textContent.trim(), x: Math.min(rect.left, content.left), y: rect.top,
+        right: Math.max(rect.right, content.right), visible: rect.width > 0 && content.height > 0 && !!value.innerText.trim() };
+    });
+  }), ids);
+  for (const rows of [a, b]) assert.deepEqual(rows.map(row => row.name), labels, context);
+  for (const [i, row] of a.entries()) {
+    const hint = context + ': ' + row.name;
+    assert(row.visible && b[i].visible, hint + ' needs both values');
+    assert(Math.abs(row.y - b[i].y) <= 1, hint + ' labels must line up');
+    assert(row.right <= b[i].x + 1, hint + ' left value must precede right value');
+  }
+  await checkFit(page, context);
+}
+
+async function checkFit(page, context) {
+  const overflow = await page.evaluate(() => {
+    const bad = document.documentElement.scrollWidth > innerWidth + 1 ? ['document'] : [];
+    for (const el of document.querySelectorAll('.drug:not([hidden]) :is(.dn,.med-fact,dd,.med-timing),[data-compare-left],[data-compare-right]')) {
+      const box = el.getBoundingClientRect();
+      if (box.width && (box.x < -1 || box.right > innerWidth + 1 || (el.clientWidth && el.scrollWidth > el.clientWidth + 2))) {
+        bad.push(el.tagName + ' ' + el.className + ' ' + el.textContent.trim().slice(0, 25));
+      }
+    }
+    return bad;
+  });
+  assert.deepEqual(overflow, [], context + ': comparison must fit without horizontal scrolling');
+}
+
+async function checkTiming(page, id) {
+  await page.locator('#statsToggle').evaluate(b => { if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
+  const timing = page.locator('#' + id + ' .med-timing');
+  await timing.locator('summary').click();
+  const plot = timing.locator('.med-curve').first();
+  const input = plot.locator('input[type="number"]');
+  // Both IV curves hold at full effect after their rounded peak sample.
+  const plateau = Number(await plot.getAttribute('data-peak')) + 1;
+  await input.fill(String(plateau));
+  assert.match(await plot.locator('.chart-readout').textContent(), /Relative game effect:\s*100%/);
+  assert(await plot.locator('.chart-cursor circle').first().isVisible());
+  await input.press('Home');
+  assert.equal(await input.inputValue(), '0');
+  assert.match(await plot.locator('.chart-readout').textContent(), /Relative game effect:\s*0%/);
+  await checkFit(page, id + ' timing at ' + page.viewportSize().width + 'px');
+  await timing.locator('summary').click();
+}
+
+try {
+  await checkTopicPositions();
+  for (const width of [1440, 820, 390, 320]) {
+    const page = await browser.newPage({ viewport: { width, height: 780 }, reducedMotion: 'reduce' });
+    page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
+    await page.goto(medications + '#d-ketamine');
+    await checkCards(page, 'd-ketamine');
+    await checkNavigation(page, width);
+    await page.locator('select[data-compare-with]').selectOption('d-morphine');
+    await checkCards(page, 'd-ketamine', 'd-morphine');
+    await checkTiming(page, 'd-ketamine');
+    await checkTiming(page, 'd-morphine');
+    await page.locator('select[data-compare-left]').selectOption('d-norepinephrine');
+    await checkCards(page, 'd-norepinephrine', 'd-morphine');
+    await page.locator('select[data-compare-right]').selectOption('d-ketamine');
+    await checkCards(page, 'd-norepinephrine', 'd-ketamine');
+    await page.goBack();
+    await checkCards(page, 'd-norepinephrine', 'd-morphine');
+    await page.goForward();
+    await checkCards(page, 'd-norepinephrine', 'd-ketamine');
+    await page.locator('select[data-compare-left]').selectOption('d-morphine');
+    await checkCards(page, 'd-morphine', 'd-ketamine');
+    await page.reload();
+    await checkCards(page, 'd-morphine', 'd-ketamine');
+    await page.locator('button[data-compare-close]').click();
+    await checkCards(page, 'd-morphine');
+    await page.goto(medications + '#d-esketamine+d-calcium-chloride');
+    await checkCards(page, 'd-esketamine', 'd-calcium-chloride');
+    await page.goto(medications + '#d-paracetamol');
+    await checkCards(page, 'd-paracetamol');
+    assert.equal(await page.locator('#d-paracetamol .dn').textContent(), 'Acetaminophen');
+    await page.close();
+    console.log('Passed medication comparison, timing charts, history and navigation at ' + width + 'px');
+  }
+  assert.deepEqual(errors, [], 'No browser errors during comparison');
+} finally {
+  await browser.close();
+}

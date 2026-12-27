@@ -45,7 +45,7 @@
         describe('Sweep side to side from bottom to top, then release and reassess.');
       } else if (t < 4200) {
         draw(t / 4200);
-        describe('Make short side-to-side sweeps from bottom to top.');
+        describe('Sweep from side to side as you move up.');
       } else if (t < 5200) {
         draw(1);
         describe('Pause at the top, release suction and reassess.');

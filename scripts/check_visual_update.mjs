@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { selectMedication } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const htmlPages = readdirSync(root + '/docs').filter(file => file.endsWith('.html'));
@@ -24,6 +25,10 @@ async function checkInheritedTermColor(term) {
     };
   });
   assert.equal(style.color, style.parentColor, 'Glossary text must inherit the surrounding text color');
+  assert.deepEqual(await term.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.textDecorationLine,style.textDecorationStyle,style.textDecorationThickness];
+  }), ['underline','dotted','1px']);
   assert.equal(style.borderWidth, '1px');
   assert.equal(style.borderStyle, 'solid');
   const borderAlpha = Number(style.border.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/)?.[1] ?? 1);
@@ -58,14 +63,36 @@ async function checkChartPointer(figure, { x = 0.5, y = 0.5 } = {}) {
 }
 
 try {
-  assert.equal(htmlPages.length, 28, 'Expected the complete 28-page build');
+  assert.equal(htmlPages.length, 32, 'Expected the complete 32-page build');
   const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => { if (window.top === window) localStorage.setItem('pillarStats', '1'); });
   monitor(page);
   const overflow = [];
+  const screenshots = new Set();
   for (const width of [390, 1905, 5120]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const file of htmlPages) {
       await visit(page, file);
+      if (width === 390) {
+        assert(await page.evaluate(async () => {
+          await document.fonts.ready;
+          const title = getComputedStyle(document.querySelector('h1'));
+          return title.fontFamily.startsWith('Barlow') && title.fontWeight === '800'
+            && document.fonts.check('800 36px Barlow')
+            && document.fonts.check('700 36px Roboto');
+        }), file + ': check the Barlow Extra Bold title and offline body font');
+        for (const photo of await page.locator('a.shot-view').all()) {
+          await photo.click();
+          const size = await page.locator('.photo-dialog[open] img').evaluate(async img => {
+            await img.decode();
+            return [img.naturalWidth, img.naturalHeight];
+          });
+          assert.deepEqual(size, [1920, 1080]);
+          await page.keyboard.press('Escape');
+          assert(await photo.evaluate(el => document.activeElement === el));
+          screenshots.add(await photo.getAttribute('href'));
+        }
+      }
       const size = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: innerWidth }));
       if (size.page > size.viewport + 1) overflow.push({ file, width, scrollWidth: size.page });
     }
@@ -80,18 +107,22 @@ try {
       }));
       assert.deepEqual(clippedFrames, [], 'Catheter sequence ' + sequence + ' must fit its illustration box at ' + width + 'px');
     }
-    console.log('Checked all 28 pages and both catheter sequence bounds at ' + width + 'px');
+    console.log('Checked all 32 pages and both catheter sequence bounds at ' + width + 'px');
   }
   assert.deepEqual(overflow, [], 'Pages must not overflow horizontally: ' + JSON.stringify(overflow));
 
   await page.setViewportSize({ width: 1905, height: 1000 });
   await visit(page, 'medications.html');
-  assert.equal(await page.locator('.drug').count(), 33);
-  assert.equal(await page.locator('.med-vial').count(), 33);
+  assert.equal(screenshots.size, 22, 'Every procedure photo must open at full size');
+  assert.equal(await page.locator('.drug').count(), 32);
+  assert.equal(await page.locator('.med-vial').count(), 32);
   assert.equal(await page.locator('#q').getAttribute('placeholder'), 'Search the wiki');
-  assert.equal(await page.locator('h1').evaluate(element => getComputedStyle(element).color), 'rgb(241, 189, 89)');
-  await checkInheritedTermColor(page.locator('.gl').first());
-  await checkChartPointer(page.locator('figure.med-curve').first());
+  assert.equal(await page.locator('h1').evaluate(element => getComputedStyle(element).color), 'rgb(232, 239, 241)');
+  const first = page.locator('#d-paracetamol');
+  assert(await first.isVisible(), 'Acetaminophen should be selected initially');
+  await checkChartPointer(first.locator('figure.med-curve').first());
+  const amiodarone = await selectMedication(page, 'd-amiodarone');
+  await checkInheritedTermColor(amiodarone.locator('.gl:visible').first());
 
   await visit(page, 'access.html');
   assert.equal(await page.locator('[data-slide]').count(), 6);
@@ -133,6 +164,15 @@ try {
   await page.locator('[data-slide-all]').click();
   assert.equal(await visibleStages(page), 1);
   assert.equal(await stage(page), '5', 'Show-all should preserve the chosen stage');
+  const slider = page.locator('#iv-frame');
+  await slider.press('Home');
+  for (let n = 0; n < 15; n++) {
+    if (n) await slider.press('ArrowRight');
+    assert.equal(await page.locator('#iv-position').textContent(), (n + 1) + ' / 15');
+    const image = page.locator('[data-slide].slide-active img:not([data-motion-frame]),[data-slide].slide-active img.frame-active');
+    assert((await image.getAttribute('src')).includes('_frame_' + String(n).padStart(2, '0') + '_'));
+    assert.equal(await page.locator('[data-slide-play]').getAttribute('aria-pressed'), 'false');
+  }
   assert.equal(await page.locator('.access-flow .flow-stage').count(), 3);
   assert.equal(await page.locator('.gauge-card').count(), 4);
   const capacity = page.locator('figure').filter({ has: page.locator('#gauge-title') });
@@ -146,15 +186,16 @@ try {
   await conversion.locator('.chart-inspector input').fill('5');
   await conversion.locator('.chart-inspector input').dispatchEvent('input');
   assert.match(await conversion.locator('.chart-readout').textContent(), /Plasma: 900 mL/);
-  assert.match(await conversion.locator('.chart-readout').textContent(), /Crystalloid: 210 mL/);
+  assert.match(await conversion.locator('.chart-readout').textContent(), /Saline: 210 mL/);
   await checkChartPointer(conversion);
 
   await visit(page, 'ventilator.html');
   assert.equal(await page.locator('.vent-scenarios > .icard').count(), 6);
   for (const card of await page.locator('.vent-scenarios > .icard').all()) {
     assert(await card.locator('.sgrid .s').count() >= 4, 'Each ventilator card should show its setting grid');
-    assert.match(await card.textContent(), /Why:/);
-    assert.match(await card.textContent(), /Watch:/);
+    const notes = await card.locator('p.treat').allTextContents();
+    assert.equal(notes.length, 2, 'Each preset needs a reason and a reassessment cue');
+    assert(notes.every(note => note.trim().length >= 20));
   }
   const pressure = page.locator('figure').filter({ has: page.locator('svg.wavefig') });
   await checkChartPointer(pressure);
@@ -182,7 +223,7 @@ try {
   await motion.clock.pauseAt(new Date(clockStart.getTime() + 1000));
   await visit(motion, 'access.html');
   await motion.locator('[data-slideshow]').scrollIntoViewIfNeeded();
-  await motion.waitForTimeout(80); // Allow the real IntersectionObserver to report visibility.
+  await motion.locator('[data-slideshow].slideshow-running').waitFor({ state: 'visible' });
   assert(await motion.locator('[data-slideshow]').evaluate(element => element.classList.contains('slideshow-running')));
   await motion.locator('[data-slideshow]').focus();
   await motion.keyboard.press('Home');
@@ -257,7 +298,7 @@ try {
 
   // Leaving the guide or hiding its document must pause rather than reset time.
   await motion.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await motion.waitForTimeout(80);
+  await motion.locator('[data-slideshow].slideshow-running').waitFor({ state: 'detached' });
   assert(await motion.locator('[data-slideshow]').evaluate(element => !element.classList.contains('slideshow-running')));
   const awayProgress = await progress();
   const awayFrame = await activeFrame();
@@ -266,7 +307,7 @@ try {
   assert.equal(await activeFrame(), awayFrame);
   assert.equal(await stage(motion), '2');
   await motion.locator('[data-slideshow]').scrollIntoViewIfNeeded();
-  await motion.waitForTimeout(80);
+  await motion.locator('[data-slideshow].slideshow-running').waitFor({ state: 'visible' });
   await motion.clock.runFor(300);
   assert(await progress() > awayProgress, 'Returning onscreen must resume from the saved progress');
   await motion.evaluate(() => {
@@ -288,10 +329,15 @@ try {
   assert.equal(await motion.locator('.slideshow-progress').evaluate(element => getComputedStyle(element).visibility), 'hidden');
   console.log('Seven-second dwell, synchronized progress, both fast catheter sequences, crossfades, manual reset and preserved pause time passed');
   await visit(motion, 'medications.html');
-  const hoverTerm = motion.locator('.gl').first();
+  const drug = await selectMedication(motion, 'd-amiodarone');
+  // Advance the paused browser to the frame that reveals the selected anchor.
+  await motion.clock.runFor(16);
+  const hoverTerm = drug.locator('.gl:visible').first();
   await hoverTerm.hover();
-  await checkInheritedTermColor(hoverTerm);
-  assert.match(await hoverTerm.evaluate(element => getComputedStyle(element).transitionProperty), /background-size/);
+  assert.deepEqual(await hoverTerm.evaluate(el => {
+    const style = getComputedStyle(el);
+    return [style.textDecorationStyle,style.textDecorationThickness,style.color];
+  }), ['solid','2px','rgb(153, 210, 205)']);
   await motion.clock.runFor(800);
   assert(await motion.locator('#glpop').isHidden(), 'Definition should wait for the hover dwell');
   assert(await hoverTerm.evaluate(element => element.classList.contains('arming')));

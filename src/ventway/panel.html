@@ -1,0 +1,50 @@
+<section class="sec"><div class="sec-head"><h2 id="ventway-tour">Ventway tour</h2></div>
+<div class="tp-guide vw-guide" aria-label="Interactive Ventway Sparrow" role="region" data-view="screen">
+ <div class="tp-bar">
+  <div class="tp-tabs" role="group" aria-label="Device view">
+   <button type="button" data-view-btn="screen">Screen</button>
+   <button type="button" data-view-btn="front">Device</button>
+   <button type="button" data-view-btn="rear">Rear</button>
+  </div>
+  <button class="tp-zoom" type="button" aria-pressed="false">Expand</button>
+ </div>
+ <div class="tp-grid">
+  <div class="tp-device">
+   <div class="vw-stage" tabindex="0" role="group" aria-label="Scroll or use up and down. Middle click or press Enter to select. Press F to flip.">
+    <div class="vw-photo">
+     <img src="ventway/art/front.webp" class="vw-shell" alt="Ventway Sparrow">
+     <img src="ventway/art/knob-left.webp" class="vw-turn" hidden alt="">
+     <button type="button" class="vw-physical vw-knob" data-vw="knob" aria-label="Dial" data-help="Scroll to move or adjust. Middle click to select. Hold for four seconds to switch off."></button>
+     <button type="button" class="vw-physical vw-power" data-vw="power" aria-label="Power" data-help="Press to switch power. The self test runs on startup."></button>
+     <button type="button" class="vw-physical vw-swap" data-vw="swap" aria-label="Battery hatch" data-help="A swap needs a spare battery and stops ventilation. Switch on again after the swap."></button>
+    </div>
+    <div class="vw-lcd">
+     <div class="vw-head"></div>
+     <div class="vw-body"></div>
+     <div class="vw-bottom"></div>
+     <div class="vw-modal" hidden></div>
+    </div>
+    <div class="vw-toast" role="status" hidden></div>
+   </div>
+   <div class="vw-dial" role="group" aria-label="Dial controls">
+    <button type="button" data-dial="1">Scroll up</button>
+    <button type="button" data-dial="0">Press dial</button>
+    <button type="button" data-dial="-1">Scroll down</button>
+   </div>
+   <div class="vw-fixture"><label for="vw-circuit">Setup</label>
+    <select id="vw-circuit"><option value="airway">Secured airway</option><option value="mask">CPAP mask</option><option value="preset">Preset only</option><option value="simple">Simple mode</option></select>
+    <span class="vw-status"></span>
+   </div>
+  </div>
+  <div class="tp-panel">
+   <div class="tp-tabs" role="group" aria-label="Guide mode"><button type="button" data-mode="tour" aria-pressed="true">Guided tour</button><button type="button" data-mode="explore" aria-pressed="false">Explore</button></div>
+   <div class="tp-select"><label for="vw-index">Jump to</label><select id="vw-index"></select></div>
+   <div class="tp-stop" aria-live="polite" aria-atomic="true"><span class="tp-count"></span><strong class="tp-name"></strong><div class="tp-note"></div></div>
+   <div class="tp-next"><button type="button" data-step="-1">Back</button><button type="button" data-step="1">Next</button></div>
+   <div class="tp-meta"><span>Sample data</span><button type="button" class="vw-flip">Flip (F)</button><button type="button" class="tp-reset">Reset</button></div>
+  </div>
+  <svg class="tp-line" aria-hidden="true"><path class="tp-shadow"/><path class="tp-pointer" pathLength="1"/><circle r="4"/></svg>
+  <div class="tp-target" aria-hidden="true"></div>
+ </div>
+</div>
+<noscript>Enable JavaScript to explore the Ventway.</noscript></section>

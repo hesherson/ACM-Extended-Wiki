@@ -17,7 +17,7 @@ ADDING A PAGE: drop a file in src/content/ and add a line to PAGES below. That i
 ADDING AN IMAGE: put it in src/img/ and reference it as img/thing.png. build.py copies
                  src/img into docs/img every build, so docs/ can always be deleted safely.
 """
-import os, re, datetime, json, sys, shutil
+import base64, os, re, datetime, json, sys, shutil
 from html import escape
 
 sys.dont_write_bytecode = True   # keep src/ free of __pycache__
@@ -30,15 +30,19 @@ from hardcore_medications import render_slow_push_guide, add_push_card_notes
 from responsive_tables import responsive_tables
 from route_lists import stack_route_lists
 from print_reference import render_print_reference
-from reading_layout import group_sections, fold_source_notes, heading_marks, plain
+from med_cards import compact_med_cards
+from handbook import MEDICATIONS, contents, library
+from stats import render_stats
+from source_embed import embed_code, write_bundle
+from reading_layout import reading_blocks, group_sections, fold_source_notes, heading_marks, plain
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "docs")
 
-VERSION = "1.2.1"
+VERSION = "1.5.0 (B455)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
-REVIEWED = {"quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
+REVIEWED = {"iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
 # Order here is the order in the sidebar. Groups are emitted in first-seen order.
@@ -47,13 +51,17 @@ PAGES = [
     ("medications", "medications.html", "Medication cards", "Quick reference"),
     ("quick-reference", "quick-reference.html", "Printable charts", "Quick reference"),
     ("access", "access.html", "IV access & infusions", "Quick reference"),
-    ("fluids", "fluids.html", "Fluids & blood volume", "Quick reference"),
+    ("iv-sets", "iv-sets.html", "IV sets & blood storage", "Quick reference"),
+    ("fluids", "fluids.html", "IV fluids", "Quick reference"),
     ("descriptors", "descriptors.html", "Clinical descriptors", "Quick reference"),
     ("glossary", "glossary.html", "Glossary", "Quick reference"),
-    ("ventilator", "ventilator.html", "Ventilator Settings & Tips", "Systems"),
+    ("transport", "transport.html", "SKED & Talon II", "Systems"),
+    ("monitors", "monitors.html", "Tempus & LifePak", "Systems"),
+    ("injuries", "injuries.html", "Burns, infection & eyes", "Systems"),
+    ("ventilator", "ventilator.html", "Ventway Sparrow", "Systems"),
     ("airway", "airway.html", "Airway & Breathing", "Systems"),
     ("oxygen", "oxygen.html", "Oxygen Delivery (DO2)", "Systems"),
-    ("bleeding", "bleeding.html", "Haemorrhage & Shock", "Systems"),
+    ("bleeding", "bleeding.html", "Hemorrhage & Shock", "Systems"),
     ("circulation", "circulation.html", "Cardiac rhythms", "Systems"),
     ("tbi", "tbi.html", "Traumatic Brain Injury", "Systems"),
     ("obtunded", "obtunded.html", "Obtunded states", "Systems"),
@@ -86,13 +94,22 @@ HEAD = """<!DOCTYPE html>
 {css}
 </style>
 <script>
-/* Runs before the body paints. Without this the page renders warm, then snaps to black once the
-   footer script gets to run, which is worse than having no night mode at all. */
+/* Restore night mode before the first paint. */
 try{{if(localStorage.getItem('pillarNight')==='1'){{document.documentElement.className='night';}}}}catch(e){{}}
 </script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <defs>
+    <filter id="night-media" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values=".74 .06 .02 0 0
+                                            0 .58 0 0 0
+                                            0 0 .48 0 0
+                                            0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
 <header class="mbar" id="mbar">
   <button type="button" class="mbar-burger" id="navBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sideNav">
     <span></span><span></span><span></span>
@@ -112,7 +129,7 @@ try{{if(localStorage.getItem('pillarNight')==='1'){{document.documentElement.cla
 
 FOOT = r"""
 <footer>
-  ACM Extended Wiki / Source build {version} / Updated {built}
+  ACM Extended v{version} · {built}
 </footer>
 </main>
 </div>
@@ -126,6 +143,7 @@ FOOT = r"""
 <script>
 var TERMS={terms};
 var IDX={index};
+var QUESTIONS={questions};
 (function(){{
   var pop=document.getElementById('glpop');
   var t=pop.querySelector('.glpop-t'), d=pop.querySelector('.glpop-d');
@@ -143,14 +161,15 @@ var IDX={index};
     closeT=setTimeout(function(){{pop.hidden=true;closeT=null;}},120);
   }}
 
-  // HOVER TO OPEN after a deliberate pause, so passing the cursor over a term does not fire it.
-  // Clicking still opens immediately. Touch devices never fire mouseenter, so they get the click path.
+  // Require actual mouse movement. Scrolling a term under a stationary
+  // pointer must not open a dialog while someone reads a different section.
   var hoverT=null, armed=null;
   function clearArm(){{
     if(hoverT){{ clearTimeout(hoverT); hoverT=null; }}
     if(armed){{ armed.classList.remove('arming'); armed=null; }}
   }}
-  document.addEventListener('mouseover',function(ev){{
+  document.addEventListener('pointermove',function(ev){{
+    if(ev.pointerType!=='mouse'||ev.buttons) return;
     var b=ev.target.closest('.gl');
     if(!b || b===armed) return;
     clearArm();
@@ -161,6 +180,7 @@ var IDX={index};
     var b=ev.target.closest('.gl');
     if(b && b===armed) clearArm();
   }});
+  document.addEventListener('visibilitychange',clearArm);
 
   document.addEventListener('click',function(ev){{
     var b=ev.target.closest('.gl');
@@ -169,164 +189,26 @@ var IDX={index};
   }});
   document.addEventListener('keydown',function(ev){{ if(ev.key==='Escape') close(); }});
 
-  var q=document.getElementById('q'), qr=document.getElementById('qr');
-  function esc(s){{return s.replace(/[&<>]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;'}}[c];}});}}
-  function run(){{
-    var v=q.value.trim().toLowerCase();
-    if(v.length<2){{ qr.hidden=true; qr.innerHTML=''; return; }}
-    var words=v.split(/\s+/), hits=[];
-    for(var i=0;i<IDX.length;i++){{
-      var r=IDX[i], hay=(r.h+' '+r.p+' '+r.t).toLowerCase(), sc=0, ok=true;
-      for(var w=0;w<words.length;w++){{
-        if(hay.indexOf(words[w])<0){{ ok=false; break; }}
-        if(r.h.toLowerCase().indexOf(words[w])>=0) sc+=10;
-        if(r.p.toLowerCase().indexOf(words[w])>=0) sc+=4;
-        sc+=1;
-      }}
-      if(ok){{
-        var k=r.t.toLowerCase().indexOf(words[0]);
-        var sn=k<0?r.t.slice(0,120):r.t.slice(Math.max(0,k-50),k+90);
-        hits.push({{r:r,s:sc,sn:sn}});
-      }}
-    }}
-    hits.sort(function(a,b){{return b.s-a.s;}});
-    if(!hits.length){{ qr.innerHTML='<div class="tb-none">Nothing found</div>'; qr.hidden=false; placeRes(); return; }}
-    qr.innerHTML=hits.slice(0,12).map(function(h){{
-      var href=h.r.f+(h.r.a?'#'+h.r.a:'');
-      return '<a href="'+href+'"><span class="tb-p">'+esc(h.r.p)+'</span>'+
-             '<span class="tb-h">'+esc(h.r.h)+'</span>'+
-             '<span class="tb-s">'+esc(h.sn)+'</span></a>';
-    }}).join('');
-    qr.hidden=false;
-    placeRes();
-  }}
-  // SECTION BAR. Tracks which section is in view, fills a progress line, and collapses to a thin strip
-  // once the reader is past the top. Read-only apart from the toggle, so it cannot block the page.
-  var sb=document.getElementById('secbar');
-  if(sb){{
-    var list=document.getElementById('sbList'), now=document.getElementById('sbNow');
-    var cur=document.getElementById('sbCur'), prog=document.getElementById('sbProg');
-    var links=[].slice.call(list.querySelectorAll('a'));
-    var heads=links.map(function(a){{ return document.getElementById(a.dataset.a); }});
-    var tick=false;
-    function spy(){{
-      var y=window.scrollY, best=0;
-      for(var i=0;i<heads.length;i++){{ if(heads[i] && heads[i].getBoundingClientRect().top<=120) best=i; }}
-      links.forEach(function(a,i){{ a.classList.toggle('on', i===best); }});
-      if(cur.textContent!==links[best].textContent) cur.textContent=links[best].textContent;
-      var doc=document.documentElement.scrollHeight-window.innerHeight;
-      prog.style.width=(doc>0 ? Math.min(100,(y/doc)*100) : 0)+'%';
-      sb.classList.toggle('thin', y>90);
-      tick=false;
-    }}
-    window.addEventListener('scroll',function(){{
-      if(!tick){{ tick=true; requestAnimationFrame(spy); }}
-    }},{{passive:true}});
-    now.addEventListener('click',function(){{
-      var open=list.hidden;
-      list.hidden=!open;
-      now.setAttribute('aria-expanded', open?'true':'false');
-      sb.classList.toggle('open', open);
-    }});
-    list.addEventListener('click',function(ev){{
-      if(ev.target.tagName==='A'){{
-        list.hidden=true; sb.classList.remove('open');
-        now.setAttribute('aria-expanded','false');
-      }}
-    }});
-    document.addEventListener('click',function(ev){{
-      if(!ev.target.closest('.secbar') && !list.hidden){{
-        list.hidden=true; sb.classList.remove('open');
-        now.setAttribute('aria-expanded','false');
-      }}
-    }});
-    // A page restored from the back/forward cache keeps the DOM as it was left, so a list
-    // left open would come back open. Same reason the search box is reset on pageshow.
-    function sbShut(){{
-      list.hidden=true; sb.classList.remove('open');
-      now.setAttribute('aria-expanded','false');
-    }}
-    window.addEventListener('pageshow',sbShut);
-    document.addEventListener('keydown',function(ev){{
-      if(ev.key==='Escape' && !list.hidden) sbShut();
-    }});
-    window.addEventListener('resize',spy);
-    spy();
-  }}
-
-  // SIDEBAR SUBNAV. Marks which section of the current page is in view. Kept independent of the
-  // section bar above, so it still works on a page with too few headings to be given one.
-  var sn=document.querySelector('.subnav');
-  if(sn){{
-    var sLinks=[].slice.call(sn.querySelectorAll('a'));
-    var sHeads=sLinks.map(function(a){{ return document.getElementById(a.dataset.s); }});
-    var sTick=false;
-    function sspy(){{
-      var y=window.scrollY, best=0;
-      for(var i=0;i<sHeads.length;i++){{ if(sHeads[i] && sHeads[i].getBoundingClientRect().top<=120) best=i; }}
-      sLinks.forEach(function(a,i){{ a.classList.toggle('on', i===best); }});
-      sTick=false;
-    }}
-    window.addEventListener('scroll',function(){{
-      if(!sTick){{ sTick=true; requestAnimationFrame(sspy); }}
-    }},{{passive:true}});
-    window.addEventListener('resize',sspy);
-    sspy();
-  }}
-
-  // NIGHT MODE. Backgrounds only. The class is already on <html> from the head script if it was
-  // left on, so this just keeps the button in step and writes the choice back.
+  // Restore the saved palette immediately. Animate only intentional changes.
   var nb=document.getElementById('nightBtn');
   if(nb){{
+    var palette=document.documentElement, paletteTimer;
     function nightSet(on){{
-      document.documentElement.classList.toggle('night',on);
+      palette.classList.toggle('night',on);
       nb.setAttribute('aria-pressed',on?'true':'false');
     }}
-    nightSet(document.documentElement.classList.contains('night'));
+    nightSet(palette.classList.contains('night'));
     nb.addEventListener('click',function(){{
-      var on=!document.documentElement.classList.contains('night');
+      var on=!palette.classList.contains('night');
+      clearTimeout(paletteTimer);
+      palette.classList.add('theme-changing');
+      paletteTimer=setTimeout(function(){{palette.classList.remove('theme-changing');}},850);
       nightSet(on);
       // Storage can be blocked entirely by browser settings. Losing the preference between pages is
       // survivable, a thrown error that halts the rest of this script is not.
       try{{ localStorage.setItem('pillarNight',on?'1':'0'); }}catch(e){{}}
     }});
   }}
-
-  var veil=document.getElementById('veil');
-  function focusMode(on){{ veil.classList.toggle('on',on); }}
-  function dismiss(){{ qr.hidden=true; focusMode(false); q.blur(); }}
-
-  // RESET ON ARRIVAL. A page restored from the back/forward cache keeps the DOM exactly as it was left,
-  // including a focused search box and a lit veil, which locked the page until a manual reload. Clearing
-  // on pageshow covers both a fresh load and a restore.
-  window.addEventListener('pageshow',function(){{
-    qr.hidden=true; veil.classList.remove('on');
-    if(document.activeElement===q) q.blur();
-  }});
-
-  // SEARCH PANEL PLACEMENT. Fixed positioning escapes the sidebar's overflow clipping, but fixed
-  // coordinates are viewport relative, so the panel has to be told where the input is. The input
-  // moves when the sidebar scrolls or the window resizes, hence the listeners.
-  function placeRes(){{
-    if(window.innerWidth < 820){{ qr.style.left=''; qr.style.top=''; return; }}
-    var r=q.getBoundingClientRect();
-    qr.style.left=Math.round(r.left)+'px';
-    qr.style.top=Math.round(r.bottom+6)+'px';
-  }}
-  var sideEl=document.querySelector('.side');
-  if(sideEl) sideEl.addEventListener('scroll',function(){{ if(!qr.hidden) placeRes(); }},{{passive:true}});
-  window.addEventListener('resize',function(){{ if(!qr.hidden) placeRes(); }});
-
-  q.addEventListener('input',run);
-  q.addEventListener('focus',function(){{ focusMode(true); run(); }});
-  q.addEventListener('blur',function(){{ setTimeout(function(){{
-    if(!qr.matches(':hover')) focusMode(false);
-  }},120); }});
-  veil.addEventListener('click',dismiss);
-  document.addEventListener('click',function(ev){{
-    if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil')) {{ qr.hidden=true; focusMode(false); }}
-  }});
-  q.addEventListener('keydown',function(ev){{ if(ev.key==='Escape') dismiss(); }});
 
   }})();
 
@@ -346,6 +228,8 @@ var IDX={index};
     side.inert=mobile&&!on;
     var main=document.querySelector('main');
     if(main) main.inert=mobile&&on;
+    var outline=document.getElementById('secbar');
+    if(outline) outline.inert=mobile&&on;
     document.body.classList.toggle('nav-open',on);
     btn.setAttribute('aria-expanded',on?'true':'false');
     if(on){{
@@ -357,7 +241,7 @@ var IDX={index};
   }}
   btn.addEventListener('click',function(){{ setOpen(!document.body.classList.contains('nav-open')); }});
   if(scr) scr.addEventListener('click',function(){{ setOpen(false); }});
-  document.addEventListener('keydown',function(ev){{ if(ev.key==='Escape') setOpen(false); }});
+  document.addEventListener('keydown',function(ev){{ if(ev.key==='Escape' && !ev.target.closest('dialog')) setOpen(false); }});
   /* Any nav link closes it. Same page anchors would otherwise leave the drawer covering the section
      it just scrolled to. */
   side.addEventListener('click',function(ev){{
@@ -366,8 +250,14 @@ var IDX={index};
   /* The search button opens the drawer and puts the cursor in the field, so search is one tap from
      the top bar rather than hidden behind the menu. */
   if(msearch) msearch.addEventListener('click',function(){{
-    setOpen(true);
     var q=document.getElementById('q');
+    if(q && q.closest('.start-page')){{
+      setOpen(false);
+      q.focus();
+      q.scrollIntoView({{ block: 'center' }});
+      return;
+    }}
+    setOpen(true);
     if(q) setTimeout(function(){{ q.focus(); }},280);
   }});
   /* Rotating to a wide screen must not leave the body locked from a drawer that no longer exists. */
@@ -377,8 +267,8 @@ var IDX={index};
     else side.inert=!document.body.classList.contains('nav-open');
   }}
   document.addEventListener('keydown',function(ev){{
-    if(ev.key!=='Tab'||mq.matches||!document.body.classList.contains('nav-open')) return;
-    var items=[btn].concat([].slice.call(side.querySelectorAll('a,button,input,select,[tabindex="0"]')));
+    if(ev.key!=='Tab'||ev.target.closest('dialog')||mq.matches||!document.body.classList.contains('nav-open')) return;
+    var items=[btn].concat([].slice.call(side.querySelectorAll('a,button,input,select,summary,[tabindex="0"]')));
     items=items.filter(function(el){{return !el.disabled&&el.getClientRects().length;}});
     var index=items.indexOf(document.activeElement), next=index+(ev.shiftKey?-1:1);
     if(index<0||next<0||next>=items.length){{
@@ -419,6 +309,15 @@ def apply_terms(body):
     return re.sub(r"\{\{([^}]+)\}\}", sub, body), missing
 
 
+def format_actions(body):
+    """Use the same readable, selectable brackets for inline and grouped controls."""
+    def group(m):
+        controls = re.sub(r'<b>\[?(.*?)\]?</b>', r'<span class="game-action" data-no-glossary>\1</span>', m[2])
+        return m[1] + controls + '</div>'
+    body = re.sub(r'(<div class="item-actions"[^>]*>)(.*?)</div>', group, body, flags=re.S)
+    return re.sub(r'(<span class="game-action"[^>]*>)(?!\[)([^<]+)</span>', r'\1[\2]</span>', body)
+
+
 def add_anchors(body):
     """Give every h2 an id so search results and the sidebar can deep link to a section."""
     def sub(m):
@@ -453,38 +352,17 @@ def add_card_anchors(body):
     return body
 
 
-def toc(body):
-    """Sticky section bar. Sits at the top of the content column, opaque so nothing shows through it,
-    and collapses to a thin strip as the reader scrolls. Parent topics, marked subsections and
-    named cards follow the same order as the article."""
-    marks = [(position, kind, anchor, label) for position, kind, anchor, label, _ in heading_marks(body)]
-    for m in re.finditer(r'id="d-([\w-]+)"><header><span class="dn">([^<]+)<', body):
-        marks.append((m.start(), "sub", "d-" + m.group(1), m.group(2).strip()))
-    for m in re.finditer(r'id="c-([\w-]+)"><header><span class="iname">([^<]+)<', body):
-        marks.append((m.start(), "sub", "c-" + m.group(1), m.group(2).strip()))
-    marks.sort()
-    if len(marks) < 2:
-        return ""
-    out = ['<div class="secbar" id="secbar">',
-           '  <div class="sb-in">',
-           '    <button type="button" class="sb-now" id="sbNow" aria-expanded="false">',
-           '      <span class="sb-lab">On this page</span>',
-           '      <span class="sb-cur" id="sbCur"></span>',
-           '      <span class="sb-caret"></span>',
-           '    </button>',
-           '    <div class="sb-prog"><i id="sbProg"></i></div>',
-           '  </div>',
-           '  <nav class="sb-list" id="sbList" hidden>']
-    for _, kind, anchor, label in marks:
-        cls = ' class="sub"' if kind == "sub" else ""
-        out.append(f'    <a{cls} href="#{anchor}" data-a="{anchor}">{escape(label)}</a>')
-    out += ["  </nav>", "</div>"]
-    return "\n".join(out)
-
-
 def index_page(slug, fname, title, body):
     """One search record per section: page, heading, anchor, and the visible text under it."""
     recs = []
+    # Technical panels are searchable without putting SQF in the guide snippets.
+    panels = r'<details class="nerd-stats" id="([^"]+)" data-stats-title="([^"]+)">.*?<!-- end stats -->'
+    for panel in re.finditer(panels, body, re.S):
+        recs.append({"p": title, "f": fname, "a": panel[1], "h": "Stats for Nerds > " + panel[2],
+                     "t": panel[2] + " charts, calculations and game code", "aliases": "stats for nerds SQF"})
+    body = re.sub(panels, " ", body, flags=re.S)
+    # Skip hidden citations and chart geometry when building search excerpts.
+    body = re.sub(r'<(?:svg|script|style)\b[^>]*>.*?</(?:svg|script|style)>|<details class="source-details"[^>]*>.*?</details>', ' ', body, flags=re.S)
     marks = heading_marks(body)
     lead = plain(body[:marks[0][0]] if marks else body)
     recs.append({"p": title, "f": fname, "a": "", "h": title,
@@ -493,7 +371,13 @@ def index_page(slug, fname, title, body):
         next_start = marks[i + 1][0] if i + 1 < len(marks) else len(body)
         txt = plain(body[end:next_start])
         recs.append({"p": title, "f": fname, "a": anchor, "h": head,
-                     "t": re.sub(r"\s+", " ", txt).strip()[:900]})
+                     "t": re.sub(r"\s+", " ", txt).strip()[:2400]})
+    # Named procedure steps can occur deep in a long guide without crowding the sidebar.
+    for step in re.finditer(r'<h[345] id="([^"]+)"[^>]*>(.*?)</h[345]>', body, re.S):
+        if step[1].startswith('iv-step-') or step[1] in {r['a'] for r in recs}:
+            continue
+        section = re.split(r'<h[2345]\b|</article>|</section>', body[step.end():], maxsplit=1)[0]
+        recs.append({"p": title, "f": fname, "a": step[1], "h": plain(step[2]), "t": plain(section)[:680]})
     # Index each medication card separately, including cards deep inside one h2 section.
     cards = list(re.finditer(r'<div class="drug" id="([^"]+)"><header><span class="dn">([^<]+)</span>', body))
     for i, match in enumerate(cards):
@@ -502,12 +386,14 @@ def index_page(slug, fname, title, body):
         if next_section:
             end = match.end() + next_section.start()
         chunk = re.sub(r"<svg\b[^>]*>.*?</svg>", " ", body[match.start():end], flags=re.S)
-        text = re.sub(r"<[^>]+>", " ", chunk)
+        text = plain(chunk)
+        info = MEDICATIONS[match.group(1)]
         recs.append({"p": title, "f": fname, "a": match.group(1), "h": match.group(2),
+                     "aliases": info["aliases"] + " " + info["class"],
                      "t": re.sub(r"\s+", " ", text).strip()[:4000]})
     # Infusion rows remain individually searchable beyond the section excerpt.
     for match in re.finditer(r'<tr\b(?=[^>]* id="([^"]+)")(?=[^>]* data-infusion="([^"]+)")[^>]*>(.*?)</tr>', body, re.S):
-        text = re.sub(r"<[^>]+>", " ", match.group(3))
+        text = plain(match.group(3))
         recs.append({"p": title, "f": fname, "a": match.group(1), "h": match.group(2) + " infusion",
                      "t": re.sub(r"\s+", " ", text).strip()[:1500]})
     # Keep individual settings and push times discoverable beyond the section excerpt.
@@ -515,7 +401,7 @@ def index_page(slug, fname, title, body):
         heading = re.search(r'<span class="dd-name">(.*?)</span>', match.group(2), re.S)
         if not heading:
             continue
-        text = re.sub(r"<[^>]+>", " ", match.group(2))
+        text = plain(match.group(2))
         recs.append({"p": title, "f": fname, "a": match.group(1),
                      "h": re.sub(r"<[^>]+>", "", heading.group(1)),
                      "t": re.sub(r"\s+", " ", text).strip()[:1800]})
@@ -523,7 +409,7 @@ def index_page(slug, fname, title, body):
         heading = re.search(r'<th\b[^>]*>.*?<a\b[^>]*>(.*?)</a>', match.group(2), re.S)
         if not heading:
             continue
-        text = re.sub(r"<[^>]+>", " ", match.group(2))
+        text = plain(match.group(2))
         recs.append({"p": title, "f": fname, "a": match.group(1),
                      "h": re.sub(r"<[^>]+>", "", heading.group(1)) + " push time",
                      "t": re.sub(r"\s+", " ", text).strip()[:1500]})
@@ -534,10 +420,9 @@ def glossary_page():
     """Generated from TERMS so the glossary and the popups can never disagree."""
     out = ['<div class="eyebrow">PILLAR <span class="tag">//</span> REFERENCE</div>',
            "<h1>Glossary</h1>",
-           '<p class="lede">Every advanced term used in this guide, in plain language. Anywhere a term appears '
-           "underlined you can tap it to see this same definition without leaving the page.</p>",
+           '<p class="lede">Select a term with a dotted underline in any guide to open its definition.</p>',
            '<div class="rule"></div>',
-           '<section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2>All Terms</h2></div>',
+           '<section class="sec"><div class="sec-head"><span class="sec-num">01</span><span class="legacy-anchor" id="term-dimercaprol" aria-hidden="true"></span><h2>All terms</h2></div>',
            '<div class="glist">']
     for slug in sorted(TERMS, key=lambda k: TERMS[k][0].lower()):
         name, desc = TERMS[slug]
@@ -546,58 +431,50 @@ def glossary_page():
     return "\n".join(out)
 
 
-def page_sections(body):
-    """Topic and subsection anchors. Only the page being viewed gets these in the sidebar, so the nav stays
-    a list of pages rather than expanding into a full site outline."""
-    return [(anchor, label, kind) for _, kind, anchor, label, _ in heading_marks(body)]
-
-
-def sidebar(current, sections=()):
-    """Sidebar nav, with the sections of the current page nested under its own link. Search sits at
-    the top. Sub links are same page anchors, so following one never reloads."""
+def masthead(current):
+    """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
            '  <div class="side-head">',
-           '    <a class="brand-text" href="index.html"><img class="brand-logo" src="img/acme-logo.png" width="112" height="112" alt="ACM Extended logo">ACM Extended<small>Game reference</small></a>',
-           f'    <div class="ver">Source build {VERSION}</div>',
+           '    <a class="brand-text" href="index.html"><img class="brand-logo" src="img/acme-logo.png" width="112" height="112" alt="ACM Extended logo">ACM Extended</a>',
+           f'    <div class="ver">v{VERSION}</div>',
            '  </div>',
            '  <div class="tb-wrap">',
            '    <input id="q" class="tb-q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" spellcheck="false">',
            '    <div id="qr" class="tb-res" hidden></div>',
            '  </div>',
-           '  <form class="language-picker notranslate" data-language-picker translate="no">',
-           '    <label for="wiki-language">Language</label>',
-           '    <select id="wiki-language" name="language" aria-describedby="language-note">',
-           '      <option value="en-US" lang="en-US">English (US)</option>',
-           '      <option value="en-GB" lang="en-GB">English (UK)</option>',
-           '      <option value="de" lang="de">Deutsch</option>',
-           '      <option value="fr" lang="fr">Français</option>',
-           '      <option value="es" lang="es">Español</option>',
-           '      <option value="ru" lang="ru">Русский</option>',
-           '    </select>',
-           '    <button type="submit" data-language-apply>Apply language</button>',
-           '    <p id="language-note" data-language-note role="status">Choose a language, then apply.</p>',
-           '    <noscript>Enable JavaScript to use language options.</noscript>',
-           '  </form>',
-           '  <nav class="nav">']
-    seen = []
-    for slug, fname, title, group in PAGES:
-        if group not in seen:
-            seen.append(group)
-            out.append(f'    <div class="grp">{group}</div>')
-        cls = ' class="on" aria-current="page"' if slug == current else ""
-        out.append(f'    <a{cls} href="{fname}">{title}</a>')
-        if slug == current and sections:
-            out.append('    <div class="subnav">')
-            for anchor, label, kind in sections:
-                nested = ' class="nested-section"' if kind == 'sub' else ''
-                out.append(f'      <a{nested} href="#{anchor}" data-s="{anchor}">{escape(label)}</a>')
-            out.append('    </div>')
-    out += ['  </nav>',
-            '  <button type="button" class="nightbtn" id="nightBtn" aria-pressed="false">',
-            '    <span class="nb-lab">Night mode</span>',
-            '    <span class="nb-sw"><i></i></span>',
-            '  </button>',
-            '</aside>', f'<main class="main page-{current}" id="mainContent" tabindex="-1">']
+           library(current, PAGES),
+           '  <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" width="36" height="36" alt=""><span>Stats for Nerds</span></button>',
+           '  <div class="sidebar-tools">',
+           '    <details class="preferences notranslate" data-language-picker translate="no">',
+           '      <summary id="wiki-language" title="Choose language">',
+           '        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>',
+           '        <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span>',
+           '      </summary>',
+           '      <div class="language-options" role="group" aria-label="Choose language">',
+           '        <button type="button" data-language="en-US" lang="en-US" disabled>English (US)</button>',
+           '        <button type="button" data-language="en-GB" lang="en-GB" disabled>English (UK)</button>',
+           '        <p id="language-note" data-language-note>Enable JavaScript to change language.</p>',
+           '        <button type="button" data-language="de" lang="de" aria-describedby="language-note" disabled>Deutsch</button>',
+           '        <button type="button" data-language="fr" lang="fr" aria-describedby="language-note" disabled>Français</button>',
+           '        <button type="button" data-language="es" lang="es" aria-describedby="language-note" disabled>Español</button>',
+           '        <button type="button" data-language="ru" lang="ru" aria-describedby="language-note" disabled>Русский</button>',
+           '      </div>',
+           '    </details>',
+           '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">',
+           '      <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">',
+           '        <defs><mask id="theme-eclipse" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">',
+           '          <rect width="32" height="32" fill="white"/><circle class="theme-cutout" cx="21" cy="11" r="10.7" fill="black"/>',
+           '        </mask></defs>',
+           '        <path class="theme-rays" d="M16 2v3M16 27v3M2 16h3M27 16h3M6.1 6.1l2.1 2.1M23.8 23.8l2.1 2.1M6.1 25.9l2.1-2.1M23.8 8.2l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+           '        <g mask="url(#theme-eclipse)"><circle class="theme-disc" cx="16" cy="16" r="7.3"/></g>',
+           '        <g class="theme-stars">',
+           '          <path d="M21 2q.6 4.4 4.5 5-3.9.6-4.5 5-.6-4.4-4.5-5 3.9-.6 4.5-5Z"/>',
+           '          <path d="M27 10q.5 3 3 3.5-2.5.5-3 3.5-.5-3-3-3.5 2.5-.5 3-3.5Z"/>',
+           '          <path d="M17 12q.3 2 2.2 2.4-1.9.4-2.2 2.4-.3-2-2.2-2.4 1.9-.4 2.2-2.4Z"/>',
+           '        </g>',
+           '      </svg>',
+           '    </button>',
+           '  </div></aside>']
     return "\n".join(out)
 
 
@@ -606,13 +483,39 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "language-control.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css")
                     if os.path.isfile(os.path.join(SRC, name)))
+    # Keep local and published titles identical, including offline file:// previews.
+    with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
+        encoded = base64.b64encode(font.read()).decode("ascii")
+    css = ('@font-face{font-family:Roboto;src:url(data:font/woff2;base64,' + encoded
+           + ') format("woff2");font-weight:100 900;font-style:normal;font-display:swap}\n' + css)
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "reading-layout.js")
+                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
                              if os.path.isfile(os.path.join(SRC, name)))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
+
+    shutil.copy2(os.path.join(SRC, "fonts", "OFL.txt"), os.path.join(OUT, "Roboto-LICENSE.txt"))
+
+    for asset in ("RobotoCondensed.woff2", "Barlow-ExtraBold.ttf", "Barlow-LICENSE.txt"):
+        shutil.copy2(os.path.join(SRC, "fonts", asset), os.path.join(OUT, asset))
+
+    # The instrument screens run in sandboxed frames and use local sample data.
+    # Opaque local frames cannot fetch sibling scripts in Chrome. Inline them here.
+    instrument_src, instrument_out = os.path.join(SRC, "tempus"), os.path.join(OUT, "tempus")
+    os.makedirs(instrument_out, exist_ok=True)
+    for name in ("tour.css", "hover.js", "tour.js"):
+        shutil.copyfile(os.path.join(instrument_src, name), os.path.join(instrument_out, name))
+    for name in ("pro.html", "ls.html"):
+        screen = open(os.path.join(instrument_src, name), encoding="utf-8-sig").read()
+        for js in ("pro-demo.js", "hover.js", "bridge.js"):
+            code = open(os.path.join(instrument_src, js), encoding="utf-8-sig").read()
+            screen = screen.replace(f'<script src="{js}"></script>', f'<script>{code}</script>')
+        open(os.path.join(instrument_out, name), "w", encoding="utf-8").write(screen)
+
+
+    shutil.copytree(os.path.join(SRC, "ventway"), os.path.join(OUT, "ventway"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("panel.html"))
 
     # IMAGES. src/img is the source of truth and docs/img is a copy, rebuilt from it every time.
     # These used to live only in docs/img, which is build output: the documented fix for stale
@@ -632,7 +535,7 @@ def build():
     audio_src = os.path.join(SRC, "audio")
     if os.path.isdir(audio_src):
         shutil.copytree(audio_src, os.path.join(OUT, "audio"), dirs_exist_ok=True)
-    built = datetime.date.today().isoformat()
+    built = datetime.date.today().strftime("%d %b %Y")
 
     # PASS 1: read and transform every body, and build the search index from the result.
     bodies, index, missing, badterms = {}, [], [], []
@@ -647,6 +550,9 @@ def build():
                 missing.append(slug)
                 continue
             body = open(cpath, encoding="utf-8").read()
+            if slug == "ventilator":
+                panel = open(os.path.join(SRC, "ventway", "panel.html"), encoding="utf-8-sig").read()
+                body = body.replace("<!-- VENTWAY_TOUR -->", panel)
             if "<!-- INFUSION_RANGES -->" in body:
                 body = body.replace("<!-- INFUSION_RANGES -->", render_infusion_guide())
                 body = body.replace("<!-- INFUSION_EXPLORER -->", render_infusion_explorer())
@@ -658,8 +564,11 @@ def build():
                     '<a href="index.html#article-revision">article revision notes</a>.</div>') + body
         body = body.replace("PILLAR", "ACM EXTENDED")
         if slug == "medications":
-            body = add_push_card_notes(body)
-        body = stack_route_lists(body)
+            body = compact_med_cards(add_push_card_notes(body))
+        body = re.sub(r'<div class="eyebrow">.*?</div>', '', body, flags=re.S)
+        # Shared IV and IO effects occupy a single row in the pocket cards.
+        if slug != "medications":
+            body = stack_route_lists(body)
         body, miss = apply_terms(body)
         badterms += [(slug, m) for m in miss]
         body = group_field_labels(body)
@@ -668,22 +577,44 @@ def build():
         body = group_sections(slug, body)
         if slug not in {"quick-reference", "glossary"}:
             body = fold_source_notes(body)
+        body = render_stats(body)
         body = responsive_tables(body)
+        body = reading_blocks(slug, format_actions(body))
+        body = embed_code(body)
         bodies[slug] = body
         index += index_page(slug, fname, title, body)
 
     # PASS 2: write pages. The index is inlined into each page rather than fetched, so a page still
     # searches when opened from disk with no server behind it.
+    with open(os.path.join(SRC, "search_questions.json"), encoding="utf-8-sig") as src:
+        questions = json.load(src)
+    for question in questions:
+        file, _, anchor = question["href"].partition("#")
+        dest = bodies.get(file.removesuffix(".html"), "")
+        if not dest or (anchor and f'id="{anchor}"' not in dest):
+            raise ValueError(f"Missing answer for {question['ask']}: {question['href']}")
+    questions_json = json.dumps(questions, separators=(",", ":")).replace("<", r"\u003c")
     idx_json = json.dumps(index, separators=(",", ":"))
     terms_json = json.dumps({k: list(v) for k, v in TERMS.items()}, separators=(",", ":"))
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
         page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, canonical=PUBLIC_URL + fname)
-                + sidebar(slug, page_sections(bodies[slug])) + "\n" + toc(bodies[slug]) + "\n" + bodies[slug]
-                + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, reference_js=reference_js))
+                + masthead(slug) + "\n" + contents(slug, bodies[slug])
+                + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
+                + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
+        if slug == "ventilator":
+            page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css">'
+                                '<link rel="stylesheet" href="ventway/guide.css">'
+                                '<link rel="stylesheet" href="ventway/live.css"></head>', 1)
+            device_js = "".join(f'<script src="ventway/{f}.js"></script>' for f in ("fields", "live", "graph", "guide"))
+            page = page.replace("</body>", device_js + "</body>")
+        if slug == "monitors":
+            page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css"></head>', 1)
+            page = page.replace("</body>", '<script src="tempus/hover.js"></script><script src="tempus/tour.js"></script></body>')
         open(os.path.join(OUT, fname), "w", encoding="utf-8").write(page)
 
+    write_bundle(OUT)
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
 
     print(f"built {len(bodies)} page(s), {len(index)} search records, {len(TERMS)} glossary terms")
@@ -697,7 +628,7 @@ def build():
     for slug, body in bodies.items():
         for m in re.finditer(r'(?:src|href)="img/([^"]+)"', body):
             want.add(m.group(1))
-    for chrome in ("acme-favicon.png", "acme-logo.png"):
+    for chrome in ("acme-favicon.png", "acme-logo.png", "stats-nerd.png"):
         want.add(chrome)
     broken = sorted(want - have)
     unused = sorted(have - want)

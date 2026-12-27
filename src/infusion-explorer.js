@@ -7,16 +7,17 @@
   const finite = value => Number.isFinite(Number(value));
   const fmt = value => Number(value).toLocaleString('en-US', { maximumSignificantDigits: 4 });
   const scale = row => row.rateUnit === 'mcg/min' ? 1000 : 1;
-  const label = row => row.bandLow != null ? `${fmt(row.bandLow)}–${fmt(row.bandHigh)} ${row.unit}`
+  const label = row => row.bandLow != null ? `${fmt(row.bandLow)} to ${fmt(row.bandHigh)} ${row.unit}`
     : row.bandHigh != null ? `${fmt(row.bandHigh)} ${row.unit}` : 'No serum target';
 
   function project(row, options) {
     const { rateMgMin, minutes, weightKg = 83, stopMinutes = null, shock = false, esmolol = false } = options;
     if (row.model === 'none') return null;
     if (![rateMgMin, minutes, weightKg].every(finite) || rateMgMin < 0 || rateMgMin > 1000000 || minutes <= 0 || minutes > 360 || weightKg < 30 || weightKg > 200 || (stopMinutes != null && (!finite(stopMinutes) || stopMinutes < 0 || stopMinutes > minutes))) throw new RangeError('Invalid infusion inputs');
-    let clearance = row.clearance;
-    if (row.id === 'lidocaine') clearance = Math.max(0.05, clearance * (shock ? 0.6 : 1) * (esmolol ? 0.7 : 1));
-    const k = row.model === 'one-compartment' ? clearance / (60 * weightKg * row.volumeLPerKg) : 0.693 / row.halfLifeSec;
+    const modifier = row.id === 'lidocaine' ? (shock ? 0.6 : 1) * (esmolol ? 0.7 : 1) : 1;
+    const k = Math.LN2 * modifier / row.halfLifeSec;
+    const clearance = row.model === 'one-compartment' ? 60 * weightKg * row.volumeLPerKg * k : row.clearance;
+    let fast = 0, tissue = 0;
     const plateau = rateMgMin * row.inputFactor / clearance;
     const points = [{ seconds: 0, level: 0, deliveredMg: 0 }];
     let level = 0, easedRate = 0, deliveredMg = 0;
@@ -28,7 +29,13 @@
         easedRate += (admittedRate - easedRate) * Math.min(1 / tau, 1);
       } else easedRate = admittedRate;
       const target = easedRate * row.inputFactor / clearance;
-      level += k * (target - level);
+      if (row.initialHalfLifeSec) {
+        fast += (target - fast) * -Math.expm1(-Math.LN2 / row.initialHalfLifeSec);
+        tissue += (target - tissue) * -Math.expm1(-k);
+        level = row.initialFraction * fast + (1 - row.initialFraction) * tissue;
+      } else {
+        level += (row.inputEasing ? 0.693 / row.halfLifeSec : -Math.expm1(-k)) * (target - level);
+      }
       deliveredMg += admittedRate / 60;
       points.push({ seconds: t, level: Math.max(0, level), deliveredMg });
     }
@@ -36,7 +43,8 @@
   }
   // Small public math surface lets verification check against independent values.
   window.ACMInfusionModel = Object.freeze({ project });
-  let row = data.rows[0], result, yMax = 1, chartWidth = 780;
+  let row = data.rows[0], result, yMax = 1, chartWidth = 0;
+  const svg = $('level-svg');
   const select = $('level-drug'), rate = $('level-rate'), slider = $('level-rate-slider');
   const duration = $('level-duration'), stopEnabled = $('level-stop-enabled'), stop = $('level-stop');
   const weight = $('level-weight'), time = $('level-time-slider');
@@ -63,7 +71,7 @@
     for (const boundary of row.rateThresholds) {
       const item = document.createElement('li'), value = document.createElement('b');
       value.textContent = `${boundary.comparison} ${fmt(boundary.value * scale(row))} ${row.rateUnit}: `;
-      item.append(value, `${boundary.label}. Reads ${boundary.basis || 'actual admitted rate'}.`);
+      item.append(value, `${boundary.label} (based on ${boundary.basis || 'actual admitted rate'})`);
       list.append(item);
     }
     list.hidden = list.children.length === 0;
@@ -78,16 +86,20 @@
     txt('level-time', `At ${fmt(actualMinute)} min from a zero starting value`);
     const dose = row.rateUnit === 'mcg/min' ? `${fmt(point.deliveredMg * 1000)} mcg` : `${fmt(point.deliveredMg)} mg`;
     txt('level-readout', `${fmt(actualMinute)} min · ${fmt(point.level)} ${row.unit} · ${dose} admitted`);
+    thresholds(point);
+    if (!chartWidth) return;
     $('level-dot').setAttribute('cx', x(actualMinute));
     $('level-dot').setAttribute('cy', y(point.level));
-    window.ACMEWiki.sizeChartMarkers($('level-svg'), [$('level-dot')]);
+    window.ACMEWiki.sizeChartMarkers(svg, [$('level-dot')]);
     $('level-cursor').setAttribute('x1', x(actualMinute));
     $('level-cursor').setAttribute('x2', x(actualMinute));
-    thresholds(point);
   }
   function draw() {
-    chartWidth = Math.max(140, $('level-svg').clientWidth);
-    $('level-svg').setAttribute('viewBox', `0 0 ${chartWidth} 270`);
+    // The time slider and numeric results also work with the graph closed.
+    chartWidth = svg.clientWidth;
+    if (!chartWidth) return;
+    chartWidth = Math.max(140, chartWidth);
+    svg.setAttribute('viewBox', `0 0 ${chartWidth} 270`);
     $('level-hit').setAttribute('width', chartWidth - 76);
     const peak = Math.max(...result.points.map(p => p.level));
     yMax = Math.max(peak * 1.15, (row.bandHigh || 0) * 1.5, 0.0001);
@@ -132,10 +144,10 @@
       result = null;
       txt('level-current-label', row.osmotherapy ? 'Modeled ICP response' : 'What the game reads');
       txt('level-current', row.osmotherapy ? `Up to ${row.osmotherapy.icpDropPerReferenceMmHg} mmHg` : 'Native medication effect');
-      txt('level-time', row.osmotherapy ? `Per ${row.osmotherapy.referenceVolumeMl} mL reference with a TBI state` : 'Medication already on board, rather than a serum target');
+      txt('level-time', row.osmotherapy ? `Per ${row.osmotherapy.referenceVolumeMl} mL reference with a TBI state` : 'The game uses the active dose without a serum target.');
       txt('level-plateau-label', row.osmotherapy ? 'Sodium ceiling' : 'Preparation');
       txt('level-plateau', row.osmotherapy ? `${row.osmotherapy.sodiumCeiling} mEq/L` : 'Single drug or mixture');
-      txt('level-half-life', row.osmotherapy ? 'Benefit stops here; this is not a target.' : 'See Ketofol and the dose guide for combined effects.');
+      txt('level-half-life', row.osmotherapy ? 'The benefit ends at this ceiling. Avoid treating it as a target.' : 'See Ketofol and the dose guide for combined effects.');
       thresholds(null);
       return;
     }
@@ -145,13 +157,13 @@
     const options = { rateMgMin: rateValue / scale(row), minutes: Number(duration.value), weightKg: row.model === 'one-compartment' ? (weight.value === '' ? NaN : Number(weight.value)) : 83, stopMinutes: stopEnabled.checked ? (stop.value === '' ? NaN : Number(stop.value)) : null, shock: $('level-shock').checked, esmolol: $('level-esmolol').checked };
     try { result = project(row, options); } catch {
       result = null;
-      txt('level-error', rateValue / scale(row) > 1000000 ? 'That value exceeds this calculator’s numerical range. Enter a smaller value.' : 'Enter a nonnegative delivered rate, a weight of 30–200 kg and a stop time inside the chart duration.');
+      txt('level-error', rateValue / scale(row) > 1000000 ? 'Enter a smaller value within the calculator’s range.' : 'Enter a nonnegative delivered rate, a weight of 30 to 200 kg and a stop time within the selected duration.');
       $('level-error').hidden = false;
       $('level-output').hidden = true;
       return;
     }
     txt('level-plateau', `${fmt(result.plateau)} ${row.unit}`);
-    txt('level-half-life', `Estimated plateau if delivery continues; washout half-life about ${fmt(result.halfLifeMinutes)} min.`);
+    txt('level-half-life', row.initialHalfLifeSec ? 'Two phases · 99% at 10 min and 1% at 20 days.' : `The half life is about ${fmt(result.halfLifeMinutes)} min at default settings.`);
     const previousTime = Number(time.value), atEnd = previousTime === Number(time.max);
     time.max = duration.value;
     time.value = atEnd ? duration.value : Math.min(previousTime, Number(duration.value));
@@ -179,7 +191,7 @@
   time.addEventListener('input', () => inspect(Number(time.value)));
   const hit = $('level-hit');
   function pointer(event) {
-    const matrix = $('level-svg').getScreenCTM();
+    const matrix = svg.getScreenCTM();
     if (!matrix || !result) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     inspect(Math.max(0, Math.min(1, (point.x - 60) / (chartWidth - 76))) * Number(duration.value));
@@ -196,7 +208,12 @@
   });
   $('explorer-controls').hidden = false;
   choose(select.value);
+  // Revealing the optional graph gives the SVG its first measurable width.
   new ResizeObserver(() => {
-    if (result && Math.abs($('level-svg').clientWidth - chartWidth) > 1) { draw(); inspect(Number(time.value)); }
-  }).observe($('level-svg'));
+    if (!svg.clientWidth) { chartWidth = 0; return; }
+    if (result && Math.max(140, svg.clientWidth) !== chartWidth) {
+      draw();
+      inspect(Number(time.value));
+    }
+  }).observe(svg);
 })();

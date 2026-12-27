@@ -2,8 +2,8 @@
 @media screen {
  .main{--reading-width:78ch}
  .main .lede{max-width:var(--reading-width)}
- .main .sec>p,.main .dd-body>p,.main .reading-block>p:not(.reading-label){max-width:var(--reading-width)}
- .main .sec>ul,.main .sec>ol{max-width:85ch}
+ .main :is(.sec,.info-body)>p,.main .dd-body>p,.main .reading-block>p:not(.reading-label){max-width:var(--reading-width)}
+ .main :is(.sec,.info-body)>ul,.main :is(.sec,.info-body)>ol{max-width:85ch}
  .main .sec p,.main .dd-body p{line-height:1.65}
  .topic-group{margin-top:2.8rem;min-width:0}
  .main h2[id],.main h3[data-wiki-nav][id],.slow-push-guide :is(h3,h4)[id]{scroll-margin-top:7.25rem}
@@ -25,10 +25,10 @@
  .main .reading-block>p+p{margin-top:.7rem}
  .main .reading-block>ul,.main .reading-block>ol{margin:.4rem 0 .3rem;padding-left:1.2rem;line-height:1.65}
  .main .reading-block li+li{margin-top:.4rem}
- .reference-note{padding:.8rem 1rem;border-left:2px solid #617f92;background:var(--med-surface);max-width:85ch;margin:1rem 0;min-width:0;border-radius:0 .25rem .25rem 0}
- .reference-note.note-caution{border-left-color:#d3a17c}
- .reference-note.note-hardcore{border-left-color:#a39dbd}
- .reference-note.note-game{border-left-color:#6ea4b8}
+ .reference-note{padding:.8rem 1rem;border-left:1px solid var(--rule-2);background:var(--med-surface);max-width:85ch;margin:1rem 0;min-width:0;border-radius:0 .25rem .25rem 0}
+ .reference-note.note-caution{border-left-color:var(--warning)}
+ .reference-note.note-hardcore{border-left-color:var(--label)}
+ .reference-note.note-game{border-left-color:var(--accent)}
  .reference-note>p{margin:.35rem 0 0;max-width:var(--reading-width)}
  .reference-note .reading-label{margin:0}
  .note-kind{display:inline-block;margin-right:.65rem;color:var(--cream-dim);font-size:.75rem;font-weight:500;border-bottom:1px solid currentColor;line-height:1.5}
@@ -39,14 +39,6 @@
  .source-details[open]>summary::before{transform:rotate(90deg)}
  .source-details>summary:focus-visible{outline:2px solid var(--link-ink);outline-offset:3px}
  .source-details .source-note{font-size:.875rem;line-height:1.6;margin:.5rem 0;padding-left:1rem;border-left:1px solid var(--rule-2)}
- .heading-row{display:flex;align-items:baseline;gap:.65rem;min-width:0;flex-wrap:wrap}
- .copy-section-link{display:inline-flex;justify-content:center;align-items:center;flex:none;width:2.75rem;height:2.75rem;padding:0;border:1px solid transparent;border-radius:.3rem;background:transparent;color:var(--cream-dim);font:600 1rem/1 system-ui;cursor:pointer}
- .copy-section-link:hover,.copy-section-link:focus-visible{color:var(--link-ink);border-color:var(--rule-2);background:var(--med-head)}
- .copy-section-link:focus-visible{outline:2px solid var(--link-ink);outline-offset:2px}
- .copy-link-fallback{flex-basis:100%;width:100%;max-width:50rem;color:var(--cream-dim);font-size:.875rem;font-weight:400}
- .copy-link-fallback>input{display:block;width:100%;font-size:.875rem;margin:.4rem 0}
- .copy-link-status{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);max-width:calc(100vw - 2rem);padding:.65rem 1rem;background:var(--med-head);color:var(--cream);border:1px solid var(--rule-2);border-radius:.35rem;font-size:.875rem;z-index:160;pointer-events:none}
- .copy-link-status:empty{display:none}
  .sb-list a.sub{font-size:.875rem;line-height:1.5;margin-left:var(--page-gutter);padding-left:1rem;border-left:1px solid var(--rule-2)}
  .nav .subnav a.nested-section{font-size:.875rem;line-height:1.4;padding-left:1.55rem;color:var(--cream-dim)}
  .nav .subnav a.nested-section.on{color:var(--amber);border-left-color:var(--amber)}
@@ -69,7 +61,6 @@
  .reference-note{padding:.7rem .8rem}
  .source-details .source-note{padding-left:.7rem}
  .settings-subsection .dd-body{padding:.8rem}
- .copy-section-link{margin-left:auto}
 }
 @media print{
  .topic-group{margin-top:1.2rem;break-inside:auto}
@@ -80,7 +71,6 @@
  .topic-group h3[data-wiki-nav],.reading-label{color:#111;break-after:avoid}
  .reading-grid{display:block}.reading-block{break-inside:avoid;margin:.6rem 0}
  .reference-note{border-left:2px solid #777;padding-left:.7rem;background:none;color:#111}
- .copy-section-link,.copy-link-status,.copy-link-fallback{display:none!important}
  .source-details{font-size:.8rem;margin:.6rem 0}
  .source-details summary{color:#333}
 }

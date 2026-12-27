@@ -1,0 +1,235 @@
+/* The two navigation columns share a disclosure shape and opening rhythm. */
+@media screen {
+  .side .topic-bar {
+    display:flex;align-items:center;justify-content:space-between;flex:none;
+    padding:.6rem .65rem 0;order:0
+  }
+  .topic-bar strong,.guide-column h3 {
+    font:650 .88rem/1.25 var(--label-face);letter-spacing:.075em;
+    color:var(--accent);text-transform:uppercase
+  }
+  .side .topic-bar button,.guide-index header button {
+    background:none;cursor:pointer;border:none;padding:.48rem 0;
+    font:500 .91rem/1.25 Roboto,sans-serif;color:var(--link-ink);
+    text-decoration:underline;text-decoration-color:var(--rule-2);text-underline-offset:.23rem
+  }
+  .topic-bar button:hover,.guide-index header button:hover {text-decoration-color:currentColor}
+  .shell .side .nav.library {padding-top:0}
+  .shell :is(.library,.sb-list) {overflow-anchor:none}
+  .shell .guide-rail .sb-list {scrollbar-gutter:stable}
+  /* Align the leading arrow with the rule beside the directory links. Only
+     the label moves on hover, so the arrow pivot stays fixed on wrapped rows. */
+  :is(.side .library,.secbar .sb-list) .nav-topic>summary {
+    position:relative;justify-content:flex-start
+  }
+  .side .library .nav-topic>summary {padding-left:calc(.86rem + var(--subentry))}
+  :is(.side .library,.secbar .sb-list) .nav-topic>summary::after {
+    position:absolute;left:.4rem;top:calc(50% - .46rem)
+  }
+  .shell .secbar .sb-caret {order:-1;margin-inline:0}
+  .nav-topic .topic-label {min-width:0;overflow-wrap:anywhere}
+  :is(.side .library,.secbar .sb-list) .nav-topic>summary:is(:hover,:focus-visible) {
+    color:var(--link-ink);background:var(--active-bg)
+  }
+  .guide-index {
+    --pad:clamp(1.25rem,3.4vw,2.7rem);
+    background:var(--page-bg);color:var(--text);border:1px solid var(--rule-2);
+    width:min(64rem,calc(100vw - 2.5rem));max-width:none;padding:0;
+    max-height:94dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    box-shadow:0 1.6rem 5rem rgba(var(--scrim-rgb),.6);margin:auto
+  }
+  .guide-index::backdrop {background:rgba(var(--scrim-rgb),.74)}
+  .guide-index header {
+    display:flex;align-items:center;justify-content:space-between;gap:1.2rem;position:sticky;top:0;
+    z-index:1;background:var(--page-bg);padding:clamp(.8rem,2.85vh,1.8rem) var(--pad) clamp(.7rem,2vh,1.4rem)
+  }
+  .guide-index header h2 {
+    margin:0;font:800 clamp(1.45rem,3.2vw,2rem)/1.1 var(--title-face);
+    letter-spacing:-.025em;text-transform:uppercase;color:var(--heading)
+  }
+  .guide-index header button {font-size:1rem}
+  .guide-index .guide-grid {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(.8rem,2.8vh,1.8rem) clamp(1rem,3.2vw,2.2rem);
+    padding:0 var(--pad) clamp(1.1rem,3vh,2.25rem)
+  }
+  .guide-column {border-top:1px solid var(--rule-2);min-width:0}
+  .guide-column h3 {margin:clamp(.55rem,1.4vh,1rem) 0 .27rem;font-size:1rem;letter-spacing:.045em}
+  .guide-index .guide-column a {
+    display:block;font:450 1rem/1.25 Roboto,sans-serif;color:var(--text);
+    padding:clamp(.21rem,.72vh,.44rem) .42rem;margin-inline:-.42rem;
+    text-decoration:none;overflow-wrap:anywhere
+  }
+  .guide-index .guide-column a:is(.on,:hover,:focus-visible) {color:var(--link-ink);background:var(--active-bg)}
+  /* An upright down triangle, turned to the right while collapsed. */
+  .side .library .nav-topic summary::after,.secbar .sb-list .nav-topic summary::after,
+  .shell .secbar .sb-caret,.main details.dd>summary .dd-mark,
+  .main details>summary:not(:has(.dd-mark))::before {
+    content:"";display:inline-block;flex:none;width:.92rem;height:.92rem;vertical-align:middle;
+    clip-path:polygon(11% 27%,89% 27%,50% 74%);background:currentColor;
+    transform:rotate(-90deg);transform-origin:center;color:var(--muted)
+  }
+  .main details>summary {list-style:none}
+  .main details>summary::-webkit-details-marker {display:none}
+  .main details:is(.explorer-assumptions,.push-off-note)>summary::before {margin-right:.55rem}
+  .main details.dd>summary .dd-mark::before,.shell .secbar .sb-caret::before {content:none}
+  .side .library .nav-topic[open]>summary::after,.secbar .sb-list .nav-topic[open]>summary::after,
+  .shell .secbar.open .sb-caret,.main details.dd[open]>summary .dd-mark,
+  .main details[open]>summary:not(:has(.dd-mark))::before {transform:rotate(0);color:var(--accent)}
+}
+@media screen and (min-width:820px) {
+  /* Match the list's reserved scrollbar space in the Topics header. */
+  .side .nav.library,.side .topic-bar {scrollbar-gutter:stable;scrollbar-width:thin}
+  .side .topic-bar {overflow:hidden;padding-inline:.64rem}
+  .side .topic-bar button:focus-visible {outline-offset:-2px}
+}
+@media screen and (max-width:819px) {
+  /* The whole drawer scrolls on phones. */
+  .shell .side {scrollbar-gutter:stable;scrollbar-width:thin}
+  .side .shortcuts a {display:flex;align-items:center;gap:.42rem;min-height:2.75rem}
+  .side .shortcuts svg {width:1rem;height:1rem;flex:none}
+  :root {--subentry:1rem;--hanging:.72rem}
+  .side .topic-bar {order:2;padding-block:0;margin-bottom:-.75rem}
+  .side .topic-bar button {min-height:2.75rem}
+  .guide-index .guide-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide-index .guide-column a {padding-block:.64rem}
+  .guide-index header button {min-height:2.75rem}
+}
+@media screen and (max-width:540px) {
+  .side .shortcuts a {padding-inline:.34rem;font-size:.915rem}
+  .guide-index {width:calc(100vw - 1.25rem);max-height:95dvh}
+  .guide-index .guide-grid {grid-template-columns:minmax(0,1fr);gap:1.3rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .nav-topic>summary {transition:background-color .16s,color .16s}
+  .nav-topic .topic-label {transition:transform .16s ease-out}
+  .nav-topic>summary:is(:hover,:focus-visible) .topic-label {transform:translateX(.2rem)}
+  .shell .nav-topic>summary::after,.shell .secbar .sb-caret,
+  .main details.dd>summary .dd-mark,.main details>summary:not(:has(.dd-mark))::before {
+    transition:transform 240ms cubic-bezier(.24,.7,.22,1),color .22s
+  }
+  @supports (interpolate-size:allow-keywords) {
+    .nav-topic,.main details {interpolate-size:allow-keywords}
+    :is(.nav-topic,.main details)::details-content {
+      height:0;overflow:clip;
+      transition:height .29s cubic-bezier(.24,.72,.22,1),content-visibility .29s allow-discrete
+    }
+    :is(.nav-topic,.main details)[open]::details-content {height:auto}
+  }
+  @keyframes reveal-link {
+    from {opacity:0;transform:translateY(-.46rem)}
+    to {opacity:1;transform:translateY(0)}
+  }
+  .guide-index[open] .guide-column,.nav-topic[open] :is(div>a,details>a) {
+    animation:reveal-link .23s cubic-bezier(.2,.65,.28,1) both;
+    animation-delay:calc(var(--order,0) * 32ms)
+  }
+  .nav-topic a:nth-of-type(2) {--order:1}
+  .nav-topic a:nth-of-type(3) {--order:2}
+  .nav-topic a:nth-of-type(4) {--order:3}
+  .nav-topic a:nth-of-type(n+5) {--order:4}
+  .nav-topic a:nth-of-type(n+6) {--order:5}
+  @media (max-width:1199px) {
+    .shell .secbar.open .sb-list {animation:unfold-list .24s cubic-bezier(.2,.72,.26,1)}
+    @keyframes unfold-list {from {clip-path:inset(0 0 100%)} to {clip-path:inset(0)}}
+  }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  .shell .secbar .sb-caret,.main details.dd>summary .dd-mark {transition:none}
+}
+
+/* A continuous article with a stationary outline. The thin rule tracks the
+   whole guide, so a long section still shows progress between headings. */
+@media screen {
+  .guide-rail .guide-count {
+    flex:none;color:var(--muted);font:500 .9rem/1.25 var(--label-face);font-variant-numeric:tabular-nums
+  }
+  /* Keep the chapter number, check and first line of each title on a
+     fixed grid. Checking off an entry never changes its wrap or position. */
+  .shell .guide-rail .sb-list {counter-reset:chapter;--marker:1.05rem;--entry:2.18rem}
+  .shell .guide-rail .sb-list:has(.nav-topic) {--marker:2.02rem;--entry:3.15rem}
+  .guide-rail .sb-list .nav-topic {counter-increment:chapter}
+  .guide-rail .sb-list .nav-topic>summary {
+    position:relative;padding-left:var(--entry);color:var(--heading);
+    font-weight:650;line-height:1.25
+  }
+  .guide-rail .sb-list .nav-topic>summary::before {
+    position:absolute;left:var(--marker);transform:translateX(-50%);color:var(--muted);
+    content:counter(chapter,decimal-leading-zero);font:550 .88rem/1 var(--label-face);
+    font-variant-numeric:tabular-nums
+  }
+  .guide-rail .sb-list .nav-topic:has(.on)>summary,
+  .guide-rail .sb-list .nav-topic:has(.on)>summary::before {color:var(--link-ink)}
+  .guide-rail .sb-list .nav-topic:not(:has(.on))>summary::after {color:var(--muted)}
+  .shell .guide-rail .sb-list a[data-a] {
+    display:block;position:relative;margin:0;padding-inline:calc(var(--entry) + var(--hanging)) .47rem;
+    border:0;text-indent:calc(-1 * var(--hanging));line-height:1.36;text-wrap:pretty;
+    color:var(--text);font-weight:430
+  }
+  .shell .guide-rail .sb-list>a.subentry {margin-left:1.1rem;font-size:.94rem}
+  .shell .guide-rail .sb-list>a:not(.subentry):has(+.subentry) {font-weight:630;color:var(--heading)}
+  .shell .guide-rail .sb-list a[data-a].viewed:not(.on) {color:var(--label)}
+  .shell .guide-rail .sb-list a[data-a]:is(:hover,:focus-visible) {
+    color:var(--heading);background:rgba(var(--fill-rgb),.065)
+  }
+  .shell .guide-rail .sb-list a[data-a].on {
+    color:var(--heading);font-weight:600;background:rgba(var(--accent-rgb),.16);
+    box-shadow:inset 3px 0 var(--accent)
+  }
+  .guide-rail .sb-list a[data-a]::before {
+    content:"";position:absolute;top:0;bottom:0;left:var(--marker);
+    width:1px;background:var(--rule-2);pointer-events:none
+  }
+  .guide-rail .sb-list a[data-a].on::before {background:none}
+  .guide-rail .sb-list a[data-a].viewed::before {
+    top:50%;bottom:auto;transform:translate(-50%,-65%) rotate(-45deg);
+    width:.66rem;height:.32rem;border:solid var(--accent);border-width:0 0 2px 2px;
+    background:none;box-sizing:content-box
+  }
+  .guide-rail .sb-now::after,.guide-rail .outline-head::after {
+    content:"";position:absolute;inset:auto 0 -1px;height:2px;
+    transform:scaleX(var(--guide-progress,0));transform-origin:left;
+    background:var(--accent);pointer-events:none
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .guide-rail .sb-list a[data-a] {transition:background-color .16s,color .16s,box-shadow .16s}
+  .guide-rail .sb-list .viewed::before {animation:view-check .24s ease-out}
+  @keyframes view-check {
+    from {opacity:0;transform:translate(-50%,-65%) rotate(-45deg) scale(.65)}
+  }
+}
+@media screen and (min-width:1200px) {
+  .shell>.guide-rail .sb-list {padding-top:0;scroll-padding-top:5rem}
+  .guide-rail .sb-list .outline-head {
+    position:sticky;z-index:2;top:0;background:var(--page-bg);margin:0 0 .5rem;
+    padding:2.65rem .65rem .95rem;border-bottom:1px solid var(--rule-2)
+  }
+  .guide-rail .sb-list .nav-topic>summary {scroll-margin-top:5rem}
+  .guide-rail .sb-list .nav-topic {scroll-margin-top:5rem}
+}
+@media screen and (max-width:1199px) {
+  .shell>.guide-rail .sb-list {display:block;background:var(--panel-bg);padding:.45rem .7rem 1rem}
+  .shell>.guide-rail .sb-list[hidden] {display:none}
+  .guide-rail .sb-list .outline-head {margin:0;padding:.65rem .75rem .92rem}
+  .guide-rail .outline-head::after {content:none}
+  .guide-rail .sb-list>a[data-a] {padding-block:.88rem}
+  .shell>.guide-rail .sb-now {gap:.7rem}
+}
+@media screen and (max-width:819px) {
+  .shell>.guide-rail {padding:0 1rem}
+  .shell>.guide-rail .sb-now {min-height:3.38rem;padding:.42rem 0}
+  .shell>.guide-rail .sb-cur {
+    flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    line-height:1.23;white-space:normal;text-wrap:pretty
+  }
+  .shell:has(.guide-rail)>.main {--bar:calc(58px + 3.38rem)}
+  .shell>.guide-rail .sb-list {max-height:calc(100dvh - 7.5rem)}
+  body .main>.topic-group>.topic-head h2 {font-size:1.48rem}
+  body .main>.topic-group>.topic-head {gap:.56rem;padding-bottom:.72rem}
+  .main>.topic-group+.topic-group {margin-top:2.85rem}
+  .main .topic-group>.sec {margin:1.25rem 0 2rem}
+  .main>.topic-group>.sec+.sec {padding-top:1.48rem}
+  .main .topic-group>.sec>.sec-head {padding-inline-start:var(--subentry);border-left:2px solid var(--rule-2)}
+  .main>.sec+.sec {margin-top:2.5rem}
+}

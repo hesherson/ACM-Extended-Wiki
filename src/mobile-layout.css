@@ -31,7 +31,7 @@
  .main .dd-name,.main .dd-tag,.main .drug .dn{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
  .main .formula,.main pre,.main code{overflow-wrap:anywhere;white-space:pre-wrap}
  .main .med-facts{grid-template-columns:minmax(0,1fr)}
- .main .med-fact{grid-column:1!important;border-right:0!important}
+ .main:not(.directory-ready) .med-fact{grid-column:1!important;border-right:0!important}
  .main .infusion-category{white-space:normal}
  .main .sgrid .sv{font-size:1.2rem}
  .main .guide-links{grid-template-columns:minmax(0,1fr)}

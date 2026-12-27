@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+import { checkGuideLayout } from './reader.mjs';
+
+const docs = pathToFileURL(resolve(import.meta.dirname, '../docs/index.html'));
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
+const errors = [];
+
+async function checkCurrent(page, id) {
+  const current = page.locator('#sbList [data-a].on');
+  await page.locator('#sbList [data-a="' + id + '"].on').waitFor({ state: 'attached' });
+  assert.equal(await current.count(), 1, id + ': only one contents link should be highlighted');
+  const heading = (await page.locator('#' + id).textContent()).trim();
+  assert.equal((await page.locator('#sbCur').textContent()).trim(), heading, id + ': contents title');
+  const control = await page.locator('#sbNow').isVisible() ? page.locator('#sbCur') : current;
+  const box = await control.boundingBox();
+  assert(box && box.y >= -1 && box.y + box.height <= page.viewportSize().height + 1,
+    id + ': current topic must stay in view as the article scrolls');
+}
+
+async function scrollToTopic(page, id) {
+  // Scroll the document without changing its fragment or activating a link.
+  await page.locator('#' + id).evaluate(title => {
+    scrollTo({ top: scrollY + title.getBoundingClientRect().top + 12, behavior: 'instant' });
+  });
+  await checkCurrent(page, id);
+}
+
+async function checkLanding(page, selector) {
+  // Check the first line itself, since a heading under a sticky bar still has layout.
+  await page.waitForFunction(selector => {
+    const el = document.querySelector(selector);
+    if (!el) return false;
+    const box = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 2);
+    return box.top >= 0 && box.bottom <= innerHeight && el.contains(hit);
+  }, selector);
+  await checkGuideLayout(page);
+}
+
+async function followContents(page, id) {
+  const toggle = page.locator('#sbNow');
+  const compact = await toggle.isVisible();
+  if (compact) await toggle.click();
+  const link = page.locator('#sbList [data-a="' + id + '"]');
+  if (!await link.isVisible()) await link.locator('xpath=ancestor::details[1]/summary').click();
+  await link.click();
+  await page.waitForURL(url => url.hash === '#' + id);
+  if (compact) assert(await page.locator('#sbList').isHidden(), 'A selected link must close the compact list');
+  await checkCurrent(page, id);
+  await checkLanding(page, '#' + id);
+}
+
+try {
+  for (const width of [1440, 1024, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
+    await page.goto(new URL('menu.html', docs).href);
+    await page.evaluate(() => document.fonts.ready);
+    assert(await page.evaluate(() => {
+      const title = document.querySelector('#acme-functions');
+      const next = document.querySelector('#menu-keys');
+      const block = title.closest('.sec-head').nextElementSibling;
+      const keys = next.nextElementSibling;
+      const before = getComputedStyle(block, '::before');
+      const box = block.getBoundingClientRect();
+      return block.matches('.info-body') && keys.matches('.info-body') &&
+        parseFloat(before.width) > 0 && Math.abs(parseFloat(before.height) - box.height) < 1 &&
+        parseFloat(before.left) < 0 && box.left + parseFloat(before.left) >= 0 &&
+        box.top >= title.getBoundingClientRect().bottom && box.bottom < next.getBoundingClientRect().top &&
+        keys.getBoundingClientRect().top >= next.getBoundingClientRect().bottom &&
+        [title,next].every(h => getComputedStyle(h,'::after').content === 'none');
+    }), 'The guide line must sit beside the content and stop before each title');
+    assert.equal(await page.locator('.side .tb-wrap').evaluate(el =>
+      getComputedStyle(el, '::after').content.includes('/')), false, 'No slash in the search field');
+    await page.goto(new URL('oxygen.html', docs).href);
+    await page.evaluate(() => document.fonts.ready);
+    await checkGuideLayout(page);
+    await checkCurrent(page, 'spo2-and-poor-perfusion');
+    await scrollToTopic(page, 'delivery-calculator');
+    // When optional charts are hidden, the last three topics can share
+    // the bottom viewport. Use the actual anchor to disambiguate the stop.
+    await followContents(page, 'positive-pressure-and-preload');
+    await followContents(page, 'delivery-calculator');
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await checkCurrent(page, 'tissue-delivery-and-brain-injury');
+    await scrollToTopic(page, 'pulse-oximeter-game-behavior');
+    await followContents(page, 'delivery-calculator');
+    await scrollToTopic(page, 'pulse-oximeter-game-behavior');
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await checkCurrent(page, 'spo2-and-poor-perfusion');
+
+    // An incoming link to a disclosure must open it, highlight its containing
+    // section, and leave the rest of the guide available in both directions.
+    await page.goto(new URL('access.html#infusion-risk-magnesium', docs).href);
+    await checkLanding(page, '#infusion-risk-magnesium[open] > summary');
+    await checkCurrent(page, 'infusion-dose-ranges');
+    await scrollToTopic(page, 'gauge-selection');
+    const outline = await page.locator('#sbList a[data-a]').evaluateAll(links => links.map(a => a.dataset.a));
+    const sequence = ['gauge-selection','what-changes-actual-flow','pressure-and-site-difficulty',
+      'iv-catheter-slideshow','ej-access','field-iv','io-access','choose-fluids','pfc-and-tfc',
+      'drip-calculator','fluid-loss-at-a-compromised-site','infusion-rates','infusion-dose-ranges','full-infusion-list'];
+    assert.deepEqual(outline.filter(id => sequence.includes(id)),sequence,'IV setup must precede delivery and infusion examples');
+    await scrollToTopic(page, 'iv-catheter-slideshow');
+    await scrollToTopic(page, 'drip-calculator');
+    const calc = page.locator('[data-drip-calculator]');
+    assert.equal(await calc.locator('[data-result="hourly"]').innerText(),'90 mL/h');
+    await calc.locator('select[name="dropSet"]').selectOption('60');
+    assert.equal(await calc.locator('[data-result="drops"]').innerText(),'30 gtt/min');
+    assert.equal(await calc.locator('[data-result="hourly"]').innerText(),'30 mL/h');
+    await scrollToTopic(page, 'full-infusion-list');
+    // Mark the section in reading position, without counting the ones a
+    // reader skipped. Completion must survive reload without moving the links.
+    await page.goto(new URL('bleeding.html', docs).href);
+    const first = page.locator('[data-a="hemorrhage-classes"]');
+    const skipped = page.locator('[data-a="stroke-volume-and-resistance"]');
+    const third = page.locator('[data-a="permissive-hypotension-amp-map-targets"]');
+    const checks = page.locator('#sbList a.viewed');
+    await page.evaluate(() => document.fonts.ready);
+    const widthBefore = await first.evaluate(link => link.clientWidth);
+    // The dressing entries extend below the fold. Read to the last line
+    // with the following topic still outside the reading area.
+    await page.locator('#hemorrhage-classes').evaluate(h => {
+      const end = h.closest('.sec').getBoundingClientRect().bottom;
+      if (end > innerHeight) scrollBy({top:end-innerHeight+2, behavior:'instant'});
+    });
+    await first.and(checks).waitFor({state:'attached'});
+    assert.equal(await first.evaluate(link => link.clientWidth),widthBefore);
+    assert.equal(await checks.count(),1,'Visible headings below the reading position should not be checked');
+    await followContents(page, 'permissive-hypotension-amp-map-targets');
+    await third.and(checks).waitFor({state:'attached'});
+    assert.equal(await skipped.and(checks).count(),0,'A skipped heading must not be checked');
+    await page.reload();
+    await first.and(checks).waitFor({state:'attached'});
+    if (await page.locator('#sbNow').isVisible()) await page.locator('#sbNow').click();
+    assert.equal(await third.getAttribute('aria-description'),'Viewed');
+    assert.equal(await skipped.and(checks).count(),0);
+    assert.equal(await first.evaluate(link => getComputedStyle(link,'::before').borderBottomWidth),'2px');
+    await page.close();
+    console.log('Passed continuous scrolling, contents links, saved checks and nested anchors at ' + width + 'px');
+  }
+  assert.deepEqual(errors, [], 'Browser errors while navigating guide sections');
+} finally {
+  await browser.close();
+}

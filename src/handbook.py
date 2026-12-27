@@ -1,0 +1,102 @@
+"""Shared site directory and the section menu for offline reading."""
+from html import escape
+import json
+from pathlib import Path
+import re
+
+from reading_layout import heading_marks
+
+DIRECTORY = {
+    'Assessment': ['menu', 'descriptors', 'obtunded', 'ov_intro'],
+    'Monitors & Ventway': ['monitors', 'ventilator'],
+    'Airway & Breathing': ['airway', 'ov_chest', 'oxygen', 'ov_oxygen'],
+    'Bleeding & Rhythms': ['bleeding', 'ov_bleeding', 'circulation', 'ov_circ'],
+    'IV Access & Fluids': ['access', 'fluids', 'iv-sets', 'ov_access'],
+    'Injuries': ['injuries', 'blast', 'tbi', 'ov_tbi'],
+    'Transport': ['transport', 'flight'],
+    'Setup & Training': ['settings', 'accessibility', 'zeus', 'debug'],
+}
+NAV_LABELS = {
+    'menu': 'Medical menu', 'descriptors': 'Exam findings', 'obtunded': 'Confusion and response',
+    'airway': 'Airway and chest', 'oxygen': 'Oxygen delivery', 'ov_oxygen': 'Check oxygen readings',
+    'ov_circ': 'Rhythm treatment', 'bleeding': 'Bleeding and shock', 'ov_bleeding': 'Resuscitation',
+    'ov_access': 'Calculate flow', 'tbi': 'Traumatic brain injury', 'settings': 'Addon options',
+}
+SHORTCUTS = {'index': 'Home', 'medications': 'Medications', 'quick-reference': 'Charts', 'glossary': 'Glossary'}
+
+
+ICONS = {
+    'index': 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+    'medications': 'M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM8.5 8.5l7 7',
+    'quick-reference': 'M4 3h16v18H4ZM4 9h16M4 15h16M10 9v12',
+    'glossary': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+}
+
+
+def library(current, pages):
+    links = {slug: (file, title) for slug, file, title, _ in pages}
+    assert set(links) == set(SHORTCUTS).union(*DIRECTORY.values())
+
+    def link(slug, label=None):
+        file, title = links[slug]
+        active = ' class="on" aria-current="page"' if slug == current else ''
+        icon = (f'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" '
+                f'fill="none" stroke="currentColor" stroke-width="1.6"><path d="{ICONS[slug]}"/></svg>'
+                if slug in ICONS else '')
+        return f'<a href="{file}"{active}>{icon}{escape(label or NAV_LABELS.get(slug, title))}</a>'
+
+    groups = []
+    for name, items in DIRECTORY.items():
+        opened = ' open' if current in items else ''
+        groups.append(f'<details class="nav-topic"{opened}>'
+                      f'<summary><span class="topic-label">{escape(name)}</span></summary><div>' +
+                      ''.join(map(link, items)) + '</div></details>')
+    return ('<nav class="shortcuts" aria-label="Reference">' +
+            ''.join(link(k, v) for k, v in SHORTCUTS.items()) + '</nav>'
+            '<nav class="nav library" aria-label="All guides">' + ''.join(groups) + '</nav>')
+
+
+MEDICATIONS = json.loads(Path(__file__).with_name('medication_index.json').read_text(encoding='utf-8-sig'))
+
+
+def medication_directory(body):
+    metadata = MEDICATIONS
+    ids = re.findall(r'<div class="drug" id="([^"]+)">', body)
+    if set(ids) != set(metadata):
+        raise ValueError("Medication index and generated cards differ")
+    return '<script type="application/json" id="medInfo">' + json.dumps(metadata, ensure_ascii=True).replace('<', r'\u003c') + '</script>'
+
+
+def contents(slug, body):
+    """Shortcuts reference the same stable anchors used by the search index."""
+    if slug in {'index', 'quick-reference', 'glossary'}:
+        return ''
+    medication = slug == 'medications'
+    marks = heading_marks(body)
+    out = ['<div class="secbar" id="secbar">',
+           '<button type="button" class="sb-now" id="sbNow" aria-controls="sbList" aria-expanded="false">',
+           '<span class="sb-lab">' + ('Find medication' if medication else 'Contents') + '</span>',
+           '<span class="sb-cur" id="sbCur"></span><span class="sb-caret"></span></button>',
+           '<nav class="sb-list" id="sbList" aria-label="In this guide">',
+           '<div class="outline-head"><strong>' + ('Medications' if medication else 'In this guide') + '</strong>']
+    if not medication:
+        out.append('<span class="guide-count"></span>')
+    out.append('</div>')
+    grouped = False
+    for _, level, anchor, label, _ in marks:
+        if anchor.startswith('topic-'):
+            if grouped:
+                out.append('</details>')
+            opened = '' if grouped else ' open'
+            out.append(f'<details class="nav-topic"{opened}>'
+                       f'<summary><span class="topic-label">{escape(label)}</span></summary>')
+            grouped = True
+        else:
+            child = ' class="subentry"' if level == 'sub' and not grouped else ''
+            out.append(f'<a href="#{anchor}" data-a="{anchor}"{child}>{escape(label)}</a>')
+    if grouped:
+        out.append('</details>')
+    if medication:
+        out.append(medication_directory(body))
+    out.append('</nav></div>')
+    return '\n'.join(out)

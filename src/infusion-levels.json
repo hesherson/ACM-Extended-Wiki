@@ -1,24 +1,25 @@
 {
   "schemaVersion": 1,
-  "revision": "98d18bb3f60dc9be8cdaf4a43419bb57483c3a3f",
+  "revision": "33f73f1a6118d9eedab187add803bf29eb6632b2",
   "repository": "hesherson/ACM-Extended",
   "referenceWeightKg": 83,
   "notice": "Game model references only. These are concentration proxies or effect references, not measured clinical serum targets. A display band does not establish a safe dose. Read actual response, intended total amount and separate rate or combination hazards.",
   "projectionAssumptions": [
     "Constant medication rate actually reaching the patient; bag label and clamp position alone do not establish delivery.",
-    "Zero starting concentration, default tuning and an 83 kg reference patient. Earlier doses and co-infusions change the result.",
-    "Projection time is model time. Generalized and calcium/amiodarone Euler accumulators are approximated by continuous first-order curves unless the interface simulates the runtime timestep.",
+    "Zero starting concentration, default tuning and an 83 kg reference patient. Earlier doses and other infusions change the result.",
+    "Default medication half life multiplier 1.00, constant flow, 1 s time steps. Amiodarone has two phases. Calcium uses eased input.",
     "Default and maximum rate controls are visualization examples and plot limits, not administration recommendations.",
     "Actual infusion flow, concentration accumulation and existing dose or combination effects remain active with Hardcore Medications off. The setting changes manual bolus rate handling and adds rapid push consequences; it does not disable these infusion models.",
-    "A slow push duration applies to the selected syringe volume and concentration. More medication over the same time increases mg/min; the suggested Hardcore duration is not a no-effect or no-toxicity cutoff."
+    "A slow push duration applies to the selected syringe volume and concentration. More medication over the same time increases mg/min; the suggested Hardcore duration cannot guarantee a particular effect or rule out toxicity."
   ],
   "formulas": {
     "plateau": "admittedRateMgMin * inputFactor / effectiveClearance",
-    "exponentialProxy": "k = 0.693 / halfLifeSec; level(t) = plateau + (initialLevel - plateau) * exp(-k * t)",
-    "oneCompartment": "Vd = max(weightKg, 30) * volumeLPerKg; k = effectiveClearance / (60 * Vd); level(t) = plateau + (initialLevel - plateau) * exp(-k * t)",
+    "exponentialProxy": "k = ln(2) / halfLifeSec. level(t) = plateau + (initialLevel - plateau) * exp(-k * t)",
+    "oneCompartment": "Vd = max(weightKg, 30) * volumeLPerKg. k = ln(2) * clearanceModifier / halfLifeSec. Effective clearance = 60 * Vd * k.",
     "clearanceModifiers": "For lidocaine, effectiveClearance = clearance * (shock ? 0.6 : 1) * (esmololProxy > 0.1 ? 0.7 : 1). Modifier product is bounded below at 0.05 in the runtime.",
-    "easedInput": "Calcium and amiodarone first ease the admitted rate with 15 s onset and 35 s offset. Their accumulators then approach the plateau of that changing input.",
-    "displayUnits": "mcg/mL is numerically equal to mg/L. Calcium inputFactor converts salt mass into elemental calcium. Magnesium preserves the configured game label without introducing a conversion absent from the runtime."
+    "easedInput": "Calcium uses 15 s onset and 35 s offset. Amiodarone rate toxicity is eased separately from its concentration estimate.",
+    "displayUnits": "mcg/mL is numerically equal to mg/L. Calcium inputFactor converts salt mass into elemental calcium. Magnesium preserves the configured game label without introducing a conversion absent from the runtime.",
+    "amiodarone": "99% at a 600 s half life plus 1% at 1,728,000 s."
   },
   "rows": [
     {
@@ -30,7 +31,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 6,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 420,
+      "halfLifeSec": 1728000,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -38,10 +39,7 @@
       "defaultRateMgMin": 15,
       "rateMaxMgMin": 120,
       "rateUnit": "mg/min",
-      "inputEasing": {
-        "onsetSec": 15,
-        "offsetSec": 35
-      },
+      "inputEasing": null,
       "thresholds": [],
       "rateThresholds": [
         {
@@ -64,15 +62,18 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "amiodarone",
       "medication": "Amiodarone",
-      "meaning": "The 1–2.5 mg/L band is a debug reference. Fast infusion hypotension reads the eased mg/min rate, while cumulative exposure and active medication burden have separate rhythm and overdose gates.",
-      "modeNote": "Hardcore Medications uses the selected manual push time for the custom rate drive. With it off, that drive is spread over at least 600 s. Physical infusion rates and cumulative overdose remain active in either mode. The 300 s syringe default is not a guarantee of staying below the rate threshold.",
+      "meaning": "The 1 to 2.5 mg/L band is a debug reference. Fast infusion hypotension reads the eased mg/min rate, while cumulative exposure and active medication burden have separate rhythm and overdose gates.",
+      "modeNote": "Hardcore preset 300 s. With Hardcore off, manual rate effects use at least 600 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-amiodarone",
       "hardcorePushDefaultSeconds": 300,
-      "normalBolusDriveMinimumSeconds": 600
+      "normalBolusDriveMinimumSeconds": 600,
+      "initialHalfLifeSec": 600,
+      "initialFraction": 0.99
     },
     {
       "model": "exponential-proxy",
@@ -83,7 +84,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.3,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 120,
+      "halfLifeSec": 180,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -116,12 +117,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "epinephrine",
       "medication": "Epinephrine",
-      "meaning": "The debug concentration is display-only. Heart rate and pressor effects read admitted delivery and native effect, while arrhythmia gates also depend on rhythm, pulse, rate and sustained exposure.",
-      "modeNote": "The displayed rates describe an infusion in either mode. Manual epinephrine uses a separate bolus support path, so its syringe push cannot be read directly from this concentration plot.",
+      "meaning": "The debug concentration is for display only. Heart rate and pressor effects read admitted delivery and native effect, while arrhythmia gates also depend on rhythm, pulse, rate and sustained exposure.",
+      "modeNote": "Measured epinephrine pushes use a separate pressure effect.",
       "modeHref": "access.html#slow-medication-pushes"
     },
     {
@@ -133,7 +135,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.25,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 90,
+      "halfLifeSec": 144,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -147,12 +149,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "norepinephrine",
       "medication": "Norepinephrine",
-      "meaning": "The debug concentration is display-only. Reassess pressure and perfusion when titrating; the configured starting band is 0.05–0.1 mcg/kg/min, or 4.15–8.3 mcg/min at 83 kg.",
-      "modeNote": "Hardcore Medications uses the selected manual push time. With it off, the custom bolus drive is spread over at least 60 s. Physical infusion delivery and its perfusion gates remain active in either mode.",
+      "meaning": "The estimated level does not show the volume limit. Below 5.1 L, pressure support fades linearly to zero at 3.6 L.",
+      "modeNote": "Hardcore preset 60 s. With Hardcore off, manual rate effects use at least 60 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-norepinephrine",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 60
@@ -164,9 +167,9 @@
       "bandLow": null,
       "bandHigh": 5,
       "therapeuticDisplayLabel": "Debug caution begins at 5 mcg/mL",
-      "clearance": 0.4,
+      "clearance": 0.4027185119053282,
       "clearanceUnit": "L/min",
-      "halfLifeSec": null,
+      "halfLifeSec": 6000,
       "volumeLPerKg": 0.7,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -214,7 +217,8 @@
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
         "addons/acm_extended/functions/fn_debugMenuCore.sqf",
-        "addons/acm_extended/functions/fn_lidoToxTick.sqf"
+        "addons/acm_extended/functions/fn_lidoToxTick.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "lidocaine",
       "medication": "Lidocaine",
@@ -234,8 +238,7 @@
           "condition": "The esmolol concentration proxy is above 0.1 mcg/mL."
         }
       ],
-      "legacyHalfLifeNote": "The old 330 s configuration value is not read by the current concentration accumulator. Current washout is calculated from clearance and 0.7 L/kg distribution.",
-      "modeNote": "The serum accumulator and its seizure or cardiac toxicity remain active in either mode. Hardcore Medications uses the selected manual push time; with it off, the custom bolus input is spread over at least 120 s. Infusions retain their actual delivery rate.",
+      "modeNote": "Hardcore preset 60 s. With Hardcore off, manual rate effects use at least 120 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-lidocaine",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 120
@@ -249,7 +252,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 1.2,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 180,
+      "halfLifeSec": 9000,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -263,12 +266,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "ketamine",
       "medication": "Ketamine",
       "meaning": "The debug concentration does not determine hypnosis. Sedation reads active native ketamine effect normalized to an induction reference, plus the effects of other hypnotics and opioid adjuncts.",
-      "modeNote": "Hardcore Medications adds the rapid manual push consequence; dose-dependent sedation, shock sensitivity and combined drug effects remain with it off. The 30 s syringe default is separate from the native 5 s effect peak and this display-only infusion proxy.",
+      "modeNote": "The 30 s Hardcore push timer controls delivery. Sedation depends on the dose already circulating.",
       "modeHref": "access.html#slow-push-ketamine",
       "hardcorePushDefaultSeconds": 30
     },
@@ -281,7 +285,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.2,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 360,
+      "halfLifeSec": 7200,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -295,11 +299,12 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "txa",
       "medication": "TXA",
-      "meaning": "This reference band is display-only. TXA is a finite treatment in the guide; its proxy is not a target to maintain with an indefinite infusion."
+      "meaning": "This reference band is for display only. TXA is a finite treatment in the guide; its proxy is not a target to maintain with an indefinite infusion."
     },
     {
       "model": "exponential-proxy",
@@ -310,7 +315,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.8,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 200,
+      "halfLifeSec": 13140,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -324,12 +329,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "fentanyl",
       "medication": "Fentanyl",
-      "meaning": "The debug concentration does not set the analgesia or respiratory-depression threshold. Active native opioid exposure, other opioids and sedatives determine those effects.",
-      "modeNote": "Hardcore Medications adds a short-lived rapid manual push penalty to breathing and vascular resistance. It excludes true infusion delivery from this added penalty. Native opioid depression, interactions and overdose remain in either mode; the 30 s syringe default is not a dose limit.",
+      "meaning": "Opioid effects add together. Active naloxone also blunts a new opioid dose. Check breathing and pain relief.",
+      "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
       "modeHref": "access.html#slow-push-fentanyl",
       "hardcorePushDefaultSeconds": 30
     },
@@ -342,7 +348,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 1.5,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 300,
+      "halfLifeSec": 7200,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -356,12 +362,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "morphine",
       "medication": "Morphine",
-      "meaning": "The debug concentration is display-only. Analgesia, respiratory depression and the combined opioid overdose evaluator read active native medication exposure.",
-      "modeNote": "Hardcore Medications adds a short-lived rapid manual push penalty to breathing and vascular resistance. It excludes true infusion delivery from this added penalty. Native opioid depression, interactions and overdose remain in either mode; the 60 s syringe default is not a dose limit.",
+      "meaning": "Opioid effects add together. Active naloxone also blunts a new opioid dose. Check breathing and pain relief.",
+      "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
       "modeHref": "access.html#slow-push-morphine",
       "hardcorePushDefaultSeconds": 60
     },
@@ -374,7 +381,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.5,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 600,
+      "halfLifeSec": 10800,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -388,12 +395,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "midazolam",
       "medication": "Midazolam",
-      "meaning": "The debug concentration does not prove adequate sedation. Hypnosis reads active IV and IM native effects; propofol and opioid adjuncts can increase the combined response.",
-      "modeNote": "Hardcore Medications adds a short-lived rapid manual push penalty to breathing and vascular resistance. It excludes true infusion delivery from this added penalty. Sedation and drug interactions remain with it off; the 60 s syringe default does not replace the slower native effect peak.",
+      "meaning": "IV and IM doses add to the same exposure. Excess midazolam can stop spontaneous breathing. Check ventilation and pressure.",
+      "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
       "modeHref": "access.html#slow-push-midazolam",
       "hardcorePushDefaultSeconds": 60
     },
@@ -406,7 +414,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.6,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 240,
+      "halfLifeSec": 12600,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -420,11 +428,12 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "ondansetron",
       "medication": "Ondansetron",
-      "meaning": "This reference band is display-only, with no serum-based toxicity gate. Track the intended finite amount and pulse; there is no configured ideal continuous-treatment schedule."
+      "meaning": "This reference band is for display only, with no toxicity check based on serum concentration. Track the intended finite amount and pulse; there is no configured ideal schedule for continuous treatment."
     },
     {
       "model": "exponential-proxy",
@@ -432,7 +441,7 @@
       "unit": "mg/dL excess",
       "bandLow": null,
       "bandHigh": 1,
-      "therapeuticDisplayLabel": "Excess-calcium toxicity boundary, not a replacement target",
+      "therapeuticDisplayLabel": "Excess calcium toxicity boundary, not a replacement target",
       "clearance": 60,
       "clearanceUnit": "(mg/min) per proxy unit",
       "halfLifeSec": 120,
@@ -450,13 +459,13 @@
       "thresholds": [
         {
           "value": 1,
-          "label": "Excess-calcium toxicity begins",
+          "label": "Excess calcium toxicity begins",
           "purpose": "toxicity",
           "comparison": ">"
         },
         {
           "value": 4,
-          "label": "Full arrest-capable toxicity depth",
+          "label": "Maximum toxicity with risk of arrest",
           "purpose": "toxicity",
           "comparison": ">="
         }
@@ -491,8 +500,8 @@
       "id": "calcium-chloride",
       "medication": "CalciumChloride",
       "sharedAccumulator": "elemental-calcium",
-      "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized-calcium replacement state. Both calcium salts contribute to the same accumulator. The worse of the fast-rate and accumulation penalties controls toxicity.",
-      "modeNote": "The shared excess-calcium accumulator and physical infusion rate penalty remain active in either mode. Hardcore Medications uses the selected manual push time; with it off, the custom bolus drive is spread over at least 300 s. Replacement credit remains dose-dependent.",
+      "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized calcium replacement state. Both calcium salts contribute to the same accumulator. The stronger penalty determines toxicity, whether from rapid delivery or accumulation.",
+      "modeNote": "Hardcore preset 300 s. With Hardcore off, manual rate effects use at least 300 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-calcium-chloride",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 300
@@ -503,7 +512,7 @@
       "unit": "mg/dL excess",
       "bandLow": null,
       "bandHigh": 1,
-      "therapeuticDisplayLabel": "Excess-calcium toxicity boundary, not a replacement target",
+      "therapeuticDisplayLabel": "Excess calcium toxicity boundary, not a replacement target",
       "clearance": 60,
       "clearanceUnit": "(mg/min) per proxy unit",
       "halfLifeSec": 120,
@@ -521,13 +530,13 @@
       "thresholds": [
         {
           "value": 1,
-          "label": "Excess-calcium toxicity begins",
+          "label": "Excess calcium toxicity begins",
           "purpose": "toxicity",
           "comparison": ">"
         },
         {
           "value": 4,
-          "label": "Full arrest-capable toxicity depth",
+          "label": "Maximum toxicity with risk of arrest",
           "purpose": "toxicity",
           "comparison": ">="
         }
@@ -562,8 +571,8 @@
       "id": "calcium-gluconate",
       "medication": "CalciumGluconate",
       "sharedAccumulator": "elemental-calcium",
-      "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized-calcium replacement state. Both calcium salts contribute to the same accumulator. The worse of the fast-rate and accumulation penalties controls toxicity.",
-      "modeNote": "The shared excess-calcium accumulator and physical infusion rate penalty remain active in either mode. Hardcore Medications uses the selected manual push time; with it off, the custom bolus drive is spread over at least 180 s. Its 120 s syringe default is not a guarantee of staying below the rate threshold.",
+      "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized calcium replacement state. Both calcium salts contribute to the same accumulator. The stronger penalty determines toxicity, whether from rapid delivery or accumulation.",
+      "modeNote": "Hardcore preset 120 s. With Hardcore off, manual rate effects use at least 180 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-calcium-gluconate",
       "hardcorePushDefaultSeconds": 120,
       "normalBolusDriveMinimumSeconds": 180
@@ -577,7 +586,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.15,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 480,
+      "halfLifeSec": 25200,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -591,11 +600,12 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "ceftriaxone",
       "medication": "Ceftriaxone",
-      "meaning": "This reference band is display-only and does not define a serum overdose boundary. Follow the intended finite antibiotic amount and the underlying treatment plan."
+      "meaning": "The game tracks antibiotic coverage separately. Full coverage lasts 60 min by default after a working dose."
     },
     {
       "model": "none",
@@ -629,9 +639,9 @@
       "nativeReference": {
         "unit": "induction equivalent",
         "value": 1,
-        "meaning": "One full propofol native effect contributes one induction equivalent before combined-drug modifiers."
+        "meaning": "One full propofol native effect contributes one induction equivalent before interactions with other drugs."
       },
-      "modeNote": "Hardcore Medications adds a short-lived rapid manual push penalty to breathing and vascular resistance. It excludes true infusion delivery from this added penalty. Native hypnosis, pressure effects and drug interactions remain with it off; the 30 s syringe default is not a dose limit.",
+      "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
       "modeHref": "access.html#slow-push-propofol",
       "hardcorePushDefaultSeconds": 30
     },
@@ -642,9 +652,9 @@
       "bandLow": 0.5,
       "bandHigh": 2,
       "therapeuticDisplayLabel": "Configured reference; toxicity above 2 mcg/mL",
-      "clearance": 3.5,
+      "clearance": 3.1961786659153035,
       "clearanceUnit": "L/min",
-      "halfLifeSec": null,
+      "halfLifeSec": 540,
       "volumeLPerKg": 0.5,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -671,12 +681,13 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "esmolol",
       "medication": "Esmolol",
-      "meaning": "The 0.5–2 mcg/mL band is a configured debug reference; concentration above 2 drives additional bradycardia and pressure loss, reaching full depth at 5. Native rhythm control remains separate. Prior admitted doses change the starting level.",
-      "modeNote": "The serum accumulator, native rate control and overdose effects remain active in either mode. Hardcore Medications uses the selected manual push time; with it off, the custom bolus input is spread over at least 60 s. Infusions retain their actual delivery rate.",
+      "meaning": "The 0.5 to 2 mcg/mL band is a configured debug reference; concentration above 2 drives additional bradycardia and pressure loss, reaching full depth at 5. Native rhythm control remains separate. Prior admitted doses change the starting level.",
+      "modeNote": "Hardcore preset 60 s. With Hardcore off, manual rate effects use at least 60 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-esmolol",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 60
@@ -690,7 +701,7 @@
       "therapeuticDisplayLabel": "Configured debug reference only",
       "clearance": 0.8,
       "clearanceUnit": "(mg/min) per proxy unit",
-      "halfLifeSec": 1800,
+      "halfLifeSec": 16200,
       "volumeLPerKg": null,
       "inputFactor": 1,
       "initialLevel": 0,
@@ -721,16 +732,17 @@
       "sourcePaths": [
         "addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",
         "addons/acm_extended/functions/fn_circHandle.sqf",
-        "addons/acm_extended/functions/fn_debugMenuCore.sqf"
+        "addons/acm_extended/functions/fn_debugMenuCore.sqf",
+        "addons/acm_extended/functions/fn_medicationKinetics.sqf"
       ],
       "id": "magnesium",
       "medication": "Magnesium",
-      "meaning": "The debug label is mg/dL, but the runtime applies admitted mg/min divided by 0.8 with no additional unit conversion. The 2–4 display band does not determine therapeutic effect or toxicity. The native finite-dose example is 200–400 mg/min; fast-rate penalties begin above 800 mg/min.",
+      "meaning": "The debug display uses a different scale from the torsades effect. Check the delivered dose, rhythm and pulse.",
       "rateHazardEasing": {
         "onsetSec": 15,
         "offsetSec": 35
       },
-      "modeNote": "The fast infusion penalty remains active in either mode. Hardcore Medications uses the selected manual push time; with it off, the custom bolus drive is spread over at least 300 s. Dose-dependent rhythm treatment and native medication timing remain separate.",
+      "modeNote": "Hardcore preset 300 s. With Hardcore off, manual rate effects use at least 300 s. Infusions always use actual flow.",
       "modeHref": "access.html#slow-push-magnesium",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 300
@@ -768,7 +780,7 @@
       ],
       "id": "hts3",
       "medication": "HTS3",
-      "meaning": "HTS follows admitted volume and the TBI sodium proxy. The default 160 mEq/L sodium ceiling stops further osmotherapy benefit; it is a loss-of-benefit boundary, not an ideal sodium target.",
+      "meaning": "HTS follows admitted volume and the TBI sodium proxy. The default 160 mEq/L sodium ceiling stops further osmotherapy benefit; this is where the benefit stops, not a sodium target.",
       "osmotherapy": {
         "referenceVolumeMl": 250,
         "icpDropPerReferenceMmHg": 8,
@@ -824,7 +836,7 @@
       }
     }
   ],
-  "rateReviewRevision": "bc90fc7661fa6612cef5f4382f3b181fd5868f11",
+  "rateReviewRevision": "33f73f1a6118d9eedab187add803bf29eb6632b2",
   "rateReviewSources": [
     "addons/acm_extended/functions/fn_medicationDriveAdd.sqf",
     "addons/acm_extended/functions/fn_medicationDriveTick.sqf",
@@ -833,5 +845,5 @@
     "addons/acm_extended/functions/fn_medicationSuggestedPushSec.sqf",
     "addons/acm_extended/functions/fn_sedationPhysiology.sqf"
   ],
-  "modeNote": "Actual infusion flow, concentration accumulation and existing dose or combination effects remain active with Hardcore Medications off. The setting changes manual bolus rate handling and adds rapid push consequences; it does not disable these infusion models."
+  "modeNote": "Infusions use delivered flow in both modes. [HARDCORE] Medications changes manual push timing and the effects of rapid pushes."
 }

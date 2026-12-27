@@ -1,4 +1,8 @@
-# Deploy the September 15 calcium reference update
+# ACM Extended Wiki v1.5.0
+
+Open `docs/index.html` to review the current build locally. See [README.md](README.md) for the current build and validation commands. GitHub Pages publishes `docs/` from the main branch.
+
+## Archived September 15 handoff for v1.2.1
 
 This full package adds the first/fourth-unit calcium reference, salt and rate comparisons, medication links and corrected calcium bleeding summary. It retains the dark charcoal/navy surfaces, cream body text and yellow titles (`#F1BD59`). New information blocks and link highlights match the dark palette. It includes the editable source and rebuilt `docs` site, with the grouped layout retained. The website version remains **1.2.1**. It adds grouped topics, indented subsections and labeled explanations to the existing package, including the Hardcore settings, slow-push guide, infusion tools, printable charts and graph updates.
 
@@ -72,6 +76,6 @@ Latest update: source-checked calcium timing, controlled chloride/gluconate deli
 
 Passed in this handoff: the Python build, an independent rebuild comparison, article structure and disclosure nesting, all 28 pages' local links, anchors and assets, and syntax checks for every source JavaScript file. The earlier layout comparison preserved the original article text and structure. This calcium update changes the documented calcium paragraphs and adds three reference tables; existing section anchors, plots and controls are retained. Search contains 339 records. The build retains 33 medication cards, 39 medication curves, 21 Hardcore setting comparisons, 18 infusion guides, 14 push-time rows and 324 glossary entries.
 
-The preview browser's security policy blocked local preview URLs. This handoff therefore does not claim a fresh visual, mobile, clipboard or browser-interaction pass. The seven existing browser suites remain in the GitHub workflow, with heading selectors adjusted for the new hierarchy. Preview IV access, airway, ventilator and Settings at desktop and phone widths before publishing; check the section menu, IV slideshow and a copy-section link. No mod runtime or calculator equations changed. This update adds source-checked calcium explanations and links pinned to main 5416332 and dev a9ae90c; other articles keep their earlier review pins.
+The preview browser's security policy blocked local preview URLs. This handoff therefore does not claim a fresh visual, mobile, clipboard or browser-interaction pass. The seven existing browser suites remain in the GitHub workflow, with heading selectors adjusted for the new hierarchy. Preview IV access, airway, ventilator and Settings at desktop and phone widths before publishing; check the section menu, IV slideshow and a saved link to a heading. No mod runtime or calculator equations changed. This update adds source-checked calcium explanations and links pinned to main 5416332 and dev a9ae90c; other articles keep their earlier review pins.
 
 This package has not been pushed to GitHub or deployed from this session.

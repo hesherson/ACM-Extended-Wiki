@@ -1,19 +1,24 @@
 /* English spelling is local. Other choices explicitly open Google's live website translator. */
 (function () {
   'use strict';
-  const form=document.querySelector('[data-language-picker]');
-  if(!form)return;
-  const select=form.querySelector('select');
-  const button=form.querySelector('[data-language-apply]');
-  const note=form.querySelector('[data-language-note]');
-  const choices=['en-US','en-GB','de','fr','es','ru'];
+  const picker=document.querySelector('[data-language-picker]');
+  if(!picker)return;
+  const trigger=picker.querySelector('summary');
+  const current=trigger.querySelector('[data-language-current]');
+  const buttons=[...picker.querySelectorAll('button[data-language]')];
+  const note=picker.querySelector('[data-language-note]');
   const key='acmWikiLanguage';
-  let selected='en-US';
-  try{const saved=localStorage.getItem(key);if(choices.includes(saved))selected=saved;}catch(error){}
-  const proxyLanguage=new URLSearchParams(location.search).get('_x_tr_tl');
+  const params=new URLSearchParams(location.search);
+  const proxyLanguage=params.get('_x_tr_tl');
   const isProxy=location.hostname.endsWith('.translate.goog');
-  if(isProxy&&choices.includes(proxyLanguage))selected=proxyLanguage;
-  select.value=selected;
+  const isEnglish=locale=>locale==='en-US'||locale==='en-GB';
+  let english='en-US';
+  try{const saved=localStorage.getItem(key);if(isEnglish(saved))english=saved;}catch(error){}
+  function remember(locale){
+    english=locale;
+    try{localStorage.setItem(key,locale);}catch(error){}
+  }
+  if(!isProxy&&isEnglish(params.get('wiki-language')))remember(params.get('wiki-language'));
   const original=new WeakMap();
   const pairs=[
     ['hemorrhage','haemorrhage'],['hemorrhages','haemorrhages'],['hemorrhagic','haemorrhagic'],
@@ -44,7 +49,6 @@
       return replacement;
     });
   }
-  let english=selected==='en-GB'?'en-GB':'en-US';
   function translateEnglish(root=document.body){
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
       return node.parentElement&&!node.parentElement.closest('script,style,code,pre,kbd,input,textarea,[translate="no"],.notranslate')
@@ -75,33 +79,53 @@
     return url;
   }
   function describe(){
-    const local=select.value.startsWith('en-');
-    button.disabled=!local&&!sourceUrl();
-    button.textContent=local?'Apply language':'Open translation';
-    note.textContent=local?'English spelling preference is saved.':
-      sourceUrl()?'Automatic translation via Google. Opens a new tab.':'Live translation is available on the published website.';
-  }
-  select.addEventListener('change',describe);
-  form.addEventListener('submit',event=>{
-    event.preventDefault();selected=select.value;
-    try{localStorage.setItem(key,selected);}catch(error){}
-    if(selected.startsWith('en-')){
-      english=selected;
-      if(isProxy){const source=sourceUrl();if(source){source.searchParams.set('wiki-language',selected);window.open(source.href,'_blank','noopener,noreferrer');}return;}
-      translateEnglish();note.textContent=selected==='en-GB'?'UK English applied.':'US English applied.';
-    }else{
-      const source=sourceUrl();if(!source){describe();return;}
-      const url=new URL('https://translate.google.com/translate');
-      url.searchParams.set('sl','en');url.searchParams.set('tl',selected);
-      url.searchParams.set('hl',selected);url.searchParams.set('u',source.href);
-      window.open(url.href,'_blank','noopener,noreferrer');
+    const online=!!sourceUrl();
+    const active=isProxy&&buttons.some(b=>b.dataset.language===proxyLanguage)?proxyLanguage:english;
+    for(const button of buttons){
+      const locale=button.dataset.language;
+      const selected=locale===active;
+      button.disabled=!online&&(isProxy||!isEnglish(locale));
+      button.setAttribute('aria-pressed',String(selected));
+      if(selected){
+        current.textContent=button.textContent;
+        current.lang=locale;
+      }
     }
-  });
-  const queryEnglish=new URLSearchParams(location.search).get('wiki-language');
-  if(queryEnglish==='en-US'||queryEnglish==='en-GB'){
-    english=queryEnglish;select.value=queryEnglish;
-    try{localStorage.setItem(key,queryEnglish);}catch(error){}
+    note.textContent=online?'Google Translate opens in a new tab.':'Other languages require the published website.';
   }
+  function close(){
+    picker.open=false;
+    trigger.focus({preventScroll:true});
+  }
+  picker.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!picker.open)return;
+    // On phones, close the language list before closing the navigation drawer.
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  });
+  for(const button of buttons)button.addEventListener('click',()=>{
+    const locale=button.dataset.language;
+    close();
+    if(isEnglish(locale)&&!isProxy){
+      remember(locale);
+      translateEnglish();
+      describe();
+      return;
+    }
+    // Translation opens a separate page. This tab keeps its current spelling and label.
+    const source=sourceUrl();
+    if(!source)return;
+    if(isEnglish(locale)){
+      source.searchParams.set('wiki-language',locale);
+      window.open(source.href,'_blank','noopener,noreferrer');
+      return;
+    }
+    const url=new URL('https://translate.google.com/translate');
+    url.searchParams.set('sl','en');url.searchParams.set('tl',locale);
+    url.searchParams.set('hl',locale);url.searchParams.set('u',source.href);
+    window.open(url.href,'_blank','noopener,noreferrer');
+  });
   document.querySelectorAll("code,pre,kbd").forEach(element=>element.setAttribute("translate","no"));
   if(!isProxy)translateEnglish();
   // Dynamic definitions and search results receive the same English spelling preference.

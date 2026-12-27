@@ -37,6 +37,53 @@ class SectionRanges(HTMLParser):
                 self.ranges.append((self.start, self.position() + len("</section>")))
 
 
+class ReadingBlocks(SectionRanges):
+    """Find the content under each title without reserializing authored HTML."""
+    containers = {"sec", "item-entry", "settings-subsection", "flow-stage"}
+    separate = containers | {"sec-head", "reading-block", "reading-grid", "access-flow"}
+    void = set("area base br col embed hr img input link meta param source track wbr".split())
+
+    def __init__(self, body):
+        self.stack = []
+        super().__init__(body)
+
+    def handle_starttag(self, tag, attrs):
+        classes = set(dict(attrs).get("class", "").split())
+        if self.stack and self.stack[-1][1]:
+            parent = self.stack[-1]
+            if tag in {"h2", "h3", "h4", "h5", "h6"} or classes & self.separate:
+                self.finish(parent)
+            elif parent[2] is None:
+                parent[2] = self.position()
+        if tag not in self.void:
+            self.stack.append([tag, bool(classes & self.containers), None])
+
+    def finish(self, parent):
+        if parent[2] is not None:
+            self.ranges.append((parent[2], self.position()))
+            parent[2] = None
+
+    def handle_endtag(self, tag):
+        if tag in self.void or not any(row[0] == tag for row in reversed(self.stack)):
+            return
+        while self.stack:
+            current = self.stack.pop()
+            self.finish(current)
+            if current[0] == tag:
+                break
+
+
+def reading_blocks(slug, body):
+    if slug in {"index", "medications", "quick-reference", "glossary"}:
+        return body
+    inserts = []
+    for start, end in ReadingBlocks(body).ranges:
+        inserts.extend([(start, '<div class="info-body">'), (end, '</div>')])
+    for pos, text in sorted(inserts, reverse=True):
+        body = body[:pos] + text + body[pos:]
+    return body
+
+
 HEADINGS = re.compile(r'<(?P<tag>h[23])\b(?P<attrs>[^>]*)>(?P<body>.*?)</(?P=tag)>', re.S)
 
 

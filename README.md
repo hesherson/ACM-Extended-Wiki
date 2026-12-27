@@ -1,6 +1,54 @@
 # ACM Extended Wiki
 
-Latest package: September 15, 2026. See [DEPLOY.md](DEPLOY.md) for deployment commands, changes and the current validation scope. Earlier browser results below belong to their recorded updates.
+## v1.5.0 (B455)
+
+Open `docs/index.html` in a browser for local review. Keep the images and audio alongside the pages. Search, animations, diagrams and printing work offline.
+
+The [B455 game reference](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) spans 32 pages, including new guides to SKED and Talon II transport, Tempus and LifePak, IV sets and blood storage, and burns, infection and eye injuries. It includes 32 medication cards, 18 infusion guides and seven printable sheets. The notes for earlier releases below describe the versions they accompanied.
+
+The site uses `src/wiki.css` for the shared layout, `src/screens.js` for screenshot viewing and `src/slideshow.js` for the IV sequence. The builder embeds Roboto in every page and copies Barlow Extra Bold, Roboto Condensed and their licenses from `src/fonts/` for offline use. See [image sources](MOD-ASSET-SOURCES.md) for screenshot builds.
+
+### Tempus tour
+
+Keep `docs/tempus/` with the wiki. The tour runs the [Pro screen](https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_tempus/ui/tempus.html) and [LS screen](https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_tempusls/ui/tempusls.html) from B455 in isolated local frames. Sample data replaces the game connection. The LS uses a fixed capture threshold of 60 mA for this demonstration.
+
+Edit the sequence in `src/tempus/tour.js`. Each stop has a title, a short action or result, a menu path and a target control. Keep previews passive. The shared hover helper gives nearby controls 12 pixels of extra space for explanations only. The pointer and outline appear only during hover. Use `src/tempus/bridge.js` for interaction between the page and the device. The builder embeds the frame scripts for offline use. Run `node scripts/check_tempus.mjs` after a change.
+
+### Ventway tour
+
+The [B455 panel code](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions) defines the Ventway menus and dial behavior. The wiki recreates them in `src/ventway/` with local sample readings. The examples assume normal compliance and a 3% leak. The technician code is a demo value. Mission settings, inventory and patient physiology come from the game during play.
+
+Use `fields.js` for labels and value ranges, `guide.js` for control behavior and tour stops, and `live.js` for the shared example behind both plots. Run `node scripts/check_ventway.mjs` to check navigation, hover, dial behavior, screen proportions and callouts.
+
+### Stats for Nerds
+
+Keep the short gameplay explanation visible. The blood loss, pressure, fluid and ventilation panels in the bleeding and oxygen guides use `src/stats.py` and `src/stats.js`. Each panel contains the matching calculations from `src/stats_sources.json`. Check the recorded commit and line ranges before changing a formula. Use `node scripts/check_stats.mjs` to test the charts and controls.
+
+### Medication cards
+
+Open a card and choose **Compare with** to line up all nine fields. Select either name to change it. The address keeps both cards in display order. **Swap** reverses them and **Exit comparison** keeps the left card. Run `node scripts/check_compare.mjs` after changes.
+
+Edit categories, class labels and aliases in `src/medication_index.json`. Keep the same ID as the source card. Edit the nine facts in `src/content/medications.html`. The builder uses `src/med_cards.py` to order the fields and collect timings, push notes and plots into one disclosure. Keep shared IV and IO values together when they match.
+
+### Search and navigation
+
+The start page cycles through example questions. Add a complete question ending in a question mark or a phrase that follows “How do I” to `src/search_questions.json`. Give each entry an exact destination and alternate search phrases. Run `node scripts/check_search.mjs` to check results and keyboard navigation.
+
+The globe at the bottom of the sidebar shows the current language. US and UK English work offline. The four other languages use Google Translate on the published site.
+
+### Article layout
+
+The sidebar groups guides into eight topics. Each topic opens and closes independently. **View all** opens the complete directory. Keep a hanging indent on subentries so their position is clear even when text wraps. The active group opens automatically. Longer outlines group sections by topic, too. Wide screens show the article outline on the right. Smaller windows put it in **Contents** above the text.
+
+The highlighted entry tracks your position. A check appears once you have spent time on a section and reached its last lines. The browser saves those checks for this guide and build when local storage is available. Jumping to another heading leaves skipped entries unchecked.
+
+Use one short introduction. Put the action or reading in the heading. Use numbered steps for a sequence and tables for comparing values. Keep captions with screenshots and place sources last. Group long articles in `src/page-groups.json` without changing section IDs. Use `src/handbook.py` for the directory and section outline. The reader in `src/handbook.js` tracks the current heading as you scroll. Keep all sections in one continuous guide. Preserve native links and the complete document for search and print.
+
+Use Barlow Extra Bold for titles and section headings, Roboto for body text, Roboto Condensed for compact labels and italic Roboto for captions and medication classes. Shared layout and typography live in `src/handbook.css`. The slate and teal palette and the red night mode live in `src/palette.css`. Night mode dims screenshots and instrument displays on screen only. Keep the instrument displays independent.
+
+Run `python build.py` and `python scripts/check_wiki.py` after editing the source. The browser checks under `scripts/` use Playwright and Chromium.
+
+## Release history through v1.2.1
 
 Static reference site for ACM Extended. The existing Python builder produces self-contained HTML pages in `docs/`, with offline search, inline styles and inline browser scripts.
 
@@ -18,7 +66,7 @@ Eight longer articles now use 25 parent topics with indented subsections and a s
 
 There are 71 short labels above existing explanations. Related plain explanations can share columns on wide screens; caution and in-game notes use quiet, labeled callouts. Prose has a shorter reading width, while tables, figures and interactive references retain their available space. The subsection indent shrinks on phones.
 
-Forty-four standalone source notes now use optional disclosures. Treatment information and slideshow instructions stay visible, and the build does not add disclosures inside existing disclosures. Section headings gain a copy-link button with a selectable-text fallback if clipboard access fails. Existing search, glossary, print and reference controls remain included.
+Forty-four standalone source notes now use optional disclosures. Treatment information and slideshow instructions stay visible, and the build does not add disclosures inside existing disclosures. Section headings keep their IDs so the outline and saved links still open the right section. Existing search, glossary, print and reference controls remain included.
 
 The full article-content comparison preserved the original text, 899 article anchors, links, 161 tables and 137 controls. The build and structural/link checks pass. A fresh browser preview was blocked by the available browser security policy, so visual, mobile and clipboard verification remains outstanding. [SOURCE-REVIEW.md](SOURCE-REVIEW.md) inventories the existing source pins and the remaining source-review work. This layout update does not change game values or claim a new mod review.
 
@@ -28,7 +76,7 @@ The full article-content comparison preserved the original text, 899 article anc
 - `src/_pillar.css`: base palette and layout
 - `src/visual-reference.css`: quiet glossary terms, visual cards, calculations and procedure layouts
 - `src/page-groups.json` and `src/reading_layout.py`: parent topics, subsection hierarchy and optional source notes
-- `src/reading-layout.css` and `src/reading-layout.js`: prose layout, subsection rails and copy-section links
+- `src/reading-layout.css` controls the text layout and subsection rails
 - `src/infusion-ranges.json`: dose, rate and risk explanations for all 18 infusion agents
 - `src/infusion_guide.py`: static infusion guide renderer
 - `src/infusion-guide.js` and `src/infusion-guide.css`: filtering and shared heading styling

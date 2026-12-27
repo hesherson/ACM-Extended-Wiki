@@ -1,0 +1,76 @@
+/* The same disk makes both icons. The mask lets the button show through. */
+@media screen {
+  #nightBtn .theme-sky {color:var(--warning);pointer-events:none}
+  #nightBtn .theme-disc, #nightBtn .theme-rays {transform-origin:16px 16px}
+  #nightBtn .theme-cutout {transform:translate(13px,-13px)}
+  #nightBtn .theme-stars {opacity:0;transform:translate(-3px,4px) scale(.45);transform-origin:21px 11px}
+  .night #nightBtn .theme-sky {color:var(--heading)}
+  .night #nightBtn .theme-rays {opacity:0;transform:rotate(45deg) scale(.5)}
+  .night #nightBtn .theme-disc {transform:translate(-1px,1px) scale(1.55)}
+  .night #nightBtn .theme-cutout, .night #nightBtn .theme-stars {transform:none}
+  .night #nightBtn .theme-stars {opacity:1}
+}
+
+@media screen and (prefers-reduced-motion:no-preference) {
+  /* Animate the palette once at the root. Components inherit the same colors
+     without overriding their own transitions, including disclosure height. */
+  @property --page-bg       {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --panel-bg      {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --card-bg       {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --raised-bg     {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --heading       {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --text          {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --muted         {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --label         {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --link-ink      {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --active-bg     {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --rule          {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --rule-2        {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --control-edge  {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --safe          {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --warning       {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --danger        {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --bad-ink       {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --chart-compare {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --chart-other   {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --chart-grid    {syntax:"<color>";inherits:true;initial-value:transparent}
+  @property --accent-rgb    {syntax:"<number>#";inherits:true;initial-value:0,0,0}
+  @property --fill-rgb      {syntax:"<number>#";inherits:true;initial-value:0,0,0}
+  @property --scrim-rgb     {syntax:"<number>#";inherits:true;initial-value:0,0,0}
+
+  html.theme-changing {
+    transition-property:--page-bg,--panel-bg,--card-bg,--raised-bg,
+      --heading,--text,--muted,--label,--link-ink,--active-bg,--rule,--rule-2,
+      --control-edge,--safe,--warning,--danger,--bad-ink,--chart-compare,
+      --chart-other,--chart-grid,--accent-rgb,--fill-rgb,--scrim-rgb;
+    transition-duration:.7s;
+    transition-timing-function:cubic-bezier(.32,0,.2,1)
+  }
+  .theme-changing #nightBtn {transition:background-color .7s}
+  .theme-changing #nightBtn .theme-sky {transition:color .7s}
+  .theme-changing #nightBtn :is(.theme-disc,.theme-cutout) {
+    transition:transform .66s cubic-bezier(.28,.05,.22,1)
+  }
+  .theme-changing #nightBtn .theme-rays,
+  .theme-changing.night #nightBtn .theme-stars {
+    transition:transform .42s .23s cubic-bezier(.2,.8,.2,1.1),opacity .32s .25s
+  }
+  .theme-changing.night #nightBtn .theme-rays,
+  .theme-changing #nightBtn .theme-stars {
+    transition:transform .32s ease-in,opacity .21s
+  }
+  .night #nightBtn .theme-stars path {
+    transform-origin:center;
+    transform-box:fill-box;
+    animation:theme-sparkle 3.6s ease-in-out infinite alternate
+  }
+  .night #nightBtn .theme-stars path:nth-child(2) {animation-delay:-2.7s}
+  .night #nightBtn .theme-stars path:nth-child(3) {animation-delay:-4.6s}
+  @keyframes theme-sparkle {
+    from {transform:translateY(.6px) scale(.85);opacity:.74}
+    to {transform:translateY(-.8px) scale(1.04);opacity:1}
+  }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  #nightBtn {transition:none}
+}

@@ -1,0 +1,150 @@
+{
+  "commit": "33f73f1a6118d9eedab187add803bf29eb6632b2",
+  "sources": {
+    "volume": {
+      "file": "addons/acm_extended/functions/fn_oxygenDelivery.sqf",
+      "blocks": [
+        {
+          "first": 65,
+          "last": 69,
+          "code": "private _burnDeficit = (_unit getVariable [\"ACM_burns_EffectiveVolumeDeficitL\",0]) max 0;\nprivate _sepsisDeficit = (_unit getVariable [\"ACM_infection_EffectiveVolumeDeficitL\",0]) max 0;\nprivate _preloadTotal = (_total - _burnDeficit - _sepsisDeficit) max 0.1;\nprivate _volFrac = (_preloadTotal / _normal) min (missionNamespace getVariable [\"ACME_do2_preloadCeiling\", 1.1]);\nprivate _svFrac = _volFrac ^ (missionNamespace getVariable [\"ACME_do2_preloadExponent\", 1.6]);"
+        }
+      ]
+    },
+    "heart": {
+      "file": "addons/acm_extended/functions/fn_oxygenDelivery.sqf",
+      "blocks": [
+        {
+          "first": 105,
+          "last": 109,
+          "code": "private _hr     = _unit getVariable [\"ace_medical_heartRate\", 75];\nprivate _hrRef  = (missionNamespace getVariable [\"ACME_do2_refHR\", 75]) max 20;\nprivate _comp   = missionNamespace getVariable [\"ACME_do2_hrCompEfficiency\", 0.4];\nprivate _hrFrac = 1 + (((_hr / _hrRef) - 1) * _comp);\n_hrFrac = (_hrFrac max 0.3) min (missionNamespace getVariable [\"ACME_do2_hrCompCeiling\", 1.35]);"
+        },
+        {
+          "first": 122,
+          "last": 128,
+          "code": "private _co = _svFrac * _hrFrac;\n\n// normalized so a healthy casualty reads 1.0 rather than 0.97.\nprivate _ref = (missionNamespace getVariable [\"ACME_do2_refSaO2\", 0.97]) max 0.01;\nprivate _do2 = (_hbConc * _sao2 * _co) / _ref;\n\n_do2 max 0"
+        }
+      ]
+    },
+    "fluids": {
+      "file": "addons/acm_extended/functions/fn_oxygenDelivery.sqf",
+      "blocks": [
+        {
+          "first": 31,
+          "last": 36,
+          "code": "private _blood  = _unit getVariable [\"ACM_circulation_Blood_Volume\", 6];\nprivate _saline = _unit getVariable [\"ACM_circulation_Saline_Volume\", 0];\nprivate _plasma = _unit getVariable [\"ACM_circulation_Plasma_Volume\", 0];\nprivate _normal = (missionNamespace getVariable [\"ACME_do2_normalVolume\", 6]) max 0.1;\n\nprivate _total = (_blood + _saline + _plasma) max 0.1;"
+        },
+        {
+          "first": 40,
+          "last": 56,
+          "code": "private _now = CBA_missionTime;\nprivate _anchor = _unit getVariable [\"ACME_do2_dilution\", []];\nprivate _missingAnchor = !(_anchor isEqualType [] && {count _anchor == 3});\nif (_missingAnchor) then {_anchor = [_saline, _saline, _now];};\n_anchor params [\"_previousEffective\", \"_previousActual\", \"_at\"];\nprivate _half = (missionNamespace getVariable [\"ACME_do2_crystalloidHalfLife\", 1200]) max 1;\nprivate _dilEff = (_previousEffective max 0) * (2 ^ (-((_now - _at) max 0) / _half));\nif (_saline < _previousActual && {_previousActual > 0}) then {\n    _dilEff = _dilEff * (_saline / _previousActual);\n};\n_dilEff = (_dilEff + ((_saline - _previousActual) max 0)) max 0 min (_saline max 0);\nif (local _unit && {(_missingAnchor && {_saline > 0}) || {_saline != _previousActual}}) then {\n    _unit setVariable [\"ACME_do2_dilution\", [_dilEff, _saline, _now], true];\n};\nprivate _effTotal = (_blood + _dilEff + _plasma) max 0.1;\nprivate _hbConc = (_blood / _effTotal) min 1;\nprivate _sao2   = ((_unit getVariable [\"ace_medical_spo2\", 97]) / 100) max 0 min 1;"
+        }
+      ]
+    },
+    "vent": {
+      "file": "addons/acm_extended/functions/fn_oxygenDelivery.sqf",
+      "blocks": [
+        {
+          "first": 82,
+          "last": 99,
+          "code": "private _ventDriving = (_unit getVariable [\"ACME_vent_connected\", false])\n    && {_unit getVariable [\"ACME_vent_driving\", false]};\nprivate _ppvOn = _ventDriving || {[_unit] call ACME_fnc_bvmVentilating};      // (manual breaths: positive pressure only while the bag is squeezed)\nif (_ppvOn) then {\n    // 1 when full, rising toward 0 as the tank empties.\n    private _emptiness = 1 - ((_volFrac / (missionNamespace getVariable [\"ACME_do2_preloadCeiling\", 1.1])) min 1);\n    private _maxPen = missionNamespace getVariable [\"ACME_ppv_maxPreloadPenalty\", 0.35];\n    private _onset  = missionNamespace getVariable [\"ACME_ppv_onsetEmptiness\", 0.12];\n    private _pen = linearConversion [_onset, 1, _emptiness, 0, _maxPen, true];\n    // PEEP and a high mean airway pressure make it worse. read the set PEEP if the vent is driving.\n    private _peep = 5;\n    if (_ventDriving) then {\n        private _effective = [_unit] call ACME_fnc_ventEffectiveSettings;\n        _peep = if (_effective select 0) then {_effective select 5} else {_unit getVariable [\"ACME_vent_peep\", 5]};\n    };\n    _pen = _pen * (linearConversion [5, 15, _peep, 1, (missionNamespace getVariable [\"ACME_ppv_peepMaxMult\", 1.5]), true]);\n    _svFrac = _svFrac * ((1 - _pen) max 0.25);\n};"
+        }
+      ]
+    },
+    "arrest": {
+      "file": "addons/circulation/functions/fnc_bloodLossArrest.sqf",
+      "blocks": [
+        {
+          "first": 4,
+          "last": 22,
+          "code": "params [\"_patient\",\"_volume\"];\nif (!ACM_CUSTOM_BLOOD_LOSS_ARREST) exitWith {_volume < BLOOD_VOLUME_CLASS_4_HEMORRHAGE};\nprivate _chance = ACM_BLOOD_LOSS_CHANCE max 0 min 1;\nif (_chance <= 0) exitWith {false};\nprivate _threshold = ACM_BLOOD_LOSS_THRESHOLD max 0.30 min 0.50;\nprivate _start = DEFAULT_BLOOD_VOLUME - DEFAULT_BLOOD_VOLUME * _threshold;\nif (_volume >= _start) exitWith {false};\nif (_chance >= 1) exitWith {true};\n\nprivate _roll = _patient getVariable [QGVAR(bloodLossArrestRoll),-1];\nif (_roll < 0) then {\n    _roll = random 1;\n    _patient setVariable [QGVAR(bloodLossArrestRoll),_roll,true];\n};\n// At the 50% endpoint there is no remaining escalation interval.\nprivate _risk = if (_start > BLOOD_VOLUME_FATAL) then {\n    linearConversion [_start,BLOOD_VOLUME_FATAL,_volume,_chance,1,true]\n} else {_chance};\n_roll < _risk"
+        }
+      ]
+    },
+    "map": {
+      "file": "addons/acm_extended/functions/fn_tbiGetMAP.sqf",
+      "blocks": [
+        {
+          "first": 15,
+          "last": 18,
+          "code": "    _bp params [\"_dia\", \"_sys\"];\n    _dia + ((_sys - _dia) / 3)\n};\nmissionNamespace getVariable [\"ACME_tbi_defaultMAP\", 70]"
+        }
+      ]
+    },
+    "factor": {
+      "file": "addons/acm_extended/functions/fn_permHypoBleedMult.sqf",
+      "blocks": [
+        {
+          "first": 23,
+          "last": 34,
+          "code": "params [\"_unit\"];\nif (isNil \"_unit\" || {isNull _unit}) exitWith { 1 };\nif !(missionNamespace getVariable [\"ACME_sys_permHypo\", true]) exitWith { 1 };\n\nprivate _map = [_unit] call ACME_fnc_tbiGetMAP;\nif (isNil \"_map\" || {!(_map isEqualType 0)} || {_map <= 0}) exitWith { 1 };\n\nprivate _ref = (missionNamespace getVariable [\"ACME_permHypo_refMAP\", 70]) max 1;\nprivate _lo  = missionNamespace getVariable [\"ACME_permHypo_multMin\", 0.55];\nprivate _hi  = missionNamespace getVariable [\"ACME_permHypo_multMax\", 2.0];\n\n((_map / _ref) max _lo) min _hi"
+        }
+      ]
+    },
+    "bleed": {
+      "file": "addons/circulation/functions/fnc_getBloodVolumeChange.sqf",
+      "blocks": [
+        {
+          "first": 89,
+          "last": 94,
+          "code": "private _acmePermHypo = [_unit] call ACME_fnc_permHypoBleedMult;\nif (_acmePermHypo != 1) then {\n    _bloodLoss = _bloodLoss * _acmePermHypo;\n    _internalBleeding = _internalBleeding * _acmePermHypo;\n    _unit setVariable [\"ACME_permHypo_bleedMult\", _acmePermHypo, false];\n};"
+        }
+      ]
+    },
+    "effective": {
+      "file": "addons/acm_extended/functions/fn_debugMenuClinical.sqf",
+      "blocks": [
+        {
+          "first": 412,
+          "last": 418,
+          "code": "private _normalBlood = missionNamespace getVariable [\"ACME_hypo_bloodNormal\", 6];\nprivate _circ = _patient getVariable [\"ace_medical_bloodVolume\", _patient getVariable [\"ACME_circulatingVolume\", _normalBlood]];\nprivate _blood = _patient getVariable [\"ACM_circulation_Blood_Volume\", _normalBlood];\nprivate _plasma = _patient getVariable [\"ACM_circulation_Plasma_Volume\", 0];\nprivate _cryst = _patient getVariable [\"ACM_circulation_Saline_Volume\", 0];\nprivate _over = _patient getVariable [\"ACM_circulation_Overload_Volume\", 0];\nprivate _eff = ((_blood + (_plasma * 0.3) - _over) min _normalBlood) max 0;"
+        }
+      ]
+    },
+    "convert": {
+      "file": "addons/circulation/functions/fnc_getBloodVolumeChange.sqf",
+      "blocks": [
+        {
+          "first": 716,
+          "last": 733,
+          "code": "if (_bloodVolume < 6) then {\n    private _conversionRateModifier = ([1,2] select (_freshBloodEffectiveness > 0.83));\n    if (_plasmaVolume + _plasmaVolumeChange > 0) then {\n        private _leftToConvert = _plasmaVolume + _plasmaVolumeChange;\n        private _conversionRate = (_deltaT * (0.003 * _conversionRateModifier)) min _leftToConvert;\n\n        _plasmaVolumeChange = _plasmaVolumeChange - _conversionRate;\n        _bloodVolumeChange = _bloodVolumeChange + _conversionRate;\n    };\n\n    if (_salineVolume + _salineVolumeChange > 0) then {\n        private _leftToConvert = _salineVolume + _salineVolumeChange;\n        private _conversionRate = (_deltaT * (0.0007 * _conversionRateModifier)) min _leftToConvert;\n\n        _salineVolumeChange = _salineVolumeChange - _conversionRate;\n        _bloodVolumeChange = _bloodVolumeChange + _conversionRate;\n    };\n};"
+        }
+      ]
+    },
+    "capacity": {
+      "file": "addons/circulation/functions/fnc_getBloodVolumeChange.sqf",
+      "blocks": [
+        {
+          "first": 745,
+          "last": 763,
+          "code": "private _plasmaSpaceRemaining = DEFAULT_BLOOD_VOLUME;\nprivate _salineSpaceRemaining = DEFAULT_BLOOD_VOLUME;\n\n_bloodVolume = 0 max _bloodVolume + _bloodVolumeChange min DEFAULT_BLOOD_VOLUME;\n_fluidOverloadChange = _fluidOverloadChange + ((_bloodVolume + _bloodVolumeChange) - DEFAULT_BLOOD_VOLUME);\n\n_plasmaSpaceRemaining = _plasmaSpaceRemaining - _bloodVolume;\n_salineSpaceRemaining = _salineSpaceRemaining - _bloodVolume;\n\n_plasmaVolume = 0 max _plasmaVolume + _plasmaVolumeChange min DEFAULT_BLOOD_VOLUME;\n_fluidOverloadChange = _fluidOverloadChange + ((_plasmaVolume + _plasmaVolumeChange) - _plasmaSpaceRemaining);\n\n_plasmaVolume = 0 max (_plasmaVolume min _plasmaSpaceRemaining);\n_salineSpaceRemaining = _salineSpaceRemaining - _plasmaVolume;\n\n_salineVolume = 0 max _salineVolume + _salineVolumeChange min DEFAULT_BLOOD_VOLUME;\n_fluidOverloadChange = _fluidOverloadChange + ((_salineVolume + _salineVolumeChange) - _salineSpaceRemaining);\n\n_salineVolume = 0 max (_salineVolume min _salineSpaceRemaining);"
+        },
+        {
+          "first": 775,
+          "last": 790,
+          "code": "private _excess   = (_acmeRawTotal - DEFAULT_BLOOD_VOLUME) max 0;  // liters over capacity.\nprivate _deadband = missionNamespace getVariable [\"ACME_edema_deadband\", 0.2];  // 200 ml of grace before edema.\nprivate _overCap  = missionNamespace getVariable [\"ACME_edema_overloadCap\", 1.5];  // the plateau ceiling, in liters.\nprivate _accrue   = missionNamespace getVariable [\"ACME_edema_accrueScale\", 1.0];  // the over-fill into edema gain.\nprivate _taperPS  = missionNamespace getVariable [\"ACME_edema_taperPerSec\", 0.01];  // the clear rate, in liters per second.\nprivate _prevExc  = _unit getVariable [\"ACME_edema_prevExcess\", _excess];\n_unit setVariable [\"ACME_edema_prevExcess\", _excess, false];\n\nif (_excess > _deadband && {_excess > (_prevExc + 0.00001)}) then {\n    // actively over-filling past the dead-band. accrue in proportion to how fast we are going over, then plateau.\n    private _rise = ((_excess - (_prevExc max _deadband)) max 0) * _accrue;\n    _fluidOverload = ((_fluidOverload + _rise) max 0) min _overCap;\n} else {\n    // not actively over-filling, or under the dead-band. always taper toward 0.\n    _fluidOverload = (_fluidOverload - (_deltaT * _taperPS)) max 0;\n};"
+        }
+      ]
+    },
+    "fluid-inputs": {
+      "file": "addons/circulation/functions/fnc_getBloodVolumeChange.sqf",
+      "blocks": [
+        {
+          "first": 455,
+          "last": 468,
+          "code": "                private _admitted = _bagChange * _fluidPassRatio;\n                // One downstream device warms whichever connected fluid actually entered circulation.\n                // Held primary/reserve bags add no heat, and an infusion carrier is warmed only once.\n                if (_warmedFlag && {_type != \"FBTK\"} && {_admitted > 0}) then {\n                    _warmthAdd = _warmthAdd + ((_admitted / 1000) * _warmerTempPerLiter);\n                };\n                if (_type != \"FBTK\") then {\n                    [_unit, _targetBodyPart, _acmeBagIndex, _acmeOriginalBag, _bagChange, _admitted, _deltaT] call ACME_fnc_fluidCommit;\n                };\n                if (_type == \"FBTK\") then {\n                    _bagVolumeRemaining = (_bagVolumeRemaining + _bagChange) min _originalVolume;\n                } else {\n                    _bagVolumeRemaining = _bagVolumeRemaining - _bagChange;\n                };"
+        },
+        {
+          "first": 470,
+          "last": 513,
+          "code": "                switch (_type) do {\n                    case \"ACME_Propofol\": {\n                        // Lipid emulsion delivers medication through fluidCommit.\n                        // It is not resuscitation saline, plasma, or blood and must\n                        // never enter the incompatible-blood fallback below.\n                    };\n                    case \"Plasma\": {\n                        _plasmaVolumeChange = _plasmaVolumeChange + (_admitted / 1000);\n                        _plateletCountChange = _plateletCountChange + (_admitted / 600);\n                    };\n                    case \"PlasmaLyte\": {\n                        // balanced crystalloid. it behaves as saline for volume, so it resuscitates the dehydrated and hypovolaemic\n                        // patient, and it carries no platelets, protein or clotting factors, so it is not plasma. its acetate and\n                        // gluconate buffer reverses metabolic acidosis as it runs.\n                        // it reduces the metabolic component only. respiratory acidosis stays ventilation-driven, and fn_circhandle\n                        // reapplies the normal-saline hyperchloremic floor.\n                        _salineVolumeChange = _salineVolumeChange + (_admitted / 1000);\n                        // Acid/base state has one writer: ACME_fnc_circHandle on its one-second acid clock.\n                        // Blood-volume admission can occur in the ACE vital tick, so queue the balanced-fluid\n                        // buffering credit here instead of mutating metabolic/total acidosis a second time.\n                        private _credit = _unit getVariable [\"ACME_plasmaLyteAcidCredit\", 0];\n                        _credit = _credit + (_admitted * (missionNamespace getVariable [\"ACME_plasmaLyte_acidosisPerMl\", 0.0008]));\n                        _unit setVariable [\"ACME_plasmaLyteAcidCredit\", _credit, false];\n                    };\n                    case \"Saline\": {\n                        _salineVolumeChange = _salineVolumeChange + (_admitted / 1000);\n\n                        // ACME_fnc_salineAcidosisTrack handles the ns chloride-load accounting. that watcher observes real IV_Bags\n                        // volume loss after ACM's final drainer runs, so normal ACM saline bags and ACME medication-carrier saline are\n                        // both credited without depending on this override winning compile order.\n                    };\n                    case \"FBTK\": {\n                        _bloodVolumeChange = _bloodVolumeChange - (_admitted / 1000);\n                        _plateletCountChange = _plateletCountChange - (_admitted / 2000);\n                    };\n                    default {\n                        if ((toLowerANSI _type) in keys ACME_infusion_premixedByType) then {\n                            _salineVolumeChange = _salineVolumeChange + (_admitted / 1000);\n                        } else {\n                        if ([GET_BLOODTYPE(_unit), _bloodType] call EFUNC(circulation,isBloodTypeCompatible) && {_type == \"Blood\" || (_type == \"FreshBlood\" && {_uniqueFreshBloodEntry select 3})}) then {\n                            _bloodVolumeChange = _bloodVolumeChange + (_admitted / 1000);\n\n                            _transfusedBloodVolumeChange = _transfusedBloodVolumeChange + (_admitted / 1000);\n"
+        },
+        {
+          "first": 524,
+          "last": 535,
+          "code": "                        } else {\n                            _salineVolumeChange = _salineVolumeChange + (_admitted / 1000);\n\n                            _plateletCountChange = _plateletCountChange - (_admitted / 1000);\n\n                            _reactionBloodVolumeChange = _reactionBloodVolumeChange + (_admitted / 1000);\n\n                            _freshBloodEffectiveness = 0;\n                        };\n                        };\n                    };\n                };"
+        }
+      ]
+    }
+  }
+}

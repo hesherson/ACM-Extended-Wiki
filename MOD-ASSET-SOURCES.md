@@ -1,4 +1,22 @@
-# Mod artwork and IV controls
+# ACM Extended v1.5 game captures
+
+The 22 WebP files in `src/img/game/` are 1920 × 1080 Arma 3 screenshots. CSS focuses some inline previews on the controls. Selecting a preview opens the full frame and shows the capture build.
+
+| Capture | Files | Subject |
+| --- | --- | --- |
+| Testing Zone B451 | examination, pressure, gloves, oxygen, bagging | Exam menu, direct pressure, gloves, oxygen cylinder and BVM |
+| Testing Zone B451 | iv-tray, y-set, clamp | IV placement, transfusion menu and roller clamp |
+| Testing Zone B451 | lifepak, tempus, seal, scope, emma, ventway | Monitors, airway, chest and ventilation controls |
+| Testing Zone B451 | wrap, card, tow, carrier, sked | HPMK-I, SKED and Talon II |
+| LifeWarmer test B455 | warmer-off, warmer-on, warmer-battery | Staged and running controllers and battery |
+
+The [v1.5.0 B455 source](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) defines the procedures. The IV viewer reuses the original 15 frames of the 18G catheter.
+
+## Fluid inventory art
+
+The whole blood, plasma and saline icons in `src/img/mod/fluid_*.png` are exports of the ACE medical treatment inventory artwork. The fresh blood and PlasmaLyte-A icons come from the B455 circulation and ACME item textures. The wiki displays the five icons in fixed size slots.
+
+## Mod artwork and IV controls
 
 Original game textures from [hesherson/ACM-Extended](https://github.com/hesherson/ACM-Extended/tree/abf6253d4876b4a7a5563f84a3b060de53a0290d), revision `abf6253d4876b4a7a5563f84a3b060de53a0290d`.
 
@@ -187,3 +205,7 @@ All PNGs are in `src/img/syringes/`. Component images are 1024 × 1024 RGBA; ass
 Layer composition keeps the backbit fixed behind the plunger and the barrel fixed in front. Full 10 mL plunger travel is 256 pixels on the original 1024-pixel canvas, calculated from the native 10.5-unit travel divided by the 42-unit image height. The 1 mL travel is approximately 248.69 pixels, following the carousel's 10.2/10.5 scale. The plunger moves downward from the zero-volume position as the syringe fills. A viewport must allow room below the original square so the fully withdrawn thumb rest is visible.
 
 Geometry was checked against the same revision's `SyringeDraw_Dialog.hpp`, `SyringeDraw_defines.hpp` and `fn_skCarouselRender.sqf`. The images show original game equipment; any website dose markers or fill colors are explanatory overlays. All eight decoded PNGs were inspected visually.
+
+## Ventway Sparrow
+
+The Ventway tour uses the [B455 panel textures](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/ui/vent) for the housing, dial and screen icons. The oxygen icon comes from the breathing addon. The original PAA textures were decoded with ImageToPAA and stored as lossless WebP with transparency. The existing in game screenshot remains in the setup instructions. Values in the interactive panel are illustrative.

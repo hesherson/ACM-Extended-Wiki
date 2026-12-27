@@ -139,6 +139,10 @@
     const cursor = root.querySelector('.rhythm-cursor');
     const guide = root.querySelector('.rhythm-guide');
     const dot = root.querySelector('.rhythm-dot');
+    // Keep a selected sample readable when the column changes width.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => api.sizeChartMarkers(svg, [dot])).observe(svg);
+    }
     const bubble = root.querySelector('.rhythm-bubble');
     const readout = root.querySelector('[data-rhythm-readout]');
     root.querySelector('.rhythm-inspector').hidden = false;

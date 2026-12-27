@@ -9,8 +9,35 @@ const screenshotDir=process.env.WIKI_SCREENSHOT_DIR;
 const capture=(locator,name)=>screenshotDir?locator.screenshot({path:resolve(screenshotDir,name)}):Promise.resolve();
 const errors=[];page.on('pageerror',error=>errors.push(error.message));
 const visit=file=>page.goto(pathToFileURL(resolve(root,'docs',file+'.html')).href);
+const language=page.locator('#wiki-language');
+const currentLanguage=language.locator('[data-language-current]');
+const languages=page.locator('[data-language-picker] button[data-language]');
+const night=page.locator('#nightBtn');
+const articleColors=()=>page.locator('main .lede').evaluate(text=>({
+ background:getComputedStyle(document.body).backgroundColor,
+ text:getComputedStyle(text).color
+}));
+const checkLanguage=async (locale,label)=>{
+ assert.equal(await currentLanguage.textContent(),label);
+ assert.equal(await currentLanguage.getAttribute('lang'),locale);
+ assert.equal(await page.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),locale);
+ assert.equal(await page.locator('html').getAttribute('lang'),locale);
+};
+const chooseLanguage=async locale=>{
+ if(!await languages.first().isVisible())await language.click();
+ await page.locator('button[data-language="'+locale+'"]').click();
+ assert(!await languages.first().isVisible(),'Selecting a language closes the list immediately');
+};
+const checkFooter=async ()=>{
+ const globe=await language.boundingBox(),moon=await night.boundingBox();
+ const screen=page.viewportSize();
+ assert(globe && moon && globe.x>=0 && moon.x+moon.width<=screen.width+1);
+ assert(Math.abs(globe.y-moon.y)<2 && globe.x+globe.width<=moon.x+1,'Language and night mode must share a row');
+ assert(globe.y>screen.height*.8 && globe.y+globe.height<=screen.height+1,'Language must stay at the foot of the sidebar');
+};
 const loadImages=async selector=>{
  for(const image of await page.locator(selector).all()){
+  await image.evaluate(img => {const panel=img.closest('details');if(panel)panel.open=true;});
   await image.scrollIntoViewIfNeeded();
   await image.evaluate(async image=>{await image.decode()});
  }
@@ -26,16 +53,48 @@ try{
  const heartTerms=await fields.locator('[name="heartRate"]').evaluate(el=>[...el.closest('label').querySelectorAll('.gl')].map(term=>term.getBoundingClientRect().y));
  assert(Math.max(...heartTerms)-Math.min(...heartTerms)<2,'Heart-rate glossary words must not become separate rows');
  await capture(page.locator('[data-do2-calculator]'),'review-calculator-fixed.png');
- const language=page.locator('#wiki-language');
- assert.deepEqual(await language.locator('option').evaluateAll(options=>options.map(option=>option.value)),['en-US','en-GB','de','fr','es','ru']);
- await language.selectOption('en-GB');await page.locator('[data-language-apply]').click();
- assert.equal(await page.locator('html').getAttribute('lang'),'en-GB');
- assert((await page.locator('#spo2-and-poor-perfusion').textContent()).includes('hypovolaemia'));
- await language.selectOption('en-US');await page.locator('[data-language-apply]').click();
- assert.equal(await page.locator('html').getAttribute('lang'),'en-US');
- assert((await page.locator('#spo2-and-poor-perfusion').textContent()).includes('hypovolemia'));
- await language.selectOption('de');assert(await page.locator('[data-language-apply]').isDisabled(),'Local preview must not claim to translate unpublished content');
- assert((await page.locator('[data-language-note]').textContent()).includes('published website'));
+ await checkFooter();
+ assert(await language.locator('svg').isVisible());
+ assert(await night.locator('svg').isVisible());
+ await checkLanguage('en-US','English (US)');
+ await language.click();
+ assert.deepEqual(await languages.evaluateAll(buttons=>buttons.map(b=>b.dataset.language)),['en-US','en-GB','de','fr','es','ru']);
+ assert.equal(await page.locator('button[data-language]:disabled').count(),4);
+ assert.match(await page.locator('[data-language-note]').innerText(),/published website/);
+ await chooseLanguage('en-GB');
+ await checkLanguage('en-GB','English (UK)');
+ assert((await page.locator('[data-do2-calculator]').textContent()).includes('haemoglobin'));
+ await chooseLanguage('en-US');
+ await checkLanguage('en-US','English (US)');
+ assert((await page.locator('[data-do2-calculator]').textContent()).includes('hemoglobin'));
+ await page.setViewportSize({width:320,height:640});
+ await page.locator('#navBtn').click();
+ await checkFooter();
+ await language.click();
+ await page.keyboard.press('Escape');
+ assert(!await languages.first().isVisible());
+ assert.equal(await page.locator('#navBtn').getAttribute('aria-expanded'),'true','Escape should first dismiss the language list');
+ await chooseLanguage('en-GB');
+ await checkLanguage('en-GB','English (UK)');
+ const dayColors=await articleColors();
+ await night.click();
+ assert.equal(await night.getAttribute('aria-pressed'),'true');
+ const nightColors=await articleColors();
+ assert.equal(nightColors.background,'rgb(0, 0, 0)','Night mode needs a black page background');
+ assert.notEqual(nightColors.text,dayColors.text,'The moon button must change the article text color');
+ const [red,green,blue]=nightColors.text.match(/\d+/g).map(Number);
+ assert(red>Math.max(green,blue)*1.25,'Article text should shift to warm red in night mode');
+ await page.reload();
+ assert.equal(await night.getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await articleColors(),nightColors,'Night colors must survive a reload');
+ await page.locator('#navBtn').click();
+ await checkLanguage('en-GB','English (UK)');
+ await night.click();
+ assert.equal(await night.getAttribute('aria-pressed'),'false');
+ assert.deepEqual(await articleColors(),dayColors,'The moon button must restore the original palette');
+ await chooseLanguage('en-US');
+ await page.keyboard.press('Escape');
+ await page.setViewportSize({width:1905,height:1050});
 
  await page.route('https://wiki.example.test/**',route=>{
   const path=new URL(route.request().url()).pathname.slice(1)||'index.html';
@@ -44,15 +103,15 @@ try{
  await page.addInitScript(()=>{window.__opened=[];window.open=(...args)=>{window.__opened.push(args);return null;};});
  await page.goto('https://wiki.example.test/oxygen.html#spo2-and-poor-perfusion');
  for(const locale of ['de','fr','es','ru']){
-  await language.selectOption(locale);await page.locator('[data-language-apply]').click();
+  await chooseLanguage(locale);
   const args=await page.evaluate(()=>window.__opened.at(-1));const url=new URL(args[0]);
   assert.equal(url.origin,'https://translate.google.com');assert.equal(url.searchParams.get('tl'),locale);
   assert.equal(url.searchParams.get('u'),'https://wiki.example.test/oxygen.html#spo2-and-poor-perfusion');
-  assert(args[2].includes('noopener'));assert.equal(await page.locator('html').getAttribute('lang'),'en-US');
+  assert(args[2].includes('noopener'));await checkLanguage('en-US','English (US)');
  }
- await language.selectOption('en-GB');await page.locator('[data-language-apply]').click();
+ await chooseLanguage('en-GB');
  await page.goto('https://wiki.example.test/ventilator.html');
- assert.equal(await language.inputValue(),'en-GB');assert.equal(await page.locator('html').getAttribute('lang'),'en-GB');
+ await checkLanguage('en-GB','English (UK)');
  assert(await page.locator('.gl[data-t="vti"]').count()>0);
  assert(await page.locator('.gl[data-t="vte"]').count()>0);
  await page.goto('https://wiki.example.test/circulation.html');

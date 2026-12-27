@@ -1,0 +1,84 @@
+/* References stay in the sentence. Their source opens in a local reader. */
+.main button[data-code-path] {
+  appearance:none;display:inline;padding:0;margin:0;min-height:0;border:0;
+  background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;
+  text-transform:inherit;text-decoration:underline dotted 1px;text-underline-offset:.21em;
+  cursor:pointer;white-space:normal;overflow-wrap:anywhere
+}
+.main button[data-code-path]:is(:hover,:focus-visible) {
+  text-decoration-style:solid;text-decoration-thickness:2px
+}
+html:has(dialog.code-view[open]) {overflow:hidden}
+dialog.code-view {
+  box-sizing:border-box;max-width:none;max-height:none;width:min(76rem,94vw);height:88vh;height:88dvh;
+  margin:auto;padding:0;border:1px solid var(--rule-2);border-radius:0;overflow:hidden;
+  color:var(--text);background:var(--page-bg);font:400 1rem/1.4 Roboto,sans-serif
+}
+dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.code-view::backdrop {background:rgba(var(--scrim-rgb),.8)}
+.code-view [hidden] {display:none}
+.code-view :is(header,.code-tools) {
+  display:flex;align-items:center;gap:.5rem;padding:.8rem 1.15rem;background:var(--panel-bg);
+  border-bottom:1px solid var(--rule)
+}
+.code-view header {justify-content:space-between;gap:1rem;padding-block:1rem}
+.code-view header>div {min-width:0;overflow-wrap:anywhere}
+.code-view #codeName {display:block;font-size:1.15rem;font-weight:600;color:var(--heading)}
+.code-view .code-path {color:var(--muted);font-size:.85rem;margin-top:.1rem}
+.code-view :is(button,label) {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  height:2.6rem;min-width:2.6rem;border:1px solid var(--rule-2);border-radius:0;
+  padding:0 .8rem;color:var(--heading);font:500 .93rem/1.1 Roboto,sans-serif;background:var(--raised-bg)
+}
+.code-view button {cursor:pointer}
+.code-view button:disabled {opacity:.5;cursor:default}
+.code-view button:is(:enabled:hover,[aria-pressed=true]) {
+  color:var(--link-ink);border-color:var(--accent);background:var(--active-bg)
+}
+.code-view button:focus-visible,.code-view pre:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.code-view .code-tools label {flex:1;min-width:0;gap:.35rem;background:var(--page-bg);border-color:var(--control-edge)}
+.code-view .code-tools label:focus-within {border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.code-view input[type=search] {
+  flex:1;width:100%;min-width:0;height:100%;font:400 1rem Roboto,sans-serif;
+  padding:0;background:none;border:0;outline:none;color:var(--heading)
+}
+.code-view input::placeholder {color:var(--muted)}
+.code-view output {color:var(--label);font-size:.85rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.code-view button:has(svg) {padding:0}
+.code-view button svg {width:1.15rem;height:1.15rem;stroke:currentColor;stroke-width:1.75;fill:none}
+.code-status {padding:1rem 1.15rem;color:var(--label)}
+.code-view pre {
+  position:relative;margin:0;padding:.7rem 0 1.5rem;border:0;max-height:none;overflow:auto;
+  overscroll-behavior:contain;scrollbar-gutter:stable;tab-size:4;
+  background:var(--page-bg);color:var(--text);font:400 .93rem/1.6 Consolas,'SFMono-Regular',monospace
+}
+.code-view pre code {
+  display:block;width:max-content;min-width:100%;box-sizing:border-box;
+  margin:0;padding:0;border:0;white-space:pre;font:inherit;background:none;color:inherit;
+  --gutter:calc(2.2rem + var(--digits)*1ch)
+}
+.code-view pre.wrap code {width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-view [data-line] {
+  display:block;position:relative;box-sizing:border-box;min-height:1.6em;
+  padding:0 .9rem 0 var(--gutter);white-space:inherit
+}
+.code-view [data-line]::before {
+  content:attr(data-line);position:absolute;left:0;top:0;
+  width:calc(var(--gutter) - 1.8rem);padding-right:.8rem;border-right:1px solid var(--rule);
+  box-sizing:content-box;text-align:right;user-select:none;color:var(--muted);font-variant-numeric:tabular-nums
+}
+.code-view [data-line].current {background:var(--active-bg);box-shadow:inset 3px 0 var(--accent);color:var(--heading)}
+.code-view [data-line].current::before {color:var(--link-ink)}
+.code-view mark {background:var(--accent);color:var(--page-bg);font:inherit;padding:0}
+@media (max-width:700px) {
+  dialog.code-view {width:100%;height:100vh;height:100dvh;border:0}
+  .code-view :is(header,.code-tools) {padding:.65rem;gap:.35rem}
+  .code-view #codeName {font-size:1rem}
+  .code-view .code-path {font-size:.8rem}
+  .code-view :is(button,label) {min-width:2.5rem;padding-inline:.55rem;height:2.75rem}
+  .code-view .code-tools label {min-width:0}
+  .code-view pre {font-size:.87rem}
+  .code-view pre code {--gutter:calc(1.6rem + var(--digits)*1ch)}
+  .code-view [data-line]::before {width:calc(var(--gutter) - 1.2rem);padding-right:.5rem}
+}
+@media print {dialog.code-view[open] {display:none}}

@@ -61,7 +61,7 @@ class Page(HTMLParser):
 
 def normalize(text):
     # Build dates and JSON object ordering are not content changes.
-    text = re.sub(r"Updated \d{4}-\d{2}-\d{2}", "Updated DATE", text)
+    text = re.sub(r"(Arma 3 game reference · )\d{2} \S+ \d{4}", r"\1DATE", text)
     def data(match):
         return "var " + match.group(1) + "=" + json.dumps(
             json.loads(match.group(2)), ensure_ascii=True, sort_keys=True,
@@ -89,7 +89,11 @@ for filename, page in pages.items():
         elif not target.is_file():
             errors.append(f"{filename}: missing target {href}")
         elif url.fragment and path in pages and unquote(url.fragment) not in pages[path].ids:
-            errors.append(f"{filename}: missing anchor {href}")
+            # The medication comparison route contains two distinct card IDs.
+            pair = unquote(url.fragment).split("+")
+            if not (path == "medications.html" and len(pair) == 2 and pair[0] != pair[1]
+                    and all(id.startswith("d-") and id in pages[path].ids for id in pair)):
+                errors.append(f"{filename}: missing anchor {href}")
 
 with tempfile.TemporaryDirectory(prefix="acme-wiki-check-") as scratch:
     clean = Path(scratch)

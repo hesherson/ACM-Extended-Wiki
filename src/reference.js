@@ -32,7 +32,7 @@
       var result = empty || !form.checkValidity() ? null : drip(values);
       out.error.hidden = !!result;
       if (!result) {
-        out.error.textContent = "Enter a valid value in every field. Clamp: 0 to 100%; maximum: 60 to 300 gtt/min; exponent: 1 to 4.";
+        out.error.textContent = "Check every field. Use a clamp position of 0 to 100%, a maximum of 60 to 300 gtt/min and an exponent of 1 to 4.";
         ["drops","rate","hourly","dose","duration"].forEach(function (key) { out[key].textContent = "Unavailable"; });
         return;
       }
@@ -56,13 +56,18 @@
     for (var parent = target; parent; parent = parent.parentElement) {
       if (parent.tagName === "DETAILS") parent.open = true;
     }
-    requestAnimationFrame(function () { target.scrollIntoView({ block: "start" }); });
+    requestAnimationFrame(function () {
+      // Medication selection replaces the card. All guide anchors stay in the article.
+      if (target.matches('.directory-ready .drug')) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else target.scrollIntoView({ block: "start" });
+    });
   }
   window.addEventListener("hashchange", revealAnchor);
   revealAnchor();
   var printDetails = [];
   window.addEventListener("beforeprint", function () {
-    printDetails = Array.from(document.querySelectorAll("details")).filter(function (d) { return !d.open; });
+    printDetails = Array.from(document.querySelectorAll("main details")).filter(function (d) { return !d.open; });
     printDetails.forEach(function (d) { d.open = true; });
   });
   window.addEventListener("afterprint", function () {
@@ -114,10 +119,16 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   "use strict";
   const api = window.ACMEWiki;
   const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
-  function medicationEffect(t,peak,hold,duration,route) {
+  function medicationEffect(t,peak,hold,duration,route,halfLife=0,episode="") {
     if (![t,peak,hold,duration].every(Number.isFinite) || peak<=0 || hold<0 ||
         duration<=peak+hold || !["iv","im"].includes(route)) return null;
-    if(t<0 || t>=duration) return 0;
+    if(t<0) return 0;
+    if(episode==="adenosine") return t>=15 ? 0 : t<1 ? t : t<2 ? 1 : 2**(-(t-2)/2);
+    if(halfLife>0 && t>=peak+hold) {
+      const fraction=2**(-(t-peak-hold)/halfLife);
+      return fraction<.001 ? 0 : fraction;
+    }
+    if(t>=duration) return 0;
     if(t>peak && t<peak+hold) return 1;
     const elapsed=t-peak-hold, elimination=duration-peak-hold;
     const value=t>peak+hold
@@ -151,12 +162,14 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       values:x=>{const p=(1-2.25577e-5*x*.3048)**5.25588;return[100*p,100/p];}}
   };
   api.chartValues=(id,x)=>configs[id]&&Number.isFinite(x)&&x>=configs[id].min&&x<=configs[id].max ? configs[id].values(x) : null;
+  api.statsChart = key => configs[key];
   let serial=0;
   document.querySelectorAll(".med-curve,.physiology-chart").forEach(figure=>{
+    if (figure.closest('.nerd-stats')) return;
     const med=figure.classList.contains("med-curve"), svg=figure.querySelector("svg");
     if(!svg)return;
     const cfg=med?{min:0,max:Number(figure.dataset.duration),ymax:100,label:"Time since delivery",unit:"s",names:["Relative game effect"],
-      values:t=>[100*medicationEffect(t,Number(figure.dataset.peak),Number(figure.dataset.hold),Number(figure.dataset.duration),figure.dataset.route)]}:configs[figure.dataset.chart];
+      values:t=>[100*medicationEffect(t,Number(figure.dataset.peak),Number(figure.dataset.hold),Number(figure.dataset.duration),figure.dataset.route,Number(figure.dataset.halfLife||0),figure.dataset.episode)]}:configs[figure.dataset.chart];
     if(!cfg || !Number.isFinite(cfg.max))return;
     const left=med?68:72,right=med?690:672,bottom=med?184:238,top=med?40:64;
     const lines=Array.from(svg.querySelectorAll("polyline"));
@@ -171,7 +184,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       for(const[k,v]of Object.entries({r:5.5,fill:line.getAttribute("stroke"),stroke:"#f2e8d2","stroke-width":2}))dot.setAttribute(k,v);
       group.append(dot);return dot;
     });
-    
+
     const bubble=document.createElementNS(ns,"g"),box=document.createElementNS(ns,"rect");
     const bubbleWidth=270,bubbleHeight=med?68:20+cfg.names.length*18;
     for(const[k,v]of Object.entries({width:bubbleWidth,height:bubbleHeight,rx:5,fill:"#111c29",stroke:"#8ac3fb","stroke-width":1}))box.setAttribute(k,v);
@@ -200,7 +213,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       const row=(label,value)=>{const span=document.createElement("span"),strong=document.createElement("strong");strong.textContent=label+": ";span.append(strong,document.createTextNode(value));readout.append(span);};
       row(cfg.label,pretty(x,3)+" "+cfg.unit+(med&&x>=60?" ("+Math.floor(x/60)+" min "+pretty(x%60,3)+" s)":""));
       if(med)row("Delivered reference dose",figure.dataset.dose);
-      
+
       values.forEach((v,i)=>row(cfg.names[i],pretty(v,3)+(cfg.valueUnit||"%")));
       const bubbleLines=[cfg.label+": "+pretty(x,3)+" "+cfg.unit];
       if(med)bubbleLines.push("Dose: "+figure.dataset.dose);
@@ -234,11 +247,12 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
 (function linkGlossary(){
   "use strict";
   const aliases={
+    "AAJT":"aajt-s","HPMK":"hpmk",
     "SVR":"svr","systemic resistance":"svr","hemoglobin":"haemoglobin","haemoglobin":"haemoglobin",
     "DO2":"oxygen-delivery","DO₂":"oxygen-delivery","SpO₂":"spo2","EtCO₂":"etco2","FiO₂":"fio2","PaCO₂":"paco2","PaO₂":"pao2",
     "SV":"stroke-volume","CO":"cardiac-output","HR":"heart-rate","BPM":"bpm",
     "intramuscular":"im","intravenous":"iv","intraosseous":"io","EJ":"ej",
-    "AFib":"afib","AF":"afib","atrial fibrillation":"afib","AV-nodal":"av-node","AV node":"av-node","AV-nodal slowing":"av-node",
+    "AFib":"afib","AF":"afib","atrial fibrillation":"afib","AV-nodal":"av-node","AV nodal":"av-node","AV node":"av-node","AV-nodal slowing":"av-node","AV nodal slowing":"av-node",
     "supraventricular tachycardia":"svt","ventricular tachycardia":"vt","ventricular fibrillation":"vf","pulseless electrical activity":"pea",
     "QT prolongation":"qt","prolonged QT":"qt","QT":"qt","QRS":"qrs","R-R":"rr-interval","P-QRS-T":"ecg",
     "systolic":"systolic","diastolic":"diastolic","ventricular":"ventricle","ventricles":"ventricle","atrial":"atrium","atria":"atrium","arteriolar":"arteriole","arterioles":"arteriole",
@@ -255,7 +269,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     "coronary perfusion pressure":"coronary-perfusion","cerebral perfusion pressure":"cpp","intracranial pressure":"icp",
     "mean arterial pressure":"map","tidal volumes":"tidal-volume","VTi":"vti","VTe":"vte","MV":"minute-ventilation","RR":"respiratory-rate",
     "positive pressure ventilation":"ppv","positive-pressure ventilation":"ppv","bag valve mask":"bvm","bagging":"bvm",
-    "end-tidal carbon dioxide":"etco2","intubate":"intubation","intubated":"intubation","auscultate":"auscultation","auscultating":"auscultation",
+    "end-tidal carbon dioxide":"etco2","end tidal carbon dioxide":"etco2","intubate":"intubation","intubated":"intubation","auscultate":"auscultation","auscultating":"auscultation",
     "tachyarrhythmias":"tachyarrhythmia","arrhythmias":"arrhythmia","anticoagulation":"anticoagulation",
     "repolarization":"repolarisation","afterdepolarization":"afterdepolarisation","torsades":"torsades",
     "pressors":"pressor","vasopressor":"pressor","vasopressors":"pressor","catecholamines":"catecholamine",
@@ -268,9 +282,9 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     "occluded":"occlusion","extravasated":"extravasation","infiltrated":"infiltration",
     "Semi-Fowler’s":"semi-fowlers","Semi-Fowler's":"semi-fowlers","Fowler’s":"fowlers","Fowler's":"fowlers",
     "Boyle’s law":"boyles-law","Boyle's law":"boyles-law","Dalton’s law":"daltons-law","Henry’s law":"henrys-law",
-    "Frank–Starling":"frank-starling","Poiseuille":"poiseuille","Poiseuille's law":"poiseuille",
+    "Frank–Starling":"frank-starling","Frank Starling":"frank-starling","Poiseuille":"poiseuille","Poiseuille's law":"poiseuille",
     "Breacher's syndrome":"breachers-syndrome","Breacher’s syndrome":"breachers-syndrome",
-    "laminar":"laminar","turbulent":"turbulent","barometric":"barometric","Newtonian":"newtonian"
+    "paracetamol":"paracetamol","laminar":"laminar","turbulent":"turbulent","barometric":"barometric","Newtonian":"newtonian"
   };
   const entries=new Map();
   function add(label,slug){
@@ -285,14 +299,19 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
     acceptNode(node){
       const p=node.parentElement;
-      return p&&!p.closest("a,button,summary,script,style,svg,code,pre,input,select,textarea,option,nav,footer,.gl,.glist,[data-no-glossary]")
+      return p&&!p.closest("h1,h2,h3,h4,h5,h6,kbd,label,figcaption,.dn,.step-count,.reading-label,.source-note,.med-vial,a,button,summary,script,style,svg,code,pre,input,select,textarea,option,nav,footer,.gl,.glist,[data-no-glossary]")
         &&node.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
     }
   });
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  // Each section or medication card needs just one shortcut per definition.
+  const definitions=new WeakMap();
   nodes.forEach(node=>{
+    const scope=node.parentElement.closest(".drug,.sec,article,details")||root;
+    if(!definitions.has(scope))definitions.set(scope,new Set());
+    const seen=definitions.get(scope);
     const text=node.textContent;pattern.lastIndex=0;
-    const matches=Array.from(text.matchAll(pattern)).filter(m=>{const e=entries.get(m[0].toLowerCase());return !e.exact||e.exact===m[0];});
+    const matches=Array.from(text.matchAll(pattern)).filter(m=>{const e=entries.get(m[0].toLowerCase());if(seen.has(e.slug)||(e.exact&&e.exact!==m[0]))return false;seen.add(e.slug);return true;});
     if(!matches.length)return;
     const fragment=document.createDocumentFragment();let at=0;
     for(const m of matches){

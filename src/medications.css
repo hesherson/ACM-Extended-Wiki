@@ -1,0 +1,262 @@
+/* The image slot is set by the layout, never by the item artwork. */
+@media screen {
+  .main.directory-ready .med-sheet {margin:0}
+  .main.directory-ready .drug[id] {scroll-margin-top:calc(var(--bar) + 3.25rem)}
+  .main.directory-ready .med-card-grid,.main.directory-ready .med-card-grid>.drug {
+    display:block;margin:0;padding:0;border:0;box-shadow:none;background:none;max-width:57rem
+  }
+  .main.directory-ready .med-card-grid>.drug>header {
+    display:flex;flex-wrap:nowrap;align-content:stretch;align-items:center;justify-content:space-between;gap:1rem;
+    padding:0 0 1.45rem;border:none;background:none;box-shadow:none
+  }
+  .main .med-identity {
+    --art:5.65rem;--art-height:7rem;min-width:0;display:grid;align-items:center;
+    grid-template-columns:var(--art) minmax(0,1fr);grid-template-rows:auto auto auto;
+    column-gap:1.25rem;row-gap:.23rem
+  }
+  .main.directory-ready .med-identity .med-vial {
+    grid-area:1/1/4/2;align-self:center;justify-self:center;display:block;margin:0;
+    width:var(--art);max-width:none;height:var(--art-height);object-fit:contain;object-position:center
+  }
+  .main.directory-ready .drug .med-identity .dn {
+    grid-area:1/2;align-self:end;color:var(--heading);font:800 clamp(1.88rem,2.7vw,2.72rem)/1.07 var(--title-face);
+    letter-spacing:-.012em;text-transform:uppercase;overflow-wrap:anywhere
+  }
+  .main.directory-ready .med-identity .drug-class {
+    grid-area:2/2;align-self:center;color:var(--muted);font:italic 1.07rem/1.35 Roboto,sans-serif
+  }
+  .main.directory-ready .med-identity .dc {
+    grid-area:3/2;align-self:start;color:var(--link-ink);font:610 1.1rem/1.3 var(--label-face);
+    letter-spacing:.012em
+  }
+  .main.directory-ready .med-identity .med-art-note {
+    grid-area:4/2/5/-1;text-align:left;margin:.15rem 0 0;font-size:.9rem;line-height:1.4;color:var(--muted)
+  }
+  .main .med-add {position:relative;display:block;flex:none}
+  .main .drug-select,.main .compare-actions button {
+    appearance:none;border:1px solid var(--control-edge);background:var(--panel-bg);color:var(--link-ink);
+    padding:.55rem .84rem;min-height:2.8rem;min-width:0;cursor:pointer;font:560 1rem/1.34 Roboto,sans-serif
+  }
+  .main .drug-select option {font:400 1rem Roboto,sans-serif;color:var(--heading);background:var(--panel-bg)}
+  .main .drug-select option:disabled {color:var(--muted)}
+  .main .drug-select:hover,.main .compare-actions button:hover {background:var(--raised-bg);border-color:var(--accent)}
+  .main .med-add .drug-select {width:11.35rem;padding:0 2.45rem 0 1rem;border-color:var(--accent)}
+  .main .med-add::after,.main.comparing .med-identity::after {
+    content:"";position:absolute;pointer-events:none;right:.95rem;top:50%;
+    width:1.12rem;height:1.12rem;clip-path:polygon(11% 27%,89% 27%,50% 74%);
+    background:var(--accent);transform:translateY(-50%)
+  }
+  :is(.main .med-add,.main.comparing .med-identity):has(select:open)::after {transform:translateY(-50%) rotate(180deg)}
+  .main.directory-ready .med-card-grid>.drug>.med-facts {
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;grid-template-rows:none;margin:0 0 1rem
+  }
+  .main.directory-ready .med-card-grid .med-fact {
+    grid-column:1/-1;display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.88rem;
+    align-items:baseline;margin:0;padding:.83rem 0;border:0;border-top:1px solid var(--rule);min-width:0
+  }
+  .main.directory-ready .med-card-grid .med-fact dt {
+    display:flex;align-items:center;gap:.5rem;color:var(--label);
+    font:650 .86rem/1.4 var(--label-face);letter-spacing:.055em;text-transform:uppercase
+  }
+  .main .med-fact dt::after {
+    content:"";width:1.15rem;height:1px;flex:none;background:var(--rule-2)
+  }
+  .main.directory-ready .med-card-grid .med-fact dd {font:420 1.045rem/1.48 Roboto,sans-serif;text-wrap:pretty;min-width:0}
+  .main.directory-ready .med-card-grid .med-fact:first-child {padding:1.14rem 0 1.25rem;border-color:var(--rule-2)}
+  .main.directory-ready .med-card-grid .med-fact:first-child dd {color:var(--heading);font-size:1.1rem}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {
+    grid-column:auto;display:block;background:var(--panel-bg);border:0;padding:1rem 1.3rem 1.14rem
+  }
+  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) dt {margin-bottom:.36rem}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(2) dd {
+    font-size:1.18rem;line-height:1.4;font-weight:640;color:var(--heading)
+  }
+  .main .med-fact .dose-note {display:block;font-size:.96rem;font-weight:400;color:var(--text);margin-top:.36rem}
+  .main .med-fact .dose-note b {font-weight:620}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(3) dd {font-weight:510;color:var(--heading)}
+  .main.directory-ready .med-card-grid .med-fact:is(:nth-child(4),:nth-child(5)) {border-top:1px solid var(--rule)}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(6) {border:0;margin-top:.7rem}
+  .main.directory-ready:not(.comparing) .med-fact:nth-child(2) {box-shadow:inset 3px 0 var(--accent)}
+  .main.directory-ready:not(.comparing) .med-fact:nth-child(4) {box-shadow:inset 3px 0 var(--rule-2)}
+  .main .med-fact .route-peaks li strong {font:590 .94em/1.45 var(--label-face);color:var(--label)}
+  .main .med-fact .route-peaks li span {font-variant-numeric:tabular-nums;color:var(--heading);font-weight:540}
+  .main.directory-ready:not(.comparing) .med-fact:nth-child(n+2):nth-child(-n+5) dd {padding-inline-start:.8rem}
+  .main.directory-ready:not(.comparing) .med-identity .med-vial {background:var(--panel-bg);padding:.44rem}
+}
+@media screen and (max-width:980px),(min-width:1200px) and (max-width:1290px) {
+  .main .med-identity {--art:4.35rem;--art-height:6.12rem;column-gap:.92rem}
+  .main.directory-ready .drug .med-identity .dn {font-size:clamp(1.52rem,4vw,1.91rem)}
+  .main.directory-ready .med-identity .drug-class {font-size:1rem}
+}
+@media screen and (max-width:620px) {
+  .main.directory-ready:not(.comparing) .med-card-grid>.drug>header {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:1.07rem;padding-bottom:1rem
+  }
+  .main .med-add .drug-select {width:100%}
+  .main.directory-ready .med-card-grid>.drug>.med-facts {grid-template-columns:minmax(0,1fr)}
+  .main.directory-ready .med-card-grid .med-fact,
+  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {
+    grid-column:1/-1;display:block;padding:.82rem 0;box-shadow:none
+  }
+  .main.directory-ready .med-card-grid .med-fact:first-child {padding:.2rem 0 1rem;border:0}
+  .main.directory-ready .med-card-grid .med-fact dt {margin:0 0 .28rem;font-size:.83rem}
+  .main.directory-ready .med-card-grid .med-fact dd,.main.directory-ready .med-card-grid .med-fact:first-child dd {
+    font-size:1rem;padding-inline-start:.8rem
+  }
+  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {padding:.7rem .9rem;border-top:1px solid var(--rule)}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(2) {border:0;padding-top:1rem}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(2) dd {font-size:1.1rem}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(6) {margin-top:.4rem}
+  .main.directory-ready .med-foot {margin-bottom:1.45rem}
+}
+
+/* One label per row. Both cards retain their own definition lists for
+   screen readers, printing and quick switching back to single view. */
+@media screen {
+  .shell:has(.main.comparing) .secbar {display:none}
+  .main.comparing .med-foot,.main.comparing .med-supplement {max-width:none}
+  .main.directory-ready.comparing .med-card-grid {
+    --label-width:8.8rem;--cell:clamp(.92rem,1.44vw,1.6rem);
+    display:grid;grid-template-columns:var(--label-width) repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(11,auto);gap:0;max-width:none;align-items:stretch
+  }
+  .main.comparing .compare-actions {
+    grid-area:1/1;display:flex;flex-direction:column;justify-content:center;gap:.48rem;
+    padding:.75rem .85rem .75rem 0;position:sticky;top:0;z-index:5;background:var(--page-bg)
+  }
+  .main.comparing .compare-actions button {padding:.45rem .3rem;font-size:.94rem;background:none}
+  .main.comparing .compare-actions button:hover {background:var(--active-bg)}
+  .main.comparing .med-card-grid>.drug[hidden] {position:absolute;inline-size:1px}
+  .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {
+    display:grid;grid-template-columns:minmax(0,1fr);grid-row:1/span 11;grid-template-rows:subgrid;
+    min-width:0;gap:0;overflow:visible;align-self:stretch
+  }
+  .main.comparing .compare-first {grid-column:2}
+  .main.comparing .compare-second {grid-column:3}
+  .main.directory-ready.comparing .med-card-grid>.drug>header {
+    grid-row:1;position:sticky;z-index:5;top:0;background:var(--page-bg);
+    min-width:0;padding:.75rem 0 1rem;align-items:stretch
+  }
+  .main.comparing .compare-first :is(.med-identity,.med-details) {margin-right:.46rem}
+  .main.comparing .compare-second :is(.med-identity,.med-details) {margin-left:.46rem}
+  .main.comparing .med-identity {
+    --art:4rem;--art-height:5.28rem;flex:1;position:relative;align-content:center;align-self:stretch;column-gap:.9rem;
+    padding:.83rem 2.32rem .83rem .6rem;background:var(--panel-bg);border:1px solid var(--accent);
+    box-shadow:inset 0 0 0 1px var(--active-bg)
+  }
+  .main.comparing .med-identity:has(.drug-select:hover) {background:var(--raised-bg);border-color:var(--link-ink)}
+  .main.comparing .med-identity:has(.drug-select:focus-visible) {outline:2px solid var(--accent);outline-offset:3px}
+  .main.comparing .med-identity .drug-select {
+    position:absolute;inset:0;z-index:1;opacity:0;display:block;width:100%;height:100%;padding:0;margin:0
+  }
+  .main.directory-ready.comparing .drug .med-identity .dn {font-size:clamp(1.24rem,1.9vw,1.96rem);line-height:1.12}
+  .main.comparing .med-identity .drug-class {font-size:1rem}
+  .main.comparing .med-identity .dc {font-size:1.05rem}
+  .main.directory-ready.comparing .med-card-grid>.drug>.med-facts {
+    display:grid;grid-row:2/11;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;gap:0;margin:0
+  }
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(n) {
+    grid-column:1;display:grid;grid-template-columns:var(--term-space,0px) minmax(0,1fr);
+    align-items:start;align-content:start;gap:0;padding:.95rem 0;margin:0;
+    min-width:0;border:0;border-top:1px solid var(--rule)
+  }
+  .main.comparing .compare-first {--term-space:var(--label-width)}
+  .main.directory-ready.comparing .med-card-grid>.compare-first>.med-facts {margin-left:calc(-1 * var(--label-width))}
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact dt {
+    margin:0;padding:.19rem 0 0 .68rem;font-size:.85rem;letter-spacing:.045em
+  }
+  .main.comparing .compare-second .med-fact dt {clip-path:inset(50%);white-space:nowrap}
+  .main.comparing .compare-second .med-fact dt::after {display:none}
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact dd {
+    padding:0 var(--cell);font-size:1.02rem;line-height:1.49;text-wrap:pretty
+  }
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(2) {
+    background:var(--active-bg);border-color:transparent
+  }
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(2) dd {font-size:1.13rem}
+  .main.comparing .compare-first .med-fact:nth-child(2) {box-shadow:inset 3px 0 var(--accent)}
+  .main.comparing .compare-second .med-fact {box-shadow:inset 1px 0 var(--rule)}
+  .main.comparing .med-fact .dose-note {font-size:.97rem;line-height:1.47}
+  .main.directory-ready.comparing .med-card-grid .med-details {
+    grid-row:11;margin-top:1rem;align-self:start;min-width:0;overflow-wrap:anywhere
+  }
+  .main.comparing .med-details :is(.med-timing,.med-plot,.reference-chart,.push-card-note,.med-curve,.chart-inspector,.dd-body) {
+    min-width:0;max-width:100%;overflow-wrap:anywhere
+  }
+}
+@media screen and (min-width:820px) {
+  body .shell:has(.main.comparing) {grid-template-columns:var(--directory) minmax(0,1fr)}
+  body .shell>.main.comparing {grid-column:2;grid-row:1/-1;max-width:86rem;padding-top:1.28rem}
+}
+@media screen and (max-width:1100px) {
+  body .shell>.main.comparing {padding-top:.7rem}
+  .main.directory-ready.comparing .med-card-grid {
+    --label-width:0px;--cell:.9rem;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(11,auto)
+  }
+  .main.comparing .compare-actions {grid-area:1/1/2/-1;position:static;flex-direction:row;justify-content:end;padding:0}
+  .main.comparing .compare-actions button {padding:.46rem .86rem}
+  .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {grid-row:2/span 11}
+  .main.comparing .compare-first {grid-column:1}
+  .main.comparing .compare-second {grid-column:2}
+  .main.comparing .med-identity {--art:2.65rem;--art-height:4rem;column-gap:.58rem;padding:.72rem 1.76rem .72rem .44rem}
+  .main.comparing .med-identity::after {right:.54rem;width:1rem;height:1rem}
+  .main.directory-ready.comparing .drug .med-identity .dn {font-size:1.18rem}
+  .main.comparing .med-identity :is(.drug-class,.dc) {font-size:.97rem}
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(n) {
+    display:block;padding:.8rem 0 .94rem
+  }
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact dt {
+    padding:0 0 0 .51rem;margin-bottom:.38rem
+  }
+  .main.comparing .compare-second .med-fact {box-shadow:none}
+  .main.comparing .compare-second .med-fact dd {border-left:1px solid var(--rule-2)}
+}
+@media screen and (max-width:819px) {
+  .main.directory-ready.comparing .med-card-grid>.drug>header {top:58px}
+}
+@media screen and (max-width:600px),(min-width:820px) and (max-width:914px) {
+  .main.comparing .med-identity {
+    --art:1.76rem;--art-height:2.65rem;padding:.56rem .45rem .7rem;column-gap:.43rem;
+    grid-template-columns:var(--art) minmax(0,1fr) .84rem;grid-template-rows:minmax(var(--art-height),auto) auto auto;
+    align-content:start;row-gap:.31rem
+  }
+  .main.comparing .med-identity::after {position:static;grid-area:1/3;align-self:center;transform:none;width:.84rem;height:.84rem}
+  .main.comparing .med-identity:has(select:open)::after {transform:rotate(180deg)}
+  .main.comparing .med-identity .med-vial {grid-area:1/1}
+  .main.directory-ready.comparing .drug .med-identity .dn {
+    align-self:center;font:720 clamp(.95rem,3.9vw,1.12rem)/1.14 var(--label-face);
+    letter-spacing:-.006em;text-transform:none;text-wrap:balance
+  }
+  .main.comparing .med-identity :is(.drug-class,.dc,.med-art-note) {
+    grid-column:1/-1;font-size:.92rem;line-height:1.24;overflow-wrap:anywhere
+  }
+  .main.comparing .med-identity .drug-class {padding-top:.42rem;border-top:1px solid var(--rule)}
+  .main.comparing .compare-first :is(.med-identity,.med-details) {margin-right:.28rem}
+  .main.comparing .compare-second :is(.med-identity,.med-details) {margin-left:.28rem}
+}
+@media screen and (max-width:600px) {
+  body .shell>.main.comparing {padding-inline:.65rem}
+  .main.directory-ready.comparing .med-card-grid {--cell:.64rem}
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact dd,
+  .main.directory-ready.comparing .med-card-grid .med-facts .dose-note {font-size:.94rem;line-height:1.44;text-wrap:wrap}
+  .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(2) dd {font-size:1rem}
+  .main.directory-ready.comparing .med-card-grid .med-timing>summary {padding:.7rem .38rem;font-size:.9rem;gap:.32rem}
+  .main.comparing .med-details :is(.med-plot,.reference-chart,.push-card-note,.med-curve,.chart-inspector,.dd-body) {padding:.6rem .3rem;margin-inline:0}
+  .main.comparing .med-details :is(p,li,.med-plot-name,.table-value) {font-size:.87rem;line-height:1.42}
+  .main.comparing .med-details :is(h4,.chart-readout) {font-size:.92rem}
+  .main.comparing .med-details .chart-inspector input {width:100%}
+  .main.comparing .med-details :is(.gl,.nowrap) {white-space:normal;overflow-wrap:anywhere}
+}
+@media screen and (max-width:372px) {
+  .main.comparing .med-identity {--art:1.34rem;column-gap:.22rem;padding-inline:.29rem}
+  .main.directory-ready.comparing .drug .med-identity .dn {font-size:.875rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .main .med-add::after,.main.comparing .med-identity::after {transition:transform .2s ease}
+  .main .med-identity,.main .med-add select,.main .compare-actions button {transition:background-color .16s,border-color .16s}
+}
+@media print {
+  .main .med-identity {display:contents}
+  .main .med-add,.main .drug-select,.main .compare-actions {display:none!important}
+  .main.comparing .drug[hidden="until-found"] {display:none!important}
+}

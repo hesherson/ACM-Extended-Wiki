@@ -42,6 +42,10 @@
     const cursor = root.querySelector('[data-capno-cursor]');
     const guide = root.querySelector('[data-capno-guide]');
     const dot = root.querySelector('[data-capno-dot]');
+    // Keep a selected sample readable when the column changes width.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => api.sizeChartMarkers(svg, [dot])).observe(svg);
+    }
     const bubble = root.querySelector('[data-capno-bubble]');
     const readout = root.querySelector('[data-capno-readout]');
     const help = root.querySelector('[data-capno-help]');
@@ -104,7 +108,7 @@
       root.querySelectorAll('[data-capno-pattern-note]').forEach(note => { note.hidden = note.dataset.capnoPatternNote !== selected; });
       currentValid = Object.entries(fields).filter(([name]) => name !== 'pattern').every(([, field]) => field.disabled || field.value.trim() !== '' && field.checkValidity());
       if (!currentValid) {
-        help.textContent = 'Use a breathing rate of 4–60/min and a CO2 level of 5–80 mmHg.';
+        help.textContent = 'Use a breathing rate of 4 to 60/min and a CO2 level of 5 to 80 mmHg.';
         inspect(NaN); stopScan(); return;
       }
       // Disabled controls retain the last valid settings when flat is selected.

@@ -1,37 +1,47 @@
 {
   "access": [
     {
-      "id": "access-placement",
-      "title": "Choose and establish access",
+      "id": "access-flow",
+      "title": "IV sizes and flow",
       "sections": [
         "gauge-selection",
-        "iv-catheter-slideshow",
-        "pressure-and-site-difficulty"
+        "what-changes-actual-flow"
       ]
     },
     {
-      "id": "access-flow",
-      "title": "Flow and site function",
+      "id": "access-placement",
+      "title": "IV and IO placement",
       "sections": [
+        "pressure-and-site-difficulty",
+        "iv-catheter-slideshow",
+        "ej-access",
+        "field-iv",
+        "io-access"
+      ]
+    },
+    {
+      "id": "fluid-delivery",
+      "title": "Fluids and drip rates",
+      "sections": [
+        "choose-fluids",
+        "pfc-and-tfc",
         "drip-calculator",
-        "what-changes-actual-flow",
-        "fluid-loss-at-a-compromised-site",
-        "infusion-rates"
+        "fluid-loss-at-a-compromised-site"
       ]
     },
     {
       "id": "medication-delivery",
-      "title": "Prepare and deliver medication",
+      "title": "Medication delivery",
       "sections": [
-        "preparing-and-flushing-medication",
         "slow-and-incremental-medication-pushes",
+        "preparing-and-flushing-medication",
         "medication-mixtures-and-preparation",
-        "pfc-and-tfc"
+        "infusion-rates"
       ]
     },
     {
       "id": "infusion-reference",
-      "title": "Infusion reference",
+      "title": "Infusions",
       "sections": [
         "infusion-dose-ranges",
         "full-infusion-list",
@@ -42,96 +52,97 @@
   "airway": [
     {
       "id": "airway-management",
-      "title": "Airway management",
+      "title": "Airway",
       "sections": [
         "quick-assessment",
         "suction-controls-and-sweep",
-        "endotracheal-tube-checks",
+        "endotracheal-tube-checks"
+      ]
+    },
+    {
+      "id": "breathing-support",
+      "title": "Breathing support",
+      "sections": [
+        "positive-pressure-and-circulation",
         "capnography-explorer"
       ]
     },
     {
       "id": "chest-injuries",
-      "title": "Chest injuries and drainage",
+      "title": "Chest injuries",
       "sections": [
-        "needle-decompression",
         "chest-seals-and-thoracostomy",
         "burping-a-chest-seal",
+        "needle-decompression",
         "how-pneumothorax-improves"
-      ]
-    },
-    {
-      "id": "breathing-support",
-      "title": "Breathing support and circulation",
-      "sections": [
-        "positive-pressure-and-circulation"
       ]
     }
   ],
   "ventilator": [
     {
       "id": "ventilator-setup",
-      "title": "Setup and support",
+      "title": "Setup",
       "sections": [
         "start-and-reassess",
-        "ketamine-sedation-and-nystagmus",
-        "ventilation-modes",
-        "choosing-support-for-the-injury"
-      ]
-    },
-    {
-      "id": "ventilator-assessment",
-      "title": "Read the delivered breath",
-      "sections": [
-        "controls-and-measurements",
-        "waveform-reference",
-        "oxygenation-and-shunt",
-        "lung-mechanics-and-pressure"
-      ]
-    },
-    {
-      "id": "ventilator-complications",
-      "title": "Complications and reassessment",
-      "sections": [
-        "barotrauma-and-volume-related-injury",
-        "gas-trapping"
+        "battery-and-vehicle-power",
+        "ventilation-modes"
       ]
     },
     {
       "id": "ventilator-device",
-      "title": "Device operation",
+      "title": "Controls and practice",
       "sections": [
-        "battery-and-vehicle-power",
+        "controls-and-measurements",
+        "panel-icons",
         "screen-brightness-amp-night-mode",
-        "panel-icons"
+        "ventway-tour"
+      ]
+    },
+    {
+      "id": "ventilator-assessment",
+      "title": "Readings and examples",
+      "sections": [
+        "waveform-reference",
+        "lung-mechanics-and-pressure",
+        "choosing-support-for-the-injury"
+      ]
+    },
+    {
+      "id": "ventilator-complications",
+      "title": "Troubleshooting",
+      "sections": [
+        "oxygenation-and-shunt",
+        "gas-trapping",
+        "barotrauma-and-volume-related-injury",
+        "ketamine-sedation-and-nystagmus"
       ]
     }
   ],
   "tbi": [
     {
       "id": "head-injury-assessment",
-      "title": "Recognize and assess",
+      "title": "Assessment",
       "sections": [
-        "acute-and-structural-injury",
         "assessment-priorities",
-        "pupil-findings"
+        "pupil-findings",
+        "acute-and-structural-injury"
       ]
     },
     {
       "id": "brain-perfusion",
-      "title": "Brain perfusion and pressure",
+      "title": "Brain perfusion",
       "sections": [
         "icp-and-brain-perfusion",
-        "pressure-and-recovery-gates",
         "autoregulation-and-autonomic-tone",
         "tbi-and-junctional-bleeding"
       ]
     },
     {
       "id": "head-injury-care",
-      "title": "Treatment and recovery",
+      "title": "Care and recovery",
       "sections": [
         "positioning-treatment-and-transport",
+        "pressure-and-recovery-gates",
         "recovery-and-persistent-injury",
         "progression-timing"
       ]
@@ -139,21 +150,21 @@
   ],
   "bleeding": [
     {
-      "id": "shock-assessment",
-      "title": "Blood loss and perfusion",
-      "sections": [
-        "hemorrhage-classes",
-        "stroke-volume-and-resistance",
-        "permissive-hypotension-amp-map-targets",
-        "oxygen-delivery-during-resuscitation"
-      ]
-    },
-    {
       "id": "bleeding-control",
       "title": "Bleeding control",
       "sections": [
-        "junctional-haemorrhage-amp-aajt-s",
-        "direct-pressure-over-a-fracture"
+        "hemorrhage-classes",
+        "direct-pressure-over-a-fracture",
+        "junctional-haemorrhage-amp-aajt-s"
+      ]
+    },
+    {
+      "id": "shock-assessment",
+      "title": "Blood loss and shock",
+      "sections": [
+        "stroke-volume-and-resistance",
+        "permissive-hypotension-amp-map-targets",
+        "oxygen-delivery-during-resuscitation"
       ]
     },
     {
@@ -168,7 +179,7 @@
   "oxygen": [
     {
       "id": "oxygen-assessment",
-      "title": "Read oxygenation and perfusion",
+      "title": "Pulse oximeter",
       "sections": [
         "spo2-and-poor-perfusion",
         "pulse-oximeter-game-behavior"
@@ -176,7 +187,7 @@
     },
     {
       "id": "oxygen-delivery-model",
-      "title": "Understand oxygen delivery",
+      "title": "Oxygen delivery",
       "sections": [
         "oxygen-delivery-do2",
         "hemorrhage-examples",
@@ -185,7 +196,7 @@
     },
     {
       "id": "oxygen-delivery-modifiers",
-      "title": "What changes delivery",
+      "title": "Other factors",
       "sections": [
         "positive-pressure-and-preload",
         "cardiology-and-delivery",
@@ -215,19 +226,19 @@
   ],
   "flight": [
     {
-      "id": "flight-effects",
-      "title": "Flight effects",
-      "sections": [
-        "flight-reference",
-        "barometric-pressure-amp-pao2-at-altitude",
-        "hemorrhage-and-flight"
-      ]
-    },
-    {
       "id": "transport-preparation",
       "title": "Transport preparation",
       "sections": [
-        "pre-flight-checks",
+        "flight-reference",
+        "pre-flight-checks"
+      ]
+    },
+    {
+      "id": "flight-effects",
+      "title": "Flight effects",
+      "sections": [
+        "barometric-pressure-amp-pao2-at-altitude",
+        "hemorrhage-and-flight",
         "poiseuille"
       ]
     },
@@ -236,6 +247,105 @@
       "title": "Altitude and settings",
       "sections": [
         "altitude-derivation-amp-sea-level-datum"
+      ]
+    }
+  ],
+  "circulation": [
+    {
+      "id": "assessment-and-sinus",
+      "title": "Assessment",
+      "sections": [
+        "choose-the-treatment-path",
+        "sinus",
+        "sinus-bradycardia",
+        "sinus-tachycardia"
+      ]
+    },
+    {
+      "id": "arrhythmias-with-pulse",
+      "title": "Rhythms with a pulse",
+      "sections": [
+        "atrial-fibrillation",
+        "afib-rvr",
+        "atrial-tachycardia",
+        "svt",
+        "vt-with-pulse"
+      ]
+    },
+    {
+      "id": "arrest-rhythms",
+      "title": "Arrest rhythms",
+      "sections": [
+        "pulseless-vt",
+        "vf",
+        "torsades",
+        "pea",
+        "asystole"
+      ]
+    },
+    {
+      "id": "rhythm-changes",
+      "title": "Monitor changes",
+      "sections": [
+        "transition-timing",
+        "critical-vitals-progression",
+        "monitor-transients-and-artifacts"
+      ]
+    },
+    {
+      "id": "resuscitation-and-settings",
+      "title": "Resuscitation",
+      "sections": [
+        "cardioversion-and-defibrillation",
+        "rosc-and-reversible-causes",
+        "addon-options-and-scenario-testing"
+      ]
+    }
+  ],
+  "debug": [
+    {
+      "id": "patient-overview",
+      "title": "Patient and vitals",
+      "sections": [
+        "header-and-tracking",
+        "vitals-and-fluid-compartments",
+        "tbi-icp-and-infusions"
+      ]
+    },
+    {
+      "id": "blood-and-perfusion",
+      "title": "Perfusion",
+      "sections": [
+        "systems-and-perfusion",
+        "pressor-response",
+        "acidosis-and-carbon-dioxide",
+        "coagulation"
+      ]
+    },
+    {
+      "id": "rhythm-and-pressure",
+      "title": "Heart and pressure",
+      "sections": [
+        "rhythm-and-aed",
+        "automatic-blood-pressure"
+      ]
+    },
+    {
+      "id": "network-and-records",
+      "title": "Patient records",
+      "sections": [
+        "network-diagnostics",
+        "acm-states-core-and-airway",
+        "acm-states-breathing-and-chest",
+        "acm-states-circulation-clotting-and-disability"
+      ]
+    },
+    {
+      "id": "treatment-and-diagnostics",
+      "title": "Treatments and errors",
+      "sections": [
+        "additional-blocks-that-appear-during-treatment",
+        "use-the-overlay-to-troubleshoot"
       ]
     }
   ]

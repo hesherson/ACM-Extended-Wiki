@@ -49,7 +49,7 @@
         output.replaceChildren();
         if (!valid) {
           const message = document.createElement('p');
-          message.textContent = 'No result until a valid volume or rate is entered.';
+          message.textContent = 'Enter a valid volume or rate to see the result.';
           output.append(message);
           return;
         }

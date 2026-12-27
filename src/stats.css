@@ -1,0 +1,92 @@
+/* Optional game math sits with the action it explains. */
+@media screen {
+  .main .nerd-stats {
+    margin:1rem 0 .55rem;padding:0;background:none;
+    min-width:0;border:0;max-width:100%
+  }
+  .main .nerd-stats>summary {
+    display:flex;align-items:center;gap:.7rem;cursor:pointer;list-style:none;
+    width:fit-content;max-width:100%;min-height:3rem;padding:.12rem .68rem .12rem 0;
+    color:var(--muted);font:550 .97rem/1.3 Roboto,sans-serif
+  }
+  .main .nerd-stats>summary::before {order:3}
+  .main .nerd-stats>summary img {
+    display:block;width:2.75rem;height:2.75rem;margin:0;object-fit:contain;
+    opacity:.69;filter:grayscale(1)
+  }
+  .main .nerd-stats>summary:is(:hover,:focus-visible),.main .nerd-stats[open]>summary {color:var(--link-ink)}
+  .main .nerd-stats>summary:is(:hover,:focus-visible) img {opacity:.95}
+  .main .nerd-stats[open]>summary img {opacity:1;filter:grayscale(0)}
+  html.night .main .nerd-stats>summary img {filter:grayscale(1) brightness(.72)}
+  html.night .main .nerd-stats[open]>summary img {filter:grayscale(0) brightness(.76)}
+  .main .stats-body {
+    container:stats / inline-size;max-width:100%;min-width:0;
+    padding:1.25rem clamp(1rem,1.8vw,1.5rem);margin:.65rem 0 0;
+    background:var(--panel-bg);border-top:2px solid var(--accent);border-bottom:1px solid var(--rule-2)
+  }
+  .main .stats-body>h4 {
+    font:800 clamp(1.2rem,1.65vw,1.5rem)/1.22 var(--title-face);
+    color:var(--heading);margin:0 0 .7rem;letter-spacing:0;text-transform:uppercase
+  }
+  .main .stats-body>p {font-size:1rem;line-height:1.55;margin:.6rem 0}
+  .main .stats-body .reference-chart {margin:1rem 0 1.4rem;padding:0;background:none;border:0;overflow:visible}
+  .main .stats-body .reference-chart svg {width:100%;min-width:0;height:auto;max-height:none;touch-action:pan-y}
+  .main .stats-body .chart-interactive text {font:500 .79rem Roboto,sans-serif;fill:var(--muted)}
+  .main .stats-body .chart-readout {
+    display:flex;gap:.65rem 1.3rem;flex-wrap:wrap;margin:1.15rem 0 .95rem;
+    padding-block:1rem;border-block:1px solid var(--rule-2);font-variant-numeric:tabular-nums
+  }
+  .main .stats-body .chart-readout>span {flex:1 1 auto;min-width:0}
+  .main .stats-body .chart-readout>span>span {
+    display:block;font:600 .88rem/1.3 var(--label-face);letter-spacing:.035em;
+    color:var(--label);text-transform:uppercase
+  }
+  .main .stats-body .chart-readout strong {
+    display:block;margin-top:.2rem;font:620 1.45rem/1.1 Roboto,sans-serif;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;color:var(--series,var(--heading))
+  }
+  .main .stats-body .chart-readout>span:not(:first-child)>span::before {
+    content:"";display:inline-block;width:1.1rem;vertical-align:middle;margin-right:.4rem;
+    border-top:2px solid var(--series)
+  }
+  .main .stats-body .chart-readout>span:nth-child(3)>span::before {border-top-style:dashed}
+  .main .stats-body .chart-readout>span:nth-child(4)>span::before {border-top-style:dotted}
+  .main .stats-body figure>input[type=range] {
+    display:block;margin:.1rem 9px 0 37px;width:calc(100% - 46px);
+    padding:0;min-height:40px;cursor:pointer;accent-color:var(--accent)
+  }
+  .main .stats-body figcaption {margin:.35rem 0 0;padding:0;font:italic .93rem/1.48 Roboto,sans-serif;color:var(--muted)}
+  .main .stats-sqf {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:1.5rem}
+  .main .stats-sqf h4 {font:650 .95rem/1.25 var(--label-face);text-transform:uppercase;letter-spacing:.06em;margin:0 0 .7rem}
+  .main .stats-sqf small {color:var(--muted);font:500 .85rem/1.25 var(--label-face);margin:0 0 .7rem}
+  .main .nerd-code {grid-column:1/-1;min-width:0;border-top:1px solid var(--rule-2);padding:0;margin:0}
+  .main .nerd-code summary {cursor:pointer;display:flex;align-items:center;gap:.55rem;color:var(--link-ink);font:550 1rem/1.4 Roboto,sans-serif}
+  .main .nerd-code .stats-source {display:inline-block;overflow-wrap:anywhere;font:500 .87rem/1.3 var(--label-face);margin:0 0 .6rem}
+  .main .nerd-code pre {
+    margin:0 0 1rem;max-width:100%;padding:.9rem 1rem;font:.86rem/1.65 Consolas,monospace;
+    border:0;background:var(--page-bg);color:var(--text);white-space:pre-wrap;
+    tab-size:2;overflow-wrap:anywhere;text-transform:none;letter-spacing:0
+  }
+  .main .nerd-code pre code {font:inherit;white-space:inherit;color:inherit;background:none;padding:0;border:none}
+  .nerd-code .sqf-name {color:var(--link-ink)}
+  .nerd-code .sqf-value {color:var(--warning)}
+  @container stats (max-width:520px) {
+    .main .stats-body .chart-readout {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .45rem}
+    .main .stats-body .chart-readout>span:first-child:nth-last-child(3) {grid-column:1/-1}
+    .main .stats-body .chart-readout strong {font-size:1.2rem}
+    .main .stats-body .chart-readout>span>span {font-size:.8rem}
+    .main .stats-body .chart-readout>span:not(:first-child)>span::before {width:.75rem;margin-right:.25rem}
+    .main .nerd-code pre {font-size:.82rem;padding:.75rem}
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .main .nerd-stats>summary img {transition:filter .22s ease,opacity .22s ease,transform .22s ease}
+  .main .nerd-stats>summary:focus-visible img {transform:translateY(-2px) rotate(-7deg) scale(1.06)}
+  @media (hover:hover) {
+    .main .nerd-stats>summary:hover img {transform:translateY(-2px) rotate(-7deg) scale(1.06)}
+  }
+}
+@media print {
+  .nerd-stats>summary img,.nerd-stats input[type=range],.nerd-stats .chart-readout {display:none}
+  .nerd-code pre {white-space:pre-wrap;overflow-wrap:anywhere}
+}
