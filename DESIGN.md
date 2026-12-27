@@ -19,7 +19,8 @@ A player should be able to recognize an item, find its control and understand th
 * Use the standard section heading with a thin vertical rule beside its content. Reset the line at the next title. Indent subordinate entries and align their wrapped lines. No horizontal strokes beside headings, separator lines between facts, rounded corners or visible anchor marks.
 * Use a single vertical list as the default. Put the label on the left and align values to one column. Let the label sit above an indented value on small screens. Reserve columns for direct comparisons. Only use tables when readers benefit from comparing the same fields. Never break a short word to fit a column.
 * For medication entries put the icon in its fixed slot to the left. Keep the same order for every entry. **Use, Dose, Route, Onset, Peak, Limits, Effects, Interactions, Notes.** Highlight the dose once. Put each route on its own line when its effect or timing differs. Align comparison rows and keep both selectors visible.
-* In Items show the image, exact inventory name, purpose and location. Preserve variants, comparisons and filters on Back. Link to the exact guide section. Group supply locations by source.
+* In Items put the picture and exact inventory name in the summary. Expand the purpose, variants, guide and locations directly below. Reserve the dialog for comparisons. Preserve filters, selections and open rows on Back.
+* Use the same leading triangle on expandable rows, topics and option lists. Rotate it from right to down when open. Let readers open several rows at once. Support the keyboard and reduced motion.
 * Show the highlighted setting, default, scope and explanation together. Keep the screenshot and explanation side by side on desktop. Stack them on phones. Preserve zoom and a text alternative. Test long names, selection changes and the shortest supported phone.
 * Start Tempus and Ventway with their interactive tours. Allow touch, keyboard and generous hover targets. Leave all controls neutral until someone interacts. Keep waveform proportions accurate when resizing.
 * Keep the topic list at the screen edge. Place the build under the brand and above search. Allow multiple topics to stay open. Use stable gutters, leading rotating triangles and visible reading progress. Keep every subentry continuous with named anchors.
@@ -30,7 +31,7 @@ A player should be able to recognize an item, find its control and understand th
 * Name the action exactly. Use `<span class="game-action" data-no-glossary>Open Airway View</span>`. The builder adds brackets. Actions use bold white Roboto Condensed on black. Mark keys with `kbd`. Use LMB, RMB and MMB with the corresponding mouse icon.
 * Pair instructions with the matching game menu close up. Show the selected row and enough context to locate it. Keep the original available for enlargement. Capture missing views in a memory capped session. Record the source build and verify reused images still match the control.
 * Set real image dimensions before first paint. Show the final selected content on entry with a subtle fade. Never reveal a previous selection while preparing the next one.
-* Keep translations accessible from the globe. Use native language names. Keep controls, code, values and units recognizable. Preserve the active section when switching. Tell readers when a translation requires the published site.
+* The globe changes language in place and remembers the choice in this browser. Use native language names. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
 
 ## Before publishing
 

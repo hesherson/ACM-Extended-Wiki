@@ -325,12 +325,20 @@
     }
   };
 
-  const normalize = text => text.toLowerCase().replaceAll('₂','2').replace(/[^a-z0-9]+/g,' ').trim();
+  const normalize = text => text.toLowerCase().replaceAll('₂','2').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const records = addons.flatMap(group => group.items.map((row,index) => ({
     group,index,row,name:normalize(row.title),text:normalize([row.title,group.title,row.section,
       row.kind === 'list' ? row.params[1].join(' ') : '',row.key,row.info].join(' '))
   })));
   let results = [], cursor = -1;
+  window.addEventListener('wiki-language-change',()=>{
+    const translate=window.WikiLanguage.text;
+    for(const result of records) {
+      const {row, group}=result;
+      result.localized=normalize([row.title,group.title,row.section,row.info].filter(Boolean).map(translate).join(' '));
+    }
+    if(!matches.hidden)find();
+  });
 
   function hideMatches() {
     matches.hidden = true;
@@ -352,7 +360,7 @@
     const terms = query.split(' ');
     const rank = r => r.name === query ? 0 : r.name.startsWith(query) ? 1 :
       r.name.includes(query) ? 2 : terms.every(t=>r.name.includes(t)) ? 3 : 4;
-    results = records.filter(r => terms.every(t=>r.text.includes(t))).sort((a,b)=>rank(a)-rank(b));
+    results = records.filter(r => terms.every(t=>r.text.includes(t) || r.localized?.includes(t))).sort((a,b)=>rank(a)-rank(b));
     matches.replaceChildren();
     for (const [i,result] of results.entries()) {
       const option = document.createElement('div'), path = document.createElement('small');

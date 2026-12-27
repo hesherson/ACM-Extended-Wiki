@@ -54,3 +54,22 @@
 @media print {
   .sidebar-tools {display:none}
 }
+
+/* Let longer translations wrap without moving the leading disclosure marker. */
+@media screen {
+  html:not(:lang(en)) .side .shortcuts a {min-width:0;overflow-wrap:break-word}
+  html:not(:lang(en)) .side .shortcuts a svg {flex:none}
+  html:not(:lang(en)) .main .med-fact dt {overflow-wrap:break-word;min-width:0}
+  html:not(:lang(en)) #statsToggle {gap:.35rem}
+  html:not(:lang(en)) #statsToggle>span:first-of-type {line-height:1.2}
+  html:not(:lang(en)) .item-feedback {flex-wrap:wrap;gap:.35rem .85rem}
+  html:not(:lang(en)) .topic-bar {flex-wrap:wrap}
+  html:lang(ar) .main :is(p,li:not(.item-slot),.table-value,.gd,.med-fact dd,figcaption,h1,h2,h3) {
+    direction:rtl;text-align:start;unicode-bidi:plaintext
+  }
+  html:lang(ar) :is(.game-action,kbd,.mouse-key) {direction:ltr;unicode-bidi:isolate}
+}
+@media screen and (max-width:540px) {
+  html:not(:lang(en)) .side .shortcuts a {font-size:.87rem;gap:.35rem}
+  html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -106,6 +106,10 @@ with tempfile.TemporaryDirectory(prefix="acme-wiki-check-") as scratch:
     shutil.copy2(ROOT / "build.py", clean / "build.py")
     subprocess.run([sys.executable, str(clean / "build.py")], cwd=clean,
                    check=True, capture_output=True, text=True)
+    packs = {p.name: p.read_text(encoding="utf-8") for p in (clean / "docs" / "locales").glob("*.js")}
+    current = {p.name: p.read_text(encoding="utf-8") for p in (DOCS / "locales").glob("*.js")}
+    if not packs or current != packs:
+        errors.append("Language packs differ from the source. Rebuild and remove obsolete packs.")
     for filename in expected:
         generated = DOCS / filename
         if generated.is_file() and normalize(generated.read_text(encoding="utf-8")) != normalize(

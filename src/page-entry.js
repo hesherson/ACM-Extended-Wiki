@@ -19,8 +19,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     // Allow the guide scripts to position deep links and build the sidebars.
     // A stalled font must never hold the page indefinitely.
-    const fallback = setTimeout(ready, 800);
+    const fallback = setTimeout(ready, window.WikiPacks?.initial.startsWith('en-') ? 800 : 3000);
     requestAnimationFrame(async () => {
+      await window.WikiLanguage?.ready;
       if (document.fonts) await document.fonts.ready;
       requestAnimationFrame(() => {
         clearTimeout(fallback);

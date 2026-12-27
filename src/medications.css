@@ -40,13 +40,7 @@
   .main .drug-select option {font:400 1rem Roboto,sans-serif;color:var(--heading);background:var(--panel-bg)}
   .main .drug-select option:disabled {color:var(--muted)}
   .main .drug-select:hover,.main .compare-actions button:hover {background:var(--raised-bg);border-color:var(--accent)}
-  .main .med-add .drug-select {width:11.35rem;padding:0 2.45rem 0 1rem;border-color:var(--accent)}
-  .main .med-add::after,.main.comparing .med-identity::after {
-    content:"";position:absolute;pointer-events:none;right:.95rem;top:50%;
-    width:1.12rem;height:1.12rem;clip-path:polygon(11% 27%,89% 27%,50% 74%);
-    background:var(--accent);transform:translateY(-50%)
-  }
-  :is(.main .med-add,.main.comparing .med-identity):has(select:open)::after {transform:translateY(-50%) rotate(180deg)}
+  .main .med-add .drug-select {width:11.35rem;padding:0 1rem 0 2.25rem;border-color:var(--accent)}
   /* One reading order and one value column, including dose and route. */
   .main.directory-ready .med-card-grid>.drug>.med-facts {
     display:grid;grid-template-columns:minmax(0,1fr);gap:0;grid-template-rows:none;margin:0 0 .8rem
@@ -126,7 +120,7 @@
   .main.comparing .compare-second :is(.med-identity,.med-details) {margin-left:.46rem}
   .main.comparing .med-identity {
     --art:4rem;--art-height:5.28rem;flex:1;position:relative;align-content:center;align-self:stretch;column-gap:.9rem;
-    padding:.83rem 2.32rem .83rem .6rem;background:var(--panel-bg);border:1px solid var(--accent);
+    padding:.83rem .6rem .83rem 2.32rem;background:var(--panel-bg);border:1px solid var(--accent);
     box-shadow:inset 0 0 0 1px var(--active-bg)
   }
   .main.comparing .med-identity:has(.drug-select:hover) {background:var(--raised-bg);border-color:var(--link-ink)}
@@ -182,8 +176,8 @@
   .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {grid-row:2/span 11}
   .main.comparing .compare-first {grid-column:1}
   .main.comparing .compare-second {grid-column:2}
-  .main.comparing .med-identity {--art:2.65rem;--art-height:4rem;column-gap:.58rem;padding:.72rem 1.76rem .72rem .44rem}
-  .main.comparing .med-identity::after {right:.54rem;width:1rem;height:1rem}
+  .main.comparing .med-identity {--art:2.65rem;--art-height:4rem;column-gap:.58rem;padding:.72rem .44rem .72rem 1.76rem;--marker-inset:.52rem}
+  .main.comparing .med-identity::after {width:1rem;height:1rem}
   .main.directory-ready.comparing .drug .med-identity .dn {font-size:1.18rem}
   .main.comparing .med-identity :is(.drug-class,.dc) {font-size:.97rem}
   .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(n) {
@@ -201,12 +195,13 @@
 @media screen and (max-width:600px),(min-width:820px) and (max-width:914px) {
   .main.comparing .med-identity {
     --art:1.76rem;--art-height:2.65rem;padding:.56rem .45rem .7rem;column-gap:.43rem;
-    grid-template-columns:var(--art) minmax(0,1fr) .84rem;grid-template-rows:minmax(var(--art-height),auto) auto auto;
+    grid-template-columns:.84rem var(--art) minmax(0,1fr);grid-template-rows:minmax(var(--art-height),auto) auto auto;
     align-content:start;row-gap:.31rem
   }
-  .main.comparing .med-identity::after {position:static;grid-area:1/3;align-self:center;transform:none;width:.84rem;height:.84rem}
-  .main.comparing .med-identity:has(select:open)::after {transform:rotate(180deg)}
-  .main.comparing .med-identity .med-vial {grid-area:1/1}
+  .main.comparing .med-identity::after {position:static;grid-area:1/1;align-self:center;transform:rotate(-90deg);width:.84rem;height:.84rem}
+  .main.comparing .med-identity:has(select:open)::after {transform:none}
+  .main.comparing .med-identity .med-vial {grid-area:1/2}
+  .main.directory-ready.comparing .drug .med-identity .dn {grid-area:1/3}
   .main.directory-ready.comparing .drug .med-identity .dn {
     align-self:center;font:720 clamp(.95rem,3.9vw,1.12rem)/1.14 var(--label-face);
     letter-spacing:-.006em;text-transform:none;text-wrap:balance
@@ -236,7 +231,6 @@
   .main.directory-ready.comparing .drug .med-identity .dn {font-size:.875rem}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .main .med-add::after,.main.comparing .med-identity::after {transition:transform .2s ease}
   .main .med-identity,.main .med-add select,.main .compare-actions button {transition:background-color .16s,border-color .16s}
 }
 @media print {

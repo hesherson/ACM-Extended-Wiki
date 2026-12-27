@@ -81,20 +81,26 @@ try {
     return failures;
   },{prompts,targets});
   assert.deepEqual(mismatches,[]);
-  const translated='https://wiki.translate.goog/';
-  await page.route(translated+'**',route=>{
-    const file=new URL(route.request().url()).pathname.slice(1);
-    return route.fulfill({path:resolve(docs,file)});
-  });
+  await page.keyboard.press('Escape');
+  const currentUrl=page.url();
+  const select=async locale=>{
+    await page.locator('#wiki-language').click();
+    await page.locator('button[data-language="'+locale+'"]').click();
+    await page.waitForFunction(locale=>document.documentElement.lang===locale,locale);
+  };
   for(const [locale,phrases] of Object.entries(prompts)){
-    await page.goto(translated+'index.html?_x_tr_tl='+locale);
+    await select(locale);
+    assert.equal(page.url(),currentUrl);
     assert.equal(await page.locator('.morph-words').textContent(),phrases[0]);
     assert.equal(await page.locator('[data-language-current]').getAttribute('lang'),locale);
+    assert.equal(await page.locator('#q').getAttribute('placeholder'),phrases[0]);
   }
+  await select('en-US');
+  assert.equal(await page.locator('.morph-words').textContent(),'How do I ____?');
   await page.goto(url('items'));
   for (const [query, label] of [['Blutbeutel O- 500 mL', 'Stored Whole Blood'], ['止血帯', 'CAT Tourniquet']]) {
     await page.locator('#item-search').fill(query);
-    assert.equal(await page.locator('button.item-card:visible strong').first().innerText(), label, query);
+    assert.equal(await page.locator('summary.item-card:visible strong').first().innerText(), label, query);
   }
   await page.goto(url('medications'));
   for (const [query, id] of [['Кетамін', 'd-ketamine'], ['Morfina', 'd-morphine'], ['에피네프린', 'd-epinephrine']]) {

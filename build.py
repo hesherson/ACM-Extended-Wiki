@@ -24,6 +24,7 @@ sys.dont_write_bytecode = True   # keep src/ free of __pycache__
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 from glossary_terms import TERMS
 from option_browser import render_options
+from locale_build import write_languages
 from item_catalog import build_catalog
 from infusion_guide import render_infusion_guide
 from infusion_explorer import render_infusion_explorer
@@ -440,7 +441,7 @@ def glossary_page():
     return "\n".join(out)
 
 
-# Local English variants are rendered separately from live translations.
+# The column order is shared by the local navigation and control dictionaries.
 LANGUAGES = [
     ("de", "Deutsch", "German"), ("es", "Español", "Spanish"),
     ("fr", "Français", "French"), ("it", "Italiano", "Italian"),
@@ -475,7 +476,7 @@ def masthead(current):
            '      <div class="language-options" role="group" aria-label="Choose language">',
            '        <button type="button" data-language="en-US" lang="en-US" disabled>English (US)</button>',
            '        <button type="button" data-language="en-GB" lang="en-GB" disabled>English (UK)</button>',
-           '        <p id="language-note" data-language-note>Enable JavaScript to change language.</p>',
+           '        <p id="language-note" data-language-note role="status">Enable JavaScript to change language.</p>',
            '        <div class="language-list">',
            *(f'          <button type="button" data-language="{code}" lang="{code}" aria-describedby="language-note" '
              f'title="{name}" disabled><bdi>{native}</bdi></button>' for code, native, name in LANGUAGES),
@@ -514,6 +515,9 @@ def build():
            + ') format("woff2");font-weight:100 900;font-style:normal;font-display:swap}\n' + css)
     with open(os.path.join(SRC, "page-entry.js"), encoding="utf-8") as script:
         page_entry = script.read()
+    versions = write_languages(OUT, LANGUAGES)
+    with open(os.path.join(SRC, "language-loader.js"), encoding="utf-8") as script:
+        page_entry = script.read().replace("/*LANGUAGES*/{}", versions) + "\n" + page_entry
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
                              for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
                              if os.path.isfile(os.path.join(SRC, name)))

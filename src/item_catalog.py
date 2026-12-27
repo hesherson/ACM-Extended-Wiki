@@ -74,15 +74,47 @@ def item_row(item, sources, keys, titles):
             raise ValueError(f"Invalid alternative for {title}")
         extra = (f' data-alternate="{anchor(fallback["title"])}"'
                  f' data-difference="{escape(fallback["difference"])}"')
+    alternate = ""
+    if fallback:
+        alternate = (f'<div class="item-alternate"><h3>Alternative</h3>'
+                     f'<a href="#{anchor(fallback["title"])}">{escape(fallback["title"])}</a>'
+                     f'<p>{escape(fallback["difference"])}</p></div>')
+    places = "".join(f'<li>{escape(place)}</li>' for place in first["where"])
+    # Native summaries, guide links and the whole inventory remain usable offline
+    # with scripts disabled. Only the interactive version uses the variant picker.
+    remaining = "".join(
+        f'<li><img src="{v["image"]}" width="48" height="48" loading="lazy" alt="">'
+        f'<strong>{escape(v["name"])}</strong>'
+        f'<span>{escape(v.get("note", ""))}</span>'
+        f'<span>{escape(", ".join(v["where"]))}</span></li>'
+        for v in item["variants"][1:]
+    )
     return f'''<li class="item-slot" id="{anchor(title)}"{extra}>
-<button type="button" class="item-card" aria-haspopup="dialog" data-tags="{escape(item.get('tags', ''))}">
+<details class="item-disclosure wiki-disclosure">
+<summary class="item-card" data-tags="{escape(item.get('tags', ''))}">
 <span class="item-art{visual}"><img src="{first['image']}" width="64" height="64" loading="lazy" alt=""></span>
-<span class="item-copy"><strong>{escape(title)}</strong>
-<span class="item-use">{escape(item['use'])}</span></span>
+<span class="item-copy"><strong>{escape(title)}</strong></span>
 <span class="item-place">{escape(first['where'][0])}</span>
-</button>
-<template>{"".join(options)}</template>
-{f'<a hidden href="{escape(guide)}">{escape(item["guideTitle"])}</a>' if guide else ''}
+</summary>
+<div class="item-inline">
+<div class="item-preview{visual}"><img src="{first['image']}" width="144" height="144" loading="lazy" alt="{escape(first['name'])}"></div>
+<div class="item-facts">
+<span class="item-name"{' hidden' if first['name'] == title else ''}>{escape(first['name'])}</span>
+<label class="item-picker" hidden><select class="item-variant" aria-label="Item variant">{"".join(options)}</select></label>
+<p class="item-use">{escape(item['use'])}</p>
+<p class="item-note"{' hidden' if not first.get('note') else ''}>{escape(first.get('note',''))}</p>
+<div class="item-links">
+{f'<a class="item-guide" href="{escape(guide)}">{escape(item["guideTitle"])}</a>' if guide else ''}
+<button type="button" class="item-stock" hidden>View contents</button>
+<button type="button" class="item-inline-compare" aria-haspopup="dialog" hidden>Compare</button>
+</div>
+<div><h3>Where to find it</h3><ul class="item-places">{places}</ul></div>
+{f'<noscript><ul class="item-fallback">{remaining}</ul></noscript>' if remaining else ''}
+{alternate}
+<button type="button" class="item-inline-close" hidden>Close</button>
+</div>
+</div>
+</details>
 </li>'''
 
 
@@ -90,7 +122,7 @@ def detail_panel(second=False):
     """Fields align across both sides. Keep the first panel's stable IDs."""
     prefix = "item-other-" if second else "item-"
     side = "Second" if second else "First"
-    return f'''<section id="{prefix}panel" class="item-panel" aria-labelledby="{prefix}title"{" hidden" if second else ""}>
+    return f'''<section id="{prefix}panel" class="item-panel" aria-labelledby="{prefix}title">
 <label class="item-picker item-switch"><select id="{prefix}choice" aria-label="{side} item"></select></label>
 <div class="item-preview"><img alt=""></div>
 <div class="item-identity"><h2 id="{prefix}title"></h2>
@@ -123,13 +155,14 @@ def build_catalog():
                                 aliases=item.get("tags", "")))
         primary = {item["variants"][0]["where"][0] for item in items}
         common = escape(primary.pop()) if len(primary) == 1 else ""
-        sections.append(f'<section class="item-group"><div class="item-section-head">'
+        sections.append(f'<section class="item-group" data-group="{escape(group)}"><div class="item-section-head">'
                         f'<h2>{escape(group)}</h2><span>{common}</span></div>'
                         f'<ul class="item-list">{"".join(rows)}</ul></section>')
-    choices = "".join(f'<option>{escape(text)}</option>' for text in groups)
+    choices = "".join(f'<option value="{escape(text)}">{escape(text)}</option>' for text in groups)
 
     return f'''<h1>Items</h1>
 <p class="item-intro">In <b>ACE Arsenal</b>, select a uniform, vest or backpack to see <b>Medical Items</b>.</p>
+<noscript><style>.item-tools {{display:none}}</style></noscript>
 <div class="item-tools" role="search" aria-label="Items">
 <div class="item-controls">
 <label class="item-query"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
@@ -146,9 +179,9 @@ def build_catalog():
 <p id="item-origin" hidden></p>
 <ul id="item-results" class="item-list" hidden></ul>
 {"".join(sections)}
-<dialog id="item-detail" aria-label="Equipment details">
+<dialog id="item-detail" class="is-pair" aria-label="Compare items">
 <div class="item-bar">
-<button type="button" id="item-mode" aria-pressed="false">Compare items</button>
+<button type="button" id="item-mode">End comparison</button>
 <button class="item-close" type="button" aria-label="Close" autofocus><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 </div>
 <div class="item-view">{detail_panel()}{detail_panel(True)}</div>

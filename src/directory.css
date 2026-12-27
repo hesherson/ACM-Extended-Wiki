@@ -64,18 +64,35 @@
   /* An upright down triangle, turned to the right while collapsed. */
   .side .library .nav-topic summary::after,.secbar .sb-list .nav-topic summary::after,
   .shell .secbar .sb-caret,.main details.dd>summary .dd-mark,
-  .main details>summary:not(:has(.dd-mark))::before {
+  #opt-setting::before,.main details>summary:not(:has(.dd-mark))::before {
     content:"";display:inline-block;flex:none;width:.92rem;height:.92rem;vertical-align:middle;
     clip-path:polygon(11% 27%,89% 27%,50% 74%);background:currentColor;
     transform:rotate(-90deg);transform-origin:center;color:var(--muted)
   }
+  /* Select controls use the same leading column as expandable rows. */
+  .main :is(.wiki-picker,.item-picker,.med-add),.main.comparing .med-identity {
+    --marker-inset:.75rem;position:relative;min-width:0
+  }
+  .main :is(.wiki-picker,.item-picker,.med-add)::after,.main.comparing .med-identity::after {
+    content:"";position:absolute;pointer-events:none;left:var(--marker-inset);top:50%;
+    width:.94rem;height:.94rem;clip-path:polygon(11% 27%,89% 27%,50% 74%);
+    background:var(--accent);transform:translateY(-50%) rotate(-90deg)
+  }
+  .main :is(.wiki-picker,.item-picker,.med-add,.med-identity):has(select:open)::after {
+    transform:translateY(-50%)
+  }
   .main details>summary {list-style:none}
+  /* Reserve the first column for the same marker in all inline lists.
+     A disclosure can use flex or grid without repositioning its contents. */
+  .main details.wiki-disclosure>summary::before {
+    order:-1;align-self:center;justify-self:center;width:.88rem;height:.88rem;margin:0
+  }
   .main details>summary::-webkit-details-marker {display:none}
   .main details:is(.explorer-assumptions,.push-off-note)>summary::before {margin-right:.55rem}
   .main details.dd>summary .dd-mark::before,.shell .secbar .sb-caret::before {content:none}
   .side .library .nav-topic[open]>summary::after,.secbar .sb-list .nav-topic[open]>summary::after,
   .shell .secbar.open .sb-caret,.main details.dd[open]>summary .dd-mark,
-  .main details[open]>summary:not(:has(.dd-mark))::before {transform:rotate(0);color:var(--accent)}
+  #opt-setting[aria-expanded=true]::before,.main details[open]>summary:not(:has(.dd-mark))::before {transform:rotate(0);color:var(--accent)}
 }
 @media screen and (min-width:820px) {
   /* Match the list's reserved scrollbar space in the Topics header. */
@@ -105,7 +122,8 @@
   .nav-topic .topic-label {transition:transform .16s ease-out}
   .nav-topic>summary:is(:hover,:focus-visible) .topic-label {transform:translateX(.2rem)}
   .shell .nav-topic>summary::after,.shell .secbar .sb-caret,
-  .main details.dd>summary .dd-mark,.main details>summary:not(:has(.dd-mark))::before {
+  .main :is(.wiki-picker,.item-picker,.med-add,.med-identity)::after,
+  #opt-setting::before,.main details.dd>summary .dd-mark,.main details>summary:not(:has(.dd-mark))::before {
     transition:transform 240ms cubic-bezier(.24,.7,.22,1),color .22s
   }
   @supports (interpolate-size:allow-keywords) {

@@ -49,16 +49,13 @@
   // A translator cannot reliably translate text animated one letter at a time.
   // Each localized prompt keeps its English guide destination.
   const translations = JSON.parse(document.getElementById('localized-prompts')?.textContent || '{}');
-  const locale = location.hostname.endsWith('.translate.goog') && new URLSearchParams(location.search).get('_x_tr_tl');
+  let locale = 'en-US';
   const homeExamples = [examples[0],fromPage('medications.html#d-fentanyl'),examples[1],examples[2],examples[3]];
-  const localized = translations[locale];
-  const startPrompt = localized?.[0] || 'How do I ____?';
+  const englishPrompts=prompts.slice();
+  let startPrompt='How do I ____?';
   const exactExamples = new Map();
   for (const phrases of Object.values(translations)) {
     phrases.slice(1).forEach((phrase,i)=>exactExamples.set(phrase.toLowerCase(),homeExamples[i]));
-  }
-  if (localized) {
-    prompts.splice(0,prompts.length,...homeExamples.map((hit,i)=>({...hit,r:{...hit.r,h:localized[i+1]}})));
   }
   let example = null;
   function render(items) {
@@ -283,8 +280,18 @@
     q.placeholder = startPrompt;
     prompt.setAttribute('translate','no');
     prompt.classList.add('notranslate');
-    if(localized)prompt.lang=locale;
-    q.setAttribute('aria-label',localized ? startPrompt : 'How do I ____? Search the wiki');
+    function languageChanged() {
+      locale=window.WikiLanguage.current;
+      const localized=translations[locale];
+      const phrases=localized ? homeExamples.map((hit,i)=>({...hit,r:{...hit.r,h:localized[i+1]}})) : englishPrompts;
+      prompts.splice(0,prompts.length,...phrases);
+      startPrompt=localized?.[0] || 'How do I ____?';
+      prompt.lang=locale;
+      q.placeholder=startPrompt;
+      q.setAttribute('aria-label',startPrompt+' '+window.WikiLanguage.text('Search the wiki'));
+      reset();
+    }
+    window.addEventListener('wiki-language-change',languageChanged);
     q.setAttribute('aria-controls', 'qr');
     qr.setAttribute('aria-label','Search results');
     box.prepend(field);

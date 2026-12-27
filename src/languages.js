@@ -1,4 +1,4 @@
-/* English spelling is local. Other choices explicitly open Google's live website translator. */
+/* In place localization of static guides and live controls. */
 (function () {
   'use strict';
   const picker=document.querySelector('[data-language-picker]');
@@ -7,19 +7,6 @@
   const current=trigger.querySelector('[data-language-current]');
   const buttons=[...picker.querySelectorAll('button[data-language]')];
   const note=picker.querySelector('[data-language-note]');
-  const key='acmWikiLanguage';
-  const params=new URLSearchParams(location.search);
-  const proxyLanguage=params.get('_x_tr_tl');
-  const isProxy=location.hostname.endsWith('.translate.goog');
-  const isEnglish=locale=>locale==='en-US'||locale==='en-GB';
-  let english='en-US';
-  try{const saved=localStorage.getItem(key);if(isEnglish(saved))english=saved;}catch(error){}
-  function remember(locale){
-    english=locale;
-    try{localStorage.setItem(key,locale);}catch(error){}
-  }
-  if(!isProxy&&isEnglish(params.get('wiki-language')))remember(params.get('wiki-language'));
-  const original=new WeakMap();
   const pairs=[
     ['hemorrhage','haemorrhage'],['hemorrhages','haemorrhages'],['hemorrhagic','haemorrhagic'],
     ['hemorrhaging','haemorrhaging'],['hemorrhaged','haemorrhaged'],['hemoglobin','haemoglobin'],['hemothorax','haemothorax'],
@@ -49,93 +36,216 @@
       return replacement;
     });
   }
-  function translateEnglish(root=document.body){
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
-      return node.parentElement&&!node.parentElement.closest('script,style,code,pre,kbd,input,textarea,[translate="no"],.notranslate')
-        ?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
-    }});
-    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-    nodes.forEach(node=>{
-      if(!original.has(node))original.set(node,node.textContent);
-      const text=spelling(original.get(node),english);
-      if(node.textContent!==text)node.textContent=text;
-    });
-    root.querySelectorAll('[aria-label], [title], [placeholder]').forEach(element=>{
-      if(element.closest('[translate="no"],.notranslate,code,pre,kbd'))return;
-      for(const name of ['aria-label','title','placeholder'])if(element.hasAttribute(name)){
-        element.setAttribute(name,spelling(element.getAttribute(name),english));
-      }
-    });
-    if(!isProxy)document.documentElement.lang=english;
+
+  const root=document.documentElement;
+  const packs=window.WikiPacks;
+  const skip='script,style,code,pre,noscript,kbd,svg,textarea,iframe,[translate="no"],.notranslate,.game-action,.mouse-key,.question-prompt,.ver,.brand-name,.dn,.med-identity .dc,.item-copy strong,.item-place,.item-variant option,.item-preview,#opt-targets,.med-index,.med-identity select,.drug-select option:not([value=""]),.item-intro b,.item-name,.item-identity,.item-switch option,#item-variant option,#item-other-variant option,.item-alternate a,.item-alternate button,.item-group .item-section-head span,.item-places,#item-places,#item-other-places,#item-source optgroup option,#item-origin';
+  const labels=['aria-label','title','placeholder','alt','label'];
+  const records=new WeakMap();
+  let active='en-US', terms={}, revision=0;
+  const clean=text=>text.replace(/\s+/gu,' ').trim();
+  const read=key=>Object.hasOwn(terms,key)?terms[key]:null;
+  function textFor(input) {
+    if(active==='en-US')return input;
+    if(active==='en-GB')return spelling(input,active);
+    const key=clean(input);
+    if(!key || /^(?:Tempus Pro, Tempus LS & LifePak$|Ventway Sparrow$|LifeWarmer Quantum$|Medical Chest |ACE Arsenal > |ACME: |(?:Basic|Advanced) Medical Supply Crate$)/.test(key))return input;
+    let value=/^\d+ (?:of \d+|items?|medications?|terms?)$/.test(key) ? null : read(key);
+    if(!value){
+      const count=key.match(/^(\d+) (items?|medications?|terms?)$/);
+      const pos=key.match(/^(\d+) of (\d+)$/);
+      const prefix=key.match(/^(Default|Preview|Show menu for|Compare with|Viewed) (.*)$/);
+      if(pos)value=pos[1]+' '+(read('of')||'of')+' '+pos[2];
+      else if(count)value=count[1]+' '+(read(count[2])||count[2]);
+      else if(prefix)value=(read(prefix[1])||prefix[1])+' '+(read(prefix[2])||prefix[2]);
+      else if(key.includes(' > '))value=key.split(' > ').map(part=>read(part)||part).join(' > ');
+    }
+    return value ? input.replace(/\S[\s\S]*\S|\S/u,()=>value) : input;
   }
-  function sourceUrl(){
-    // Send only a published page and a public section identifier. Never send
-    // local paths, server credentials, filter values or private URL parameters.
-    const canonical=document.querySelector('link[rel="canonical"]')?.href;
-    if(!canonical)return null;
-    const url=new URL(canonical);
-    if(url.protocol!=='https:' || url.hostname.endsWith('.translate.goog'))return null;
-    url.search='';
-    if(/^#[a-z0-9_+.-]+$/i.test(location.hash))url.hash=location.hash;
-    return url;
+
+  // Values set by an interaction become the new source. Previous translations
+  // never become the input to the next language.
+  function source(node,attr=''){
+    const value=attr?node.getAttribute(attr):node.data;
+    const old=records.get(node)?.[attr];
+    return old && old.shown===value ? old.original : value;
   }
-  function describe(){
-    const online=!!sourceUrl();
-    const active=isProxy&&buttons.some(b=>b.dataset.language===proxyLanguage)?proxyLanguage:english;
-    for(const button of buttons){
-      const locale=button.dataset.language;
-      const selected=locale===active;
-      button.disabled=!online&&(isProxy||!isEnglish(locale));
-      button.setAttribute('aria-pressed',String(selected));
-      if(selected){
-        current.textContent=button.textContent;
-        current.lang=locale;
+  function update(node,attr,original,shown){
+    const value=attr?node.getAttribute(attr):node.data;
+    if(shown===value)return;
+    if(!records.has(node))records.set(node,Object.create(null));
+    records.get(node)[attr]={original,shown};
+    if(attr)node.setAttribute(attr,shown);
+    else node.data=shown;
+  }
+  // The translator can place words around an existing link or button. Only
+  // text nodes change. Control identity, keyboard focus and listeners survive.
+  function sentence(el) {
+    if(!el.childElementCount||el.childElementCount>6||packs.english(active)||
+       !el.matches('p,li,dd,figcaption,td,th,h2,h3,h4,.table-value,.gd,.reading-label,.lede'))return false;
+    const nodes=[...el.childNodes], slots=[null], pieces=[''];
+    let i=0;
+    for(const node of nodes){
+      if(node.nodeType===3){
+        if(slots[i])return false;
+        slots[i]=node;
+        pieces[i]=source(node);
+      }else if(node.nodeType===1 && node.matches('a,b,strong,em,span,i,sup,kbd,abbr,small,sub,code,button')){
+        i++;slots.push(null);pieces.push('');
+      }else return false;
+    }
+    let key=pieces[0];
+    for(let j=1;j<=i;j++)key+='['+j+']'+pieces[j];
+    const localized=read(clean(key));
+    if(!localized)return false;
+    const parts=localized.split(/\[\d+\]/);
+    if(parts.length!==slots.length)return false;
+    for(let j=0;j<parts.length;j++){
+      if(!slots[j] && !parts[j])continue;
+      const node=slots[j]||el.insertBefore(document.createTextNode(''),el.children[j]||null);
+      update(node,'',pieces[j],parts[j]);
+    }
+    return true;
+  }
+  function visit(el) {
+    if(el.matches(skip))return;
+    // Missing value attributes normally inherit their visible label.
+    if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.value=el.value;
+    for(const attr of labels){
+      if(!el.hasAttribute(attr))continue;
+      const before=source(el,attr);
+      update(el,attr,before,textFor(before));
+    }
+    const grouped=sentence(el);
+    for(const node of el.childNodes){
+      if(node.nodeType===1)visit(node);
+      else if(!grouped && node.nodeType===3){
+        const before=source(node);
+        if(before.trim() || records.has(node))update(node,'',before,textFor(before));
       }
     }
-    note.textContent=online?'Google Translate opens the published guide in a new tab.':'Translation needs the published website.';
+  }
+  const observer=new MutationObserver(changes=>{
+    const pending=new Set();
+    for(const change of changes){
+      const target=change.target.nodeType===1?change.target:change.target.parentElement;
+      if(!target?.isConnected||target.closest(skip))continue;
+      if(change.type==='childList' && !change.addedNodes.length)continue;
+      pending.add(target);
+    }
+    if(!pending.size)return;
+    observer.disconnect();
+    try {
+      for(const node of pending)if(!pending.has(node.parentElement))visit(node);
+    } finally {observe();}
+  });
+  function observe(){
+    if(active!=='en-US')observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:labels});
+  }
+  function describe(){
+    for(const button of buttons){
+      const code=button.dataset.language;
+      button.disabled=false;
+      button.setAttribute('aria-pressed',String(code===active));
+      if(code===active){
+        current.textContent=button.textContent;
+        current.lang=code;
+      }
+    }
+    trigger.title=textFor('Choose language');
+    picker.querySelector('.language-options').setAttribute('aria-label',trigger.title);
+    trigger.querySelector('.wiki-visually-hidden').textContent=textFor('Language');
+    note.textContent=packs.english(active)?'':textFor('Automatic translation');
+    note.hidden=packs.english(active);
   }
   function close(){
     picker.open=false;
     trigger.focus({preventScroll:true});
   }
+  function reference(){
+    if(scrollY<12)return null;
+    const top=document.querySelector('#sbNow')?.getBoundingClientRect().bottom||0;
+    const candidates=document.querySelectorAll('main :is(.item-disclosure[open],.med-fact,h2,h3,p,li,figure)');
+    for(const node of candidates){
+      const rect=node.getBoundingClientRect();
+      if(rect.height&&rect.top>=top && rect.top<innerHeight)return {node,offset:rect.top};
+    }
+    return null;
+  }
+  const initialTitle=document.title;
+  async function choose(code,persist=false){
+    if(!packs.valid(code))return;
+    const task=++revision;
+    trigger.setAttribute('aria-busy','true');
+    const dict=await packs.load(code);
+    if(task!==revision)return;
+    trigger.removeAttribute('aria-busy');
+    if(!dict){
+      describe();
+      note.hidden=false;
+      note.textContent='Language file unavailable. Try again.';
+      picker.open=true;
+      return;
+    }
+    const anchor=reference();
+    const previous=active;
+    active=code;
+    terms=dict;
+    if(persist) {
+      packs.remember(code);
+      if(location.search.includes('wiki-language=')){
+        const url=new URL(location.href);
+        url.searchParams.delete('wiki-language');
+        history.replaceState(history.state,'',url);
+      }
+    }
+    root.lang=active;
+    observer.disconnect();
+    try {
+      describe();
+      if(previous!==active){
+        window.WikiGlossary?.restore();
+        visit(document.body);
+        window.WikiGlossary?.link(textFor);
+      }
+      document.title=initialTitle.split(' | ').map(textFor).join(' | ');
+      window.dispatchEvent(new CustomEvent('wiki-language-change',{detail:active}));
+    } finally {observe();}
+    if(anchor?.node.isConnected) {
+      const shift=anchor.node.getBoundingClientRect().top-anchor.offset;
+      if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
+    }
+  }
+  window.WikiLanguage={text:textFor,get current(){return active;}};
   picker.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!picker.open)return;
-    // On phones, close the language list before closing the navigation drawer.
-    event.preventDefault();
-    event.stopPropagation();
-    close();
+    event.preventDefault();event.stopPropagation();close();
   });
   for(const button of buttons)button.addEventListener('click',()=>{
-    const locale=button.dataset.language;
-    close();
-    if(isEnglish(locale)&&!isProxy){
-      remember(locale);
-      translateEnglish();
-      describe();
-      return;
-    }
-    // Translation opens a separate page. This tab keeps its current spelling and label.
-    const source=sourceUrl();
-    if(!source)return;
-    if(isEnglish(locale)){
-      source.searchParams.set('wiki-language',locale);
-      window.open(source.href,'_blank','noopener,noreferrer');
-      return;
-    }
-    const url=new URL('https://translate.google.com/translate');
-    url.searchParams.set('sl','en');url.searchParams.set('tl',locale);
-    url.searchParams.set('hl',locale);url.searchParams.set('u',source.href);
-    window.open(url.href,'_blank','noopener,noreferrer');
+    close();choose(button.dataset.language,true);
   });
-  document.querySelectorAll("code,pre,kbd,.game-action,.mouse-key,.med-identity .dc,.opt-game").forEach(element=>element.setAttribute("translate","no"));
-  if(!isProxy)translateEnglish();
-  // Dynamic definitions and search results receive the same English spelling preference.
-  for(const id of ['glpop','qr']){
-    const target=document.getElementById(id);if(!target)continue;
-    const observer=new MutationObserver(()=>{
-      if(isProxy)return;
-      observer.disconnect();translateEnglish(target);observer.observe(target,{childList:true,subtree:true});
-    });observer.observe(target,{childList:true,subtree:true});
-  }
-  describe();
+  window.addEventListener('storage',event=>{
+    if(event.key===packs.key && packs.valid(event.newValue))choose(event.newValue);
+  });
+  window.addEventListener('pageshow',event=>{
+    const saved=packs.saved();
+    if(event.persisted && saved!==active && packs.valid(saved))choose(saved);
+  });
+  // Browsers can isolate storage for each file in an extracted offline wiki.
+  if(location.protocol==='file:')document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if(!link || event.defaultPrevented || link.protocol!=='file:' || link.pathname===location.pathname ||
+        !link.pathname.endsWith('.html') || (active==='en-US'&&!packs.saved()))return;
+    const source=link.getAttribute('href');
+    const next=new URL(link.href);
+    next.searchParams.set('wiki-language',active);
+    link.href=next.href;
+    setTimeout(()=>link.setAttribute('href',source),0);
+  });
+  window.WikiLanguage.ready=new Promise(resolve=>{
+    document.addEventListener('DOMContentLoaded',async()=>{
+      try {await choose(packs.initial,new URLSearchParams(location.search).has('wiki-language'));}
+      finally {resolve();}
+    },{once:true});
+  });
 })();

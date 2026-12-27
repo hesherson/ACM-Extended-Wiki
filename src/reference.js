@@ -301,34 +301,61 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   Object.entries(TERMS).forEach(([slug,value])=>{add(value[0],slug);const short=value[0].match(/^(.+?) \(([A-Za-z0-9]+)\)$/);if(short){add(short[1],slug);add(short[2],slug);}});
   Object.entries(aliases).forEach(([label,slug])=>add(label,slug));
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  const pattern=new RegExp("(?<![\\p{L}\\p{N}])("+Array.from(entries.keys()).sort((a,b)=>b.length-a.length).map(escape).join("|")+")(?![\\p{L}\\p{N}])","giu");
-  const root=document.getElementById("mainContent");if(!root)return;
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
-    acceptNode(node){
-      const p=node.parentElement;
-      return p&&!p.closest("h1,h2,h3,h4,h5,h6,kbd,label,figcaption,.dn,.step-count,.reading-label,.source-note,.med-vial,a,button,summary,script,style,svg,code,pre,input,select,textarea,option,nav,footer,.gl,.glist,[data-no-glossary]")
-        &&node.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  // Glossary shortcuts split sentences into text nodes. Put the original
+  // nodes back before translating and find the terms again in the new copy.
+  const shortcuts=new Map();
+  function restore(){
+    for(const [original,parts] of shortcuts){
+      const [first,...rest]=parts;
+      if(!first.isConnected || rest.some(n=>n.parentNode!==first.parentNode))continue;
+      first.replaceWith(original);
+      rest.forEach(n=>n.remove());
     }
-  });
-  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  // Each section or medication card needs just one shortcut per definition.
-  const definitions=new WeakMap();
-  nodes.forEach(node=>{
-    const scope=node.parentElement.closest(".drug,.sec,article,details")||root;
-    if(!definitions.has(scope))definitions.set(scope,new Set());
-    const seen=definitions.get(scope);
-    const text=node.textContent;pattern.lastIndex=0;
-    const matches=Array.from(text.matchAll(pattern)).filter(m=>{const e=entries.get(m[0].toLowerCase());if(seen.has(e.slug)||(e.exact&&e.exact!==m[0]))return false;seen.add(e.slug);return true;});
-    if(!matches.length)return;
-    const fragment=document.createDocumentFragment();let at=0;
-    for(const m of matches){
-      fragment.append(document.createTextNode(text.slice(at,m.index)));
-      const term=document.createElement("span");term.className="gl";term.dataset.t=entries.get(m[0].toLowerCase()).slug;
-      term.setAttribute("role","button");term.tabIndex=0;term.setAttribute("aria-label","Define "+m[0]);term.setAttribute("aria-haspopup","dialog");
-      term.textContent=m[0];fragment.append(term);at=m.index+m[0].length;
-    }
-    fragment.append(document.createTextNode(text.slice(at)));node.replaceWith(fragment);
-  });
+    shortcuts.clear();
+  }
+  function link(translate=text=>text){
+    const entries=new Map(english);
+    const localize=(label,slug)=>{
+      const local=translate(label);
+      if(local!==label && local.length>1 && !entries.has(local.toLowerCase())){
+        entries.set(local.toLowerCase(),{slug,exact:null});
+      }
+    };
+    for(const [slug,[label]] of Object.entries(TERMS))localize(label,slug);
+    for(const [label,{slug}] of english)localize(label,slug);
+    const pattern=new RegExp("(?<![\\p{L}\\p{N}])("+Array.from(entries.keys()).sort((a,b)=>b.length-a.length).map(escape).join("|")+")(?![\\p{L}\\p{N}])","giu");
+    const root=document.getElementById("mainContent");if(!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+      acceptNode(node){
+        const p=node.parentElement;
+        return p&&!p.closest("h1,h2,h3,h4,h5,h6,kbd,label,figcaption,.dn,.step-count,.reading-label,.source-note,.med-vial,a,button,summary,script,style,svg,code,pre,input,select,textarea,option,nav,footer,.gl,.glist,[data-no-glossary]")
+          &&node.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    // Each section or medication card needs just one shortcut per definition.
+    const definitions=new WeakMap();
+    nodes.forEach(node=>{
+      const scope=node.parentElement.closest(".drug,.sec,article,details")||root;
+      if(!definitions.has(scope))definitions.set(scope,new Set());
+      const seen=definitions.get(scope);
+      const text=node.textContent;pattern.lastIndex=0;
+      const matches=Array.from(text.matchAll(pattern)).filter(m=>{const e=entries.get(m[0].toLowerCase());if(seen.has(e.slug)||(e.exact&&e.exact!==m[0]))return false;seen.add(e.slug);return true;});
+      if(!matches.length)return;
+      const fragment=document.createDocumentFragment();let at=0;
+      for(const m of matches){
+        fragment.append(document.createTextNode(text.slice(at,m.index)));
+        const term=document.createElement("span");term.className="gl";term.dataset.t=entries.get(m[0].toLowerCase()).slug;
+        term.setAttribute("role","button");term.tabIndex=0;term.setAttribute("aria-label",translate("Define")+" "+m[0]);term.setAttribute("aria-haspopup","dialog");
+        term.textContent=m[0];fragment.append(term);at=m.index+m[0].length;
+      }
+      fragment.append(document.createTextNode(text.slice(at)));shortcuts.set(node,[...fragment.childNodes]);
+      node.replaceWith(fragment);
+    });
+  }
+  const english=entries;
+  window.WikiGlossary={restore,link};
+  link();
   document.addEventListener("keydown",event=>{
     if(event.target.matches('.gl[role="button"]')&&["Enter"," "].includes(event.key)){event.preventDefault();event.target.click();}
   });

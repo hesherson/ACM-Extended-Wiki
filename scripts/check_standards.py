@@ -52,6 +52,15 @@ for page in sorted(DOCS.glob("*.html")):
 
 catalogue = json.loads(read(SRC / "items.json"))
 items = [item for group in catalogue.values() for item in group]
+require(pages["items.html"].count('<details class="item-disclosure wiki-disclosure">') == len(items),
+        "Every item needs its own inline disclosure")
+for file in ("languages.js", "language-loader.js", "search.js"):
+    require(not re.search(r"translate\.goog|_x_tr_tl|window\.open\(", read(SRC / file)),
+            f"{file}: keep language changes in the wiki")
+for pack in (DOCS / "locales").glob("*.js"):
+    entries = json.loads(read(pack).split(",", 1)[1].rstrip()[:-1])
+    for item in items:
+        require(item["use"] in entries, f"{pack.stem}: missing purpose for {item['title']}")
 guided = [item for item in items if item.get("guide")]
 for item in guided:
     page, _, anchor = item["guide"].partition("#")

@@ -1,0 +1,40 @@
+"""Ship reviewed labels and separate article dictionaries for local use."""
+from pathlib import Path
+import hashlib
+import json
+import re
+
+
+def write_languages(output, languages):
+    here = Path(__file__).parent / 'locales'
+    target = Path(output) / 'locales'
+    target.mkdir(parents=True, exist_ok=True)
+    codes = [code for code, _, _ in languages]
+
+    def read(p):
+        return json.loads(p.read_text(encoding='utf-8'))
+
+    ui = {}
+    for name in ('navigation', 'interface'):
+        for key, translations in read(here / (name + '.json')).items():
+            if len(translations) != len(codes) or not all(isinstance(v, str) and v.strip() for v in translations):
+                raise ValueError(f"{name}: missing language for {key}")
+            if key in ui and ui[key] != translations:
+                raise ValueError(f'{name}: conflicting labels for {key}')
+            ui[key] = translations
+
+    versions = {}
+    for i, code in enumerate(codes):
+        entries = read(here / 'guides' / (code + '.json'))
+        edits = here / (code + '-edits.json')
+        if edits.exists():
+            entries.update(read(edits))
+        entries.update({key: labels[i] for key, labels in ui.items()})
+        for key, text in entries.items():
+            if not text.strip() or re.findall(r'\[\d+\]', key) != re.findall(r'\[\d+\]', text):
+                raise ValueError(f'{code}: invalid translation for {key!r}')
+        data = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        bundle = f'window.WikiPacks.install("{code}",{data})\n'
+        (target / (code + '.js')).write_text(bundle, encoding='utf-8', newline='\n')
+        versions[code] = hashlib.sha256(bundle.encode()).hexdigest()[:12]
+    return json.dumps(versions, separators=(',', ':'))

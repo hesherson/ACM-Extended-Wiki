@@ -45,6 +45,7 @@ jobs:
           node --check src/code-view.js
           node --check src/handbook.js
           node --check src/capnography.js
+          node --check src/language-loader.js
           node --check src/languages.js
           node --check src/rhythm-waveforms.js
           node --check src/chest-seal.js
@@ -71,6 +72,7 @@ jobs:
           node scripts/check_continuous.mjs
           node scripts/check_search.mjs
           node scripts/check_language_search.mjs
+          node scripts/check_locale_state.mjs
           node scripts/check_stats.mjs
           node scripts/check_tempus.mjs
           node scripts/check_ventway.mjs

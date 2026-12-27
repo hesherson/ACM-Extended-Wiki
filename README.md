@@ -4,7 +4,7 @@
 
 Read the [design and writing standard](DESIGN.md) and [editing instructions](AGENTS.md) before making changes. Run the [wiki checks](.github/workflows/wiki-check.yml) after rebuilding.
 
-Search understands common terms in 14 languages. US and UK English work locally. The globe opens other languages in Google Translate using the published page. The local file path stays on the device.
+Use the globe to switch languages without leaving the page. The wiki remembers the choice in this browser. US and UK English and 14 additional languages work offline. The other languages include automatic translations. [Translation files and editing guide](src/locales/README.md).
 
 Open `docs/index.html` in a browser for local review. Keep the images and audio alongside the pages. Search, animations, diagrams and printing work offline.
 
@@ -38,7 +38,7 @@ Edit categories, class labels and aliases in `src/medication_index.json`. Keep t
 
 The start page cycles through example questions. Add a complete question ending in a question mark or a phrase that follows “How do I” to `src/search_questions.json`. Give each entry an exact destination and alternate search phrases. Run `node scripts/check_search.mjs` to check results and keyboard navigation.
 
-The globe at the bottom of the sidebar shows the current language. US and UK English work offline. The four other languages use Google Translate on the published site.
+Use the globe at the bottom of the sidebar to change language. In Items, select the triangle or any part of an item row to see its purpose, variants and locations. Several items can stay open together.
 
 ### Article layout
 
@@ -89,7 +89,7 @@ The full article-content comparison preserved the original text, 899 article anc
 - `src/slideshow.js`: fading IV stages, grouped insertion frames and manual controls
 - `src/suction-guide.js`: repeating suction sweep and motion controls
 - `src/capnography.js` and `src/capnography.css`: interactive waveform examples
-- `src/languages.js` and `src/languages.css`: language picker and English spelling preferences
+- `src/language-loader.js`, `src/languages.js` and `src/locales/` handle language selection, saved preferences and translations.
 - `src/rhythm-waveforms.js` and `src/rhythm-waveforms.css`: monitor traces and inspection
 - `src/chest-seal.js` and `src/chest-seal.css`: chest seal burping demonstration
 - `src/audio/`: original mod sound previews
@@ -190,9 +190,9 @@ Assets and IV controls were checked against ACM Extended commit `abf6253d4876b4a
 
 ## Languages and the latest reference additions
 
-The sidebar offers US English, UK English, German, French, Spanish and Russian. US/UK change common English spellings locally and retain the preference. German, French, Spanish and Russian open the current published page in Google’s website translator in a new tab; they require internet access and are automatic translations. The ZIP does not contain independently translated offline editions. Language changes require pressing the clearly labeled apply/open button; pages do not redirect on load.
+The wiki includes US and UK English, German, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish, Russian, Ukrainian, Arabic, Simplified Chinese, Japanese and Korean. Only the selected language loads. Item and action names match the game.
 
-`PUBLIC_URL` in `build.py` is the conventional GitHub Pages URL for this repository. Update it if the site moves to a custom domain. Local file and localhost previews retain the English modes and explain that live translation becomes available on the published site. Code and key labels retain their original text. [Google’s website translation instructions](https://support.google.com/translate/answer/2534559?hl=en&co=GENIE.Platform%3DDesktop).
+Run `python build.py` after editing translations. Include the generated files in `docs/locales/` when distributing the wiki. The [translation guide](src/locales/README.md) explains how to correct wording and preserve links.
 
 The Airway & Breathing article now includes selectable capnography patterns with time/CO₂ inspection. The oxygen article distinguishes underlying oxygen state from player pulse-oximeter readings, and the blast article explains Breacher’s syndrome with separate game-model limits. The Zeus article documents available modules and fridge settings; the new Debug menu article explains the supplied screenshot field by field. Source links identify the reviewed implementation and medical background.
 
