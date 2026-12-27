@@ -24,7 +24,7 @@
 #opt-photo,#opt-targets{position:absolute;inset:0}
 #opt-photo{display:grid;place-items:center;color:#ddd;transition:opacity .15s}
 #opt-photo[aria-busy]{opacity:.38}
-#opt-photo img{position:absolute;display:block;max-width:none;max-height:none;width:calc(192000% / 904);height:calc(108000% / 547);left:calc(-50900% / 904);top:calc(-26500% / 547);margin:0;padding:0;border:0;pointer-events:none}
+#opt-photo img,.option-guide noscript .opt-screen img{position:absolute;display:block;max-width:none;max-height:none;width:calc(192000% / 904);height:calc(108000% / 547);left:calc(-50900% / 904);top:calc(-26500% / 547);margin:0;padding:0;border:0;pointer-events:none}
 #opt-targets button{display:block;position:absolute;margin:0;padding:0;min-height:0;max-width:none;appearance:none;border:0;background:transparent;outline:0;transition:background-color .12s,box-shadow .12s}
 #opt-targets button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:rgba(var(--accent-rgb),.16)}
 #opt-targets button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1.5px var(--heading);background:rgba(var(--accent-rgb),.19)}

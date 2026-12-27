@@ -37,7 +37,18 @@
     </div>
   </div>
 </div>
-<noscript><!-- OPTION_FALLBACK --></noscript>
+<noscript>
+<style>
+  .opt-instruction{display:none}
+  .option-guide noscript .opt-screen{display:block}
+  .option-guide noscript summary{padding-block:.65rem}
+  @media screen and (max-width:1199px){
+    .shell>.secbar{position:static}
+    .shell>.secbar .sb-now{display:none}
+    .shell>.secbar .sb-list{position:static;max-height:24vh;overscroll-behavior:auto}
+  }
+</style>
+<!-- OPTION_FALLBACK --></noscript>
 <details class="opt-legend">
   <summary>Tabs, overrides and menu controls</summary>
   <dl>

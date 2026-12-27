@@ -322,6 +322,7 @@
       const option = document.createElement('div'), path = document.createElement('small');
       option.id = 'opt-result-' + i;
       option.setAttribute('role','option');
+      option.tabIndex = -1;
       path.textContent = result.group.title + ' > ' + result.row.section;
       option.append(result.row.title,path);
       option.onclick = () => choose(result);
@@ -335,6 +336,11 @@
     search.removeAttribute('aria-activedescendant');
   }
 
+  // Keep focus on the input until the result's click has been delivered.
+  // Otherwise browsers may focus the article and dismiss the list on press.
+  matches.addEventListener('mousedown', e => {
+    if (e.target.closest('[role=option]')) e.preventDefault();
+  });
   search.oninput = search.onfocus = find;
   search.onkeydown = e => {
     if (matches.hidden) return;

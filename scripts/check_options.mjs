@@ -76,6 +76,12 @@ try {
       await el('search').press('Enter');
       await shown();
     };
+    await el('search').fill('scrub coverage');
+    const result = el('matches').getByRole('option').first();
+    if (width < 600) await result.locator('small').tap();
+    else await result.click();
+    await shown();
+    assert.equal(await el('val').textContent(),'16 marks');
     await search('allow inspect chest');
     await el('text').locator('[data-menu-src="img/menus/chest.png"]').press('Enter');
     await page.locator('#action-picture:not([hidden]) img[src="img/menus/chest.png"]').waitFor({timeout:3000});
@@ -109,4 +115,12 @@ try {
     console.log(width,'Screenshot navigation, explanations, picker, search, previews and Hardcore links passed');
     await page.close();
   }
+  const plain = await b.newPage({viewport:{width:360,height:800},javaScriptEnabled:false,hasTouch:true});
+  await plain.goto(url+'#where-to-find-an-option');
+  await plain.locator('.option-guide noscript summary').first().tap();
+  await plain.locator('.option-guide noscript dd').first().waitFor({timeout:3500});
+  assert.equal(await plain.locator('.option-guide noscript dd').count(),341);
+  assert.equal(await plain.locator('.option-guide noscript img').count(),39);
+  await plain.close();
+  console.log('All settings and screenshots available without JavaScript');
 } finally {await b.close();}

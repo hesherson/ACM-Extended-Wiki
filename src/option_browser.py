@@ -19,7 +19,19 @@ def render_options(page):
     for group in groups:
         images.update('options/' + f['file'] for f in group['frames'])
         fallback.append('<details><summary>' + escape(group['title']) + '</summary><dl>')
-        for row in group['items']:
+        first_rows = {}
+        printed = set()
+        for frame in group['frames']:
+            new = [i for i, _ in frame['rows'] if i not in printed]
+            if new:
+                first_rows[new[0]] = frame["file"]
+                printed.update(new)
+        for idx, row in enumerate(group['items']):
+            if idx in first_rows:
+                path = 'img/options/' + first_rows[idx]
+                fallback.append(f'<dt><a class="opt-screen" href="{path}"><img src="{path}" '
+                                f'width="1920" height="1080" loading="lazy" '
+                                f'alt="{escape(group["title"])} &gt; {escape(row["section"])}"></a></dt>')
             if "detail" in row and f'id="{row["detail"]}"' not in page:
                 raise ValueError(f"Missing comparison for {row['key']}")
             value = row['value']
