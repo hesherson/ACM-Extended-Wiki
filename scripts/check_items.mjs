@@ -75,9 +75,33 @@ try {
     const cards = page.locator('summary.item-card:visible');
     const search = page.locator('#item-search');
     const reset = page.locator('#item-reset');
+    const groups = page.locator('details.item-group.wiki-disclosure[data-group]:visible');
+    const heads = groups.locator('summary.item-section-head');
+    const expanded = () => groups.evaluateAll(list => list.filter(g => g.open).map(g => g.dataset.group));
+    const checkMatches = async () => {
+      const rows = await groups.evaluateAll(list => list.map(g => ({
+        name:g.dataset.group, open:g.open,
+        count:Number(g.querySelector('.item-group-count').textContent),
+        items:[...g.querySelectorAll('.item-slot:not([hidden]) .item-card strong')].map(s => s.textContent)
+      })));
+      assert(rows.length);
+      for (const {name,open,count,items} of rows) {
+        assert(open && count > 0 && count === items.length, 'Expand only matching categories and count their matches');
+        assert(items.every(title => catalog[name].some(item => item.title === title)), name);
+      }
+      const total = rows.reduce((sum,group) => sum + group.count,0);
+      assert.equal(await cards.count(),total);
+      assert.equal(parseInt(await page.locator('#item-count').textContent(),10),total);
+    };
     await search.waitFor();
-    assert.equal(await cards.count(), entries.length);
-    assert.equal(await cards.locator('img').count(), entries.length);
+    assert.equal(await heads.count(),Object.keys(catalog).length);
+    assert.deepEqual(await expanded(),[]);
+    assert.equal(await cards.count(),0);
+    assert.equal(await groups.locator('summary.item-card').count(),entries.length);
+    assert.equal(await groups.locator('summary.item-card img').count(),entries.length);
+    assert.deepEqual(await heads.locator('h2').allTextContents(),Object.keys(catalog));
+    assert.deepEqual((await heads.locator('.item-group-count').allTextContents()).map(Number),
+      Object.values(catalog).map(list => list.length));
     await fits();
     if (width === 1440) {
       // Small batches keep memory bounded even with full screen equipment photos.
@@ -95,19 +119,48 @@ try {
       await page.locator(id).selectOption({label});
       const count = await cards.count();
       assert(count > 0 && count < entries.length, label);
+      await checkMatches();
+      if (id === '#item-group') assert.deepEqual(await expanded(),[label]);
       await fits();
       await reset.click();
-      assert.equal(await cards.count(), entries.length);
+      assert.deepEqual(await expanded(),[]);
+      assert.equal(await cards.count(),0);
     };
     await filter('#item-group', 'Blood & storage');
     await filter('#item-source', '05 (PAD)');
     assert(await page.locator('#item-source optgroup').count() >= 5);
+    const marker = () => heads.first().evaluate(s => {
+      const before = getComputedStyle(s,'::before');
+      return {
+        angle:before.transform, shape:before.clipPath,
+        leading:parseFloat(before.width) > 0 &&
+          s.querySelector('h2').getBoundingClientRect().left >= s.getBoundingClientRect().left + parseFloat(before.width)
+      };
+    });
+    const closedMarker = await marker();
+    assert.match(closedMarker.shape,/^polygon/);
+    assert(closedMarker.leading,'Put the category arrow before the title');
+    await heads.first().press('Enter');
+    assert.notEqual((await marker()).angle,closedMarker.angle);
+    await heads.nth(1).press('Space');
+    const manual = Object.keys(catalog).slice(0,2);
+    assert.deepEqual(await expanded(),manual);
+    await page.reload();
+    await search.waitFor();
+    assert.deepEqual(await expanded(),manual);
+    await search.fill('IV');
+    await checkMatches();
+    assert((await groups.count()) > 1);
+    await search.fill('');
+    assert.deepEqual(await expanded(),manual,'Clearing search restores the categories the reader opened');
+    assert.deepEqual(await heads.locator('h2').allTextContents(),Object.keys(catalog));
     for (const [term,title] of [
       ['TXA','TXA Vial'],['TQ','CAT Tourniquet'],['CAT','CAT Tourniquet'],
       ['blood bag','Stored Whole Blood'],['nasal airway','NPA'],['IV','IV Start Kit'],
       ['Narcan','Naloxone Nasal Spray'],['O negative 500 mL','Stored Whole Blood']
     ]) {
       await search.fill(term);
+      await checkMatches();
       assert.equal(await cards.first().locator('strong').innerText(),title,term);
       if (term === 'CAT') assert.equal(await cards.count(),1);
     }
@@ -122,8 +175,11 @@ try {
     }
     await search.fill('no_such_inventory_item_530');
     assert.equal(await cards.count(), 0);
+    assert.equal(await groups.count(),0);
+    assert(await page.locator('#item-empty').isVisible());
     await reset.click();
-    assert.equal(await cards.count(), entries.length);
+    assert.deepEqual(await expanded(),manual);
+    assert.equal(await cards.count(),manual.reduce((count,name) => count + catalog[name].length,0));
     const dialog = page.locator('dialog#item-detail');
     const opened = page.locator('.item-disclosure[open]');
     const cat = page.locator('#item-cat-tourniquet');
@@ -160,6 +216,7 @@ try {
     await page.goBack();
     await blood.locator('.item-inline').waitFor();
     assert.equal(await search.inputValue(),'Stored Whole Blood');
+    await checkMatches();
     assert.equal(await picker.inputValue(),savedVariant);
     assert(Math.abs(await page.evaluate(() => scrollY) - start) < 3);
     await blood.locator('.item-inline-compare').click();
@@ -202,11 +259,15 @@ try {
     assert.equal(await page.locator('#item-title').textContent(),'Pressure Bandage');
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
+    await page.goto(new URL('#item-stored-whole-blood',url).href);
+    await blood.locator('.item-inline').waitFor();
+    await page.waitForFunction(() => document.querySelector('#item-stored-whole-blood')
+      .closest('.item-group').getBoundingClientRect().top >= document.querySelector('.item-tools').getBoundingClientRect().bottom);
     await page.goto(new URL('#item-medical-chest-05-pad', url).href);
     const chest = page.locator('#item-medical-chest-05-pad .item-card');
     await page.waitForFunction(() => document.querySelector('#item-medical-chest-05-pad').getBoundingClientRect().top >=
       document.querySelector('.item-tools').getBoundingClientRect().bottom);
-    assert(await chest.evaluate(s => s.parentElement.open));
+    assert(await chest.evaluate(s => s.parentElement.open && s.closest('.item-group').open));
     const chestY = await page.evaluate(() => scrollY);
     const contents = page.locator('#item-medical-chest-05-pad .item-stock');
     await contents.click();
@@ -227,6 +288,7 @@ try {
     assert.equal(await page.locator('#veil.on').count(), 0);
     const xstat = page.locator('#item-xstat-30');
     await xstat.locator('.item-inline').waitFor();
+    assert(await xstat.evaluate(row => row.closest('.item-group').open));
     assert.match(await xstat.locator('.item-places').innerText(), /ACE Arsenal/);
     await xstat.locator('summary').press('Escape');
     await page.goto(new URL(await clotting.getAttribute('href'), url).href);
@@ -245,6 +307,8 @@ try {
   await plain.goto(url);
   assert(await plain.locator('.item-tools').isHidden());
   const blood = plain.locator('#item-stored-whole-blood');
+  assert(await blood.locator('summary').isHidden());
+  await plain.locator('.item-group:has(#item-stored-whole-blood) > summary').click();
   await blood.locator('summary').click();
   await blood.locator('.item-use').waitFor();
   assert.equal(await blood.locator('.item-fallback img').count(),23);
@@ -255,4 +319,4 @@ try {
 } finally {
   await browser.close();
 }
-console.log('Checked', entries.length, 'items,', keys.size, 'variants,', pictures.length, 'pictures and the clotting guide.');
+console.log('Checked', Object.keys(catalog).length, 'categories,', entries.length, 'items,', keys.size, 'variants,', pictures.length, 'pictures and the clotting guide.');

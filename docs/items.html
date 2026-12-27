@@ -4038,9 +4038,27 @@ window.WikiPacks.load(window.WikiPacks.initial);
 #item-compare,#item-mode {font:600 .98rem/1.35 var(--label-face);display:inline-flex;gap:.45rem;align-items:center;min-height:2.1rem}
 #item-compare {margin-left:auto}
 #item-origin {font:650 1.04rem/1.4 var(--label-face);color:var(--heading);margin:.15rem 0 1rem}
-.page-items .item-group {padding:0;margin:.3rem 0 1.7rem}
+#item-results {margin-top:.38rem}
+.page-items .item-group {margin:0;padding:0;border:0;background:transparent}
+.page-items .item-group>.item-section-head {
+  display:grid;grid-template-columns:.88rem minmax(0,max-content) auto;align-items:center;
+  column-gap:.78rem;min-height:2.52rem;padding:.44rem .78rem;cursor:pointer;
+  list-style:none;scroll-margin-top:8rem
+}
+.page-items .item-section-head:is(:hover,:focus-visible),
+.page-items .item-group[open]>.item-section-head {background:var(--active-bg)}
+.page-items .item-section-head .item-group-count {
+  font:500 .95rem/1.2 var(--label-face);color:var(--muted);font-variant-numeric:tabular-nums
+}
+.page-items .item-group-source {margin:.68rem 0 .25rem 2.44rem;font:550 .94rem/1.3 var(--label-face);color:var(--muted)}
+.page-items .item-group-source:empty {display:none}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .item-section-head {transition:background-color .16s}
+  .item-section-head h2 {transition:transform .16s ease-out}
+  .item-section-head:is(:hover,:focus-visible) h2 {transform:translateX(.18rem)}
+}
 .page-items .item-group h2,.page-items .item-panel h2 {font:800 1.38rem/1.18 var(--title-face);letter-spacing:.005em;text-transform:uppercase;margin:0 0 .62rem;padding:0;color:var(--accent)}
-.page-items ul.item-list {list-style:none;padding:0;margin:0 0 0 .12rem;border-left:2px solid var(--rule-2)}
+.page-items ul.item-list {list-style:none;padding:0;margin:.3rem 0 .6rem 1.16rem;border-left:2px solid var(--rule-2)}
 body .shell > .main.page-items li.item-slot {list-style:none;min-width:0;scroll-margin-top:8rem;padding:0;margin:0}
 .page-items .item-disclosure {margin:0;padding:0;background:none;border:0;min-width:0}
 .page-items .item-disclosure > .item-card {
@@ -4049,7 +4067,7 @@ body .shell > .main.page-items li.item-slot {list-style:none;min-width:0;scroll-
   padding:.38rem 1rem .38rem .82rem;gap:.64rem;text-align:left;font:inherit;line-height:1.4;
   transition:background-color .16s ease,box-shadow .16s ease;list-style:none
 }
-.page-items.items-restoring .item-disclosure::details-content {transition:none}
+.page-items.items-restoring details.wiki-disclosure::details-content {transition:none}
 .item-card::-webkit-details-marker {display:none}
 .page-items .item-disclosure > .item-card:is(:hover,:focus-visible),
 .page-items .item-disclosure[open] > .item-card {
@@ -4082,9 +4100,7 @@ body .shell > .main.page-items li.item-slot {list-style:none;min-width:0;scroll-
 .item-fallback li {display:grid;grid-template-columns:3rem 1fr;column-gap:.6rem}
 .item-fallback img {grid-row:1/span 3}
 .item-fallback span,.item-fallback strong {grid-column:2}
-.item-section-head {display:flex;flex-wrap:wrap;align-items:baseline;gap:.14rem 1rem;margin-bottom:.62rem}
-.page-items .item-section-head h2 {margin:0}
-.item-section-head span {font:550 .94rem/1.3 var(--label-face);color:var(--muted)}
+.page-items .item-section-head h2 {font-size:1.17rem;margin:0;line-height:1.28;overflow-wrap:break-word}
 .item-place {max-width:14.2rem;font:500 .92rem/1.3 var(--label-face);color:var(--muted);text-align:right}
 .item-card:hover .item-place {color:var(--link-ink)}
 html:has(#item-detail[open]) {overflow:hidden}
@@ -4146,6 +4162,10 @@ html:has(#item-detail[open]) {overflow:hidden}
   .page-items .item-inline {grid-template-columns:6.5rem minmax(0,1fr);gap:.92rem;padding:1rem 1rem 1rem 2.22rem}
 }
 @media screen and (max-width:600px) {
+  .page-items .item-group>.item-section-head {min-height:2.85rem;column-gap:.58rem;padding:.5rem .4rem;scroll-margin-top:14rem}
+  .page-items .item-section-head h2 {font-size:1.1rem}
+  .page-items ul.item-list {margin-left:.78rem}
+  .page-items .item-group-source {margin-left:1.88rem}
   .item-feedback {gap:.67rem}
   .page-items .item-disclosure > .item-card {grid-template-columns:.88rem 2.5rem minmax(0,1fr);column-gap:.52rem;padding:.47rem .28rem .47rem .48rem}
   .page-items .item-inline {display:block;padding:.78rem .3rem .8rem 1.88rem}
@@ -4179,7 +4199,9 @@ html:has(#item-detail[open]) {overflow:hidden}
   .item-inline-compare,.item-inline-close,.item-stock {display:none!important}
   .item-slot {break-inside:avoid}
   .page-items .item-disclosure > .item-card {grid-template-columns:2.7rem minmax(0,1fr) auto}
-  .page-items .item-disclosure::details-content {content-visibility:visible;display:block;block-size:auto;height:auto;overflow:visible}
+  .page-items .item-section-head::before {display:none}
+  .page-items .item-section-head {display:flex;break-after:avoid}
+  .page-items details.wiki-disclosure::details-content {content-visibility:visible;display:block;block-size:auto;height:auto;overflow:visible}
   .page-items .item-inline {display:block;padding:.4rem 0 1rem 1rem}
   .page-items .item-facts {gap:.24rem}
   .page-items .item-facts li button {text-decoration:none;padding:0}
@@ -4282,8 +4304,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 <p id="item-empty" hidden>No items match. Try a shorter name or clear the filters.</p>
 <p id="item-origin" hidden></p>
-<ul id="item-results" class="item-list" hidden></ul>
-<section class="item-group" data-group="Bleeding &amp; dressings"><div class="item-section-head"><h2>Bleeding &amp; dressings</h2><span>ACE Arsenal &gt; Medical Items</span></div><ul class="item-list"><li class="item-slot" id="item-cat-tourniquet">
+<div id="item-results"><details class="item-group wiki-disclosure" data-group="Bleeding &amp; dressings"><summary class="item-section-head"><h2>Bleeding &amp; dressings</h2><span class="item-group-count">11</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-cat-tourniquet">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="limb TQ CAT">
 <span class="item-art"><img src="img/items/tourniquet_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -4569,7 +4590,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Airway"><div class="item-section-head"><h2>Airway</h2><span>ACE Arsenal &gt; Medical Items</span></div><ul class="item-list"><li class="item-slot" id="item-opa" data-alternate="item-npa" data-difference="Stays in place during vomiting. Both devices only support mild collapse.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Airway"><summary class="item-section-head"><h2>Airway</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-opa" data-alternate="item-npa" data-difference="Stays in place during vomiting. Both devices only support mild collapse.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="oropharyngeal airway oral airway">
 <span class="item-art"><img src="img/items/opa_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -4777,7 +4798,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Breathing &amp; oxygen"><div class="item-section-head"><h2>Breathing &amp; oxygen</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-pocket-bvm" data-alternate="item-ventway-sparrow" data-difference="Provides automatic breaths after you connect a compatible airway.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Breathing &amp; oxygen"><summary class="item-section-head"><h2>Breathing &amp; oxygen</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-pocket-bvm" data-alternate="item-ventway-sparrow" data-difference="Provides automatic breaths after you connect a compatible airway.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="bag valve mask ventilation bag valve mask">
 <span class="item-art"><img src="img/items/pocketbvm_stored_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -4985,7 +5006,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Chest injuries"><div class="item-section-head"><h2>Chest injuries</h2><span>ACE Arsenal &gt; Medical Items</span></div><ul class="item-list"><li class="item-slot" id="item-chest-seal">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Chest injuries"><summary class="item-section-head"><h2>Chest injuries</h2><span class="item-group-count">5</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-chest-seal">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/chestseal_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5115,7 +5136,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Assessment &amp; monitors"><div class="item-section-head"><h2>Assessment &amp; monitors</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-stethoscope">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Assessment &amp; monitors"><summary class="item-section-head"><h2>Assessment &amp; monitors</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-stethoscope">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="auscultation">
 <span class="item-art"><img src="img/items/stethoscope_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5375,7 +5396,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="IV &amp; IO access"><div class="item-section-head"><h2>IV &amp; IO access</h2><span>ACE Arsenal &gt; Medical Items</span></div><ul class="item-list"><li class="item-slot" id="item-iv-start-kit">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="IV &amp; IO access"><summary class="item-section-head"><h2>IV &amp; IO access</h2><span class="item-group-count">13</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-iv-start-kit">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="14G 16G 18G 20G intravenous access">
 <span class="item-art"><img src="img/items/iv_start_kit_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5713,7 +5734,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="IV lines &amp; equipment"><div class="item-section-head"><h2>IV lines &amp; equipment</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-iv-line" data-alternate="item-y-blood-tubing" data-difference="Use for blood with a separate saline reserve.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="IV lines &amp; equipment"><summary class="item-section-head"><h2>IV lines &amp; equipment</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-iv-line" data-alternate="item-y-blood-tubing" data-difference="Use for blood with a separate saline reserve.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="tubing qtts administration set drip set">
 <span class="item-art"><img src="img/items/iv_line_qtts_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5921,7 +5942,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Fluids"><div class="item-section-head"><h2>Fluids</h2><span>ACE Arsenal &gt; Medical Items</span></div><ul class="item-list"><li class="item-slot" id="item-normal-saline" data-alternate="item-plasmalyte-a" data-difference="Replaces volume but cannot carry a custom medication mixture.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Fluids"><summary class="item-section-head"><h2>Fluids</h2><span class="item-group-count">7</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-normal-saline" data-alternate="item-plasmalyte-a" data-difference="Replaces volume but cannot carry a custom medication mixture.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="0.9% sodium chloride crystalloid normal saline">
 <span class="item-art"><img src="img/items/salineiv_50ml_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6103,7 +6124,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Blood &amp; storage"><div class="item-section-head"><h2>Blood &amp; storage</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-stored-whole-blood" data-alternate="item-fresh-whole-blood" data-difference="Requires a compatible donor and a collection kit.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Blood &amp; storage"><summary class="item-section-head"><h2>Blood &amp; storage</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-stored-whole-blood" data-alternate="item-fresh-whole-blood" data-difference="Requires a compatible donor and a collection kit.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="transfusion blood type packed blood bag blood bag whole blood">
 <span class="item-art"><img src="img/items/bloodiv_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6311,7 +6332,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Syringes"><div class="item-section-head"><h2>Syringes</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-empty-syringe">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Syringes"><summary class="item-section-head"><h2>Syringes</h2><span class="item-group-count">6</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-empty-syringe">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="narc box">
 <span class="item-art"><img src="img/items/syringe_1_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6467,7 +6488,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Medication"><div class="item-section-head"><h2>Medication</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-atna-autoinjector">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Medication"><summary class="item-section-head"><h2>Medication</h2><span class="item-group-count">40</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-atna-autoinjector">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/autoinjector_atna_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -7507,7 +7528,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Burns, eyes &amp; gloves"><div class="item-section-head"><h2>Burns, eyes &amp; gloves</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-silver-nylon-dressing">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Burns, eyes &amp; gloves"><summary class="item-section-head"><h2>Burns, eyes &amp; gloves</h2><span class="item-group-count">6</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-silver-nylon-dressing">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/silverdressing.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -7663,7 +7684,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Transport"><div class="item-section-head"><h2>Transport</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-drag-straps">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Transport"><summary class="item-section-head"><h2>Transport</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-drag-straps">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/drag_straps_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -7923,7 +7944,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="CBRN"><div class="item-section-head"><h2>CBRN</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-cbrn-suit">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="CBRN"><summary class="item-section-head"><h2>CBRN</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-cbrn-suit">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/icon_u_c_cbrn_suit_01_blue_f_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -8183,7 +8204,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Medical chests &amp; crates"><div class="item-section-head"><h2>Medical chests &amp; crates</h2><span>Eden &gt; Supplies &gt; ACME Equipment</span></div><ul class="item-list"><li class="item-slot" id="item-medical-chest-full-stock">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Medical chests &amp; crates"><summary class="item-section-head"><h2>Medical chests &amp; crates</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no">Eden &gt; Supplies &gt; ACME Equipment</div><ul class="item-list"><li class="item-slot" id="item-medical-chest-full-stock">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art is-photo"><img src="img/gear/medicalchest.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -8443,7 +8464,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section><section class="item-group" data-group="Other chest supplies"><div class="item-section-head"><h2>Other chest supplies</h2><span></span></div><ul class="item-list"><li class="item-slot" id="item-basic-bandage">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Other chest supplies"><summary class="item-section-head"><h2>Other chest supplies</h2><span class="item-group-count">7</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-basic-bandage">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/fielddressing_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -8625,7 +8646,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></section>
+</li></ul></details></div>
 <dialog id="item-detail" class="is-pair" aria-label="Compare items">
 <div class="item-bar">
 <button type="button" id="item-mode">End comparison</button>
@@ -12466,13 +12487,27 @@ window.WikiMatch = (() => {
   const search = byId('search'), category = byId('group'), source = byId('source');
   const reset = byId('reset'), tools = document.querySelector('.item-tools');
   const dialog = byId('detail'), mode = byId('mode'), compare = byId('compare');
-  const ranked = byId('results'), origin = byId('origin');
+  const results = byId('results'), origin = byId('origin');
   const directory = new Map(), inventory = new Map();
   const stocks = new Set([...source.options].map(o => o.value).filter(s => /Medical Chest|Supply Crate|Blood Fridge/.test(s)));
   const groups = [...document.querySelectorAll('.item-group')].map(section => {
     const name = section.dataset.group;
     const list = section.querySelector('ul');
-    const entries = [...list.children].map(row => {
+    const group = {
+      name, section, list, manual:false, folded:false, expanded:false,
+      common:section.querySelector('.item-group-source'),
+      count:section.querySelector('.item-group-count')
+    };
+    // Native toggle events can arrive after a subsequent input or reload.
+    // Save the new state as soon as the browser changes the open attribute.
+    new MutationObserver(() => {
+      if (section.open === group.expanded) return;
+      group.expanded = section.open;
+      if (filtering()) group.folded = !section.open;
+      else group.manual = section.open;
+      saveList();
+    }).observe(section,{attributes:true,attributeFilter:['open']});
+    group.entries = [...list.children].map(row => {
       const button = row.querySelector('.item-card');
       const title = button.querySelector('strong').textContent;
       const use = row.querySelector('.item-use').textContent;
@@ -12488,7 +12523,7 @@ window.WikiMatch = (() => {
         };
       });
       const entry = {
-        id:row.id, row, title, use, variants, matches:variants, button, picker,
+        id:row.id, row, group, title, use, variants, matches:variants, button, picker,
         disclosure:row.querySelector('details'), expanded:false, choice:null,
         preview:row.querySelector('.item-preview img'),
         place:button.querySelector('.item-place'), thumb:button.querySelector('img'),
@@ -12499,21 +12534,36 @@ window.WikiMatch = (() => {
       enhance(entry);
       return entry;
     });
-    return {name, section, list, entries, common:section.querySelector('.item-section-head span')};
+    return group;
   });
+
+  // Search opens matching categories temporarily. Preserve browsing choices
+  // separately so clearing a filter restores exactly the previous list.
+  const filtering = () => !!(source.value || category.value || search.value.trim());
+  function setCategory(group, open) {
+    group.expanded = open;
+    group.section.open = open;
+  }
+
+  // Move only rows that changed rank. Keep the real reading and keyboard
+  // order in sync with the visible order, including on a return from a guide.
+  function order(parent, rows) {
+    let next = parent.firstElementChild;
+    for (const row of rows) {
+      if (row !== next) parent.insertBefore(row, next);
+      else next = next.nextElementSibling;
+    }
+  }
 
   let visible = [];
   function filter(restoring = false) {
     const query = search.value.trim(), where = source.value;
-    const active = !!(where || category.value || query);
-    visible = [];
-    if (!query && !ranked.hidden) {
-      for (const g of groups) g.list.replaceChildren(...g.entries.map(e => e.row));
-    }
+    const active = filtering();
+    const matching = [];
     for (const g of groups) {
       const eligible = !category.value || category.value === g.name;
       g.common.hidden = !!where || !g.common.textContent;
-      let any = false;
+      const rows = [];
       for (const entry of g.entries) {
         const scores = [];
         if (eligible) {
@@ -12527,23 +12577,27 @@ window.WikiMatch = (() => {
         entry.matches = scores.map(s => s.variant);
         entry.row.hidden = !scores.length;
         if (!scores.length) continue;
-        any = true;
+        rows.push(entry);
         entry.rank = scores[0].score;
         // A specific search can suggest a variant until the reader chooses one.
         const choices = restoring ? entry.variants : entry.matches;
         const chosen = choices.find(v => v.option.value === entry.choice);
         entry.picker.value = (chosen || entry.matches[0]).option.value;
-        entry.hasLocation = !where && (!!query || g.common.hidden);
+        entry.hasLocation = !where && g.common.hidden;
         displayVariant(entry);
-        visible.push(entry);
       }
-      g.section.hidden = !!query || !any;
+      g.section.hidden = !rows.length;
+      if (!restoring) g.folded = false;
+      setCategory(g, !!rows.length && (active ? !g.folded : g.manual));
+      if (!rows.length) continue;
+      rows.sort((a,b) => b.rank - a.rank);
+      order(g.list, (query ? rows : g.entries).map(entry => entry.row));
+      g.count.textContent = rows.length;
+      matching.push({group:g, rows});
     }
-    if (query) {
-      visible.sort((a,b) => b.rank - a.rank);
-      ranked.replaceChildren(...visible.map(e => e.row));
-    }
-    ranked.hidden = !query;
+    matching.sort((a,b) => b.rows[0].rank - a.rows[0].rank);
+    order(results, query ? matching.map(m => m.group.section) : groups.map(g => g.section));
+    visible = matching.flatMap(m => m.rows);
     origin.textContent = where;
     origin.hidden = !where;
     const n = visible.length;
@@ -12558,9 +12612,15 @@ window.WikiMatch = (() => {
     if (search.value) params.set('q',search.value);
     if (category.value) params.set('group',category.value);
     if (source.value) params.set('source',source.value);
-    for (const entry of directory.values()) {
-      if (entry.disclosure.open) params.append('open',entry.picker.value);
+    for (const group of groups) {
+      if (group.manual) params.append('expanded',group.name);
+      if (group.folded) params.append('folded',group.name);
+      for (const entry of group.entries) {
+        if (entry.disclosure.open) params.append('open',entry.picker.value);
+      }
     }
+    // Distinguish deliberately folded categories from older item bookmarks.
+    if (params.has('open') && !params.has('expanded')) params.set('expanded','');
     return params;
   }
   function listHash() {
@@ -12790,7 +12850,7 @@ window.WikiMatch = (() => {
     }
   }
   function partner(entry) {
-    return visible.find(i => i !== entry && i.disclosure.open) ||
+    return visible.find(i => i !== entry && i.group.section.open && i.disclosure.open) ||
       directory.get(entry.alternative) || visible.find(i => i !== entry) ||
       groups.find(g => g.entries.includes(entry)).entries.find(i => i !== entry) ||
       [...directory.values()].find(i => i !== entry);
@@ -12815,10 +12875,24 @@ window.WikiMatch = (() => {
     dialog.scrollTop = 0;
   }
   compare.addEventListener('click', () => {
-    const entry = visible.find(i => i.disclosure.open) || visible[0];
+    const entry = visible.find(i => i.group.section.open && i.disclosure.open) ||
+      visible.find(i => i.group.section.open) || visible[0];
     open(entry,partner(entry));
   });
   mode.addEventListener('click',close);
+
+  function revealItem(entry) {
+    // Keep the heading in view for the first result. Later rows should line
+    // up below the toolbar even when translated filter labels wrap.
+    const {section,list} = entry.group;
+    const first = list.querySelector('.item-slot:not([hidden])') === entry.row;
+    const heading = first ? entry.row.getBoundingClientRect().top - section.getBoundingClientRect().top : 0;
+    const sticky = getComputedStyle(tools);
+    const inset = sticky.position === 'sticky' ? parseFloat(sticky.top) + tools.offsetHeight : 0;
+    // Native fragment navigation also uses this margin after popstate.
+    entry.row.style.scrollMarginTop = (heading + inset + 12) + 'px';
+    entry.row.scrollIntoView({block:'start',behavior:'instant'});
+  }
 
   // Fragment state works from a local file, through reloads and on GitHub Pages.
   let lastURL;
@@ -12840,6 +12914,17 @@ window.WikiMatch = (() => {
       const key = filters.get('v');
       opened.set(a,inventory.get(key) === a ? key : null);
     }
+    const expanded = new Set(filters.getAll('expanded'));
+    const folded = new Set(filters.getAll('folded'));
+    for (const group of groups) {
+      group.manual = expanded.has(group.name) ||
+        (!filters.has('expanded') && group.entries.some(entry => opened.has(entry)));
+      group.folded = folded.has(group.name);
+    }
+    if (a && !b) {
+      a.group.manual = true;
+      a.group.folded = false;
+    }
     for (const entry of directory.values()) {
       entry.choice = opened.get(entry) || null;
       if (entry.choice) entry.picker.value = entry.choice;
@@ -12858,8 +12943,8 @@ window.WikiMatch = (() => {
     const initial = a || [...opened.keys()].find(e => !e.row.hidden);
     if (history.state?.itemY != null)
       window.scrollTo({top:history.state.itemY,behavior:'instant'});
-    else if (initial && !initial.row.hidden)
-      initial.row.scrollIntoView({block:'start',behavior:'instant'});
+    else if (initial && !initial.row.hidden && initial.group.section.open)
+      revealItem(initial);
     catalog.classList.remove('items-restoring');
   }
   function close() {
@@ -12870,9 +12955,12 @@ window.WikiMatch = (() => {
     } else {
       const entry = first.entry;
       if (!entry.row.hidden) {
+        if (!filtering()) entry.group.manual = true;
+        entry.group.folded = false;
+        setCategory(entry.group,true);
         entry.choice = entry.picker.value = first.variant.value;
         expand(entry,true);
-        entry.row.scrollIntoView({block:'start',behavior:'instant'});
+        revealItem(entry);
         entry.button.focus({preventScroll:true});
       }
       saveList();

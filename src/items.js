@@ -9,13 +9,27 @@
   const search = byId('search'), category = byId('group'), source = byId('source');
   const reset = byId('reset'), tools = document.querySelector('.item-tools');
   const dialog = byId('detail'), mode = byId('mode'), compare = byId('compare');
-  const ranked = byId('results'), origin = byId('origin');
+  const results = byId('results'), origin = byId('origin');
   const directory = new Map(), inventory = new Map();
   const stocks = new Set([...source.options].map(o => o.value).filter(s => /Medical Chest|Supply Crate|Blood Fridge/.test(s)));
   const groups = [...document.querySelectorAll('.item-group')].map(section => {
     const name = section.dataset.group;
     const list = section.querySelector('ul');
-    const entries = [...list.children].map(row => {
+    const group = {
+      name, section, list, manual:false, folded:false, expanded:false,
+      common:section.querySelector('.item-group-source'),
+      count:section.querySelector('.item-group-count')
+    };
+    // Native toggle events can arrive after a subsequent input or reload.
+    // Save the new state as soon as the browser changes the open attribute.
+    new MutationObserver(() => {
+      if (section.open === group.expanded) return;
+      group.expanded = section.open;
+      if (filtering()) group.folded = !section.open;
+      else group.manual = section.open;
+      saveList();
+    }).observe(section,{attributes:true,attributeFilter:['open']});
+    group.entries = [...list.children].map(row => {
       const button = row.querySelector('.item-card');
       const title = button.querySelector('strong').textContent;
       const use = row.querySelector('.item-use').textContent;
@@ -31,7 +45,7 @@
         };
       });
       const entry = {
-        id:row.id, row, title, use, variants, matches:variants, button, picker,
+        id:row.id, row, group, title, use, variants, matches:variants, button, picker,
         disclosure:row.querySelector('details'), expanded:false, choice:null,
         preview:row.querySelector('.item-preview img'),
         place:button.querySelector('.item-place'), thumb:button.querySelector('img'),
@@ -42,21 +56,36 @@
       enhance(entry);
       return entry;
     });
-    return {name, section, list, entries, common:section.querySelector('.item-section-head span')};
+    return group;
   });
+
+  // Search opens matching categories temporarily. Preserve browsing choices
+  // separately so clearing a filter restores exactly the previous list.
+  const filtering = () => !!(source.value || category.value || search.value.trim());
+  function setCategory(group, open) {
+    group.expanded = open;
+    group.section.open = open;
+  }
+
+  // Move only rows that changed rank. Keep the real reading and keyboard
+  // order in sync with the visible order, including on a return from a guide.
+  function order(parent, rows) {
+    let next = parent.firstElementChild;
+    for (const row of rows) {
+      if (row !== next) parent.insertBefore(row, next);
+      else next = next.nextElementSibling;
+    }
+  }
 
   let visible = [];
   function filter(restoring = false) {
     const query = search.value.trim(), where = source.value;
-    const active = !!(where || category.value || query);
-    visible = [];
-    if (!query && !ranked.hidden) {
-      for (const g of groups) g.list.replaceChildren(...g.entries.map(e => e.row));
-    }
+    const active = filtering();
+    const matching = [];
     for (const g of groups) {
       const eligible = !category.value || category.value === g.name;
       g.common.hidden = !!where || !g.common.textContent;
-      let any = false;
+      const rows = [];
       for (const entry of g.entries) {
         const scores = [];
         if (eligible) {
@@ -70,23 +99,27 @@
         entry.matches = scores.map(s => s.variant);
         entry.row.hidden = !scores.length;
         if (!scores.length) continue;
-        any = true;
+        rows.push(entry);
         entry.rank = scores[0].score;
         // A specific search can suggest a variant until the reader chooses one.
         const choices = restoring ? entry.variants : entry.matches;
         const chosen = choices.find(v => v.option.value === entry.choice);
         entry.picker.value = (chosen || entry.matches[0]).option.value;
-        entry.hasLocation = !where && (!!query || g.common.hidden);
+        entry.hasLocation = !where && g.common.hidden;
         displayVariant(entry);
-        visible.push(entry);
       }
-      g.section.hidden = !!query || !any;
+      g.section.hidden = !rows.length;
+      if (!restoring) g.folded = false;
+      setCategory(g, !!rows.length && (active ? !g.folded : g.manual));
+      if (!rows.length) continue;
+      rows.sort((a,b) => b.rank - a.rank);
+      order(g.list, (query ? rows : g.entries).map(entry => entry.row));
+      g.count.textContent = rows.length;
+      matching.push({group:g, rows});
     }
-    if (query) {
-      visible.sort((a,b) => b.rank - a.rank);
-      ranked.replaceChildren(...visible.map(e => e.row));
-    }
-    ranked.hidden = !query;
+    matching.sort((a,b) => b.rows[0].rank - a.rows[0].rank);
+    order(results, query ? matching.map(m => m.group.section) : groups.map(g => g.section));
+    visible = matching.flatMap(m => m.rows);
     origin.textContent = where;
     origin.hidden = !where;
     const n = visible.length;
@@ -101,9 +134,15 @@
     if (search.value) params.set('q',search.value);
     if (category.value) params.set('group',category.value);
     if (source.value) params.set('source',source.value);
-    for (const entry of directory.values()) {
-      if (entry.disclosure.open) params.append('open',entry.picker.value);
+    for (const group of groups) {
+      if (group.manual) params.append('expanded',group.name);
+      if (group.folded) params.append('folded',group.name);
+      for (const entry of group.entries) {
+        if (entry.disclosure.open) params.append('open',entry.picker.value);
+      }
     }
+    // Distinguish deliberately folded categories from older item bookmarks.
+    if (params.has('open') && !params.has('expanded')) params.set('expanded','');
     return params;
   }
   function listHash() {
@@ -333,7 +372,7 @@
     }
   }
   function partner(entry) {
-    return visible.find(i => i !== entry && i.disclosure.open) ||
+    return visible.find(i => i !== entry && i.group.section.open && i.disclosure.open) ||
       directory.get(entry.alternative) || visible.find(i => i !== entry) ||
       groups.find(g => g.entries.includes(entry)).entries.find(i => i !== entry) ||
       [...directory.values()].find(i => i !== entry);
@@ -358,10 +397,24 @@
     dialog.scrollTop = 0;
   }
   compare.addEventListener('click', () => {
-    const entry = visible.find(i => i.disclosure.open) || visible[0];
+    const entry = visible.find(i => i.group.section.open && i.disclosure.open) ||
+      visible.find(i => i.group.section.open) || visible[0];
     open(entry,partner(entry));
   });
   mode.addEventListener('click',close);
+
+  function revealItem(entry) {
+    // Keep the heading in view for the first result. Later rows should line
+    // up below the toolbar even when translated filter labels wrap.
+    const {section,list} = entry.group;
+    const first = list.querySelector('.item-slot:not([hidden])') === entry.row;
+    const heading = first ? entry.row.getBoundingClientRect().top - section.getBoundingClientRect().top : 0;
+    const sticky = getComputedStyle(tools);
+    const inset = sticky.position === 'sticky' ? parseFloat(sticky.top) + tools.offsetHeight : 0;
+    // Native fragment navigation also uses this margin after popstate.
+    entry.row.style.scrollMarginTop = (heading + inset + 12) + 'px';
+    entry.row.scrollIntoView({block:'start',behavior:'instant'});
+  }
 
   // Fragment state works from a local file, through reloads and on GitHub Pages.
   let lastURL;
@@ -383,6 +436,17 @@
       const key = filters.get('v');
       opened.set(a,inventory.get(key) === a ? key : null);
     }
+    const expanded = new Set(filters.getAll('expanded'));
+    const folded = new Set(filters.getAll('folded'));
+    for (const group of groups) {
+      group.manual = expanded.has(group.name) ||
+        (!filters.has('expanded') && group.entries.some(entry => opened.has(entry)));
+      group.folded = folded.has(group.name);
+    }
+    if (a && !b) {
+      a.group.manual = true;
+      a.group.folded = false;
+    }
     for (const entry of directory.values()) {
       entry.choice = opened.get(entry) || null;
       if (entry.choice) entry.picker.value = entry.choice;
@@ -401,8 +465,8 @@
     const initial = a || [...opened.keys()].find(e => !e.row.hidden);
     if (history.state?.itemY != null)
       window.scrollTo({top:history.state.itemY,behavior:'instant'});
-    else if (initial && !initial.row.hidden)
-      initial.row.scrollIntoView({block:'start',behavior:'instant'});
+    else if (initial && !initial.row.hidden && initial.group.section.open)
+      revealItem(initial);
     catalog.classList.remove('items-restoring');
   }
   function close() {
@@ -413,9 +477,12 @@
     } else {
       const entry = first.entry;
       if (!entry.row.hidden) {
+        if (!filtering()) entry.group.manual = true;
+        entry.group.folded = false;
+        setCategory(entry.group,true);
         entry.choice = entry.picker.value = first.variant.value;
         expand(entry,true);
-        entry.row.scrollIntoView({block:'start',behavior:'instant'});
+        revealItem(entry);
         entry.button.focus({preventScroll:true});
       }
       saveList();

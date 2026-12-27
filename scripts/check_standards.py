@@ -52,6 +52,8 @@ for page in sorted(DOCS.glob("*.html")):
 
 catalogue = json.loads(read(SRC / "items.json"))
 items = [item for group in catalogue.values() for item in group]
+require(pages["items.html"].count('<details class="item-group wiki-disclosure" data-group=') == len(catalogue),
+        "Every item category needs a collapsed disclosure")
 require(pages["items.html"].count('<details class="item-disclosure wiki-disclosure">') == len(items),
         "Every item needs its own inline disclosure")
 for file in ("languages.js", "language-loader.js", "search.js"):

@@ -155,9 +155,11 @@ def build_catalog():
                                 aliases=item.get("tags", "")))
         primary = {item["variants"][0]["where"][0] for item in items}
         common = escape(primary.pop()) if len(primary) == 1 else ""
-        sections.append(f'<section class="item-group" data-group="{escape(group)}"><div class="item-section-head">'
-                        f'<h2>{escape(group)}</h2><span>{common}</span></div>'
-                        f'<ul class="item-list">{"".join(rows)}</ul></section>')
+        sections.append(f'<details class="item-group wiki-disclosure" data-group="{escape(group)}">'
+                        f'<summary class="item-section-head"><h2>{escape(group)}</h2>'
+                        f'<span class="item-group-count">{len(items)}</span></summary>'
+                        f'<div class="item-group-source" translate="no">{common}</div>'
+                        f'<ul class="item-list">{"".join(rows)}</ul></details>')
     choices = "".join(f'<option value="{escape(text)}">{escape(text)}</option>' for text in groups)
 
     return f'''<h1>Items</h1>
@@ -177,8 +179,7 @@ def build_catalog():
 </div>
 <p id="item-empty" hidden>No items match. Try a shorter name or clear the filters.</p>
 <p id="item-origin" hidden></p>
-<ul id="item-results" class="item-list" hidden></ul>
-{"".join(sections)}
+<div id="item-results">{"".join(sections)}</div>
 <dialog id="item-detail" class="is-pair" aria-label="Compare items">
 <div class="item-bar">
 <button type="button" id="item-mode">End comparison</button>

@@ -38,7 +38,7 @@ Edit categories, class labels and aliases in `src/medication_index.json`. Keep t
 
 The start page cycles through example questions. Add a complete question ending in a question mark or a phrase that follows “How do I” to `src/search_questions.json`. Give each entry an exact destination and alternate search phrases. Run `node scripts/check_search.mjs` to check results and keyboard navigation.
 
-Use the globe at the bottom of the sidebar to change language. In Items, select the triangle or any part of an item row to see its purpose, variants and locations. Several items can stay open together.
+Use the globe at the bottom of the sidebar to change language. In Items, open a category or search to expand matching categories. Select an item to see its purpose, variants and locations. Several categories and items can stay open together.
 
 ### Article layout
 
