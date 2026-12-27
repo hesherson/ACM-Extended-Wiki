@@ -2,7 +2,7 @@
 from html import escape
 import json
 
-REVISION = "33f73f1a6118d9eedab187add803bf29eb6632b2"
+REVISION = "8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a"
 BASE = f"https://github.com/hesherson/ACM-Extended/blob/{REVISION}/addons/acm_extended/functions/"
 
 
@@ -162,5 +162,5 @@ def render_mixture_guide():
 <article><h4>Propofol + midazolam</h4><p>Both lower pressure and breathing. Excess exposure to either can stop spontaneous breathing. Check earlier doses before repeating.</p></article>
 <article><h4>Norepinephrine + epinephrine</h4><p>Opening one clamp increases both rates. Check rhythm, pressure and <a href="circulation.html#pressor-volume">circulating volume</a> before adjusting.</p></article>
 </div><p>For the relevant game thresholds and serum display limits, use the <a href="#infusion-dose-ranges">infusion dose and risk guide</a>. For ketamine sedation assessment, see <a href="ventilator.html">Ventilator Settings &amp; Tips</a>.</p></div>
-<p class="source-note">B455 · {source_links}.</p>
+<p class="source-note">B456 · {source_links}.</p>
 </section>'''

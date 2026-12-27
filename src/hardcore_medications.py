@@ -2,7 +2,7 @@
 from html import escape
 import re
 
-REVISION = '33f73f1a6118d9eedab187add803bf29eb6632b2'
+REVISION = '8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a'
 SOURCE = f'https://github.com/hesherson/ACM-Extended/blob/{REVISION}/addons/acm_extended/functions/'
 
 PUSHES = [
@@ -82,5 +82,5 @@ def render_slow_push_guide():
 </div>
 <p class="dim">A bag containing blood blocks pushes on that catheter even if clamped. With <b>Reusable Syringes</b> enabled, a completed Narc Box push returns the empty syringe.</p>
 <p>For infusion concentrations and risk ranges, use the <a href="#infusion-dose-ranges">infusion reference</a>. For preparation, see <a href="#medication-mixtures">Ketofol and pressor mixtures</a>. Compare mission options in the <a href="settings.html#hardcore-settings">Hardcore settings comparison</a>.</p>
-<p class="source-note">B455 · {sources}.</p>
+<p class="source-note">B456 · {sources}.</p>
 </section>'''

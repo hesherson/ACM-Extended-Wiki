@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "33f73f1a6118d9eedab187add803bf29eb6632b2",
+  "revision": "8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a",
   "repository": "hesherson/ACM-Extended",
   "referenceWeightKg": 83,
   "notice": "Game model references only. These are concentration proxies or effect references, not measured clinical serum targets. A display band does not establish a safe dose. Read actual response, intended total amount and separate rate or combination hazards.",
@@ -836,7 +836,7 @@
       }
     }
   ],
-  "rateReviewRevision": "33f73f1a6118d9eedab187add803bf29eb6632b2",
+  "rateReviewRevision": "8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a",
   "rateReviewSources": [
     "addons/acm_extended/functions/fn_medicationDriveAdd.sqf",
     "addons/acm_extended/functions/fn_medicationDriveTick.sqf",

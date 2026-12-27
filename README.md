@@ -1,6 +1,6 @@
 # ACM Extended Wiki
 
-## v1.5.0 (B455)
+## v1.5.0.1 (B456)
 
 Read the [design and writing standard](DESIGN.md) and [editing instructions](AGENTS.md) before making changes. Run the [wiki checks](.github/workflows/wiki-check.yml) after rebuilding.
 
@@ -8,19 +8,19 @@ Use the globe to switch languages without leaving the page. The wiki remembers t
 
 Open `docs/index.html` in a browser for local review. Keep the images and audio alongside the pages. Search, animations, diagrams and printing work offline.
 
-The [B455 game reference](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) spans 35 pages, including Clotting, Items and Troubleshooting. It includes 32 medication cards, 18 infusion guides and seven printable sheets. The notes for earlier releases below describe the versions they accompanied.
+The [B456 game reference](https://github.com/hesherson/ACM-Extended/tree/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a) spans 35 pages, including Clotting, Items and Troubleshooting. It includes 32 medication cards, 18 infusion guides and seven printable sheets. The notes for earlier releases below describe the versions they accompanied.
 
 The site uses `src/wiki.css` for the shared layout, `src/screens.js` for screenshot viewing and `src/slideshow.js` for the IV sequence. The builder embeds Roboto in every page and copies Barlow Extra Bold, Roboto Condensed and their licenses from `src/fonts/` for offline use. See [image sources](MOD-ASSET-SOURCES.md) for screenshot builds.
 
 ### Tempus tour
 
-Keep `docs/tempus/` with the wiki. The tour runs the [Pro screen](https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_tempus/ui/tempus.html) and [LS screen](https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_tempusls/ui/tempusls.html) from B455 in isolated local frames. Sample data replaces the game connection. The LS uses a fixed capture threshold of 60 mA for this demonstration.
+Keep `docs/tempus/` with the wiki. The tour runs the [Pro screen](https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_tempus/ui/tempus.html) and [LS screen](https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_tempusls/ui/tempusls.html) from B456 in isolated local frames. Sample data replaces the game connection. The LS uses a fixed capture threshold of 60 mA for this demonstration.
 
 Edit the sequence in `src/tempus/tour.js`. Each stop has a title, a short action or result, a menu path and a target control. Keep previews passive. The shared hover helper gives nearby controls 12 pixels of extra space for explanations only. The pointer and outline appear only during hover. Use `src/tempus/bridge.js` for interaction between the page and the device. The builder embeds the frame scripts for offline use. Run `node scripts/check_tempus.mjs` after a change.
 
 ### Ventway tour
 
-The [B455 panel code](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions) defines the Ventway menus and dial behavior. The wiki recreates them in `src/ventway/` with local sample readings. The examples assume normal compliance and a 3% leak. The technician code is a demo value. Mission settings, inventory and patient physiology come from the game during play.
+The [B456 panel code](https://github.com/hesherson/ACM-Extended/tree/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions) defines the Ventway menus and dial behavior. The wiki recreates them in `src/ventway/` with local sample readings. The examples assume normal compliance and a 3% leak. The technician code is a demo value. Mission settings, inventory and patient physiology come from the game during play.
 
 Use `fields.js` for labels and value ranges, `guide.js` for control behavior and tour stops, and `live.js` for the shared example behind both plots. Run `node scripts/check_ventway.mjs` to check navigation, hover, dial behavior, screen proportions and callouts.
 

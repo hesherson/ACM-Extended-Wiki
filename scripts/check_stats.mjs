@@ -37,6 +37,12 @@ async function checkTalk(icon, reduced) {
       return {duration, iterations, moves};
     });
     const speaking = visible();
+    if (speaking) {
+      const rect = bubble.getBoundingClientRect();
+      const sidebar = button.closest('.side').getBoundingClientRect();
+      if (rect.left < sidebar.left - 1 || rect.right > sidebar.right + 1 ||
+          bubble.scrollWidth > bubble.clientWidth + 1) throw new Error('St. Miner speech is clipped');
+    }
     button.click();
     return {runs, afterOff:talk().length, speaking, afterOffVisible:visible()};
   });
@@ -54,7 +60,7 @@ async function toggle(page, enabled, checkHover = false) {
   assert(await icon.isVisible(), 'Stats icon missing from sidebar');
   if (checkHover) {
     const speech = button.locator('.nerd-speech');
-    assert.equal(await speech.textContent(), 'well actually...');
+    assert.equal(await speech.textContent(), 'well ackchyually...');
     assert.equal(await speech.getAttribute('aria-hidden'), 'true');
     await icon.evaluate(img => img.decode());
     assert.equal(await icon.getAttribute('title'), 'St. Miner');

@@ -48,5 +48,5 @@ def render_infusion_guide():
 <div class="infusion-band band-caution"><h3>Increasing exposure</h3><p>{row['caution']}</p></div>
 <div class="infusion-band band-danger"><h3>Danger and limits</h3><p>{row['danger']}</p></div>
 </div><div class="infusion-followup"><p><b>Reassess:</b> {row['watch']}</p><p><b>Timing</b> {row['peak']}</p></div>
-{mode_note}<p class="source-note">B455 · {' · '.join(links)}.</p></div></details>''')
+{mode_note}<p class="source-note">B456 · {' · '.join(links)}.</p></div></details>''')
     return '\n'.join(cards)

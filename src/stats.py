@@ -1,4 +1,4 @@
-"""Expandable technical notes for individual mechanics, using the local B455 snapshot."""
+"""Expandable technical notes for individual mechanics, using the local B456 snapshot."""
 from html import escape
 import json
 from pathlib import Path
@@ -61,7 +61,7 @@ def render_stats(body):
             f'<details class="nerd-stats" id="stats-{name}" data-stats-title="{escape(title)}">'
             f'<summary><span>{escape(title)}</span></summary>'
             f'<div class="stats-body">{content}'
-            '<div class="stats-sqf" data-no-glossary><h4>Game code</h4><small>SQF · B455</small>'
+            '<div class="stats-sqf" data-no-glossary><h4>Game code</h4><small>SQF · B456</small>'
             f'{code}</div></div></details><!-- end stats -->'
         )
     return re.sub(r'<!-- STATS ([a-z-]+) -->(.*?)<!-- /STATS -->', panel, body, flags=re.S)

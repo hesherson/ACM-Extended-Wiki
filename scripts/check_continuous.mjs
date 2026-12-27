@@ -82,7 +82,7 @@ try {
       const version = document.querySelector('.side-head .ver');
       const box = version.getBoundingClientRect();
       const field = document.querySelector('.side #q').getBoundingClientRect();
-      return /^v\d+\.\d+\.\d+ \(B\d+\)$/.test(version.textContent) && box.height > 0 &&
+      return /^v\d+(?:\.\d+){2,3} \(B\d+\)$/.test(version.textContent) && box.height > 0 &&
         title.bottom <= box.top && box.bottom < field.top && Math.abs(title.left - box.left) < 1;
     }), 'Place version and build below the brand and above search');
     if (await drawer.isVisible()) await page.keyboard.press('Escape');

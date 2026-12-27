@@ -22,7 +22,7 @@ for (const item of entries) {
   }
 }
 
-// B455 classes visible in the Arsenal or present in the full medical chest.
+// B456 classes visible in the Arsenal or present in the full medical chest.
 // Additional prepared items, equipment and mission supplies are welcome.
 const required = new Set(['FirstAidKit', 'Medikit']);
 function requireClasses(prefix, names) {

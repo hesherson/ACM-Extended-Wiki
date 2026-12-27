@@ -25,7 +25,7 @@ def sheet(title, code, body, footer):
     return (f'<article class="print-sheet" data-sheet="{code}">'
             f'<header class="print-sheet-header"><div><p>ACM EXTENDED</p><h3>{title}</h3></div>'
             f'<span class="sheet-code">{code}</span></header>{body}'
-            f'<footer class="print-sheet-footer">{footer}<span>ACM Extended Wiki · v1.5.0</span></footer></article>')
+            f'<footer class="print-sheet-footer">{footer}<span>ACM Extended Wiki · v1.5.0.1 (B456)</span></footer></article>')
 
 
 def pack(key, title, description, contents):

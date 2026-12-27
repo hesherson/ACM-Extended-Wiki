@@ -10,7 +10,7 @@ const {files} = JSON.parse(readFileSync(resolve(root, 'src/game-sources.json'), 
 const macros = files['addons/main/script_macros.hpp'];
 const lookup = files['addons/circulation/functions/fnc_isBloodTypeCompatible.sqf'];
 // Compare the live picker with the pinned game definitions, including the
-// explicit AB+ return before the fallback macro lookup in B455.
+// explicit AB+ return before the fallback macro lookup in B456.
 const types = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 const macro = type => type.replace('+', '').replace('-', 'N');
 assert.match(lookup, /if\s*\(_recipientType == 6\)\s*exitWith\s*\{true\}/);
@@ -82,7 +82,7 @@ try {
   assert(await plain.locator('.blood-reference').isVisible());
   assert.equal(await plain.locator('.blood-reference dt').count(), 8);
   await plain.close();
-  console.log('Verified all 64 whole blood combinations against B455 at 1440, 390 and 320 px, plus keyboard, print and scriptless access.');
+  console.log('Verified all 64 whole blood combinations against B456 at 1440, 390 and 320 px, plus keyboard, print and scriptless access.');
 } finally {
   await browser.close();
 }

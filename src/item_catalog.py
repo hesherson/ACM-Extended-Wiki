@@ -1,4 +1,4 @@
-"""Render the B455 inventory, detail viewer and shared search records."""
+"""Render the B456 inventory, detail viewer and shared search records."""
 from html import escape
 import json
 from pathlib import Path

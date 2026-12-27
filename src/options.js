@@ -330,6 +330,15 @@
     group,index,row,name:normalize(row.title),text:normalize([row.title,group.title,row.section,
       row.kind === 'list' ? row.params[1].join(' ') : '',row.key,row.info].join(' '))
   })));
+  // Include settings added since the last in game captures. Link directly
+  // to the matching row instead of highlighting an unrelated control.
+  for (const target of document.querySelectorAll('tr[data-option-group]')) {
+    const group = {title:target.dataset.optionGroup};
+    const [title,,info] = target.querySelectorAll('.table-value');
+    const row = {title:title.textContent, section:target.dataset.optionSection, info:info.textContent};
+    records.push({group,row,target,name:normalize(row.title),
+      text:normalize([row.title,group.title,row.section,row.info].join(' '))});
+  }
   let results = [], cursor = -1;
   window.addEventListener('wiki-language-change',()=>{
     const translate=window.WikiLanguage.text;
@@ -351,6 +360,14 @@
     hideMatches();
     search.value = '';
     search.blur();
+    if (result.target) {
+      const row = result.target;
+      row.tabIndex = -1;
+      location.hash = row.id;
+      row.focus({preventScroll:true});
+      row.scrollIntoView({block:'center'});
+      return;
+    }
     select(result.group,result.index);
   }
 

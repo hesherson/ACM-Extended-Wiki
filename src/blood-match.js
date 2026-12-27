@@ -4,7 +4,7 @@
   if (!root) return;
 
   // The visible print and scriptless list is also the lookup for the picker.
-  // B455 fnc_isBloodTypeCompatible accepts every donor for AB+ before
+  // B456 fnc_isBloodTypeCompatible accepts every donor for AB+ before
   // consulting BLOODTYPE_COMPATIBLE_LIST for the other seven groups.
   const matches = new Map([...root.querySelectorAll('dt')].map(term =>
     [term.textContent, term.nextElementSibling.textContent.split(', ')]

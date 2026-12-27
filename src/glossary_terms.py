@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared glossary and inline definitions for ACM Extended v1.5 (B455).
+"""Shared glossary and inline definitions for ACM Extended v1.5.0.1 (B456).
 
 Keys are persistent page anchors and inline references. Keep existing keys when
 an inventory label changes. The reader also indexes parenthetical aliases.

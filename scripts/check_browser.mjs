@@ -234,7 +234,7 @@ try {
     const placement = page.locator("table.t").filter({hasText: "Apply AAJT-S (Zone 3 REBOA)"});
     assert.equal(await placement.count(),1,"AAJT-S site controls must be present");
     assert.match(await page.locator("#hypothermia-amp-active-rewarming-hpmk").textContent(), /\bHPMK-I\b/);
-    assert.equal(await page.locator('main .game-action').filter({hasText:/^\[Prep HPMK\]$/}).count(),1,"Preserve the B455 action label");
+    assert.equal(await page.locator('main .game-action').filter({hasText:/^\[Prep HPMK\]$/}).count(),1,"Preserve the B456 action label");
     assert(await placement.locator("td,th").evaluateAll(cells=>cells.every(el=>el.scrollWidth<=el.clientWidth+1)), "Tourniquet and coverage labels must fit");
     await page.goto(pathToFileURL(resolve(root,"docs/access.html")).href);
     const concentrations=await page.locator("[data-concentration-mg]").evaluateAll(cells=>cells.map(el=>({actual:+el.dataset.concentrationMg,text:el.textContent,title:el.title})));

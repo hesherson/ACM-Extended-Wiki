@@ -1,5 +1,5 @@
 {
-  "revision": "33f73f1a6118d9eedab187add803bf29eb6632b2",
+  "revision": "8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a",
   "rows": [
     {
       "id": "amiodarone",
@@ -354,7 +354,7 @@
       ]
     }
   ],
-  "rateReviewRevision": "33f73f1a6118d9eedab187add803bf29eb6632b2",
+  "rateReviewRevision": "8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a",
   "rateReviewSources": [
     "addons/acm_extended/functions/fn_medicationDriveAdd.sqf",
     "addons/acm_extended/functions/fn_medicationDriveTick.sqf",

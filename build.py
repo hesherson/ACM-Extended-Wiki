@@ -44,7 +44,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 OUT = os.path.join(ROOT, "docs")
 
-VERSION = "1.5.0 (B455)"
+VERSION = "1.5.0.1 (B456)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
 REVIEWED = {"troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
@@ -466,7 +466,7 @@ def masthead(current):
            '  </div>',
            library(current, PAGES),
            '  <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" title="St. Miner" aria-hidden="true" width="36" height="36" alt=""><span>Stats for Nerds</span>'
-           '<span class="nerd-speech" aria-hidden="true">well actually...</span></button>',
+           '<span class="nerd-speech" aria-hidden="true">well ackchyually...</span></button>',
            '  <div class="sidebar-tools">',
            '    <details class="preferences notranslate" data-language-picker translate="no">',
            '      <summary id="wiki-language" title="Choose language">',

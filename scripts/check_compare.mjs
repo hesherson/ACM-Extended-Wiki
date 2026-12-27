@@ -149,9 +149,13 @@ async function checkCards(page, left, right) {
   const context = hash + ' at ' + page.viewportSize().width + 'px';
   await page.waitForURL(url => url.hash === hash);
   const controls = right ? ['left', 'right'] : ['with'];
+  // The URL changes before hashchange moves the existing comparison buttons.
+  // Both must reach their own cards before checking either button's exclusions.
+  const pickers = controls.map((key,index) =>
+    page.locator('#' + ids[index] + ':not([hidden]) button[data-compare-' + key + ']'));
+  await Promise.all(pickers.map(picker => picker.waitFor({ state:'visible' })));
   for (const [index, key] of controls.entries()) {
-    const picker = page.locator('button[data-compare-' + key + ']');
-    await picker.waitFor({ state: 'visible' });
+    const picker = pickers[index];
     if (right) assert.equal(await picker.getAttribute('value'), ids[index], context + ': ' + key + ' selector');
     const other = right ? ids[1 - index] : left;
     assert.equal(await picker.getAttribute('data-exclude'), other, context + ': exclude the other drug');

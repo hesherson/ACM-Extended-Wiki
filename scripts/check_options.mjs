@@ -190,6 +190,15 @@ try {
     assert.equal(await el('input').inputValue(),'');
     await el('search').fill('zzzzxyz');
     assert.match(await el('matches').textContent(), /No matching/);
+    const newOptions = page.locator('tr[data-option-group]');
+    assert.equal(await newOptions.count(),9);
+    await el('search').fill('CPR endurance');
+    const match = el('matches').getByRole('option').first();
+    assert.equal(await match.evaluate(el => el.firstChild.textContent),'CPR endurance (seconds)');
+    await el('search').press('Enter');
+    await page.waitForSelector('#cpr-endurance:target');
+    assert.match(await page.locator('#cpr-endurance').textContent(),/180s/);
+    assert(await page.locator('#cpr-endurance').evaluate(row => document.activeElement === row));
     await search('ACME_hc_chestSeal');
     await el('detail').click();
     await page.waitForFunction(()=>document.querySelector('#hardcore-chest-seals').open,null,{timeout:3500});
