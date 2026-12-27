@@ -47,16 +47,23 @@
     form.addEventListener("submit", function (event) { event.preventDefault(); update(); });
     update();
   }
-  function revealAnchor() {
+  function revealAnchor(event) {
     var id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
     if (!id) return;
     var target = document.getElementById(id);
     if (!target) return;
+    // A fragment change can already have positioned an open section. Avoid
+    // repeating that scroll on the next frame after the reader has moved.
+    var requested = location.hash;
+    var visible = event && target.getClientRects().length > 0;
+    var scrollY = window.scrollY;
     for (var parent = target; parent; parent = parent.parentElement) {
       if (parent.tagName === "DETAILS") parent.open = true;
     }
     requestAnimationFrame(function () {
+      if (location.hash !== requested) return;
+      if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });

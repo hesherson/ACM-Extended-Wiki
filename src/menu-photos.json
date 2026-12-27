@@ -86,5 +86,6 @@
   "pole": {"path": "img/menus/pole.png", "box": [852, 523, 330, 217], "caption": "Use the IV Pole point on the long edge of the Talon.", "actions": ["Attach IV Pole"]},
   "wheel": {"path": "img/menus/wheel.png", "box": [965, 471, 385, 281], "caption": "Wheel Carrier appears at the handles.", "actions": ["Wheel Carrier"]},
   "spike": {"path": "img/menus/spike.png", "box": [1254, 510, 447, 57], "caption": "Spike Y tubing is below the inventory list.", "actions": ["Spike Y tubing"]},
-  "flip": {"path": "img/menus/flip.png", "box": [785, 969, 334, 99], "caption": "Flip Side switches between the front and back of the chest.", "actions": ["Flip Side"]}
+  "flip": {"path": "img/menus/flip.png", "box": [785, 969, 334, 99], "caption": "Flip Side switches between the front and back of the chest.", "actions": ["Flip Side"]},
+  "pause-options": {"path": "img/options/pause.png", "box": [22, 715, 361, 162], "caption": "Select Addon Options below Game.", "actions": ["Options", "Addon Options"]}
 }

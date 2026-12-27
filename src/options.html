@@ -1,0 +1,55 @@
+<div id="opt-browser" hidden>
+  <div class="opt-bar">
+    <div class="opt-find">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+      <input type="search" id="opt-search" placeholder="Find a setting" aria-label="Find a setting across all addons" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="opt-matches" aria-autocomplete="list">
+      <div id="opt-matches" role="listbox" aria-label="Matching settings" hidden></div>
+    </div>
+    <select id="opt-category" aria-label="Addon"></select>
+  </div>
+  <div class="opt-viewport" id="opt-view">
+    <div class="opt-screen">
+      <div id="opt-photo"></div>
+      <div id="opt-targets" role="group" aria-label="Select a setting in the screenshot"></div>
+    </div>
+  </div>
+  <div class="opt-nav">
+    <button type="button" id="opt-back" aria-label="Previous view"><i></i></button>
+    <output id="opt-count" for="opt-page"></output>
+    <input id="opt-page" type="range" min="1" value="1" step="1" aria-label="Screenshot within this addon">
+    <button type="button" id="opt-next" aria-label="Next view"><i></i></button>
+    <button type="button" id="opt-zoom" aria-controls="opt-view" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7V1h6m6 0h6v6m0 6v6h-6m-6 0H1v-6"/></svg><span>Enlarge</span></button>
+  </div>
+  <div id="opt-help" hidden role="status"><button type="button">Close</button><b></b><p></p></div>
+  <div class="opt-info">
+    <div id="opt-section"></div>
+    <div aria-live="polite" aria-atomic="true">
+      <button id="opt-setting" type="button" aria-expanded="false" aria-controls="opt-choices"></button>
+      <div id="opt-choices" hidden></div>
+      <p id="opt-text"></p>
+    </div>
+    <div id="opt-meta"></div>
+    <a id="opt-detail" hidden>Compare Off and On</a>
+    <div class="opt-example">
+      <div><label for="opt-input">Wiki preview</label><output for="opt-input" id="opt-val"></output></div>
+      <div id="opt-control"></div>
+      <button type="button" id="opt-reset">Reset</button>
+    </div>
+  </div>
+</div>
+<noscript><!-- OPTION_FALLBACK --></noscript>
+<details class="opt-legend">
+  <summary>Tabs, overrides and menu controls</summary>
+  <dl>
+    <dt data-tip="server">Server</dt><dd>Use this tab in single player or when hosting a game. On a dedicated server, log in as an admin or use an account the server allows to edit settings.</dd>
+    <dt data-tip="mission">Mission</dt><dd>In the Eden editor, save rules with the mission. They travel with the mission file.</dd>
+    <dt data-tip="client">Client</dt><dd>Use this tab after joining a multiplayer server to change your personal preferences. In single player, use Server instead.</dd>
+    <dt data-tip="overrides">Overwrites</dt><dd>Check Clients to enforce a value for players. If both the mission and server enforce it, the mission wins unless the server also checks Mission. That forces the server value for everyone.</dd>
+    <dt>Row indicators</dt><dd>A green check means the displayed value applies. A filled checkbox means the option is on. Hover over a lock to identify the override. The curved arrow restores the default.</dd>
+    <dt>Addon and search</dt><dd>Pick an addon or type part of a name to filter all addons. Clear the search to restore the full list. Select a section title to hide or show its settings.</dd>
+    <dt>Changing a value</dt><dd>Select a checkbox to turn a setting on or off. Drag a slider or type a number in the box beside it. Select the triangle to see a list of choices. Changes in the wiki preview stay on this page.</dd>
+    <dt data-tip="preset">Save and Load</dt><dd>Save keeps a named preset. Load fills the menu with a saved preset so you can review it before applying it.</dd>
+    <dt data-tip="transfer">Import and Export</dt><dd>Export shows the settings as text. The host can copy them to the clipboard. Paste that text into Import and confirm to load those values.</dd>
+    <dt data-tip="apply">OK and Cancel</dt><dd>OK applies the changes. Cancel discards your edits. Restart the mission for settings marked as requiring a restart.</dd>
+  </dl>
+</details>

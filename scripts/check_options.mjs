@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {chromium} from 'playwright';
+
+const root = resolve(import.meta.dirname,'..');
+const groups = JSON.parse(readFileSync(resolve(root,'src/options.json')));
+const records = groups.flatMap(g=>g.items);
+assert.equal(groups.length,10);
+assert.equal(records.length,341);
+assert.equal(new Set(records.map(r=>r.key)).size,341);
+assert.equal(records.filter(r=>r.detail).length,21);
+assert.equal(groups.flatMap(g=>g.frames).length,39);
+for (const g of groups) {
+  const seen = new Set();
+  for (const {file,rows} of g.frames) {
+    const img = readFileSync(resolve(root,'docs/img/options',file));
+    assert(img.equals(readFileSync(resolve(root,'src/img/options',file))));
+    assert.deepEqual([img.readUInt32BE(16),img.readUInt32BE(20)],[1920,1080]);
+    for (const [i,y] of rows) {
+      assert(y>=394 && y<=746 && g.items[i]?.info.length>24,file);
+      seen.add(i);
+    }
+  }
+  assert.equal(seen.size,g.items.length,g.title);
+}
+
+const url = process.argv[2] || pathToFileURL(resolve(root,'docs/settings.html')).href;
+const b = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+try {
+  for (const width of [390,1440,320]) {
+    const page = await b.newPage({viewport:{width,height:860},hasTouch:width<600,reducedMotion:'reduce'});
+    const errors = [];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(url+'#where-to-find-an-option');
+    const el = id => page.locator('#opt-'+id);
+    const shown = async () => {
+      await page.waitForSelector('#opt-targets [aria-pressed=true]',{timeout:12000});
+      assert.equal(await el('targets').locator('[aria-pressed=true]').getAttribute('aria-label'),await el('setting').textContent());
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    };
+    await shown();
+    const action = page.locator('.game-action[data-menu-src="img/options/pause.png"]').first();
+    await action.press('Enter');
+    await page.locator('#action-picture:not([hidden]) img').waitFor();
+    await page.keyboard.press('Escape');
+    await el('targets').locator('[aria-label="Mission"]').click();
+    assert.match(await el('help').textContent(),/Eden/);
+    await el('help').locator('button').click();
+    await el('targets').locator('[data-row="6"]').click();
+    assert.equal(await el('setting').textContent(),'Bag beside a moving litter');
+    await el('input').uncheck();
+    assert.equal(await el('val').textContent(),'Off');
+    await el('reset').click();
+    assert(await el('input').isChecked());
+    await el('next').click();
+    await shown();
+    assert.equal(await el('page').inputValue(),'2');
+    await el('page').press('End');
+    await shown();
+    assert.equal(await el('page').inputValue(),'7');
+    await el('zoom').click();
+    assert(await el('view').evaluate(e=>e.scrollWidth>e.clientWidth));
+    await el('zoom').click();
+    await shown();
+    await el('category').selectOption('airway');
+    await shown();
+    await el('setting').click();
+    await el('choices').getByRole('button',{name:'Allow OPA',exact:true}).click();
+    await el('input').selectOption({label:'Doctors'});
+    assert.equal(await el('input').inputValue(),'2');
+    const search = async text => {
+      await el('search').fill(text);
+      await el('search').press('ArrowDown');
+      await el('search').press('Enter');
+      await shown();
+    };
+    await search('allow inspect chest');
+    await el('text').locator('[data-menu-src="img/menus/chest.png"]').press('Enter');
+    await page.locator('#action-picture:not([hidden]) img[src="img/menus/chest.png"]').waitFor({timeout:3000});
+    await page.keyboard.press('Escape');
+    await search('18G flow');
+    assert.match(await el('val').textContent(),/55% of 16G flow/);
+    if (width < 600) {
+      const from = Number(await el('page').inputValue());
+      await el('view').dispatchEvent('touchstart',{touches:[{identifier:1,clientX:280,clientY:350}]});
+      await el('view').dispatchEvent('touchend',{changedTouches:[{identifier:1,clientX:60,clientY:355}]});
+      await shown();
+      assert.equal(await el('page').inputValue(),String(from+1));
+    }
+    await search('blood loss cardiac arrest threshold');
+    assert.equal(await el('val').textContent(),'40%');
+    await el('input').press('End');
+    assert.equal(await el('val').textContent(),'50%');
+    await el('reset').click();
+    assert.equal(await el('val').textContent(),'40%');
+    await search('gas mask list');
+    await el('input').fill('Sample_Mask');
+    assert.match(await el('meta').textContent(), /Restart/);
+    await el('reset').click();
+    assert.equal(await el('input').inputValue(),'');
+    await el('search').fill('zzzzxyz');
+    assert.match(await el('matches').textContent(), /No matching/);
+    await search('ACME_hc_chestSeal');
+    await el('detail').click();
+    await page.waitForFunction(()=>document.querySelector('#hardcore-chest-seals').open,null,{timeout:3500});
+    assert.deepEqual(errors,[]);
+    console.log(width,'Screenshot navigation, explanations, picker, search, previews and Hardcore links passed');
+    await page.close();
+  }
+} finally {await b.close();}

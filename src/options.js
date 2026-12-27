@@ -1,0 +1,367 @@
+// Each image is the original 1920 by 1080 frame. Positions are in game pixels.
+(() => {
+  const get = id => document.getElementById('opt-' + id);
+  const browser = get('browser');
+  const addons = JSON.parse(document.getElementById('option-data').textContent);
+  const category = get('category'), pages = get('page'), zoom = get('zoom');
+  const photo = get('photo'), view = get('view'), targets = get('targets');
+  const setting = get('setting'), choices = get('choices'), help = get('help');
+  const search = get('search'), matches = get('matches');
+  const scopes = ['Personal unless enforced', 'Server or Mission', 'Personal only'];
+  const legends = Object.fromEntries([...document.querySelectorAll('.opt-legend [data-tip]')].map(el => [el.dataset.tip, el]));
+  const controls = [
+    // Left, top, width, height, explanation in the legend.
+    [509,293,190,25,'server'], [699,293,190,25,'mission'], [889,293,190,25,'client'],
+    [1204,359,187,24,'overrides'], [615,329,504,27,'Addon'], [1122,329,260,27,'Search'],
+    [518,758,146,26,'preset','Save'], [664,758,146,26,'preset','Load'],
+    [1112,758,146,26,'transfer','Import'], [1258,758,146,26,'transfer','Export'],
+    [509,787,149,25,'apply','Cancel'], [1262,787,150,25,'apply','OK']
+  ];
+  const draft = new Map();
+  let addon, frame, item, loading = 0;
+
+  function format(row, value) {
+    if (row.kind === 'checkbox') return value ? 'On' : 'Off';
+    if (row.kind === 'list') return row.params[1][row.params[0].indexOf(value)];
+    if (row.kind === 'editbox') return value || 'Empty';
+    return row.params[3] ? Math.round(value * 100) + '%' : value.toFixed(row.params[2]);
+  }
+
+  function preview(row) {
+    const field = document.createElement(row.kind === 'list' ? 'select' : 'input');
+    field.id = 'opt-input';
+    field.setAttribute('aria-label', 'Preview ' + row.title);
+    const control = get('control');
+    const value = draft.get(row.key) ?? row.value;
+    control.replaceChildren();
+    if (row.kind === 'slider') {
+      const [min, max, digits, percent] = row.params;
+      field.type = 'range';
+      field.min = min.toFixed(percent ? 2 : digits);
+      field.max = max;
+      field.step = percent ? .01 : 10 ** -digits;
+      field.value = value;
+      control.append(format(row,min), field, format(row,max));
+    } else if (row.kind === 'list') {
+      row.params[1].forEach((label,i) => field.add(new Option(label,i)));
+      field.selectedIndex = row.params[0].indexOf(value);
+      control.append(field);
+    } else if (row.kind === 'checkbox') {
+      field.type = 'checkbox';
+      field.checked = value;
+      control.append(field);
+    } else {
+      field.type = 'text';
+      field.placeholder = 'Class names';
+      field.spellcheck = false;
+      field.value = value;
+      control.append(field);
+    }
+    function update(v) {
+      let label = format(row,v) + (row.unit || '');
+      if (row.fractionOf) label += ' (' + Math.round(v * 100) + '% ' + row.fractionOf + ')';
+      get('val').textContent = ['list','editbox'].includes(row.kind) ? '' : label;
+      if (row.kind === 'slider') field.setAttribute('aria-valuetext',label);
+      get('reset').disabled = v === row.value;
+    }
+    field.addEventListener('input', () => {
+      const v = row.kind === 'checkbox' ? field.checked :
+        row.kind === 'list' ? row.params[0][field.selectedIndex] :
+        row.kind === 'slider' ? field.valueAsNumber : field.value;
+      draft.set(row.key,v);
+      update(v);
+    });
+    get('reset').onclick = () => {
+      draft.delete(row.key);
+      preview(row);
+      get('input').focus({preventScroll:true});
+    };
+    update(value);
+  }
+
+  function explain(index) {
+    const title = legends[index];
+    help.querySelector('b').textContent = title.textContent;
+    help.querySelector('p').textContent = title.nextElementSibling.textContent;
+    help.hidden = false;
+    help.scrollIntoView({block:'nearest'});
+  }
+  help.querySelector('button').onclick = () => { help.hidden = true; };
+
+  function button(x, y, w, h, label, action) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.setAttribute('aria-label', label);
+    el.title = label;
+    Object.assign(el.style, {
+      left:(x-509)/904*100+'%', top:(y-265)/547*100+'%',
+      width:w/904*100+'%', height:h/547*100+'%'
+    });
+    el.onclick = action;
+    return el;
+  }
+
+  function highlight() {
+    for (const el of targets.querySelectorAll('[data-row]')) {
+      const active = +el.dataset.row === item;
+      el.setAttribute('aria-pressed', String(active));
+      el.tabIndex = active ? 0 : -1;
+    }
+  }
+
+  async function loadFrame() {
+    const n = ++loading;
+    const img = new Image(1920,1080);
+    img.alt = addon.title + ', view ' + (frame+1) + ' of ' + addon.frames.length;
+    const current = addon.frames[frame];
+    img.src = 'img/options/' + current.file;
+    photo.setAttribute('aria-busy','true');
+    targets.replaceChildren();
+    try {
+      await img.decode();
+    } catch {
+      if (loading !== n) return;
+      photo.textContent = 'Image unavailable. Select a setting below.';
+      photo.removeAttribute('aria-busy');
+      return;
+    }
+    if (loading !== n) return;
+    photo.replaceChildren(img);
+    photo.removeAttribute('aria-busy');
+    for (const [x,y,w,h,ref,label] of controls) {
+      targets.append(button(x,y,w,h,label || legends[ref]?.textContent || ref, () => {
+        if (ref === 'Search') search.focus();
+        else if (ref === 'Addon') {
+          category.focus();
+          if (category.showPicker && navigator.userActivation.isActive) category.showPicker();
+        } else explain(ref);
+      }));
+    }
+    for (const [idx, y] of current.rows) {
+      const el = button(532,y-14,851,28,addon.items[idx].title, () => {
+        select(addon,idx,frame);
+        const text = get('text');
+        if (text.getBoundingClientRect().bottom > innerHeight) {
+          text.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+        }
+      });
+      el.dataset.row = idx;
+      targets.append(el);
+    }
+    highlight();
+  }
+
+  function toggleChoices(open) {
+    choices.hidden = !open;
+    setting.setAttribute('aria-expanded',String(open));
+    if (open) {
+      choices.classList.toggle("is-above", setting.getBoundingClientRect().top > innerHeight * .56);
+      const el = choices.querySelector('[aria-current="true"]');
+      choices.scrollTop = el.offsetTop - choices.clientHeight / 3;
+      el.focus({preventScroll:true});
+    }
+  }
+
+  function fillChoices() {
+    choices.replaceChildren();
+    let section;
+    addon.items.forEach((row, idx) => {
+      if (section !== row.section) {
+        section = row.section;
+        const label = document.createElement('strong');
+        label.textContent = section;
+        choices.append(label);
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = row.title;
+      b.onclick = () => {
+        select(addon,idx);
+        setting.focus({preventScroll:true});
+      };
+      choices.append(b);
+    });
+  }
+
+  function select(group, index, page) {
+    const target = page ?? group.frames.findIndex(f => f.rows.some(([i]) => i === index));
+    const changed = addon !== group || frame !== target;
+    if (addon !== group) {
+      addon = group;
+      category.value = group.slug;
+      fillChoices();
+    }
+    frame = target;
+    item = index;
+    const row = addon.items[index];
+    help.hidden = true;
+    toggleChoices(false);
+    pages.max = addon.frames.length;
+    pages.value = frame + 1;
+    pages.disabled = addon.frames.length === 1;
+    get('back').disabled = frame === 0;
+    get('next').disabled = frame === addon.frames.length - 1;
+    get('count').value = (frame+1) + ' of ' + addon.frames.length;
+    pages.setAttribute('aria-valuetext',get('count').value);
+    if (changed) {
+      view.scrollLeft = 0;
+      loadFrame();
+    } else highlight();
+    get('section').textContent = row.section;
+    setting.textContent = row.title;
+    choices.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    choices.querySelectorAll('button')[index].setAttribute('aria-current','true');
+    const text = get('text');
+    if (row.formatted) {
+      // The build escapes prose and adds the same action previews as the articles.
+      text.innerHTML = row.formatted;
+      for (const action of text.querySelectorAll('[data-menu-src]')) {
+        action.tabIndex = 0;
+        action.setAttribute('role','button');
+        action.setAttribute('aria-controls','action-picture');
+        action.setAttribute('aria-expanded','false');
+        action.setAttribute('aria-label','Show menu for ' + action.textContent.slice(1,-1));
+      }
+    } else text.textContent = row.info;
+    const meta = get('meta');
+    meta.replaceChildren();
+    for (const label of ['Default ' + format(row,row.value) + (row.unit || ''),scopes[row.scope],row.restart && 'Restart the mission']) {
+      if (!label) continue;
+      const span = document.createElement('span');
+      span.textContent = label;
+      meta.append(span);
+    }
+    get('detail').hidden = !row.detail;
+    if (row.detail) get('detail').href = '#' + row.detail;
+    preview(row);
+  }
+
+  function go(page) {
+    if (addon.frames[page]) select(addon,addon.frames[page].rows[0][0],page);
+  }
+  let touch;
+  view.addEventListener('touchstart', e => {
+    touch = !view.classList.contains('is-large') && e.touches.length === 1 ? e.touches[0] : null;
+  },{passive:true});
+  view.addEventListener('touchend', e => {
+    if (!touch || e.touches.length) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(45, 2*Math.abs(dy))) go(frame + (dx < 0 ? 1 : -1));
+    touch = null;
+  },{passive:true});
+  pages.oninput = () => go(pages.valueAsNumber-1);
+  get('back').onclick = () => go(frame-1);
+  get('next').onclick = () => go(frame+1);
+  zoom.onclick = () => {
+    const enlarged = view.classList.toggle('is-large');
+    zoom.setAttribute('aria-pressed',String(enlarged));
+    zoom.querySelector('span').textContent = enlarged ? 'Fit' : 'Enlarge';
+    view.scrollLeft = 0;
+    if (enlarged) zoom.scrollIntoView({block:'nearest'});
+  };
+  setting.onclick = () => toggleChoices(choices.hidden);
+  choices.onkeydown = e => {
+    if (e.key === 'Escape') {
+      toggleChoices(false);
+      setting.focus();
+    }
+    if (['ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const buttons = [...choices.querySelectorAll('button')];
+      buttons[buttons.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+    }
+  };
+  targets.onkeydown = e => {
+    if (!e.target.hasAttribute('data-row') || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const next = item + (e.key === 'ArrowDown' ? 1 : -1);
+    if (!addon.items[next]) return;
+    const same = addon.frames[frame].rows.some(([i])=>i===next);
+    select(addon,next,same ? frame : undefined);
+    if (same) targets.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    else {
+      const observer = new MutationObserver(() => {
+        targets.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+        observer.disconnect();
+      });
+      observer.observe(targets,{childList:true});
+    }
+  };
+
+  const normalize = text => text.toLowerCase().replaceAll('₂','2').replace(/[^a-z0-9]+/g,' ').trim();
+  const records = addons.flatMap(group => group.items.map((row,index) => ({
+    group,index,row,name:normalize(row.title),text:normalize([row.title,group.title,row.section,
+      row.kind === 'list' ? row.params[1].join(' ') : '',row.key,row.info].join(' '))
+  })));
+  let results = [], cursor = -1;
+
+  function hideMatches() {
+    matches.hidden = true;
+    search.setAttribute('aria-expanded','false');
+    search.removeAttribute('aria-activedescendant');
+    cursor = -1;
+  }
+
+  function choose(result) {
+    hideMatches();
+    search.value = '';
+    search.blur();
+    select(result.group,result.index);
+  }
+
+  function find() {
+    const query = normalize(search.value);
+    if (!query) return hideMatches();
+    const terms = query.split(' ');
+    const rank = r => r.name === query ? 0 : r.name.startsWith(query) ? 1 :
+      r.name.includes(query) ? 2 : terms.every(t=>r.name.includes(t)) ? 3 : 4;
+    results = records.filter(r => terms.every(t=>r.text.includes(t))).sort((a,b)=>rank(a)-rank(b));
+    matches.replaceChildren();
+    for (const [i,result] of results.entries()) {
+      const option = document.createElement('div'), path = document.createElement('small');
+      option.id = 'opt-result-' + i;
+      option.setAttribute('role','option');
+      path.textContent = result.group.title + ' > ' + result.row.section;
+      option.append(result.row.title,path);
+      option.onclick = () => choose(result);
+      matches.append(option);
+    }
+    if (!results.length) matches.textContent = 'No matching settings.';
+    matches.hidden = false;
+    matches.scrollTop = 0;
+    cursor = -1;
+    search.setAttribute('aria-expanded','true');
+    search.removeAttribute('aria-activedescendant');
+  }
+
+  search.oninput = search.onfocus = find;
+  search.onkeydown = e => {
+    if (matches.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      hideMatches();
+    } else if (results.length && ['Enter','ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === 'Enter') return choose(results[Math.max(0,cursor)]);
+      matches.children[cursor]?.removeAttribute('aria-selected');
+      cursor = e.key === 'ArrowDown' ? (cursor+1)%results.length : (cursor<=0 ? results.length-1 : cursor-1);
+      const current = matches.children[cursor];
+      current.setAttribute('aria-selected','true');
+      search.setAttribute('aria-activedescendant', current.id);
+      current.scrollIntoView({block:'nearest'});
+    }
+  };
+  for (const event of ['pointerdown','focusin']) {
+    document.addEventListener(event, e => {
+      if (!search.parentElement.contains(e.target)) hideMatches();
+      if (!choices.contains(e.target) && e.target !== setting) toggleChoices(false);
+    });
+  }
+
+  for (const group of addons) category.add(new Option(group.title,group.slug));
+  category.onchange = () => select(addons[category.selectedIndex],0);
+  const start = records.find(r => r.row.key === 'ACME_interventionAnimations');
+  select(start.group,start.index);
+  browser.hidden = false;
+})();

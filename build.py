@@ -23,6 +23,7 @@ from html import escape
 sys.dont_write_bytecode = True   # keep src/ free of __pycache__
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 from glossary_terms import TERMS
+from option_browser import render_options
 from infusion_guide import render_infusion_guide
 from infusion_explorer import render_infusion_explorer
 from mixture_guide import render_mixture_guide
@@ -601,6 +602,7 @@ def build():
         if not dest or (anchor and f'id="{anchor}"' not in dest):
             raise ValueError(f"Missing answer for {question['ask']}: {question['href']}")
     questions_json = json.dumps(questions, separators=(",", ":")).replace("<", r"\u003c")
+    option_images = set()
     idx_json = json.dumps(index, separators=(",", ":"))
     terms_json = json.dumps({k: list(v) for k, v in TERMS.items()}, separators=(",", ":"))
     for slug, fname, title, group in PAGES:
@@ -610,6 +612,8 @@ def build():
                 + masthead(slug) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
+        if slug == "settings":
+            page, option_images = render_options(page)
         if slug == "ventilator":
             page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css">'
                                 '<link rel="stylesheet" href="ventway/guide.css">'
@@ -631,7 +635,7 @@ def build():
     # ship as a silent 404 that only showed up on someone else's screen.
     have = {os.path.relpath(os.path.join(d, f), src_img).replace(os.sep, "/")
             for d, _, files in os.walk(src_img) for f in files}
-    want = set()
+    want = set(option_images)
     for slug, body in bodies.items():
         for m in re.finditer(r'(?:src|href)="img/([^"]+)"', body):
             want.add(m.group(1))

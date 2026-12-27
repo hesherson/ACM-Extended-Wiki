@@ -18,6 +18,7 @@ jobs:
         run: |
           node --check src/page-entry.js
           node --check src/menu-photos.js
+          node --check src/options.js
           node --check src/reference.js
           node --check src/screens.js
           node --check src/tempus/hover.js
@@ -53,6 +54,7 @@ jobs:
         run: |
           node scripts/check_entry.mjs
           node scripts/check_menus.mjs
+          node scripts/check_options.mjs
           node scripts/check_browser.mjs
           node scripts/check_code_view.mjs
           node scripts/check_compare.mjs
