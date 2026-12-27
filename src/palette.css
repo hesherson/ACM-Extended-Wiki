@@ -247,7 +247,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
  .main .med-card-grid .med-facts {display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0;border:0}
  .main .med-card-grid .med-fact {
    display:grid;grid-template-columns:6.1rem minmax(0,1fr);grid-column:1;align-items:baseline;
-   gap:.65rem;padding:.51rem 1rem;min-height:0;margin:0;border:0;border-bottom:1px solid var(--rule);
+   gap:.65rem;padding:.51rem 1rem;min-height:0;margin:0;border:0;
    background:transparent;line-height:1.4;font-size:.98rem
  }
  .main .med-card-grid .med-fact dt {font:550 .9rem/1.42 Roboto,sans-serif;margin:0;letter-spacing:0;text-transform:none;color:var(--label)}

@@ -33,6 +33,7 @@ from print_reference import render_print_reference
 from med_cards import compact_med_cards
 from handbook import MEDICATIONS, contents, library
 from stats import render_stats
+from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
 from reading_layout import reading_blocks, group_sections, fold_source_notes, heading_marks, plain
 
@@ -90,12 +91,15 @@ HEAD = """<!DOCTYPE html>
 <title>{title}</title>
 <link rel="canonical" href="{canonical}">
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
+<link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
 <style>
 {css}
 </style>
 <script>
 /* Restore night mode before the first paint. */
 try{{if(localStorage.getItem('pillarNight')==='1'){{document.documentElement.className='night';}}}}catch(e){{}}
+{page_entry}
 </script>
 </head>
 <body>
@@ -483,15 +487,17 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "language-control.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "language-control.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
         encoded = base64.b64encode(font.read()).decode("ascii")
     css = ('@font-face{font-family:Roboto;src:url(data:font/woff2;base64,' + encoded
            + ') format("woff2");font-weight:100 900;font-style:normal;font-display:swap}\n' + css)
+    with open(os.path.join(SRC, "page-entry.js"), encoding="utf-8") as script:
+        page_entry = script.read()
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
+                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
                              if os.path.isfile(os.path.join(SRC, name)))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
@@ -550,9 +556,6 @@ def build():
                 missing.append(slug)
                 continue
             body = open(cpath, encoding="utf-8").read()
-            if slug == "ventilator":
-                panel = open(os.path.join(SRC, "ventway", "panel.html"), encoding="utf-8-sig").read()
-                body = body.replace("<!-- VENTWAY_TOUR -->", panel)
             if "<!-- INFUSION_RANGES -->" in body:
                 body = body.replace("<!-- INFUSION_RANGES -->", render_infusion_guide())
                 body = body.replace("<!-- INFUSION_EXPLORER -->", render_infusion_explorer())
@@ -575,11 +578,15 @@ def build():
         body = add_anchors(body)
         body = add_card_anchors(body)
         body = group_sections(slug, body)
+        # The tour is a standalone opening section, outside the setup chapters.
+        if slug == "ventilator":
+            with open(os.path.join(SRC, "ventway", "panel.html"), encoding="utf-8-sig") as panel:
+                body = body.replace("<!-- VENTWAY_TOUR -->", panel.read())
         if slug not in {"quick-reference", "glossary"}:
             body = fold_source_notes(body)
         body = render_stats(body)
         body = responsive_tables(body)
-        body = reading_blocks(slug, format_actions(body))
+        body = reading_blocks(slug, illustrate_controls(format_actions(body)))
         body = embed_code(body)
         bodies[slug] = body
         index += index_page(slug, fname, title, body)
@@ -599,7 +606,7 @@ def build():
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
-        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, canonical=PUBLIC_URL + fname)
+        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=page_entry, canonical=PUBLIC_URL + fname)
                 + masthead(slug) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))

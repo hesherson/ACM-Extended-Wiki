@@ -14,6 +14,9 @@
   font-display:swap;
 }
 @media screen {
+  /* Reserve the final geometry during setup, including the selected medication. */
+  html[data-preparing] :is(.shell,.mbar) {opacity:0}
+
   :root {
     --title-face:Barlow,Roboto,sans-serif;
     --subentry:1.18rem;
@@ -76,7 +79,7 @@
     font:800 clamp(1.5rem,2.22vw,1.94rem)/1.15 var(--title-face);
     text-transform:uppercase;letter-spacing:-.01em;color:var(--heading)
   }
-  body .main>.topic-group>.topic-head {display:flex;align-items:baseline;gap:.76rem;padding-bottom:.8rem;border-bottom:1px solid var(--rule-2)}
+  body .main>.topic-group>.topic-head {display:flex;align-items:baseline;gap:.76rem;padding-bottom:0;border:0}
   body .main .topic-head .topic-number {
     display:block;color:var(--muted);font:550 1.05rem/1.2 var(--label-face);font-variant-numeric:tabular-nums
   }
@@ -84,7 +87,7 @@
   .main .topic-group,.main>.sec {margin:2.35rem 0 0}
   .main>.topic-group+.topic-group {margin-top:3.65rem}
   .main .topic-group>.sec {margin:1.5rem 0 2rem var(--subentry)}
-  .main>.topic-group>.sec+.sec {padding-top:1.6rem;border-top:1px solid var(--rule)}
+  .main>.topic-group>.sec+.sec {padding-top:1.6rem;border:0}
   .main>.sec+.sec {margin-top:2.9rem}
   .main :is(.sec,.info-body) > :is(p,ol,ul) {max-width:var(--reading-width);line-height:1.64;text-wrap:pretty;margin:.7rem 0}
   .main :is(.principle,.callout,.reference-note) {border:0;background:var(--panel-bg);padding:1rem 1.3rem}
@@ -180,7 +183,7 @@
   .med-foot {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.65rem 2rem;max-width:57rem;margin:1.4rem 0 2.75rem}
   body .main .med-foot :is(.lede,.print-entry) {font-size:.92rem;margin:0;color:var(--muted)}
   body .main .med-foot .lede {font-style:italic}
-  .main.directory-ready .med-supplement {border-top:1px solid var(--rule);max-width:57rem}
+  .main.directory-ready .med-supplement {border:0;max-width:57rem}
   .main.directory-ready .med-supplement>summary {display:flex;align-items:center;gap:.7rem;cursor:pointer;color:var(--accent);padding:.95rem 0}
   .main.directory-ready .med-supplement>summary:before {content:">";font-size:1rem}
   .main.directory-ready .med-supplement[open]>summary:before {transform:rotate(90deg)}

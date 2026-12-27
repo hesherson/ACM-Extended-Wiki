@@ -1,0 +1,57 @@
+.main .mouse-key {
+  display:inline-flex;
+  align-items:center;
+  gap:.18em;
+  vertical-align:middle;
+  white-space:nowrap;
+  font:700 1em/1.1 "Roboto Condensed",Roboto,sans-serif;
+  text-decoration:none;
+  color:inherit;
+}
+.main .mouse-key svg {display:block;width:1.12em;height:1.4em;color:var(--accent)}
+@media print {.main .mouse-key svg {color:currentColor}}
+
+@media screen {
+  .main .menu-close.game-shot {max-width:min(var(--limit),100%);margin-block:1em}
+  .main .menu-close .shot-view.menu-frame, .menu-preview {
+    display:block;overflow:hidden;position:relative;aspect-ratio:var(--mw) / var(--mh);
+    border:0;box-shadow:0 0 0 1px var(--rule-2);background:#151b1f;line-height:0
+  }
+  .main .menu-close .shot-view.menu-frame img, .menu-preview img {
+    display:block;position:absolute;max-width:none;max-height:none;object-fit:fill;
+    left:calc(-100% * var(--mx) / var(--mw));top:calc(-100% * var(--my) / var(--mh));
+    width:calc(1920 * 100% / var(--mw));height:calc(1080 * 100% / var(--mh));
+    transform:none;margin:0;padding:0;border:0
+  }
+  .main .menu-pair.shot-pair {
+    display:flex;align-items:flex-start;flex-wrap:wrap;gap:1.15rem;max-width:49rem
+  }
+  .main .menu-pair.shot-pair .menu-close {flex:1 1 min(100%,14rem);margin:0}
+  .main .menu-close .expand-shot {opacity:0}
+  .main .menu-close .shot-view:is(:hover,:focus-visible) .expand-shot {opacity:1}
+  .main .game-action[data-menu-src][role=button] {cursor:zoom-in}
+  .main .game-action[data-menu-src]:is(:hover,:focus-visible,[aria-expanded=true]) {outline:1px solid var(--accent);outline-offset:2px}
+  .main .game-action[aria-expanded=true] {cursor:zoom-out}
+  .menu-preview {
+    position:fixed;z-index:500;pointer-events:none;box-shadow:0 0 0 1px var(--accent),0 8px 30px #0007
+  }
+  .menu-preview[hidden] {display:none}
+}
+@media print {.menu-preview {display:none!important}}
+
+.main .breath-inputs {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem}
+.main .breath-inputs dl {flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:1em .8em;margin:.7rem 0}
+.main .breath-inputs :is(dd,dt) {font:inherit;margin:0;padding:0;line-height:1.54;min-width:0}
+.main .breath-inputs dt .mouse-key {font-size:1.05em}
+.main .breath-inputs .mouse-key svg {width:1.2em;height:1.5em}
+.main .breath-inputs .game-shot {flex:1 1 12rem;margin:0}
+.main .breath-inputs figcaption {display:none}
+.main .breath-inputs .mouse-key {color:var(--accent)}
+@media screen {
+  .main .game-action[data-menu-src]:not(a *,button *)::after {
+    content:"";display:inline-block;width:.8em;height:.68em;vertical-align:.02em;
+    margin-left:.33em;background:var(--accent);
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 15'%3E%3Cg fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M1 1h16v13H1z M2 12l4-5 3 3 2-2 5 5'/%3E%3Ccircle cx='12.5' cy='5' r='1'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat
+  }
+  .main .game-action[data-menu-src]:is(:hover,:focus-visible,[aria-expanded=true])::after {background:white}
+}

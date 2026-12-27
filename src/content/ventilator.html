@@ -1,8 +1,18 @@
-<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Ventway Sparrow</h1><p class="lede">The Ventway delivers breaths through an airway device or supports spontaneous breathing through a CPAP mask. <a href="#ventway-tour">Practice with the Ventway</a>.</p><div class="rule"></div>
-<p class="print-entry"><a class="print-link" href="quick-reference.html#ventilator-chart">Printable ventilator chart</a></p>
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Ventway Sparrow</h1>
 <!-- VENTWAY_TOUR -->
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><h2 id="start-and-reassess">Connect the Ventway</h2></div>
-<ol class="steps"><li>With the Ventway in your kit, go to <b>self interaction &gt; ACME Functions &gt; Monitors and Devices</b> and choose <span class="game-action" data-no-glossary>Open Ventilator</span>.</li><li>At the head, choose <span class="game-action" data-no-glossary>Connect Airway &gt; Ventilator</span> for an i gel, cuffed tube or surgical airway. Use <span class="game-action" data-no-glossary>Connect CPAP Mask</span> for awake casualties breathing spontaneously.</li><li>Scroll the <b>mouse wheel</b> to highlight a setting. <b>Middle click</b> to edit, scroll to adjust and <b>middle click</b> to confirm. <b>Left click</b> selects a value directly. <kbd>F</kbd> flips the device.</li><li>Select <b>70 kg+</b>, then choose a mode and rate. Check the volume or pressure target, FiO₂, PEEP and pressure limit.</li><li>Compare VTe, MV, airway pressure and <a href="airway.html#capnography-explorer">EtCO₂</a> over several breaths. Compare SpO₂ with pulse and perfusion.</li></ol>
+<p class="print-entry"><a class="print-link" href="quick-reference.html#ventilator-chart">Printable ventilator chart</a></p>
+<ol class="steps">
+<li>Select the casualty’s head and open <b>Advanced Treatments</b>. Choose <span class="game-action" data-no-glossary>Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway. Cancel the recovery position first.</li>
+<li>For an awake casualty breathing spontaneously, remove any oxygen mask and choose <span class="game-action" data-no-glossary>Connect CPAP Mask</span> instead. The mask cannot deliver timed breaths.</li>
+<li>On the head, select <span class="game-action" data-no-glossary>Open Ventilator</span>. Press <kbd>F</kbd> to turn the unit over. Press LMB on the rear power button, then <kbd>F</kbd> again to return to the display.</li>
+<li>Scroll to highlight an option. Tap MMB to select or edit, scroll to adjust and tap MMB again to confirm. Press LMB on a row to select it directly. Holding MMB for 4 seconds powers the device off.</li>
+<li>After the self test, select <b>70 kg+</b>, the only active weight. Choose the mode and interface, then confirm <b>CONNECT</b>. Stay within 2.5 m and in the same cabin for startup.</li>
+<li>On the live display, compare the rate, exhaled volume (VTe), minute volume (MV), airway pressure and <a href="airway.html#capnography-explorer">EtCO₂</a> over several breaths.</li></ol>
+<!-- photos: ventway-connect ventway-open -->
+<p><strong>Availability.</strong> Under <b>ACME: Airway &amp; Breathing &gt; Ventilator</b>, <b>Allow Ventilator Connections</b> controls new connections. <b>Ventilator: Required Training</b> also applies to existing devices.</p>
+<p><strong>Presets.</strong> To configure a carried device, go to <b>self interaction &gt; ACME Functions &gt; Monitors and Devices</b> and choose <span class="game-action" data-no-glossary>Open Ventilator</span>. A preset alone cannot ventilate a casualty.</p>
+<p><strong>Pause or remove.</strong> Use <b>MENU &gt; STOP VENT</b> to pause delivery and <b>START VENT</b> to resume. The device travels with the casualty. To remove the circuit, select the head and choose <span class="game-action" data-no-glossary>Disconnect Ventilator</span>.</p>
 <figure class="game-shot vent-shot" data-build="B451">
 <a href="img/game/ventway.webp" class="shot-view" aria-label="Enlarge screenshot. Ventway in SIMV mode with the adjustment knob to the left of its display."><img src="img/game/ventway.webp" width="1920" height="1080" alt="Ventway in SIMV mode with the adjustment knob to the left of its display." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>The dial sits to the left of the display and the breathing circuit connects on the right.</figcaption></figure>
@@ -20,8 +30,8 @@
 <div class="s"><div class="sk">Pressure limit</div><div class="sv">40<small>cmH2O</small></div></div>
 <div class="s"><div class="sk">Weight</div><div class="sv">70<small>kg</small></div></div>
 </div>
-<p>Pressure injury starts above 35 cmH₂O. The advanced limit defaults to 40 cmH₂O.</p>
-<p>Simple mode uses 500 mL, PEEP 5, I:E 1:2 and a 35 cmH₂O limit. Arrest sets 420 mL and PEEP 0. Enrichment needs a working tank.</p>
+<p>The game starts accumulating pressure injury above 35 cmH₂O, before the default 40 cmH₂O pressure limit.</p>
+<p>Simple mode uses 500 mL, PEEP 5, I:E 1:2 and a 35 cmH₂O limit. During arrest, simple mode switches to 420 mL and PEEP 0 but keeps your chosen rate.</p>
 </div></details>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="ketamine-sedation-and-nystagmus">Check for ketamine nystagmus</h2></div>
@@ -33,12 +43,12 @@
 <div class="scroll" tabindex="0" role="region" aria-label="Display, What the ventilator does, Check"><table class="t"><thead><tr><th scope="col">Display</th><th scope="col">Delivery</th><th scope="col">Check</th></tr></thead><tbody>
 <tr><th scope="row">SIMV VC PS</th><td>The ventilator targets a set volume on timed breaths and supports triggered breaths.</td><td>High pressure can reduce volume.</td></tr>
 <tr><th scope="row">SIMV PC</th><td>The ventilator delivers timed breaths at the set pressure.</td><td>Stiff lungs or a smaller PInsp to PEEP gap lower VTe.</td></tr>
-<tr><th scope="row">CPAP PS HF</th><td>CPAP supports spontaneous breathing, with backup breaths available only through a secured airway.</td><td>For mask CPAP, check that the casualty is awake and breathing spontaneously. Verify the interface.</td></tr>
-<tr><th scope="row">IMV VC (CPR)</th><td>The ventilator delivers breaths independently of compressions.</td><td>Recheck mode and effort after ROSC.</td></tr>
-</tbody></table></div><p>Select <b>NON INVASIVE</b> for a mask or <b>INVASIVE</b> for a secured airway. CPR can continue while connected.</p>
+<tr><th scope="row">CPAP PS HF</th><td>CPAP supports spontaneous breathing, with backup breaths available only through a secured airway.</td><td>A mask starts with pressure support at 0. If the casualty stops breathing or loses consciousness, mask CPAP stops working.</td></tr>
+<tr><th scope="row">IMV VC (CPR)</th><td>The ventilator delivers timed breaths independently of compressions. Selecting this mode overrides rate, volume and PEEP.</td><td>Recheck mode and effort after ROSC.</td></tr>
+</tbody></table></div><p>A connected mask offers only <b>CPAP PS HF</b> and <b>NON INVASIVE</b>. A tube or i-gel uses <b>INVASIVE</b>. To change the physical connection, disconnect the Ventway first. CPR can continue while connected.</p>
 </section>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">04</span><span aria-hidden="true" class="legacy-anchor" id="starting-settings-by-injury-pattern"></span><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2 id="choosing-support-for-the-injury">Compare settings by injury</h2></div>
-<p>These are game examples. CPR uses automatic defaults. Verify breaths after each change.</p>
+<p>Use these examples to compare how the game responds to changes in pressure and volume. After each change, compare VTe and MV with the previous readings.</p>
 <div class="quick-grid vent-scenarios">
 <article class="icard">
 <header><span class="iname">Healthy lung</span><span class="bdg none">Example</span></header>
@@ -61,7 +71,7 @@
 <div class="s"><div class="sk">VTi target</div><div class="sv">6 to 8<small>mL/kg</small></div></div>
 <div class="s"><div class="sk">I:E</div><div class="sv">1:2 to 1:1.5</div></div>
 </div>
-<p class="treat">PEEP can improve oxygenation. With spontaneous breathing, CPAP can reduce fluid overload.</p>
+<p class="treat">PEEP can improve oxygenation. Active CPAP also reduces fluid overload.</p>
 <p class="treat">As PEEP rises, compare SpO₂, pulse, pressure and VTe.</p>
 </article>
 <article class="icard">
@@ -111,35 +121,38 @@
 <div class="s"><div class="sk">PEEP</div><div class="sv">0<small>cmH2O</small></div></div>
 <div class="s"><div class="sk">Triggering</div><div class="sv">Off<small>unsynchronized breaths</small></div></div>
 </div>
-<p class="treat">CPR mode ignores compression triggers.</p>
+<p class="treat">Select CPR mode when compressions start. Other advanced modes can cause breaths to stack.</p>
 <p class="treat">Verify breaths during CPR. Recheck effort and mode after ROSC.</p>
 </article>
 </div>
 <div class="reading-block"><p class="reading-label">Check the rate</p><p>Compare measured and set rates with MV and EtCO₂. Faster rates shorten exhalation.</p></div><div class="callout"><h3>Brain injury</h3><p>Poor ventilation raises CO₂ and can raise ICP. Excess ventilation can lower ICP and brain blood flow.</p><p>Review <a href="tbi.html">brain perfusion</a>, oxygen delivery and EtCO₂ after changes.</p></div>
 <p>For faster <a href="blast.html#delayed-blast-lung">blast lung</a> recovery, check all three conditions on the active ventilator.</p>
-<ul><li>MV adequacy above 0.6 (game ratio, separate from L/min)</li><li>Delivered FiO₂ ≥ 50%</li><li>Pressure below danger, including in SIMV PC</li></ul>
+<ul><li>MV adequacy must exceed 0.6. The game calculates this ratio separately from the displayed L/min.</li><li>Delivered FiO₂ must reach at least 50%.</li><li>Peak pressure must stay below 35 cmH₂O, including in SIMV PC.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="controls-and-measurements">Read values and alarms</h2></div>
-<p>If <b>VTi</b> and <b>VTe</b> are low, check pressure limits and compliance. Low VTe alone suggests a leak.</p><div class="scroll" tabindex="0" role="region" aria-label="Control or display, How to read it"><table class="t"><thead><tr><th scope="col">Control</th><th scope="col">Effect</th></tr></thead><tbody>
+<p>If <b>VTi</b> and <b>VTe</b> both fall, compare peak pressure with the pressure limit. If only VTe falls, look for a leak. Raising PEEP above 5 cmH₂O increases leakage around an i-gel more than around a surgical airway.</p><div class="scroll" tabindex="0" role="region" aria-label="Control or display, How to read it"><table class="t"><thead><tr><th scope="col">Control</th><th scope="col">Effect</th></tr></thead><tbody>
 <tr><th scope="row">VTi and VTe</th><td>VTi measures inspired volume, which may differ from target. VTe measures exhaled volume.</td></tr>
 <tr><th scope="row">MV</th><td>Allow several breaths for the exhaled volume in L/min to stabilize.</td></tr>
 <tr><th scope="row">PInsp and PEEP</th><td>Their difference drives volume in SIMV PC. Raising PEEP alone narrows the gap.</td></tr>
-<tr><th scope="row">P. SUPPORT and trigger</th><td>Sensitivity selects which efforts trigger a supported breath.</td></tr>
+<tr><th scope="row">P. SUPPORT and trigger</th><td>A trigger closer to zero detects weaker efforts. <b>OFF</b> disables triggering. Pressure support raises the volume of each triggered breath.</td></tr>
 <tr><th scope="row">FiO₂</th><td>Select 21 to 95%. Above 21%, a working tank is required.</td></tr>
 <tr><th scope="row">I:E and rate</th><td>Both affect exhalation time. Longer exhalation can reduce gas trapping.</td></tr>
-<tr><th scope="row">Pressure limit</th><td>Limiting pressure can reduce delivered volume.</td></tr>
+<tr><th scope="row">Pressure limit</th><td>The limit cuts delivered volume when the breath would exceed it. The pressure alert only sounds a warning.</td></tr>
 </tbody></table></div><h3>Check an alarm</h3><div class="scroll" tabindex="0" role="region" aria-label="Panel message, Check"><table class="t"><thead><tr><th scope="col">Panel message</th><th scope="col">Check</th></tr></thead><tbody>
 <tr><th scope="row">O2 SUPPLY</th><td>If the tank is empty, missing or out of reach, check the <a href="#battery-and-vehicle-power">backup source</a>.</td></tr>
-<tr><th scope="row">CIRCUIT DISCONNECT</th><td>Check airway, mask eligibility and interface.</td></tr>
-<tr><th scope="row">ENDOBRONCHIAL TUBE</th><td>Inspect <a href="airway.html#endotracheal-tube-checks">tube depth</a> and compare breath sounds.</td></tr>
+<tr><th scope="row">CIRCUIT DISCONNECT</th><td>Confirm that the selected interface matches the attached airway. For a mask, confirm that the casualty is still awake and breathing.</td></tr>
+<tr><th scope="row">APNEA / NO SPONT. EFFORT</th><td>Below 4 breaths/min, compare measured rate and chest movement. CPAP also reports absent effort. A manual breath suppresses both alerts for 12 seconds.</td></tr>
+<tr><th scope="row">LOW RESP RATE / HIGH RESP RATE</th><td>Compare the measured rate with the alert settings. The defaults flag a nonzero rate below 6 or above 25 breaths/min.</td></tr>
+<tr><th scope="row">LOW MINUTE VOLUME / HIGH MINUTE VOLUME</th><td>After 12 seconds of ventilation, the default alarms flag MV below 3 L/min or at least 10 L/min. Compare VTe and rate.</td></tr>
+<tr><th scope="row">ENDOBRONCHIAL TUBE</th><td>The tube has entered the right main bronchus. On the torso, open <b>Airway / Breathing &gt; Breathing</b> and select <span class="game-action" data-no-glossary>Inspect Chest</span> to confirm that the left chest is not moving. <a href="airway.html#tube-depth">Adjust the tube on the head.</a></td></tr>
 <tr><th scope="row">PATIENT FIGHTING VENT</th><td>Compare spontaneous effort, sedation and trigger timing.</td></tr>
 <tr><th scope="row">HIGH AIRWAY PRESSURE</th><td>Compare PIP and VTe. Check for obstruction, stiff lungs or trapped gas.</td></tr>
-<tr><th scope="row">LOW EXHALED VOLUME</th><td>Check for leaks or pressure limits cutting breaths short.</td></tr>
+<tr><th scope="row">LOW EXHALED VOLUME</th><td>The alarm flags a nonzero VTe below 70% of the reference volume. Look for leaks or pressure limits cutting breaths short.</td></tr>
 <tr><th scope="row">GAS TRAPPING</th><td>Review rate and I:E to allow more time for exhalation.</td></tr>
 </tbody></table></div>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><span aria-hidden="true" class="legacy-anchor" id="reading-the-pressure-waveform"></span><h2 id="waveform-reference">Read pressure and flow</h2></div>
-<p>Compare peak pressure with PIP. Watch flow return to baseline during exhalation.</p><figure class="wave">
+<p>Read peak airway pressure at the highest point of the pressure trace. Watch for flow to return to baseline before the next breath.</p><figure class="wave">
 <svg aria-label="Ventilator pressure over time, showing peak and plateau pressure, the resistive and elastic components, and the four phases of the respiratory cycle" class="wavefig" role="img" viewbox="0 0 800 512" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <marker id="wfA" markerheight="7" markerwidth="7" orient="auto-start-reverse" refx="9" refy="5" viewbox="0 0 10 10">
@@ -209,7 +222,7 @@
 </figure><p>Compare the <a href="airway.html#capnography-explorer">EMMA waveform</a> with pressure and flow to check exhaled CO₂.</p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">07</span><h2 id="oxygenation-and-shunt">If SpO₂ stops rising</h2></div>
-<p>PEEP can improve oxygenation in edema and blast lung. Pneumothorax and hemothorax create a fixed component that PEEP does not clear. Check for pleural air or blood.</p>
+<p>PEEP can improve oxygenation in edema, blast lung and aspiration injury. If SpO₂ stops rising, select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Inspect Chest</span>. Air or blood trapped around a lung causes a fixed shunt that higher PEEP cannot clear.</p>
 <p>Recruitment rises from PEEP 4 to 15 cmH₂O. Overdistension starts above 16 cmH₂O and peaks at 24. Residual shunt limits FiO₂ benefit.</p>
 <p>Compare <a href="oxygen.html">oxygen delivery</a> with SpO₂. Altitude may lower oxygenation in <a href="flight.html">flight</a>.</p>
 </section>
@@ -221,7 +234,7 @@
 <tr><td>Fluid overload</td><td class="mono">up to 0.45</td><td>1.6 L over</td></tr>
 <tr><td>Ventilator injury</td><td class="mono">up to 0.30</td><td>accumulated</td></tr>
 <tr><td>{{pneumothorax}}</td><td class="mono">up to 0.25</td><td>state 3</td></tr>
-<tr><td>{{hemothorax}}</td><td class="mono">up to 0.20</td><td>1500 mL</td></tr>
+<tr data-extra-stats><td>{{hemothorax}}</td><td class="mono">up to 0.0002</td><td>1.5 L in the chest</td></tr>
 </tbody>
 </table></div><div class="reading-block"><p class="reading-label">Volume control</p><p>Stiffer lungs need more pressure for the same volume. The table estimates PIP before limits.</p></div>
 <p><b>PIP</b> = 8 + [12 × (set VTi ÷ 500) ÷ effective compliance]. At 500 mL and 0.50 compliance, PIP is 32 cmH₂O. If pressure reaches the limit, compare delivered VTi with target.</p>
@@ -237,8 +250,8 @@
 <p><b>VTi</b> = 500 × [(PInsp minus PEEP) ÷ 15] × effective compliance. With PInsp 20, PEEP 5 and compliance 0.50, a mandatory breath delivers 250 mL before limits, leaks and circuit effects.</p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">09</span><span aria-hidden="true" class="legacy-anchor" id="barotrauma-vili-amp-gas-trapping"></span><h2 id="barotrauma-and-volume-related-injury">Recognize pressure and volume injury</h2></div>
-<div class="reference-note note-caution"><p class="reading-label">Pressure gauge</p><p>Caution starts at 30 cmH₂O. Check pressure and delivered volume. Sustained PIP above 35 cmH₂O increases the injury dose.</p></div>
-<p>Time from zero dose at constant pressure.</p><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
+<div class="reference-note note-caution"><p class="reading-label">Pressure gauge</p><p>The gauge shows caution at 30 cmH₂O and danger at 35 cmH₂O. Injury accumulates only above 35 cmH₂O.</p></div>
+<p>The table shows how long constant pressure takes to cause an injury, starting at zero dose.</p><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th>PIP (cmH₂O)</th><th>Dose rate</th><th>Time to injury</th></tr></thead>
 <tbody>
 <tr><td class="mono">36</td><td class="mono">0.0054 /s</td><td class="mono">3.1 min</td></tr>
@@ -250,9 +263,9 @@
 </table></div><p>At or below 35 cmH₂O, dose falls by 0.004 per second. Existing injury remains.</p><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th>Effect</th><th>Amount</th><th>Consequence</th></tr></thead>
 <tbody>
-<tr><td>Lung injury</td><td class="mono">+0.20</td><td>Lower compliance and higher pressure for the same volume</td></tr>
+<tr><td>Lung injury</td><td class="mono">+0.20</td><td>Stiffer lungs need more pressure for the same volume.</td></tr>
 <tr><td>Pneumothorax roll</td><td class="mono">55%</td><td>The chance of pneumothorax rises to <b>100% if one already exists</b>.</td></tr>
-<tr><td>Pain</td><td class="mono">+0.25</td><td>Increases pain</td></tr>
+<tr><td>Pain</td><td class="mono">+0.25</td><td>Each event adds pain.</td></tr>
 </tbody>
 </table></div><div class="reference-note note-caution"><p class="reading-label">Volume injury</p><p>Above 8 mL/kg, stretch injury can occur below 0.80 compliance. <b>[HARDCORE] Ventilation</b> adds cumulative injury above 8 mL/kg at any compliance. Disabling it stops further accumulation but leaves existing injury.</p></div>
 </section>
@@ -261,7 +274,7 @@
 <p>Emptying takes 1.8 seconds × effective compliance. Short exhalations add up to 0.9 cmH₂O/s, capped at 20 cmH₂O. Adequate exhalation clears 1.2 cmH₂O/s.</p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">11</span><span aria-hidden="true" class="legacy-anchor" id="battery-endurance-amp-power"></span><h2 id="battery-and-vehicle-power">Check oxygen and power</h2></div>
-<div class="reading-block"><p class="reading-label">Oxygen supply</p><p>Above 21% FiO₂, an empty, missing or unreachable tank can trigger <b>O2 SUPPLY</b> and a beep. The Ventway tries the casualty’s tank, then room air at 21% while powered.</p></div><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
+<div class="reading-block"><p class="reading-label">Oxygen supply</p><p>Open <b>MENU &gt; VENT. PARAMS &gt; O2 ENRICHMENT</b> and choose <span class="game-action" data-no-glossary>ATTACH OXYGEN</span>. Wait for the M9 or D cylinder and remaining liters to appear, then set FiO₂. Higher FiO₂ and larger breaths consume oxygen faster.</p><p>The cylinder carrier must stay within 5 m of the casualty or in the same vehicle. If the cylinder empties or the carrier leaves range, <b>O2 SUPPLY</b> can sound. The Ventway tries the casualty’s cylinder if ACE allows shared equipment. Without a usable source the device continues on room air at 21%. Choosing <span class="game-action" data-no-glossary>DISCONNECT OXYGEN</span> prevents automatic switching.</p></div><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th>Settings</th><th>Load</th><th>Runtime</th></tr></thead>
 <tbody>
 <tr><td>PEEP 5, RR 12, PIP 20</td><td class="mono">1.02x</td><td class="mono">54 min</td></tr>
@@ -269,7 +282,7 @@
 <tr><td>PEEP 15, RR 24, PIP 40</td><td class="mono">1.82x</td><td class="mono">30 min</td></tr>
 <tr><td>PEEP 20, RR 35, PIP 50</td><td class="mono">2.46x</td><td class="mono">22 min</td></tr>
 </tbody>
-</table></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li><b>LOW BATTERY</b> at 25%, <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
+</table></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
 <img alt="Ventway Sparrow Robust" src="img/ventway_sparrow_robust_ca.png"/>
 <figcaption>Ventway Sparrow Robust with dial, display and circuit.</figcaption>
 </figure>
@@ -297,4 +310,4 @@
 <div class="ik"><img alt="" class="ico" src="img/vent_battery_plugged.png"/><span class="ikn">Plugged</span><span class="ikd">Vehicle power stops battery drain</span></div>
 <div class="ik"><img alt="" class="ico" src="img/vent_battery_charging.png"/><span class="ikn">Charging</span><span class="ikd">Full from empty in about 90 min</span></div>
 </div></section>
-<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventEffectiveSettings.sqf">Defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventDriveTick.sqf">Breath delivery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventAlarmTick.sqf">Alarms</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventOxygenTick.sqf">Oxygen supply</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventBatteryTick.sqf">Battery</a></p>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventEffectiveSettings.sqf">Defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventDriveTick.sqf">Breath delivery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventAlarmTick.sqf">Alarms</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventOxygenTick.sqf">Oxygen supply</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventBatteryTick.sqf">Battery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventCanAttach.sqf">Connections</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventAlarmTick.sqf">Alarms</a></p>

@@ -5,16 +5,16 @@
 
 <section class="sec"><div class="sec-head"><h2 id="what-the-player-experiences">Recognize the signs</h2></div>
 <ul>
-<li>When <b>confused</b>, you may see the scene shift and hear garbled speech.</li>
-<li>When <b>obtunded</b>, your vision dims and blurs, and sounds become muffled. Your eyes may close briefly or your vision may clear. Starting a sprint while moving carries a 35% fall risk.</li>
+<li><b>Confusion</b> limits you to walking. Your vision blurs in waves and other players may see you shake your head.</li>
+<li>When <b>obtunded</b>, your vision dims and sounds become muffled. Brief moments of clarity interrupt the blur. Starting a sprint on foot carries a 35% chance of falling.</li>
 </ul>
-<p>In Addon Options, enable <b>ACME: Neuro &gt; Obtundation &gt; 1. Obtundation [BETA]</b>. It defaults to off. For ACRE2, check <b>2b. Garbled speech (ACRE2 Babel)</b>.</p>
+<p>In Addon Options, enable <b>ACME: Neuro &gt; Obtundation &gt; 1. Obtundation [BETA]</b>. It defaults to off. With <b>2b. Garbled speech (ACRE2 Babel)</b> enabled, other players hear your voice and radio traffic as garbled during either state. TFAR mutes obtunded players. Speech returns during lucid moments.</p>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="assessment-and-treatment">Assess the casualty</h2></div>
 <ol class="steps">
-<li>Check response, pulse, blood pressure, SpO₂ and airway. Select <span class="game-action" data-no-glossary>Measure Respirations</span>.</li>
-<li>Treat bleeding, obstruction or breathing problems. Reassess.</li>
+<li>Check <span class="game-action" data-no-glossary>Response</span> on the head, then check pulse, blood pressure, SpO₂ and airway. Use <span class="game-action" data-no-glossary>Measure Respirations</span> on the head or torso.</li>
+<li>Recheck vitals after controlling bleeding or restoring airflow.</li>
 <li>If responses worsen or pupils differ, check for <a href="tbi.html">head injury</a>.</li>
 </ol>
 </section>
@@ -26,9 +26,10 @@
 <tr><th scope="row">Obtunded</th><td>SpO₂ below 88% or MAP below 65 mmHg for 8 seconds</td><td>SpO₂ ≥ 92% and MAP ≥ 70 mmHg</td></tr>
 </tbody></table></div>
 <ul>
-<li><b>Immediate entry</b> into obtundation occurs below 83% SpO₂ or 59 mmHg MAP.</li>
-<li><b>Normal medical states</b> take over below 70% SpO₂ or 55 mmHg MAP, during arrest or on loss of consciousness.</li>
-<li><b>Ongoing treatment</b> can delay recovery. For 45 seconds afterward, obtundation takes 20 seconds to return unless an immediate trigger applies.</li>
+<li><b>Immediate obtundation</b> can occur below 83% SpO₂ or 59 mmHg MAP, without waiting eight seconds.</li>
+<li><b>Obtundation ends</b> below 70% SpO₂ or 55 mmHg MAP, during arrest or on loss of consciousness. Any of these can override ongoing treatment.</li>
+<li><b>Ongoing treatment</b> can delay recovery from obtundation. For 45 seconds after recovery, the entry timer takes 20 seconds unless an immediate trigger applies.</li>
+<li><b>Confusion</b> clears when obtundation or unconsciousness takes over. After confusion ends, its entry timer cannot restart for 30 seconds.</li>
 </ul>
 <p><b>2. Automatic entry from vitals</b> and <b>2a. Confusion from vitals</b> default to on. To clear a state in Zeus, repeat the same module action, <a href="zeus.html#injury-modules-junctional-obtundation-amp-tbi"><span class="game-action" data-no-glossary>Induce / Clear Confusion</span> or <span class="game-action" data-no-glossary>Induce / Clear Obtundation</span></a>.</p>
 </section>
@@ -36,8 +37,8 @@
 <section class="sec"><div class="sec-head"><h2 id="ammonia-and-fracture-pressure-awakening">Temporary awakening</h2></div>
 <p>With stable vitals, stimulation can briefly restore alertness. Forced unconsciousness takes priority.</p>
 <ul>
-<li><span class="game-action" data-no-glossary>Use Ammonia Inhalant</span> can clear obtundation and start a grace period of 20 seconds.</li>
-<li>On a fractured limb, <span class="game-action" data-no-glossary>Apply Direct Pressure</span> causes severe pain and may wake an obtunded or lightly unconscious patient. Success depends on SpO₂. The cooldown per limb and grace period both default to eight seconds.</li>
+<li>Select the head and open <b>Medication &gt; Inhaled</b> (<b>IN</b> with Clinical Descriptors). <span class="game-action" data-no-glossary>Use Ammonia Inhalant</span> can clear automatic obtundation and prevent its return for 20 seconds.</li>
+<li>On a fractured limb, <span class="game-action" data-no-glossary>Apply Direct Pressure</span> causes severe pain and may wake an obtunded or unconscious casualty. Higher SpO₂ increases the chance. Each limb has an eight second cooldown. A successful attempt also prevents automatic obtundation for eight seconds.</li>
 </ul>
 <p>Recheck vitals when the effect fades.</p>
 <p class="source-note">B455 · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_obtundedAuto.sqf">Automatic impairment</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_initConsciousnessConfig.sqf">Consciousness defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/XEH_preInit.sqf">Addon Options</a></p>

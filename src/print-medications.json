@@ -11,7 +11,7 @@
           "use": "Regular SVT with a pulse",
           "route": "IV / IO",
           "stock": "12 mg / 4 mL\n3 mg/mL",
-          "dose": "6 mg (2 mL) rapid IV / IO push. Hardcore preset 3 s.",
+          "dose": "6 mg (2 mL) rapid IV / IO push. A blank timer gives 3 s.",
           "watch": "Flush a waiting dose on the body map."
         },
         {
@@ -102,7 +102,7 @@
           "route": "IV / IO",
           "stock": "5 g / 50 mL\n100 mg/mL",
           "dose": "3 g (30 mL) reference\n279 mg elemental calcium",
-          "watch": "3 g over the 120 s preset exceeds the 100 mg/min elemental threshold. At 300 s it gives 55.8 mg/min."
+          "watch": "Giving 3 g over the suggested 120 s exceeds 100 mg/min of elemental calcium. At 300 s it gives 55.8 mg/min."
         }
       ]
     },
@@ -117,7 +117,7 @@
           "route": "IV / IO / IM",
           "stock": "500 mcg / 10 mL\n50 mcg/mL",
           "dose": "1 mcg/kg reference = 83 mcg at 83 kg",
-          "watch": "Respiratory depression. Opioids add together; pain relief is not adequate hypnosis."
+          "watch": "Opioids add to respiratory depression. Fentanyl alone cannot induce sedation."
         },
         {
           "id": "morphine",
@@ -126,7 +126,7 @@
           "route": "IV / IO / IM",
           "stock": "10 mg / 2 mL\n5 mg/mL",
           "dose": "0.1 mg/kg reference = 8.3 mg at 83 kg",
-          "watch": "Reduced breathing, HR and BP. Poor perfusion reduces IM effect; allow for timing."
+          "watch": "Can slow breathing and HR and lower BP. Poor perfusion delays the IM effect."
         },
         {
           "id": "ketamine",
@@ -153,7 +153,7 @@
           "route": "IV / IO",
           "stock": "500 mg / 50 mL\n10 mg/mL",
           "dose": "100 mg reference at 83 kg; scales with weight",
-          "watch": "No pain relief. Watch BP and ventilation. Overdose can stop breathing."
+          "watch": "For infusion, spike the unopened bottle. Propofol provides no pain relief. Overdose can stop breathing."
         },
         {
           "id": "rocuronium",
@@ -162,7 +162,7 @@
           "route": "IV / IO",
           "stock": "100 mg / 10 mL\n10 mg/mL",
           "dose": "1 mg/kg reference = 83 mg at 83 kg",
-          "watch": "Paralysis provides NO sedation or analgesia. Support ventilation; assess hypnosis before and during paralysis."
+          "watch": "Paralysis stops breathing without providing sedation or pain relief. Check ventilation and sedation."
         },
         {
           "id": "sugammadex",
@@ -189,7 +189,7 @@
           "route": "BUC",
           "stock": "Fixed product",
           "dose": "One lozenge treatment action",
-          "watch": "Patient sitting or lying. Adds opioid burden; monitor breathing and nausea."
+          "watch": "The casualty must sit or lie down with no oral airway. Adds to other opioid effects."
         },
         {
           "id": "penthrox",
@@ -207,7 +207,7 @@
           "route": "PO",
           "stock": "Pack / tablet product",
           "dose": "One oral treatment action.",
-          "watch": "Use Acetaminophen requires an awake casualty. Blocked while bagging."
+          "watch": "Select the head of an awake casualty to give acetaminophen."
         }
       ]
     },
@@ -222,7 +222,7 @@
           "route": "INH, head",
           "stock": "Inhalant product",
           "dose": "One treatment use",
-          "watch": "No second chance to wake within 10 s. Correct the cause of unconsciousness."
+          "watch": "Each use resets the 10 s timer. Earlier attempts skip the wake check."
         },
         {
           "id": "naloxone",
@@ -231,7 +231,7 @@
           "route": "IN",
           "stock": "4 mg / 0.1 mL",
           "dose": "One nasal spray treatment action",
-          "watch": "Removes one full dose or the last slow push. Also weakens later opioids while active."
+          "watch": "Clears one dose or the last slow push. The block on later opioids fades from 75% to zero over 6 min."
         },
         {
           "id": "ondansetron",
@@ -249,7 +249,7 @@
           "route": "IV / IO",
           "stock": "1 g / 10 mL\n100 mg/mL",
           "dose": "1 g (10 mL) reference",
-          "watch": "Continue pressure, dressings, packing and volume treatment. No separate TXA toxicity cutoff is defined here."
+          "watch": "From first bleeding, a dose gives full benefit through 1 h, 60% at 3 h and none at 3 h 30 min."
         },
         {
           "id": "ceftriaxone",
@@ -258,7 +258,7 @@
           "route": "IV / IO / IM",
           "stock": "1 g / 10 mL\n100 mg/mL",
           "dose": "1 g (10 mL) reference",
-          "watch": "Default course 60 min. Mixing with either calcium salt triggers a warning."
+          "watch": "Coverage lasts 60 min by default. Mixing with either calcium salt triggers a warning."
         },
         {
           "id": "ertapenem",
@@ -267,7 +267,7 @@
           "route": "IV / IO / IM",
           "stock": "1 g / 3.2 mL\n312.5 mg/mL",
           "dose": "1 g reference",
-          "watch": "Default course 60 min. The Narc Box warns when mixed with any other drug."
+          "watch": "Coverage lasts 60 min by default. The Narc Box warns about all mixtures."
         },
         {
           "id": "hyaluronidase",

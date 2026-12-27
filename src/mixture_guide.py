@@ -145,8 +145,9 @@ def render_mixture_guide():
     source_links = " · ".join(f'<a href="{BASE}{path}">{name}</a>' for name, path in links)
     return f'''<section class="sec mixture-guide" id="medication-mixtures" data-mixture-guide>
 <div class="sec-head"><h2>Medication mixtures and preparation</h2></div>
-<p>Open the Narc Box under <b>ACME Functions &gt; Medications</b>. Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</p>
-<p class="infusion-mode-note">With <a href="settings.html#hardcore-medications">Hardcore Medications</a> on, compound syringes use the longest component push time. Ketofol defaults to <b>30 seconds for the current target volume</b>. Read <a href="#slow-medication-pushes">how to set the push rate, stop a partial syringe and continue with menus closed</a>.</p>
+<p>Hold <kbd>Ctrl + Left Windows</kbd> and select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary>Open Narc Box</span>. Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</p>
+<!-- photos: narc-box vial -->
+<p class="infusion-mode-note">For a mixture, the gray suggestion is the longest time among its ingredients. Type <b>30 seconds</b> to use the Ketofol suggestion. A blank timer gives 3 seconds with <a href="settings.html#hardcore-medications">Hardcore Medications</a> on or off. See <a href="#slow-medication-pushes">push timing and stopping a partial syringe</a>.</p>
 <details class="dd" id="syringe-mix-warnings"><summary><span class="dd-mark"></span><span class="dd-name">Mixture warnings</span></summary><div class="dd-body">
 <p>The Narc Box warns during the draw but <b>still adds the drug</b>. Check the label before saving. The default warnings apply in either draw order.</p>
 <ul><li>Ceftriaxone with calcium chloride or calcium gluconate.</li><li>Sugammadex with ondansetron or rocuronium.</li><li>Hyaluronidase with midazolam.</li><li>Phentolamine with norepinephrine or either epinephrine vial.</li><li>Ertapenem with any other medication.</li><li>Propofol with any drug except ketamine or lidocaine.</li></ul>

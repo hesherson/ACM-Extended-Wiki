@@ -103,7 +103,7 @@ TERMS = {
     "coronary-perfusion": ("Coronary perfusion", "Blood reaching the heart muscle. During CPR, compressions help maintain this flow."),
     "cpp": ("CPP", "Cerebral perfusion pressure. Subtract ICP from effective brain MAP. Severe structural TBI requires at least 55 mmHg for recovery and critical TBI requires 60 mmHg."),
     "cpr": ("CPR", "Cardiopulmonary resuscitation. Chest compressions and breathing support during cardiac arrest."),
-    "crepitus": ("Crepitus", "A grinding sensation reported during fracture inspection. Mild fractures can still show no crepitus."),
+    "crepitus": ("Crepitus", "With Clinical Descriptors on, inspecting an unsplinted limb reports crepitus for any fracture. The finding alone does not tell you how severe the fracture is."),
     "crystalloid": ("Crystalloid", "Normal saline and PlasmaLyte-A both add to the saline volume tracked by the game. They count toward effective blood volume as they convert to blood."),
     "cumulative": ("Cumulative dose", "The total amount given across repeated doses."),
     "curare-cleft": ("Curare cleft", "A notch in the exhaled carbon dioxide waveform. In ACME it can appear when the patient makes a breathing effort while connected to the ventilator."),

@@ -4,24 +4,26 @@
 <div class="rule"></div>
 
 <section class="sec"><div class="sec-head"><h2 id="recognize-deterioration">Recognize deterioration</h2></div>
-<ol class="steps"><li>Select <span class="game-action" data-no-glossary>Response</span>, then <span class="game-action" data-no-glossary>Assess Pupils</span> on the head. Compare sides and check the medication log for sedation.</li>
-<li>Use <span class="game-action" data-no-glossary>Measure Respirations</span> on the head or torso. Look for breathing changes, airway obstruction or chest injury.</li>
+<ol class="steps"><li>Select the head and open Examine. Choose <span class="game-action" data-no-glossary>Response</span>, then <span class="game-action" data-no-glossary>Assess Pupils</span>. Compare both eyes and check the medication log for sedatives.</li>
+<li>On the head or torso, open <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Measure Respirations</span>. Watch for 15 seconds to record the rate and pattern.</li>
 <li>Check bleeding, pulse, pressure and SpO₂. Slowing pulse with rising blood pressure may signal rising ICP.</li>
-<li>Recheck after treatment. Using <span class="game-action" data-no-glossary>Elevate Head to 30°</span> reduces effective brain MAP by 6 mmHg.</li></ol>
+<li>Recheck pressure after <span class="game-action" data-no-glossary>Elevate Head to 30°</span>. This position blocks herniation while maintained but lowers effective brain MAP by 6 mmHg.</li></ol>
 <p>See <a href="descriptors.html">exam wording</a> for findings and <a href="tbi.html">traumatic brain injury</a> for progression, recovery and evacuation.</p>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="check-the-available-options">Check the available options</h2></div>
 <div class="scroll" role="region" aria-label="TBI options" tabindex="0"><table class="t"><thead><tr><th scope="col">Addon Options</th><th scope="col">Setting</th><th scope="col">Default</th></tr></thead><tbody>
 <tr><th scope="row">ACME: Systems &gt; Systems</th><td>TBI model</td><td>On</td></tr>
-<tr><th scope="row">ACME: Neuro &gt; TBI</th><td>TBI progression threshold</td><td>The default threshold is 0.50. Set it to 0 for progression at any severity.</td></tr>
-<tr><th scope="row">ACME: Neuro &gt; TBI</th><td>Allow Osmotherapy Bolus Actions</td><td>Enabled by default for dedicated hypertonic saline and mannitol actions.</td></tr>
+<tr><th scope="row">ACME: Neuro &gt; TBI</th><td>TBI affects vitals</td><td>On. Switch it off to run the model without changing the casualty’s vital signs.</td></tr>
+<tr><th scope="row">ACME: Neuro &gt; TBI</th><td>TBI progression threshold</td><td>0.50. Set it to 0 for progression at any severity.</td></tr>
+<tr><th scope="row">ACME: Neuro &gt; TBI</th><td>Allow Osmotherapy Bolus Actions</td><td>On. Turning it off hides the dedicated pushes. Infusion bags remain available.</td></tr>
 <tr><th scope="row">ACME: Neuro &gt; TBI</th><td>Sodium ceiling (mEq/L)</td><td>Osmotherapy stops lowering ICP at the default limit of 160.</td></tr>
 <tr><th scope="row">ACME: Systems &gt; Hardcore</th><td>[HARDCORE] TBI</td><td>This option is off by default. Enabling it shortens compensation and herniation timers and lowers the sodium ceiling by 5 mEq/L.</td></tr>
 </tbody></table></div>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="choose-the-correct-product">Choose the correct product</h2></div>
-<p>Check concentration and route on the <a href="medications.html#d-hypertonic-saline-3">hypertonic saline</a> or <a href="medications.html#d-mannitol">mannitol</a> card. The <a href="medications.html#other-osmotherapy-presentations">dedicated boluses</a> work differently from infusion bags.</p>
+<p>For an infusion, select the <a href="medications.html#d-hypertonic-saline-3">3% hypertonic saline bag</a> or <a href="medications.html#d-mannitol">mannitol bag</a>. The effect depends on the volume delivered.</p>
+<p>For a <a href="medications.html#other-osmotherapy-presentations">dedicated bolus</a>, select the body part with IV or IO access and open Medication. Choose <span class="game-action" data-no-glossary>Push 23.4% Hypertonic Saline</span> or <span class="game-action" data-no-glossary>Push Mannitol 20%</span>. Both require the matching item and Medic training by default.</p>
 <p class="source-note">B455 · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiHandle.sqf">TBI progression</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/XEH_preInit.sqf">Addon Options</a></p>
 </section>

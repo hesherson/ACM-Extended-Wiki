@@ -429,7 +429,7 @@
     stops.push({name,screen,target,help,chapter,...options});
   }
   section('Live display');
-  add('Live readings','live','bpm','Hover for details. Click a value, scroll to adjust, then middle click to finish.');
+  add('Live readings','live','bpm','Hover for details. Select a value, scroll to adjust it and press MMB to confirm.');
   add('Tidal volume','live','vt');
   add('Minute volume','live','liveMv');
   add('Airway pressure','live','liveGauge');
@@ -467,7 +467,7 @@
   add('Logbook','logbook','next','Each page holds six entries. Next returns to the first page after the last.');
   add('Service options','tech2','altitude','Check the altitude reading here. The other items on this page have no effect.',{stopped:true});
   section('Device');
-  add('Dial','live','knob','Scroll to move and middle click to select. Press F to flip the device.',{view:'front'});
+  add('Dial','live','knob','Scroll to move and press MMB to select. Press F to flip the device.',{view:'front'});
   add('Rear power','live','power','Press the rear power switch to run the self test before setup.',{view:'rear'});
   add('Battery change','live','swap','Select the hatch to fit a spare battery. This stops ventilation, so switch the device back on after the swap.',{view:'rear'});
 
@@ -502,11 +502,18 @@
     const preview=Boolean(highlighted),lesson=guided&&!preview&&note==='lesson';
     const caption=el?.dataset.label||el?.getAttribute('aria-label')||'';
     const sectionName=page==='off'?'Power off':page==='startup'?'Startup':page==='selftest'?'Self test':'Select a control';
-    const bodyText=el?.dataset.help || (page==='selftest'?'The panel runs eight checks before setup.':'Select a control for details. Scroll to move and middle click to select.');
+    const bodyText=el?.dataset.help || (page==='selftest'?'The panel runs eight checks before setup.':'Select a control for details. Scroll to move and press MMB to select.');
     $('.tp-count').textContent=preview?'Control preview':guided?(lesson?t.chapter:'Tour paused')+'  ·  '+(stop+1)+' / '+stops.length:'Explore';
     $('.tp-name').textContent=lesson?t.name:caption||sectionName;
     $('.tp-note').textContent=lesson?t.help||bodyText:bodyText;
     if(editing && !preview) $('.tp-note').textContent='Scroll to adjust and press the dial to finish. '+bodyText;
+    const noteEl=$('.tp-note');
+    // Keep the tour's mouse prompt consistent with the static control guide.
+    const [before,after]=noteEl.textContent.split('MMB');
+    if (after!==undefined) {
+      const key=document.querySelector('.main .sec:not(:has(.vw-guide)) .mouse-key[title="Middle mouse button"]');
+      if(key) noteEl.replaceChildren(before,key.cloneNode(true),after);
+    }
     pointer();
   }
   function reset(kind) {

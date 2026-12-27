@@ -52,17 +52,14 @@
   }
   .main.directory-ready .med-card-grid .med-fact {
     grid-column:1/-1;display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.88rem;
-    align-items:baseline;margin:0;padding:.83rem 0;border:0;border-top:1px solid var(--rule);min-width:0
+    align-items:baseline;margin:0;padding:.83rem 0;border:0;min-width:0
   }
   .main.directory-ready .med-card-grid .med-fact dt {
-    display:flex;align-items:center;gap:.5rem;color:var(--label);
+    color:var(--label);
     font:650 .86rem/1.4 var(--label-face);letter-spacing:.055em;text-transform:uppercase
   }
-  .main .med-fact dt::after {
-    content:"";width:1.15rem;height:1px;flex:none;background:var(--rule-2)
-  }
   .main.directory-ready .med-card-grid .med-fact dd {font:420 1.045rem/1.48 Roboto,sans-serif;text-wrap:pretty;min-width:0}
-  .main.directory-ready .med-card-grid .med-fact:first-child {padding:1.14rem 0 1.25rem;border-color:var(--rule-2)}
+  .main.directory-ready .med-card-grid .med-fact:first-child {padding:1.14rem 0 1.25rem}
   .main.directory-ready .med-card-grid .med-fact:first-child dd {color:var(--heading);font-size:1.1rem}
   .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {
     grid-column:auto;display:block;background:var(--panel-bg);border:0;padding:1rem 1.3rem 1.14rem
@@ -74,7 +71,6 @@
   .main .med-fact .dose-note {display:block;font-size:.96rem;font-weight:400;color:var(--text);margin-top:.36rem}
   .main .med-fact .dose-note b {font-weight:620}
   .main.directory-ready .med-card-grid .med-fact:nth-child(3) dd {font-weight:510;color:var(--heading)}
-  .main.directory-ready .med-card-grid .med-fact:is(:nth-child(4),:nth-child(5)) {border-top:1px solid var(--rule)}
   .main.directory-ready .med-card-grid .med-fact:nth-child(6) {border:0;margin-top:.7rem}
   .main.directory-ready:not(.comparing) .med-fact:nth-child(2) {box-shadow:inset 3px 0 var(--accent)}
   .main.directory-ready:not(.comparing) .med-fact:nth-child(4) {box-shadow:inset 3px 0 var(--rule-2)}
@@ -103,7 +99,7 @@
   .main.directory-ready .med-card-grid .med-fact dd,.main.directory-ready .med-card-grid .med-fact:first-child dd {
     font-size:1rem;padding-inline-start:.8rem
   }
-  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {padding:.7rem .9rem;border-top:1px solid var(--rule)}
+  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {padding:.7rem .9rem}
   .main.directory-ready .med-card-grid .med-fact:nth-child(2) {border:0;padding-top:1rem}
   .main.directory-ready .med-card-grid .med-fact:nth-child(2) dd {font-size:1.1rem}
   .main.directory-ready .med-card-grid .med-fact:nth-child(6) {margin-top:.4rem}
@@ -158,7 +154,7 @@
   .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact:nth-child(n) {
     grid-column:1;display:grid;grid-template-columns:var(--term-space,0px) minmax(0,1fr);
     align-items:start;align-content:start;gap:0;padding:.95rem 0;margin:0;
-    min-width:0;border:0;border-top:1px solid var(--rule)
+    min-width:0;border:0
   }
   .main.comparing .compare-first {--term-space:var(--label-width)}
   .main.directory-ready.comparing .med-card-grid>.compare-first>.med-facts {margin-left:calc(-1 * var(--label-width))}
@@ -166,7 +162,6 @@
     margin:0;padding:.19rem 0 0 .68rem;font-size:.85rem;letter-spacing:.045em
   }
   .main.comparing .compare-second .med-fact dt {clip-path:inset(50%);white-space:nowrap}
-  .main.comparing .compare-second .med-fact dt::after {display:none}
   .main.directory-ready.comparing .med-card-grid .med-facts>.med-fact dd {
     padding:0 var(--cell);font-size:1.02rem;line-height:1.49;text-wrap:pretty
   }
@@ -230,7 +225,7 @@
   .main.comparing .med-identity :is(.drug-class,.dc,.med-art-note) {
     grid-column:1/-1;font-size:.92rem;line-height:1.24;overflow-wrap:anywhere
   }
-  .main.comparing .med-identity .drug-class {padding-top:.42rem;border-top:1px solid var(--rule)}
+  .main.comparing .med-identity .drug-class {padding-top:.42rem}
   .main.comparing .compare-first :is(.med-identity,.med-details) {margin-right:.28rem}
   .main.comparing .compare-second :is(.med-identity,.med-details) {margin-left:.28rem}
 }

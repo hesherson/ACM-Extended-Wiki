@@ -128,7 +128,11 @@ try {
     assert.equal(await page.locator("h2").filter({hasText:/Screen brightness/i}).count(),0);
     await page.goto(pathToFileURL(resolve(root, "docs/ventilator.html")).href);
     assert.equal(await page.locator("#screen-brightness-amp-night-mode").count(),1);
-    assert((await page.locator(".main").textContent()).includes("Pneumothorax and hemothorax create a fixed component that PEEP does not clear."));
+    for (const injury of ['Pneumothorax','Hemothorax']) {
+      const card = page.locator('.icard').filter({has:page.locator('.iname',{hasText:injury})}).first();
+      assert.equal(await card.locator('.bdg.fixed').textContent(), 'Fixed shunt');
+    }
+    assert.match(await page.locator(".main").textContent(),/Air or blood trapped around a lung causes a fixed shunt that higher PEEP cannot clear/);
     await page.goto(pathToFileURL(resolve(root, "docs/oxygen.html")).href);
     const model = await page.evaluate(() => {
       const base={blood:6,saline:0,plasma:0,heartRate:75,saturation:97,peep:5,support:"none"};

@@ -113,7 +113,11 @@ try {
 
   await page.setViewportSize({ width: 1905, height: 1000 });
   await visit(page, 'medications.html');
-  assert.equal(screenshots.size, 22, 'Every procedure photo must open at full size');
+  for (const file of readdirSync(root+'/docs/img/game').filter(f=>f.endsWith('.webp'))) {
+    assert(screenshots.has('img/game/'+file), 'Missing full size procedure photo '+file);
+  }
+  assert([...screenshots].filter(path=>path.startsWith('img/menus/')).length >= 38,
+    'The B455 closeups must open the original game capture');
   assert.equal(await page.locator('.drug').count(), 32);
   assert.equal(await page.locator('.med-vial').count(), 32);
   assert.equal(await page.locator('#q').getAttribute('placeholder'), 'Search the wiki');

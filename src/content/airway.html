@@ -2,12 +2,15 @@
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2 id="quick-assessment">Assess airway and breathing</h2></div>
 <article class="item-entry"><h4 id="airway-collapse">Airway collapse</h4>
 <div class="item-actions" data-no-glossary><b>Check Airway</b><b>Perform Head Tilt-Chin Lift</b></div>
-<p>On the head, check for collapse, fluid and swelling. For collapse, maintain a head tilt until you are ready to switch to an adjunct. Left click to release.</p>
-<p><strong>Limit</strong> Positioning cannot clear blood or vomit. <a href="#suction-controls-and-sweep">Suction</a> the fluid and check again before inserting an adjunct.</p>
+<p>Select the head and open <b>Airway / Breathing &gt; Airway</b> to look for collapse, fluid and swelling. A head tilt holds a collapsed airway open. Press LMB to release the tilt before bagging.</p>
+</article>
+<article class="item-entry"><h4>Blood or vomit</h4>
+<div class="item-actions" data-no-glossary><b>Perform Head Turning</b></div>
+<p>On an unconscious casualty with no oral adjunct, turning the head clears small amounts of blood or vomit. If the game reports that suction is required, <a href="#suction-controls-and-sweep">suction the remaining fluid</a>. Repeat <span class="game-action" data-no-glossary>Check Airway</span> before inserting an adjunct.</p>
 </article>
 <article class="item-entry"><h4 id="recovery-position">Recovery position</h4>
 <div class="item-actions" data-no-glossary><b>Establish Recovery Position</b><b>Cancel Recovery Position</b></div>
-<p>Select the torso of an unconscious casualty outside a vehicle. The recovery position holds the airway open against collapse and frees your hands. Cancel it before intubation.</p>
+<p>Select the head or torso of an unconscious casualty outside a vehicle. The recovery position prevents collapse without tying up your hands. Dragging, carrying, CPR or bagging ends the position. Cancel the position before intubation or connecting a ventilator.</p>
 </article>
 <article class="item-entry"><h4 id="airway-swelling">Airway swelling</h4>
 <div class="item-actions" data-no-glossary><b>Check Airway</b></div>
@@ -15,16 +18,18 @@
 </article>
 <article class="item-entry"><h4 id="breathing-check">Breathing</h4>
 <div class="item-actions" data-no-glossary><b>Measure Respirations</b></div>
-<p>Select the head or torso and watch several breaths. Check the log for rate and quality. If breaths are slow or absent, check for a blockage before starting <a href="#positive-pressure-and-circulation">BVM support</a>.</p>
+<p>Select the head or torso, open <b>Airway / Breathing &gt; Breathing</b> and watch for 15 seconds. The log shows breathing rate and quality. If breaths are slow or absent, look for a blockage before starting <a href="#positive-pressure-and-circulation">BVM support</a>.</p>
 </article>
 <article class="item-entry"><h4 id="chest-examination">Chest examination</h4>
 <div class="item-actions" data-no-glossary><b>Inspect Chest</b><b>Inspect Chest With Stethoscope</b></div>
-<p>Select the torso to check wounds, seals and previous decompressions. Use <span class="game-action" data-no-glossary>Flip</span> to see the back. With Clinical Descriptors enabled, the stethoscope action reads <span class="game-action" data-no-glossary>Auscultate Chest</span>.</p>
-<p>Compare left and right breath sounds. Air or blood can muffle one side. After intubation, check <a href="#endotracheal-tube-checks">tube depth</a> too. After an explosion, <a href="blast.html#delayed-blast-lung">blast lung</a> can lower oxygenation even after chest treatment.</p>
+<p>Select the torso, open <b>Airway / Breathing &gt; Breathing</b> and inspect chest movement. Clinical Descriptors also lists front and back seals and the side of previous needle decompressions.</p>
+<p>With a stethoscope in your kit, choose <span class="game-action" data-no-glossary>Inspect Chest With Stethoscope</span> or <span class="game-action" data-no-glossary>Auscultate Chest</span> with Clinical Descriptors. Hold LMB over each lung in turn. Use <span class="game-action" data-no-glossary>Flip Side</span> to listen from the back, where shallow breaths are easier to hear.</p>
+<!-- photos: chest listen -->
+<p>Air or blood in the chest can muffle the affected lung. After intubation, compare <a href="#tube-depth">left and right chest movement</a> too. After an explosion, <a href="blast.html#delayed-blast-lung">blast lung</a> can still lower oxygenation after chest treatment.</p>
 </article>
 </section>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">02</span><img alt="" class="clinical-icon" height="56" src="img/trauma/accuvac.png" width="56"/><h2 id="suction-controls-and-sweep">Suction and airway adjuncts</h2></div>
-<p>Keep the tip inside the mouth and recheck SpO₂ after suction. Continuous suction can lower oxygenation after 10 seconds by default.</p>
+<p>Keep the tip inside the mouth. Suction can lower oxygenation after 10 seconds by default. Each second off removes two seconds of accumulated suction time. A quick release does not reset the timer.</p>
 <div aria-label="Suction sweep demonstration" class="suction-demo">
 <figure class="suction-visual">
 <svg aria-labelledby="suction-title suction-description" class="suction-stage" role="img" viewbox="0 0 440 350">
@@ -46,12 +51,13 @@
 <div class="suction-instructions">
 <article class="item-entry"><h4 id="accuvac">ACCUVAC</h4>
 <div class="item-actions" data-no-glossary><b>Use ACCUVAC</b></div>
-<p>Hold <b>left mouse</b> and sweep the tip from side to side inside the mouth. A stationary tip stops clearing fluid.</p>
-<p><strong>During intubation</strong> If you carry both devices, the tray offers the ACCUVAC first. Press <kbd>Middle mouse</kbd> with the tip in the mouth to park it for SALAD. Suction continues while you use the scope. Press again to remove it.</p>
+<p>Hold LMB and sweep the tip from side to side inside the mouth. A stationary tip stops clearing fluid.</p>
+<p><strong>During intubation</strong> If you carry both devices, the tray offers the ACCUVAC first. Press MMB with the tip in the mouth to park the ACCUVAC for SALAD. Suction continues while you use the scope. Press MMB again to remove the tip.</p>
 </article>
 <article class="item-entry"><h4 id="suction-bag" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/suction-bag.png" width="48"/>Suction bag</h4>
 <div class="item-actions" data-no-glossary><b>Use Suction Bag</b></div>
-<p>Click once to draw up to 50 mL, then wait for the bulb to reopen before clicking again.</p>
+<p>Place the tip in the mouth. Press LMB to draw up to 50 mL. Wait for the bulb to reopen before the next squeeze.</p>
+<!-- photos: suction -->
 <p><strong>Limit</strong> The bag stops drawing at 1,000 mL. It cannot be parked or run continuously.</p>
 </article>
 </div>
@@ -70,12 +76,12 @@
 </article>
 <article class="item-entry"><h4 id="npa">NPA</h4>
 <div class="item-actions" data-no-glossary><b>Insert NPA</b><b>Remove NPA</b></div>
-<p>An NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</p>
+<p>On an unconscious casualty, an NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</p>
 <p><strong>Limit</strong> Neither an OPA nor an NPA helps once collapse becomes moderate or severe.</p>
 </article>
 <article class="item-entry"><h4 id="i-gel">i-gel</h4>
 <div class="item-actions" data-no-glossary><b>Insert i-gel</b><b>Remove i-gel</b></div>
-<p>Remove the OPA and non-rebreather mask first. An i-gel holds the airway open even with severe collapse and stays in place during vomiting. Use a BVM or ventilator for assisted breaths.</p>
+<p>Remove the OPA and non-rebreather mask first. An i-gel keeps a collapsed airway open in an unconscious casualty, even with severe collapse. Vomiting does not eject the i-gel. Use a BVM or ventilator for assisted breaths.</p>
 <p><strong>Limit</strong> Serious swelling prevents insertion. If airflow falls, recheck for blood or vomit.</p>
 </article>
 <p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoSuction.sqf">Suction controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_suctionPhysiologyTick.sqf">Suction effects</a></p>
@@ -83,28 +89,42 @@
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="endotracheal-tube-checks">Place an endotracheal tube (ETT)</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Intubate (Endotracheal)</b></div>
-<p>Carry a laryngoscope and endotracheal tube. Remove the non-rebreather mask and any oral adjunct. Check <a href="medications.html#d-rocuronium">paralysis</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> separately because paralyzed casualties can remain aware.</p>
-<ol><li>Clear fluid and move the blade to the mouth. Hold <kbd>Ctrl</kbd> to grip it.</li>
+<p>Select the head and open <b>Airway / Breathing &gt; Airway</b>. You need a laryngoscope and an endotracheal tube. Cancel the recovery position and remove the non-rebreather mask and any oral adjunct.</p>
+<p>An awake casualty with a pulse vomits and ejects the tube on the first advance. Check <a href="medications.html#d-rocuronium">paralysis</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> separately. A paralyzed casualty can remain aware.</p>
+<ol><li>Clear any fluid. Select the laryngoscope from the tray, move the blade to the mouth and hold <kbd>Left Ctrl</kbd> to grip the handle.</li>
 <li>Use <kbd>W</kbd> to lift, <kbd>S</kbd> to lower and <kbd>Down</kbd> to lever back until you see the cords. Use <kbd>Up</kbd> if the view closes.</li>
-<li>Select the tube, hold <b>left mouse</b> over the cords and scroll to advance. Release <kbd>Ctrl</kbd> to remove the blade.</li>
-<li>Select the syringe and hold <b>left mouse</b> on the pilot balloon to inflate the cuff. Click the collar onto the tube, then select <span class="game-action" data-no-glossary>Done</span>.</li></ol>
+<li>Select the tube. Hold LMB over the cords and scroll up in small steps. Stop when the tube seats. If hints are on, wait for <b>Tube is home</b> before releasing <kbd>Left Ctrl</kbd> to remove the blade.</li>
+<li>Select the syringe and hold LMB on the pilot balloon to inflate the cuff. Line up the collar over the tube and press LMB, then select <span class="game-action" data-no-glossary>Done</span>.</li></ol>
 </article>
 <figure class="game-shot scope-shot" data-build="B451">
 <a href="img/game/scope.webp" class="shot-view" aria-label="Enlarge screenshot. Laryngoscope in the mouth with the procedure tray on the right."><img src="img/game/scope.webp" width="1920" height="1080" alt="Laryngoscope in the mouth with the procedure tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
-<figcaption>In the head view, use the tray on the right to switch instruments.</figcaption></figure>
+<figcaption>Use the tray on the right to switch instruments. For prompts, enable <b>ACME: Interface &gt; Medical menu &gt; Show step hints in procedure windows</b>.</figcaption></figure>
 <article class="item-entry"><h4 id="tube-depth">Tube depth and removal</h4>
-<div class="item-actions" data-no-glossary><b>Open Airway View</b><b>Extubate</b></div>
-<p>If one side goes quiet, reopen the airway view to check depth. Before withdrawing the tube, use <b>right mouse</b> with the syringe to deflate the cuff. Pulling against an inflated cuff can injure the airway.</p>
+
+<p>Read the numbers on the endotracheal tube where it passes the lips. The correct insertion depth varies by casualty. Stop scrolling when the tube seats and let it settle before you check the marking.</p>
+<p>Turning the head or moving the casualty can pull the tube out slightly. Secure the collar and compare the marking at the lips before and after transport.</p>
+<p><strong>Check both lungs.</strong> Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Inspect Chest</span>. If the report says <b>The left side of the chest is not moving</b> after intubation, check for a tube that went too far into the right bronchus. Only the right lung receives air, even if EtCO₂ still registers. On the Ventway, look for <b>ENDOBRONCHIAL TUBE</b>.</p>
+<!-- photos: chest-result airway-view -->
+<ol><li>If you are using a BVM, press RMB to stop. With a laryngoscope in your kit, select the head &gt; <b>Airway / Breathing</b> &gt; <span class="game-action" data-no-glossary>Open Airway View</span>.</li>
+<li>Press LMB on the collar slot in the tray to release the collar. Select the syringe and hold RMB for 3.2 seconds to deflate the cuff. Releasing early leaves the cuff inflated.</li>
+<li>The tube returns to your hand. Scroll down in small steps to withdraw a deep tube. To advance a loose tube, hold LMB and scroll up. Pulling against an inflated cuff can injure the airway.</li>
+<li>Repeat <span class="game-action" data-no-glossary>Inspect Chest</span> on the torso. Check that both sides rise. If the tube stays loose and the syringe cannot inflate the cuff, remove the tube and place it again.</li></ol>
+<!-- photos: tube-deep tube-back -->
+<p><strong>Remove the tube.</strong> On the head, open <b>Airway / Breathing</b> and choose <span class="game-action" data-no-glossary>Extubate</span>. In 4 seconds, the game releases the collar, deflates the cuff and removes the tube. An attached Ventway disconnects automatically.</p>
+<p><strong>Availability.</strong> Under <b>ACME: Airway &amp; Breathing &gt; Intubation &amp; RSI</b>, <b>Allow Endotracheal Intubation</b> controls new placements. <b>Endotracheal Intubation: Required Training</b> also applies to existing tube care.</p>
 </article>
 <article class="item-entry"><h4 id="surgical-airway">Surgical airway</h4>
 <div class="item-actions" data-no-glossary><b>Establish Surgical Airway</b><b>Secure Surgical Airway Strap</b></div>
-<p>Remove the non-rebreather mask before starting. Once the tube is in place, secure the strap so dragging or carrying the casualty does not shift it.</p>
+<p>Select the head of an unconscious casualty and remove the non-rebreather mask. In the procedure window, hold RMB with an empty hand to find the landmark.</p>
+<ol><li>Select the scalpel, hold LMB and drag down across the marked area. Press RMB to turn the blade, then drag across the mark from left to right.</li><li>Lift the opening with the hook and place the tube. Put the tool down to remove the hook.</li><li>Remove the stylet and use the syringe to inflate the cuff. Both steps must be complete before the game counts the airway as open.</li><li>Connect and secure the strap before moving the casualty.</li></ol>
+<p>If the strap is still loose after you close the window, use <span class="game-action" data-no-glossary>Secure Surgical Airway Strap</span> on the head.</p>
 </article>
+<p class="source-note">B455 · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/breathing/functions/fnc_inspectChestLocal.sqf">Chest report</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoOpen.sqf">Reopen the airway view</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoTubeFrames.sqf">Tube markings</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoTick.sqf">Tube movement</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoCuffDeflate.sqf">Deflate the cuff</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoClick.sqf">Tray controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoClose.sqf">Save position</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_laryngoExtubate.sqf">Extubation</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">04</span><span aria-hidden="true" class="legacy-anchor" id="capnography-etco2-amp-waveform"></span><span id="capnography" class="legacy-anchor" aria-hidden="true"></span><h2 id="capnography-explorer">Read EMMA capnography</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Attach EMMA to My BVM</b><b>Attach EMMA to i-gel</b><b>Attach EMMA to ETT</b></div>
-<p>Choose the matching connection and compare the trace with each breath. EMMA averages several breaths, so the displayed value can lag after a change.</p>
+<p>Select the head and open <b>Airway / Breathing</b>. Choose the BVM action for your own bag or select the airway device already in the casualty. If <b>Capnography</b> appears, expand it to see the available connections. Stay within 5 m of the casualty to see the airway display.</p><p>EMMA averages EtCO₂ over the last eight breaths. Respiratory rate updates with each breath, so the two values can change at different times.</p>
 </article>
 <figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/emma.webp" class="shot-view" aria-label="Enlarge screenshot. EMMA display alongside an endotracheal tube."><img src="img/game/emma.webp" width="1920" height="1080" alt="EMMA display alongside an endotracheal tube." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -143,15 +163,15 @@
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">05</span><img alt="" class="clinical-icon" height="48" src="img/trauma/needle-decompression.png" width="48"/><span aria-hidden="true" class="legacy-anchor" id="tension-pneumothorax-amp-needle-decompression"></span><h2 id="needle-decompression">Needle decompression</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Perform NCD (NAR SPEAR)</b></div>
-<p>Inspect and listen to both sides first. With empty hands, hold <b>right mouse</b> to find the rib space. Pick up the needle from the tray and click the site. Recheck both sides and delivered breaths.</p>
-<p><strong>Limit</strong> Needling an unaffected chest can cause pneumothorax. More than two placements worsen breathing until a chest tube is placed.</p>
+<p>Compare chest rise and breath sounds on the left and right. With empty hands, hold RMB to feel for the fifth rib space. Pick up the needle from the tray and press LMB over the site. Repeat <span class="game-action" data-no-glossary>Inspect Chest</span> and listen to both lungs again.</p>
+<p><strong>Limit</strong> Needling an unaffected chest can cause pneumothorax. From the third placement onward, an additional air leak builds over time until a chest tube is in place.</p>
 <p><strong>Availability</strong> Check <b>Allow Needle Decompression</b> and <b>Needle Decompression: Required Training</b> under <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</p>
 </article>
 </section>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">06</span><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/><h2 id="chest-seals-and-thoracostomy">Chest seals and thoracostomy</h2></div>
 <article class="item-entry"><h4 id="chest-seal" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/>Chest seal</h4>
 <div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
-<p>With an empty hand, hold <b>left mouse</b> and sweep for holes. Pick up a seal and click the wound. Use <span class="game-action" data-no-glossary>Flip</span> to find and seal exit wounds.</p>
+<p>With an empty hand, hold LMB and sweep for holes. Pick up a seal and press LMB over the wound. Use <span class="game-action" data-no-glossary>Flip</span> to find and seal exit wounds.</p>
 <p><strong>Tray</strong> Seals and NAR SPEAR needles share the same window. Return items to the tray before feeling for another site.</p>
 </article>
 <figure class="game-shot tray-shot" data-build="B451">
@@ -159,20 +179,20 @@
 <figcaption>Choose a seal or needle on the right and use <span class="game-action" data-no-glossary>Flip</span> to view the back.</figcaption></figure>
 <article class="item-entry"><h4 id="thoracostomy" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/thoracostomy-kit.png" width="48"/>Thoracostomy</h4>
 <div class="item-actions" data-no-glossary><b>Perform Thoracostomy</b><b>Adjust Thoracostomy</b></div>
-<p>Hold <b>left mouse</b> to find the fifth rib space, then release to mark it. Use chlorhexidine before the scalpel to reduce <a href="injuries.html#infection">infection</a> risk. Spread the cut with <b>right mouse</b>, then use the clamp and finger.</p>
-<p><strong>Availability</strong> Check <b>Allow New Thoracostomies</b> and <b>Thoracostomy: Required Training</b> under <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>. Existing tracts still allow aftercare.</p>
+<p>Hold LMB to find the fifth rib space, then release to mark the site. Use chlorhexidine before the scalpel to reduce <a href="injuries.html#infection">infection</a> risk. Press RMB over the cut to spread the opening, then use the clamp and finger.</p>
+<p><strong>Availability</strong> A completed side uses one Thoracostomy Kit. A reusable Surgical Kit works only if <b>Allow Surgical Kit use for Thoracostomy</b> is enabled. Check <b>Allow New Thoracostomies</b> and <b>Thoracostomy: Required Training</b> under <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>. Existing tracts still allow aftercare.</p>
 </article>
 <article class="item-entry"><h4 id="chest-tube" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-tube-kit.png" width="48"/>Chest tube</h4>
 <div class="item-actions" data-no-glossary><b>Insert Chest Tube</b><b>Suture Chest Tube</b><b>Reseal Chest Tube</b></div>
-<p>After the finger sweep, apply a seal or insert a tube. A suture secures the tube in place. Recheck its position, seal, drainage, breath sounds and pressure after movement.</p>
+<p>After the finger sweep, insert a tube or cover the opening with a seal. To switch from a seal to a tube, reopen <span class="game-action" data-no-glossary>Adjust Thoracostomy</span> and press RMB over the seal. Pressing RMB near the incision removes an unsutured tube. A suture blocks removal.</p>
 </article>
 <article class="item-entry"><h4 id="fluid-drainage">Fluid drainage</h4>
 <div class="item-actions" data-no-glossary><b>Drain Fluid (ACCUVAC)</b><b>Drain Fluid (Suction Bag)</b></div>
-<p>With a chest tube in place, choose the available suction device to drain pleural blood.</p>
+<p>A finger sweep drains the blood already in the chest. Each tube then drains up to 120 mL/min. Blood can collect again because drainage does not stop the internal bleed.</p><p>With a tube in place, either suction device empties the current collection. The ACCUVAC reports mL in Quick View. The suction bag reports an approximate amount.</p>
 </article>
 <article class="item-entry"><h4 id="incision-closure">Incision closure</h4>
 <div class="item-actions" data-no-glossary><b>Close Incision (Suture)</b></div>
-<p>Healing continues under a vented seal. Surgical closure requires a settled leak and stable findings. Recheck the chest after closing the incision.</p>
+<p>Remove any chest tubes, cover all open wounds and wait for the leak to settle. Healing can continue under a vented seal. After a pneumothorax, the game also requires a stable observation period of 60 seconds by default. Closure affects both surgical openings and leaves traumatic wound seals in place.</p>
 </article>
 </section>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">07</span><img class="clinical-icon" src="img/trauma/chest-seal.png" alt="" width="48" height="48"><h2 id="burping-a-chest-seal">Burp a chest seal</h2></div>
@@ -212,7 +232,7 @@
 <li>Scroll <b>down</b> for the right corner or <b>up</b> for the left.</li>
 <li>Turn the wheel <b>five notches</b> in that direction. A partial lift does nothing.</li>
 <li>Reverse the wheel or move off the seal to close it.</li>
-<li>Recheck both sides, delivered breaths and pressure.</li>
+<li>Compare chest rise and breath sounds on the left and right, then recheck delivered breaths and blood pressure.</li>
 </ol>
 <p>A full lift reopens the outlet and can clear tension. Even if SpO₂ improves, a leak or residual collapse can remain.</p>
 </div>
@@ -235,27 +255,33 @@
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">09</span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><span aria-hidden="true" class="legacy-anchor" id="positive-pressure-amp-venous-return"></span><h2 id="positive-pressure-and-circulation">BVM and oxygen masks</h2></div>
 <article class="item-entry"><h4 id="bvm">Bag valve mask (BVM)</h4>
 <div class="item-actions" data-no-glossary><b>Use BVM</b><b>Use BVM with Oxygen</b><b>Use BVM with Oxygen (Portable)</b><b>Use BVM with Oxygen (Vehicle)</b></div>
-<p>If a ventilator is connected, choose <span class="game-action" data-no-glossary>Disconnect Ventilator</span> before bagging. An awake casualty must be lying down. You can bag through an i-gel, endotracheal tube or surgical airway.</p>
-<p><strong>Oxygen</strong> The plain oxygen option uses a medical facility. Choose Portable for your cylinder or Vehicle for a medical vehicle. If a non-rebreather mask is already delivering oxygen, the BVM temporarily moves it aside and uses its supply.</p>
+<p>Select the head and choose <b>Airway / Breathing &gt; Breathing</b>. An awake casualty must be lying down. You can bag through an i-gel, endotracheal tube or surgical airway.</p>
+<p>Release any head tilt and wait for other airway procedures to finish. If a Ventway is attached, select the head, open <b>Advanced Treatments</b> and choose <span class="game-action" data-no-glossary>Disconnect Ventilator</span> before bagging.</p>
+<p><strong>Oxygen.</strong> Choose <span class="game-action" data-no-glossary>Use BVM with Oxygen</span> at a medical facility, <b>Portable</b> for your cylinder or <b>Vehicle</b> for a medical vehicle. If a non-rebreather mask is already delivering oxygen, the BVM moves the mask aside and uses the same supply.</p>
 </article>
 <article class="item-entry"><h4 id="bvm-controls">Breath controls</h4>
-<div class="item-actions" data-no-glossary><b>Give Breath</b><b>Stop using BVM</b><b>Swap To CPR</b></div>
-<p>Left click for each breath. Compare the rate and chest movement with <a href="#capnography-explorer">EtCO₂</a>. Right click to stop before another airway procedure. Middle click to switch to CPR when the prompt appears.</p>
-<p><strong>Limit</strong> Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support. Positive pressure can <a href="oxygen.html#positive-pressure-and-preload">reduce oxygen delivery</a> when blood volume is low.</p>
+<p>Wait for the mask to reach the casualty’s face. A stored Pocket BVM takes 6 seconds to assemble.</p>
+<div class="breath-inputs"><dl>
+<dt>LMB</dt><dd>Give each breath manually with one click. The BVM ignores clicks for 2 seconds after each squeeze. Compare the breathing rate and chest rise with the casualty’s <a href="#capnography-explorer">EtCO₂</a>.</dd>
+<dt>RMB</dt><dd>Stop bagging before another airway procedure or it will fail.</dd>
+<dt>MMB</dt><dd>Switch between BVM and CPR when prompted. To return to the BVM, press RMB to pause compressions first.</dd>
+</dl><!-- photos: bag-controls --></div>
+<p>If the bag feels hard and the chest does not rise, press RMB to stop. Select the head &gt; <b>Airway / Breathing &gt; Airway</b> &gt; <span class="game-action" data-no-glossary>Check Airway</span>.</p>
+<p data-extra-stats>The displayed bagging rate is three times the number of accepted breaths in the last 20 seconds. After 10 seconds without a breath, the game stops counting the BVM as active ventilation.</p>
+<p>Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support. Positive pressure can <a href="oxygen.html#positive-pressure-and-preload">reduce oxygen delivery</a> when blood volume is low.</p>
 </article>
-<figure class="game-shot compact-shot" data-build="B451">
-<a href="img/game/bagging.webp" class="shot-view" aria-label="Enlarge screenshot. Medic holding the BVM mask over a casualty’s face, seen from the medic’s perspective."><img src="img/game/bagging.webp" width="1920" height="1080" alt="Medic holding the BVM mask over a casualty’s face, seen from the medic’s perspective." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
-<figcaption>Watch for chest movement with each squeeze.</figcaption></figure>
+
 <p>Enable <b>ACME: Interface &gt; Accessibility &gt; BVM ventilation visual cue</b> to mark each squeeze with a blue circle. <b>ACME: Systems &gt; General &gt; Bag beside a moving litter</b> allows bagging while walking beside the head.</p>
 <article class="item-entry"><h4 id="nrb-mask">Non-rebreather mask (NRB)</h4>
 <div class="item-actions" data-no-glossary><b>Apply Non-Rebreather Mask</b><b>Remove Non-Rebreather Mask</b></div>
 <p>The mask supplies oxygen during spontaneous breathing and works with an OPA or NPA. By default, you need a charged M9 or D cylinder.</p>
-<p><strong>Limit</strong> The mask cannot deliver breaths or fit over an i-gel, endotracheal tube, surgical airway or ventilator mask. Hardcore NRB allows placement without a supply, but no oxygen flows.</p>
+<!-- photos: oxygen -->
+<p><strong>Limit</strong> The mask cannot deliver breaths or fit over an i-gel, endotracheal tube, surgical airway or ventilator mask. Under <b>ACME: Systems &gt; Hardcore</b>, <b>[HARDCORE] NRB Oxygen</b> allows placement without a cylinder. An empty mask delivers no oxygen.</p>
 </article>
 <article class="item-entry"><h4 id="oxygen-tubing">Oxygen tubing</h4>
 <div class="item-actions" data-no-glossary><b>Give Oxygen Bottle to Patient</b></div>
-<p>At the default flow of 15 L/min, a full M9 lasts about 17 minutes and a D lasts about 28. The mask comes off if its oxygen source moves beyond the default 6 m range.</p>
-<p><strong>Handoff</strong> If the mask uses your bottle, stand or crouch within 3 m of the alert, standing casualty. Both of you must be outside vehicles. Hand over the bottle before walking away.</p>
+<p>At the default flow of 15 L/min, a full M9 lasts about 17 minutes and a D lasts about 28. Hardcore raises consumption to 25 L/min. The mask comes off if the cylinder leaves the casualty’s cabin or moves more than 6 m away.</p>
+<p><strong>Handoff</strong> If the mask uses your bottle, stand or crouch less than 3 m from the awake, standing casualty. Both of you must be outside vehicles. Hand over the bottle before walking away.</p>
 </article>
-<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Procedure controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/docs/patch-notes/1.5.0-b455-full.txt">B455 changes</a></p>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Procedure controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/docs/patch-notes/1.5.0-b455-full.txt">B455 changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/breathing/functions/fnc_useBVM.sqf">BVM controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/breathing/functions/fnc_canUseBVM.sqf">BVM availability</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_airwayConflict.sqf">Procedure conflicts</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/circulation/functions/fnc_beginCPR.sqf">CPR controls</a></p>
 </section>

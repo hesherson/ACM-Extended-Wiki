@@ -68,7 +68,7 @@
       "id": "amiodarone",
       "medication": "Amiodarone",
       "meaning": "The 1 to 2.5 mg/L band is a debug reference. Fast infusion hypotension reads the eased mg/min rate, while cumulative exposure and active medication burden have separate rhythm and overdose gates.",
-      "modeNote": "Hardcore preset 300 s. With Hardcore off, manual rate effects use at least 600 s. Infusions always use actual flow.",
+      "modeNote": "The syringe suggests 300 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 600 s.",
       "modeHref": "access.html#slow-push-amiodarone",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 600,
@@ -155,7 +155,7 @@
       "id": "norepinephrine",
       "medication": "Norepinephrine",
       "meaning": "The estimated level does not show the volume limit. Below 5.1 L, pressure support fades linearly to zero at 3.6 L.",
-      "modeNote": "Hardcore preset 60 s. With Hardcore off, manual rate effects use at least 60 s. Infusions always use actual flow.",
+      "modeNote": "The syringe suggests 60 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 60 s.",
       "modeHref": "access.html#slow-push-norepinephrine",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 60
@@ -238,7 +238,7 @@
           "condition": "The esmolol concentration proxy is above 0.1 mcg/mL."
         }
       ],
-      "modeNote": "Hardcore preset 60 s. With Hardcore off, manual rate effects use at least 120 s. Infusions always use actual flow.",
+      "modeNote": "The syringe suggests 60 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 120 s.",
       "modeHref": "access.html#slow-push-lidocaine",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 120
@@ -272,7 +272,7 @@
       "id": "ketamine",
       "medication": "Ketamine",
       "meaning": "The debug concentration does not determine hypnosis. Sedation reads active native ketamine effect normalized to an induction reference, plus the effects of other hypnotics and opioid adjuncts.",
-      "modeNote": "The 30 s Hardcore push timer controls delivery. Sedation depends on the dose already circulating.",
+      "modeNote": "The syringe suggests 30 s. A blank timer gives 3 s. Earlier doses still contribute to sedation.",
       "modeHref": "access.html#slow-push-ketamine",
       "hardcorePushDefaultSeconds": 30
     },
@@ -501,7 +501,7 @@
       "medication": "CalciumChloride",
       "sharedAccumulator": "elemental-calcium",
       "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized calcium replacement state. Both calcium salts contribute to the same accumulator. The stronger penalty determines toxicity, whether from rapid delivery or accumulation.",
-      "modeNote": "Hardcore preset 300 s. With Hardcore off, manual rate effects use at least 300 s. Infusions always use actual flow.",
+      "modeNote": "The syringe suggests 300 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 300 s.",
       "modeHref": "access.html#slow-push-calcium-chloride",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 300
@@ -572,7 +572,7 @@
       "medication": "CalciumGluconate",
       "sharedAccumulator": "elemental-calcium",
       "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized calcium replacement state. Both calcium salts contribute to the same accumulator. The stronger penalty determines toxicity, whether from rapid delivery or accumulation.",
-      "modeNote": "Hardcore preset 120 s. With Hardcore off, manual rate effects use at least 180 s. Infusions always use actual flow.",
+      "modeNote": "The syringe suggests 120 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 180 s.",
       "modeHref": "access.html#slow-push-calcium-gluconate",
       "hardcorePushDefaultSeconds": 120,
       "normalBolusDriveMinimumSeconds": 180
@@ -687,7 +687,7 @@
       "id": "esmolol",
       "medication": "Esmolol",
       "meaning": "The 0.5 to 2 mcg/mL band is a configured debug reference; concentration above 2 drives additional bradycardia and pressure loss, reaching full depth at 5. Native rhythm control remains separate. Prior admitted doses change the starting level.",
-      "modeNote": "Hardcore preset 60 s. With Hardcore off, manual rate effects use at least 60 s. Infusions always use actual flow.",
+      "modeNote": "The syringe suggests 60 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 60 s.",
       "modeHref": "access.html#slow-push-esmolol",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 60
@@ -742,7 +742,7 @@
         "onsetSec": 15,
         "offsetSec": 35
       },
-      "modeNote": "Hardcore preset 300 s. With Hardcore off, manual rate effects use at least 300 s. Infusions always use actual flow.",
+      "modeNote": "Only the premixed bag is available. Both modes use actual infusion flow.",
       "modeHref": "access.html#slow-push-magnesium",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 300

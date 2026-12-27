@@ -57,17 +57,17 @@
    controls settle below the name, leaving instructions the full measure. */
 .main .item-entry {
   display:flow-root;min-width:0;max-width:54rem;padding:1.05rem 0 1.2rem;
-  border-top:1px solid var(--rule);margin:0;break-inside:avoid;
+  margin:0;break-inside:avoid;
 }
 .main .item-entry:has(> :is(h3,h4,h5)) {margin-inline-start:calc(-1 * var(--info-inset))}
-.main .sec-head+.item-entry {padding-top:.12rem;border-top:0}
+.main .sec-head+.item-entry {padding-top:.12rem}
 .main .item-entry>:is(h3,h4,h5) {
   display:flex;align-items:center;gap:.72rem;min-width:0;
   margin:0;color:var(--heading);font:800 1.27rem/1.18 var(--title-face);
   text-wrap:pretty;letter-spacing:.005em
 }
 @media screen {
-  .main .item-entry>.info-body {margin:.55rem 0 0 var(--info-inset)}
+  .main .item-entry:has(> :is(h3,h4,h5))>.info-body {margin:.55rem 0 0 var(--info-inset)}
 }
 .main .item-entry>.info-body>:is(p,ol,ul) {
   margin-block:.48rem 0;max-width:70ch;line-height:1.5;text-wrap:pretty;
