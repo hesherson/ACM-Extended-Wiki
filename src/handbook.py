@@ -61,12 +61,28 @@ def library(current, pages):
 MEDICATIONS = json.loads(Path(__file__).with_name('medication_index.json').read_text(encoding='utf-8-sig'))
 
 
-def medication_directory(body):
-    metadata = MEDICATIONS
-    ids = re.findall(r'<div class="drug" id="([^"]+)">', body)
-    if set(ids) != set(metadata):
+def medication_index(body):
+    """Keep the directory in sync with the names and artwork on the cards."""
+    cards = re.findall(r'<div class="drug" id="([^"]+)"><header>(.*?)</header>', body, re.S)
+    if len(cards) != len(MEDICATIONS) or {key for key, _ in cards} != set(MEDICATIONS):
         raise ValueError("Medication index and generated cards differ")
-    return '<script type="application/json" id="medInfo">' + json.dumps(metadata, ensure_ascii=True).replace('<', r'\u003c') + '</script>'
+    rows = []
+    for key, header in cards:
+        name = re.search(r'<span class="dn">([^<]+)</span>', header)
+        image = re.search(r'<img [^>]*class="med-vial[^"]*"[^>]*src="([^"]+)"', header)
+        if not name or not image:
+            raise ValueError(f"Missing medication name or icon for {key}")
+        rows.append((name[1], key, image[1]))
+    out = ['<nav aria-label="Medication cards" class="med-index">']
+    for name, key, image in sorted(rows, key=lambda row: row[0].casefold()):
+        out.append(f'<a href="#{key}"><img src="{image}" alt="" width="32" height="32">'
+                   f'<span>{name}</span></a>')
+    out.append('</nav>')
+    return ''.join(out)
+
+
+def medication_directory():
+    return '<script type="application/json" id="medInfo">' + json.dumps(MEDICATIONS, ensure_ascii=True).replace('<', r'\u003c') + '</script>'
 
 
 def contents(slug, body):
@@ -99,6 +115,6 @@ def contents(slug, body):
     if grouped:
         out.append('</details>')
     if medication:
-        out.append(medication_directory(body))
+        out.append(medication_directory())
     out.append('</nav></div>')
     return '\n'.join(out)

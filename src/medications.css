@@ -1,3 +1,22 @@
+/* Keep the name column aligned while each icon loads. */
+@media screen {
+  .med-rail .med-index {scrollbar-gutter:stable;overflow-anchor:none;scroll-padding-block:.3rem}
+  .med-rail .med-search {min-width:0}
+  .med-rail .med-search input {text-overflow:ellipsis}
+  .shell>.secbar .med-index>a:not([hidden]),.main .med-index>a {
+    display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.58rem;align-items:center;
+    min-height:2.78rem;padding:.38rem .45rem;line-height:1.3;text-indent:0
+  }
+  .med-index>a>img {display:block;width:2rem;height:2rem;object-fit:contain;pointer-events:none}
+  /* The single pack uses only the centre of its transparent inventory square. */
+  .med-index>a[href="#d-paracetamol"]>img {object-view-box:inset(27% 29% 31%)}
+  .main .med-index>a {background:none;border:none}
+}
+@media screen and (max-width:1199px) {
+  .shell>.secbar .med-index>a:not([hidden]) {gap:.78rem;min-height:3rem}
+  .shell:has(.page-medications)>.secbar:not(.med-rail) {display:none}
+}
+
 /* The image slot is set by the layout, never by the item artwork. */
 @media screen {
   .main.directory-ready .med-sheet {margin:0}

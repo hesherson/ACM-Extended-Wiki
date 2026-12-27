@@ -18,6 +18,10 @@ try {
     for (const file of files) {
       await page.goto(pathToFileURL(resolve(root, "docs", file)).href);
       await checkGuideLayout(page);
+      if (file === 'medications.html' && width < 1200) {
+        assert(await page.locator('.med-index').isVisible(), 'Show the medication list on entry');
+        await page.keyboard.press('Escape');
+      }
       assert.equal(await page.locator('main .copy-section-link, main [aria-label^="Copy link to "]').count(), 0,
         file + ": headings should not show copy controls");
       assert.equal(await page.locator('a[href*="ov_traps"]').count(), 0, file + ": removed page remains linked");
@@ -85,7 +89,7 @@ try {
     assert.equal(await page.locator(".med-card-grid").count(), 1);
     assert.equal(await page.locator(".drug .dn:visible").count(), 1);
     const medIndex = page.locator(".med-index");
-    if(width<820) await page.locator("#sbNow").click();
+    if (!await medIndex.isVisible()) await page.locator("#sbNow").click();
     const search = page.locator(".med-search input");
     await search.fill("Paracetamol");
     assert.equal(await medIndex.locator("a:visible").count(),1);
@@ -94,7 +98,9 @@ try {
     await search.fill("nonexistent");
     assert.equal(await medIndex.locator("a:visible").count(),0);
     await page.locator(".med-clear").click();
-    await page.locator(".med-search select").selectOption("Cardiac");
+    assert.equal(await medIndex.locator('a:visible').count(),32);
+    await search.fill("Cardiac");
+    assert(await medIndex.locator('a[href="#d-adenosine"]').isVisible());
     await medIndex.locator('a[href="#d-adenosine"]').click();
     await page.locator("#d-adenosine .dn").waitFor({state:"visible"});
     assert.equal(await page.locator(".drug .dn:visible").count(),1);

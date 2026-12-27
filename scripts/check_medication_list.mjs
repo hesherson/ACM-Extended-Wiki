@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {chromium} from 'playwright';
+
+const url = new URL(process.argv[2] || pathToFileURL(resolve(import.meta.dirname,'../docs/medications.html')));
+if (!url.pathname.endsWith('/medications.html')) url.pathname = url.pathname.replace(/\/?$/, '/medications.html');
+url.hash = '';
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+const errors = [];
+
+async function checkDirectory(page) {
+  const cards = await page.locator('.drug[id]').evaluateAll(cards =>
+    cards.map(c => [c.id,c.querySelector('.dn').textContent.trim(),c.querySelector('.med-vial').src]));
+  cards.sort((a,b) => a[1].localeCompare(b[1],'en',{sensitivity:'base',numeric:true}));
+  assert.equal(cards.length,32);
+  const index = page.locator('.med-index');
+  assert(await index.isVisible(),'The list must be visible on entry');
+  assert.equal(await index.locator('details').count(),0);
+  assert(await index.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  const rows = index.locator(':scope > a:visible');
+  const links = await rows.evaluateAll(list => list.map(a =>
+    [a.hash.slice(1),a.textContent.trim(),a.querySelector('img')?.src]));
+  assert.deepEqual(links,cards,'Each row needs the correct icon and game name in alphabetical order');
+  const icons = rows.locator('img:visible');
+  assert.equal(await icons.count(),cards.length);
+  const widths = await icons.evaluateAll(imgs => imgs.map(i => i.getBoundingClientRect().width));
+  assert(widths[0] > 0 && new Set(widths).size === 1,'Reserve a fixed column for icons');
+  return cards.map(([id,name]) => [id,name]);
+}
+
+async function checkSelector(page,side,expected) {
+  const control = page.locator('select[data-compare-' + side + ']');
+  assert.equal(await control.locator('optgroup').count(),0);
+  const choices = await control.evaluate(el => [...el.options].filter(o => o.value).map(o => [o.value,o.text]));
+  assert.deepEqual(choices,expected,'Comparison choices follow the medication list');
+}
+
+try {
+  for (const width of [1440,820,390,320]) {
+    const page = await browser.newPage({viewport:{width,height:width === 320 ? 568 : 820},
+      hasTouch:width<820,reducedMotion:'reduce'});
+    page.on('pageerror',e => errors.push(e.message));
+    const index = page.locator('.med-index');
+    const panel = page.locator('#sbNow');
+    const input = page.locator('.med-search input');
+    await page.goto(url.href);
+    await page.evaluate(() => window.WikiLanguage.ready);
+    const expected = await checkDirectory(page);
+    await checkSelector(page,'with',expected);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await input.fill('Fentanyl');
+    assert.deepEqual(await index.locator('a:visible').evaluateAll(list => list.map(a => a.hash)),
+      ['#d-fentanyl','#d-fentanyl-lozenge']);
+    await input.fill('');
+    assert.equal(await index.locator('a:visible').count(),expected.length);
+    await index.locator('a[href="#d-amiodarone"]').click();
+    await page.locator('#d-amiodarone .dn').waitFor();
+    if (width < 1200) {
+      assert(await index.isHidden());
+      await panel.click();
+      assert(await index.isVisible());
+    }
+    await page.goto(url.href + '#d-fentanyl');
+    await page.reload();
+    await page.locator('#d-fentanyl .dn').waitFor();
+    if (width < 1200) assert(await index.isHidden(),'Direct links open the card');
+    await page.locator('select[data-compare-with]').selectOption('d-morphine');
+    await page.locator('select[data-compare-right]').waitFor();
+    if (width === 1440) {
+      await page.locator('#wiki-language').click();
+      await page.locator('button[data-language="de"]').click();
+      await page.waitForFunction(() => document.documentElement.lang === 'de');
+      assert.equal(await page.locator('.med-index').isVisible(),false,'Comparison uses the full reading area');
+    }
+    for (const side of ['left','right']) await checkSelector(page,side,expected);
+    assert.equal(await page.locator('select[data-compare-left]').inputValue(),'d-fentanyl');
+    assert.equal(await page.locator('select[data-compare-right]').inputValue(),'d-morphine');
+    await page.locator('button[data-compare-close]').click();
+    await page.locator('select[data-compare-with]').waitFor();
+    if (width === 1440) assert.deepEqual(await checkDirectory(page),expected);
+    await page.close();
+  }
+
+  const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:800}});
+  await plain.goto(url.href);
+  await checkDirectory(plain);
+  await plain.locator('.med-index a[href="#d-calcium-gluconate"]').click();
+  await plain.waitForURL(href => href.hash === '#d-calcium-gluconate');
+  assert.deepEqual(errors,[]);
+  console.log('Checked 32 alphabetical medication rows, icons, search, comparisons, language change and static links.');
+} finally {
+  await browser.close();
+}

@@ -192,18 +192,13 @@
     input.type = 'search';
     input.placeholder = 'Name, class or use';
     input.setAttribute('aria-label','Find medication by name, class or use');
-    const select = create('select');
-    select.setAttribute('aria-label', 'Filter by purpose');
-    select.add(new Option('All categories', ''));
-    for (const category of [...new Set(Object.values(info).map(x => x.category))].sort())
-      select.add(new Option(category, category));
     const status = create('div', 'result-count');
     status.setAttribute('role', 'status');
     const clear = create('button', 'med-clear', 'Reset');
     clear.type = 'button';
     const resultBar = create('div', 'result-bar');
     resultBar.append(status, clear);
-    fields.append(input, select, resultBar);
+    fields.append(input, resultBar);
     list.replaceChildren(list.querySelector('.outline-head'), fields, index);
     rail.classList.add('med-rail');
     const entries = links.map(link => {
@@ -239,30 +234,41 @@
     main.classList.add('directory-ready');
     const empty = create('div','no-drug');
     empty.hidden = true;
-    empty.append(create('h2','','No matching medications'), create('p','','Try another name or clear the category.'));
+    empty.append(create('h2','','No matching medications'));
     const again = create('button','', 'Show all medications');
     again.type = 'button';
     again.addEventListener('click', () => { reset(); input.focus(); });
     empty.append(again);
     sections[1].before(empty);
+    function exactDrug() {
+      const query = WikiMatch.expand(input.value);
+      return query && entries.find(e => !e.link.hidden && WikiMatch.normalize(e.name.textContent) === query);
+    }
     function filter(update = true) {
-      const words = WikiMatch.expand(input.value).split(' ').filter(Boolean);
+      const typed = input.value.trim().toLowerCase();
+      const words = WikiMatch.expand(typed).split(' ').filter(Boolean);
       // A named medicine can occur in another drug's description. For example,
       // phentolamine mentions epinephrine but should not appear as an adrenaline vial.
-      const medicineQuery = words.length && entries.some(entry =>
+      // "Cardiac" is a use as well as part of one vial's name.
+      const purpose = entries.find(({data}) => data.category.toLowerCase() === typed ||
+        WikiLanguage.text(data.category).toLowerCase() === typed)?.data.category;
+      const medicineQuery = !purpose && words.length && entries.some(entry =>
         words.every(word => WikiMatch.normalize(entry.name.textContent).split(' ').includes(word)));
       let count = 0;
       for (const entry of entries) {
-        const {link, data, names, descriptions} = entry;
-        const match = (!select.value || data.category === select.value) &&
-          (medicineQuery ? words.every(word => names.includes(word)) : words.every(word =>
-            names.some(part => part.startsWith(word) || WikiMatch.near(word,part)) ||
-            descriptions.some(part => part.startsWith(word))));
+        const {link, names, descriptions} = entry;
+        let match = true;
+        if (purpose) match = entry.data.category === purpose;
+        else if (medicineQuery) match = words.every(word => names.includes(word));
+        else if (typed) match = entry.localized?.includes(typed) || (words.length && words.every(word =>
+          names.some(part => part.startsWith(word) || WikiMatch.near(word,part)) ||
+          descriptions.some(part => part.startsWith(word))));
         link.hidden = !match;
         if (match) count++;
       }
-      status.textContent = count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches';
-      clear.hidden = !input.value && !select.value;
+      const tally = count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches';
+      status.textContent = WikiLanguage.text(tally);
+      clear.hidden = !input.value;
       index.scrollTop = 0;
       if (!update || !wide.matches) return;
       const current = entries.find(entry => entry.link.matches('.on'));
@@ -271,13 +277,13 @@
         main.classList.add('no-results');
         empty.hidden = false;
       } else {
-        const selection = current && !current.link.hidden ? current : first;
+        const selection = exactDrug() || (current && !current.link.hidden ? current : first);
         display(selection.card);
         if (current !== selection) history.replaceState(null,'',selection.link.hash);
       }
       window.scrollTo({top:0,behavior:'instant'});
     }
-    function reset(update = true) { select.value = input.value = ''; filter(update); }
+    function reset(update = true) { input.value = ''; filter(update); }
     // A comparison reuses the actual cards and chart controls. The order in
     // the fragment is the visual order, independent of alphabetical order.
     const byId = new Map(entries.map(entry => [entry.card.id, entry]));
@@ -369,12 +375,20 @@
       });
     }
     input.addEventListener('input', () => filter());
-    select.addEventListener('change', () => filter());
+    window.addEventListener('wiki-language-change', () => {
+      for (const entry of entries) {
+        const {data,card} = entry;
+        entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
+          card.querySelector('.med-fact dd').textContent].join(' ').toLowerCase();
+      }
+      filter(false);
+      position(byId.get(primary).link, index);
+    });
     wide.addEventListener('change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
     clear.addEventListener('click', () => { reset(); input.focus(); });
     input.addEventListener('keydown', event => {
       const first = links.find(link => !link.hidden);
-      if (event.key === 'Enter' && first) { first.click(); input.blur(); }
+      if (event.key === 'Enter' && first) { (exactDrug()?.link || first).click(); input.blur(); }
       if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.focus(); }
     });
     index.addEventListener('click', event => {
@@ -388,7 +402,11 @@
       (visible[i] || (i < 0 ? input : event.target)).focus();
     });
     reset(false);
-    navigate(display);
+    // Open the list on compact screens. A direct link goes straight to its card.
+    navigate(el => {
+      display(el);
+      if (!wide.matches) openList(!location.hash || !!el?.closest('.med-source-index'));
+    });
     return;
   }
 

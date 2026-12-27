@@ -34,7 +34,7 @@ from responsive_tables import responsive_tables
 from route_lists import stack_route_lists
 from print_reference import render_print_reference
 from med_cards import compact_med_cards
-from handbook import MEDICATIONS, contents, library
+from handbook import MEDICATIONS, contents, library, medication_index
 from stats import render_stats
 from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
@@ -603,6 +603,8 @@ def build():
         body = group_field_labels(body)
         body = add_anchors(body)
         body = add_card_anchors(body)
+        if slug == "medications":
+            body = body.replace("<!-- MEDICATION_INDEX -->", medication_index(body))
         body = group_sections(slug, body)
         # The tour is a standalone opening section, outside the setup chapters.
         if slug == "ventilator":

@@ -121,9 +121,9 @@
   .term-filter,.med-search {display:grid;gap:.6rem}
   .term-filter {grid-template-columns:minmax(0,27rem) auto;justify-content:start;align-items:center;gap:1rem;margin:1.35rem 0}
   .term-filter span,.result-bar {color:var(--muted);font-size:.91rem}
-  .term-filter input,.med-search input,.med-search select {width:100%;min-width:0;height:2.78rem;background:var(--panel-bg);border:1px solid var(--rule-2);color:var(--heading);padding:.5rem .75rem;font:400 1rem/1.4 Roboto,sans-serif}
+  .term-filter input,.med-search input {width:100%;min-width:0;height:2.78rem;background:var(--panel-bg);border:1px solid var(--rule-2);color:var(--heading);padding:.5rem .75rem;font:400 1rem/1.4 Roboto,sans-serif}
   .term-filter input::placeholder,.med-search input::placeholder {color:var(--muted)}
-  .term-filter input:focus,.med-search :is(input,select):focus {border-color:var(--accent)}
+  .term-filter input:focus,.med-search input:focus {border-color:var(--accent)}
 }
 /* The guide directory stays in reach while the article scrolls. */
 @media screen and (min-width:820px) {
@@ -175,7 +175,6 @@
   .shell>.secbar.med-rail .sb-list:not([hidden]) {display:flex;flex-direction:column}
   .med-rail .med-search {margin:0 .65rem .55rem;flex:none}
   .med-rail .med-index {display:block;overflow-y:auto;overscroll-behavior:contain;min-height:5.5rem;margin:0;padding:0 .3rem 0 0}
-  .med-rail .med-index a {padding-block:.64rem}
   .med-rail .outline-head {border:none;padding-bottom:0;margin-bottom:1.25rem}
   .med-rail .outline-head strong {font:800 1.38rem/1.2 var(--title-face);letter-spacing:-.015em}
   .main.directory-ready.no-results :is(.med-sheet,.med-foot,.med-supplement,details.dd) {display:none}
@@ -216,14 +215,17 @@
   .shell>.secbar .sb-cur {font:500 .96rem/1.32 Roboto,sans-serif;letter-spacing:0;text-transform:none}
   .shell>.secbar .sb-list {left:0;right:0;padding:1rem .6rem 1.3rem;max-height:calc(100dvh - 8rem);border:0;overscroll-behavior:contain}
   .shell>.secbar .sb-list a {font-size:1.02rem;padding-block:.74rem}
-  .shell>.secbar.med-rail .sb-list:not([hidden]) {height:min(38rem,calc(100dvh - 8rem))}
+  .shell>.secbar.med-rail .sb-list:not([hidden]) {
+    height:calc(100dvh - var(--med-top,0px) - 100%);max-height:none;
+    padding-bottom:max(.85rem,env(safe-area-inset-bottom))
+  }
   .med-rail .outline-head {display:none}
-  .med-rail .med-search {grid-template-columns:minmax(0,1fr) minmax(0,.85fr);margin-inline:.35rem;gap:.5rem}
-  .med-rail .med-search :is(input,select) {padding-inline:.4rem;background:var(--page-bg)}
+  .med-rail .med-search {margin-inline:.35rem;gap:.5rem}
+  .med-rail .med-search input {background:var(--page-bg)}
   .med-search .result-bar {grid-column:1/-1;min-height:1.6rem}
 }
 @media screen and (max-width:819px) {
-  .shell>.secbar {top:58px}
+  .shell>.secbar {top:58px;--med-top:58px}
   body .shell>.main {padding:1.75rem clamp(1rem,4vw,1.75rem) 3.5rem;font-size:1rem}
   body .main h1 {font-size:clamp(1.83rem,6.75vw,2.15rem)}
   body .main .lede {font-size:1rem;line-height:1.56}
@@ -338,7 +340,7 @@
   }
   /* Unnumbered entries keep their first line out in the margin. List
      markers and step numbers occupy that space for procedures. */
-  .secbar .sb-list>a[data-a],.secbar .med-index>a {
+  .secbar .sb-list>a[data-a] {
     padding-inline:calc(.75rem + var(--subentry) + var(--hanging)) .55rem;
     text-indent:calc(-1 * var(--hanging))
   }

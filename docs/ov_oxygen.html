@@ -2411,9 +2411,9 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .term-filter,.med-search {display:grid;gap:.6rem}
   .term-filter {grid-template-columns:minmax(0,27rem) auto;justify-content:start;align-items:center;gap:1rem;margin:1.35rem 0}
   .term-filter span,.result-bar {color:var(--muted);font-size:.91rem}
-  .term-filter input,.med-search input,.med-search select {width:100%;min-width:0;height:2.78rem;background:var(--panel-bg);border:1px solid var(--rule-2);color:var(--heading);padding:.5rem .75rem;font:400 1rem/1.4 Roboto,sans-serif}
+  .term-filter input,.med-search input {width:100%;min-width:0;height:2.78rem;background:var(--panel-bg);border:1px solid var(--rule-2);color:var(--heading);padding:.5rem .75rem;font:400 1rem/1.4 Roboto,sans-serif}
   .term-filter input::placeholder,.med-search input::placeholder {color:var(--muted)}
-  .term-filter input:focus,.med-search :is(input,select):focus {border-color:var(--accent)}
+  .term-filter input:focus,.med-search input:focus {border-color:var(--accent)}
 }
 /* The guide directory stays in reach while the article scrolls. */
 @media screen and (min-width:820px) {
@@ -2465,7 +2465,6 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .shell>.secbar.med-rail .sb-list:not([hidden]) {display:flex;flex-direction:column}
   .med-rail .med-search {margin:0 .65rem .55rem;flex:none}
   .med-rail .med-index {display:block;overflow-y:auto;overscroll-behavior:contain;min-height:5.5rem;margin:0;padding:0 .3rem 0 0}
-  .med-rail .med-index a {padding-block:.64rem}
   .med-rail .outline-head {border:none;padding-bottom:0;margin-bottom:1.25rem}
   .med-rail .outline-head strong {font:800 1.38rem/1.2 var(--title-face);letter-spacing:-.015em}
   .main.directory-ready.no-results :is(.med-sheet,.med-foot,.med-supplement,details.dd) {display:none}
@@ -2506,14 +2505,17 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .shell>.secbar .sb-cur {font:500 .96rem/1.32 Roboto,sans-serif;letter-spacing:0;text-transform:none}
   .shell>.secbar .sb-list {left:0;right:0;padding:1rem .6rem 1.3rem;max-height:calc(100dvh - 8rem);border:0;overscroll-behavior:contain}
   .shell>.secbar .sb-list a {font-size:1.02rem;padding-block:.74rem}
-  .shell>.secbar.med-rail .sb-list:not([hidden]) {height:min(38rem,calc(100dvh - 8rem))}
+  .shell>.secbar.med-rail .sb-list:not([hidden]) {
+    height:calc(100dvh - var(--med-top,0px) - 100%);max-height:none;
+    padding-bottom:max(.85rem,env(safe-area-inset-bottom))
+  }
   .med-rail .outline-head {display:none}
-  .med-rail .med-search {grid-template-columns:minmax(0,1fr) minmax(0,.85fr);margin-inline:.35rem;gap:.5rem}
-  .med-rail .med-search :is(input,select) {padding-inline:.4rem;background:var(--page-bg)}
+  .med-rail .med-search {margin-inline:.35rem;gap:.5rem}
+  .med-rail .med-search input {background:var(--page-bg)}
   .med-search .result-bar {grid-column:1/-1;min-height:1.6rem}
 }
 @media screen and (max-width:819px) {
-  .shell>.secbar {top:58px}
+  .shell>.secbar {top:58px;--med-top:58px}
   body .shell>.main {padding:1.75rem clamp(1rem,4vw,1.75rem) 3.5rem;font-size:1rem}
   body .main h1 {font-size:clamp(1.83rem,6.75vw,2.15rem)}
   body .main .lede {font-size:1rem;line-height:1.56}
@@ -2628,7 +2630,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   }
   /* Unnumbered entries keep their first line out in the margin. List
      markers and step numbers occupy that space for procedures. */
-  .secbar .sb-list>a[data-a],.secbar .med-index>a {
+  .secbar .sb-list>a[data-a] {
     padding-inline:calc(.75rem + var(--subentry) + var(--hanging)) .55rem;
     text-indent:calc(-1 * var(--hanging))
   }
@@ -3190,6 +3192,25 @@ body .main .item-actions>.game-action {
   .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card {display:block}
   .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card p {margin:.17rem 0 0 .75rem}
   .main [data-hardcore-setting] .quick-grid .quick-card {grid-template-columns:2rem minmax(0,1fr);column-gap:.4rem}
+}
+
+/* Keep the name column aligned while each icon loads. */
+@media screen {
+  .med-rail .med-index {scrollbar-gutter:stable;overflow-anchor:none;scroll-padding-block:.3rem}
+  .med-rail .med-search {min-width:0}
+  .med-rail .med-search input {text-overflow:ellipsis}
+  .shell>.secbar .med-index>a:not([hidden]),.main .med-index>a {
+    display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.58rem;align-items:center;
+    min-height:2.78rem;padding:.38rem .45rem;line-height:1.3;text-indent:0
+  }
+  .med-index>a>img {display:block;width:2rem;height:2rem;object-fit:contain;pointer-events:none}
+  /* The single pack uses only the centre of its transparent inventory square. */
+  .med-index>a[href="#d-paracetamol"]>img {object-view-box:inset(27% 29% 31%)}
+  .main .med-index>a {background:none;border:none}
+}
+@media screen and (max-width:1199px) {
+  .shell>.secbar .med-index>a:not([hidden]) {gap:.78rem;min-height:3rem}
+  .shell:has(.page-medications)>.secbar:not(.med-rail) {display:none}
 }
 
 /* The image slot is set by the layout, never by the item artwork. */
@@ -6795,18 +6816,13 @@ window.WikiMatch = (() => {
     input.type = 'search';
     input.placeholder = 'Name, class or use';
     input.setAttribute('aria-label','Find medication by name, class or use');
-    const select = create('select');
-    select.setAttribute('aria-label', 'Filter by purpose');
-    select.add(new Option('All categories', ''));
-    for (const category of [...new Set(Object.values(info).map(x => x.category))].sort())
-      select.add(new Option(category, category));
     const status = create('div', 'result-count');
     status.setAttribute('role', 'status');
     const clear = create('button', 'med-clear', 'Reset');
     clear.type = 'button';
     const resultBar = create('div', 'result-bar');
     resultBar.append(status, clear);
-    fields.append(input, select, resultBar);
+    fields.append(input, resultBar);
     list.replaceChildren(list.querySelector('.outline-head'), fields, index);
     rail.classList.add('med-rail');
     const entries = links.map(link => {
@@ -6842,30 +6858,41 @@ window.WikiMatch = (() => {
     main.classList.add('directory-ready');
     const empty = create('div','no-drug');
     empty.hidden = true;
-    empty.append(create('h2','','No matching medications'), create('p','','Try another name or clear the category.'));
+    empty.append(create('h2','','No matching medications'));
     const again = create('button','', 'Show all medications');
     again.type = 'button';
     again.addEventListener('click', () => { reset(); input.focus(); });
     empty.append(again);
     sections[1].before(empty);
+    function exactDrug() {
+      const query = WikiMatch.expand(input.value);
+      return query && entries.find(e => !e.link.hidden && WikiMatch.normalize(e.name.textContent) === query);
+    }
     function filter(update = true) {
-      const words = WikiMatch.expand(input.value).split(' ').filter(Boolean);
+      const typed = input.value.trim().toLowerCase();
+      const words = WikiMatch.expand(typed).split(' ').filter(Boolean);
       // A named medicine can occur in another drug's description. For example,
       // phentolamine mentions epinephrine but should not appear as an adrenaline vial.
-      const medicineQuery = words.length && entries.some(entry =>
+      // "Cardiac" is a use as well as part of one vial's name.
+      const purpose = entries.find(({data}) => data.category.toLowerCase() === typed ||
+        WikiLanguage.text(data.category).toLowerCase() === typed)?.data.category;
+      const medicineQuery = !purpose && words.length && entries.some(entry =>
         words.every(word => WikiMatch.normalize(entry.name.textContent).split(' ').includes(word)));
       let count = 0;
       for (const entry of entries) {
-        const {link, data, names, descriptions} = entry;
-        const match = (!select.value || data.category === select.value) &&
-          (medicineQuery ? words.every(word => names.includes(word)) : words.every(word =>
-            names.some(part => part.startsWith(word) || WikiMatch.near(word,part)) ||
-            descriptions.some(part => part.startsWith(word))));
+        const {link, names, descriptions} = entry;
+        let match = true;
+        if (purpose) match = entry.data.category === purpose;
+        else if (medicineQuery) match = words.every(word => names.includes(word));
+        else if (typed) match = entry.localized?.includes(typed) || (words.length && words.every(word =>
+          names.some(part => part.startsWith(word) || WikiMatch.near(word,part)) ||
+          descriptions.some(part => part.startsWith(word))));
         link.hidden = !match;
         if (match) count++;
       }
-      status.textContent = count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches';
-      clear.hidden = !input.value && !select.value;
+      const tally = count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches';
+      status.textContent = WikiLanguage.text(tally);
+      clear.hidden = !input.value;
       index.scrollTop = 0;
       if (!update || !wide.matches) return;
       const current = entries.find(entry => entry.link.matches('.on'));
@@ -6874,13 +6901,13 @@ window.WikiMatch = (() => {
         main.classList.add('no-results');
         empty.hidden = false;
       } else {
-        const selection = current && !current.link.hidden ? current : first;
+        const selection = exactDrug() || (current && !current.link.hidden ? current : first);
         display(selection.card);
         if (current !== selection) history.replaceState(null,'',selection.link.hash);
       }
       window.scrollTo({top:0,behavior:'instant'});
     }
-    function reset(update = true) { select.value = input.value = ''; filter(update); }
+    function reset(update = true) { input.value = ''; filter(update); }
     // A comparison reuses the actual cards and chart controls. The order in
     // the fragment is the visual order, independent of alphabetical order.
     const byId = new Map(entries.map(entry => [entry.card.id, entry]));
@@ -6972,12 +6999,20 @@ window.WikiMatch = (() => {
       });
     }
     input.addEventListener('input', () => filter());
-    select.addEventListener('change', () => filter());
+    window.addEventListener('wiki-language-change', () => {
+      for (const entry of entries) {
+        const {data,card} = entry;
+        entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
+          card.querySelector('.med-fact dd').textContent].join(' ').toLowerCase();
+      }
+      filter(false);
+      position(byId.get(primary).link, index);
+    });
     wide.addEventListener('change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
     clear.addEventListener('click', () => { reset(); input.focus(); });
     input.addEventListener('keydown', event => {
       const first = links.find(link => !link.hidden);
-      if (event.key === 'Enter' && first) { first.click(); input.blur(); }
+      if (event.key === 'Enter' && first) { (exactDrug()?.link || first).click(); input.blur(); }
       if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.focus(); }
     });
     index.addEventListener('click', event => {
@@ -6991,7 +7026,11 @@ window.WikiMatch = (() => {
       (visible[i] || (i < 0 ? input : event.target)).focus();
     });
     reset(false);
-    navigate(display);
+    // Open the list on compact screens. A direct link goes straight to its card.
+    navigate(el => {
+      display(el);
+      if (!wide.matches) openList(!location.hash || !!el?.closest('.med-source-index'));
+    });
     return;
   }
 
