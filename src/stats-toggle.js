@@ -45,6 +45,16 @@
     }
     return null;
   }
+  // Only a deliberate switch to On starts the chatter. Restoring the
+  // preference or following a chart link should leave the icon still.
+  function stopTalking(event) {
+    if (event.animationName !== 'nerd-talk') return;
+    // A rapid off and on can start another run before the old cancel event.
+    if (event.target.getAnimations().some(a => a.animationName === 'nerd-talk')) return;
+    button.classList.remove('is-talking');
+  }
+  button.addEventListener('animationend', stopTalking);
+  button.addEventListener('animationcancel', stopTalking);
   button.addEventListener('click', () => {
     const enabled = !root.classList.contains('show-stats');
     const position = readingPosition();
@@ -55,6 +65,7 @@
       history.replaceState(history.state, '', url);
     }
     show(enabled);
+    button.classList.toggle('is-talking', enabled && matchMedia('(prefers-reduced-motion: no-preference)').matches);
     try { localStorage.setItem(key, enabled ? '1' : '0'); }
     catch { /* The button still works when storage is disabled. */ }
     if (position) {

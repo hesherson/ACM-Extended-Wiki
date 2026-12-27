@@ -18,6 +18,24 @@ async function checkMaster(page, enabled) {
   }
 }
 
+async function checkTalk(icon, reduced) {
+  // Sample both clicks in one frame so a slow runner cannot miss the animation.
+  const result = await icon.evaluate(img => {
+    const button = img.closest('button');
+    const talk = () => img.getAnimations().filter(a => a.animationName === 'nerd-talk');
+    button.click();
+    const runs = talk().map(({effect}) => {
+      const {duration, iterations} = effect.getTiming();
+      const frames = effect.getKeyframes();
+      const moves = ['translate','rotate','scale'].every(key => new Set(frames.map(f => f[key])).size > 1);
+      return {duration, iterations, moves};
+    });
+    button.click();
+    return {runs, afterOff:talk().length};
+  });
+  assert.deepEqual(result, {runs:reduced ? [] : [{duration:1200, iterations:1, moves:true}], afterOff:0});
+}
+
 async function toggle(page, enabled, checkHover = false) {
   await checkMaster(page, !enabled);
   const drawer = page.locator('#navBtn');
@@ -35,7 +53,9 @@ async function toggle(page, enabled, checkHover = false) {
     }, null, { timeout: 2000 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await icon.evaluate(img => getComputedStyle(img).transform), 'none', 'Reduced motion stops the tilt');
+    await checkTalk(icon, true);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await checkTalk(icon, false);
   }
   await button.click();
   await checkMaster(page, enabled);
@@ -143,6 +163,8 @@ try {
 
     await page.goto(guide('oxygen'));
     await checkMaster(page, true);
+    assert.equal(await page.locator('#statsToggle img').evaluate(img =>
+      img.getAnimations().some(a => a.animationName === 'nerd-talk')), false, 'Restoring a saved preference must stay still');
     await checkStats(page, 'stats-fluids');
     await checkStats(page, 'stats-ventilation', 'ppv-delivery');
     await toggle(page, false);

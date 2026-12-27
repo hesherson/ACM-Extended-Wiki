@@ -3635,6 +3635,22 @@ body .main .item-actions>.game-action {
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   #statsToggle img {transition:transform .22s ease,opacity .22s ease,filter .22s ease}
+  /* Independent transforms leave the hover tilt in place while he talks. */
+  #statsToggle.is-talking img {animation:nerd-talk 1.2s ease-in-out}
+  @keyframes nerd-talk {
+    0%,100% {translate:0 0;rotate:0deg;scale:1}
+    6%  {translate:-1px 2px;rotate:-4deg;scale:1.04 .93}
+    16% {translate:2px -4px;rotate:12deg;scale:1.03 1.1}
+    24% {translate:1px 1px;rotate:6deg;scale:1.04 .95}
+    31% {translate:1px -2px;rotate:9deg;scale:1 1.06}
+    40% {translate:0 0;rotate:4deg;scale:1}
+    50% {translate:-1px 1px;rotate:-3deg;scale:1.03 .96}
+    59% {translate:-2px -3px;rotate:-7deg;scale:1 1.08}
+    66% {translate:0 1px;rotate:1deg;scale:1.04 .94}
+    75% {translate:2px -4px;rotate:11deg;scale:1.03 1.1}
+    83% {translate:1px 1px;rotate:5deg;scale:1.02 .96}
+    90% {translate:0 -1px;rotate:-2deg;scale:1 1.03}
+  }
   #statsToggle::after {transition:background-position .18s ease}
   #statsToggle:focus-visible img {transform:translateY(-2px) rotate(-7deg) scale(1.05)}
   @media (hover:hover) {
@@ -7082,6 +7098,16 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     }
     return null;
   }
+  // Only a deliberate switch to On starts the chatter. Restoring the
+  // preference or following a chart link should leave the icon still.
+  function stopTalking(event) {
+    if (event.animationName !== 'nerd-talk') return;
+    // A rapid off and on can start another run before the old cancel event.
+    if (event.target.getAnimations().some(a => a.animationName === 'nerd-talk')) return;
+    button.classList.remove('is-talking');
+  }
+  button.addEventListener('animationend', stopTalking);
+  button.addEventListener('animationcancel', stopTalking);
   button.addEventListener('click', () => {
     const enabled = !root.classList.contains('show-stats');
     const position = readingPosition();
@@ -7092,6 +7118,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       history.replaceState(history.state, '', url);
     }
     show(enabled);
+    button.classList.toggle('is-talking', enabled && matchMedia('(prefers-reduced-motion: no-preference)').matches);
     try { localStorage.setItem(key, enabled ? '1' : '0'); }
     catch { /* The button still works when storage is disabled. */ }
     if (position) {
