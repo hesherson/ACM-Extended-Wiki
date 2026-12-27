@@ -154,7 +154,8 @@
     const img = new Image(1920,1080);
     img.alt = addon.title + ', view ' + (frame+1) + ' of ' + addon.frames.length;
     const current = addon.frames[frame];
-    img.src = 'img/options/' + current.file;
+    // Reused file names must not pair a cached screenshot with new row positions.
+    img.src = 'img/options/' + current.file + (addon.build ? '?build=' + addon.build : '');
     photo.setAttribute('aria-busy','true');
     targets.replaceChildren();
     try {
@@ -218,7 +219,9 @@
   }
 
   function select(group, index, page) {
-    const target = page ?? group.frames.findIndex(f => f.rows.some(([i]) => i === index));
+    // Prefer the shared view for related settings. Keep the current frame
+    // when a player selects a visible row on an overlapping screenshot.
+    const target = page ?? group.items[index].frame ?? group.frames.findIndex(f => f.rows.some(([i]) => i === index));
     const changed = addon !== group || frame !== target;
     if (addon !== group) {
       addon = group;
@@ -330,15 +333,6 @@
     group,index,row,name:normalize(row.title),text:normalize([row.title,group.title,row.section,
       row.kind === 'list' ? row.params[1].join(' ') : '',row.key,row.info].join(' '))
   })));
-  // Include settings added since the last in game captures. Link directly
-  // to the matching row instead of highlighting an unrelated control.
-  for (const target of document.querySelectorAll('tr[data-option-group]')) {
-    const group = {title:target.dataset.optionGroup};
-    const [title,,info] = target.querySelectorAll('.table-value');
-    const row = {title:title.textContent, section:target.dataset.optionSection, info:info.textContent};
-    records.push({group,row,target,name:normalize(row.title),
-      text:normalize([row.title,group.title,row.section,row.info].join(' '))});
-  }
   let results = [], cursor = -1;
   window.addEventListener('wiki-language-change',()=>{
     const translate=window.WikiLanguage.text;
@@ -360,14 +354,6 @@
     hideMatches();
     search.value = '';
     search.blur();
-    if (result.target) {
-      const row = result.target;
-      row.tabIndex = -1;
-      location.hash = row.id;
-      row.focus({preventScroll:true});
-      row.scrollIntoView({block:'center'});
-      return;
-    }
     select(result.group,result.index);
   }
 
@@ -432,7 +418,18 @@
     category.add(option);
   }
   category.onchange = () => select(addons[category.selectedIndex],0);
-  const start = records.find(r => r.row.key === 'ACME_interventionAnimations');
+  const linked = new Map(records.filter(r => r.row.anchor).map(r => ['#'+r.row.anchor,r]));
+  function followLink() {
+    const result = linked.get(location.hash);
+    if (result) select(result.group,result.index);
+  }
+  window.addEventListener('hashchange',followLink);
+  // Clicking the same link again after exploring other settings has no hashchange.
+  document.addEventListener('click',event => {
+    const link = event.target.closest('a[href]');
+    if (link && link.href === location.href && !event.defaultPrevented && !event.ctrlKey && !event.metaKey) followLink();
+  });
+  const start = linked.get(location.hash) || records.find(r => r.row.key === 'ACME_interventionAnimations');
   select(start.group,start.index);
   browser.hidden = false;
 })();

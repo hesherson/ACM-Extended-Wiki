@@ -1,4 +1,4 @@
-"""Build the illustrated B455 settings guide for both Pages and the offline wiki."""
+"""Build the illustrated settings guide for both Pages and the offline wiki."""
 from html import escape
 import json
 import re
@@ -12,8 +12,18 @@ def read(name):
     return (SRC / name).read_text(encoding="utf-8")
 
 
+def option_records(title, fname):
+    """Send searches for linked settings to their controls in the explorer."""
+    for group in json.loads(read("options.json")):
+        for row in group["items"]:
+            if "anchor" in row:
+                yield {"p": title, "f": fname, "a": row["anchor"], "h": row["title"],
+                       "t": row["info"], "aliases": group["title"] + " " + row["section"]}
+
+
 def render_options(page):
     groups = json.loads(read("options.json"))
+    anchors = []
     images = {"options/pause.png"}
     fallback = []
     for group in groups:
@@ -27,6 +37,10 @@ def render_options(page):
                 first_rows[new[0]] = frame["file"]
                 printed.update(new)
         for idx, row in enumerate(group['items']):
+            if "anchor" in row:
+                anchors.append(f'<span class="opt-anchor" id="{escape(row["anchor"])}"></span>')
+            if "frame" in row and not any(i == idx for i, _ in group["frames"][row["frame"]]["rows"]):
+                raise ValueError(f"Selected frame does not show {row['key']}")
             if idx in first_rows:
                 path = 'img/options/' + first_rows[idx]
                 fallback.append(f'<dt><a class="opt-screen" href="{path}"><img src="{path}" '
@@ -57,6 +71,6 @@ def render_options(page):
     data = json.dumps(groups, separators=(',', ':')).replace('<', r'\u003c')
     panel = read('options.html').replace('<!-- OPTION_FALLBACK -->', ''.join(fallback))
     scripts = f'<script type="application/json" id="option-data">{data}</script><script>{read("options.js")}</script>'
-    page = page.replace('<!-- OPTION_EXPLORER -->', panel)
+    page = page.replace('<!-- OPTION_EXPLORER -->', ''.join(anchors) + panel)
     page = page.replace('</head>', '<style>' + read('options.css') + '</style></head>', 1)
     return page.replace('</body>', scripts + '</body>'), images

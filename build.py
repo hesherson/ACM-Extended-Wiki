@@ -23,7 +23,7 @@ from html import escape
 sys.dont_write_bytecode = True   # keep src/ free of __pycache__
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 from glossary_terms import TERMS
-from option_browser import render_options
+from option_browser import option_records, render_options
 from locale_build import write_languages
 from item_catalog import build_catalog
 from infusion_guide import render_infusion_guide
@@ -407,6 +407,8 @@ def index_page(slug, fname, title, body):
         recs.append({"p": title, "f": fname, "a": match.group(1), "h": match.group(2) + " infusion",
                      "t": re.sub(r"\s+", " ", text).strip()[:1500]})
     # Keep individual settings and push times discoverable beyond the section excerpt.
+    if slug == "settings":
+        recs.extend(option_records(title, fname))
     for match in re.finditer(r'<details\b(?=[^>]* id="([^"]+)")(?=[^>]* data-hardcore-setting=)[^>]*>(.*?)</details>', body, re.S):
         heading = re.search(r'<span class="dd-name">(.*?)</span>', match.group(2), re.S)
         if not heading:

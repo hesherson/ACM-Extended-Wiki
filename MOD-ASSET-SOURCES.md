@@ -12,6 +12,10 @@ The 22 WebP files in `src/img/game/` are 1920 × 1080 Arma 3 screenshots. CSS fo
 
 The [v1.5.0 B455 source](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) defines the procedures. The IV viewer reuses the original 15 frames of the 18G catheter.
 
+## B456 Circulation settings
+
+The four original 1920 × 1080 captures in `src/img/options/circulation1.png` through `circulation4.png` show the Server tab in [v1.5.0.1 (B456)](https://github.com/hesherson/ACM-Extended/tree/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a). The second view contains all nine new CPR settings. Row positions, scroll offsets and defaults come from the same session. The other addon screenshots are from B455.
+
 ## B455 menu captures
 
 The 1920 × 1080 PNG files in `src/img/menus/` show the game interface. Controlled scenarios on B455 produced these additional views.

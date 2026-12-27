@@ -7,11 +7,26 @@ import {chromium} from 'playwright';
 const root = resolve(import.meta.dirname,'..');
 const groups = JSON.parse(readFileSync(resolve(root,'src/options.json')));
 const records = groups.flatMap(g=>g.items);
+const frames = groups.flatMap(g=>g.frames);
+const circulation = groups.find(g=>g.slug==='circulation');
+// B456 circulation settings. The values come from circulation/XEH_preInit.sqf.
+// A checkbox starts on. Sliders also have a minimum and maximum preview.
+const cpr = [
+  ['CPR fatigue','On'],
+  ['Drain stamina during CPR','On'],
+  ['CPR stamina drain per minute','25%','0%','45%'],
+  ['CPR endurance (seconds)','180s','30s','600s'],
+  ['CPR recovery (seconds)','90s','10s','600s'],
+  ['CPR effectiveness at exhaustion','20%','0%','100%'],
+  ['Limit CPR by medical qualification','On'],
+  ['CPR quality multiplier','100%','0%','200%'],
+  ['Minimum CPR quality','50%','0%','100%']
+];
 assert.equal(groups.length,10);
-assert.equal(records.length,341);
-assert.equal(new Set(records.map(r=>r.key)).size,341);
+assert.equal(records.length,350);
+assert.equal(new Set(records.map(r=>r.key)).size,records.length);
 assert.equal(records.filter(r=>r.detail).length,21);
-assert.equal(groups.flatMap(g=>g.frames).length,39);
+assert.equal(new Set(frames.map(f=>f.file)).size,frames.length);
 for (const g of groups) {
   const seen = new Set();
   for (const {file,rows} of g.frames) {
@@ -190,15 +205,64 @@ try {
     assert.equal(await el('input').inputValue(),'');
     await el('search').fill('zzzzxyz');
     assert.match(await el('matches').textContent(), /No matching/);
-    const newOptions = page.locator('tr[data-option-group]');
-    assert.equal(await newOptions.count(),9);
-    await el('search').fill('CPR endurance');
-    const match = el('matches').getByRole('option').first();
-    assert.equal(await match.evaluate(el => el.firstChild.textContent),'CPR endurance (seconds)');
-    await el('search').press('Enter');
-    await page.waitForSelector('#cpr-endurance:target');
-    assert.match(await page.locator('#cpr-endurance').textContent(),/180s/);
-    assert(await page.locator('#cpr-endurance').evaluate(row => document.activeElement === row));
+    // Each search must activate the actual screenshot and its preview, including
+    // when the selected option is visible on more than one captured frame.
+    for (const [title,initial,min,max] of cpr) {
+      await search(title);
+      assert.equal(await el('category').inputValue(),circulation.slug);
+      assert.equal(await el('section').textContent(),'Cardiac arrest & CPR');
+      assert.equal(await el('setting').textContent(),title);
+      const index = circulation.items.findIndex(row=>row.title===title);
+      const frame = circulation.frames[Number(await el('page').inputValue())-1];
+      assert.equal(frame.file,'circulation2.png','Open the frame that shows all nine CPR settings together');
+      assert(frame.rows.some(([i])=>i===index),title+' missing from '+frame.file);
+      assert.equal(await el('photo').locator('img').getAttribute('src'),'img/options/'+frame.file+'?build=B456');
+      assert.equal(await light.getAttribute('data-row'),String(index));
+      assert.equal(await el('text').textContent(),circulation.items[index].info);
+      assert.deepEqual(await el('meta').locator('span').allTextContents(),['Default '+initial,'Server or Mission']);
+      assert.equal(await el('val').textContent(),initial);
+      // Exercise the real tap and click targets as well as keyboard search.
+      if (width===390 || width===1440) {
+        const selectRow = async row => width===390 ? row.tap() : row.click();
+        await selectRow(el('targets').locator('[data-row][aria-pressed=false]').first());
+        assert.notEqual(await el('setting').textContent(),title);
+        await selectRow(el('targets').getByRole('button',{name:title,exact:true}));
+        await shown();
+        assert.equal(await el('setting').textContent(),title);
+      }
+      const input = el('input');
+      assert.equal(await input.getAttribute('aria-label'),'Preview '+title);
+      assert(await el('reset').isDisabled());
+      if (min===undefined) {
+        assert(await input.isChecked());
+        await input.uncheck();
+        assert.equal(await el('val').textContent(),'Off');
+      } else {
+        await input.press('Home');
+        assert.equal(await el('val').textContent(),min);
+        await input.press('End');
+        assert.equal(await el('val').textContent(),max);
+      }
+      await el('reset').click();
+      assert.equal(await el('val').textContent(),initial);
+      assert(await el('reset').isDisabled());
+    }
+    // Fatigue is visible at the bottom of the first view as well.
+    await el('back').click();
+    await shown();
+    const fatigue = el('targets').getByRole('button',{name:'CPR fatigue',exact:true});
+    if (width===390) await fatigue.tap();
+    else await fatigue.click();
+    await shown();
+    assert.equal(await el('setting').textContent(),'CPR fatigue');
+    assert.equal(await el('page').inputValue(),'1');
+    await page.locator('#cpr-endurance a').click();
+    await page.waitForSelector('#opt-targets [aria-pressed=true][aria-label="CPR endurance (seconds)"]');
+    await shown();
+    await page.goto(url+'#opt-cpr-fatigue');
+    await page.reload();
+    await page.waitForSelector('#opt-targets [aria-pressed=true][aria-label="CPR fatigue"]');
+    await shown();
     await search('ACME_hc_chestSeal');
     await el('detail').click();
     await page.waitForFunction(()=>document.querySelector('#hardcore-chest-seals').open,null,{timeout:3500});
@@ -210,8 +274,10 @@ try {
   await plain.goto(url+'#where-to-find-an-option');
   await plain.locator('.option-guide noscript summary').first().tap();
   await plain.locator('.option-guide noscript dd').first().waitFor({timeout:3500});
-  assert.equal(await plain.locator('.option-guide noscript dd').count(),341);
-  assert.equal(await plain.locator('.option-guide noscript img').count(),39);
+  assert.equal(await plain.locator('.option-guide noscript dd').count(),records.length);
+  assert.equal(await plain.locator('.option-guide noscript img').count(),frames.length);
+  const labels = await plain.locator('.option-guide noscript dt').allTextContents();
+  for (const [title] of cpr) assert(labels.includes('Cardiac arrest & CPR > '+title),title);
   await plain.close();
   console.log('All settings and screenshots available without JavaScript');
 } finally {await b.close();}

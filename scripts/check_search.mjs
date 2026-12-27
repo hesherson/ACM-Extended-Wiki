@@ -17,6 +17,8 @@ queries.push(
   {query:'pressure bandage vs elastic wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
   {query:'bandage vs wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
   {query:'fentanly', href:'medications.html#d-fentanyl'},
+  {query:'CPR stamina drain per minute', href:'settings.html#opt-cpr-stamina-rate'},
+  {query:'CPR endurance', href:'settings.html#opt-cpr-endurance'},
   {query:'circuit disconnect', href:'troubleshooting.html#ventway-alarms'},
   {query:'TQ', href:'bleeding.html#hemorrhage-classes'}
 );
