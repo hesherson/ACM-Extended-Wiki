@@ -1,0 +1,65 @@
+/* The center stays clear at every width. Only the surrounding gear moves. */
+.home-drift,.home-motion {display:none}
+@media screen {
+  .start-page {position:relative;isolation:isolate}
+  .start-page.ready .home-drift {
+    position:absolute;display:block;inset:0 calc(-1 * clamp(1.55rem,3vw,3.15rem));z-index:-1;
+    overflow:clip;pointer-events:none;user-select:none;opacity:1;transition:opacity .48s ease;
+    background:radial-gradient(ellipse at 50% 49%,rgba(var(--accent-rgb),.067),transparent 68%)
+  }
+  .home-drift img {
+    --size:12%;position:absolute;left:var(--x);top:var(--y);display:block;
+    width:min(var(--size),24svh);height:auto;aspect-ratio:1;object-fit:contain;
+    margin:0;border:0;opacity:var(--ink,.26);filter:grayscale(.66) saturate(.62);
+    animation:float-gear var(--period,22s) ease-in-out var(--offset,-3s) alternate infinite;
+    transform:translate(-50%,-50%) rotate(var(--angle));transform-origin:50% 50%
+  }
+  .home-drift img:nth-child(1) {--x:14%;--y:21%;--size:15%;--angle:-19deg;--period:17s;--offset:-9s;--ink:.40}
+  .home-drift img:nth-child(2) {--x:46%;--y:9%;--size:11%;--angle:63deg;--period:14s;--ink:.21}
+  .home-drift img:nth-child(3) {--x:83%;--y:19%;--size:17%;--angle:22deg;--period:22s;--offset:-6s;--ink:.36}
+  .home-drift img:nth-child(4) {--x:91%;--y:65%;--size:8%;--angle:24deg;--period:12s;--offset:-1s}
+  .home-drift img:nth-child(5) {--x:60%;--y:85%;--size:12%;--angle:18deg;--period:17s;--offset:-4s;--ink:.42}
+  .home-drift img:nth-child(6) {--x:20%;--y:80%;--size:16%;--angle:-16deg;--period:21s;--offset:-18s;--ink:.38}
+  .home-drift img:nth-child(7) {--x:4%;--y:55%;--size:10%;--angle:26deg;--period:16s;--offset:-7s}
+  .home-drift img:nth-child(8) {--x:72%;--y:70%;--size:9%;--angle:71deg;--period:14s;--offset:-6s;--ink:.19}
+  .motion-marks {position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.38;
+    animation:drift-marks 19s ease-in-out infinite alternate}
+  .start-page:has(.question-box:focus-within) .home-drift {opacity:.28}
+  .start-page:is(.motion-paused,.out-of-view,:has(.question-box:focus-within)) .home-drift * {animation-play-state:paused}
+  .home-motion:not([hidden]) {position:absolute;right:0;bottom:1.5rem;display:grid;place-items:center;
+    width:2.75rem;height:2.75rem;border:0;background:none;color:var(--muted);cursor:pointer}
+  .home-motion:is(:hover,:focus-visible) {background:var(--panel-bg);color:var(--link-ink)}
+  .motion-paused .pause-mark,.start-page:not(.motion-paused) .play-mark {display:none}
+  .night .start-page .home-drift {background:none}
+  .night .home-drift img {filter:grayscale(1) sepia(1) saturate(5) hue-rotate(315deg) brightness(.64)}
+}
+@keyframes float-gear {
+  0% {transform:translate(-58%,-60%) rotate(calc(var(--angle) - 8deg))}
+  48% {transform:translate(-43%,-45%) rotate(calc(var(--angle) + 2deg))}
+  100% {transform:translate(-60%,-34%) rotate(calc(var(--angle) + 12deg))}
+}
+@keyframes drift-marks {
+  from {transform:translate(-1%,1%)}
+  to {transform:translate(2%,-3%)}
+}
+@media screen and (max-width:1299px) {
+  .home-drift img:nth-child(7) {display:none}
+  .home-drift img:nth-child(4) {--y:74%}
+}
+@media screen and (max-width:819px) {
+  .start-page.ready .home-drift {inset-inline:calc(-1 * clamp(1rem,4vw,1.75rem))}
+  .home-drift img:nth-child(1) {--size:23%;--x:16%}
+  .home-drift img:nth-child(2) {--size:15%}
+  .home-drift img:nth-child(3) {--size:25%;--x:80%;--y:23%}
+  .home-drift img:nth-child(4) {--size:14%;--x:83%;--y:73%}
+  .home-drift img:nth-child(5) {--size:18%;--x:53%;--y:85%}
+  .home-drift img:nth-child(6) {--size:25%;--x:19%;--y:72%}
+  .home-drift img:nth-child(8) {display:none}
+  .home-motion:not([hidden]) {bottom:.8rem}
+}
+@media screen and (max-height:565px) {
+  .home-drift img:nth-child(2),.home-drift img:nth-child(5) {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .home-drift,.home-drift * {animation:none!important;transition:none!important}
+}

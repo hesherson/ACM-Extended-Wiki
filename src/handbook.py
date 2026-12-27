@@ -22,13 +22,14 @@ NAV_LABELS = {
     'ov_circ': 'Rhythm treatment', 'bleeding': 'Bleeding and shock', 'ov_bleeding': 'Resuscitation',
     'ov_access': 'Calculate flow', 'tbi': 'Traumatic brain injury', 'settings': 'Addon options',
 }
-SHORTCUTS = {'index': 'Home', 'medications': 'Medications', 'quick-reference': 'Charts', 'glossary': 'Glossary', 'items': 'Items'}
+SHORTCUTS = {'index': 'Home', 'medications': 'Medications', 'quick-reference': 'Charts', 'glossary': 'Glossary', 'items': 'Items', 'troubleshooting': 'Troubleshooting'}
 
 
 ICONS = {
     'index': 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
     'medications': 'M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM8.5 8.5l7 7',
     'quick-reference': 'M4 3h16v18H4ZM4 9h16M4 15h16M10 9v12',
+    'troubleshooting': 'M4 5v5a5 5 0 0 0 10 0V5M3 5h3m6 0h3M9 15v1a5 5 0 0 0 10 0v-4m0 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
     'items': 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5ZM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5',
     'glossary': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
 }

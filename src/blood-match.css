@@ -1,0 +1,60 @@
+/* Compact controls, with no inferred casualty type on entry. */
+.blood-match {margin:1.15rem 0;max-width:45rem;container-type:inline-size}
+.blood-reference dl {margin:.35rem 0}
+.blood-reference dl > div {display:flex;padding:.2rem 0}
+.blood-reference dt {font-weight:700;min-width:4rem}
+.blood-reference dd {margin:0}
+.blood-match.is-ready .blood-reference {display:none}
+.blood-match .blood-picker fieldset {margin:0 0 .8rem;padding:0;border:0;min-inline-size:0}
+.blood-picker legend {
+  padding:0;margin:0 0 .4rem;color:var(--label);
+  font:650 .94rem/1.35 var(--label-face);letter-spacing:.04em;text-transform:uppercase
+}
+.blood-options {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.4rem}
+.blood-options label {display:block;position:relative;cursor:pointer;margin:0}
+.blood-options label input {
+  opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:inherit
+}
+.blood-options label > span {
+  display:flex;justify-content:center;align-items:center;gap:.08rem;min-height:2.75rem;pointer-events:none;
+  background:var(--panel-bg);color:var(--heading);border:1px solid var(--control-edge);
+  padding:.18rem 0;position:relative;font:800 1.1rem/1 var(--title-face);box-sizing:border-box
+}
+.blood-options label > span:has(img) {
+  flex-direction:column;padding:.34rem 0 .5rem;gap:.25rem;
+  border-color:transparent;font:650 1rem/1 var(--label-face)
+}
+.blood-options label img {display:block;width:2.25rem;height:2.25rem;object-fit:contain;margin:0;padding:0;border:0}
+.blood-picker fieldset:disabled label {cursor:default}
+.blood-picker fieldset:disabled label > span,
+.blood-options label[data-match="no"] > span {color:var(--muted)}
+.blood-picker fieldset:disabled img,.blood-options label[data-match="no"] img {opacity:.45}
+.blood-options label[data-match="yes"] > span {color:var(--link-ink);background:var(--active-bg);border-color:var(--accent)}
+.blood-options label[data-match="yes"] > span::before {
+  content:"";position:absolute;top:.38rem;right:.42rem;width:.27rem;height:.54rem;
+  border:solid currentColor;border-width:0 .12rem .12rem 0;transform:rotate(45deg)
+}
+.blood-options label:hover input:enabled + span {background:var(--raised-bg);border-color:var(--accent)}
+.blood-options label input:checked + span,
+.blood-options label:hover input:checked + span {color:var(--page-bg);background:var(--accent);border-color:var(--accent)}
+.blood-options label[data-match="no"] input:checked + span {background:var(--danger);border-color:var(--danger)}
+.blood-options label input:checked + span img {opacity:1}
+.blood-options label input:focus-visible + span {outline:2px solid var(--heading);outline-offset:2px}
+.blood-picker output {display:block;font-weight:600;color:var(--heading);line-height:1.4;min-height:1.4em}
+.blood-picker output[data-match="no"] {color:var(--bad-ink)}
+.blood-picker output[data-match="yes"] {color:var(--link-ink)}
+@container (max-width: 33rem) {
+  .blood-options {grid-template-columns:repeat(4,minmax(0,1fr));gap:.32rem}
+  .blood-options label > span:has(img) {padding:.25rem 0 .35rem}
+  .blood-options label img {width:1.85rem;height:1.85rem}
+  .blood-picker output {min-height:2.8em}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .blood-options label > span {transition:background-color .14s,color .14s,border-color .14s}
+  .blood-options label img {transition:opacity .14s}
+}
+@media print {
+  .blood-match .blood-picker {display:none}
+  .blood-match.is-ready .blood-reference {display:block}
+  .blood-match {break-inside:avoid;container-type:normal}
+}

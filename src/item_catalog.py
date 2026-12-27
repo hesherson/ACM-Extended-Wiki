@@ -1,4 +1,4 @@
-"""Build the offline item directory and its entries in the shared search index."""
+"""Render the B455 inventory, detail viewer and shared search records."""
 from html import escape
 import json
 from pathlib import Path
@@ -11,7 +11,34 @@ def anchor(title):
     return "item-" + re.sub("[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
-def card(item, sources, keys):
+def source_options(sources):
+    """Keep the full game location as the value for filtering and links."""
+    categories = {group: [] for group in (
+        "ACE Arsenal", "Medical chests", "Supply crates", "Eden",
+        "Mission equipment", "Prepared items"
+    )}
+    for name in sorted(sources):
+        label = name.split(" > ")[-1]
+        if name.startswith("ACE Arsenal"):
+            group = "ACE Arsenal"
+        elif name.startswith("Medical Chest "):
+            group = "Medical chests"
+            label = name.removeprefix("Medical Chest ")
+        elif name.endswith("Supply Crate"):
+            group = "Supply crates"
+            label = name.removesuffix(" Supply Crate")
+        elif name.startswith("Eden"):
+            group = "Eden"
+        elif name.startswith(("Zeus", "Mission", "Talon", "Blood Fridge")):
+            group = "Mission equipment"
+        else:
+            group = "Prepared items"
+        categories[group].append(f'<option value="{escape(name)}">{escape(label)}</option>')
+    return "".join(f'<optgroup label="{group}">{"".join(values)}</optgroup>'
+                   for group, values in categories.items() if values)
+
+
+def item_row(item, sources, keys, titles):
     title = item["title"]
     options = []
     for variant in item["variants"]:
@@ -32,73 +59,97 @@ def card(item, sources, keys):
             raise ValueError(f"Missing inventory: {stock}")
         options.append(
             f'<option value="{escape(key)}" data-src="{escape(image)}" '
-            f'data-places="{escape("|".join(locations))}" data-stock="{escape(stock)}">'
-            f'{escape(name)}</option>'
+            f'data-places="{escape("|".join(locations))}" data-stock="{escape(stock)}" '
+            f'data-note="{escape(variant.get("note", ""))}">{escape(name)}</option>'
         )
     first = item["variants"][0]
     visual = " is-photo" if not first["image"].startswith("img/items/") else ""
     guide = item.get("guide", "")
-    return f'''<div class="item-slot" id="{anchor(title)}">
+    if guide and ("#" not in guide or not item.get("guideTitle")):
+        raise ValueError(f"Link {title} directly to a named guide section")
+    fallback = item.get("alternative")
+    extra = ""
+    if fallback:
+        if fallback["title"] not in titles or fallback["title"] == title:
+            raise ValueError(f"Invalid alternative for {title}")
+        extra = (f' data-alternate="{anchor(fallback["title"])}"'
+                 f' data-difference="{escape(fallback["difference"])}"')
+    return f'''<li class="item-slot" id="{anchor(title)}"{extra}>
 <button type="button" class="item-card" aria-haspopup="dialog" data-tags="{escape(item.get('tags', ''))}">
-<span class="item-art{visual}"><img src="{first['image']}" width="96" height="96" loading="lazy" alt=""></span>
+<span class="item-art{visual}"><img src="{first['image']}" width="64" height="64" loading="lazy" alt=""></span>
 <span class="item-copy"><strong>{escape(title)}</strong>
-<span class="item-use">{escape(item['use'])}</span>
-<span class="item-place">{escape(first['where'][0])}</span></span>
+<span class="item-use">{escape(item['use'])}</span></span>
+<span class="item-place">{escape(first['where'][0])}</span>
 </button>
 <template>{"".join(options)}</template>
-{f'<a hidden href="{escape(guide)}">Open guide</a>' if guide else ''}
-</div>'''
+{f'<a hidden href="{escape(guide)}">{escape(item["guideTitle"])}</a>' if guide else ''}
+</li>'''
+
+
+def detail_panel(second=False):
+    """Fields align across both sides. Keep the first panel's stable IDs."""
+    prefix = "item-other-" if second else "item-"
+    side = "Second" if second else "First"
+    return f'''<section id="{prefix}panel" class="item-panel" aria-labelledby="{prefix}title"{" hidden" if second else ""}>
+<label class="item-picker item-switch"><select id="{prefix}choice" aria-label="{side} item"></select></label>
+<div class="item-preview"><img alt=""></div>
+<div class="item-identity"><h2 id="{prefix}title"></h2>
+<span id="{prefix}name"></span>
+<label class="item-picker"><select id="{prefix}variant" aria-label="{'Second item' if second else 'Item'} variant"></select></label></div>
+<div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
+<div class="item-links"><a id="{prefix}guide"></a><button type="button" id="{prefix}stock">View contents</button></div>
+<div><h3>Where to find it</h3><ul id="{prefix}places"></ul></div>
+<div id="{prefix}alternative" class="item-alternate"><h3>Alternative</h3><button type="button"></button><p></p></div>
+</section>'''
 
 
 def build_catalog():
     groups = json.loads((SRC / "items.json").read_text(encoding="utf-8"))
     sources = {place for group in groups.values() for item in group
                for variant in item["variants"] for place in variant["where"]}
+    titles = {item["title"] for group in groups.values() for item in group}
     keys = set()
     records = [dict(p="Items", f="items.html", a="", h="Items",
                     t="Pictures, uses and locations of equipment and supplies.",
                     aliases="inventory gear arsenal equipment catalog")]
     sections = []
     for group, items in groups.items():
-        cards = []
+        rows = []
         for item in items:
             title = item["title"]
-            cards.append(card(item, sources, keys))
+            rows.append(item_row(item, sources, keys, titles))
             records.append(dict(p="Items", f="items.html", a=anchor(title), h=title,
                                 t=item["use"] + " " + item["variants"][0]["where"][0],
                                 aliases=item.get("tags", "")))
-        sections.append(f'<section class="item-group"><h2>{escape(group)}</h2>'
-                        f'<div class="item-grid">{"".join(cards)}</div></section>')
-
-    def options(values):
-        return "".join(f'<option>{escape(text)}</option>' for text in values)
+        primary = {item["variants"][0]["where"][0] for item in items}
+        common = escape(primary.pop()) if len(primary) == 1 else ""
+        sections.append(f'<section class="item-group"><div class="item-section-head">'
+                        f'<h2>{escape(group)}</h2><span>{common}</span></div>'
+                        f'<ul class="item-list">{"".join(rows)}</ul></section>')
+    choices = "".join(f'<option>{escape(text)}</option>' for text in groups)
 
     return f'''<h1>Items</h1>
-<p class="item-intro">In <b>ACE Arsenal</b>, select a uniform, vest or backpack to see <b>Medical Items</b>. Select an item below for sizes and supply locations.</p>
+<p class="item-intro">In <b>ACE Arsenal</b>, select a uniform, vest or backpack to see <b>Medical Items</b>.</p>
 <div class="item-tools" role="search" aria-label="Items">
 <div class="item-controls">
 <label class="item-query"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
 <input id="item-search" aria-label="Search items" type="search" autocomplete="off" placeholder="Search by name or use"></label>
-<label class="item-picker"><select id="item-group" aria-label="Category"><option value="">All categories</option>{options(groups)}</select></label>
-<label class="item-picker"><select id="item-source" aria-label="Location"><option value="">All locations</option>{options(sorted(sources))}</select></label>
+<label class="item-picker"><select id="item-group" aria-label="Category"><option value="">All categories</option>{choices}</select></label>
+<label class="item-picker"><select id="item-source" aria-label="Location"><option value="">All locations</option>{source_options(sources)}</select></label>
 </div>
 <div class="item-feedback"><output id="item-count" aria-live="polite">{len(records)-1} items</output>
-<button type="button" id="item-reset" hidden>Clear filters</button></div>
+<button type="button" id="item-reset" hidden>Clear filters</button>
+<button type="button" id="item-compare" aria-haspopup="dialog">
+<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 3h7v14H1zM12 3h7v14h-7z"/></svg>Compare</button></div>
 </div>
-<p id="item-empty" hidden>No items match these filters.</p>
+<p id="item-empty" hidden>No items match. Try a shorter name or clear the filters.</p>
+<p id="item-origin" hidden></p>
+<ul id="item-results" class="item-list" hidden></ul>
 {"".join(sections)}
-<dialog id="item-detail" aria-labelledby="item-title">
-<div class="item-overlay">
+<dialog id="item-detail" aria-label="Equipment details">
+<div class="item-bar">
+<button type="button" id="item-mode" aria-pressed="false">Compare items</button>
 <button class="item-close" type="button" aria-label="Close" autofocus><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-<div class="item-preview"><img alt=""></div>
-<div class="item-description">
-<h2 id="item-title"></h2>
-<p id="item-purpose"></p>
-<span class="item-label" id="item-inventory">In game</span>
-<label class="item-picker"><select id="item-variant" aria-label="Item variant"></select></label>
-<span id="item-name"></span>
-<span class="item-label">Where to find it</span>
-<ul id="item-places"></ul>
-<a id="item-guide">Open guide</a>
-<button type="button" id="item-stock">View contents</button>
-</div></div></dialog>''', records
+</div>
+<div class="item-view">{detail_panel()}{detail_panel(True)}</div>
+</dialog>''', records

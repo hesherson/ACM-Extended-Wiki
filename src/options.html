@@ -2,38 +2,44 @@
   <div class="opt-bar">
     <div class="opt-find">
       <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
-      <input type="search" id="opt-search" placeholder="Find a setting" aria-label="Find a setting across all addons" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="opt-matches" aria-autocomplete="list">
+      <input type="search" id="opt-search" placeholder="Search" aria-label="Find a setting across all addons" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="opt-matches" aria-autocomplete="list">
       <div id="opt-matches" role="listbox" aria-label="Matching settings" hidden></div>
     </div>
     <select id="opt-category" aria-label="Addon"></select>
   </div>
-  <div class="opt-viewport" id="opt-view">
-    <div class="opt-screen">
-      <div id="opt-photo"></div>
-      <div id="opt-targets" role="group" aria-label="Select a setting in the screenshot"></div>
+  <div class="opt-stage">
+    <div class="opt-game">
+      <div class="opt-viewport" id="opt-view">
+        <div class="opt-screen">
+          <div id="opt-photo"></div>
+          <div id="opt-targets" role="group" aria-label="Select a setting in the screenshot"></div>
+        </div>
+      </div>
+      <div class="opt-nav">
+        <button type="button" id="opt-back" aria-label="Previous view"><i></i></button>
+        <output id="opt-count" for="opt-page"></output>
+        <input id="opt-page" type="range" min="1" value="1" step="1" aria-label="Screenshot within this addon">
+        <button type="button" id="opt-next" aria-label="Next view"><i></i></button>
+        <button type="button" id="opt-zoom" aria-controls="opt-view" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7V1h6m6 0h6v6m0 6v6h-6m-6 0H1v-6"/></svg><span>Enlarge</span></button>
+      </div>
     </div>
-  </div>
-  <div class="opt-nav">
-    <button type="button" id="opt-back" aria-label="Previous view"><i></i></button>
-    <output id="opt-count" for="opt-page"></output>
-    <input id="opt-page" type="range" min="1" value="1" step="1" aria-label="Screenshot within this addon">
-    <button type="button" id="opt-next" aria-label="Next view"><i></i></button>
-    <button type="button" id="opt-zoom" aria-controls="opt-view" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7V1h6m6 0h6v6m0 6v6h-6m-6 0H1v-6"/></svg><span>Enlarge</span></button>
-  </div>
-  <div id="opt-help" hidden role="status"><button type="button">Close</button><b></b><p></p></div>
-  <div class="opt-info">
-    <div id="opt-section"></div>
-    <div aria-live="polite" aria-atomic="true">
-      <button id="opt-setting" type="button" aria-expanded="false" aria-controls="opt-choices"></button>
-      <div id="opt-choices" hidden></div>
-      <p id="opt-text"></p>
-    </div>
-    <div id="opt-meta"></div>
-    <a id="opt-detail" hidden>Compare Off and On</a>
-    <div class="opt-example">
-      <div><label for="opt-input">Wiki preview</label><output for="opt-input" id="opt-val"></output></div>
-      <div id="opt-control"></div>
-      <button type="button" id="opt-reset">Reset</button>
+    <div class="opt-inspector">
+      <div id="opt-help" hidden role="status"><button type="button">Close</button><b></b><p></p></div>
+      <div class="opt-info">
+        <div id="opt-section"></div>
+        <div aria-live="polite" aria-atomic="true">
+          <button id="opt-setting" type="button" aria-expanded="false" aria-controls="opt-choices"></button>
+          <div id="opt-choices" hidden></div>
+          <div id="opt-meta"></div>
+          <p id="opt-text"></p>
+        </div>
+        <a id="opt-detail" hidden>Compare Off and On</a>
+        <div class="opt-example">
+          <div><label for="opt-input">Wiki preview</label><output for="opt-input" id="opt-val"></output></div>
+          <div id="opt-control"></div>
+          <button type="button" id="opt-reset">Reset</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

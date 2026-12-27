@@ -47,36 +47,35 @@
     background:var(--accent);transform:translateY(-50%)
   }
   :is(.main .med-add,.main.comparing .med-identity):has(select:open)::after {transform:translateY(-50%) rotate(180deg)}
+  /* One reading order and one value column, including dose and route. */
   .main.directory-ready .med-card-grid>.drug>.med-facts {
-    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;grid-template-rows:none;margin:0 0 1rem
+    display:grid;grid-template-columns:minmax(0,1fr);gap:0;grid-template-rows:none;margin:0 0 .8rem
   }
   .main.directory-ready .med-card-grid .med-fact {
-    grid-column:1/-1;display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.88rem;
-    align-items:baseline;margin:0;padding:.83rem 0;border:0;min-width:0
+    grid-column:1/-1;display:grid;grid-template-columns:7.45rem minmax(0,1fr);gap:1rem;
+    align-items:baseline;margin:0;padding:.59rem 1rem;border:0;min-width:0
   }
   .main.directory-ready .med-card-grid .med-fact dt {
-    color:var(--label);
-    font:650 .86rem/1.4 var(--label-face);letter-spacing:.055em;text-transform:uppercase
+    color:var(--label);font:650 .87rem/1.4 var(--label-face);letter-spacing:.05em;text-transform:uppercase
   }
-  .main.directory-ready .med-card-grid .med-fact dd {font:420 1.045rem/1.48 Roboto,sans-serif;text-wrap:pretty;min-width:0}
-  .main.directory-ready .med-card-grid .med-fact:first-child {padding:1.14rem 0 1.25rem}
-  .main.directory-ready .med-card-grid .med-fact:first-child dd {color:var(--heading);font-size:1.1rem}
-  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {
-    grid-column:auto;display:block;background:var(--panel-bg);border:0;padding:1rem 1.3rem 1.14rem
+  .main.directory-ready .med-card-grid .med-fact dd {
+    font:410 1.035rem/1.5 Roboto,sans-serif;text-wrap:pretty;min-width:0;max-width:66ch
   }
-  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) dt {margin-bottom:.36rem}
+  .main.directory-ready:not(.comparing) .med-fact {box-shadow:inset 2px 0 var(--rule-2)}
+  .main.directory-ready:not(.comparing) .med-fact:nth-child(2) {
+    box-shadow:inset 3px 0 var(--accent);background:var(--active-bg);padding-block:.75rem
+  }
   .main.directory-ready .med-card-grid .med-fact:nth-child(2) dd {
-    font-size:1.18rem;line-height:1.4;font-weight:640;color:var(--heading)
+    font-size:1.14rem;line-height:1.42;font-weight:650;color:var(--heading)
   }
-  .main .med-fact .dose-note {display:block;font-size:.96rem;font-weight:400;color:var(--text);margin-top:.36rem}
+  .main .med-fact .dose-note {display:block;font-size:.96rem;font-weight:400;color:var(--text);margin-top:.25rem}
   .main .med-fact .dose-note b {font-weight:620}
-  .main.directory-ready .med-card-grid .med-fact:nth-child(3) dd {font-weight:510;color:var(--heading)}
-  .main.directory-ready .med-card-grid .med-fact:nth-child(6) {border:0;margin-top:.7rem}
-  .main.directory-ready:not(.comparing) .med-fact:nth-child(2) {box-shadow:inset 3px 0 var(--accent)}
-  .main.directory-ready:not(.comparing) .med-fact:nth-child(4) {box-shadow:inset 3px 0 var(--rule-2)}
-  .main .med-fact .route-peaks li strong {font:590 .94em/1.45 var(--label-face);color:var(--label)}
+  .main.directory-ready .med-card-grid .med-fact:is(:first-child,:nth-child(3)) dd {font-weight:510;color:var(--heading)}
+  .main.directory-ready .med-card-grid .med-fact :is(.route-peaks,.route-names) {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:.23rem
+  }
+  .main .med-fact .route-peaks li strong {font:590 .94em/1.45 var(--label-face);color:var(--label);min-width:3.5rem}
   .main .med-fact .route-peaks li span {font-variant-numeric:tabular-nums;color:var(--heading);font-weight:540}
-  .main.directory-ready:not(.comparing) .med-fact:nth-child(n+2):nth-child(-n+5) dd {padding-inline-start:.8rem}
   .main.directory-ready:not(.comparing) .med-identity .med-vial {background:var(--panel-bg);padding:.44rem}
 }
 @media screen and (max-width:980px),(min-width:1200px) and (max-width:1290px) {
@@ -89,20 +88,10 @@
     display:grid;grid-template-columns:minmax(0,1fr);gap:1.07rem;padding-bottom:1rem
   }
   .main .med-add .drug-select {width:100%}
-  .main.directory-ready .med-card-grid>.drug>.med-facts {grid-template-columns:minmax(0,1fr)}
-  .main.directory-ready .med-card-grid .med-fact,
-  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {
-    grid-column:1/-1;display:block;padding:.82rem 0;box-shadow:none
-  }
-  .main.directory-ready .med-card-grid .med-fact:first-child {padding:.2rem 0 1rem;border:0}
-  .main.directory-ready .med-card-grid .med-fact dt {margin:0 0 .28rem;font-size:.83rem}
-  .main.directory-ready .med-card-grid .med-fact dd,.main.directory-ready .med-card-grid .med-fact:first-child dd {
-    font-size:1rem;padding-inline-start:.8rem
-  }
-  .main.directory-ready .med-card-grid .med-fact:nth-child(n+2):nth-child(-n+5) {padding:.7rem .9rem}
-  .main.directory-ready .med-card-grid .med-fact:nth-child(2) {border:0;padding-top:1rem}
-  .main.directory-ready .med-card-grid .med-fact:nth-child(2) dd {font-size:1.1rem}
-  .main.directory-ready .med-card-grid .med-fact:nth-child(6) {margin-top:.4rem}
+  .main.directory-ready .med-card-grid .med-fact {display:block;padding:.49rem .7rem}
+  .main.directory-ready .med-card-grid .med-fact dt {margin:0 0 .14rem;font-size:.84rem}
+  .main.directory-ready:not(.comparing) .med-card-grid .med-fact dd {font-size:1rem;padding-inline-start:.72rem}
+  .main.directory-ready:not(.comparing) .med-card-grid .med-fact:nth-child(2) dd {font-size:1.1rem}
   .main.directory-ready .med-foot {margin-bottom:1.45rem}
 }
 

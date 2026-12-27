@@ -123,17 +123,7 @@
       "title": "Assessment",
       "sections": [
         "assessment-priorities",
-        "pupil-findings",
-        "acute-and-structural-injury"
-      ]
-    },
-    {
-      "id": "brain-perfusion",
-      "title": "Brain perfusion",
-      "sections": [
-        "icp-and-brain-perfusion",
-        "autoregulation-and-autonomic-tone",
-        "tbi-and-junctional-bleeding"
+        "pupil-findings"
       ]
     },
     {
@@ -141,8 +131,18 @@
       "title": "Care and recovery",
       "sections": [
         "positioning-treatment-and-transport",
+        "tbi-and-junctional-bleeding",
+        "recovery-and-persistent-injury"
+      ]
+    },
+    {
+      "id": "brain-perfusion",
+      "title": "Brain perfusion",
+      "sections": [
+        "icp-and-brain-perfusion",
+        "acute-and-structural-injury",
         "pressure-and-recovery-gates",
-        "recovery-and-persistent-injury",
+        "autoregulation-and-autonomic-tone",
         "progression-timing"
       ]
     }

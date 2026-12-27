@@ -1,0 +1,74 @@
+"""Release checks for the visible guide. Exclude code samples and search data."""
+from html import unescape
+from pathlib import Path
+import json
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+SRC = ROOT / "src"
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def plain(text):
+    return " ".join(unescape(re.sub(r"<[^>]*>", "", text)).split())
+
+
+def require(test, error):
+    if not test:
+        raise ValueError(error)
+
+
+for name in ("README.md", "AGENTS.md"):
+    require("DESIGN.md" in read(ROOT / name), f"{name} must link the standard")
+require((ROOT / "DESIGN.md").is_file(), "Missing design and writing standard")
+
+pages = {}
+version = re.search(r'<p class="lede">(v[\d.]+ \(B\d+\))</p>', read(SRC / "content/index.html"))[1]
+removed = re.compile(
+    r"[\u2190-\u21ff\u2794\u279c\u27a1]|high and tight|Arma 3|BATDOK|"
+    r"\bAAJT S\b|\bHPMK I\b|\bPlasmaLyte\b(?!-A)", re.I)
+actions = 0
+for page in sorted(DOCS.glob("*.html")):
+    html = read(page)
+    require(f'<span class="ver">{version}</span>' in html, f"{page.name}: missing sidebar build")
+    article = re.search(r"<main\b[^>]*>(.*?)</main>", html, re.S)[1]
+    article = re.sub(r"<(script|style|pre|code)\b[^>]*>.*?</\1>", "", article, flags=re.S)
+    pages[page.name] = article
+    match = removed.search(plain(article))
+    if match:
+        raise ValueError(f"{page.name}: check wording {match[0]!r}")
+    for heading in re.findall(r"<h[1-4]\b[^>]*>(.*?)</h[1-4]>", article, re.S):
+        require("?" not in plain(heading), f"{page.name}: use a descriptive heading")
+    for action in re.findall(r'<span class="game-action"[^>]*>(.*?)</span>', article, re.S):
+        actions += 1
+        require(re.fullmatch(r"\[[^\[\]]+\]", plain(action)), f"{page.name}: check brackets on {action}")
+    for tag in re.findall(r'<img\b[^>]*\bsrc="[^"]+"[^>]*>', article):
+        for attr in ("width", "height"):
+            require(re.search(rf'\s{attr}="[1-9]\d*"', tag), f"{page.name}: reserve {attr} for {tag[:100]}")
+
+catalogue = json.loads(read(SRC / "items.json"))
+items = [item for group in catalogue.values() for item in group]
+guided = [item for item in items if item.get("guide")]
+for item in guided:
+    page, _, anchor = item["guide"].partition("#")
+    require(item.get("guideTitle") and anchor and f'id="{anchor}"' in pages.get(page, ""),
+            f"{item['title']}: add a named guide link to the exact section")
+
+fields = ["Use", "Dose", "Route", "Onset", "Peak", "Limits", "Effects", "Interactions", "Notes"]
+meds = re.findall(r'<dl class="med-facts">(.*?)</dl>', pages["medications.html"], re.S)
+require(meds and len(meds) == pages["medications.html"].count('<div class="drug"'), "Missing medication facts")
+for index, med in enumerate(meds, 1):
+    require(re.findall(r"<dt>(.*?)</dt>", med, re.S) == fields, f"Medication {index}: inconsistent fact order")
+
+issues = re.findall(r'<h2 id="([^"]+)">.*?</h2>(.*?)(?=<h2 |$)', pages["troubleshooting.html"], re.S)
+require(len(issues) >= 5, "Missing troubleshooting scenarios")
+for anchor, body in issues:
+    require(re.search(r'href="[^"]+\.html#[^"]+"', body), f"{anchor}: link to the relevant procedure")
+    require(any(f'href="troubleshooting.html#{anchor}"' in text for name, text in pages.items()
+                if name != "troubleshooting.html"), f"{anchor}: missing link from the guide")
+print(f"Checked {len(pages)} pages, {actions} game actions, {len(guided)} item destinations, "
+      f"{len(meds)} medication lists and {len(issues)} troubleshooting sections.")

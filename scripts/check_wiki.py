@@ -2,6 +2,7 @@
 """Check navigation and compare output with an independent build, including ZIP copies."""
 from html.parser import HTMLParser
 from pathlib import Path
+import ast
 import json
 import re
 import subprocess
@@ -61,7 +62,7 @@ class Page(HTMLParser):
 
 def normalize(text):
     # Build dates and JSON object ordering are not content changes.
-    text = re.sub(r"(Arma 3 game reference · )\d{2} \S+ \d{4}", r"\1DATE", text)
+    text = re.sub(r"(ACM Extended v[\d.]+ \(B\d+\) · )\d{2} \S+ \d{4}", r"\1DATE", text)
     def data(match):
         return "var " + match.group(1) + "=" + json.dumps(
             json.loads(match.group(2)), ensure_ascii=True, sort_keys=True,
@@ -72,7 +73,11 @@ def normalize(text):
 pages = {path.name: Page(path.read_text(encoding="utf-8"))
          for path in DOCS.glob("*.html")}
 errors = []
-expected = set(re.findall(r'^    \("[^"]+", "([^"]+)"', (ROOT / "build.py").read_text(), re.M))
+# Read the page manifest itself, independent of other tuples such as languages.
+module = ast.parse((ROOT / "build.py").read_text(encoding="utf-8"))
+manifest = next(stmt.value for stmt in module.body if isinstance(stmt, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "PAGES" for t in stmt.targets))
+expected = {filename for _, filename, _, _ in ast.literal_eval(manifest)}
 if set(pages) != expected:
     errors.append("Generated page set differs from build.py: " + str(set(pages) ^ expected))
 for filename, page in pages.items():

@@ -12,6 +12,14 @@ const queries = tasks.flatMap(({ ask, href, aliases }) => {
   const full = ask.endsWith('?') ? ask : 'How do I ' + ask + '?';
   return [...new Set([full, ask, ...aliases])].map(query => ({ query, href }));
 });
+// Keep uncurated searches working when the question list changes.
+queries.push(
+  {query:'pressure bandage vs elastic wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
+  {query:'bandage vs wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
+  {query:'fentanly', href:'medications.html#d-fentanyl'},
+  {query:'circuit disconnect', href:'troubleshooting.html#ventway-alarms'},
+  {query:'TQ', href:'bleeding.html#hemorrhage-classes'}
+);
 const needle = 'What keybind do I press to release the IV from the catheter?';
 const dose = "What is fentanyl's dose?";
 

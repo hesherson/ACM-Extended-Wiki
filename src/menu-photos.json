@@ -87,5 +87,9 @@
   "wheel": {"path": "img/menus/wheel.png", "box": [965, 471, 385, 281], "caption": "Wheel Carrier appears at the handles.", "actions": ["Wheel Carrier"]},
   "spike": {"path": "img/menus/spike.png", "box": [1254, 510, 447, 57], "caption": "Spike Y tubing is below the inventory list.", "actions": ["Spike Y tubing"]},
   "flip": {"path": "img/menus/flip.png", "box": [785, 969, 334, 99], "caption": "Flip Side switches between the front and back of the chest.", "actions": ["Flip Side"]},
-  "pause-options": {"path": "img/options/pause.png", "box": [22, 715, 361, 162], "caption": "Select Addon Options below Game.", "actions": ["Options", "Addon Options"]}
+  "pause-options": {"path": "img/options/pause.png", "box": [22, 715, 361, 162], "caption": "Select Addon Options below Game.", "actions": ["Options", "Addon Options"]},
+  "drag-straps": {"path": "img/menus/drag-straps.png", "box": [899, 563, 268, 130], "caption": "Drag Behind You appears on the casualty’s interaction wheel.", "actions": ["Drag Behind You"]},
+  "body-bag": {"path": "img/menus/body-bag.png", "box": [510, 301, 307, 107], "caption": "The available bag color appears in the action name.", "actions": ["Place body in black bodybag"]},
+  "mount-pro": {"path": "img/menus/mount-pro.png", "box": [1075, 614, 370, 94], "caption": "The Pro mount lists nearby Tempus Pro monitors.", "actions": ["Mount Monitor", "Mount Tempus Pro (#1)"]},
+  "mount-ls": {"path": "img/menus/mount-ls.png", "box": [1075, 614, 370, 94], "caption": "The LS mount lists nearby Tempus LS units.", "actions": ["Mount Tempus LS (#1)"]}
 }

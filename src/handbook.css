@@ -95,7 +95,12 @@
     font:640 .88rem/1.3 var(--label-face);letter-spacing:.045em;color:var(--label);text-transform:uppercase
   }
   .main :is(table,.med-facts,.ref-output) {font-variant-numeric:tabular-nums}
-  .main table.t thead th {padding-block:.78rem;border:0}
+  /* Give each heading its natural minimum width. Body text can still
+     wrap long identifiers without displacing adjacent columns. */
+  .main table.t thead th {padding-block:.65rem;border:0;overflow-wrap:normal;word-break:normal;hyphens:none}
+  .main .scroll table.t tbody th .table-value {overflow-wrap:break-word;word-break:normal}
+  .main .scroll table.t tbody :is(th,td) {border-block:0}
+  .main.page-accessibility .scroll table.t tbody :is(th,td) {padding-block:.68rem;line-height:1.46}
   .main table.t tbody :is(td,th) {font-size:1rem;line-height:1.55;padding-block:.88rem}
   .main table.t tbody th {font-weight:580}
   .main .scroll {margin-block:1rem 1.5rem}
@@ -139,7 +144,7 @@
   .side .shortcuts a {display:flex;align-items:center;gap:.83rem;padding:.48rem .68rem;line-height:1.35}
   .side .shortcuts svg {flex:none;color:var(--label)}
   .side .shortcuts a.on svg {color:var(--accent)}
-  .side .nav.library {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.8rem 0 0;padding:0 .8rem 1rem 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+  .side .nav.library {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.8rem 0 0;padding:0 .8rem .4rem 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
   .side .nav.library a {font-size:.94rem;padding:.5rem .68rem;line-height:1.35}
   .side .shortcuts a:hover {background:rgba(var(--fill-rgb),.055);color:var(--heading)}
   .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none;font-weight:600}
@@ -285,9 +290,15 @@
   .main.page-index .start-photo:not([hidden]) {animation:none}
 }
 @media screen {
-  @container wiki-table (max-width:760px) {
+  @container wiki-table (max-width:47.5rem) {
     .main .scroll table.t tbody {gap:.5rem}
-    .main .scroll table.t tbody tr {border:0;background:none;border-top:1px solid var(--rule);padding:.5rem 0}
+    .main .scroll table.t tbody tr {border:0;background:none;padding:.36rem 0}
+    .main .scroll table.t tbody tr>th:first-child .mobile-column-label {display:none}
+    .main .scroll table.t tbody tr:has(>th:first-child)>td {padding-inline-start:.8rem}
+    .main.page-accessibility .scroll table.t tbody tr>:is(th,td) {padding-block:.17rem}
+    .main.page-accessibility .scroll table.t tbody tr>td:has(+td) {display:flex;gap:.55rem;align-items:baseline}
+    .main.page-accessibility .scroll table.t tbody tr>td:last-child .mobile-column-label {display:none}
+    .main.page-accessibility .scroll table.t tbody tr>td .mobile-column-label {margin:0}
     .main .scroll table.t tbody tr>:first-child {background:none}
     .main .scroll table.t tbody tr>:is(td,th) {padding:.34rem 0;border:0}
     .main .scroll table.t tbody tr:has(>th:first-child+td:last-child) .mobile-column-label {display:none}
@@ -357,7 +368,7 @@
 }
 @media screen and (min-width:820px) {
   .side .shortcuts {border-bottom-color:var(--rule-2)}
-  .side .nav.library .nav-topic summary {font-size:clamp(.95rem,1.16vw,1.04rem)}
+  .side .nav.library .nav-topic summary {font-size:clamp(.95rem,1.16vw,1.04rem);padding-block:.64rem;min-height:2.68rem}
 }
 @media screen and (max-width:819px) {
   .side .nav.library .nav-topic a,.secbar .sb-list .nav-topic a {font-size:1rem;min-height:2.82rem;padding-block:.68rem}
@@ -366,7 +377,10 @@
   .shell .side .nav.library {padding-top:0}
 }
 @media screen {
-  @container wiki-table (min-width:761px) {
+  @container wiki-table (width > 47.5rem) {
+    .main .scroll table.t tbody th .table-value .gl {overflow-wrap:normal;word-break:normal}
+    .main .scroll table.t tbody th:first-child {min-width:7.2rem}
     .main.page-settings .scroll table.t tr>:nth-child(2):not(:last-child) {min-width:7.5rem}
+    .main.page-accessibility .scroll table.t tr>:nth-child(2):not(:last-child) {min-width:6.15rem;width:6.15rem}
   }
 }

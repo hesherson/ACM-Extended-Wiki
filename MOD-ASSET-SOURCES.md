@@ -12,6 +12,19 @@ The 22 WebP files in `src/img/game/` are 1920 × 1080 Arma 3 screenshots. CSS fo
 
 The [v1.5.0 B455 source](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) defines the procedures. The IV viewer reuses the original 15 frames of the 18G catheter.
 
+## B455 menu captures
+
+The 1920 × 1080 PNG files in `src/img/menus/` show the game interface. Controlled scenarios on B455 produced these additional views.
+
+| Files | Subject |
+| --- | --- |
+| `pupil_normal`, `pupil_slow`, `pupil_unequal`, `pupil_one`, `pupil_both` | Five pupil exam reports in the head injury guide |
+| `vent_disconnect` | Disconnect alarm in the Ventway troubleshooting section |
+| `mount-pro`, `mount-ls` | Matching Tempus devices in the field mount interaction |
+| `drag-straps`, `body-bag` | Transport interactions |
+
+The home background reuses eight inventory images from the item directory. CSS moves the images without altering the source files.
+
 ## Fluid inventory art
 
 The whole blood, plasma and saline icons in `src/img/mod/fluid_*.png` are exports of the ACE medical treatment inventory artwork. The fresh blood and PlasmaLyte-A icons come from the B455 circulation and ACME item textures. The wiki displays the five icons in fixed size slots.

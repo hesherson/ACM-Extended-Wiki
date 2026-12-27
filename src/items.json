@@ -3,8 +3,8 @@
     {
       "title": "CAT Tourniquet",
       "use": "Stops bleeding below the tourniquet on an arm or leg.",
-      "guide": "bleeding.html",
-      "tags": "limb",
+      "guide": "bleeding.html#item-limb-tourniquet",
+      "tags": "limb TQ CAT",
       "variants": [
         {
           "key": "ACE_tourniquet",
@@ -21,12 +21,13 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Limb tourniquet placement"
     },
     {
       "title": "Pressure Bandage",
       "use": "Covers an open wound. You can apply it to yourself.",
-      "guide": "bleeding.html",
+      "guide": "bleeding.html#item-pressure-bandage",
       "variants": [
         {
           "key": "ACME_PressureBandage",
@@ -41,12 +42,17 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Emergency Trauma Dressing",
+        "difference": "Covers several wounds on a teammate. You cannot apply it to yourself."
+      },
+      "guideTitle": "Pressure bandage placement"
     },
     {
       "title": "Emergency Trauma Dressing",
       "use": "Covers several wounds on a teammate. Large wounds are less likely to reopen.",
-      "guide": "bleeding.html",
+      "guide": "bleeding.html#item-trauma-dressing",
       "tags": "ETD",
       "variants": [
         {
@@ -62,7 +68,12 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Pressure Bandage",
+        "difference": "Works on yourself. A large wound may need several bandages."
+      },
+      "guideTitle": "Trauma dressing placement"
     },
     {
       "title": "Elastic Wrap",
@@ -82,12 +93,17 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Surgical Kit",
+        "difference": "Stitches one closed wound at a time. It cannot secure a splint."
+      },
+      "guideTitle": "Wrapping and stitching"
     },
     {
       "title": "Combat Gauze",
       "use": "Packs a groin or armpit wound. Cover the packing to stop the remaining bleed.",
-      "guide": "bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "guide": "bleeding.html#item-pack-and-dress",
       "tags": "junctional",
       "variants": [
         {
@@ -101,12 +117,17 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "XStat 30",
+        "difference": "Controls bleeding without a wrap. You cannot remove it in the field."
+      },
+      "guideTitle": "Junctional wound packing"
     },
     {
       "title": "XStat 30",
       "use": "Expanding sponges stop groin or armpit bleeding. You cannot remove them in the field.",
-      "guide": "bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "guide": "bleeding.html#item-xstat-30",
       "tags": "junctional",
       "variants": [
         {
@@ -118,12 +139,17 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Combat Gauze",
+        "difference": "Needs a dressing over the packing to stop all bleeding."
+      },
+      "guideTitle": "XStat placement"
     },
     {
       "title": "AAJT-S",
       "use": "Stops groin or armpit bleeding and blocks IV and IO flow in the affected limb.",
-      "guide": "bleeding.html#junctional-haemorrhage-amp-aajt-s",
+      "guide": "bleeding.html#item-aajt-s",
       "tags": "abdominal aortic junctional tourniquet",
       "variants": [
         {
@@ -135,7 +161,12 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Combat Gauze",
+        "difference": "Packs one groin or armpit wound and needs a dressing."
+      },
+      "guideTitle": "AAJT-S placement"
     },
     {
       "title": "Surgical Kit",
@@ -154,7 +185,12 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Elastic Wrap",
+        "difference": "Secures clots with a wrap instead of stitches."
+      },
+      "guideTitle": "Wrapping and stitching"
     },
     {
       "title": "Suture",
@@ -173,12 +209,13 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Wrapping and stitching"
     },
     {
       "title": "SAM Splint",
       "use": "Immobilizes a fractured limb. An elastic wrap keeps the splint secure.",
-      "guide": "bleeding.html",
+      "guide": "descriptors.html#fracture-inspection",
       "variants": [
         {
           "key": "ACME_SAMSplint",
@@ -193,7 +230,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Fracture inspection"
     },
     {
       "title": "HPMK-I",
@@ -213,15 +251,16 @@
             "Eden > ACME > Hypothermia"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Casualty warming"
     }
   ],
   "Airway": [
     {
       "title": "OPA",
       "use": "Holds a mildly collapsed airway open through the mouth. Vomiting ejects it.",
-      "guide": "airway.html",
-      "tags": "oropharyngeal airway",
+      "guide": "airway.html#opa",
+      "tags": "oropharyngeal airway oral airway",
       "variants": [
         {
           "key": "ACME_OPA",
@@ -236,13 +275,18 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "NPA",
+        "difference": "Stays in place during vomiting. Both devices only support mild collapse."
+      },
+      "guideTitle": "OPA placement"
     },
     {
       "title": "NPA",
       "use": "Supports a mildly collapsed airway through the nose and stays in during vomiting.",
-      "guide": "airway.html",
-      "tags": "nasopharyngeal airway",
+      "guide": "airway.html#npa",
+      "tags": "nasopharyngeal airway nasal airway",
       "variants": [
         {
           "key": "ACME_NPA",
@@ -257,13 +301,18 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "OPA",
+        "difference": "Goes through the mouth. Vomiting ejects it."
+      },
+      "guideTitle": "NPA placement"
     },
     {
       "title": "iGel",
       "use": "Keeps the airway open even with severe collapse and accepts a BVM.",
-      "guide": "airway.html",
-      "tags": "igel supraglottic",
+      "guide": "airway.html#i-gel",
+      "tags": "igel supraglottic i gel",
       "variants": [
         {
           "key": "ACME_IGel",
@@ -277,12 +326,17 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Endotracheal Tube",
+        "difference": "Requires intubation and a cuff seal."
+      },
+      "guideTitle": "iGel placement"
     },
     {
       "title": "Disposable Suction Bag",
       "use": "Clears blood or vomit from the mouth for one use.",
-      "guide": "airway.html#suction-controls-and-sweep",
+      "guide": "airway.html#suction-bag",
       "variants": [
         {
           "key": "ACME_SuctionBag",
@@ -297,12 +351,18 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "tags": "manual suction",
+      "alternative": {
+        "title": "ACCUVAC",
+        "difference": "Supports continuous suction while you intubate."
+      },
+      "guideTitle": "Manual suction"
     },
     {
       "title": "ACCUVAC",
       "use": "Provides continuous suction to clear blood or vomit during intubation.",
-      "guide": "airway.html#suction-controls-and-sweep",
+      "guide": "airway.html#accuvac",
       "variants": [
         {
           "key": "ACME_ACCUVAC",
@@ -317,7 +377,13 @@
             "Eden > ACME > Suction"
           ]
         }
-      ]
+      ],
+      "tags": "electric suction",
+      "alternative": {
+        "title": "Disposable Suction Bag",
+        "difference": "Clears the mouth once. It cannot provide continuous suction."
+      },
+      "guideTitle": "Continuous suction"
     },
     {
       "title": "Laryngoscope",
@@ -335,7 +401,8 @@
             "Medical Chest 07 (AIRWAY)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Intubation"
     },
     {
       "title": "Endotracheal Tube",
@@ -354,12 +421,17 @@
             "Medical Chest 07 (AIRWAY)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "iGel",
+        "difference": "Supports ventilation without placing a tube in the trachea."
+      },
+      "guideTitle": "Intubation"
     },
     {
       "title": "Cric Kit",
       "use": "Creates an airway through the neck when the upper airway is blocked.",
-      "guide": "airway.html",
+      "guide": "airway.html#surgical-airway",
       "tags": "cricothyrotomy",
       "variants": [
         {
@@ -374,15 +446,16 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Surgical airway"
     }
   ],
   "Breathing & oxygen": [
     {
       "title": "Pocket BVM",
       "use": "Delivers one breath per squeeze. The stored mask unfolds on first use.",
-      "guide": "airway.html",
-      "tags": "bag valve mask ventilation",
+      "guide": "airway.html#bvm-controls",
+      "tags": "bag valve mask ventilation bag valve mask",
       "variants": [
         {
           "key": "ACME_PocketBVM_Stored",
@@ -408,12 +481,17 @@
             "Medical Chest 07 (AIRWAY)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Ventway Sparrow",
+        "difference": "Provides automatic breaths after you connect a compatible airway."
+      },
+      "guideTitle": "BVM controls"
     },
     {
       "title": "Bag Valve Mask",
       "use": "Provides manual breaths in missions that still issue the original mask.",
-      "guide": "airway.html",
+      "guide": "airway.html#bvm-controls",
       "tags": "BVM",
       "variants": [
         {
@@ -424,12 +502,17 @@
             "Mission supplied"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Pocket BVM",
+        "difference": "Opens from its case before the first breath."
+      },
+      "guideTitle": "BVM controls"
     },
     {
       "title": "Nonrebreather Mask",
       "use": "Supplies oxygen from a tank while the casualty breathes on their own.",
-      "guide": "airway.html",
+      "guide": "airway.html#nrb-mask",
       "tags": "NRB",
       "variants": [
         {
@@ -443,12 +526,13 @@
             "Medical Chest 07 (AIRWAY)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Oxygen mask setup"
     },
     {
       "title": "Oxygen Tank",
-      "use": "Supplies oxygen to the mask, BVM or Ventway. The M9 holds 255 L and the D holds 425 L.",
-      "guide": "airway.html",
+      "use": "Supplies oxygen to a mask, BVM or Ventway.",
+      "guide": "airway.html#oxygen-tubing",
       "tags": "cylinder",
       "variants": [
         {
@@ -461,7 +545,8 @@
             "Medical Chest 03 (OR)",
             "Medical Chest 07 (AIRWAY)",
             "Advanced Medical Supply Crate"
-          ]
+          ],
+          "note": "Holds 255 L of oxygen."
         },
         {
           "key": "ACME_OxygenTank_425",
@@ -473,14 +558,16 @@
             "Medical Chest 03 (OR)",
             "Medical Chest 07 (AIRWAY)",
             "Advanced Medical Supply Crate"
-          ]
+          ],
+          "note": "Holds 425 L of oxygen."
         }
-      ]
+      ],
+      "guideTitle": "Oxygen connections"
     },
     {
       "title": "Empty Oxygen Tank",
       "use": "An empty cylinder supplies no oxygen. Replace it to restore flow.",
-      "guide": "airway.html",
+      "guide": "airway.html#oxygen-tubing",
       "variants": [
         {
           "key": "ACME_OxygenTank_255_Empty",
@@ -498,12 +585,13 @@
             "After oxygen runs out"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Oxygen connections"
     },
     {
       "title": "Ventway Sparrow",
       "use": "Delivers automatic breaths or assists the casualty’s own breathing.",
-      "guide": "ventilator.html",
+      "guide": "ventilator.html#ventway-tour",
       "tags": "ventilator robust",
       "variants": [
         {
@@ -518,7 +606,12 @@
             "Eden > ACME > Ventilation"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Pocket BVM",
+        "difference": "Requires a manual squeeze for every breath."
+      },
+      "guideTitle": "Ventway tour"
     },
     {
       "title": "Ventway Battery",
@@ -533,12 +626,13 @@
             "ACE Arsenal > Medical Items"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Battery and vehicle power"
     },
     {
       "title": "Ventway Mixer & Circuit",
       "use": "The mixer blends air and oxygen. The circuit carries breaths to the casualty.",
-      "guide": "ventilator.html",
+      "guide": "ventilator.html#start-and-reassess",
       "variants": [
         {
           "key": "ACME_VentwaySparrow_MixerCircuit",
@@ -548,14 +642,15 @@
             "Eden > ACME > Ventilation"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Ventway connections"
     }
   ],
   "Chest injuries": [
     {
       "title": "Chest Seal",
       "use": "Covers a hole in the chest wall to stop air entering through the wound.",
-      "guide": "airway.html#chest-seals-and-thoracostomy",
+      "guide": "airway.html#chest-seal",
       "variants": [
         {
           "key": "ACME_ChestSeal",
@@ -570,7 +665,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chest seal placement"
     },
     {
       "title": "NCD Kit",
@@ -590,7 +686,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Needle decompression"
     },
     {
       "title": "NAR SPEAR",
@@ -607,12 +704,13 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Needle decompression"
     },
     {
       "title": "Thoracostomy Kit",
       "use": "Opens the chest wall to release trapped air and allow chest tube placement.",
-      "guide": "airway.html#chest-seals-and-thoracostomy",
+      "guide": "airway.html#thoracostomy",
       "variants": [
         {
           "key": "ACME_ThoracostomyKit",
@@ -625,12 +723,13 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chest drainage"
     },
     {
       "title": "Chest Tube Kit",
       "use": "Drains air and blood through an existing thoracostomy.",
-      "guide": "airway.html#chest-seals-and-thoracostomy",
+      "guide": "airway.html#chest-tube",
       "tags": "hemothorax pneumothorax",
       "variants": [
         {
@@ -644,14 +743,15 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chest tube drainage"
     }
   ],
   "Assessment & monitors": [
     {
       "title": "Stethoscope",
       "use": "Lets you listen to the heart and compare breath sounds in each lung.",
-      "guide": "airway.html#quick-assessment",
+      "guide": "airway.html#chest-examination",
       "tags": "auscultation",
       "variants": [
         {
@@ -666,13 +766,14 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Breath sounds"
     },
     {
       "title": "Pulse Oximeter",
       "use": "Displays pulse rate and oxygen saturation on the selected limb.",
-      "guide": "monitors.html",
-      "tags": "SpO2 oxygen",
+      "guide": "monitors.html#spot-checks",
+      "tags": "SpO2 oxygen pulse ox",
       "variants": [
         {
           "key": "ACME_PulseOximeter",
@@ -686,13 +787,14 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Vital sign checks"
     },
     {
       "title": "Pressure Cuff",
       "use": "Measures blood pressure on a limb.",
-      "guide": "monitors.html",
-      "tags": "NIBP BP",
+      "guide": "monitors.html#spot-checks",
+      "tags": "NIBP BP blood pressure cuff",
       "variants": [
         {
           "key": "ACME_PressureCuff",
@@ -704,12 +806,13 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Vital sign checks"
     },
     {
       "title": "SureTemp Plus 690",
       "use": "Measures body temperature to check for fever or hypothermia.",
-      "guide": "monitors.html",
+      "guide": "monitors.html#spot-checks",
       "tags": "thermometer",
       "variants": [
         {
@@ -721,7 +824,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Vital sign checks"
     },
     {
       "title": "EMMA Capnograph",
@@ -740,12 +844,13 @@
             "Medical Chest 07 (AIRWAY)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Capnography readings"
     },
     {
       "title": "AED",
       "use": "Analyzes the heart rhythm and prompts a shock when appropriate.",
-      "guide": "circulation.html",
+      "guide": "monitors.html#lifepak",
       "tags": "automated external defibrillator",
       "variants": [
         {
@@ -759,7 +864,12 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Tempus LS",
+        "difference": "Provides AED analysis plus manual shock and pacing controls."
+      },
+      "guideTitle": "AED controls"
     },
     {
       "title": "Tempus Pro",
@@ -777,12 +887,13 @@
             "Eden > Things > Electronics"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Tempus tour"
     },
     {
       "title": "Tempus Pro Mount",
       "use": "Holds a Tempus Pro placed within 2.5 m.",
-      "guide": "monitors.html",
+      "guide": "monitors.html#field-mounts",
       "variants": [
         {
           "key": "ACME_TempusPro_Mount",
@@ -792,12 +903,13 @@
             "Eden > Things > Storage"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Field mounts"
     },
     {
       "title": "Tempus LS",
       "use": "Delivers shocks, synchronized cardioversion and pacing.",
-      "guide": "monitors.html#tempus-tour",
+      "guide": "monitors.html#tempus-ls",
       "variants": [
         {
           "key": "ACME_TempusLS_Item",
@@ -810,12 +922,17 @@
             "Eden > Things > Electronics"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "AED",
+        "difference": "Provides guided shocks. Use the LS for manual pacing."
+      },
+      "guideTitle": "Tempus LS controls"
     },
     {
       "title": "Tempus LS Mount",
       "use": "Holds a Tempus LS placed within 2.5 m.",
-      "guide": "monitors.html",
+      "guide": "monitors.html#field-mounts",
       "variants": [
         {
           "key": "ACME_TempusLS_Mount",
@@ -825,15 +942,16 @@
             "Eden > Things > Storage"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Field mounts"
     }
   ],
   "IV & IO access": [
     {
       "title": "IV Start Kit",
       "use": "Packs two catheters, a BOA, prep pad, dressing, lock, extension and flush.",
-      "guide": "access.html",
-      "tags": "14G 16G 18G 20G",
+      "guide": "access.html#iv-catheter-slideshow",
+      "tags": "14G 16G 18G 20G intravenous access",
       "variants": [
         {
           "key": "ACME_IVStartKit_14g",
@@ -845,7 +963,8 @@
             "Medical Chest 06 (IV FLUIDS)",
             "Medical Chest 03 (OR)",
             "Medical Chest 08 (BLOOD)"
-          ]
+          ],
+          "note": "Flows at 375 mL/min before modifiers. The largest catheter needs the most precise placement."
         },
         {
           "key": "ACME_IVStartKit_16g",
@@ -857,7 +976,8 @@
             "Medical Chest 06 (IV FLUIDS)",
             "Medical Chest 03 (OR)",
             "Medical Chest 08 (BLOOD)"
-          ]
+          ],
+          "note": "Flows at 250 mL/min before modifiers. Easier to place than a 14G."
         },
         {
           "key": "ACME_IVStartKit_18g",
@@ -869,7 +989,8 @@
             "Medical Chest 06 (IV FLUIDS)",
             "Medical Chest 03 (OR)",
             "Medical Chest 08 (BLOOD)"
-          ]
+          ],
+          "note": "Flows at 137.5 mL/min before modifiers. Easier to place than a 16G."
         },
         {
           "key": "ACME_IVStartKit_20g",
@@ -881,13 +1002,15 @@
             "Medical Chest 06 (IV FLUIDS)",
             "Medical Chest 03 (OR)",
             "Medical Chest 08 (BLOOD)"
-          ]
+          ],
+          "note": "Flows at 87.5 mL/min before modifiers. The smallest catheter allows the most room for error."
         }
-      ]
+      ],
+      "guideTitle": "IV placement"
     },
     {
       "title": "14G IV Catheter",
-      "use": "Allows up to 375 mL/min before flow modifiers. Needs the most precise placement.",
+      "use": "Flows at 375 mL/min before modifiers. The largest catheter needs the most precise placement.",
       "guide": "access.html#gauge-selection",
       "tags": "cannula gauge",
       "variants": [
@@ -904,11 +1027,16 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "16G IV Catheter",
+        "difference": "Easier to place, with a lower maximum flow."
+      },
+      "guideTitle": "IV sizes and flow"
     },
     {
       "title": "16G IV Catheter",
-      "use": "Allows up to 250 mL/min before flow modifiers. Allows rapid fluid replacement.",
+      "use": "Flows at 250 mL/min before modifiers. Easier to place than a 14G.",
       "guide": "access.html#gauge-selection",
       "tags": "cannula gauge",
       "variants": [
@@ -925,11 +1053,16 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "14G IV Catheter",
+        "difference": "Allows faster flow but needs more precise placement."
+      },
+      "guideTitle": "IV sizes and flow"
     },
     {
       "title": "18G IV Catheter",
-      "use": "Allows up to 137.5 mL/min before flow modifiers. Fits a smaller vein.",
+      "use": "Flows at 137.5 mL/min before modifiers. Easier to place than a 16G.",
       "guide": "access.html#gauge-selection",
       "tags": "cannula gauge",
       "variants": [
@@ -945,11 +1078,16 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "20G IV Catheter",
+        "difference": "Easier to place when a slower flow is acceptable."
+      },
+      "guideTitle": "IV sizes and flow"
     },
     {
       "title": "20G IV Catheter",
-      "use": "Allows up to 87.5 mL/min before flow modifiers. Has the widest placement tolerance.",
+      "use": "Flows at 87.5 mL/min before modifiers. The smallest catheter allows the most room for error.",
       "guide": "access.html#gauge-selection",
       "tags": "cannula gauge",
       "variants": [
@@ -965,12 +1103,17 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "18G IV Catheter",
+        "difference": "Allows faster flow but needs more precise placement."
+      },
+      "guideTitle": "IV sizes and flow"
     },
     {
       "title": "BOA Band",
       "use": "Fills the veins below the band to make IV placement easier.",
-      "guide": "access.html",
+      "guide": "access.html#iv-catheter-slideshow",
       "variants": [
         {
           "key": "ACME_NARBOA",
@@ -981,12 +1124,13 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "IV placement"
     },
     {
       "title": "Alcohol Prep Pad",
       "use": "Cleans the selected IV site before needle insertion.",
-      "guide": "access.html",
+      "guide": "access.html#iv-catheter-slideshow",
       "variants": [
         {
           "key": "ACME_AlcoholPrepPad",
@@ -997,12 +1141,13 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "IV placement"
     },
     {
       "title": "Saline Lock",
       "use": "Adds a port to the IV catheter for medication and fluid lines.",
-      "guide": "access.html#field-iv",
+      "guide": "access.html#verify-iv",
       "variants": [
         {
           "key": "ACME_SalineLock",
@@ -1016,12 +1161,17 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "IV Extension Set",
+        "difference": "Connects directly to the catheter or to an existing saline lock."
+      },
+      "guideTitle": "IV connection and flush"
     },
     {
       "title": "IV Extension Set",
       "use": "Extends the line from the catheter or saline lock so you can reach the port.",
-      "guide": "access.html",
+      "guide": "access.html#verify-iv",
       "variants": [
         {
           "key": "ACME_IVExtension",
@@ -1035,12 +1185,17 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Saline Lock",
+        "difference": "Gives direct access at the catheter without extra tubing."
+      },
+      "guideTitle": "IV connection and flush"
     },
     {
       "title": "Tegaderm",
       "use": "Secures the IV catheter with a clear adhesive dressing.",
-      "guide": "access.html",
+      "guide": "access.html#verify-iv",
       "variants": [
         {
           "key": "ACME_Tegaderm",
@@ -1051,12 +1206,13 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "IV connection and flush"
     },
     {
       "title": "Saline Flush",
       "use": "Checks the line for blood return and clears medication left after a push.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "access.html#verify-iv",
       "variants": [
         {
           "key": "ACME_SalineFlush_10",
@@ -1070,13 +1226,14 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "IV connection and flush"
     },
     {
       "title": "EZ IO",
-      "use": "Provides access through the upper arm or shin when a vein is hard to reach.",
-      "guide": "access.html#io-access",
-      "tags": "intraosseous humeral tibial",
+      "use": "Provides access through the upper arm or shin at 137.5 mL/min before modifiers.",
+      "guide": "access.html#item-ez-io",
+      "tags": "intraosseous humeral tibial EZ IO drill",
       "variants": [
         {
           "key": "ACME_IO_EZ",
@@ -1091,13 +1248,18 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "FAST1 IO",
+        "difference": "Uses the sternum and bypasses limb tourniquets."
+      },
+      "guideTitle": "EZ IO placement"
     },
     {
       "title": "FAST1 IO",
-      "use": "Provides access through the sternum even when limb tourniquets block flow.",
-      "guide": "access.html#io-access",
-      "tags": "intraosseous sternal",
+      "use": "Provides access through the sternum at 162.5 mL/min. Limb tourniquets do not block it.",
+      "guide": "access.html#item-fast1",
+      "tags": "intraosseous sternal sternum",
       "variants": [
         {
           "key": "ACME_IO_FAST",
@@ -1112,15 +1274,20 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "EZ IO",
+        "difference": "Uses the upper arm or shin. A limb tourniquet blocks the shin route."
+      },
+      "guideTitle": "FAST1 placement"
     }
   ],
   "IV lines & equipment": [
     {
       "title": "IV Line",
-      "use": "Connects a fluid bag to an IV or IO site and controls the drip rate.",
+      "use": "Connects a bag to an IV or IO site. The roller clamp controls the drip rate.",
       "guide": "iv-sets.html#hang-bag",
-      "tags": "tubing qtts administration set",
+      "tags": "tubing qtts administration set drip set",
       "variants": [
         {
           "key": "ACME_IVLine",
@@ -1134,7 +1301,12 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Y Blood Tubing",
+        "difference": "Use for blood with a separate saline reserve."
+      },
+      "guideTitle": "IV line setup"
     },
     {
       "title": "Y Blood Tubing",
@@ -1150,12 +1322,18 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "tags": "y tubing",
+      "alternative": {
+        "title": "IV Line",
+        "difference": "Carries one bag without a dedicated flush reserve."
+      },
+      "guideTitle": "Blood tubing setup"
     },
     {
       "title": "Pressure Infuser",
       "use": "Squeezes a hanging bag to increase the infusion rate.",
-      "guide": "iv-sets.html#hang-bag",
+      "guide": "iv-sets.html#pressure-infuser",
       "tags": "rapid transfuser pump",
       "variants": [
         {
@@ -1170,13 +1348,14 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Pressure infuser controls"
     },
     {
       "title": "LifeWarmer Quantum",
       "use": "Warms fluid in the line to limit cooling during a transfusion.",
-      "guide": "iv-sets.html#hang-bag",
-      "tags": "blood warmer",
+      "guide": "iv-sets.html#lifewarmer",
+      "tags": "blood warmer life warmer",
       "variants": [
         {
           "key": "ACME_BloodWarmer",
@@ -1190,7 +1369,8 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "LifeWarmer controls"
     },
     {
       "title": "Prepared IV Set",
@@ -1205,7 +1385,8 @@
             "After spiking a bag"
           ]
         }
-      ]
+      ],
+      "guideTitle": "IV line setup"
     },
     {
       "title": "Unspiked Fluid Bag",
@@ -1220,11 +1401,12 @@
             "After removing the tubing"
           ]
         }
-      ]
+      ],
+      "guideTitle": "IV line setup"
     },
     {
       "title": "IV Stand",
-      "use": "Holds raised fluid bags beside the casualty.",
+      "use": "Holds fluid bags beside a stationary casualty.",
       "guide": "iv-sets.html#hang-bag",
       "tags": "pole intravenous drip stand",
       "variants": [
@@ -1236,7 +1418,12 @@
             "Eden > Things > Medicine"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Talon IV Pole",
+        "difference": "Fits a Talon II during transport."
+      },
+      "guideTitle": "IV line setup"
     },
     {
       "title": "Talon IV Pole",
@@ -1251,7 +1438,12 @@
             "Talon II > IV pole"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "IV Stand",
+        "difference": "Supports bags at a fixed location."
+      },
+      "guideTitle": "IV pole attachment"
     }
   ],
   "Fluids": [
@@ -1259,7 +1451,7 @@
       "title": "Normal Saline",
       "use": "Replaces fluid, flushes lines and carries mixed medication. Large volumes can worsen acidosis.",
       "guide": "fluids.html#normal-saline",
-      "tags": "0.9% sodium chloride crystalloid",
+      "tags": "0.9% sodium chloride crystalloid normal saline",
       "variants": [
         {
           "key": "ACME_SalineBag_50",
@@ -1314,13 +1506,18 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "PlasmaLyte-A",
+        "difference": "Replaces volume but cannot carry a custom medication mixture."
+      },
+      "guideTitle": "Saline effects"
     },
     {
       "title": "PlasmaLyte-A",
       "use": "Replaces fluid and reduces metabolic acidosis. The game counts its volume as saline.",
       "guide": "fluids.html#plasmalyte-a",
-      "tags": "balanced crystalloid",
+      "tags": "balanced crystalloid plasmalyte",
       "variants": [
         {
           "key": "ACME_PlasmaLyteBag_100",
@@ -1362,7 +1559,12 @@
             "Medical Chest 06 (IV FLUIDS)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Normal Saline",
+        "difference": "Accepts medication mixtures. Large volumes can worsen acidosis."
+      },
+      "guideTitle": "PlasmaLyte-A effects"
     },
     {
       "title": "Plasma",
@@ -1402,7 +1604,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Plasma effects"
     },
     {
       "title": "Hypertonic Saline 3%",
@@ -1419,7 +1622,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Hypertonic saline effects"
     },
     {
       "title": "Mannitol 20% Bag",
@@ -1436,7 +1640,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Mannitol infusion"
     },
     {
       "title": "Magnesium Sulfate Bag",
@@ -1453,7 +1658,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Magnesium infusion"
     },
     {
       "title": "Esmolol Bag",
@@ -1470,15 +1676,16 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Esmolol infusion"
     }
   ],
   "Blood & storage": [
     {
       "title": "Stored Whole Blood",
       "use": "Compatible blood replaces lost volume and red cells as soon as it enters circulation.",
-      "guide": "fluids.html#stored-blood",
-      "tags": "transfusion blood type packed blood bag",
+      "guide": "iv-sets.html#choose-blood",
+      "tags": "transfusion blood type packed blood bag blood bag whole blood",
       "variants": [
         {
           "key": "ACME_BloodBag_ON_500",
@@ -1731,13 +1938,18 @@
             "Medical Chest 08 (BLOOD)"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Fresh Whole Blood",
+        "difference": "Requires a compatible donor and a collection kit."
+      },
+      "guideTitle": "Blood compatibility"
     },
     {
       "title": "Field Blood Transfusion Kit",
       "use": "Collects blood from a donor for a fresh transfusion.",
-      "guide": "fluids.html#fresh-blood",
-      "tags": "FBTK draw",
+      "guide": "iv-sets.html#fresh-collection",
+      "tags": "FBTK draw blood donation kit",
       "variants": [
         {
           "key": "ACME_FieldBloodTransfusionKit_500",
@@ -1761,7 +1973,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Blood collection"
     },
     {
       "title": "Fresh Whole Blood",
@@ -1784,7 +1997,13 @@
             "Filled transfusion kit"
           ]
         }
-      ]
+      ],
+      "tags": "blood bag",
+      "alternative": {
+        "title": "Stored Whole Blood",
+        "difference": "Also replaces red cells. Check blood type and storage first."
+      },
+      "guideTitle": "Fresh blood effects"
     },
     {
       "title": "Spoiled Blood",
@@ -1827,7 +2046,8 @@
             "Expired blood bag"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Cold storage"
     },
     {
       "title": "1U Blood Cooler",
@@ -1845,7 +2065,12 @@
             "Eden > ACME > Blood Transport"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "2U Blood Cooler",
+        "difference": "Doubles capacity to 1000 mL."
+      },
+      "guideTitle": "Cold storage"
     },
     {
       "title": "2U Blood Cooler",
@@ -1863,7 +2088,12 @@
             "Eden > ACME > Blood Transport"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "4U Blood Cooler",
+        "difference": "Doubles capacity to 2000 mL."
+      },
+      "guideTitle": "Cold storage"
     },
     {
       "title": "4U Blood Cooler",
@@ -1881,7 +2111,12 @@
             "Eden > ACME > Blood Transport"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "2U Blood Cooler",
+        "difference": "Holds half as much blood, up to 1000 mL."
+      },
+      "guideTitle": "Cold storage"
     },
     {
       "title": "Blood Fridge",
@@ -1896,13 +2131,14 @@
             "Zeus > ACM Extended > Place Blood Fridge"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Fridge controls"
     }
   ],
   "Syringes": [
     {
       "title": "Empty Syringe",
-      "use": "Draws a measured dose from a vial for injection or mixing.",
+      "use": "Draws a measured dose for injection or mixing.",
       "guide": "access.html#preparing-and-flushing-medication",
       "tags": "narc box",
       "variants": [
@@ -1958,7 +2194,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Syringe preparation"
     },
     {
       "title": "Prepared Syringe",
@@ -1998,11 +2235,12 @@
             "After preparing a syringe"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Syringe preparation"
     },
     {
       "title": "1 mL Drawn Syringe",
-      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "use": "Holds up to 1 mL drawn from a vial.",
       "guide": "access.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
@@ -2198,11 +2436,12 @@
             "After drawing medication"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Syringe preparation"
     },
     {
       "title": "3 mL Drawn Syringe",
-      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "use": "Holds up to 3 mL drawn from a vial.",
       "guide": "access.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
@@ -2398,11 +2637,12 @@
             "After drawing medication"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Syringe preparation"
     },
     {
       "title": "5 mL Drawn Syringe",
-      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "use": "Holds up to 5 mL drawn from a vial.",
       "guide": "access.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
@@ -2598,11 +2838,12 @@
             "After drawing medication"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Syringe preparation"
     },
     {
       "title": "10 mL Drawn Syringe",
-      "use": "Holds a dose drawn from a vial. The label identifies the medication.",
+      "use": "Holds up to 10 mL drawn from a vial.",
       "guide": "access.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
@@ -2798,7 +3039,8 @@
             "After drawing medication"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Syringe preparation"
     }
   ],
   "Medication": [
@@ -2817,7 +3059,8 @@
             "CBRN Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Acetaminophen",
@@ -2835,7 +3078,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Adenosine Vial",
@@ -2851,7 +3095,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Amiodarone Vial",
@@ -2868,7 +3113,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Ammonia Inhalant",
@@ -2886,7 +3132,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Atropine Vial",
@@ -2904,7 +3151,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Burn Cream",
@@ -2922,7 +3170,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Burn dressings"
     },
     {
       "title": "Calcium Chloride Vial",
@@ -2940,7 +3189,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Calcium Gluconate Vial",
@@ -2957,7 +3207,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Ceftriaxone Vial",
@@ -2973,7 +3224,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Dimercaprol Ampule",
@@ -2988,7 +3240,8 @@
             "Mission supplied"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Epinephrine 1:10,000 Vial",
@@ -3005,7 +3258,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Epinephrine Autoinjector",
@@ -3022,7 +3276,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Epinephrine Vial",
@@ -3040,7 +3295,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Ertapenem Vial",
@@ -3057,7 +3313,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Esketamine Atomizer",
@@ -3074,7 +3331,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Esmolol Vial",
@@ -3091,7 +3349,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Fentanyl Vial",
@@ -3109,7 +3368,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Fentanyl Lozenge",
@@ -3127,7 +3387,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Hyaluronidase Vial",
@@ -3143,7 +3404,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Hypertonic Saline 23.4%",
@@ -3159,7 +3421,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Other concentrations"
     },
     {
       "title": "Ketamine Vial",
@@ -3177,7 +3440,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Lidocaine Vial",
@@ -3195,7 +3459,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Mannitol 20% Push",
@@ -3211,7 +3476,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Other concentrations"
     },
     {
       "title": "Midazolam Vial",
@@ -3228,7 +3494,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Midazolam Autoinjector",
@@ -3246,7 +3513,8 @@
             "CBRN Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Morphine Autoinjector",
@@ -3264,7 +3532,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Morphine Vial",
@@ -3281,7 +3550,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Moxifloxacin Tablets",
@@ -3297,7 +3567,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Wound infection"
     },
     {
       "title": "Naloxone Nasal Spray",
@@ -3315,7 +3586,9 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "tags": "Narcan",
+      "guideTitle": "Medication details"
     },
     {
       "title": "Norepinephrine Vial",
@@ -3332,7 +3605,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Ondansetron Vial",
@@ -3349,7 +3623,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Penthrox Inhaler",
@@ -3367,7 +3642,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Phentolamine Vial",
@@ -3383,7 +3659,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Propofol Vial",
@@ -3400,7 +3677,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Rocuronium Bromide Vial",
@@ -3417,7 +3695,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Sugammadex Vial",
@@ -3433,13 +3712,14 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "TXA Vial",
       "use": "Helps clots resist breakdown during internal and external bleeding.",
       "guide": "medications.html#d-tranexamic-acid-txa",
-      "tags": "tranexamic acid",
+      "tags": "tranexamic acid TXA",
       "variants": [
         {
           "key": "ACME_Vial_TXA",
@@ -3452,7 +3732,8 @@
             "Advanced Medical Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Acetaminophen Pack",
@@ -3476,7 +3757,8 @@
             "Acetaminophen packet"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Medication details"
     },
     {
       "title": "Moxifloxacin Tablet",
@@ -3491,7 +3773,8 @@
             "Moxifloxacin packet"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Wound infection"
     }
   ],
   "Burns, eyes & gloves": [
@@ -3511,7 +3794,8 @@
             "Medical Chest 03 (OR)"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Burn dressings"
     },
     {
       "title": "Eye Shield",
@@ -3527,7 +3811,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Eye injuries"
     },
     {
       "title": "Eye Washer",
@@ -3543,7 +3828,12 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Water Bottle",
+        "difference": "Clears debris but cannot repair a structural injury."
+      },
+      "guideTitle": "Eye injuries"
     },
     {
       "title": "Water Bottle",
@@ -3558,7 +3848,12 @@
             "ACE Arsenal > Misc. Items"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Canteen",
+        "difference": "Also supplies water for washing the eyes."
+      },
+      "guideTitle": "Eye injuries"
     },
     {
       "title": "Canteen",
@@ -3573,7 +3868,12 @@
             "ACE Arsenal > Misc. Items"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Eye Washer",
+        "difference": "Rinses the eyes without using drinking water."
+      },
+      "guideTitle": "Eye injuries"
     },
     {
       "title": "Nitrile Gloves",
@@ -3621,14 +3921,15 @@
             "ACE Arsenal > Facewear"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Glove settings"
     }
   ],
   "Transport": [
     {
       "title": "Drag Straps",
       "use": "Let you drag a casualty who has no plate carrier.",
-      "guide": "transport.html",
+      "guide": "transport.html#drag-straps",
       "variants": [
         {
           "key": "ACME_DragStraps",
@@ -3638,12 +3939,13 @@
             "ACE Arsenal > Misc. Items"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Casualty drag"
     },
     {
       "title": "SKED Rescue Stretcher",
       "use": "Wraps around one casualty for dragging or lifting.",
-      "guide": "transport.html",
+      "guide": "transport.html#load-casualty",
       "variants": [
         {
           "key": "ACME_SKED_Item",
@@ -3653,12 +3955,17 @@
             "ACE Arsenal > Misc. Items"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Talon II Litter",
+        "difference": "Supports a wheeled carrier and an IV pole."
+      },
+      "guideTitle": "Litter setup and loading"
     },
     {
       "title": "SKED Carry Bag",
       "use": "Carries a packed SKED over the shoulder so your backpack stays free.",
-      "guide": "transport.html",
+      "guide": "transport.html#load-casualty",
       "variants": [
         {
           "key": "ACME_SKEDCarryBag",
@@ -3668,12 +3975,13 @@
             "ACE Arsenal > Launcher"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Litter setup and loading"
     },
     {
       "title": "Open SKED",
       "use": "Holds a casualty while you fasten the straps for transport.",
-      "guide": "transport.html",
+      "guide": "transport.html#team-lift",
       "variants": [
         {
           "key": "ACME_SKED_Open",
@@ -3683,12 +3991,17 @@
             "Eden > ACME > Litters"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Talon II Litter",
+        "difference": "Supports a wheeled carrier and an IV pole."
+      },
+      "guideTitle": "Litter carry"
     },
     {
       "title": "Folded Talon II",
       "use": "Unfolds into a rigid litter for one casualty.",
-      "guide": "transport.html",
+      "guide": "transport.html#load-casualty",
       "variants": [
         {
           "key": "ACME_TestZone_Talon",
@@ -3699,12 +4012,17 @@
             "Eden > ACME > Litters"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "SKED Rescue Stretcher",
+        "difference": "Can be towed by one player without wheels."
+      },
+      "guideTitle": "Litter setup and loading"
     },
     {
       "title": "Talon II Carry Bag",
       "use": "Carries the folded Talon II in the launcher slot.",
-      "guide": "transport.html",
+      "guide": "transport.html#load-casualty",
       "variants": [
         {
           "key": "ACME_TalonCarryBag",
@@ -3714,12 +4032,13 @@
             "ACE Arsenal > Launcher"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Litter setup and loading"
     },
     {
       "title": "Talon II Litter",
       "use": "Supports team carries, a wheeled carrier and an adjustable IV pole.",
-      "guide": "transport.html",
+      "guide": "transport.html#team-lift",
       "variants": [
         {
           "key": "ACME_Talon_Open",
@@ -3729,7 +4048,12 @@
             "Eden > ACME > Litters"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Open SKED",
+        "difference": "Can be towed by one player without wheels."
+      },
+      "guideTitle": "Litter carry"
     },
     {
       "title": "Wheeled Litter Carrier",
@@ -3744,7 +4068,8 @@
             "Eden > Supplies > ACME Equipment"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Carrier assembly"
     },
     {
       "title": "Litter Carrier Case",
@@ -3759,12 +4084,13 @@
             "Eden > Supplies > ACME Equipment"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Carrier assembly"
     },
     {
       "title": "Body Bag",
       "use": "Encloses a dead casualty for recovery.",
-      "guide": "transport.html",
+      "guide": "transport.html#body-bag",
       "variants": [
         {
           "key": "ACE_bodyBag",
@@ -3794,7 +4120,8 @@
             "Medical Chest Full Stock"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Body recovery"
     }
   ],
   "CBRN": [
@@ -3812,7 +4139,8 @@
             "CBRN PPE Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Air Purifying Respirator",
@@ -3829,7 +4157,8 @@
             "CBRN PPE Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Gas Mask Filter",
@@ -3846,7 +4175,8 @@
             "CBRN PPE Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Chemical Detector",
@@ -3862,7 +4192,8 @@
             "CBRN PPE Supply Crate"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "CS Grenade",
@@ -3877,7 +4208,8 @@
             "ACE Arsenal > Grenades"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "CS Grenade Shell",
@@ -3893,7 +4225,8 @@
             "ACE Arsenal > Launcher magazines"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "CS Mortar Shells",
@@ -3909,7 +4242,8 @@
             "Mission supplied > 82 mm mortar"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Chlorine Mortar Shells",
@@ -3925,7 +4259,8 @@
             "Mission supplied > 82 mm mortar"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Lewisite Mortar Shells",
@@ -3941,7 +4276,8 @@
             "Mission supplied > 82 mm mortar"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     },
     {
       "title": "Sarin Mortar Shells",
@@ -3957,7 +4293,8 @@
             "Mission supplied > 82 mm mortar"
           ]
         }
-      ]
+      ],
+      "guideTitle": "Chemical exposure"
     }
   ],
   "Medical chests & crates": [
@@ -4105,7 +4442,11 @@
             "Eden > Supplies > ACME Equipment"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Advanced Medical Supply Crate",
+        "difference": "Also supplies IV access and advanced chest equipment."
+      }
     },
     {
       "title": "Advanced Medical Supply Crate",
@@ -4119,7 +4460,11 @@
             "Eden > Supplies > ACME Equipment"
           ]
         }
-      ]
+      ],
+      "alternative": {
+        "title": "Basic Medical Supply Crate",
+        "difference": "Includes first aid supplies but lacks advanced chest kits."
+      }
     },
     {
       "title": "CBRN PPE Supply Crate",

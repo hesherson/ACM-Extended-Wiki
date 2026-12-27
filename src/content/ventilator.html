@@ -138,18 +138,22 @@
 <tr><th scope="row">FiO₂</th><td>Select 21 to 95%. Above 21%, a working tank is required.</td></tr>
 <tr><th scope="row">I:E and rate</th><td>Both affect exhalation time. Longer exhalation can reduce gas trapping.</td></tr>
 <tr><th scope="row">Pressure limit</th><td>The limit cuts delivered volume when the breath would exceed it. The pressure alert only sounds a warning.</td></tr>
-</tbody></table></div><h3>Check an alarm</h3><div class="scroll" tabindex="0" role="region" aria-label="Panel message, Check"><table class="t"><thead><tr><th scope="col">Panel message</th><th scope="col">Check</th></tr></thead><tbody>
-<tr><th scope="row">O2 SUPPLY</th><td>If the tank is empty, missing or out of reach, check the <a href="#battery-and-vehicle-power">backup source</a>.</td></tr>
-<tr><th scope="row">CIRCUIT DISCONNECT</th><td>Confirm that the selected interface matches the attached airway. For a mask, confirm that the casualty is still awake and breathing.</td></tr>
-<tr><th scope="row">APNEA / NO SPONT. EFFORT</th><td>Below 4 breaths/min, compare measured rate and chest movement. CPAP also reports absent effort. A manual breath suppresses both alerts for 12 seconds.</td></tr>
-<tr><th scope="row">LOW RESP RATE / HIGH RESP RATE</th><td>Compare the measured rate with the alert settings. The defaults flag a nonzero rate below 6 or above 25 breaths/min.</td></tr>
-<tr><th scope="row">LOW MINUTE VOLUME / HIGH MINUTE VOLUME</th><td>After 12 seconds of ventilation, the default alarms flag MV below 3 L/min or at least 10 L/min. Compare VTe and rate.</td></tr>
-<tr><th scope="row">ENDOBRONCHIAL TUBE</th><td>The tube has entered the right main bronchus. On the torso, open <b>Airway / Breathing &gt; Breathing</b> and select <span class="game-action" data-no-glossary>Inspect Chest</span> to confirm that the left chest is not moving. <a href="airway.html#tube-depth">Adjust the tube on the head.</a></td></tr>
-<tr><th scope="row">PATIENT FIGHTING VENT</th><td>Compare spontaneous effort, sedation and trigger timing.</td></tr>
-<tr><th scope="row">HIGH AIRWAY PRESSURE</th><td>Compare PIP and VTe. Check for obstruction, stiff lungs or trapped gas.</td></tr>
-<tr><th scope="row">LOW EXHALED VOLUME</th><td>The alarm flags a nonzero VTe below 70% of the reference volume. Look for leaks or pressure limits cutting breaths short.</td></tr>
-<tr><th scope="row">GAS TRAPPING</th><td>Review rate and I:E to allow more time for exhalation.</td></tr>
 </tbody></table></div>
+<h3 id="ventway-alarm-list">Check an alarm</h3>
+<p>Scroll to the bell and press <kbd>MMB</kbd> to read the <a href="troubleshooting.html#ventway-alarms">active alarms</a>. Silencing the alarm mutes the sound for 60 seconds by default. A new alarm turns the sound back on.</p>
+<ul>
+<li><b>CIRCUIT DISCONNECT.</b> Check the circuit and airway. A mask requires CPAP PS HF with the casualty awake and breathing. <a href="#start-and-reassess">Check the connection</a> after changing modes.</li>
+<li><b>ENDOBRONCHIAL TUBE.</b> The tube has entered the right bronchus. Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Inspect Chest</span>. If the left side of the chest stays still, <a href="airway.html#tube-depth">adjust the tube depth</a>.</li>
+<li><b>HIGH AIRWAY PRESSURE.</b> Peak pressure has reached the alarm setting. Check for an obstruction, stiff lungs or trapped gas. Compare peak pressure (PIP) and exhaled volume (VTe).</li>
+<li><b>GAS TRAPPING.</b> Check rate and I:E to allow more <a href="#gas-trapping">time to exhale</a>.</li>
+<li><b>LOW EXHALED VOLUME.</b> VTe is above zero but below 70% of the reference volume. Check for a leak or a pressure limit cutting breaths short.</li>
+<li><b>APNEA / NO SPONT. EFFORT.</b> Check chest movement if the rate falls below 4 breaths/min. CPAP also reports absent effort. A manual breath suppresses both alerts for 12 seconds.</li>
+<li><b>LOW RESP RATE / HIGH RESP RATE.</b> Compare measured breaths with the alarm settings. The defaults flag a nonzero rate below 6 or above 25 breaths/min.</li>
+<li><b>LOW MINUTE VOLUME / HIGH MINUTE VOLUME.</b> Check VTe and breathing rate. After 12 seconds of ventilation, the defaults flag minute volume below 3 L/min or at least 10 L/min.</li>
+<li><b>PATIENT FIGHTING VENT.</b> Compare the casualty’s own breathing with the timing of machine breaths. Check <a href="#ketamine-sedation-and-nystagmus">sedation</a> and trigger sensitivity.</li>
+<li><b>O2 SUPPLY.</b> Check the <a href="#battery-and-vehicle-power">backup source</a> if the tank is empty, missing or out of reach.</li>
+<li><b>LOW BATTERY / BATTERY CRITICAL.</b> The default warnings start at 25% and 10%. Connect <a href="#battery-and-vehicle-power">vehicle power</a> before the battery runs out.</li>
+</ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><span aria-hidden="true" class="legacy-anchor" id="reading-the-pressure-waveform"></span><h2 id="waveform-reference">Read pressure and flow</h2></div>
 <p>Read peak airway pressure at the highest point of the pressure trace. Watch for flow to return to baseline before the next breath.</p><figure class="wave">
@@ -283,7 +287,7 @@
 <tr><td>PEEP 20, RR 35, PIP 50</td><td class="mono">2.46x</td><td class="mono">22 min</td></tr>
 </tbody>
 </table></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
-<img alt="Ventway Sparrow Robust" src="img/ventway_sparrow_robust_ca.png"/>
+<img width="1200" height="1200" alt="Ventway Sparrow Robust" src="img/ventway_sparrow_robust_ca.png"/>
 <figcaption>Ventway Sparrow Robust with dial, display and circuit.</figcaption>
 </figure>
 </section>
@@ -292,22 +296,22 @@
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">13</span><span aria-hidden="true" class="legacy-anchor" id="panel-layout-amp-menu-tree"></span><h2 id="panel-icons">Panel icons</h2></div>
 <div class="iconkey">
-<div class="ik"><img alt="" class="ico" src="img/ventway_sparrow_robust_icon_ca.png"/><span class="ikn">Inventory</span><span class="ikd">The Ventway Sparrow Robust weighs about 1.3 kg, with another 235 g for a spare battery</span></div>
-<div class="ik"><img alt="" class="ico" src="img/sparrow_startup_icon_ca.png"/><span class="ikn">Boot</span><span class="ikd">Startup screen</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico" src="img/ventway_sparrow_robust_icon_ca.png"/><span class="ikn">Inventory</span><span class="ikd">The Ventway Sparrow Robust weighs about 1.3 kg, with another 235 g for a spare battery</span></div>
+<div class="ik"><img width="512" height="512" alt="" class="ico" src="img/sparrow_startup_icon_ca.png"/><span class="ikn">Boot</span><span class="ikd">Startup screen</span></div>
 </div><div class="iconkey">
-<div class="ik"><img alt="" class="ico inv" src="img/alarm_ca.png"/><span class="ikn">Alarm</span><span class="ikd">Opens the active alarm list and shows the count</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/alarm_silenced_ca.png"/><span class="ikn">Silenced</span><span class="ikd">Alarm remains active with sound muted</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/graphs_ca.png"/><span class="ikn">Graphs</span><span class="ikd">Pressure and flow traces</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/manual_breath_ca.png"/><span class="ikn">Breath</span><span class="ikd">One breath at current settings</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/main_menu_ca.png"/><span class="ikn">Menu</span><span class="ikd">Start or stop, patient, parameters, alerts and settings</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/confirm_ca.png"/><span class="ikn">Confirm</span><span class="ikd">Accepts the selected value</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/cancel_ca.png"/><span class="ikn">Cancel</span><span class="ikd">Cancels the current action</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/back_ca.png"/><span class="ikn">Back</span><span class="ikd">Previous setup screen</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/home_ca.png"/><span class="ikn">Home</span><span class="ikd">Return to LIVE</span></div>
-<div class="ik"><img alt="" class="ico inv" src="img/next_screen_ca.png"/><span class="ikn">Next</span><span class="ikd">Advance after setup requirements are met</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/alarm_ca.png"/><span class="ikn">Alarm</span><span class="ikd">Opens the active alarm list and shows the count</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/alarm_silenced_ca.png"/><span class="ikn">Silenced</span><span class="ikd">Alarm remains active with sound muted</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/graphs_ca.png"/><span class="ikn">Graphs</span><span class="ikd">Pressure and flow traces</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/manual_breath_ca.png"/><span class="ikn">Breath</span><span class="ikd">One breath at current settings</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/main_menu_ca.png"/><span class="ikn">Menu</span><span class="ikd">Start or stop, patient, parameters, alerts and settings</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/confirm_ca.png"/><span class="ikn">Confirm</span><span class="ikd">Accepts the selected value</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/cancel_ca.png"/><span class="ikn">Cancel</span><span class="ikd">Cancels the current action</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/back_ca.png"/><span class="ikn">Back</span><span class="ikd">Previous setup screen</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/home_ca.png"/><span class="ikn">Home</span><span class="ikd">Return to LIVE</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico inv" src="img/next_screen_ca.png"/><span class="ikn">Next</span><span class="ikd">Advance after setup requirements are met</span></div>
 </div><div class="iconkey">
-<div class="ik"><img alt="" class="ico" src="img/vent_battery_default.png"/><span class="ikn">On battery</span><span class="ikd">Fill shows remaining charge</span></div>
-<div class="ik"><img alt="" class="ico" src="img/vent_battery_plugged.png"/><span class="ikn">Plugged</span><span class="ikd">Vehicle power stops battery drain</span></div>
-<div class="ik"><img alt="" class="ico" src="img/vent_battery_charging.png"/><span class="ikn">Charging</span><span class="ikd">Full from empty in about 90 min</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico" src="img/vent_battery_default.png"/><span class="ikn">On battery</span><span class="ikd">Fill shows remaining charge</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico" src="img/vent_battery_plugged.png"/><span class="ikn">Plugged</span><span class="ikd">Vehicle power stops battery drain</span></div>
+<div class="ik"><img width="256" height="256" alt="" class="ico" src="img/vent_battery_charging.png"/><span class="ikn">Charging</span><span class="ikd">Full from empty in about 90 min</span></div>
 </div></section>
 <p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">Controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventEffectiveSettings.sqf">Defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventDriveTick.sqf">Breath delivery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventAlarmTick.sqf">Alarms</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventOxygenTick.sqf">Oxygen supply</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventBatteryTick.sqf">Battery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventCanAttach.sqf">Connections</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ventAlarmTick.sqf">Alarms</a></p>

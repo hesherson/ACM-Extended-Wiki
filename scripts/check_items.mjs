@@ -100,7 +100,21 @@ try {
       assert.equal(await cards.count(), entries.length);
     };
     await filter('#item-group', 'Blood & storage');
-    await filter('#item-source', 'Medical Chest 05 (PAD)');
+    await filter('#item-source', '05 (PAD)');
+    assert(await page.locator('#item-source optgroup').count() >= 5);
+    for (const [term,title] of [
+      ['TXA','TXA Vial'],['TQ','CAT Tourniquet'],['CAT','CAT Tourniquet'],
+      ['blood bag','Stored Whole Blood'],['nasal airway','NPA'],['IV','IV Start Kit'],
+      ['Narcan','Naloxone Nasal Spray'],['O negative 500 mL','Stored Whole Blood']
+    ]) {
+      await search.fill(term);
+      assert.equal(await cards.first().locator('strong').innerText(),title,term);
+      if (term === 'CAT') assert.equal(await cards.count(),1);
+    }
+    await reset.click();
+    const guideLinks = page.locator('.item-slot a');
+    assert(await guideLinks.evaluateAll(links => links.every(a => a.hash && a.innerText !== 'Open guide')));
+    assert.equal(await page.locator('#item-pocket-bvm a').getAttribute('href'),'airway.html#bvm-controls');
     for (const term of ['14G', 'XStat']) {
       await search.fill(term);
       assert((await cards.count()) < entries.length);
@@ -122,12 +136,50 @@ try {
     await picker.selectOption({index});
     assert.equal(await picker.evaluate(el => el.selectedIndex), index);
     assert(await dialog.isVisible());
+    const savedVariant = await picker.inputValue();
+    const start = await page.evaluate(() => scrollY);
+    await page.locator('#item-guide').click();
+    await page.waitForURL('**/iv-sets.html#choose-blood');
+    await page.goBack();
+    await dialog.waitFor();
+    assert.equal(await search.inputValue(),'Stored Whole Blood');
+    assert.equal(await picker.inputValue(),savedVariant);
+    assert(Math.abs(await page.evaluate(() => scrollY) - start) < 3);
+    await page.locator('#item-mode').click();
+    await page.locator('#item-other-choice').selectOption('item-stored-whole-blood');
+    const second = page.locator('#item-other-variant');
+    await second.selectOption('ACME_BloodBag_O_1000');
+    await page.reload();
+    await dialog.waitFor();
+    assert.equal(await picker.inputValue(),savedVariant);
+    assert.equal(await second.inputValue(),'ACME_BloodBag_O_1000');
+    assert.equal(await second.evaluate(e => e.selectedOptions[0].label),'O+ · 1000 mL');
+    await page.locator('#item-mode').click();
+    assert(await page.locator('#item-other-panel').isHidden());
     assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await fits();
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
     assert(await cards.filter({hasText:'Stored Whole Blood'}).isVisible());
     await reset.click();
+    await page.goto(new URL('#item-pressure-bandage+item-emergency-trauma-dressing',url).href);
+    await dialog.waitFor();
+    assert.equal(await page.locator('#item-title').textContent(),'Pressure Bandage');
+    assert.equal(await page.locator('#item-other-title').textContent(),'Emergency Trauma Dressing');
+    const firstCol = await page.locator('#item-purpose').boundingBox();
+    const secondCol = await page.locator('#item-other-purpose').boundingBox();
+    assert(firstCol.width > 100 && firstCol.x + firstCol.width < secondCol.x);
+    assert(Math.abs(firstCol.y - secondCol.y) < 2, 'Compare the same field side by side');
+    await page.locator('#item-mode').click();
+    await page.locator('#item-alternative button').click();
+    assert(await page.locator('#item-other-panel').isVisible());
+    await page.locator('#item-places button').filter({hasText:'05 (PAD)'}).click();
+    assert.equal(await cards.count(),16);
+    await page.goBack();
+    await dialog.waitFor();
+    assert.equal(await page.locator('#item-title').textContent(),'Pressure Bandage');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
     await page.goto(new URL('#item-medical-chest-05-pad', url).href);
     const chest = page.locator('#item-medical-chest-05-pad .item-card');
     await page.waitForFunction(() => document.querySelector('#item-medical-chest-05-pad').getBoundingClientRect().top >=

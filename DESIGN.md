@@ -1,0 +1,40 @@
+# ACM Extended Wiki design and writing standard
+
+A player should be able to recognize an item, find its control and understand the result in one visit. These rules apply to every guide and release.
+
+## Write for the player
+
+* Start with the fact the player came for. Name the item, its purpose and the outcome. Give the exact control and location when the player needs to act.
+* Explain what the player can see or hear, how to check it and what to do next. Name the body part, device, reading and condition. Replace “check depth” with the full name of the tube, where its marking appears and which action opens that view.
+* Keep each sentence or caption to one complete thought. Write “Active LifeWarmer with controller lights on.” Cut introductions, repeats, filler, rhetorical questions and labels that merely restate a title. Reserve questions for search.
+* Use bullets for independent facts and numbers for steps that must be followed in order. Teach the prerequisite first. For vascular access cover sizes, flow and tradeoffs, placement, verification, then fluids.
+* Separate a fluid’s purpose, its contribution to the game’s volume and any conditions that change it. Explain delivery in the procedure guide. Link directly to it.
+* Match the release, including exceptions, settings and failure conditions. Never infer game behavior from real medicine or from base ACM. Confirm the actual function and test unusual cases against it. Move internal variable names, equations, optional plots and embedded source into **Stats for Nerds**.
+* Use natural words without discretionary hyphens. Preserve exact names such as AAJT-S, HPMK-I and PlasmaLyte-A, literal game text, code and signs in blood types. Use `>` between menu levels. No arrow characters.
+* State one consequence at a time. Keep the value and its unit together. Distinguish the game default from a server override, a sample value or a training scenario.
+
+## Build for scanning
+
+* Use Barlow Extra Bold for titles, Roboto for body text and Roboto Condensed for labels and controls. Let the shared styles handle title capitalization.
+* Use the standard section heading with a thin vertical rule beside its content. Reset the line at the next title. Indent subordinate entries and align their wrapped lines. No horizontal strokes beside headings, separator lines between facts, rounded corners or visible anchor marks.
+* Use a single vertical list as the default. Put the label on the left and align values to one column. Let the label sit above an indented value on small screens. Reserve columns for direct comparisons. Only use tables when readers benefit from comparing the same fields. Never break a short word to fit a column.
+* For medication entries put the icon in its fixed slot to the left. Keep the same order for every entry. **Use, Dose, Route, Onset, Peak, Limits, Effects, Interactions, Notes.** Highlight the dose once. Put each route on its own line when its effect or timing differs. Align comparison rows and keep both selectors visible.
+* In Items show the image, exact inventory name, purpose and location. Preserve variants, comparisons and filters on Back. Link to the exact guide section. Group supply locations by source.
+* Show the highlighted setting, default, scope and explanation together. Keep the screenshot and explanation side by side on desktop. Stack them on phones. Preserve zoom and a text alternative. Test long names, selection changes and the shortest supported phone.
+* Start Tempus and Ventway with their interactive tours. Allow touch, keyboard and generous hover targets. Leave all controls neutral until someone interacts. Keep waveform proportions accurate when resizing.
+* Keep the topic list at the screen edge. Place the build under the brand and above search. Allow multiple topics to stay open. Use stable gutters, leading rotating triangles and visible reading progress. Keep every subentry continuous with named anchors.
+* Use the existing slate and teal palette, black and red night theme, dotted text links and stronger hover underline. Preserve high contrast, visible keyboard focus and readable tap targets. Respect reduced motion. Home motion must pause during search and on request.
+
+## Show the real game
+
+* Name the action exactly. Use `<span class="game-action" data-no-glossary>Open Airway View</span>`. The builder adds brackets. Actions use bold white Roboto Condensed on black. Mark keys with `kbd`. Use LMB, RMB and MMB with the corresponding mouse icon.
+* Pair instructions with the matching game menu close up. Show the selected row and enough context to locate it. Keep the original available for enlargement. Capture missing views in a memory capped session. Record the source build and verify reused images still match the control.
+* Set real image dimensions before first paint. Show the final selected content on entry with a subtle fade. Never reveal a previous selection while preparing the next one.
+* Keep translations accessible from the globe. Use native language names. Keep controls, code, values and units recognizable. Preserve the active section when switching. Tell readers when a translation requires the published site.
+
+## Before publishing
+
+1. Review the targeted release and update the build label, source extracts, screenshots, search aliases and related guides together. Preserve existing anchors.
+2. Run `python build.py`, `python scripts/check_wiki.py` and `python scripts/check_standards.py`. Run the browser checks listed in [the workflow](.github/workflows/wiki-check.yml).
+3. Verify the modified views at 320, 390, 820, 1200, 1440 and 1920 pixel widths. Check a short phone, normal zoom, night mode, reduced motion, keyboard use, touch, print and the offline build. Test search, links, Back, default selections, both sides of a comparison and long values.
+4. Check each new screen for split words, horizontal overflow, clipped controls, mismatched labels, flashing content and movement after load. Add a regression test for every fix. Treat a correct result with an unclear path as unfinished.

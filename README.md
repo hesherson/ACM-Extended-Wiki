@@ -2,9 +2,13 @@
 
 ## v1.5.0 (B455)
 
+Read the [design and writing standard](DESIGN.md) and [editing instructions](AGENTS.md) before making changes. Run the [wiki checks](.github/workflows/wiki-check.yml) after rebuilding.
+
+Search understands common terms in 14 languages. US and UK English work locally. The globe opens other languages in Google Translate using the published page. The local file path stays on the device.
+
 Open `docs/index.html` in a browser for local review. Keep the images and audio alongside the pages. Search, animations, diagrams and printing work offline.
 
-The [B455 game reference](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) spans 32 pages, including new guides to SKED and Talon II transport, Tempus and LifePak, IV sets and blood storage, and burns, infection and eye injuries. It includes 32 medication cards, 18 infusion guides and seven printable sheets. The notes for earlier releases below describe the versions they accompanied.
+The [B455 game reference](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2) spans 35 pages, including Clotting, Items and Troubleshooting. It includes 32 medication cards, 18 infusion guides and seven printable sheets. The notes for earlier releases below describe the versions they accompanied.
 
 The site uses `src/wiki.css` for the shared layout, `src/screens.js` for screenshot viewing and `src/slideshow.js` for the IV sequence. The builder embeds Roboto in every page and copies Barlow Extra Bold, Roboto Condensed and their licenses from `src/fonts/` for offline use. See [image sources](MOD-ASSET-SOURCES.md) for screenshot builds.
 

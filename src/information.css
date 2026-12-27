@@ -112,3 +112,58 @@ body .main .item-actions>.game-action {
 .main.page-fluids .item-entry>h3 a {color:inherit}
 .main.page-fluids .item-entry>h3 a:hover {color:var(--link-ink)}
 .main.page-fluids>.sec:first-of-type {margin-top:1.6rem}
+
+/* One value per row for repeated choices. Keep the explanation beside
+   its label when space permits, directly beneath it on a phone. */
+@media screen {
+  .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:.74rem;margin:.72rem 0;max-width:82ch
+  }
+  .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card {
+    display:grid;grid-template-columns:minmax(8rem,22%) minmax(0,1fr);align-items:baseline;
+    gap:.28rem 1rem;margin:0;padding:0;border:0;background:none;box-shadow:none
+  }
+  .main [data-hardcore-setting] .quick-grid .quick-card {grid-template-columns:2.7rem minmax(0,1fr)}
+  .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card :is(h4,h5) {
+    margin:0;font:650 1rem/1.4 Roboto,sans-serif;color:var(--link-ink)
+  }
+  .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card p {
+    grid-column:2;margin:0;line-height:1.48
+  }
+  .main.page-settings .settings-subsection details.dd {margin:0 0 .22rem;border:0;background:none}
+  .main.page-settings .settings-subsection details.dd>summary {
+    padding:.7rem .8rem;min-height:2.8rem;flex-wrap:wrap;row-gap:.18rem;background:var(--panel-bg)
+  }
+  .main.page-settings .settings-subsection details.dd>summary:is(:hover,:focus-visible),
+  .main.page-settings .settings-subsection details.dd[open]>summary {background:var(--active-bg)}
+  .main.page-settings .settings-subsection .dd-body {border:0;background:none;padding:.14rem .8rem .75rem}
+  .main.page-settings .settings-subsection .dd-body>:last-child {margin-bottom:.25rem}
+  .main.page-settings details.dd .dd-name {flex:1 1 10rem;overflow-wrap:break-word}
+  .main.page-settings details.dd .dd-tag {flex:none;white-space:nowrap;font:.91rem/1.4 var(--label-face)}
+  .main .vent-scenarios {grid-template-columns:minmax(0,1fr);gap:1.75rem;max-width:78ch}
+  .main .vent-scenarios>.icard,.main .vent-scenarios>.icard>header,.main .icard .treat,.main .icard .gate {
+    background:none;border:0;box-shadow:none;margin:0;padding:0
+  }
+  .main .icard .iname {font:800 1.3rem/1.28 var(--title-face)}
+  .main .icard .bdg {padding:0;background:none;border:0;color:var(--label);font:550 .94rem/1.45 var(--label-face)}
+  .main .icard .gate {margin-block:.5rem}
+  .main .icard .treat {margin-block:.44rem 0;line-height:1.48}
+  .main .sgrid {
+    grid-template-columns:minmax(0,1fr);background:none;max-width:36rem;
+    padding:0;gap:0;margin:.6rem 0 .72rem
+  }
+  .main .sgrid .s {
+    display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:.66rem;
+    align-items:baseline;padding:.32rem .72rem;background:none
+  }
+  .main .sgrid .s:nth-child(odd) {background:var(--panel-bg)}
+  .main .sgrid .s.key {box-shadow:inset 2px 0 var(--accent)}
+  .main .sgrid .s .sk {font:600 .98rem/1.4 var(--label-face);text-transform:none;letter-spacing:.01em}
+  .main .sgrid .s .sv {margin:0;color:var(--heading);font:550 1rem/1.4 Roboto,sans-serif}
+  .main .sgrid .s .sv small {display:inline;margin-inline-start:.35em;font:400 .94rem/1.4 Roboto,sans-serif;color:var(--label)}
+}
+@media screen and (max-width:620px) {
+  .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card {display:block}
+  .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card p {margin:.17rem 0 0 .75rem}
+  .main [data-hardcore-setting] .quick-grid .quick-card {grid-template-columns:2rem minmax(0,1fr);column-gap:.4rem}
+}

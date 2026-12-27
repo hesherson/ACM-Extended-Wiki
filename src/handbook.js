@@ -217,9 +217,10 @@
       name.setAttribute('role', 'heading');
       name.setAttribute('aria-level', '2');
       name.after(create('em', 'drug-class', data.class));
-      const matchText = [name.textContent, data.class, data.category, data.aliases,
-        card.querySelector('.med-fact dd').textContent].join(' ').toLowerCase();
-      return {link, card, name, data, matchText};
+      const names = WikiMatch.normalize([name.textContent, data.aliases].join(' ')).split(' ');
+      const descriptions = WikiMatch.normalize([data.class, data.category,
+        card.querySelector('.med-fact dd').textContent].join(' ')).split(' ');
+      return {link, card, name, data, names, descriptions};
     });
     const sections = [...main.querySelectorAll(':scope > .sec')];
     sections[0].classList.add('med-source-index');
@@ -245,11 +246,18 @@
     empty.append(again);
     sections[1].before(empty);
     function filter(update = true) {
-      const words = input.value.trim().toLowerCase().split(/\s+/);
+      const words = WikiMatch.expand(input.value).split(' ').filter(Boolean);
+      // A named medicine can occur in another drug's description. For example,
+      // phentolamine mentions epinephrine but should not appear as an adrenaline vial.
+      const medicineQuery = words.length && entries.some(entry =>
+        words.every(word => WikiMatch.normalize(entry.name.textContent).split(' ').includes(word)));
       let count = 0;
-      for (const {link, data, matchText} of entries) {
-        const match = (!select.value || data.category === select.value) && words.every(w => !w ||
-          matchText.split(/[\s,()/]+/).some(part => part.startsWith(w)));
+      for (const entry of entries) {
+        const {link, data, names, descriptions} = entry;
+        const match = (!select.value || data.category === select.value) &&
+          (medicineQuery ? words.every(word => names.includes(word)) : words.every(word =>
+            names.some(part => part.startsWith(word) || WikiMatch.near(word,part)) ||
+            descriptions.some(part => part.startsWith(word))));
         link.hidden = !match;
         if (match) count++;
       }

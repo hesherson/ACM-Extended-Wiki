@@ -12,17 +12,22 @@
 <figure class="reference-chart" data-extra-stats><svg aria-labelledby="gauge-title gauge-desc" role="img" viewbox="0 0 700 330"><title id="gauge-title">Configured access capacity before fluid modifiers</title><desc id="gauge-desc">14G 375, 16G 250, 18G 137.5, 20G 87.5, FAST1 IO 162.5 and EZ IO 137.5 milliliters per minute, rounded from the configured base.</desc><g fill="currentColor" font-size="15"><text x="0" y="24">Access</text><text x="490" y="24">Base capacity, mL/min</text></g><g fill="#55a9fa"><rect height="25" rx="3" width="390" x="110" y="44"></rect><rect height="25" rx="3" width="260" x="110" y="89"></rect><rect height="25" rx="3" width="143" x="110" y="134"></rect><rect height="25" rx="3" width="91" x="110" y="179"></rect><rect height="25" rx="3" width="169" x="110" y="224"></rect><rect height="25" rx="3" width="143" x="110" y="269"></rect></g><g fill="currentColor" font-size="16"><text x="0" y="63">14G</text><text x="520" y="63">375</text><text x="0" y="108">16G</text><text x="520" y="108">250</text><text x="0" y="153">18G</text><text x="520" y="153">137.5</text><text x="0" y="198">20G</text><text x="520" y="198">87.5</text><text x="0" y="243">FAST1 IO</text><text x="520" y="243">162.5</text><text x="0" y="288">EZ IO</text><text x="520" y="288">137.5</text></g></svg><figcaption>FAST1 flow falls between 16G and 18G, while EZ IO matches 18G.</figcaption></figure><p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/circulation/functions/fnc_getIVFlowRate.sqf">IV and IO flow</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/XEH_preInit.sqf">Gauge defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ivVeinCatalog.sqf">Limb sites</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ivSiteDifficulty.sqf">Target size</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="what-changes-actual-flow">Flow limits and modifiers</h2></div>
-<p>The roller clamp sets the requested rate. The catheter sets the flow limit. At <b>1.5 mL/min</b>, even a 20G can keep up. Switching to 14G alone won’t speed up that drip.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Check, Effect on flow"><table class="t"><thead><tr><th scope="col">Check</th><th scope="col">Effect on flow</th></tr></thead><tbody>
-<tr><th scope="row">Constricting band</th><td>Blocks all IV flow on that limb until removed. IO stays open.</td></tr>
-<tr><th scope="row">Limb tourniquet</th><td>Blocks IV and tibial IO on that limb. Humeral IO stays open.</td></tr>
-<tr><th scope="row">AAJT-S</th><td>Blocks IV and IO on that limb. Zone 3 blocks both legs.</td></tr>
-<tr><th scope="row">Cardiac arrest</th><td>Bag flow stops without CPR. Active CPR restores reduced flow.</td></tr>
-<tr><th scope="row">Clamp and access</th><td>Closing the clamp stops flow. Raising the bag increases capacity only. It cannot speed up a drip already below that limit.</td></tr>
-<tr><th scope="row">Pressure infuser</th><td>Full pressure multiplies ordinary fluid flow by 2.5. Blood uses a separate limit of 300 mL/min before site losses.</td></tr>
-<tr><th scope="row">Temperature and equipment</th><td>Cold blood runs at 100 mL/min by default or 200 mL/min when raised. A <a href="iv-sets.html#hang-bag">LifeWarmer</a> sets blood that is no longer cold to 200 mL/min.</td></tr>
-<tr><th scope="row">Complication</th><td>With <b>Enable IV Complications</b> on, flow falls to 90% at stage 1 and 85% at stage 2. Stage 2 also leaks.</td></tr>
-</tbody></table></div><p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/circulation/functions/fnc_getIVFlowRate.sqf">Flow rules</a></p>
+<p>The roller clamp sets the drip rate. The catheter limits the maximum flow. A 20G can already deliver 1.5 mL/min, so switching to a 14G or raising the bag won’t speed up a drip set to that rate.</p>
+<ul>
+<li><b>BOA band</b> blocks IV flow on that limb. Press <kbd>RMB</kbd> on the band to remove it. IO flow continues.</li>
+<li><b>Limb tourniquet</b> blocks IV and tibial IO flow on that limb. Humeral IO stays open.</li>
+<li><b>AAJT-S</b> blocks both IV and IO flow on the affected limb. Zone 3 blocks both legs.</li>
+<li><b>Cardiac arrest</b> stops flow. CPR restores partial flow while compressions continue.</li>
+</ul>
+<p>If the <a href="troubleshooting.html#iv-no-flow">bag stops draining</a>, check the tubing and <a href="#pfc-and-tfc">roller clamp</a> before changing sites.</p>
+<div data-extra-stats>
+<ul>
+<li><b>Pressure infuser.</b> Full pressure multiplies ordinary fluid flow by 2.5. Blood has a separate limit of 300 mL/min before site losses.</li>
+<li><b>Cold blood</b> flows at 100 mL/min by default or 200 mL/min with the bag raised. A <a href="iv-sets.html#hang-bag">LifeWarmer</a> delivers blood at 200 mL/min once it warms up.</li>
+<li><b>IV complications</b> reduce flow to 90% at stage 1 and 85% at stage 2. Stage 2 also causes a <a href="#fluid-loss-at-a-compromised-site">leak</a>.</li>
+</ul>
+</div>
+<p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/circulation/functions/fnc_getIVFlowRate.sqf">Flow rules</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="pressure-and-site-difficulty">Choose a site</h2></div>
 <div class="access-flow"><div class="flow-stage"><h3 id="access-priority">Choose IV or IO</h3><p>Choose a <a href="#iv-catheter-slideshow">limb IV</a> or the <a href="#ej-access">external jugular (EJ)</a>. <a href="#io-access">FAST1 and EZ-IO</a> bypass the vein but cause pain.</p></div>
@@ -42,6 +47,7 @@
 <details class="dd" data-extra-stats><summary>Blood pressure and placement difficulty</summary><div class="dd-body"><p>Systolic pressure (55 to 105 mmHg) and MAP (40 to 80 mmHg) each score 0 to 1. The weighted score (45% systolic, 55% MAP) rises to the power 1.6 before band, site and gauge adjustments.</p></div></details>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="iv-catheter-slideshow">Place a peripheral IV</h2></div>
+<p>The <b>IV Start Kit</b> opens automatically when you use the first item from it. Each kit holds two catheters of the marked gauge, a BOA band, alcohol pad, Tegaderm, saline lock, extension set and 10 mL flush.</p>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Establish IV</b></div>
 <p>Select an arm or leg in the medical menu (<kbd>H</kbd> by default). If using a NAR BOA band, place it at or above the site.</p>
@@ -72,7 +78,7 @@
 <article class="item-entry"><h4 id="verify-iv">Finish the line</h4>
 <p>Attach a saline lock or IV extension set to the hub. Use the 10 mL saline flush to check for blood return.</p>
 <p><strong>Blood return</strong> Secure the site with Tegaderm. Connect tubing or select <a href="iv-sets.html#y-set"><span class="game-action" data-no-glossary>Hang Set</span></a> for a prepared set. Watch the bag volume to confirm flow.</p>
-<p><strong>Resistance without return</strong> Change sites. Tubing fits an untested port, and a dressing cannot fix a missed vein.</p></article>
+<p><strong>No blood return.</strong> If the flush meets resistance or the site bruises, change sites. Tubing can still attach to a catheter that missed the vein.</p></article>
 <p class="source-note">ACM Extended v1.5.0 (B455) · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/stringtable.xml">IV access and tubing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ivMinigameClick.sqf">Mouse controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ivMinigameScroll.sqf">Threading</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Connection and flush checks</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="ej-access">Place an external jugular IV</h2></div>
@@ -129,13 +135,20 @@
 </section>
 <section class="sec"><div class="sec-head"><h2>Drip calculator</h2></div><p>At 50% clamp, the default 20 drops/mL set delivers <b>30 drops/min</b> or <b>90 mL/h</b>. Switch to 60 drops/mL and watch the hourly volume fall to <b>30 mL/h</b> at the same drip rate.</p><form class="ref-calculator" data-drip-calculator=""><div class="ref-fields"><label>Clamp position (%)<input max="100" min="0" name="position" required="" step="1" type="number" value="50"/></label><label>Drop set (gtt/mL)<select name="dropSet"><option>10</option><option>15</option><option selected="">20</option><option>60</option></select></label><label>Maximum drip rate (gtt/min)<input max="300" min="60" name="maximum" required="" step="1" type="number" value="120"/></label><label>Clamp curve exponent<input max="4" min="1" name="curve" required="" step="0.1" type="number" value="2"/></label><label>Remaining bag volume (mL)<input max="10000" min="0" name="volume" required="" step="0.1" type="number" value="250"/></label><label>Medication concentration (mg/mL)<input max="10000" min="0" name="concentration" required="" step="any" type="number" value="0"/></label></div><output aria-live="polite" class="ref-results"><span>Requested drip<strong data-result="drops">30 gtt/min</strong></span><span>Volume rate<strong data-result="rate">1.5 mL/min</strong></span><span>Hourly volume<strong data-result="hourly">90 mL/h</strong></span><span>Medication rate<strong data-result="dose">0 mg/min</strong></span><span>Time remaining<strong data-result="duration">166.67 min</strong></span></output><p class="ref-error" data-result="error" hidden=""></p><noscript><p>Interactive calculation requires JavaScript. Use the formulas and table below.</p></noscript></form><div aria-label="Calculation, Formula" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Calculation</th><th scope="col">Formula</th></tr></thead><tbody><tr><td>Clamp to drip rate</td><td>5 × round(maximum drops × (position / 100)<sup>curve</sup> / 5). At or below 1%, flow stops.</td></tr><tr><td>Volume rate</td><td>mL/min = gtt/min ÷ gtt/mL</td></tr><tr><td>Medication rate</td><td>mg/min = concentration in mg/mL × mL/min</td></tr><tr><td>Bag duration</td><td>Minutes = remaining mL ÷ mL/min. Closed clamp means no completion time.</td></tr></tbody></table></div><div class="reference-note note-game"><p class="reading-label"><span class="note-kind">In game</span>Default clamp and drop set</p><p>The default curve uses an exponent of 2 and a maximum of 120 gtt/min. The default 20 gtt/mL set can be changed to 10, 15 or 60 gtt/mL.</p></div><div aria-label="Drip rate, 10 gtt/mL, 15 gtt/mL, 20 gtt/mL, 60 gtt/mL" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Drip rate</th><th scope="col">10 gtt/mL</th><th scope="col">15 gtt/mL</th><th scope="col">20 gtt/mL</th><th scope="col">60 gtt/mL</th></tr></thead><tbody><tr><td>20 gtt/min</td><td>2 mL/min</td><td>1.33 mL/min</td><td>1 mL/min</td><td>0.33 mL/min</td></tr><tr><td>60 gtt/min</td><td>6 mL/min</td><td>4 mL/min</td><td>3 mL/min</td><td>1 mL/min</td></tr><tr><td>120 gtt/min</td><td>12 mL/min</td><td>8 mL/min</td><td>6 mL/min</td><td>2 mL/min</td></tr></tbody></table></div></section>
 <section class="sec"><div class="sec-head"><h2 id="fluid-loss-at-a-compromised-site">Check a leaking site</h2></div>
-<p>Check for leaks if a bag drains faster than the casualty gains volume. The same fraction of each drug reaches circulation.</p>
+<p>If the <a href="troubleshooting.html#iv-volume-flat">bag drains but blood volume stays flat</a>, fluid may be leaking into tissue. A leaking IV also delivers less of each medication.</p>
+<p>Stop the leak and use a <a href="#verify-iv">site with blood return</a>. For a drug leak, select the affected body part in the <a href="iv-sets.html#body-map">Narc Box</a> and choose <span class="game-action" data-no-glossary>IM</span>.</p>
+<ul>
+<li>For a <b>pressor leak</b>, select <a href="medications.html#d-phentolamine">phentolamine</a>.</li>
+<li>For <b>other irritants</b>, select <a href="medications.html#d-hyaluronidase">hyaluronidase</a>.</li>
+</ul>
+<div data-extra-stats>
 <div class="scroll" tabindex="0" role="region" aria-label="Site, Reaches circulation per 100 mL drained"><table class="t"><thead><tr><th scope="col">Site</th><th scope="col">Reaches circulation per 100 mL drained</th></tr></thead><tbody>
 <tr><th scope="row">Intact IV or IO</th><td>100 mL</td></tr>
 <tr><th scope="row">Stage 2 infiltration</th><td>80 mL</td></tr>
 <tr><th scope="row">Compromised IV</th><td>20 mL</td></tr>
 <tr><th scope="row">Both IV problems</th><td>16 mL</td></tr>
-</tbody></table></div><p>Check <a href="fluids.html">where the rest of the fluid goes</a>. If a drug leaks into tissue, stop the leak and select the affected body part in the Narc Box. Choose <span class="game-action" data-no-glossary>IM</span> for <a href="medications.html#d-phentolamine">phentolamine</a> after a pressor leak or <a href="medications.html#d-hyaluronidase">hyaluronidase</a> for other irritants.</p>
+</tbody></table></div>
+</div>
 </section>
 <!-- SLOW_PUSH_GUIDE -->
 <section class="sec"><div class="sec-head"><h2 id="preparing-and-flushing-medication">Flush a medication line</h2></div>

@@ -90,7 +90,7 @@ async function checkNavigation(page, width) {
   const guideIndex = page.locator('dialog.guide-index[open]');
   assert.equal(await guideIndex.locator('.guide-column').count(), 9);
   const destinations = await guideIndex.locator('a').evaluateAll(items => items.map(el => el.href));
-  assert.equal(new Set(destinations).size, 34);
+  assert.equal(new Set(destinations).size, 35);
   assert(await guideIndex.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await page.keyboard.press('Escape');
   await guideIndex.waitFor({ state:'hidden' });

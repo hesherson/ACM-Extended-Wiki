@@ -11,6 +11,7 @@ const errors=[];page.on('pageerror',error=>errors.push(error.message));
 const visit=file=>page.goto(pathToFileURL(resolve(root,'docs',file+'.html')).href);
 const language=page.locator('#wiki-language');
 const currentLanguage=language.locator('[data-language-current]');
+const translations=['de','es','fr','it','nl','pl','pt','tr','ru','uk','ar','zh-CN','ja','ko'];
 const languages=page.locator('[data-language-picker] button[data-language]');
 const night=page.locator('#nightBtn');
 const articleColors=()=>page.locator('main .lede').evaluate(text=>({
@@ -58,9 +59,15 @@ try{
  assert(await night.locator('svg').isVisible());
  await checkLanguage('en-US','English (US)');
  await language.click();
- assert.deepEqual(await languages.evaluateAll(buttons=>buttons.map(b=>b.dataset.language)),['en-US','en-GB','de','fr','es','ru']);
- assert.equal(await page.locator('button[data-language]:disabled').count(),4);
- assert.match(await page.locator('[data-language-note]').innerText(),/published website/);
+ assert.deepEqual(await languages.evaluateAll(buttons=>buttons.map(b=>b.dataset.language)),['en-US','en-GB',...translations]);
+ assert.equal(await page.locator('button[data-language]:disabled').count(),0);
+ assert.match(await page.locator('[data-language-note]').innerText(),/published guide/);
+ await page.evaluate(()=>{window.__opened=[];window.open=(...args)=>{window.__opened.push(args);return null;};});
+ await chooseLanguage('de');
+ const german=new URL(await page.evaluate(()=>window.__opened.at(-1)[0]));
+ assert.equal(german.searchParams.get('tl'),'de');
+ assert.equal(german.searchParams.get('u'),'https://hesherson.github.io/ACM-Extended-Wiki/oxygen.html');
+ await checkLanguage('en-US','English (US)');
  await chooseLanguage('en-GB');
  await checkLanguage('en-GB','English (UK)');
  assert((await page.locator('[data-do2-calculator]').textContent()).includes('haemoglobin'));
@@ -71,6 +78,7 @@ try{
  await page.locator('#navBtn').click();
  await checkFooter();
  await language.click();
+ assert(await languages.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)), 'Language names fit narrow screens');
  await page.keyboard.press('Escape');
  assert(!await languages.first().isVisible());
  assert.equal(await page.locator('#navBtn').getAttribute('aria-expanded'),'true','Escape should first dismiss the language list');
@@ -102,11 +110,11 @@ try{
  });
  await page.addInitScript(()=>{window.__opened=[];window.open=(...args)=>{window.__opened.push(args);return null;};});
  await page.goto('https://wiki.example.test/oxygen.html#spo2-and-poor-perfusion');
- for(const locale of ['de','fr','es','ru']){
+ for(const locale of translations){
   await chooseLanguage(locale);
   const args=await page.evaluate(()=>window.__opened.at(-1));const url=new URL(args[0]);
   assert.equal(url.origin,'https://translate.google.com');assert.equal(url.searchParams.get('tl'),locale);
-  assert.equal(url.searchParams.get('u'),'https://wiki.example.test/oxygen.html#spo2-and-poor-perfusion');
+  assert.equal(url.searchParams.get('u'),'https://hesherson.github.io/ACM-Extended-Wiki/oxygen.html#spo2-and-poor-perfusion');
   assert(args[2].includes('noopener'));await checkLanguage('en-US','English (US)');
  }
  await chooseLanguage('en-GB');
@@ -161,5 +169,5 @@ try{
  assert(await page.locator('img[src="img/debug/debug-menu.png"]').evaluate(image=>image.complete&&image.naturalWidth===1581));
  await capture(page.locator('.sec').first(),'review-debug-reference.png');
  assert.deepEqual(errors,[]);
- console.log('Passed calculator captions, English modes, four live-translation links, VTi/VTe/VT definitions, capnography, upward suction, Zeus screenshots and debug coverage.');
+ console.log('Passed calculator captions, English modes, 14 translation links, VTi/VTe/VT definitions, capnography, upward suction, Zeus screenshots and debug coverage.');
 }finally{await browser.close();}

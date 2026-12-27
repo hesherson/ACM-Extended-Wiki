@@ -63,7 +63,7 @@ async function checkChartPointer(figure, { x = 0.5, y = 0.5 } = {}) {
 }
 
 try {
-  assert.equal(htmlPages.length, 34, 'Expected the complete 34 page build');
+  assert.equal(htmlPages.length, 35, 'Expected the complete 35 page build');
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   await page.addInitScript(() => { if (window.top === window) localStorage.setItem('pillarStats', '1'); });
   monitor(page);
@@ -107,7 +107,7 @@ try {
       }));
       assert.deepEqual(clippedFrames, [], 'Catheter sequence ' + sequence + ' must fit its illustration box at ' + width + 'px');
     }
-    console.log('Checked all 34 pages and both catheter sequence bounds at ' + width + 'px');
+    console.log('Checked all 35 pages and both catheter sequence bounds at ' + width + 'px');
   }
   assert.deepEqual(overflow, [], 'Pages must not overflow horizontally: ' + JSON.stringify(overflow));
 

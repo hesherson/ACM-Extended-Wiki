@@ -45,7 +45,7 @@ OUT = os.path.join(ROOT, "docs")
 
 VERSION = "1.5.0 (B455)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
-REVIEWED = {"clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
+REVIEWED = {"troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
 # Order here is the order in the sidebar. Groups are emitted in first-seen order.
@@ -59,6 +59,7 @@ PAGES = [
     ("descriptors", "descriptors.html", "Clinical descriptors", "Quick reference"),
     ("glossary", "glossary.html", "Glossary", "Quick reference"),
     ("items", "items.html", "Items", "Quick reference"),
+    ("troubleshooting", "troubleshooting.html", "Troubleshooting", "Quick reference"),
     ("transport", "transport.html", "SKED & Talon II", "Systems"),
     ("monitors", "monitors.html", "Tempus & LifePak", "Systems"),
     ("injuries", "injuries.html", "Burns, infection & eyes", "Systems"),
@@ -439,6 +440,18 @@ def glossary_page():
     return "\n".join(out)
 
 
+# Local English variants are rendered separately from live translations.
+LANGUAGES = [
+    ("de", "Deutsch", "German"), ("es", "Español", "Spanish"),
+    ("fr", "Français", "French"), ("it", "Italiano", "Italian"),
+    ("nl", "Nederlands", "Dutch"), ("pl", "Polski", "Polish"),
+    ("pt", "Português", "Portuguese"), ("tr", "Türkçe", "Turkish"),
+    ("ru", "Русский", "Russian"), ("uk", "Українська", "Ukrainian"),
+    ("ar", "العربية", "Arabic"), ("zh-CN", "简体中文", "Chinese"),
+    ("ja", "日本語", "Japanese"), ("ko", "한국어", "Korean"),
+]
+
+
 def masthead(current):
     """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
@@ -463,10 +476,10 @@ def masthead(current):
            '        <button type="button" data-language="en-US" lang="en-US" disabled>English (US)</button>',
            '        <button type="button" data-language="en-GB" lang="en-GB" disabled>English (UK)</button>',
            '        <p id="language-note" data-language-note>Enable JavaScript to change language.</p>',
-           '        <button type="button" data-language="de" lang="de" aria-describedby="language-note" disabled>Deutsch</button>',
-           '        <button type="button" data-language="fr" lang="fr" aria-describedby="language-note" disabled>Français</button>',
-           '        <button type="button" data-language="es" lang="es" aria-describedby="language-note" disabled>Español</button>',
-           '        <button type="button" data-language="ru" lang="ru" aria-describedby="language-note" disabled>Русский</button>',
+           '        <div class="language-list">',
+           *(f'          <button type="button" data-language="{code}" lang="{code}" aria-describedby="language-note" '
+             f'title="{name}" disabled><bdi>{native}</bdi></button>' for code, native, name in LANGUAGES),
+           '        </div>',
            '      </div>',
            '    </details>',
            '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">',
@@ -502,7 +515,7 @@ def build():
     with open(os.path.join(SRC, "page-entry.js"), encoding="utf-8") as script:
         page_entry = script.read()
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
+                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
                              if os.path.isfile(os.path.join(SRC, name)))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
@@ -613,17 +626,25 @@ def build():
     option_images = set()
     idx_json = json.dumps(index, separators=(",", ":"))
     terms_json = json.dumps({k: list(v) for k, v in TERMS.items()}, separators=(",", ":"))
+    with open(os.path.join(SRC, "home-questions.json"), encoding="utf-8") as prompts:
+        localized = json.load(prompts)
+    if set(localized) != {code for code, _, _ in LANGUAGES} or any(len(phrases) != 6 for phrases in localized.values()):
+        raise ValueError("Provide a search prompt and five linked examples for every translation")
+    examples = json.dumps(localized, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    home_prompts = f'<script id="localized-prompts" type="application/json">{examples}</script>'
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
         page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=page_entry, canonical=PUBLIC_URL + fname)
                 + masthead(slug) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
+                + (home_prompts if slug == "index" else "")
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
-        if slug == "items":
-            with open(os.path.join(SRC, "items.css"), encoding="utf-8") as style:
+        if slug in {"index", "items", "iv-sets"}:
+            module = {"index": "home", "items": "items", "iv-sets": "blood-match"}[slug]
+            with open(os.path.join(SRC, module + ".css"), encoding="utf-8") as style:
                 page = page.replace("</head>", "<style>" + style.read() + "</style></head>", 1)
-            with open(os.path.join(SRC, "items.js"), encoding="utf-8") as script:
+            with open(os.path.join(SRC, module + ".js"), encoding="utf-8") as script:
                 page = page.replace("</body>", "<script>" + script.read() + "</script></body>")
         if slug == "settings":
             page, option_images = render_options(page)

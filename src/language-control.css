@@ -24,10 +24,17 @@
   .sidebar-tools :focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
   .sidebar-tools .language-options {
     position:absolute;inset:auto 0 100%;z-index:5;
-    max-height:calc(100dvh - 6rem);overflow:auto;overscroll-behavior:contain;
+    max-height:calc(100dvh - 7rem);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
     padding:.35rem;background:var(--panel-bg);border:1px solid var(--control-edge);
     box-shadow:0 .35rem 1.35rem rgb(var(--scrim-rgb),.42)
   }
+  .language-options .language-list {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .12rem;margin-top:.25rem
+  }
+  .side .sidebar-tools .language-list button {
+    gap:.25rem;padding-inline:.4rem;font-size:.94rem;line-height:1.28
+  }
+  .side .sidebar-tools .language-list button:hover {color:var(--link-ink)}
   .sidebar-tools .language-options [aria-pressed="true"]::after {
     content:"";width:.55rem;height:.28rem;margin-left:auto;flex:none;
     border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)

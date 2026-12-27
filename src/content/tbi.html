@@ -1,89 +1,65 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div>
 <h1>Traumatic brain injury</h1>
-<p class="lede">Check responses, pupils and breathing after a head impact or blast. Traumatic brain injury (TBI) can occur without a visible head wound.</p>
+<p class="lede">A blast or head impact can cause traumatic brain injury (TBI) even when the head shows no visible wound.</p>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#tbi-chart">Printable TBI chart</a></p>
 <div class="rule"></div>
 
-<section class="sec"><div class="sec-head"><h2 id="acute-and-structural-injury">Injury progression threshold</h2></div>
-<p>The <a href="debug.html">debug menu</a> shows the highest structural injury as <b>Brain damage</b> and current severity as <b>Acute</b>. Both run from 0 to 1. A new hit can raise either score.</p>
-<ul>
-<li>With <b>Brain damage below 0.50</b>, Acute cannot exceed the structural score. Intracranial pressure (ICP) normally stays at or below 20 mmHg. Laryngoscopy can briefly raise it.</li>
-<li><b>At 0.50 or higher</b>, rising ICP can affect pulse and blood pressure. Sustained high ICP can cause herniation.</li>
-</ul>
-<p>The default <b>TBI progression threshold</b> is 0.50. A medium or large penetrating head wound clears that threshold. Set it to 0 in <b>ACME: Neuro &gt; TBI</b> to allow progression at any severity.</p>
-</section>
-
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="secondary-insult-hypoxia-amp-hypotension"></span><h2 id="assessment-priorities">Assess a head injury</h2></div>
 <ol class="steps">
-<li>Select the head and open Examine. Use <span class="game-action" data-no-glossary>Response</span> to check responsiveness, then <span class="game-action" data-no-glossary>Assess Pupils</span> to compare both eyes. The pupil check takes four seconds.</li>
-<li>On the head or torso, choose <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Measure Respirations</span>. Compare the breathing pattern and rate with your last check.</li>
-<li>Check pulse, blood pressure, SpO₂ and bleeding. Blood loss can limit oxygen delivery even at normal SpO₂.</li>
-<li>Recheck after treatment or repositioning. At 25 mmHg ICP, the Cushing response can raise blood pressure and slow the pulse. Breathing may become irregular.</li>
+<li>Press <kbd>H</kbd> and select <b>Head &gt; Examine</b>. Use <span class="game-action" data-no-glossary>Response</span> to check how the casualty responds, then <span class="game-action" data-no-glossary>Assess Pupils</span> to compare both eyes. The result appears after four seconds.</li>
+<li>Select <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Measure Respirations</span> on the head or torso. Note the rate and any irregular breaths.</li>
+<li>Check pulse, blood pressure, SpO₂ and bleeding. A rising blood pressure with a slowing pulse and irregular breaths can signal rising pressure inside the skull (ICP).</li>
+<li>Repeat the same checks after treatment or movement. Compare the <a href="#pupil-findings">new pupil report</a> with the previous one.</li>
 </ol>
 <!-- photos: head -->
-</section>
-
-<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="icp-cpp-amp-the-monro-kellie-doctrine"></span><h2 id="icp-and-brain-perfusion">Calculate brain perfusion</h2></div>
-<div aria-label="Cerebral perfusion pressure equals effective brain mean arterial pressure minus intracranial pressure" class="formula"><div class="equation-row"><span class="math-term"><strong>CPP</strong><small>Cerebral perfusion pressure</small></span><span class="math-operator">=</span><span class="math-term"><strong>Effective MAP</strong><small>Mean arterial pressure at the brain</small></span><span class="math-operator">minus</span><span class="math-term"><strong>ICP</strong><small>Pressure inside the skull</small></span></div></div>
-<p>Raising the head lowers effective MAP by <b>6 mmHg</b>. The debug menu calculates CPP with systemic MAP, so its reading can be about 6 mmHg higher than the value used for recovery.</p>
-<p>Poor ventilation, fluid overload, PEEP and breaths out of sync with the ventilator can raise ICP. A ventilation ratio above 1.8 can increase Acute even while ICP falls.</p>
-</section>
-
-<section class="sec"><div class="sec-head"><h2 id="pressure-and-recovery-gates">Check recovery requirements</h2></div>
-<p><b>PerfOK</b> requires ICP ≤ 25 mmHg and the minimum pressures for the injury grade.</p>
-<div class="scroll" role="region" aria-label="Minimum pressure for recovery" tabindex="0"><table class="t"><thead><tr><th scope="col">Grade</th><th scope="col">Brain damage</th><th scope="col">Minimum effective MAP</th><th scope="col">Minimum CPP</th></tr></thead><tbody>
-<tr><th scope="row">Mild</th><td>0 to 0.35</td><td>65 mmHg</td><td>No minimum</td></tr>
-<tr><th scope="row">Moderate</th><td>Above 0.35 to 0.60</td><td>65 mmHg</td><td>No minimum</td></tr>
-<tr><th scope="row">Severe</th><td>Above 0.60 to 0.80</td><td>65 to 75 mmHg</td><td>55 mmHg</td></tr>
-<tr><th scope="row">Critical</th><td>Above 0.80 to 1.00</td><td>75 to 85 mmHg</td><td>60 mmHg</td></tr>
-</tbody></table></div>
-<p>The MAP minimum rises linearly in severe and critical injuries. At <b>Brain damage 0.90</b>, 80 mmHg meets the MAP target. If ICP is 25 mmHg, CPP is only 55 mmHg, below the required 60.</p>
-<p><b>If Acute stays high</b>, check PerfOK, SpO₂ ≥ 90% and a ventilation ratio ≥ 0.90. A brain <a href="oxygen.html">oxygen delivery deficit</a> also prevents recovery. It starts below 70% delivery and clears at 78%.</p>
-</section>
-
-<section class="sec"><div class="sec-head"><h2 id="autoregulation-and-autonomic-tone">Read Autoreg and Auto</h2></div>
-<ul>
-<li><b>Autoreg</b> tracks control of brain blood flow. As it weakens, low CPP causes more damage and high CPP can raise ICP.</li>
-<li><b>Auto</b> shows two values. The first measures how well the body controls blood vessel tone. The second is positive for constriction and negative for dilation. Loss of control can lower blood pressure without a full Cushing response.</li>
-</ul>
-</section>
-
-<section class="sec"><div class="sec-head"><h2 id="tbi-and-junctional-bleeding">Recheck junctional wounds</h2></div>
-<p>Recheck a <a href="bleeding.html">junctional bleed</a> when pressure or pulse changes. Vessel constriction can slow bleeding temporarily. It may resume as control weakens.</p>
+<p data-extra-stats>At 25 mmHg ICP, the Cushing response can raise blood pressure and slow the pulse.</p>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="pupil-findings">Interpret pupil changes</h2></div>
-<div class="scroll" role="region" aria-label="Pupil findings" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Possible cause</th></tr></thead><tbody>
-<tr><th scope="row">Equal and reactive (PERRL)</th><td>ICP below 18 mmHg with no other pupil changes.</td></tr>
-<tr><th scope="row">Both sluggish</th><td>ICP ≥ 18 mmHg or a Cushing response.</td></tr>
-<tr><th scope="row">One larger and slower (anisocoria)</th><td>Sustained high ICP can affect one side before stage 1.</td></tr>
-<tr><th scope="row">One fixed and dilated</th><td>In stage 1, the other pupil still reacts.</td></tr>
-<tr><th scope="row">Both fixed and dilated</th><td>If you suspect stage 2 or 3, check the motor response.</td></tr>
-</tbody></table></div>
-<p>Cardiac arrest can impair both pupils without TBI. Recheck when circulation returns.</p>
-<p id="ketamine-sedation-and-nystagmus"><a href="ventilator.html#ketamine-sedation-and-nystagmus">Ketamine</a> can cause nystagmus. Check the medication log.</p>
+<p>During cardiac arrest, both pupils can react poorly or stop reacting even without a head injury. Check again when the pulse returns.</p>
+<div class="shot-pair menu-pair">
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1608;--my:187;--mw:247;--mh:84;--limit:300px"><a href="img/menus/pupil_normal.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Both pupils are equal and react normally to light."><img src="img/menus/pupil_normal.png" width="1920" height="1080" alt="Both pupils are equal and react normally to light." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption><b>Equal and reactive.</b> A normal first check can miss a developing injury.</figcaption></figure>
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1608;--my:187;--mw:247;--mh:84;--limit:300px"><a href="img/menus/pupil_slow.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Both pupils are equal but react slowly."><img src="img/menus/pupil_slow.png" width="1920" height="1080" alt="Both pupils are equal but react slowly." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption><b>Both slow.</b> Pressure inside the skull may be rising. Recheck pulse and blood pressure.</figcaption></figure>
+</div>
+<div class="shot-pair menu-pair">
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1608;--my:187;--mw:247;--mh:84;--limit:300px"><a href="img/menus/pupil_unequal.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The right pupil is bigger and slower than the left."><img src="img/menus/pupil_unequal.png" width="1920" height="1080" alt="The right pupil is bigger and slower than the left." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption><b>Unequal.</b> Note which pupil is larger and check whether it still reacts at the next exam.</figcaption></figure>
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1608;--my:187;--mw:247;--mh:84;--limit:300px"><a href="img/menus/pupil_one.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The right pupil is wide open and does not react. The left still does."><img src="img/menus/pupil_one.png" width="1920" height="1080" alt="The right pupil is wide open and does not react. The left still does." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption><b>One fixed pupil.</b> The other eye still reacts in the first stage of herniation.</figcaption></figure>
+</div>
+<figure class="game-shot menu-close" data-build="B455" style="--mx:1608;--my:187;--mw:247;--mh:84;--limit:300px"><a href="img/menus/pupil_both.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Both pupils are wide open and neither reacts to light."><img src="img/menus/pupil_both.png" width="1920" height="1080" alt="Both pupils are wide open and neither reacts to light." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption><b>Both fixed.</b> Check the pulse and motor response for signs of <a href="#recovery-and-persistent-injury">advanced herniation</a>.</figcaption></figure>
+<p id="ketamine-sedation-and-nystagmus">If the eyes flick back and forth, check the medication log for <a href="ventilator.html#ketamine-sedation-and-nystagmus">ketamine</a>. It can cause this movement (nystagmus).</p>
+<p>With <a href="descriptors.html#pupils">Clinical Descriptors</a> enabled, the same findings use terms such as <b>PERRL</b> for equal, reactive pupils and <b>anisocoria</b> for unequal pupils.</p>
+<p data-extra-stats>Below 18 mmHg ICP, pupils usually react normally. At 18 mmHg or higher, both can become sluggish. Sustained high pressure can make one pupil larger and slower before stage 1.</p>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="positioning-treatment-and-transport">Positioning, treatment and transport</h2></div>
+<ul>
+<li><b>Raise the head.</b> Set the casualty down and remove any HPMK-I wrap, even if the chest is exposed. Select <b>Head &gt; Examine</b> &gt; <span class="game-action" data-no-glossary>Elevate Head to 30°</span>. The casualty must be lying down or unconscious.</li>
+<li><b>Support the head.</b> A backpack or armored plate carrier holds the casualty up. Without one, you must stay and hold them. Moving away ends the hold. Use <span class="game-action" data-no-glossary>Lower Head to Flat</span> to undo elevation.</li>
+<li><b>Reduce pressure.</b> Head elevation, <a href="medications.html#d-hypertonic-saline-3">3% hypertonic saline</a> and <a href="medications.html#d-mannitol">mannitol</a> can lower pressure inside the skull. Recheck blood pressure and pupils after treatment.</li>
+<li><b>After transport</b>, check whether the head is still raised and repeat the <a href="#assessment-priorities">head exam</a>.</li>
+</ul>
+<p data-extra-stats>For two minutes after an effective dose of hypertonic saline or mannitol, the Acute score recovers twice as fast if the <a href="#pressure-and-recovery-gates">recovery requirements</a> are met.</p>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="tbi-and-junctional-bleeding">Recheck junctional wounds</h2></div>
+<p>Blood vessels can narrow and temporarily slow bleeding in the groin or armpit. Recheck <a href="bleeding.html#junctional-haemorrhage-amp-aajt-s">junctional wounds</a> whenever blood pressure or pulse changes.</p>
 </section>
 
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="herniation-stages-amp-reversibility"></span><h2 id="recovery-and-persistent-injury">Herniation and evacuation</h2></div>
+<p>Sustained pressure can displace brain tissue (herniation). If both pupils stop reacting, check <b>Head &gt; Examine</b> &gt; <span class="game-action" data-no-glossary>Response</span> for a weaker motor response. Once herniation reaches stage 2, the casualty still needs evacuation even if pressure falls.</p>
+<div data-extra-stats>
 <div class="scroll" role="region" aria-label="Herniation stages" tabindex="0"><table class="t"><thead><tr><th scope="col">Highest stage</th><th scope="col">Motor at onset</th><th scope="col">After pressure falls</th></tr></thead><tbody>
 <tr><th scope="row">None</th><td>Varies</td><td>Acute injury can resolve while the structural history remains.</td></tr>
 <tr><th scope="row">1 · Impending</th><td>M5</td><td>Time in stage 1 sets the minimum Acute score from 0.01 to 0.30. Recovery can clear the evacuation flag.</td></tr>
 <tr><th scope="row">2 · Established</th><td>M3</td><td>The Acute score stays at or above 0.85 and evacuation is still required.</td></tr>
 <tr><th scope="row">3 · Terminal</th><td>M1</td><td>With TBI affects vitals enabled, 20 continuous seconds in stage 3 trigger arrest, even in a vehicle.</td></tr>
 </tbody></table></div>
+</div>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="positioning-treatment-and-transport">Positioning, treatment and transport</h2></div>
-<ul>
-<li>Set the casualty down and unwrap any HPMK, even if the chest is exposed. On the head, choose Examine &gt; <span class="game-action" data-no-glossary>Elevate Head to 30°</span>. The casualty must be lying down or unconscious.</li>
-<li>A backpack or armored plate carrier supports the casualty. Without either, you must hold them upright. Moving away ends the hold. Select <span class="game-action" data-no-glossary>Lower Head to Flat</span> to undo elevation.</li>
-<li>While the head stays raised, ICP falls more easily and herniation can recede. Recheck pressure and position after moving the casualty.</li>
-<li><a href="medications.html#d-hypertonic-saline-3">Hypertonic saline</a> and <a href="medications.html#d-mannitol">mannitol</a> can lower ICP. For two minutes after an effective dose, Acute recovers twice as fast if the <a href="#pressure-and-recovery-gates">recovery requirements</a> are met.</li>
-<li>By default, loading the casualty into a vehicle pauses the stage countdown. The high ICP timer can still advance.</li>
-</ul>
-</section>
-
-<section class="sec"><div class="sec-head"><h2 id="progression-timing">Track progression timers</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="progression-timing">Injury during transport</h2></div>
+<p>By default, loading the casualty into a vehicle pauses the countdown to the next stage of herniation. Pressure can still build with the head flat. Recheck pupils and breathing when unloading.</p>
+<div data-extra-stats>
 <p>The compensation timer runs when PerfOK fails and at least one value is high enough. The thresholds are Brain damage ≥ 0.60, Acute ≥ 0.65 or ICP ≥ 25 mmHg.</p>
 <p>With the head flat and <b>ICP ≥ 30 mmHg</b>, the high ICP timer runs independently. Once it fills, the first stage countdown begins.</p><div class="scroll" role="region" aria-label="Default and Hardcore TBI settings" tabindex="0"><table class="t"><thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">[HARDCORE] TBI</th></tr></thead><tbody>
 <tr><th scope="row">Compensation time</th><td>10 min</td><td>8 min</td></tr>
@@ -93,5 +69,52 @@
 </tbody></table></div>
 <p>Below 30 mmHg or with the head raised, the stage countdown resets and the high ICP timer loses one second every two seconds. Herniation recedes by one stage per minute. The highest stage reached still limits recovery.</p>
 <p><b>ACME: Systems &gt; Hardcore &gt; [HARDCORE] TBI</b> lowers the mission’s sodium ceiling by 5 mEq/L.</p>
+</div>
 <p class="source-note">B455 · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiHandle.sqf">Injury and recovery</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiApplyVitals.sqf">Vital signs</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_tbiAssessPupils.sqf">Pupil exam</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/functions/fn_applyHardcore.sqf">Hardcore settings</a></p>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="acute-and-structural-injury">Injuries that can worsen</h2></div>
+<p>A second hit can worsen a head injury. By default, a medium or large penetrating head wound can cause pressure to build inside the skull even after the visible bleeding stops.</p>
+<div data-extra-stats>
+<p>The <a href="debug.html">debug menu</a> shows the highest structural injury as <b>Brain damage</b> and current severity as <b>Acute</b>. Both run from 0 to 1. A new hit can raise either score.</p>
+<ul>
+<li>With <b>Brain damage below 0.50</b>, Acute cannot exceed the structural score. Intracranial pressure (ICP) normally stays at or below 20 mmHg. Laryngoscopy can briefly raise it.</li>
+<li><b>At 0.50 or higher</b>, rising ICP can affect pulse and blood pressure. Sustained high ICP can cause herniation.</li>
+</ul>
+<p>The default <b>TBI progression threshold</b> is 0.50. A medium or large penetrating head wound clears that threshold. Set it to 0 in <b>ACME: Neuro &gt; TBI</b> to allow progression at any severity.</p>
+</div>
+</section>
+
+<section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="icp-cpp-amp-the-monro-kellie-doctrine"></span><h2 id="icp-and-brain-perfusion">Blood flow to the brain</h2></div>
+<p>Raising the head helps relieve pressure inside the skull, but also lowers blood pressure at the brain. Recheck the casualty’s blood pressure after changing position.</p>
+<div data-extra-stats>
+<div aria-label="Cerebral perfusion pressure equals effective brain mean arterial pressure minus intracranial pressure" class="formula"><div class="equation-row"><span class="math-term"><strong>CPP</strong><small>Cerebral perfusion pressure</small></span><span class="math-operator">=</span><span class="math-term"><strong>Effective MAP</strong><small>Mean arterial pressure at the brain</small></span><span class="math-operator">minus</span><span class="math-term"><strong>ICP</strong><small>Pressure inside the skull</small></span></div></div>
+<p>Raising the head lowers effective MAP by <b>6 mmHg</b>. The debug menu calculates CPP with systemic MAP, so its reading can be about 6 mmHg higher than the value used for recovery.</p>
+<p>Poor ventilation, fluid overload, PEEP and breaths out of sync with the ventilator can raise ICP. A ventilation ratio above 1.8 can increase Acute even while ICP falls.</p>
+</div>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="pressure-and-recovery-gates">When recovery stalls</h2></div>
+<p>Check breathing, SpO₂ and blood loss together. After heavy bleeding, the remaining red cells can still show high SpO₂ while too little <a href="oxygen.html#tissue-delivery-and-brain-injury">oxygen reaches the brain</a>.</p>
+<div data-extra-stats>
+<p><b>PerfOK</b> requires ICP ≤ 25 mmHg and the minimum pressures for the injury grade.</p>
+<div class="scroll" role="region" aria-label="Minimum pressure for recovery" tabindex="0"><table class="t"><thead><tr><th scope="col">Grade</th><th scope="col">Brain damage</th><th scope="col">Minimum effective MAP</th><th scope="col">Minimum CPP</th></tr></thead><tbody>
+<tr><th scope="row">Mild</th><td>0 to 0.35</td><td>65 mmHg</td><td>No minimum</td></tr>
+<tr><th scope="row">Moderate</th><td>Above 0.35 to 0.60</td><td>65 mmHg</td><td>No minimum</td></tr>
+<tr><th scope="row">Severe</th><td>Above 0.60 to 0.80</td><td>65 to 75 mmHg</td><td>55 mmHg</td></tr>
+<tr><th scope="row">Critical</th><td>Above 0.80 to 1.00</td><td>75 to 85 mmHg</td><td>60 mmHg</td></tr>
+</tbody></table></div>
+<p>The MAP minimum rises linearly in severe and critical injuries. At <b>Brain damage 0.90</b>, 80 mmHg meets the MAP target. If ICP is 25 mmHg, CPP is only 55 mmHg, below the required 60.</p>
+<p><b>If Acute stays high</b>, check PerfOK, SpO₂ ≥ 90% and a ventilation ratio ≥ 0.90. A brain <a href="oxygen.html">oxygen delivery deficit</a> also prevents recovery. It starts below 70% delivery and clears at 78%.</p>
+</div>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="autoregulation-and-autonomic-tone">Changes in blood pressure</h2></div>
+<p>A severe head injury can weaken the body’s control of blood pressure. If pressure falls, check for renewed bleeding and compare pupil reactions with the previous exam.</p>
+<div data-extra-stats>
+<ul>
+<li><b>Autoreg</b> tracks control of brain blood flow. As it weakens, low CPP causes more damage and high CPP can raise ICP.</li>
+<li><b>Auto</b> shows two values. The first measures how well the body controls blood vessel tone. The second is positive for constriction and negative for dilation. Loss of control can lower blood pressure without a full Cushing response.</li>
+</ul>
+</div>
 </section>

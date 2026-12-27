@@ -29,11 +29,53 @@ for (const g of groups) {
 const url = process.argv[2] || pathToFileURL(resolve(root,'docs/settings.html')).href;
 const b = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 try {
-  for (const width of [390,1440,320]) {
-    const page = await b.newPage({viewport:{width,height:860},hasTouch:width<600,reducedMotion:'reduce'});
+  for (const [width,height] of [[390,844],[1440,900],[1200,768],[320,860],[375,667]]) {
+    const page = await b.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'});
     const errors = [];
     page.on('pageerror',e=>errors.push(e.message));
+    // Check a fresh page from the very top. A hash jump or Playwright's
+    // automatic scroll on click could otherwise conceal an oversized panel.
+    await page.goto(url);
+    await page.waitForSelector('#opt-targets [aria-pressed=true]');
+    const layout = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const view = rect('#opt-view');
+      const info = rect('.opt-inspector');
+      const sideBySide = info.left >= view.right && Math.abs(info.top - view.top) < 1;
+      const ratio = view.width / view.height;
+      const contents = rect('.secbar');
+      const top = contents.left < view.right ? contents.bottom : 0;
+      const category = document.querySelector('#opt-category');
+      const problems = [];
+      let seen = 0;
+      for (const group of JSON.parse(document.querySelector('#option-data').textContent)) {
+        category.value = group.slug;
+        category.dispatchEvent(new Event('change'));
+        [...document.querySelectorAll('#opt-choices button')].forEach((button,i) => {
+          button.click();
+          const shot = rect('#opt-view');
+          const meta = rect('#opt-meta');
+          const description = rect('#opt-text');
+          const bottom = sideBySide ? rect('.opt-example').bottom : description.bottom;
+          const key = group.items[i].key;
+          if (document.querySelector('#opt-setting').textContent !== group.items[i].title ||
+              !document.querySelector('#opt-meta').textContent.startsWith('Default ') ||
+              meta.bottom > description.top || !description.height || bottom > innerHeight + 1 ||
+              (innerHeight >= 768 && Math.abs(shot.top - view.top) > 1) ||
+              shot.top < top || shot.bottom > innerHeight + 1 ||
+              document.documentElement.scrollWidth > innerWidth + 1) problems.push(key);
+          seen++;
+        });
+      }
+      return {sideBySide,ratio,problems,seen};
+    });
+    assert.equal(layout.sideBySide,width >= 1200);
+    assert(Math.abs(layout.ratio - 904/547) < .01,'Preserve the menu aspect ratio');
+    assert.equal(layout.seen,records.length);
+    assert.deepEqual(layout.problems,[],width + 'px menu, default and explanation should fit together');
     await page.goto(url+'#where-to-find-an-option');
+    await page.reload();
     const el = id => page.locator('#opt-'+id);
     const light = el('targets').locator('[data-spotlight]');
     const shown = async () => {
@@ -97,6 +139,11 @@ try {
     assert.equal(await el('page').inputValue(),'7');
     await el('zoom').click();
     assert(await el('view').evaluate(e=>e.scrollWidth>e.clientWidth));
+    assert(await light.evaluate(button => {
+      const row = button.getBoundingClientRect();
+      const frame = document.querySelector('#opt-view').getBoundingClientRect();
+      return row.top >= frame.top && row.bottom <= frame.bottom;
+    }), 'The selected row must stay visible after zooming');
     await el('zoom').click();
     await shown();
     await el('category').selectOption('airway');

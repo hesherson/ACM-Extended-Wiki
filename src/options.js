@@ -84,17 +84,46 @@
     target?.setAttribute('data-spotlight','');
   }
 
+  // Keep the full frame and its explanation together. In enlarged mode the
+  // viewport pans inside the frame so the selected row stays in reach.
+  function panToRow() {
+    if (!view.classList.contains('is-large')) return;
+    const target = targets.querySelector('[data-spotlight]');
+    if (!target) return;
+    view.scrollTop = target.offsetTop - (view.clientHeight - target.offsetHeight) / 2;
+    if (target.offsetWidth < view.clientWidth) {
+      view.scrollLeft = target.offsetLeft - (view.clientWidth - target.offsetWidth) / 2;
+    }
+  }
+
+  // On short phones a long description can run below the fold. Move only
+  // enough to reveal it and never push the screenshot behind sticky Contents.
+  function revealDescription() {
+    if (browser.hidden) return;
+    const description = help.hidden ? get('text') : help;
+    const overflow = description.getBoundingClientRect().bottom + 4 - innerHeight;
+    if (overflow <= 0) return;
+    const menu = view.getBoundingClientRect();
+    const bar = document.querySelector('.secbar')?.getBoundingClientRect();
+    const top = bar && bar.left < menu.right ? bar.bottom : 0;
+    const shift = Math.min(overflow, menu.top - top - 4);
+    if (shift > 0) window.scrollBy({top:shift, behavior:
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
+
   function explain(index, control) {
     spotlight(control);
     const title = legends[index];
     help.querySelector('b').textContent = title.textContent;
     help.querySelector('p').textContent = title.nextElementSibling.textContent;
     help.hidden = false;
-    help.scrollIntoView({block:'nearest'});
+    panToRow();
+    revealDescription();
   }
   help.querySelector('button').onclick = () => {
     help.hidden = true;
     spotlight(targets.querySelector('[aria-pressed=true]'));
+    panToRow();
   };
 
   function button(x, y, w, h, label, action) {
@@ -117,6 +146,7 @@
       el.tabIndex = active ? 0 : -1;
       if (active) spotlight(el);
     }
+    panToRow();
   }
 
   async function loadFrame() {
@@ -131,7 +161,7 @@
       await img.decode();
     } catch {
       if (loading !== n) return;
-      photo.textContent = 'Image unavailable. Select a setting below.';
+      photo.textContent = 'Image unavailable. Select a setting by name.';
       photo.removeAttribute('aria-busy');
       return;
     }
@@ -148,13 +178,7 @@
       }));
     }
     for (const [idx, y] of current.rows) {
-      const el = button(532,y-14,851,28,addon.items[idx].title, () => {
-        select(addon,idx,frame);
-        const text = get('text');
-        if (text.getBoundingClientRect().bottom > innerHeight) {
-          text.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-        }
-      });
+      const el = button(532,y-14,851,28,addon.items[idx].title, () => select(addon,idx,frame));
       el.dataset.row = idx;
       targets.append(el);
     }
@@ -244,6 +268,7 @@
     get('detail').hidden = !row.detail;
     if (row.detail) get('detail').href = '#' + row.detail;
     preview(row);
+    revealDescription();
   }
 
   function go(page) {
@@ -268,7 +293,8 @@
     zoom.setAttribute('aria-pressed',String(enlarged));
     zoom.querySelector('span').textContent = enlarged ? 'Fit' : 'Enlarge';
     view.scrollLeft = 0;
-    if (enlarged) zoom.scrollIntoView({block:'nearest'});
+    if (enlarged) panToRow();
+    else view.scrollTop = 0;
   };
   setting.onclick = () => toggleChoices(choices.hidden);
   choices.onkeydown = e => {
@@ -375,7 +401,11 @@
     });
   }
 
-  for (const group of addons) category.add(new Option(group.title,group.slug));
+  for (const group of addons) {
+    const option = new Option(group.title.replace(/^ACME: /, ''), group.slug);
+    option.title = group.title;
+    category.add(option);
+  }
   category.onchange = () => select(addons[category.selectedIndex],0);
   const start = records.find(r => r.row.key === 'ACME_interventionAnimations');
   select(start.group,start.index);

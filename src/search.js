@@ -13,7 +13,11 @@
   var definitions=Object.entries(TERMS).map(function(entry){
     return {p:'Glossary',f:'glossary.html',a:'term-'+entry[0],h:entry[1][0],t:entry[1][1]};
   });
+  const gear = [];
   var search=IDX.concat(definitions).map(function(r){
+    if (r.f === 'items.html' && r.a) {
+      gear.push({r, fields:WikiMatch.fields({name:r.h, aliases:r.aliases, body:r.t})});
+    }
     return {record:r, heading:normalize(r.h), title:normalize(r.p), aliases:normalize(r.aliases || ""), body:normalize(r.t)};
   });
   const box = document.querySelector('.question-box');
@@ -42,6 +46,20 @@
     examples[3], fromPage('medications.html#d-tranexamic-acid-txa'), examples[4], ...directQuestions,
     ...tasks.filter(t => t.ask.length < 16)
   ].filter(Boolean))];
+  // A translator cannot reliably translate text animated one letter at a time.
+  // Each localized prompt keeps its English guide destination.
+  const translations = JSON.parse(document.getElementById('localized-prompts')?.textContent || '{}');
+  const locale = location.hostname.endsWith('.translate.goog') && new URLSearchParams(location.search).get('_x_tr_tl');
+  const homeExamples = [examples[0],fromPage('medications.html#d-fentanyl'),examples[1],examples[2],examples[3]];
+  const localized = translations[locale];
+  const startPrompt = localized?.[0] || 'How do I ____?';
+  const exactExamples = new Map();
+  for (const phrases of Object.values(translations)) {
+    phrases.slice(1).forEach((phrase,i)=>exactExamples.set(phrase.toLowerCase(),homeExamples[i]));
+  }
+  if (localized) {
+    prompts.splice(0,prompts.length,...homeExamples.map((hit,i)=>({...hit,r:{...hit.r,h:localized[i+1]}})));
+  }
   let example = null;
   function render(items) {
     const unique = new Set();
@@ -98,8 +116,37 @@
     return {s:500, r:{f:'medications.html', a:first.r.a+'+'+next.r.a, p:'Medications',
       h:'Compare ' + first.r.h + ' and ' + next.r.h}};
   }
+  const vocabulary = new Set(search.flatMap(s => s.heading.split(' ')).filter(w => w.length > 4));
+  function equipmentPair(raw) {
+    const parts = raw.replace(/^.*\b(?:compare|difference between)\s+/, '').split(/\s+(?:vs|versus|or|and|with)\s+/);
+    if (parts.length !== 2 || !/\b(?:vs|versus|compare|difference|or)\b/.test(raw)) return null;
+    const choices = parts.map(part => {
+      const phrase = wordsOf(part).join(' ');
+      const alias = {bandage:'pressure bandage', wrap:'elastic wrap', 'trauma dressing':'emergency trauma dressing',
+        blood:'stored whole blood', saline:'normal saline'};
+      const requested = alias[phrase] || phrase;
+      if (!requested) return null;
+      return gear.map(({r,fields}) => ({r, score: WikiMatch.rank(requested,fields)}))
+        .filter(x => x.score >= 36).sort((a,b) => b.score - a.score)[0]?.r;
+    });
+    const [left,right] = choices;
+    if (!left || !right || left.a === right.a) return null;
+    return {s:500, r:{f:'items.html', a:left.a+'+'+right.a, p:'Items', h:'Compare '+left.h+' and '+right.h}};
+  }
   function run(){
-    const raw = normalize(q.value);
+    const entered = q.value.trim();
+    // Wound markers are single letters, which the general search omits.
+    const marker = entered.match(/\[\s*([cws])\s*\]/i);
+    if (marker) {
+      const type = marker[1].toUpperCase();
+      const meaning = {C:'Clotted wound', W:'Wrapped wound', S:'Stitched wound'}[type];
+      render([{r:{p:'Clotting', f:'clotting.html', a:type === 'C' ? 'read-the-wound-list' : 'secure-a-clot',
+        h:'[' + type + '] ' + meaning}}, ...tasks.filter(t => t.r.f === 'clotting.html')]);
+      return;
+    }
+    const directExample = exactExamples.get(entered.toLowerCase());
+    if (directExample) {render([directExample]);return;}
+    const raw = normalize(window.WikiLanguageSearch?.(entered) ?? entered);
     // A question about stock should lead to the item, while a treatment
     // search should still lead to the procedure or medication card.
     const lookingForGear = /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
@@ -118,7 +165,15 @@
     }
     const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
     const hits = questionHits(raw, stripped, words);
-    const pair = pairHit(raw);
+    const exactTask = hits.some(h => h.s >= 280);
+    const expanded = WikiMatch.expand(v);
+    if (expanded !== v && !exactTask) {
+      const extra = questionHits(normalize(expanded), '', wordsOf(expanded));
+      hits.push(...extra.map(hit => ({...hit,s:Math.min(146,hit.s)})));
+    }
+    // Curated phrases such as “blood vs plasma” have a dedicated explanation.
+    // Only infer a pair when the question has no exact destination.
+    const pair = exactTask ? null : pairHit(raw) || equipmentPair(raw);
     if (pair) hits.push(pair);
     else if (/\b(dose|doses|dosage)\b/.test(raw)) {
       for (const r of medications) {
@@ -132,7 +187,7 @@
     for(var i=0;i<search.length;i++){
       var item=search[i], r=item.record, sc=0, ok=true;
       var hay=' '+item.heading+' '+item.title+' '+item.body+' '+item.aliases+' ';
-      if((' '+item.aliases+' ').includes(' '+v+' '))sc+=drugName ? 78 : 22;
+      if((' '+item.aliases+' ').includes(' '+v+' '))sc+=drugName && r.f==='medications.html' && r.a.startsWith('d-') ? 115 : 22;
       if(r.f==='glossary.html' && r.a.startsWith('term-') && !item.heading.includes(v))continue;
       if(item.heading===v)sc+=r.f==='glossary.html' ? 38 : 75;
       else if((' '+item.heading+' ').includes(' '+v+' '))sc+=34;
@@ -157,6 +212,38 @@
         var k=r.t.toLowerCase().indexOf(words[0]);
         var sn=k<0?r.t.slice(0,120):r.t.slice(Math.max(0,k-50),k+90);
         hits.push({r:r,s:sc,sn:sn});
+      }
+    }
+    // Give named equipment priority for location searches. Keep explicit
+    // procedure answers first and offer a typo correction when nothing fits.
+    if (!pair && (!exactTask || lookingForGear)) {
+      const stockQuery = gearWords.filter(w => !['locate','buy','carry','use','called'].includes(w)).join(' ');
+      if (stockQuery) {
+        for (const {r, fields} of gear) {
+          const match = WikiMatch.rank(stockQuery,fields);
+          if (match < 0) continue;
+          const priority = lookingForGear && match >= 20 ? 185 : 0;
+          hits.push({r,s:priority + Math.min(88,match*.64),sn:r.t});
+        }
+      }
+    }
+    if (!hits.length || hits.every(hit => hit.s < 6)) {
+      const corrections = new Map();
+      for (const word of words) {
+        if (word.length < 5 || vocabulary.has(word)) continue;
+        for (const key of vocabulary) {
+          if (WikiMatch.near(word,key)) { corrections.set(word,key); break; }
+        }
+      }
+      if (corrections.size) {
+        const fixed = words.map(w => corrections.get(w) || w);
+        hits.push(...questionHits(fixed.join(' '),'',fixed));
+        for (const item of search) {
+          const title = (' '+item.heading+' '+item.aliases+' ');
+          if (fixed.every(w => title.includes(' '+w+' '))) {
+            hits.push({r:item.record,s:item.heading === fixed.join(' ') ? 100 : 25});
+          }
+        }
       }
     }
     hits.sort(function(a,b){return b.s-a.s;});
@@ -193,8 +280,11 @@
     const morph = prompt.querySelector('.morph-words');
     const button = box.querySelector('.question-go');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    q.placeholder = 'How do I ____?';
-    q.setAttribute('aria-label', 'How do I ____? Search the wiki');
+    q.placeholder = startPrompt;
+    prompt.setAttribute('translate','no');
+    prompt.classList.add('notranslate');
+    if(localized)prompt.lang=locale;
+    q.setAttribute('aria-label',localized ? startPrompt : 'How do I ____? Search the wiki');
     q.setAttribute('aria-controls', 'qr');
     qr.setAttribute('aria-label','Search results');
     box.prepend(field);
@@ -205,13 +295,15 @@
     // Keep the pause between questions separate from the letter animation.
     const firstDelay = 1200, questionInterval = 3000, resumeDelay = 2450;
     let timer = 0, index = -1;
-    const idle = () => !document.hidden && !reduced.matches && !q.value && !field.matches(':focus-within,:hover');
+    const idle = () => !box.closest('.start-page').classList.contains('motion-paused') && !document.hidden && !reduced.matches && !q.value && !field.matches(':focus-within,:hover');
     function swapText(text, minSize) {
       const old = morph.querySelector('.live-letters');
       const chunk = document.createElement('span');
       chunk.className = 'live-letters';
       const prefix = text.match(/^(?:How do I|How long does|How do|What is|What keybind|What happens if|Which|Where can I|When does|Why does|Why is|What)\s/)?.[0] || '';
-      for (const letter of text) {
+      // Keep joined Arabic letters together.
+      if (locale==='ar') chunk.dir='rtl';
+      for (const letter of locale==='ar' ? [text] : text) {
         const glyph = document.createElement('span');
         if (chunk.childElementCount < prefix.length) glyph.className = 'question-lead';
         glyph.textContent = letter;
@@ -265,7 +357,7 @@
       example = null;
       index = -1;
       morph.replaceChildren();
-      swapText('How do I ____?');
+      swapText(startPrompt);
       schedule();
     }
     reset();
@@ -279,6 +371,7 @@
     document.addEventListener('visibilitychange',schedule);
     window.addEventListener('resize',reset);
     reduced.addEventListener('change',reset);
+    window.addEventListener('home-motion',schedule);
     button.addEventListener('click', () => {
       if (!q.value && !example) {q.focus();run();return;}
       run();

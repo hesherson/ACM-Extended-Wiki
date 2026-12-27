@@ -49,7 +49,7 @@
  .main table.t .table-value{display:block;overflow-wrap:anywhere;white-space:normal}
  .main table.t .gl,.main table.t .nowrap{white-space:normal}
 }
-@container wiki-table (max-width:760px){
+@container wiki-table (max-width:47.5rem){
  .main table.t{display:block;border-collapse:separate;margin-top:1rem;table-layout:auto}
  .main table.t thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .main table.t tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;width:100%}

@@ -69,13 +69,14 @@
     if(!isProxy)document.documentElement.lang=english;
   }
   function sourceUrl(){
-    if(!/^https?:$/.test(location.protocol))return null;
-    if(/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname))return null;
+    // Send only a published page and a public section identifier. Never send
+    // local paths, server credentials, filter values or private URL parameters.
     const canonical=document.querySelector('link[rel="canonical"]')?.href;
-    if(isProxy&&!canonical)return null;
-    const url=new URL(isProxy?canonical:location.href);
-    for(const key of [...url.searchParams.keys()])if(key.startsWith('_x_tr_'))url.searchParams.delete(key);
-    url.hash=location.hash;
+    if(!canonical)return null;
+    const url=new URL(canonical);
+    if(url.protocol!=='https:' || url.hostname.endsWith('.translate.goog'))return null;
+    url.search='';
+    if(/^#[a-z0-9_+.-]+$/i.test(location.hash))url.hash=location.hash;
     return url;
   }
   function describe(){
@@ -91,7 +92,7 @@
         current.lang=locale;
       }
     }
-    note.textContent=online?'Google Translate opens in a new tab.':'Other languages require the published website.';
+    note.textContent=online?'Google Translate opens the published guide in a new tab.':'Translation needs the published website.';
   }
   function close(){
     picker.open=false;
@@ -126,7 +127,7 @@
     url.searchParams.set('hl',locale);url.searchParams.set('u',source.href);
     window.open(url.href,'_blank','noopener,noreferrer');
   });
-  document.querySelectorAll("code,pre,kbd").forEach(element=>element.setAttribute("translate","no"));
+  document.querySelectorAll("code,pre,kbd,.game-action,.mouse-key,.med-identity .dc,.opt-game").forEach(element=>element.setAttribute("translate","no"));
   if(!isProxy)translateEnglish();
   // Dynamic definitions and search results receive the same English spelling preference.
   for(const id of ['glpop','qr']){

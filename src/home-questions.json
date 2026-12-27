@@ -1,0 +1,16 @@
+{
+  "de": ["Wie kann ich ____?", "Wie lege ich einen IV Zugang?", "Wie viel Fentanyl?", "Wie nutze ich den Ventway?", "Wie gebe ich Blut?", "Wie lese ich den Tempus ab?"],
+  "es": ["¿Cómo puedo ____?", "¿Cómo coloco una vía IV?", "¿Cuánto fentanilo?", "¿Cómo uso el Ventway?", "¿Cómo transfundo sangre?", "¿Cómo leo el Tempus?"],
+  "fr": ["Comment ____ ?", "Comment poser une voie IV ?", "Quelle dose de fentanyl ?", "Comment utiliser le Ventway ?", "Comment transfuser du sang ?", "Comment lire le Tempus ?"],
+  "it": ["Come faccio a ____?", "Come inserisco un accesso IV?", "Quanto fentanil?", "Come uso il Ventway?", "Come trasfondo il sangue?", "Come leggo il Tempus?"],
+  "nl": ["Hoe kan ik ____?", "Hoe breng ik een infuus in?", "Hoeveel fentanyl?", "Hoe gebruik ik de Ventway?", "Hoe geef ik bloed?", "Hoe lees ik de Tempus af?"],
+  "pl": ["Jak ____?", "Jak założyć wkłucie?", "Ile fentanylu?", "Jak używać Ventway?", "Jak przetoczyć krew?", "Jak odczytać wyniki na Tempusie?"],
+  "pt": ["Como faço para ____?", "Como obtenho acesso venoso?", "Quanto fentanil?", "Como uso o Ventway?", "Como faço uma transfusão?", "Como leio o Tempus?"],
+  "tr": ["Nasıl ____?", "Damar yolu nasıl açılır?", "Fentanil dozu ne?", "Ventway nasıl kullanılır?", "Nasıl kan veririm?", "Tempus nasıl okunur?"],
+  "ru": ["Как ____?", "Как поставить катетер?", "Сколько фентанила?", "Как включить Ventway?", "Как перелить кровь?", "Как читать показания Tempus?"],
+  "uk": ["Як ____?", "Як поставити катетер?", "Скільки фентанілу?", "Як увімкнути Ventway?", "Як перелити кров?", "Як читати показники Tempus?"],
+  "ar": ["كيف يمكنني ____؟", "كيف أضع قسطرة وريدية؟", "ما جرعة الفنتانيل؟", "كيف أستخدم Ventway؟", "كيف أنقل الدم؟", "كيف أقرأ شاشة Tempus؟"],
+  "zh-CN": ["如何____？", "如何建立静脉通路？", "芬太尼的剂量是多少？", "如何使用 Ventway？", "如何输血？", "如何查看 Tempus 的读数？"],
+  "ja": ["どうやって____？", "静脈路の確保方法は？", "フェンタニルの用量は？", "Ventway の使い方は？", "輸血の方法は？", "Tempus の読み方は？"],
+  "ko": ["어떻게 ____?", "정맥로는 어떻게 확보하나요?", "펜타닐 용량은?", "Ventway는 어떻게 쓰나요?", "수혈은 어떻게 하나요?", "Tempus는 어떻게 읽나요?"]
+}

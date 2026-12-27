@@ -56,6 +56,13 @@
 <a href="img/game/tempus.webp" class="shot-view" aria-label="Enlarge screenshot. Tempus monitor attached between the legs of a casualty on a Talon II."><img src="img/game/tempus.webp" width="1920" height="1080" alt="Tempus monitor attached between the legs of a casualty on a Talon II." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>A Tempus on the Talon travels with the litter. Select the unit to use its screen.</figcaption></figure>
 </section>
+
+<section class="sec"><div class="sec-head"><h2 id="field-mounts">Tempus field mounts</h2></div>
+<p>Place the monitor within <b>2.5 m</b> of its matching field mount. Aim at the mount and open ACE interaction &gt; <span class="game-action" data-no-glossary>Mount Monitor</span>. Choose the numbered Tempus Pro or LS unit.</p>
+<!-- photos: mount-pro mount-ls -->
+<p>If the list is empty, check that the device is deployed, close enough and free of another mount.</p>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acme_equipment/functions/fn_equipmentMountMenu.sqf#L5">Mount selection</a></p>
+</section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="tempus-pro">Read the Tempus Pro</h2></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Display, What to check"><table class="t"><thead><tr><th scope="col">Display</th><th scope="col">What to check</th></tr></thead><tbody>
 <tr><th scope="row">HR / PR</th><td>HR comes from the ECG. The oximeter supplies PR when you select Pulse or no ECG leads are attached.</td></tr>
@@ -81,6 +88,16 @@
 <p>Check the activity log for energy and delivery. An <b>energy too low</b> entry counts as a shock but leaves the rhythm unchanged. Reassess the <a href="circulation.html">rhythm and pulse</a> after a shock.</p>
 <p>For <b>pacing</b>, attach both LS pads and ECG leads. Capture requires a pulse, a patient rate below the set rate and enough current. The game assigns a threshold of 45 to 85 mA per casualty. The tour uses 60 mA.</p>
 <p>Check for <b>CAPTURE</b> or <b>NO CAPTURE</b>. At or above the set rate, On Demand shows <b>STANDBY</b>. Fix continues to show pacing spikes but cannot slow a faster rhythm.</p>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="spot-checks">Cuff, pulse oximeter and thermometer</h2></div>
+<p>Press <kbd>H</kbd> and open <b>Examine</b>.</p>
+<ul>
+<li><b>Blood pressure</b>. Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Attach Pressure Cuff</span>. Choose <span class="game-action" data-no-glossary>Measure Blood Pressure</span> on the same arm.</li>
+<li><b>Pulse and SpO₂</b>. Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Place Pulse Oximeter</span>.</li>
+<li><b>Core temperature</b>. Select the torso &gt; <span class="game-action" data-no-glossary>Measure Core Temperature</span>. The SureTemp thermometer gives a reading in about 8 seconds.</li>
+</ul>
+<!-- photos: limb torso -->
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="lifepak">LifePak and EMMA handoff</h2></div>
 <p>Open <b>Advanced Treatments &gt; LP15</b> on the casualty. Select the torso for <span class="game-action" data-no-glossary>Apply LP15 Pads</span>, either arm for <span class="game-action" data-no-glossary>Connect LP15 Pulse Oximeter</span> or <span class="game-action" data-no-glossary>Connect LP15 Pressure Cuff</span>, and the head for <span class="game-action" data-no-glossary>Connect LP15 Capnograph</span>. If the cuff action is missing, check the arm for another cuff or a line in the upper site.</p>

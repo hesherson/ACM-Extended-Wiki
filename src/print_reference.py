@@ -36,7 +36,7 @@ def pack(key, title, description, contents):
 
 def render_print_reference():
     out = ['<div class="eyebrow">ACM EXTENDED / QUICK REFERENCE</div><h1>Printable quick reference</h1>',
-           '<p class="lede">Open a chart on a second screen or print the sheets you need. Values describe ACM Extended v1.5 in Arma 3.</p>',
+           '<p class="lede">Open a chart on a second screen or print the sheets you need.</p>',
            '<div class="print-toolbar"><button class="print-button" type="button" data-print-chart="all" hidden>Print all charts</button>'
            '<p>Choose a chart below. Print in <b>landscape</b> on A4 or US Letter, or choose <b>Save as PDF</b>. '
            'Site navigation and interactive controls are removed automatically. Background printing is optional.</p>'
