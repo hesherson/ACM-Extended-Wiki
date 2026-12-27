@@ -6,6 +6,9 @@ import {chromium} from 'playwright';
 
 const root = resolve(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(resolve(root, 'src/items.json'), 'utf8'));
+const alphabetic = new Intl.Collator('en', {numeric:true, sensitivity:'base'}).compare;
+const categories = Object.keys(catalog).sort(alphabetic);
+const ordered = categories.map(name => [name,catalog[name].map(item => item.title).sort(alphabetic)]);
 const entries = Object.values(catalog).flat();
 const variants = entries.flatMap(item => item.variants);
 const keys = new Set(variants.map(v => v.key));
@@ -78,6 +81,18 @@ try {
     const groups = page.locator('details.item-group.wiki-disclosure[data-group]:visible');
     const heads = groups.locator('summary.item-section-head');
     const expanded = () => groups.evaluateAll(list => list.filter(g => g.open).map(g => g.dataset.group));
+    const checkOrder = async () => {
+      assert.deepEqual(await groups.evaluateAll(list => list.map(group => [
+        group.querySelector('.item-section-head h2').textContent,
+        [...group.querySelectorAll('.item-card strong')].map(el => el.textContent)
+      ])),ordered,'Alphabetize category headings and their items with numeric sizes in order');
+      assert.deepEqual(await page.locator('#item-group option:not([value=""])').allTextContents(),categories);
+      for (const side of ['#item-choice','#item-other-choice']) {
+        assert.deepEqual(await page.locator(side + ' optgroup').evaluateAll(list => list.map(group => [
+          group.label,[...group.querySelectorAll('option')].map(option => option.text)
+        ])),ordered,side + ' comparison options must follow the catalog order');
+      }
+    };
     const checkMatches = async () => {
       const rows = await groups.evaluateAll(list => list.map(g => ({
         name:g.dataset.group, open:g.open,
@@ -99,9 +114,9 @@ try {
     assert.equal(await cards.count(),0);
     assert.equal(await groups.locator('summary.item-card').count(),entries.length);
     assert.equal(await groups.locator('summary.item-card img').count(),entries.length);
-    assert.deepEqual(await heads.locator('h2').allTextContents(),Object.keys(catalog));
+    await checkOrder();
     assert.deepEqual((await heads.locator('.item-group-count').allTextContents()).map(Number),
-      Object.values(catalog).map(list => list.length));
+      categories.map(name => catalog[name].length));
     await fits();
     if (width === 1440) {
       // Small batches keep memory bounded even with full screen equipment photos.
@@ -129,7 +144,9 @@ try {
     await filter('#item-group', 'Blood & storage');
     await filter('#item-source', '05 (PAD)');
     assert(await page.locator('#item-source optgroup').count() >= 5);
-    const marker = () => heads.first().evaluate(s => {
+    const bleedingHead = page.locator('.item-group[data-group="Bleeding & dressings"] > summary');
+    const airwayHead = page.locator('.item-group[data-group="Airway"] > summary');
+    const marker = () => bleedingHead.evaluate(s => {
       const before = getComputedStyle(s,'::before');
       return {
         angle:before.transform, shape:before.clipPath,
@@ -140,10 +157,10 @@ try {
     const closedMarker = await marker();
     assert.match(closedMarker.shape,/^polygon/);
     assert(closedMarker.leading,'Put the category arrow before the title');
-    await heads.first().press('Enter');
+    await bleedingHead.press('Enter');
     assert.notEqual((await marker()).angle,closedMarker.angle);
-    await heads.nth(1).press('Space');
-    const manual = Object.keys(catalog).slice(0,2);
+    await airwayHead.press('Space');
+    const manual = ['Airway','Bleeding & dressings'];
     assert.deepEqual(await expanded(),manual);
     await page.reload();
     await search.waitFor();
@@ -153,7 +170,7 @@ try {
     assert((await groups.count()) > 1);
     await search.fill('');
     assert.deepEqual(await expanded(),manual,'Clearing search restores the categories the reader opened');
-    assert.deepEqual(await heads.locator('h2').allTextContents(),Object.keys(catalog));
+    await checkOrder();
     for (const [term,title] of [
       ['TXA','TXA Vial'],['TQ','CAT Tourniquet'],['CAT','CAT Tourniquet'],
       ['blood bag','Stored Whole Blood'],['nasal airway','NPA'],['IV','IV Start Kit'],
@@ -165,6 +182,7 @@ try {
       if (term === 'CAT') assert.equal(await cards.count(),1);
     }
     await reset.click();
+    await checkOrder();
     const guideLinks = page.locator('.item-slot a.item-guide');
     assert(await guideLinks.evaluateAll(links => links.every(a => a.hash && a.innerText !== 'Open guide')));
     assert.equal(await page.locator('#item-pocket-bvm a.item-guide').getAttribute('href'),'airway.html#bvm-controls');
@@ -259,10 +277,12 @@ try {
     assert.equal(await page.locator('#item-title').textContent(),'Pressure Bandage');
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
-    await page.goto(new URL('#item-stored-whole-blood',url).href);
-    await blood.locator('.item-inline').waitFor();
-    await page.waitForFunction(() => document.querySelector('#item-stored-whole-blood')
-      .closest('.item-group').getBoundingClientRect().top >= document.querySelector('.item-tools').getBoundingClientRect().bottom);
+    const firstBloodItem = page.locator('.item-group[data-group="Blood & storage"] .item-slot').first();
+    const firstId = await firstBloodItem.getAttribute('id');
+    await page.goto(new URL('#' + firstId,url).href);
+    await firstBloodItem.locator('.item-inline').waitFor();
+    await page.waitForFunction(id => document.getElementById(id)
+      .closest('.item-group').getBoundingClientRect().top >= document.querySelector('.item-tools').getBoundingClientRect().bottom,firstId);
     await page.goto(new URL('#item-medical-chest-05-pad', url).href);
     const chest = page.locator('#item-medical-chest-05-pad .item-card');
     await page.waitForFunction(() => document.querySelector('#item-medical-chest-05-pad').getBoundingClientRect().top >=
@@ -308,7 +328,10 @@ try {
   assert(await plain.locator('.item-tools').isHidden());
   const blood = plain.locator('#item-stored-whole-blood');
   assert(await blood.locator('summary').isHidden());
-  await plain.locator('.item-group:has(#item-stored-whole-blood) > summary').click();
+  const bloodGroup = plain.locator('.item-group:has(#item-stored-whole-blood)');
+  await bloodGroup.locator('> summary').click();
+  // The last row is laid out before the native opening animation reveals it.
+  await bloodGroup.evaluate(group => Promise.all(group.getAnimations({subtree:true}).map(a => a.finished)));
   await blood.locator('summary').click();
   await blood.locator('.item-use').waitFor();
   assert.equal(await blood.locator('.item-fallback img').count(),23);

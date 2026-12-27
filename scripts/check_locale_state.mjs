@@ -60,6 +60,19 @@ try {
   for (const code of languages.filter(l => !l.startsWith('en')).reverse()) {
     await select(code);
     assert.equal(await group.inputValue(),category);
+    const labels = await page.evaluate(() => {
+      const names = [...document.querySelectorAll('.item-section-head h2')].map(h => h.textContent);
+      const byName = new Intl.Collator(document.documentElement.lang, {numeric:true,sensitivity:'base'});
+      return {
+        names, sorted:[...names].sort(byName.compare),
+        filter:[...document.querySelector('#item-group').options].slice(1).map(option => option.label),
+        compare:[...document.querySelectorAll('.item-switch select')].map(select =>
+          [...select.children].map(group => group.label))
+      };
+    });
+    assert.deepEqual(labels.names,labels.sorted,code + ' headings');
+    assert.deepEqual(labels.filter,labels.sorted,code + ' category filter');
+    for (const choices of labels.compare) assert.deepEqual(choices,labels.sorted,code + ' comparison');
     assert.deepEqual(await open.locator('.item-copy strong').allTextContents(),titles);
     assert.deepEqual(await open.locator('.item-places').allTextContents(),places);
     assert.notEqual(await purpose.textContent(),original[1]);

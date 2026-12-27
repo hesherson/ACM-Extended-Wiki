@@ -7,6 +7,11 @@ import re
 SRC = Path(__file__).parent
 
 
+def name_key(label):
+    """Ignore case and sort sizes numerically, so 5 mL precedes 10 mL."""
+    return re.sub(r"\d+", lambda number: number[0].zfill(12), label.casefold())
+
+
 def anchor(title):
     return "item-" + re.sub("[^a-z0-9]+", "-", title.lower()).strip("-")
 
@@ -38,7 +43,7 @@ def source_options(sources):
                    for group, values in categories.items() if values)
 
 
-def item_row(item, sources, keys, titles):
+def item_row(item, sources, keys, titles, priority):
     title = item["title"]
     options = []
     for variant in item["variants"]:
@@ -89,7 +94,7 @@ def item_row(item, sources, keys, titles):
         f'<span>{escape(", ".join(v["where"]))}</span></li>'
         for v in item["variants"][1:]
     )
-    return f'''<li class="item-slot" id="{anchor(title)}"{extra}>
+    return f'''<li class="item-slot" id="{anchor(title)}" data-priority="{priority}"{extra}>
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="{escape(item.get('tags', ''))}">
 <span class="item-art{visual}"><img src="{first['image']}" width="64" height="64" loading="lazy" alt=""></span>
@@ -144,23 +149,29 @@ def build_catalog():
     records = [dict(p="Items", f="items.html", a="", h="Items",
                     t="Pictures, uses and locations of equipment and supplies.",
                     aliases="inventory gear arsenal equipment catalog")]
-    sections = []
+    # Keep the search index in its original order for equally ranked matches.
+    # The rendered inventory and both comparison pickers use display order.
+    sections = {}
     for group, items in groups.items():
         rows = []
         for item in items:
             title = item["title"]
-            rows.append(item_row(item, sources, keys, titles))
+            rows.append((name_key(title), item_row(item, sources, keys, titles, len(records))))
             records.append(dict(p="Items", f="items.html", a=anchor(title), h=title,
                                 t=item["use"] + " " + item["variants"][0]["where"][0],
                                 aliases=item.get("tags", "")))
         primary = {item["variants"][0]["where"][0] for item in items}
         common = escape(primary.pop()) if len(primary) == 1 else ""
-        sections.append(f'<details class="item-group wiki-disclosure" data-group="{escape(group)}">'
-                        f'<summary class="item-section-head"><h2>{escape(group)}</h2>'
-                        f'<span class="item-group-count">{len(items)}</span></summary>'
-                        f'<div class="item-group-source" translate="no">{common}</div>'
-                        f'<ul class="item-list">{"".join(rows)}</ul></details>')
-    choices = "".join(f'<option value="{escape(text)}">{escape(text)}</option>' for text in groups)
+        entries = "".join(row for _, row in sorted(rows))
+        sections[group] = (
+            f'<details class="item-group wiki-disclosure" data-group="{escape(group)}">'
+            f'<summary class="item-section-head"><h2>{escape(group)}</h2>'
+            f'<span class="item-group-count">{len(items)}</span></summary>'
+            f'<div class="item-group-source" translate="no">{common}</div>'
+            f'<ul class="item-list">{entries}</ul></details>'
+        )
+    names = sorted(groups, key=name_key)
+    choices = "".join(f'<option value="{escape(text)}">{escape(text)}</option>' for text in names)
 
     return f'''<h1>Items</h1>
 <p class="item-intro">In <b>ACE Arsenal</b>, select a uniform, vest or backpack to see <b>Medical Items</b>.</p>
@@ -179,7 +190,7 @@ def build_catalog():
 </div>
 <p id="item-empty" hidden>No items match. Try a shorter name or clear the filters.</p>
 <p id="item-origin" hidden></p>
-<div id="item-results">{"".join(sections)}</div>
+<div id="item-results">{"".join(sections[name] for name in names)}</div>
 <dialog id="item-detail" class="is-pair" aria-label="Compare items">
 <div class="item-bar">
 <button type="button" id="item-mode">End comparison</button>

@@ -16,7 +16,7 @@
     const name = section.dataset.group;
     const list = section.querySelector('ul');
     const group = {
-      name, section, list, manual:false, folded:false, expanded:false,
+      name, section, list, heading:section.querySelector('h2'), manual:false, folded:false, expanded:false,
       common:section.querySelector('.item-group-source'),
       count:section.querySelector('.item-group-count')
     };
@@ -45,7 +45,7 @@
         };
       });
       const entry = {
-        id:row.id, row, group, title, use, variants, matches:variants, button, picker,
+        id:row.id, row, group, title, use, priority:Number(row.dataset.priority), variants, matches:variants, button, picker,
         disclosure:row.querySelector('details'), expanded:false, choice:null,
         preview:row.querySelector('.item-preview img'),
         place:button.querySelector('.item-place'), thumb:button.querySelector('img'),
@@ -77,6 +77,7 @@
     }
   }
 
+  const byRelevance = (a,b) => b.rank - a.rank || a.priority - b.priority;
   let visible = [];
   function filter(restoring = false) {
     const query = search.value.trim(), where = source.value;
@@ -112,12 +113,12 @@
       if (!restoring) g.folded = false;
       setCategory(g, !!rows.length && (active ? !g.folded : g.manual));
       if (!rows.length) continue;
-      rows.sort((a,b) => b.rank - a.rank);
+      if (query) rows.sort(byRelevance);
       order(g.list, (query ? rows : g.entries).map(entry => entry.row));
       g.count.textContent = rows.length;
       matching.push({group:g, rows});
     }
-    matching.sort((a,b) => b.rows[0].rank - a.rows[0].rank);
+    if (query) matching.sort((a,b) => byRelevance(a.rows[0], b.rows[0]));
     order(results, query ? matching.map(m => m.group.section) : groups.map(g => g.section));
     visible = matching.flatMap(m => m.rows);
     origin.textContent = where;
@@ -362,6 +363,25 @@
   }
 
   const first = panel(false), right = panel(true);
+  // Sort the translated headings and optgroups in the reader's language.
+  // Inventory names stay as printed in game, so their order never changes.
+  window.addEventListener('wiki-language-change', ({detail:locale}) => {
+    const collator = new Intl.Collator(locale,{sensitivity:'base',numeric:true});
+    groups.sort((a,b) => collator.compare(a.heading.textContent,b.heading.textContent));
+    for (const picker of [category,first.choice,right.choice]) {
+      const selected = picker.value;
+      const options = [...picker.children];
+      const placeholder = picker === category ? [options.shift()] : [];
+      options.sort((a,b) => collator.compare(a.label,b.label));
+      order(picker, [...placeholder,...options]);
+      picker.value = selected;
+    }
+    if (!search.value.trim()) {
+      order(results, groups.map(g => g.section));
+      visible = groups.flatMap(g => g.entries.filter(e => !e.row.hidden));
+    }
+  });
+
   function setPair() {
     for (const side of [first,right]) {
       for (const option of side.variant.options) option.label = sizeLabel(option.text);
