@@ -136,6 +136,17 @@ try {
     await page.locator('#item-stock').click();
     assert.equal(await page.locator('#item-source').inputValue(), 'Medical Chest 05 (PAD)');
     assert.equal(await cards.count(), 16);
+    // A global search can point outside the visible stock while staying on this page.
+    if (width < 820) await page.locator('#mSearch').click();
+    await page.locator('#q').fill('where do I find XStat');
+    const result = page.locator('#qr a').first();
+    assert.equal(await result.getAttribute('href'), 'items.html#item-xstat-30');
+    await result.click();
+    await page.waitForURL('**/items.html#item-xstat-30');
+    assert.equal(await page.locator('#veil.on').count(), 0);
+    await page.locator('#item-xstat-30 button').click();
+    assert.match(await page.locator('#item-places').innerText(), /ACE Arsenal/);
+    await page.keyboard.press('Escape');
     await page.goto(new URL(await clotting.getAttribute('href'), url).href);
     const main = page.locator('main.page-clotting');
     await main.locator('#read-the-wound-list').waitFor();

@@ -7122,6 +7122,10 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     if(!qr.matches(':hover') && !field.matches(':focus-within')) focusMode(false);
   },120); });
   veil.addEventListener('click',dismiss);
+  // Fragment links stay in the current document, so pageshow will not clear the overlay.
+  qr.addEventListener('click', ev => {
+    if (ev.target.closest('a[href]') && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) dismiss();
+  });
   document.addEventListener('click',function(ev){
     if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil,#mSearch')) { qr.hidden=true; focusMode(false); }
   });
