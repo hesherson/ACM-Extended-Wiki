@@ -35,9 +35,17 @@ try {
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url+'#where-to-find-an-option');
     const el = id => page.locator('#opt-'+id);
+    const light = el('targets').locator('[data-spotlight]');
     const shown = async () => {
       await page.waitForSelector('#opt-targets [aria-pressed=true]',{timeout:12000});
       assert.equal(await el('targets').locator('[aria-pressed=true]').getAttribute('aria-label'),await el('setting').textContent());
+      assert.equal(await light.count(),1);
+      assert.equal(await light.getAttribute('aria-pressed'),'true');
+      assert(await light.evaluate(button => {
+        const shade = getComputedStyle(button,'::after');
+        return shade.opacity === '1' && shade.transitionDuration === '0s' &&
+          shade.pointerEvents === 'none' && shade.boxShadow !== 'none';
+      }), 'The spotlight should be immediate with reduced motion');
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     };
     await shown();
@@ -47,13 +55,40 @@ try {
     await page.keyboard.press('Escape');
     await el('targets').locator('[aria-label="Mission"]').click();
     assert.match(await el('help').textContent(),/Eden/);
+    assert.equal(await light.getAttribute('aria-label'),'Mission');
     await el('help').locator('button').click();
+    await shown();
     await el('targets').locator('[data-row="6"]').click();
+    await shown();
     assert.equal(await el('setting').textContent(),'Bag beside a moving litter');
     await el('input').uncheck();
     assert.equal(await el('val').textContent(),'Off');
     await el('reset').click();
     assert(await el('input').isChecked());
+    if (width===1440) {
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      const fade = await el('targets').evaluate(targets => {
+        const old = targets.querySelector('[data-spotlight]');
+        const next = targets.querySelector('[data-row="5"]');
+        const shade = el => getComputedStyle(el,'::after').opacity;
+        const before = [shade(old),shade(next)];
+        next.click();
+        const start = [shade(old),shade(next)];
+        const transitions = targets.getAnimations({subtree:true}).filter(a=>a.transitionProperty==='opacity');
+        for (const a of transitions) {
+          a.pause();
+          a.currentTime = a.effect.getTiming().duration / 2;
+        }
+        const mid = [shade(old),shade(next)];
+        for (const a of transitions) a.finish();
+        return {before,start,mid,end:[shade(old),shade(next)]};
+      });
+      assert.deepEqual(fade.before,['1','0']);
+      assert.deepEqual(fade.start,fade.before);
+      assert(fade.mid.every(x=>+x>0 && +x<1),'Both row masks should fade');
+      assert.deepEqual(fade.end,['0','1']);
+      await page.emulateMedia({reducedMotion:'reduce'});
+    }
     await el('next').click();
     await shown();
     assert.equal(await el('page').inputValue(),'2');

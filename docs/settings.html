@@ -3861,12 +3861,25 @@ try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.class
 .opt-screen{position:relative;width:100%;aspect-ratio:904/547;overflow:hidden}
 .opt-viewport.is-large .opt-screen{width:max(125%,904px)}
 #opt-photo,#opt-targets{position:absolute;inset:0}
-#opt-photo{display:grid;place-items:center;color:#ddd;transition:opacity .15s}
-#opt-photo[aria-busy]{opacity:.38}
+#opt-photo{display:grid;place-items:center;color:#ddd}
+/* The old photo loses its row overlay while the next frame decodes. */
+#opt-photo[aria-busy]{opacity:.44}
 #opt-photo img,.option-guide noscript .opt-screen img{position:absolute;display:block;max-width:none;max-height:none;width:calc(192000% / 904);height:calc(108000% / 547);left:calc(-50900% / 904);top:calc(-26500% / 547);margin:0;padding:0;border:0;pointer-events:none}
-#opt-targets button{display:block;position:absolute;margin:0;padding:0;min-height:0;max-width:none;appearance:none;border:0;background:transparent;outline:0;transition:background-color .12s,box-shadow .12s}
-#opt-targets button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:rgba(var(--accent-rgb),.16)}
-#opt-targets button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1.5px var(--heading);background:rgba(var(--accent-rgb),.19)}
+#opt-targets button{display:block;position:absolute;margin:0;padding:0;min-height:0;max-width:none;appearance:none;border:0;background:transparent;outline:0;overflow:visible}
+/* Keep the original pixels inside the selected target. The screen clips the
+   outer shadow, including when the 904px view extends beyond a phone. */
+#opt-targets button::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 max(920px,130cqi) rgb(0 0 0 / .56)
+}
+#opt-targets button[data-spotlight]::after{opacity:1}
+#opt-targets button[data-spotlight]{box-shadow:inset 0 0 0 2px var(--accent)}
+#opt-targets button:not([data-spotlight]):hover{z-index:1;box-shadow:inset 0 0 0 1px var(--accent);background:rgba(var(--accent-rgb),.12)}
+#opt-targets button:focus-visible{z-index:1;outline:2px solid var(--heading);outline-offset:-2px}
+/* The pause preview has six rows. Keep Options and Addon Options clear. */
+.menu-preview:has(img[src="img/options/pause.png"])::after{
+  content:"";position:absolute;inset:16.667% 0;pointer-events:none;background:rgb(0 0 0 / .56)
+}
 .opt-nav,.opt-example{display:flex;align-items:center;gap:.65rem}
 .opt-nav{background:var(--panel-bg);font-size:.95rem;font-weight:600;padding:.16rem .25rem}
 .option-guide input[type=range]{flex:1;min-width:0;height:2.55rem;margin:0;padding:0;box-shadow:none;background:none}
@@ -3911,15 +3924,21 @@ try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.class
   #opt-control:has(input:not([type=checkbox]),select){order:3;flex-basis:100%}
   #opt-reset{margin-left:auto}
   .opt-nav button{min-width:2.4rem;padding-inline:.4rem}
-  #opt-targets button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+  #opt-targets button[data-spotlight]{box-shadow:inset 0 0 0 1px var(--accent)}
 }
 @container options (max-width:21rem){
   #opt-zoom svg{display:none}
   .opt-nav,.opt-example{gap:.18rem}
 }
 @media (prefers-reduced-motion:no-preference){
-  #opt-photo img{animation:opt-reveal .16s ease-out}
-  @keyframes opt-reveal{from{opacity:.45}to{opacity:1}}
+  #opt-targets button{transition:background-color .12s,box-shadow .15s}
+  #opt-targets button::after{transition:opacity .28s ease-in-out}
+  @starting-style{#opt-targets button[data-spotlight]::after{opacity:0}}
+  .menu-preview:has(img[src="img/options/pause.png"])::after{animation:opt-dim .28s ease-out}
+  @keyframes opt-dim{from{opacity:0}to{opacity:1}}
+  /* Match the mask timing so the rest of the menu never flashes at full brightness. */
+  #opt-photo img{animation:opt-reveal .28s ease-in-out}
+  @keyframes opt-reveal{from{opacity:.44}to{opacity:1}}
 }
 @media print{
   .opt-nav,.opt-bar,.opt-example,#opt-targets,.opt-legend,#opt-help,#opt-setting::after{display:none!important}
@@ -7827,14 +7846,23 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     update(value);
   }
 
-  function explain(index) {
+  function spotlight(target) {
+    targets.querySelector('[data-spotlight]')?.removeAttribute('data-spotlight');
+    target?.setAttribute('data-spotlight','');
+  }
+
+  function explain(index, control) {
+    spotlight(control);
     const title = legends[index];
     help.querySelector('b').textContent = title.textContent;
     help.querySelector('p').textContent = title.nextElementSibling.textContent;
     help.hidden = false;
     help.scrollIntoView({block:'nearest'});
   }
-  help.querySelector('button').onclick = () => { help.hidden = true; };
+  help.querySelector('button').onclick = () => {
+    help.hidden = true;
+    spotlight(targets.querySelector('[aria-pressed=true]'));
+  };
 
   function button(x, y, w, h, label, action) {
     const el = document.createElement('button');
@@ -7854,6 +7882,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       const active = +el.dataset.row === item;
       el.setAttribute('aria-pressed', String(active));
       el.tabIndex = active ? 0 : -1;
+      if (active) spotlight(el);
     }
   }
 
@@ -7877,12 +7906,12 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     photo.replaceChildren(img);
     photo.removeAttribute('aria-busy');
     for (const [x,y,w,h,ref,label] of controls) {
-      targets.append(button(x,y,w,h,label || legends[ref]?.textContent || ref, () => {
+      targets.append(button(x,y,w,h,label || legends[ref]?.textContent || ref, event => {
         if (ref === 'Search') search.focus();
         else if (ref === 'Addon') {
           category.focus();
           if (category.showPicker && navigator.userActivation.isActive) category.showPicker();
-        } else explain(ref);
+        } else explain(ref,event.currentTarget);
       }));
     }
     for (const [idx, y] of current.rows) {

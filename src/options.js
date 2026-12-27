@@ -79,14 +79,23 @@
     update(value);
   }
 
-  function explain(index) {
+  function spotlight(target) {
+    targets.querySelector('[data-spotlight]')?.removeAttribute('data-spotlight');
+    target?.setAttribute('data-spotlight','');
+  }
+
+  function explain(index, control) {
+    spotlight(control);
     const title = legends[index];
     help.querySelector('b').textContent = title.textContent;
     help.querySelector('p').textContent = title.nextElementSibling.textContent;
     help.hidden = false;
     help.scrollIntoView({block:'nearest'});
   }
-  help.querySelector('button').onclick = () => { help.hidden = true; };
+  help.querySelector('button').onclick = () => {
+    help.hidden = true;
+    spotlight(targets.querySelector('[aria-pressed=true]'));
+  };
 
   function button(x, y, w, h, label, action) {
     const el = document.createElement('button');
@@ -106,6 +115,7 @@
       const active = +el.dataset.row === item;
       el.setAttribute('aria-pressed', String(active));
       el.tabIndex = active ? 0 : -1;
+      if (active) spotlight(el);
     }
   }
 
@@ -129,12 +139,12 @@
     photo.replaceChildren(img);
     photo.removeAttribute('aria-busy');
     for (const [x,y,w,h,ref,label] of controls) {
-      targets.append(button(x,y,w,h,label || legends[ref]?.textContent || ref, () => {
+      targets.append(button(x,y,w,h,label || legends[ref]?.textContent || ref, event => {
         if (ref === 'Search') search.focus();
         else if (ref === 'Addon') {
           category.focus();
           if (category.showPicker && navigator.userActivation.isActive) category.showPicker();
-        } else explain(ref);
+        } else explain(ref,event.currentTarget);
       }));
     }
     for (const [idx, y] of current.rows) {
