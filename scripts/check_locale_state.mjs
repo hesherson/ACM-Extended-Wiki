@@ -112,8 +112,58 @@ try {
   await select('ar');
   assert.equal(await page.locator('ol.steps').first().evaluate(list => getComputedStyle(list).direction),'rtl');
   await select('en-US');
+
+  // Keep the English structure and each original control on the same step.
+  // Checking the nodes also detects replacing multiple li elements with one.
+  for (const file of ['bleeding.html','airway.html']) {
+    await page.goto(new URL(file,base).href);
+    await ready();
+    const selector = 'main .fact-list > li,main ol.steps > li,main .procedure-facts > :is(dt,dd),main .game-action,main .mouse-key';
+    const rows = page.locator(selector);
+    const originalRows = await rows.allTextContents();
+    assert(originalRows.length > 20);
+    const structure = await page.evaluateHandle(sel => [...document.querySelectorAll(sel)].map(node => [node,node.parentNode]),selector);
+    for (const code of [...languages.filter(c => c !== 'en-US'),'en-US']) {
+      await select(code);
+      const issue = await page.evaluate(({structure,selector}) => {
+        const current = document.querySelectorAll(selector);
+        if (structure.length !== current.length) return 'Changed point count';
+        for (const [index, [node,parent]] of structure.entries()) {
+          if (node !== current[index] || node.parentNode !== parent) return 'Moved point or control ' + index;
+          if (/\[\d+\]/.test(node.textContent)) return 'Unresolved control in ' + node.textContent;
+        }
+        return '';
+      },{structure,selector});
+      assert.equal(issue,'',file + ' ' + code + ' ' + issue);
+      if (file === 'airway.html' && code === 'es') {
+        const slider = page.locator('[data-seal-position]');
+        await slider.evaluate(el => {
+          el.value = '5';
+          el.dispatchEvent(new Event('input', {bubbles:true}));
+        });
+        assert.match(await slider.getAttribute('aria-valuetext'), /aire/);
+        assert.match(await page.locator('[data-seal-caption]').textContent(), /aire/);
+      }
+      if (file === 'airway.html' && ['pl','pt'].includes(code)) {
+        const heading = page.locator('main #chest-seal');
+        assert.equal((await heading.textContent()).trim(),
+          code === 'pl' ? 'Opatrunek okluzyjny na klatkę piersiową' : 'Selo torácico');
+      }
+      if (file === 'bleeding.html') {
+        const pressure = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();
+        const limit = pressure.locator('dd').nth(1).locator('li');
+        assert.equal(await limit.count(),4);
+        assert.match(await limit.first().textContent(),/60/);
+        assert.match(await limit.last().textContent(),/2[.,]7.*3[.,]2/);
+        assert.match(await pressure.locator('dd').nth(2).textContent(),/Stop Direct Pressure.*RMB.*MMB/);
+        if (!code.startsWith('en')) assert.doesNotMatch(await limit.first().textContent(),/With one hand/);
+      }
+    }
+    assert.deepEqual(await rows.allTextContents(),originalRows);
+    await structure.dispose();
+  }
   assert.deepEqual(errors,[]);
-  console.log('Checked in place translation, persistent language, open items, filters and medication comparisons.');
+  console.log('Checked in place translation, persistent language, guide steps, controls, open items, filters and medication comparisons.');
 } finally {
   await browser.close();
 }

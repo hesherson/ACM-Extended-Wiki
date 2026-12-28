@@ -4,6 +4,8 @@ from pathlib import Path
 import json
 import re
 
+from check_fact_translations import guide_keys, check_points
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 SRC = ROOT / "src"
@@ -78,8 +80,12 @@ require(pages["items.html"].count('<details class="item-disclosure wiki-disclosu
 for file in ("languages.js", "language-loader.js", "search.js"):
     require(not re.search(r"translate\.goog|_x_tr_tl|window\.open\(", read(SRC / file)),
             f"{file}: keep language changes in the wiki")
-for pack in (DOCS / "locales").glob("*.js"):
+points = guide_keys(pages)
+packs = sorted((DOCS / "locales").glob("*.js"))
+require(packs, "Missing language packs")
+for pack in packs:
     entries = json.loads(read(pack).split(",", 1)[1].rstrip()[:-1])
+    check_points(pack.stem, entries, points)
     for item in items:
         require(item["use"] in entries, f"{pack.stem}: missing purpose for {item['title']}")
 guided = [item for item in items if item.get("guide")]
@@ -111,4 +117,5 @@ for anchor, body in issues:
     require(any(f'href="troubleshooting.html#{anchor}"' in text for name, text in pages.items()
                 if name != "troubleshooting.html"), f"{anchor}: missing link from the guide")
 print(f"Checked {len(pages)} pages, {actions} game actions, {len(guided)} item destinations, "
-      f"{len(meds)} medication lists and {len(issues)} troubleshooting sections.")
+      f"{len(meds)} medication lists, {len(issues)} troubleshooting sections and "
+      f"{len(points)} guide entries in {len(packs)} translations.")
