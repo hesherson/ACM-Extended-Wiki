@@ -36,14 +36,18 @@
 </div>
 <h3 id="access-locations">Limb veins by site</h3>
 <p>Each size below is the widest catheter without an extra placement penalty. A wider catheter shrinks the target further.</p>
-<article class="item-entry"><h4 id="item-arm-iv">Arm IV</h4>
-<div class="item-actions" data-no-glossary><b>Establish IV</b></div>
+<article class="item-entry"><div class="item-line"><h3 id="item-arm-iv">Arm IV</h3>
+<div class="item-actions" data-no-glossary><b>Establish IV</b></div></div>
 <p><strong>14G</strong> fits the basilic vein inside the upper arm. Use <strong>16G</strong> at the inner elbow (AC fossa) or on the thumb side of the forearm (cephalic).</p>
-<p><strong>Limit</strong> A 14G in the cephalic vein must land within the central 15% of the target radius.</p></article>
-<article class="item-entry"><h4 id="item-leg-iv">Leg IV</h4>
-<div class="item-actions" data-no-glossary><b>Establish IV</b></div>
+<dl class="procedure-facts">
+<dt>Limit</dt><dd>A 14G in the cephalic vein must land within the central 15% of the target radius.</dd>
+</dl></article>
+<article class="item-entry"><div class="item-line"><h3 id="item-leg-iv">Leg IV</h3>
+<div class="item-actions" data-no-glossary><b>Establish IV</b></div></div>
 <p><strong>16G</strong> fits the inner thigh (great saphenous) and top of the foot (dorsal arch). Use <strong>18G</strong> behind the knee (popliteal).</p>
-<p><strong>Limit</strong> The great saphenous lies deepest and is hardest to feel.</p></article>
+<dl class="procedure-facts">
+<dt>Limit</dt><dd>The great saphenous lies deepest and is hardest to feel.</dd>
+</dl></article>
 <details class="dd" data-extra-stats><summary>Blood pressure and placement difficulty</summary><div class="dd-body"><p>Systolic pressure (55 to 105 mmHg) and MAP (40 to 80 mmHg) each score 0 to 1. The weighted score (45% systolic, 55% MAP) rises to the power 1.6 before band, site and gauge adjustments.</p></div></details>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="iv-catheter-slideshow">Place a peripheral IV</h2></div>
@@ -52,7 +56,9 @@
 <div class="item-actions" data-no-glossary><b>Establish IV</b></div>
 <p>Select an arm or leg in the medical menu (<kbd>H</kbd> by default). If using a NAR BOA band, place it at or above the site.</p>
 <p>With an empty hand, hold <kbd>LMB</kbd> to feel for the vein. Pick up an alcohol pad and hold <kbd>LMB</kbd> to wipe at least three times.</p>
-<p><strong>Band effect</strong> Veins are easiest to feel at the band and less so below it. The band has no effect above it. Low blood pressure narrows veins and weakens the effect.</p></article>
+<dl class="procedure-facts">
+<dt>Band effect</dt><dd>Veins are easiest to feel at the band and less so below it. The band has no effect above it. Low blood pressure narrows veins and weakens the effect.</dd>
+</dl></article>
 <figure class="game-shot tray-shot" data-build="B451">
 <a href="img/game/iv-tray.webp" class="shot-view" aria-label="Enlarge screenshot. IV window with the band on the upper arm, the catheter at the vein and supplies on the right."><img src="img/game/iv-tray.webp" width="1920" height="1080" alt="IV window with the band on the upper arm, the catheter at the vein and supplies on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Select Flip to see the other side of the tool tray on the right.</figcaption></figure>
@@ -75,40 +81,52 @@
 <div class="iv-art"><img alt="18G catheter: Catheter hub remains" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_14_catheter_hub_only_ca.png" width="263"/></div>
 <figcaption><p class="step-count">18G catheter · 6 / 6</p><h3 id="iv-step-14">Remove the band</h3><p class="iv-control"><kbd>RMB</kbd> On the band</p><p>Removing the band restores flow. Skip this step if you placed the IV without a band.</p></figcaption></figure></div><div aria-hidden="true" class="slideshow-progress"><span class="slideshow-progress-fill" data-slide-progress=""></span></div></div>
 
-<article class="item-entry"><h4 id="verify-iv">Finish the line</h4>
+<article class="item-entry"><div class="item-line"><h3 id="verify-iv">Finish the line</h3></div>
 <p>Attach a saline lock or IV extension set to the hub. Use the 10 mL saline flush to check for blood return.</p>
-<p><strong>Blood return</strong> Secure the site with Tegaderm. Connect tubing or select <a href="iv-sets.html#y-set"><span class="game-action" data-no-glossary>Hang Set</span></a> for a prepared set. Watch the bag volume to confirm flow.</p>
-<p><strong>No blood return.</strong> If the flush meets resistance or the site bruises, change sites. Tubing can still attach to a catheter that missed the vein.</p></article>
+<dl class="procedure-facts">
+<dt>Blood return</dt><dd>Secure the site with Tegaderm. Connect tubing or select <a href="iv-sets.html#y-set"><span class="game-action" data-no-glossary>Hang Set</span></a> for a prepared set. Watch the bag volume to confirm flow.</dd>
+<dt>No blood return</dt><dd>If the flush meets resistance or the site bruises, change sites. Tubing can still attach to a catheter that missed the vein.</dd>
+</dl></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">IV access and tubing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameClick.sqf">Mouse controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameScroll.sqf">Threading</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Connection and flush checks</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="ej-access">Place an external jugular IV</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Establish EJ IV</b></div>
 <p>Select the head while the casualty is unconscious or prone. Feel for the vein on either side of the neck and watch it move with breathing. Wipe the site, use the <a href="#iv-catheter-slideshow">limb IV controls</a> and <a href="#verify-iv">check blood return</a>.</p>
-<p><strong>Advantage</strong> The EJ accepts a 14G and stays open under a limb tourniquet. It can be easier to feel than a collapsed limb vein.</p>
-<p><strong>Limit</strong> Low pressure still makes the vein harder to feel. The neck has no band option.</p></article>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>The EJ accepts a 14G and stays open under a limb tourniquet. It can be easier to feel than a collapsed limb vein.</dd>
+<dt>Limit</dt><dd>Low pressure still makes the vein harder to feel. The neck has no band option.</dd>
+</dl></article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="field-iv">Field IV and saline lock</h2></div>
-<article class="item-entry"><h4 id="item-build-order">Build order</h4>
+<article class="item-entry"><div class="item-line"><h3 id="item-build-order">Build order</h3></div>
 <p>Attach a saline lock directly to a <strong>14G or 16G</strong> primary catheter. Cover the lock with Tegaderm before threading a second <strong>14G or 16G</strong> through its port.</p>
 <p>Attach the extension, flush and check blood return. Secure the outer set and connect tubing last.</p>
-<p><strong>Advantage</strong> If the outer set pulls free, the primary catheter, lock and dressing stay in place. Remove the outer catheter first when taking the line apart.</p></article>
-<article class="item-entry"><h4 id="item-line-tension">Line tension</h4>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>If the outer set pulls free, the primary catheter, lock and dressing stay in place. Remove the outer catheter first when taking the line apart.</dd>
+</dl></article>
+<article class="item-entry"><div class="item-line"><h3 id="item-line-tension">Line tension</h3></div>
 <p>Move the bag with the casualty. Movement slows in the last 30% of the line's reach (about 3 m total). Bring the bag closer when the warning appears.</p>
-<p><strong>Limit</strong> At full tension for 1.5 seconds, a standard IV pulls out. A field IV loses the outer set and an IO loses only its tubing. Recheck the connection after moving.</p></article>
+<dl class="procedure-facts">
+<dt>Limit</dt><dd>At full tension for 1.5 seconds, a standard IV pulls out. A field IV loses the outer set and an IO loses only its tubing. Recheck the connection after moving.</dd>
+</dl></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Field IV</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_lineTension.sqf">Line tension</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivLinePulled.sqf">Access after a pull</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivLineSnap.sqf">Disconnect</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="io-access">Place an IO</h2></div>
-<article class="item-entry"><h4 id="item-ez-io">EZ-IO</h4>
-<div class="item-actions" data-no-glossary><b>Insert EZ-IO (Humeral Head)</b><b>Insert EZ-IO (Tibial Tuberosity)</b></div>
+<article class="item-entry"><div class="item-line"><h3 id="item-ez-io">EZ-IO</h3>
+<div class="item-actions" data-no-glossary><b>Insert EZ-IO (Humeral Head)</b><b>Insert EZ-IO (Tibial Tuberosity)</b></div></div>
 <p>Select an arm for the humeral head or a leg for the tibial tuberosity. Drilling takes about 3 seconds.</p>
 <!-- photos: arm-access leg-access -->
-<p><strong>Limit</strong> A limb tourniquet blocks tibial flow but leaves humeral flow open. An AAJT-S blocks both on the affected limb.</p></article>
-<article class="item-entry"><h4 id="item-fast1">FAST1</h4>
-<div class="item-actions" data-no-glossary><b>Insert FAST1 IO</b></div>
+<dl class="procedure-facts">
+<dt>Limit</dt><dd>A limb tourniquet blocks tibial flow but leaves humeral flow open. An AAJT-S blocks both on the affected limb.</dd>
+</dl></article>
+<article class="item-entry"><div class="item-line"><h3 id="item-fast1">FAST1</h3>
+<div class="item-actions" data-no-glossary><b>Insert FAST1 IO</b></div></div>
 <p>Select the torso and allow up to 3 seconds for sternal placement. FAST1 flows faster than EZ-IO and stays open under a limb tourniquet.</p>
-<p><strong>Limit</strong> Only one sternal site is available.</p></article>
-<article class="item-entry"><h4 id="item-io-pain">IO pain</h4>
+<dl class="procedure-facts">
+<dt>Limit</dt><dd>Only one sternal site is available.</dd>
+</dl></article>
+<article class="item-entry"><div class="item-line"><h3 id="item-io-pain">IO pain</h3></div>
 <p>Both devices bypass damaged veins and avoid IV leaks. Insertion causes at least moderate pain by default. Fluid or medication through an IO raises pain to maximum. If awake on first delivery, the casualty can pass out for 3 seconds. This can happen once per IO.</p></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/ACE_Medical_Treatment_Actions.hpp">IO actions</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp">FAST1 timing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ioPainResponse.sqf">IO pain and loss of consciousness</a></p>
 </section>

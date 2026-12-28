@@ -118,11 +118,10 @@ def group_sections(slug, body):
     if len(set(requested)) != len(requested) or set(requested) != set(sections):
         raise ValueError(f'{slug}: update page-groups.json for these sections: {set(requested) ^ set(sections)}')
     result = [body[:ranges[0][0]]]
-    for number, group in enumerate(groups, 1):
+    for group in groups:
         anchor = 'topic-' + group['id']
         result.append(f'<section class="topic-group" aria-labelledby="{anchor}">'
-                      f'<div class="topic-head"><span class="topic-number" aria-hidden="true">{number:02d}</span>'
-                      f'<h2 id="{anchor}">{escape(group["title"])}</h2></div>')
+                      f'<h2 id="{anchor}" class="topic-anchor">{escape(group["title"])}</h2>')
         for child in group['sections']:
             chunk = sections[child]
             chunk = re.sub(r'(<\/?h)([2-5])(\b)', lambda m: m[1] + str(int(m[2]) + 1) + m[3], chunk)

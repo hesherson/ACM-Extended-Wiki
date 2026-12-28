@@ -16,6 +16,8 @@ A player should be able to recognize an item, find its control and understand th
 ## Build for scanning
 
 * Use Barlow Extra Bold for titles, Roboto for body text and Roboto Condensed for labels and controls. Let the shared styles handle title capitalization.
+* Show one large page title, then one heading per section. Keep topic group names in the contents. Put procedure names and actions together in `item-line` inside the content indent. Let controls wrap below the name on phones.
+* Use a `procedure-facts` definition list for labels such as Limit and Release. Give the labels their own accent colored column and align the explanations. On small screens put each label above its indented explanation. Keep labels free of trailing punctuation.
 * Use the standard section heading with a thin vertical rule beside its content. Reset the line at the next title. Indent subordinate entries and align their wrapped lines. No horizontal strokes beside headings, separator lines between facts, rounded corners or visible anchor marks.
 * Use a single vertical list as the default. Put the label on the left and align values to one column. Let the label sit above an indented value on small screens. Reserve columns for direct comparisons. Only use tables when readers benefit from comparing the same fields. Never break a short word to fit a column.
 * Show medications immediately in one alphabetical list. Place the matching game icon in a fixed column beside each name. Use the same order in comparison menus. Search filters this list directly. Keep drug classes on the cards and searchable without grouping the list.

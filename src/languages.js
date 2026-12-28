@@ -96,7 +96,14 @@
     }
     let key=pieces[0];
     for(let j=1;j<=i;j++)key+='['+j+']'+pieces[j];
-    const localized=read(clean(key));
+    let localized=read(clean(key));
+    // Older translations counted the inline label as the first placeholder.
+    // The label is now translated separately in its own definition term.
+    if(!localized && el.matches('.procedure-facts > dd')){
+      const legacy=clean(key).replace(/\[(\d+)\]/g,(_,n)=>'['+(Number(n)+1)+']');
+      const translation=read('[1] '+legacy);
+      if(translation?.startsWith('[1]'))localized=translation.slice(3).trimStart();
+    }
     if(!localized)return false;
     const parts=localized.split(/\[\d+\]/);
     if(parts.length!==slots.length)return false;
@@ -165,7 +172,7 @@
   function reference(){
     if(scrollY<12)return null;
     const top=document.querySelector('#sbNow')?.getBoundingClientRect().bottom||0;
-    const candidates=document.querySelectorAll('main :is(.item-disclosure[open],.med-indication,.med-brief,h2,h3,p,li,figure)');
+    const candidates=document.querySelectorAll('main :is(.item-disclosure[open],.med-indication,.med-brief,h2,h3,p,li,figure,.procedure-facts dd)');
     for(const node of candidates){
       const rect=node.getBoundingClientRect();
       if(rect.height&&rect.top>=top && rect.top<innerHeight)return {node,offset:rect.top};

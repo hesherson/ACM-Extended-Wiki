@@ -243,11 +243,5 @@
   }
   .shell:has(.guide-rail)>.main {--bar:calc(58px + 3.38rem)}
   .shell>.guide-rail .sb-list {max-height:calc(100dvh - 7.5rem)}
-  body .main>.topic-group>.topic-head h2 {font-size:1.48rem}
-  body .main>.topic-group>.topic-head {gap:.56rem;padding-bottom:.72rem}
-  .main>.topic-group+.topic-group {margin-top:2.85rem}
-  .main .topic-group>.sec {margin:1.25rem 0 2rem}
-  .main>.topic-group>.sec+.sec {padding-top:1.48rem}
-  .main .topic-group>.sec>.sec-head {padding-inline-start:var(--subentry);border-left:2px solid var(--rule-2)}
-  .main>.sec+.sec {margin-top:2.5rem}
+  .main>.topic-group>.sec+.sec,.main>.topic-group+.topic-group,.main>.sec+.sec {margin-top:2.5rem}
 }

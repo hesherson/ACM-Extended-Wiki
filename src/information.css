@@ -53,8 +53,7 @@
   }
 }
 
-/* The game item and its controls share a heading. At narrow widths the
-   controls settle below the name, leaving instructions the full measure. */
+/* Keep illustrated inventory headings separate from procedure labels. */
 .main .item-entry {
   display:flow-root;min-width:0;max-width:54rem;padding:1.05rem 0 1.2rem;
   margin:0;break-inside:avoid;
@@ -73,9 +72,35 @@
   margin-block:.48rem 0;max-width:70ch;line-height:1.5;text-wrap:pretty;
 }
 .main .item-entry>.info-body>p:not(:first-child) {margin-top:.62rem}
-.main .item-entry>.info-body>p>strong:first-child {
-  display:inline-block;color:var(--label);margin-right:.38rem;line-height:1.15;
-  font:700 .94em/1.3 var(--label-face);letter-spacing:.01em
+/* Conditions and actions share one line inside the instructions. */
+.main .item-entry:has(.item-line,.procedure-facts) {
+  container:procedure / inline-size;padding-block:.85rem
+}
+.main .sec-head+.item-entry:has(.item-line,.procedure-facts) {padding-block-start:0}
+.main .item-entry>.info-body:has(>.item-line,>.procedure-facts) {margin-block:0}
+.main .item-line {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.42rem .55rem;break-after:avoid
+}
+.main .item-line>:is(h3,h4,h5) {
+  margin:0 .32rem 0 0;font:700 1.1rem/1.36 Roboto,sans-serif;
+  color:var(--heading);letter-spacing:0;text-transform:none;min-width:0
+}
+.main .item-line .clinical-icon {width:1.6rem;height:1.6rem;margin:0}
+.main .item-line>.item-actions {display:contents}
+.main .procedure-facts {
+  display:grid;grid-template-columns:minmax(7.5rem,20%) minmax(0,1fr);
+  align-items:baseline;gap:1rem 1.2rem;max-width:70ch;margin:1.1rem 0;
+  line-height:1.5;text-wrap:pretty
+}
+.main .procedure-facts>dt {
+  color:var(--link-ink);font:700 1.06rem/1.36 var(--label-face);break-after:avoid
+}
+.main .procedure-facts>dd {margin:0;min-width:0}
+@container procedure (max-width:34rem) {
+  .main .item-line>:is(h3,h4,h5) {flex-basis:100%}
+  .main .procedure-facts {grid-template-columns:minmax(0,1fr);row-gap:.25rem}
+  .main .procedure-facts>dd {margin-inline-start:.8rem}
+  .main .procedure-facts>dd+dt {margin-top:.65rem}
 }
 .main .item-actions {display:flex;flex-wrap:wrap;gap:.34rem .48rem}
 .main .item-entry>.info-body>.item-actions {margin-block:.53rem .65rem}

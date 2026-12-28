@@ -86,6 +86,19 @@ try {
         title.bottom <= box.top && box.bottom < field.top && Math.abs(title.left - box.left) < 1;
     }), 'Place version and build below the brand and above search');
     if (await drawer.isVisible()) await page.keyboard.press('Escape');
+    await page.goto(new URL('airway.html#topic-airway-management', docs).href);
+    await page.evaluate(() => document.fonts.ready);
+    await checkLanding(page, '#quick-assessment');
+    await checkCurrent(page, 'quick-assessment');
+    assert(await page.evaluate(() => {
+      const group = document.querySelector('#topic-airway-management').getBoundingClientRect();
+      const heading = document.querySelector('#quick-assessment').getBoundingClientRect();
+      const label = document.querySelector('.info-body .item-line #airway-collapse');
+      const action = label.parentElement.querySelector('.game-action').getBoundingClientRect();
+      const name = label.getBoundingClientRect();
+      return group.height <= 1 && Math.abs(heading.top - group.top) < 8 &&
+        (innerWidth < 600 ? name.bottom < action.top : name.bottom > action.top && name.right < action.left);
+    }), 'Keep group names in the outline and procedure labels with their controls');
     await page.goto(new URL('oxygen.html', docs).href);
     await page.evaluate(() => document.fonts.ready);
     await checkGuideLayout(page);
@@ -125,11 +138,21 @@ try {
     // Mark the section in reading position, without counting the ones a
     // reader skipped. Completion must survive reload without moving the links.
     await page.goto(new URL('bleeding.html', docs).href);
+    await page.evaluate(() => document.fonts.ready);
+    assert(await page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().evaluate(list => {
+      const labels = [...list.querySelectorAll('dt')];
+      const values = [...list.querySelectorAll('dd')].map(el => el.getBoundingClientRect());
+      return labels.length === 3 && labels.every((label, i) => {
+        const name = label.getBoundingClientRect(), text = values[i];
+        return text.left === values[0].left && (!i || name.top >= values[i-1].bottom + 8) &&
+          (innerWidth < 600 ? text.top > name.bottom && text.left > name.left :
+            text.left > name.right + 10 && Math.abs(name.top - text.top) < 6);
+      });
+    }), 'Give Limit, Release and Hardcore separate labels and aligned instructions');
     const first = page.locator('[data-a="hemorrhage-classes"]');
     const skipped = page.locator('[data-a="stroke-volume-and-resistance"]');
     const third = page.locator('[data-a="permissive-hypotension-amp-map-targets"]');
     const checks = page.locator('#sbList a.viewed');
-    await page.evaluate(() => document.fonts.ready);
     const widthBefore = await first.evaluate(link => link.clientWidth);
     // The dressing entries extend below the fold. Read to the last line
     // with the following topic still outside the reading area.
@@ -149,6 +172,12 @@ try {
     assert.equal(await third.getAttribute('aria-description'),'Viewed');
     assert.equal(await skipped.and(checks).count(),0);
     assert.equal(await first.evaluate(link => getComputedStyle(link,'::before').borderBottomWidth),'2px');
+    if (width === 390) {
+      await page.goto(new URL('bleeding.html?wiki-language=de', docs).href);
+      const facts = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();
+      await facts.getByText('Loslassen', {exact:true}).waitFor();
+      assert.match(await facts.locator('dd').nth(1).textContent(), /Wähle .*Stop Direct Pressure.* oder drücke .*RMB.* oder .*MMB/);
+    }
     await page.close();
     console.log('Passed continuous scrolling, contents links, saved checks and nested anchors at ' + width + 'px');
   }
