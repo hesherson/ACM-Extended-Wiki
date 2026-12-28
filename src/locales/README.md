@@ -6,7 +6,8 @@ Select the globe to switch languages. The picker saves the language code in this
 
 * Use the original English text as the key. Preserve capitalization and replace repeated spaces with a single space.
 * For shared menus, edit `navigation.json` or `interface.json`. Each row follows the order in `LANGUAGES` in `build.py`.
-* For one language, put corrections in a file named like `de-edits.json`. These entries override the automatic wording in `guides/de.json`. Shared labels take precedence.
+* Put reviewed sentences, definitions, item purposes and search questions in `facts/de.json` for German or the corresponding file for another language. These entries take precedence over older corrections in `de-edits.json` and automatic wording in `guides/de.json`. Shared labels take precedence over all three.
+* Read the surrounding instructions. For instance, a lead may refer to an ECG view or a cable. Name the correct one in the target language. Check the actual menu, the search result and the inline definition together.
 * Keep numbered markers such as `[1]` and `[2]` in order. They stand for existing links, controls or formatted terms. Write plain text. Preserve quantities, units and game labels.
 * Run `python build.py`, `python scripts/check_wiki.py` and `node scripts/check_locale_state.mjs`. Check the affected page in both languages. Commit the source files, generated pages and `docs/locales/` together.
 

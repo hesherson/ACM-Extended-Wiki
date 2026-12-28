@@ -94,6 +94,24 @@ try {
     assert.equal(await page.locator('.morph-words').textContent(),phrases[0]);
     assert.equal(await page.locator('[data-language-current]').getAttribute('lang'),locale);
     assert.equal(await page.locator('#q').getAttribute('placeholder'),phrases[0]);
+    const issues = await page.locator('#q').evaluate(input => {
+      const failures = [];
+      input.focus();
+      for (const {ask,href} of QUESTIONS) {
+        const label = ask.endsWith('?') ? ask : 'How do I ' + ask + '?';
+        const query = window.WikiLanguage.text(label);
+        input.value = query;
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        const link = document.querySelector('#qr a')?.getAttribute('href');
+        if (query === label || link !== href) failures.push({query,link,href});
+      }
+      input.value = '';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.blur();
+      return failures;
+    });
+    assert.deepEqual(issues, [], locale + ' search questions');
+    await page.keyboard.press('Escape');
   }
   await select('en-US');
   assert.equal(await page.locator('.morph-words').textContent(),'How do I ____?');
@@ -108,7 +126,7 @@ try {
     assert.equal(await page.locator('.drug:visible').getAttribute('id'), id, query);
   }
   assert.deepEqual(errors, []);
-  console.log(cases.length + ' wiki searches in 14 languages, item filters, drug filters and numeric terms checked');
+  console.log(cases.length + ' keyword searches, all translated questions in 14 languages, item filters, drug filters and numeric terms checked');
 } finally {
   await browser.close();
 }

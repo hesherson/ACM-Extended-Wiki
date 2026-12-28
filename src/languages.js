@@ -45,18 +45,47 @@
   let active='en-US', terms={}, revision=0;
   const clean=text=>text.replace(/\s+/gu,' ').trim();
   const read=key=>Object.hasOwn(terms,key)?terms[key]:null;
+  // Inflect the noun for the actual count. Singular and plural alone
+  // cannot distinguish, for example, Russian counts of 2, 5 and 21.
+  const nouns = {
+    pl: {item:['przedmiot','przedmioty','przedmiotów'],term:['termin','terminy','terminów'],medication:['lek','leki','leków']},
+    ru: {item:['предмет','предмета','предметов'],term:['термин','термина','терминов'],medication:['препарат','препарата','препаратов']},
+    uk: {item:['предмет','предмети','предметів'],term:['термін','терміни','термінів'],medication:['препарат','препарати','препаратів']},
+    ar: {item:['عنصر واحد','عنصران','عناصر','عنصرًا','عنصر'],term:['مصطلح واحد','مصطلحان','مصطلحات','مصطلحًا','مصطلح'],medication:['دواء واحد','دواءان','أدوية','دواءً','دواء']},
+    ja: {item:'点',term:'件',medication:'種類の薬剤'},
+    ko: {item:'개',term:'개 용어',medication:'개 약물'},
+    'zh-CN': {item:'件物品',term:'个术语',medication:'种药物'}
+  };
+  function quantity(number,key){
+    const forms=nouns[active]?.[key.replace(/s$/,'')];
+    if(!forms)return number+' '+(read(key)||key);
+    if(typeof forms==='string')return number+forms;
+    const rule=new Intl.PluralRules(active).select(Number(number));
+    if(active==='ar'){
+      if(rule==='one'||rule==='two')return forms[rule==='one'?0:1];
+      return number+' '+forms[rule==='few'?2:rule==='many'?3:4];
+    }
+    return number+' '+forms[rule==='one'?0:rule==='few'?1:2];
+  }
   function textFor(input) {
     if(active==='en-US')return input;
     if(active==='en-GB')return spelling(input,active);
     const key=clean(input);
     if(!key || /^(?:Tempus Pro, Tempus LS & LifePak$|Ventway Sparrow$|LifeWarmer Quantum$|Medical Chest |ACE Arsenal > |ACME: |(?:Basic|Advanced) Medical Supply Crate$)/.test(key))return input;
+    // Use the same wording at every step and every slider position.
+    const step = key.match(/^Step (\d+) of (\d+)$/);
+    const amount = key.match(/^In ([\d.,]+) mL of the prepared syringe$/);
+    if(step || amount){
+      const label=read(step ? 'Step [1] of [2]' : 'In [1] mL of the prepared syringe');
+      if(label)return label.replace(/\[(\d+)\]/g,(_,i)=>(step||amount)[i]);
+    }
     let value=/^\d+ (?:of \d+|items?|medications?|terms?)$/.test(key) ? null : read(key);
     if(!value){
       const count=key.match(/^(\d+) (items?|medications?|terms?)$/);
       const pos=key.match(/^(\d+) of (\d+)$/);
       const prefix=key.match(/^(Default|Preview|Show menu for|Compare with|Viewed) (.*)$/);
       if(pos)value=pos[1]+' '+(read('of')||'of')+' '+pos[2];
-      else if(count)value=count[1]+' '+(read(count[2])||count[2]);
+      else if(count)value=quantity(count[1],count[2]);
       else if(prefix)value=(read(prefix[1])||prefix[1])+' '+(read(prefix[2])||prefix[2]);
       else if(key.includes(' > '))value=key.split(' > ').map(part=>read(part)||part).join(' > ');
     }

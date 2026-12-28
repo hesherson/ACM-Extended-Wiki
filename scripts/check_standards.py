@@ -81,13 +81,40 @@ for file in ("languages.js", "language-loader.js", "search.js"):
     require(not re.search(r"translate\.goog|_x_tr_tl|window\.open\(", read(SRC / file)),
             f"{file}: keep language changes in the wiki")
 points = guide_keys(pages)
+# Check the same individual definitions and suggested searches that players see.
+home = read(DOCS / "index.html")
+terms = json.loads(re.search(r"var TERMS=(.*?);\n", home)[1])
+questions = json.loads(re.search(r"var QUESTIONS=(.*?);\n", home)[1])
+prompts = [q['ask'] if q['ask'].endswith('?') else 'How do I ' + q['ask'] + '?' for q in questions]
+points.update({line: "glossary" for _, body in terms.values() for line in body.splitlines()})
+points.update({label: "search" for label in prompts})
+points.update({item['use']: "items" for item in items})
+# Preserve complete decimal values even where grammar changes their order.
+def card_values(text):
+    values = re.findall(r"\d+(?:[.,]\d+)?", text.replace("٫", "."))
+    return sorted(v.replace(",", ".") for v in values), text.replace("٪", "%").count("%")
+
+
+card_labels = json.loads(read(SRC / "locales" / "medication-cards.json"))
 packs = sorted((DOCS / "locales").glob("*.js"))
 require(packs, "Missing language packs")
 for pack in packs:
     entries = json.loads(read(pack).split(",", 1)[1].rstrip()[:-1])
     check_points(pack.stem, entries, points)
-    for item in items:
-        require(item["use"] in entries, f"{pack.stem}: missing purpose for {item['title']}")
+    # Clotting symbols belong to the in game display, including screenshot descriptions.
+    for label, translated in entries.items():
+        markers = re.findall(r"\[[CWS]\]", label)
+        if markers:
+            require(re.findall(r"\[[CWS]\]", translated) == markers,
+                    f"{pack.stem}: check wound markers in {label!r}")
+    for label in card_labels:
+        require(label in entries and card_values(label) == card_values(entries[label]),
+                f"{pack.stem}: check medication numbers in {label!r}")
+    destinations = {}
+    for label, question in zip(prompts, questions):
+        query = entries[label].strip(" ¿?？؟").casefold()
+        require(destinations.setdefault(query, question["href"]) == question["href"],
+                f"{pack.stem}: ambiguous question {query}")
 guided = [item for item in items if item.get("guide")]
 for item in guided:
     page, _, anchor = item["guide"].partition("#")

@@ -152,9 +152,17 @@
         item.toggleAttribute('data-omit', !match);
         return match;
       }).length;
-      status.textContent = count ? count + (count === 1 ? ' term' : ' terms') : 'No match. Try a shorter term.';
+      const message = count ? count + (count === 1 ? ' term' : ' terms') : 'No match. Try a shorter term.';
+      status.textContent = window.WikiLanguage?.text(message) ?? message;
     }
     search.addEventListener('input', filter);
+    window.addEventListener('wiki-language-change', () => {
+      const order = new Intl.Collator(document.documentElement.lang, {sensitivity:'base', numeric:true});
+      const labels = new Map(items.map(item => [item,item.querySelector('.gt').textContent]));
+      items.sort((a,b) => order.compare(labels.get(a),labels.get(b)));
+      main.querySelector('.glist').append(...items);
+      filter();
+    });
     window.addEventListener('hashchange', () => { search.value = ''; filter(); });
     filter();
     return;

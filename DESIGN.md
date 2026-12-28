@@ -44,6 +44,12 @@ A player should be able to recognize an item, find its control and understand th
 * Set real image dimensions before first paint. Show the final selected content on entry with a subtle fade. Never reveal a previous selection while preparing the next one.
 * The globe changes language in place and remembers the choice in this browser. Use native language names. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
 
+## Translate the meaning
+
+* Read each instruction with its heading, control and result. Write the phrase a player would actually use in that language. Check who acts, what changes, the conditions, and whether the effect is possible or certain.
+* Translate the whole thought around a link or button. A litter carries a casualty. A pupil is part of the eye. Drawing a dose fills a syringe. Match terms to the procedure and check the translated item description, search question and glossary entry together.
+* Use the same translated points in the glossary and its popups. Keep the game text players must recognize intact. Check number agreement, units, negation and the order of steps in the rendered page.
+
 ## Before publishing
 
 1. Review the targeted release and update the build label, source extracts, screenshots, search aliases and related guides together. Preserve existing anchors.

@@ -57,6 +57,17 @@
   for (const phrases of Object.values(translations)) {
     phrases.slice(1).forEach((phrase,i)=>exactExamples.set(phrase.toLowerCase(),homeExamples[i]));
   }
+  // Readers may repeat a translated suggestion on any page. Match the
+  // actual wording, including non-Latin scripts, before English ranking.
+  const localQuestions = new Map();
+  const questionKey = value => value.normalize('NFC').toLowerCase().replace(/[¿?？؟]/g,'').trim();
+  window.addEventListener('wiki-language-change', () => {
+    localQuestions.clear();
+    for (const task of tasks) {
+      const label = window.WikiLanguage.text(task.r.h);
+      if (label !== task.r.h) localQuestions.set(questionKey(label),task);
+    }
+  });
   let example = null;
   function render(items) {
     const unique = new Set();
@@ -141,7 +152,7 @@
         h:'[' + type + '] ' + meaning}}, ...tasks.filter(t => t.r.f === 'clotting.html')]);
       return;
     }
-    const directExample = exactExamples.get(entered.toLowerCase());
+    const directExample = exactExamples.get(entered.toLowerCase()) || localQuestions.get(questionKey(entered));
     if (directExample) {render([directExample]);return;}
     const raw = normalize(window.WikiLanguageSearch?.(entered) ?? entered);
     // A question about stock should lead to the item, while a treatment

@@ -162,7 +162,20 @@ var QUESTIONS={questions};
   function open(slug){{
     if(closeT){{ clearTimeout(closeT); closeT=null; }}
     var e=TERMS[slug]; if(!e) return;
-    t.textContent=e[0]; d.textContent=e[1];
+    t.textContent=e[0];
+    // Keep each point identical to its entry in the glossary dictionary.
+    var points=e[1].split('\n');
+    if(points.length===1) d.textContent=points[0];
+    else {{
+      var list=document.createElement('ul');
+      list.className='fact-list';
+      points.forEach(function(point){{
+        var li=document.createElement('li');
+        li.textContent=point;
+        list.appendChild(li);
+      }});
+      d.replaceChildren(list);
+    }}
     pop.hidden=false; void pop.offsetHeight; requestAnimationFrame(function(){{pop.classList.add('on');}});
   }}
   function close(){{
@@ -636,7 +649,7 @@ def build():
     questions_json = json.dumps(questions, separators=(",", ":")).replace("<", r"\u003c")
     option_images = set()
     idx_json = json.dumps(index, separators=(",", ":"))
-    terms_json = json.dumps({k: [v[0], v[1].replace("\n", " ")] for k, v in TERMS.items()}, separators=(",", ":"))
+    terms_json = json.dumps(TERMS, separators=(",", ":"))
     with open(os.path.join(SRC, "home-questions.json"), encoding="utf-8") as prompts:
         localized = json.load(prompts)
     if set(localized) != {code for code, _, _ in LANGUAGES} or any(len(phrases) != 6 for phrases in localized.values()):

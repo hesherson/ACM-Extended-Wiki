@@ -179,8 +179,8 @@ def _syringe(recipe):
 def _recipe(recipe):
     rid = recipe["id"]
     stocks = "".join(f'<li><b>{escape(name)}</b><span>{escape(draw)}</span><strong>{escape(amount)}</strong></li>' for name, draw, amount in recipe["stocks"])
-    steps = "".join(f'''<li class="mixture-step" data-mixture-fill="{s['fill']}" data-mixture-contents="{escape(s['contents'], quote=True)}"><h4><span>{i + 1:02d}</span> {escape(s['title'])}</h4>{s['body']}</li>''' for i, s in enumerate(recipe["steps"]))
-    controls = "".join(f'<button type="button" data-mixture-go="{i}" aria-label="Step {i + 1}: {escape(s["title"], quote=True)}">{i + 1:02d}</button>' for i, s in enumerate(recipe["steps"]))
+    steps = "".join(f'''<li class="mixture-step" data-mixture-fill="{s['fill']}" data-mixture-contents="{escape(s['contents'], quote=True)}"><h4 id="{rid}-step-{i+1}"><span>{i + 1:02d}</span> {escape(s['title'])}</h4>{s['body']}</li>''' for i, s in enumerate(recipe["steps"]))
+    controls = "".join(f'<button type="button" data-mixture-go="{i}" aria-labelledby="{rid}-step-{i+1}">{i + 1:02d}</button>' for i, s in enumerate(recipe["steps"]))
     tag = "".join(f'<span>{escape(line)}</span>' for line in recipe["tag"])
     kind = recipe["kind"]
     if kind == "syringe":

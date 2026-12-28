@@ -150,6 +150,16 @@ try {
           code === 'pl' ? 'Opatrunek okluzyjny na klatkę piersiową' : 'Selo torácico');
       }
       if (file === 'bleeding.html') {
+        const popup = await page.evaluate(async () => {
+          const term = [...document.querySelectorAll('main .gl')].find(b => TERMS[b.dataset.t][1].includes('\n'));
+          const expected = TERMS[term.dataset.t][1].split('\n').map(window.WikiLanguage.text);
+          term.click();
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          const actual = [...document.querySelectorAll('#glpop .glpop-d li')].map(li => li.textContent);
+          document.querySelector('#glpop .glpop-x').click();
+          return {expected,actual};
+        });
+        assert.deepEqual(popup.actual, popup.expected, code + ' glossary popup');
         const pressure = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();
         const limit = pressure.locator('dd').nth(1).locator('li');
         assert.equal(await limit.count(),4);
@@ -161,6 +171,45 @@ try {
     }
     assert.deepEqual(await rows.allTextContents(),originalRows);
     await structure.dispose();
+  }
+  await page.goto(new URL('access.html',base).href);
+  await ready();
+  for (const code of [...languages.filter(c => c !== 'en-US'),'en-US']) {
+    await select(code);
+    const steps = await page.evaluate(async () => {
+      const guide = document.querySelector('[data-mixture-recipe]');
+      const buttons = [...guide.querySelectorAll('[data-mixture-go]')];
+      buttons[1].click();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      return {
+        caption: document.getElementById(buttons[1].getAttribute('aria-labelledby')).textContent,
+        visible: guide.querySelector('.mixture-step:not([hidden]) h5').textContent,
+        count: guide.querySelector('[data-mixture-step-count]').textContent
+      };
+    });
+    assert.equal(steps.caption,steps.visible,code + ' preparation step label');
+    assert.match(steps.count,/2.*4/);
+    if (!code.startsWith('en')) assert.doesNotMatch(steps.count,/Step 2 of 4/);
+  }
+  await page.goto(new URL('glossary.html',base).href);
+  await ready();
+  const quantities = {ru:['2 предмета','5 предметов'], pl:['2 przedmioty','5 przedmiotów'],
+    uk:['2 предмети','5 предметів'], ar:['عنصران','5 عناصر'], 'zh-CN':['2件物品','5件物品']};
+  for (const code of [...languages.filter(c => c !== 'en-US'),'en-US']) {
+    await select(code);
+    const state = await page.evaluate(() => {
+      const order = new Intl.Collator(document.documentElement.lang,{sensitivity:'base',numeric:true});
+      const titles = [...document.querySelectorAll('.glist .gt')].map(node => node.textContent);
+      return {
+        sorted: titles.every((title,i) => !i || order.compare(titles[i-1],title) <= 0),
+        counts: ['2 items','5 items'].map(window.WikiLanguage.text),
+        status: document.querySelector('.term-filter [role="status"]').textContent,
+        expected: window.WikiLanguage.text(titles.length + ' terms')
+      };
+    });
+    assert(state.sorted, code + ' glossary order');
+    assert.equal(state.status,state.expected,code + ' term count');
+    if (quantities[code]) assert.deepEqual(state.counts,quantities[code]);
   }
   assert.deepEqual(errors,[]);
   console.log('Checked in place translation, persistent language, guide steps, controls, open items, filters and medication comparisons.');
