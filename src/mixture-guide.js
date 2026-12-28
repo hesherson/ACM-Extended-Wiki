@@ -83,7 +83,7 @@
     const hashRecipe = recipes.find(recipe => `#${recipe.id}` === location.hash);
     if (hashRecipe) picker.value = hashRecipe.dataset.mixtureRecipe;
     selectRecipe();
-    window.addEventListener('hashchange', () => {
+    listen(window, 'hashchange', () => {
       const match = recipes.find(recipe => `#${recipe.id}` === location.hash);
       if (match) {
         picker.value = match.dataset.mixtureRecipe;

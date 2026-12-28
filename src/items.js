@@ -398,7 +398,7 @@
   const first = panel(false), right = panel(true);
   // Sort the translated headings and optgroups in the reader's language.
   // Inventory names stay as printed in game, so their order never changes.
-  window.addEventListener('wiki-language-change', ({detail:locale}) => {
+  listen(window, 'wiki-language-change', ({detail:locale}) => {
     const collator = new Intl.Collator(locale,{sensitivity:'base',numeric:true});
     groups.sort((a,b) => collator.compare(a.heading.textContent,b.heading.textContent));
     for (const picker of [category,first.choice,right.choice]) {
@@ -544,8 +544,8 @@
   dialog.querySelector('.item-close').addEventListener('click',close);
   dialog.addEventListener('cancel',e => {e.preventDefault();close();});
   dialog.addEventListener('click',e => {if (e.target === dialog) close();});
-  window.addEventListener('popstate',restore);
-  window.addEventListener('hashchange',() => {if (location.href !== lastURL) restore();});
-  window.addEventListener('pageshow',restore);
+  listen(window, 'popstate',restore);
+  listen(window, 'hashchange',() => {if (location.href !== lastURL) restore();});
+  listen(window, 'pageshow',restore);
   restore();
 })();

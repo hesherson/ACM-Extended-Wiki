@@ -53,9 +53,9 @@
     if (event.target.getAnimations().some(a => a.animationName === 'nerd-talk')) return;
     button.classList.remove('is-talking');
   }
-  button.addEventListener('animationend', stopTalking);
-  button.addEventListener('animationcancel', stopTalking);
-  button.addEventListener('click', () => {
+  listen(button, 'animationend', stopTalking);
+  listen(button, 'animationcancel', stopTalking);
+  listen(button, 'click', () => {
     const enabled = !root.classList.contains('show-stats');
     const position = readingPosition();
     if (!enabled && linkedStat()) {
@@ -76,10 +76,10 @@
 
   // reference.js opens ancestor disclosures and scrolls to the fragment on
   // the next frame. Reveal the target before that frame, including search hits.
-  window.addEventListener('hashchange', () => {
+  listen(window, 'hashchange', () => {
     if (linkedStat() && !root.classList.contains('show-stats')) show(true);
   });
-  window.addEventListener('pageshow', event => {
+  listen(window, 'pageshow', event => {
     if (event.persisted) {
       const enabled = !!linkedStat() || saved();
       if (enabled !== root.classList.contains('show-stats')) show(enabled);

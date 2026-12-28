@@ -105,6 +105,25 @@ async function checkPreviewScroll() {
         };
       });
       const before = await measure();
+      if (anchor === 'torso-zones') {
+        const theme = await p.locator('#experimental-zone').evaluate(zone => {
+          const grid = getComputedStyle(zone,'::before');
+          const css = selector => getComputedStyle(zone.querySelector(selector));
+          return {
+            pattern:grid.backgroundSize, mask:grid.maskImage,
+            filled:zone.offsetHeight >= zone.parentElement.clientHeight,
+            panel:css('.tz-preview').backgroundColor,
+            accent:css('.zone-tabs [aria-current=true]').backgroundColor,
+            title:parseFloat(css('.zone-mast h2').fontSize)
+          };
+        });
+        assert.equal(theme.pattern,'34px 34px');
+        assert.match(theme.mask,/radial-gradient/);
+        assert(theme.filled,label+' grid must span the preview without adding page height');
+        assert.equal(theme.panel,'rgb(32, 33, 31)');
+        assert.equal(theme.accent,'rgb(255, 208, 76)');
+        if (width >= 1366) assert(theme.title >= 48,label+' restores the large masthead');
+      }
       assert.equal(before.docRange,0,label+' adds page height');
       assert.equal(before.y,0,label+' scrolled the document on entry');
       assert.equal(before.top,0,label+' should start at the top');
@@ -305,6 +324,7 @@ try {
     await expectMode(true);
     await openNav();
     await activate(p.locator('#nightBtn'));
+    assert.equal(await p.locator('.tz-preview').evaluate(el => getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
     await switchMode(p, () => activate(toggle), false);
     await expectMode(false);
     assert(await p.evaluate(() => document.documentElement.classList.contains('night')));

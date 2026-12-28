@@ -45,7 +45,7 @@
     if (link.bottom > box.bottom || link.top < top)
       parent.scrollTop += link.top - top - (box.bottom - top) * .4;
   };
-  // Reveal the selected topic, including links reached through search and Back.
+  // Only the right outline follows reading progress. The left tree belongs to the reader.
   function revealTopic(link) {
     const group = link?.closest('.nav-topic');
     if (group) group.open = true;
@@ -70,11 +70,21 @@
     if (offset < -1 || excess > 1) panel.scrollTop += Math.min(offset, excess > 1 ? excess : 0);
   }
   const resizing = new ResizeObserver(entries => {
-    for (const entry of entries) fitGroup(entry.target);
+    for (const entry of entries) {
+      // Sidebar size changes from new content must never move a reader's place.
+      const focus = document.activeElement;
+      if (!menu.contains(entry.target) ||
+          (entry.target.contains(focus) && focus.matches('summary,button[aria-expanded=true]'))) fitGroup(entry.target);
+    }
   });
   for (const group of document.querySelectorAll('.nav-topic')) {
-    resizing.observe(group);
-    group.addEventListener('toggle', () => fitGroup(group));
+    // ResizeObserver always reports a first measurement. Observe a library
+    // branch only after the reader asks to open it, never on article mount.
+    if (!menu.contains(group)) resizing.observe(group);
+    listen(group, 'toggle', () => {
+      if (menu.contains(group) && group.open) resizing.observe(group);
+      fitGroup(group);
+    });
   }
 
   // The arrow expands a guide independently. Its name remains a direct link.
@@ -86,9 +96,11 @@
   }
   for (const branch of menu.querySelectorAll('.guide-branch,.skill-branch')) {
     const button = branch.querySelector('button');
-    expandBranch(branch, button.getAttribute('aria-expanded') === 'true');
-    button.addEventListener('click', () => {
+    if (view.initial) expandBranch(branch, button.getAttribute('aria-expanded') === 'true');
+    listen(button, 'click', () => {
       button.focus({preventScroll:true});
+      const group = branch.closest('.nav-topic');
+      if (group) resizing.observe(group);
       expandBranch(branch, button.getAttribute('aria-expanded') !== 'true');
     });
   }
@@ -99,22 +111,29 @@
     for (const link of menu.querySelectorAll('.skill-links a.on')) link.classList.remove('on');
     if (!selected) return;
     selected.classList.add('on');
-    revealTopic(selected);
-    expandBranch(selected.closest('.guide-branch'), true);
-    expandBranch(selected.closest('.skill-branch'), true);
-    if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
+    // Only a fresh bookmark should choose which branches the reader sees.
+    if (view.initial && !view.ready) {
+      revealTopic(selected);
+      expandBranch(selected.closest('.guide-branch'), true);
+      expandBranch(selected.closest('.skill-branch'), true);
+      if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
+    }
   }
-  window.addEventListener('hashchange', revealSkill);
+  listen(window, 'hashchange', revealSkill);
   revealSkill();
 
-  const topicBar = create('div','topic-bar');
-  const showDirectory = create('button','view-topics','View all');
-  showDirectory.type = 'button';
-  showDirectory.setAttribute('aria-haspopup','dialog');
-  showDirectory.setAttribute('aria-label','View all guides');
-  topicBar.append(create('strong','','Topics'),showDirectory);
-  menu.before(topicBar);
-  showDirectory.addEventListener('click', () => {
+  let showDirectory = side.querySelector('.view-topics');
+  if (!showDirectory) {
+    const topicBar = create('div','topic-bar');
+    showDirectory = create('button','view-topics','View all');
+    showDirectory.type = 'button';
+    showDirectory.setAttribute('aria-haspopup','dialog');
+    showDirectory.setAttribute('aria-label','View all guides');
+    topicBar.append(create('strong','','Topics'),showDirectory);
+    menu.before(topicBar);
+  }
+  view.cleanup(() => document.querySelector('dialog.guide-index')?.remove());
+  listen(showDirectory, 'click', () => {
     const overview = create('dialog','guide-index');
     overview.setAttribute('aria-labelledby','guide-index-title');
     const head = create('header');
@@ -159,27 +178,27 @@
   function layout() {
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
-    if (desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
+    if (view.initial && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
     preferences.open = false;
     openList(false);
   }
   layout();
-  wide.addEventListener('change', layout);
-  desktop.addEventListener('change', layout);
+  listen(wide, 'change', layout);
+  listen(desktop, 'change', layout);
   picker?.addEventListener('click', () => openList(list.hidden));
-  document.addEventListener('click', event => {
+  listen(document, 'click', event => {
     const hit = event.target;
     if (!preferences.contains(hit)) preferences.open = false;
     if (!rail?.contains(hit) || hit.closest('#sbList a')) openList(false);
   });
-  document.addEventListener('keydown', event => {
+  listen(document, 'keydown', event => {
     if (event.key !== 'Escape') return;
     if (!wide.matches && list && !list.hidden) picker.focus();
     openList(false);
     if (preferences.open && desktop.matches) preferences.querySelector('summary').focus();
     preferences.open = false;
   });
-  preferences.addEventListener('focusout', event => {
+  listen(preferences, 'focusout', event => {
     if (desktop.matches && event.relatedTarget && !preferences.contains(event.relatedTarget)) preferences.open = false;
   });
 
@@ -207,14 +226,14 @@
       status.textContent = window.WikiLanguage?.text(message) ?? message;
     }
     search.addEventListener('input', filter);
-    window.addEventListener('wiki-language-change', () => {
+    listen(window, 'wiki-language-change', () => {
       const order = new Intl.Collator(document.documentElement.lang, {sensitivity:'base', numeric:true});
       const labels = new Map(items.map(item => [item,item.querySelector('.gt').textContent]));
       items.sort((a,b) => order.compare(labels.get(a),labels.get(b)));
       main.querySelector('.glist').append(...items);
       filter();
     });
-    window.addEventListener('hashchange', () => {
+    listen(window, 'hashchange', () => {
       if (target()?.closest('#experimental-zone')) return;
       search.value = '';
       filter();
@@ -236,8 +255,8 @@
   }
   function navigate(show) {
     const go = () => { if (!target()?.closest('#experimental-zone')) show(target()); };
-    window.addEventListener('hashchange', go);
-    document.addEventListener('click', e => {
+    listen(window, 'hashchange', go);
+    listen(document, 'click', e => {
       const link = e.target.closest('a');
       if (link && !e.defaultPrevented && link.href === location.href && link.hash) {
         go();
@@ -426,6 +445,7 @@
     }
     popup.append(find,countLine,choices);
     document.body.append(popup);
+    view.cleanup(() => popup.remove());
     let trigger, results = [], highlighted;
     // Use the visual viewport so an onscreen keyboard cannot cover the results.
     function placePicker() {
@@ -527,12 +547,12 @@
     function outside(event) {
       if (trigger && !popup.contains(event.target) && !trigger.contains(event.target)) closePicker();
     }
-    document.addEventListener('pointerdown',outside);
-    document.addEventListener('focusin',outside);
-    window.addEventListener('scroll',placePicker,{passive:true});
-    window.addEventListener('resize',placePicker);
-    window.visualViewport?.addEventListener('resize',placePicker);
-    window.visualViewport?.addEventListener('scroll',placePicker);
+    listen(document, 'pointerdown',outside);
+    listen(document, 'focusin',outside);
+    listen(window, 'scroll',placePicker,{passive:true});
+    listen(window, 'resize',placePicker);
+    listen(window.visualViewport,'resize',placePicker);
+    listen(window.visualViewport,'scroll',placePicker);
     close.addEventListener('click', () => { location.hash = primary; });
     swap.addEventListener('click', () => choose(secondary, primary));
 
@@ -596,7 +616,7 @@
       });
     }
     input.addEventListener('input', () => filter());
-    window.addEventListener('wiki-language-change', () => {
+    listen(window, 'wiki-language-change', () => {
       for (const entry of entries) {
         const {data,card} = entry;
         entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
@@ -606,7 +626,7 @@
       if (trigger) updateChoices();
       position(byId.get(primary).link, index);
     });
-    wide.addEventListener('change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
+    listen(wide, 'change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
     clear.addEventListener('click', () => { reset(); input.focus(); });
     input.addEventListener('keydown', event => {
       if (event.isComposing || !['Enter','ArrowDown'].includes(event.key)) return;
@@ -675,12 +695,12 @@
   }
   // Unhide fragment destinations before other controls open and position them.
   followLocation();
-  window.addEventListener('hashchange', followLocation, true);
-  window.addEventListener('beforeprint', () => {
+  listen(window, 'hashchange', followLocation, true);
+  listen(window, 'beforeprint', () => {
     followLocation();
     for (const node of [...sections, ...groups]) node.hidden = false;
   });
-  window.addEventListener('afterprint', () => { followLocation(); scheduleTracking(); });
+  listen(window, 'afterprint', () => { followLocation(); scheduleTracking(); });
 
   function advance(link, next, destination) {
     if (turnFrame) return;
@@ -757,7 +777,7 @@
 
   // A fragment jump should never mark the intervening sections as viewed.
   // Keep the visit local to this guide and to this version of the wiki.
-  const progressKey = ['acm.viewed',document.querySelector('.side .ver')?.textContent,location.pathname].join(':');
+  const progressKey = ['acm.viewed',document.querySelector('.side .ver')?.textContent,view.path].join(':');
   const viewed = new Set();
   function markViewed(item) {
     viewed.add(item.heading.id);
@@ -805,7 +825,7 @@
       try { localStorage.setItem(progressKey,JSON.stringify([...viewed])); } catch { /* Session only. */ }
     }
   }
-  document.addEventListener('visibilitychange',() => {
+  listen(document, 'visibilitychange',() => {
     if (document.hidden) {
       clearTimeout(visitTimer);
       for (const item of stops) item.since = null;
@@ -814,7 +834,7 @@
   const watchReadingArea = new MutationObserver(scheduleTracking);
   watchReadingArea.observe(list,{attributes:true,attributeFilter:['hidden']});
   watchReadingArea.observe(main,{attributes:true,attributeFilter:['inert']});
-  document.addEventListener('close',scheduleTracking,true);
+  listen(document, 'close',scheduleTracking,true);
   let current = -1;
   let frame = 0;
   function mark(index) {
@@ -824,10 +844,6 @@
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
-    const jump = jumps.get(heading.id);
-    const selected = jump?.closest('.skill-branch')?.querySelector('.skill-links a.on') || jump;
-    if (selected && desktop.matches && selected.offsetHeight &&
-        !menu.matches(':hover,:focus-within')) position(selected,menu);
     if (wide.matches) {
       revealTopic(link);
       position(link, list);
@@ -866,11 +882,11 @@
   }
   // Scrolling and jumping both update the guide. Dynamic content such as
   // opening an infusion panel can reposition later headings without scrolling.
-  window.addEventListener('scroll',scheduleTracking,{passive:true});
-  window.addEventListener('resize',scheduleTracking);
-  window.addEventListener('hashchange',scheduleTracking);
-  window.addEventListener('pageshow',scheduleTracking);
+  listen(window, 'scroll',scheduleTracking,{passive:true});
+  listen(window, 'resize',scheduleTracking);
+  listen(window, 'hashchange',scheduleTracking);
+  listen(window, 'pageshow',scheduleTracking);
   new ResizeObserver(scheduleTracking).observe(main);
-  wide.addEventListener('change',() => { current = -1; scheduleTracking(); });
+  listen(wide, 'change',() => { current = -1; scheduleTracking(); });
   track();
 })();

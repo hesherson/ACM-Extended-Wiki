@@ -177,8 +177,8 @@
       if (!playing) cursor.style.display = 'none';
       syncScan();
     });
-    document.addEventListener('visibilitychange', syncScan);
-    reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) stopScan(); });
+    listen(document, 'visibilitychange', syncScan);
+    listen(reducedMotion, 'change', () => { if (reducedMotion.matches) stopScan(); });
     if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncScan(); }, { threshold: .08 }).observe(svg);
     updateChart();
   });

@@ -1,5 +1,5 @@
 // Local Ventway Sparrow panel. B456 menu order and locks follow fn_ventPanel*.
-(() => {
+((route) => {
   'use strict';
   const box = document.querySelector('.vw-guide');
   if (!box) return;
@@ -7,7 +7,7 @@
   const $$ = q => Array.from(box.querySelectorAll(q));
   const stage = $('.vw-stage'), body = $('.vw-body'), lcd = $('.vw-lcd');
   const modal = $('.vw-modal'), tray = $('.vw-bottom'), index = $('#vw-index');
-  const {fields, change, initial} = window.ventFields;
+  const {fields, change, initial} = route.ventFields;
   const art = src => 'ventway/art/' + src + '.webp';
   const esc = value => String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const button = (key, label, help, html, cls='') => '<button type="button" class="' + cls +
@@ -24,14 +24,14 @@
   const preDelay=1000, blackout=450, chimeDelay=500, chimeLength=1675, handover=250;
   const bootDuration=blackout+chimeDelay+chimeLength+handover;
   const spool=2324, run=5721, overlap=110, testDuration=spool+run-overlap;
-  const timed=[], sound=(name,options)=>window.WikiDeviceAudio?.play('ventway/sound/'+name+'.ogg',options);
+  const timed=[], sound=(name,options)=>route.deviceAudio?.play('ventway/sound/'+name+'.ogg',options);
   let testStep=0;
   function after(ms,fn) { timed.push(setTimeout(fn,ms)); }
   function cancelSequence() {
     while(timed.length) clearTimeout(timed.pop());
     clearTimeout(motorTimer);
     cancelHold();
-    window.WikiDeviceAudio?.stop();
+    route.deviceAudio?.stop();
   }
   const logDefault = ['Power on','Self test complete','Patient weight 70 kg','Mode SIMV VC PS','Interface INVASIVE','Oxygen attached','Ventilation started'];
   let history = [];
@@ -113,7 +113,7 @@
   function alarmList() {
     const a = [];
     if (s.running) {
-      const sample = window.ventExample(s);
+      const sample = route.ventExample(s);
       const bpm = sample.bpm ?? s.bpm, mv = sample.vte*bpm/1000;
       if (sample.pip>=s.pAlert) a.push('HIGH AIRWAY PRESSURE');
       if (bpm<s.rrLow) a.push('LOW RESP RATE');
@@ -170,7 +170,7 @@
   function interior() {
     const data = rows();
     switch (page) {
-      case 'live': return window.ventLive(s);
+      case 'live': return route.ventLive(s);
       case 'weight': return weightSelection(data);
       case 'alerts': case 'alerts2': return alertRows(data);
       case 'connect': return button('confirmConnect','Connect patient',icons.ok[1],'CONNECT PATIENT<br>AND PRESS OK','vw-connect');
@@ -248,7 +248,7 @@
     }
     $('.vw-head').innerHTML=title();
     body.innerHTML=interior();
-    if (page==='graph') window.ventPlot.mount($('.vw-plot'),s,graph);
+    if (page==='graph') route.ventPlot.mount($('.vw-plot'),s,graph);
     tray.innerHTML=bottomKeys().map(key=>{
       const [name,help,img]=icons[key], icon=key==='bell'&&s.silentUntil>Date.now()?'silenced':img;
       const count=key==='bell'?'<small>('+alarms.length+')</small>':'';
@@ -604,7 +604,7 @@
     if(!key) return null;
     return $$('[data-vw]').find(b=>b.dataset.vw===key && b.offsetWidth);
   }
-  const pointTo = window.createTourCallout($('.tp-grid'));
+  const pointTo = route.createTourCallout($('.tp-grid'));
   function pointer() {
     const target=control(highlighted||(guided?pinned:'')) || (guided&&view!=='rear'?
       (page==='off'?$('.vw-flip'):box.dataset.pending==='true'?$('.vw-test')||lcd:null):null);
@@ -763,14 +763,14 @@
     box.wikiPlayer.interrupt();
     e.preventDefault();holdDial();
   });
-  document.addEventListener('mouseup',e=>{if(e.button===1) cancelHold();});
-  window.addEventListener('blur',cancelHold);
+  route.on(document, 'mouseup',e=>{if(e.button===1) cancelHold();});
+  route.on(window, 'blur',cancelHold);
   stage.addEventListener('auxclick',e=>{
     if(e.button!==1)return;
     e.preventDefault();
     if(!holdDone)activate(view==='rear'?e.target.closest('[data-vw]')?.dataset.vw:selected);
   });
-  document.addEventListener('keydown',e=>{
+  route.on(document, 'keydown',e=>{
     const expanded=box.classList.contains('tp-full');
     if(e.key==='Escape'&&expanded) {zoom(false);return;}
     if(!box.contains(e.target)&&!stage.matches(':hover')&&!expanded) return;
@@ -792,8 +792,8 @@
     else if(['ArrowDown','ArrowUp'].includes(e.key)) {e.preventDefault();turn(e.key==='ArrowUp'?1:-1);stage.focus({preventScroll:true});}
     else if(['Enter',' '].includes(e.key)&&!e.target.closest('button')) {e.preventDefault();activate(selected);}
   });
-  window.addEventListener('pagehide',()=>{clearTimeout(motorTimer);cancelHold();});
+  route.on(window, 'pagehide',()=>{clearTimeout(motorTimer);cancelHold();});
   const observer=new ResizeObserver(pointer);
   observer.observe($('.tp-grid'));observer.observe(stage);observer.observe($('.tp-stop'));
   jump(0);
-})();
+})(view);

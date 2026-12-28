@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { checkGuideLayout, revealSection, selectMedication } from "./reader.mjs";
+import { checkGuideLayout, revealSection, selectMedication, waitForGuide } from "./reader.mjs";
 import { chromium } from "playwright";
 
 const root = resolve(import.meta.dirname, "..");
@@ -157,7 +157,7 @@ try {
     const settingResult = page.locator('#qr a[href="settings.html#hardcore-ventilation"]');
     assert(await settingResult.count()>0, "Individual Hardcore settings missing from search");
     await settingResult.click();
-    await page.waitForURL("**/settings.html#hardcore-ventilation");
+    await waitForGuide(page, "settings.html#hardcore-ventilation");
     assert(await page.locator("#hardcore-ventilation").evaluate(el => el.open), "Search target setting did not expand");
     assert.equal(await page.locator("details[data-hardcore-setting]").count(), 21);
     await page.keyboard.press("Escape");

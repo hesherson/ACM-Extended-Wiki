@@ -91,7 +91,7 @@
 
   const grid = $('.tp-grid'), screen = $('.tp-screen'), frame = $('iframe');
   const index = $('#tp-index'), note = $('.tp-note'), head = $('.tp-name');
-  const pointTo = window.createTourCallout(grid);
+  const pointTo = view.createTourCallout(grid);
   const menu = { pro, ls };
   let device = 'pro', list = [], pos = 0, guided = true, ready = false, serial = 0;
   let anchor = null, hardware = '', lastFocus;
@@ -102,7 +102,7 @@
   const isStarting = () => ['boot','admit','previous'].includes(phase);
   const powerAnchor = () => device === 'ls' ? lsPower : null;
   function send(data) {
-    frame.contentWindow.postMessage({source:'wikiLesson', ...data}, '*');
+    frame.contentWindow?.postMessage({source:'wikiLesson', ...data}, '*');
   }
   function draw() {
     const f = screen.getBoundingClientRect();
@@ -203,8 +203,8 @@
     powerButton.addEventListener(event,release);
   }
   powerButton.addEventListener('contextmenu',event=>event.preventDefault());
-  window.addEventListener('blur',release);
-  document.addEventListener('visibilitychange',() => {
+  view.on(window, 'blur',release);
+  view.on(document, 'visibilitychange',() => {
     if (document.hidden) { endHold(); stopAudio(); }
   });
 
@@ -216,18 +216,18 @@
   let soundTimer;
   function stopAudio() {
     clearTimeout(soundTimer);
-    window.WikiDeviceAudio?.stop();
+    view.deviceAudio?.stop();
   }
   function cue(name,gain) {
     if (!Object.hasOwn(clips,name) || document.hidden || device !== 'ls' || phase !== 'on') return;
     gain = Math.min(1.6, Math.max(.1, Number(gain) || 1));
     if (name === 'tick') {
-      window.WikiDeviceAudio?.play('tempus/audio/' + clips.tick + '.wav',{gain,channel:'tick'});
+      view.deviceAudio?.play('tempus/audio/' + clips.tick + '.wav',{gain,channel:'tick'});
       return;
     }
     stopAudio();
     if (name === 'drop') return;
-    const play = sound => window.WikiDeviceAudio?.play('tempus/audio/' + clips[sound] + '.wav',
+    const play = sound => view.deviceAudio?.play('tempus/audio/' + clips[sound] + '.wav',
       {gain,loop:sound === 'ready'});
     if (name !== 'ready') play(name);
     if (name === 'ready' || name === 'clear') soundTimer = setTimeout(() => play('ready'),530);
@@ -432,17 +432,17 @@
   }
   frame.addEventListener('pointerleave',outside);
   // Some browsers omit pointerout when crossing a sandbox boundary.
-  document.addEventListener('pointermove', e => {
+  view.on(document, 'pointermove', e => {
     if (e.target === frame) return;
     lastOutside = Date.now();
     if (saved?.source==='screen' || e.relatedTarget === frame) outside();
   }, {passive:true});
   // Focusing an LS key can scroll the parent document. There is no
   // pointer to reposition or clear for a keyboard description.
-  window.addEventListener('scroll', () => {
+  view.on(window, 'scroll', () => {
     if (saved?.pointer) outside();
   },{capture:true,passive:true});
-  window.addEventListener('resize',outside);
+  view.on(window, 'resize',outside);
   function preview(m) {
     if (m.pointer && !m.hw && lastOutside > m.entered) return;
     if (box.dataset.playing === 'true' || box.dataset.pending === 'true' || phase !== 'on' || hold) return;
@@ -451,12 +451,12 @@
     saved.pointer = m.pointer;
     explain(m);
   }
-  const clearKeys = window.tempusHover(box,'[data-key]:not(:disabled)',()=>box.dataset.pending!=='true', (key,pointer)=>{
+  const clearKeys = view.tempusHover(box,'[data-key]:not(:disabled)',()=>box.dataset.pending!=='true', (key,pointer)=>{
     preview({type:'preview',pointer,label:key.textContent,hw:key.dataset.key,current:'',context:''});
   },()=>restore('keys'));
   frame.addEventListener('pointerenter',clearKeys);
 
-  window.addEventListener('message', e => {
+  view.on(window, 'message', e => {
     const m = e.data;
     if (e.source !== frame.contentWindow || m?.source !== 'tempusLesson') return;
     if (m.type === 'ready' && !ready && m.device === device) {
@@ -564,7 +564,7 @@
     requestAnimationFrame(fit);
   }
   zoom.onclick = () => expand(!box.classList.contains('tp-full'));
-  document.addEventListener('keydown', e => {
+  view.on(document, 'keydown', e => {
     if (!box.classList.contains('tp-full')) return;
     if (e.key === 'Escape') { e.preventDefault(); expand(false); }
     if (e.key === 'Tab') {

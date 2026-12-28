@@ -10,7 +10,6 @@
   const topics = document.querySelector('.topic-bar');
   const library = document.querySelector('.library');
   const tabs = [...document.querySelectorAll('.zone-tabs a')];
-  const reader = document.getElementById('mainContent');
   const preview = document.getElementById('previewContent');
   const skip = document.querySelector('.skip-link');
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
@@ -138,7 +137,7 @@
     if (animate && document.body.classList.contains('nav-open')) {
       document.getElementById('navBtn').click();
     }
-    reader.hidden = on;
+    document.getElementById('mainContent').hidden = on;
     preview.classList.toggle('main',on);
     preview.classList.toggle('page-index',on);
     preview.hidden = !on;
@@ -199,6 +198,13 @@
       if (!inZone() && Math.abs(scrollY-y)>1) window.scrollTo({top:y,behavior:'instant'});
     });
   }
+  // A link or browser history can also take the reader straight to another
+  // article. Reattach the original tree before the reader binds that article.
+  window.addEventListener('wiki:leave-preview', () => {
+    active(false,false);
+    saved = null;
+    reloaded = false;
+  });
   skip.addEventListener('click',event => {
     if (!inZone()) return;
     event.preventDefault();
@@ -222,6 +228,10 @@
   window.addEventListener('hashchange',event => {
     if (inZone()) {
       event.stopImmediatePropagation();
+      if (preview.hidden && !history.state?.acmeReader && !saved) {
+        remember();
+        saved.hash = new URL(event.oldURL).hash;
+      }
       saved = history.state?.acmeReader || saved;
       if (preview.hidden) active(true,true);
       show();

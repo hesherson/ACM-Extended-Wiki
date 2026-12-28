@@ -71,23 +71,23 @@
       if (previousTime) elapsed += Math.min(now - previousTime, 100);
       previousTime = now;
       render();
-      frame = window.requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     }
 
     function sync() {
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       frame = 0;
       previousTime = 0;
       toggle.hidden = reducedMotion.matches;
       toggle.textContent = paused ? 'Play sweep' : 'Pause sweep';
       toggle.setAttribute('aria-pressed', String(paused));
       if (visible) render();
-      if (shouldRun()) frame = window.requestAnimationFrame(tick);
+      if (shouldRun()) frame = requestAnimationFrame(tick);
     }
 
     toggle.addEventListener('click', () => { paused = !paused; sync(); });
-    reducedMotion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
+    listen(reducedMotion, 'change', sync);
+    listen(document, 'visibilitychange', sync);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;

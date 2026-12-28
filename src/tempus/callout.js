@@ -1,5 +1,5 @@
 // The outline, dot and leader share a single timeline on all three devices.
-window.createTourCallout = function (grid) {
+view.createTourCallout = function (grid) {
   'use strict';
   const edge = grid.querySelector('.tp-target');
   const line = grid.querySelector('.tp-line');
@@ -37,7 +37,7 @@ window.createTourCallout = function (grid) {
       edge.style.display = line.style.display = 'none';
     }
   }
-  reduced.addEventListener('change',finish);
+  view.on(reduced, 'change', finish);
 
   return function pointTo(target, scene) {
     let next = null;

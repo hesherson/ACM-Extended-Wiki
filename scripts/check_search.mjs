@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { waitForGuide } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const home = pathToFileURL(resolve(root, 'docs/index.html')).href;
@@ -81,7 +82,7 @@ async function checkKeyboard(page) {
   await page.keyboard.press('ArrowDown');
   assert(await first.evaluate(el => document.activeElement === el));
   await page.keyboard.press('Enter');
-  await page.waitForURL(new URL(ivLink, home).href);
+  await waitForGuide(page, ivLink);
   const control = page.locator('[data-slide][aria-labelledby="iv-step-12"] .iv-control');
   await control.waitFor({ state: 'visible' });
   assert.match(await control.innerText(), /MMB\s*Middle click/i);
@@ -89,7 +90,7 @@ async function checkKeyboard(page) {
   const doseLink = 'medications.html#d-fentanyl';
   await search(page, dose, doseLink);
   await page.keyboard.press('Enter');
-  await page.waitForURL(new URL(doseLink, home).href);
+  await waitForGuide(page, doseLink);
   const answer = page.locator('#d-fentanyl .med-indication .med-dose-row .med-amount').first();
   await answer.waitFor({ state: 'visible' });
   assert.equal(await answer.textContent(), '1mcg/kg');
@@ -100,7 +101,7 @@ async function checkPair(page, query, left, right) {
   const href = 'medications.html#' + left + '+' + right;
   const link = await search(page, query, href);
   await link.click();
-  await page.waitForURL(new URL(href, home).href);
+  await waitForGuide(page, href);
   for (const [side, id] of [['left', left], ['right', right]]) {
     const picker = page.locator('button[data-compare-' + side + ']');
     await picker.waitFor({ state: 'visible' });
@@ -150,7 +151,7 @@ async function checkRecovery(page, touch) {
     if (touch) await selected.tap();
     else if (samePage) await input.press('Enter');
     else await selected.press('Enter');
-    await page.waitForURL(new URL(href, home).href);
+    await waitForGuide(page, href);
     await closed();
 
     await page.goBack();
@@ -190,7 +191,7 @@ try {
     assert(await prompt.evaluate(el => el.offsetWidth <= el.closest('.question-prompt').clientWidth));
   }
   await animated.locator('.question-go').click();
-  await animated.waitForURL(new URL('access.html#iv-step-12', home).href);
+  await waitForGuide(animated, 'access.html#iv-step-12');
   const outline = animated.locator('#sbList .nav-topic');
   const opened = animated.locator('#sbList .nav-topic[open]');
   const count = await opened.count();
@@ -210,6 +211,27 @@ try {
     await checkPair(page, 'Compare ketamine and propofol', 'd-ketamine', 'd-propofol');
     await checkPair(page, 'Morphine vs fentanyl', 'd-morphine', 'd-fentanyl');
     await checkRecovery(page, width < 820);
+    if (width < 820) {
+      await page.goto(home);
+      await page.locator('#q').fill('Fentanyl');
+      await page.locator('#q').press('Enter');
+      await page.locator('main.page-medications').waitFor();
+      await page.locator('#mSearch').tap();
+      await page.locator('#q').fill('intubation');
+      await page.locator('#q').press('Enter');
+      await page.locator('main.page-airway').waitFor();
+      await page.goBack();
+      await page.locator('.side #qr:visible').waitFor();
+      assert.equal(await page.locator('#q').inputValue(),'intubation');
+      await page.goBack();
+      await page.locator('.question-box #qr:visible').waitFor();
+      assert.equal(await page.locator('#q').inputValue(),'Fentanyl');
+      assert.equal(await page.locator('body.nav-open,main[inert]').count(),0);
+      await page.goForward();
+      await page.goForward();
+      await page.locator('main.page-airway').waitFor();
+      assert.equal(await page.locator('body.nav-open,main[inert]').count(),0);
+    }
     assert.deepEqual(errors, [], 'Search page errors at ' + width + 'px');
     await page.close();
     console.log(width + 'px checked ' + queries.length + ' search phrases, keyboard controls, answers, comparisons and Back');

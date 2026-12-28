@@ -17,7 +17,7 @@
     try { localStorage.setItem('acmePauseHome', paused ? '1' : '0'); } catch {}
     update();
   });
-  reduced.addEventListener('change', update);
+  listen(reduced, 'change', update);
   new IntersectionObserver(([entry]) => {
     home.classList.toggle('out-of-view', !entry.isIntersecting);
   }).observe(home);
@@ -72,5 +72,5 @@
   });
   strip.hidden = false;
   fromURL();
-  window.addEventListener('hashchange', fromURL);
+  listen(window, 'hashchange', fromURL);
 })();

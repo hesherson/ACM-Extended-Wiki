@@ -446,7 +446,9 @@ window.addEventListener("DOMContentLoaded", () => {
 </script><script>// Passive help only. The device keeps its own exact click and press targets.
 (() => {
   'use strict';
-  window.tempusHover = function (root, selector, enabled, show, hide) {
+  // Monitor frames have their own window. The outer guide can be replaced in place.
+  const owner = typeof view === 'undefined' ? window : view;
+  owner.tempusHover = function (root, selector, enabled, show, hide) {
     let current = null, pointing = false, pending = 0;
     const eligible = el => el && !el.closest('[inert],[hidden]') && el.getClientRects().length &&
       getComputedStyle(el).visibility === 'visible';
@@ -509,9 +511,12 @@ window.addEventListener("DOMContentLoaded", () => {
     root.addEventListener('focusout',e=>{
       if (!pointing && current?.contains(e.target)) clear();
     },true);
-    window.addEventListener('blur',clear);
-    window.addEventListener('resize',clear);
-    window.addEventListener('scroll',clear,{capture:true,passive:true});
+    const listen = (event, options) => owner === window
+      ? window.addEventListener(event, clear, options)
+      : owner.on(window, event, clear, options);
+    listen('blur');
+    listen('resize');
+    listen('scroll', {capture:true,passive:true});
     return clear;
   };
 })();

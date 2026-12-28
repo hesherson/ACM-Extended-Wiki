@@ -25,8 +25,8 @@
       ticks + bars, "vw-read-gauge");
   }
 
-  window.ventExample = s => {
-    const control = window.ventFields.fields("live", s)[1];
+  view.ventExample = s => {
+    const control = view.ventFields.fields("live", s)[1];
     const simple = !control;
     const pc = control?.key === "pinsp";
     const cpap = !simple && s.mode === "CPAP PS HF";
@@ -52,9 +52,9 @@
     return {bpm: measured, vti, vte, mv, pip: peak, peep, ie, auto, pressure, limit, target};
   };
 
-  window.ventLive = s => {
-    const [rate, control] = window.ventFields.fields("live", s);
-    const {bpm, vti, vte, mv, pip, peep, ie, auto} = window.ventExample(s);
+  view.ventLive = s => {
+    const [rate, control] = view.ventFields.fields("live", s);
+    const {bpm, vti, vte, mv, pip, peep, ie, auto} = view.ventExample(s);
     const ratio = ie >= 1 ? "1:" + ie.toFixed(1) : (1 / ie).toFixed(1) + ":1";
     const inspired = s.dispType === "VTI";
     let volume;

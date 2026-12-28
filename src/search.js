@@ -83,7 +83,7 @@
   // actual wording, including non-Latin scripts, before English ranking.
   const localQuestions = new Map();
   const questionKey = value => value.normalize('NFC').toLowerCase().replace(/[¿?？؟]/g,'').trim();
-  window.addEventListener('wiki-language-change', () => {
+  listen(window, 'wiki-language-change', () => {
     localQuestions.clear();
     for (const record of new Set(routes.values())) {
       for (const key of [record.h, ...record.phrases]) {
@@ -317,7 +317,7 @@
   // RESET ON ARRIVAL. A page restored from the back/forward cache keeps the DOM exactly as it was left,
   // including a focused search box and a lit veil, which locked the page until a manual reload. Clearing
   // on pageshow covers both a fresh load and a restore.
-  window.addEventListener('pageshow',function(){
+  listen(window, 'pageshow',function(){
     qr.hidden=true; veil.classList.remove('on');
     if(document.activeElement===q) q.blur();
   });
@@ -333,8 +333,8 @@
     qr.style.top=Math.round(r.bottom+6)+'px';
   }
   var sideEl=document.querySelector('.side');
-  if(sideEl) sideEl.addEventListener('scroll',function(){ if(!qr.hidden) placeRes(); },{passive:true});
-  window.addEventListener('resize',function(){ if(!qr.hidden) placeRes(); });
+  if(sideEl) listen(sideEl, 'scroll',function(){ if(!qr.hidden) placeRes(); },{passive:true});
+  listen(window, 'resize',function(){ if(!qr.hidden) placeRes(); });
 
   if (box) {
     const prompt = box.querySelector('.question-prompt');
@@ -355,9 +355,27 @@
       q.setAttribute('aria-label',startPrompt+' '+window.WikiLanguage.text('Search the wiki'));
       reset();
     }
-    window.addEventListener('wiki-language-change',languageChanged);
+    listen(window, 'wiki-language-change',languageChanged);
     q.setAttribute('aria-controls', 'qr');
     qr.setAttribute('aria-label','Search results');
+    // Keep the shortcut and topic rows in the same place on Home. The
+    // sidebar control takes readers to the one live search field.
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.className = 'tb-wrap tb-q search-jump';
+    jump.textContent = 'Search the wiki';
+    jump.addEventListener('click', () => {
+      if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
+      q.focus({preventScroll:true});
+      q.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    field.before(jump);
+    view.cleanup(() => {
+      prompt.remove();
+      button.remove();
+      jump.replaceWith(field);
+      document.getElementById('mSearch').style.visibility = '';
+    });
     box.prepend(field);
     field.insertBefore(prompt, qr);
     field.append(button);
@@ -432,17 +450,17 @@
       schedule();
     }
     reset();
-    field.addEventListener('pointerenter',schedule);
-    field.addEventListener('pointerleave',schedule);
-    field.addEventListener('focusin',schedule);
-    field.addEventListener('focusout', () => setTimeout(() => {
+    listen(field, 'pointerenter',schedule);
+    listen(field, 'pointerleave',schedule);
+    listen(field, 'focusin',schedule);
+    listen(field, 'focusout', () => setTimeout(() => {
       if (!field.matches(':focus-within')) qr.hidden = true;
       schedule();
     }, 0));
-    document.addEventListener('visibilitychange',schedule);
-    window.addEventListener('resize',reset);
-    reduced.addEventListener('change',reset);
-    window.addEventListener('home-motion',schedule);
+    listen(document, 'visibilitychange',schedule);
+    listen(window, 'resize',reset);
+    listen(reduced, 'change',reset);
+    listen(window, 'home-motion',schedule);
     button.addEventListener('click', () => {
       if (!q.value && !example) {q.focus();run();return;}
       run();
@@ -451,20 +469,20 @@
       else q.focus();
     });
   }
-  q.addEventListener('input',run);
-  q.addEventListener('focus',function(){ focusMode(true); run(); });
-  q.addEventListener('blur',function(){ setTimeout(function(){
+  listen(q, 'input',run);
+  listen(q, 'focus',function(){ focusMode(true); run(); });
+  listen(q, 'blur',function(){ setTimeout(function(){
     if(!qr.matches(':hover') && !field.matches(':focus-within')) focusMode(false);
   },120); });
-  veil.addEventListener('click',dismiss);
+  listen(veil, 'click',dismiss);
   // Fragment links stay in the current document, so pageshow will not clear the overlay.
-  qr.addEventListener('click', ev => {
+  listen(qr, 'click', ev => {
     if (ev.target.closest('a[href]') && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) dismiss();
   });
-  document.addEventListener('click',function(ev){
+  listen(document, 'click',function(ev){
     if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil,#mSearch')) { qr.hidden=true; focusMode(false); }
   });
-  q.addEventListener('keydown',function(ev){
+  listen(q, 'keydown',function(ev){
     if(ev.key==='Escape') dismiss();
     const first=qr.querySelector('a');
     if(!qr.hidden && first && ['ArrowDown','Enter'].includes(ev.key)){
@@ -473,7 +491,7 @@
       else if(!first.hasAttribute('data-suggestion')) first.click();
     }
   });
-  qr.addEventListener('keydown',function(ev){
+  listen(qr, 'keydown',function(ev){
     const a=ev.target.closest('a');
     if(!a)return;
     if(ev.key==='Escape'){dismiss();q.focus();qr.hidden=true;focusMode(false);return;}

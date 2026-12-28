@@ -75,7 +75,5 @@ def render_options(page):
         fallback.append('</dl></details>')
     data = json.dumps(groups, separators=(',', ':')).replace('<', r'\u003c')
     panel = read('options.html').replace('<!-- OPTION_FALLBACK -->', ''.join(fallback))
-    scripts = f'<script type="application/json" id="option-data">{data}</script><script>{read("options.js")}</script>'
-    page = page.replace('<!-- OPTION_EXPLORER -->', ''.join(anchors) + panel)
-    page = page.replace('</head>', '<style>' + read('options.css') + '</style></head>', 1)
-    return page.replace('</body>', scripts + '</body>'), images
+    records = f'<script type="application/json" id="option-data">{data}</script>'
+    return page.replace('<!-- OPTION_EXPLORER -->', ''.join(anchors) + panel + records), images

@@ -15,16 +15,16 @@
   }
   // Leave the entry available for Forward followed by Back, until the reader
   // edits the search, dismisses it or chooses something else.
-  q.addEventListener('input', () => { if (restored) forget(); });
-  document.addEventListener('click', event => {
+  listen(q, 'input', () => { if (restored) forget(); });
+  listen(document, 'click', event => {
     if (restored && !event.target.closest('.tb-wrap')) forget();
   }, true);
-  document.addEventListener('keydown', event => {
+  listen(document, 'keydown', event => {
     if (restored && event.key === 'Escape') forget();
   }, true);
 
   // Capture before dismiss hides the list and resets its scroll position.
-  results.addEventListener('click', event => {
+  listen(results, 'click', event => {
     const link = event.target.closest('a[href]');
     if (!link || link.href === location.href || !q.value.trim() || event.defaultPrevented ||
         event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -59,6 +59,7 @@
     results.scrollTop = saved.scroll;
     restored = true;
   }
-  window.addEventListener('pageshow', restore);
-  window.addEventListener('popstate', restore);
+  listen(window, 'pageshow', restore);
+  listen(window, 'popstate', restore);
+  if (view.fromHistory) view.afterMount(() => restore({type:'popstate'}));
 })();

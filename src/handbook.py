@@ -118,13 +118,15 @@ def library(current, pages, outlines):
                 f'<div class="guide-jumps" id="sections-{key}">{jumps(slug, marks)}</div></div>')
 
     groups = []
-    if current == 'troubleshooting':
-        groups.append(f'<div class="guide-jumps">{jumps(current, outlines[current][0])}</div>')
     for name, items in DIRECTORY.items():
         opened = ' open' if current in items else ''
         groups.append(f'<details class="nav-topic"{opened}>'
                       f'<summary><span class="topic-label">{escape(name)}</span></summary><div>' +
                       ''.join(map(link, items)) + '</div></details>')
+    # Extra links for this shortcut must not displace the topic tree.
+    hidden = '' if current == 'troubleshooting' else ' hidden'
+    groups.append(f'<div class="guide-jumps" data-shortcut="troubleshooting.html"{hidden}>'
+                  f'{jumps("troubleshooting", outlines["troubleshooting"][0])}</div>')
     return ('<nav class="shortcuts" aria-label="Reference">' +
             ''.join(link(k, v) for k, v in SHORTCUTS.items()) + '</nav>'
             '<div class="zone-tools"><button type="button" class="zone-link" aria-pressed="false">'

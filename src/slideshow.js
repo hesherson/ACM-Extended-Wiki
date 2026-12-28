@@ -156,8 +156,8 @@
       event.preventDefault();
       change(keys[event.key]);
     });
-    document.addEventListener('visibilitychange', schedule);
-    reduced.addEventListener('change', () => {
+    listen(document, 'visibilitychange', schedule);
+    listen(reduced, 'change', () => {
       if (reduced.matches) paused = true;
       controls();
       schedule();
@@ -181,7 +181,7 @@
       root.scrollIntoView({block: 'center'});
       return true;
     }
-    window.addEventListener('hashchange', linkedStage);
+    listen(window, 'hashchange', linkedStage);
     if (!linkedStage()) change(0, false);
   });
 })();

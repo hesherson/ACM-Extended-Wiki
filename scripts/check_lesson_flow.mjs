@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
+import {waitForGuide} from './reader.mjs';
 
 const docs = pathToFileURL(resolve(import.meta.dirname,'../docs/index.html'));
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
@@ -135,7 +136,7 @@ try {
     assert.equal(await last.textContent(),'Continue on to Breathing');
     const destination = await source.evaluate(link => link.href);
     await activate(last);
-    await page.waitForURL(destination);
+    await waitForGuide(page, destination);
     await page.locator('main.page-breathing #breathing-assessment').waitFor();
     await current('breathing-assessment');
 
@@ -150,8 +151,7 @@ try {
     await checkLink(forward,2);
     assert.equal(await forward.locator('strong').textContent(),'Continue on to Breathing');
     await activate(forward);
-    await page.waitForURL(url => url.pathname.endsWith('breathing.html') && url.searchParams.get('learn') === '1'
-      && url.hash === '#breathing-assessment');
+    await waitForGuide(page, 'breathing.html?learn=1#breathing-assessment');
     await current('breathing-assessment');
     assert.equal(await lesson.locator('bdi').textContent(),'4 / 7');
 

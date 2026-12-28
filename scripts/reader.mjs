@@ -1,5 +1,31 @@
 import assert from 'node:assert/strict';
 
+// An extracted copy can change the search and fragment of the open file,
+// but the History API cannot rewrite its path to a sibling HTML file.
+function guideURL(address) {
+  const url = new URL(address);
+  if (url.protocol === 'file:' && url.searchParams.has('guide')) {
+    const file = url.searchParams.get('guide');
+    assert.match(file, /^[\w-]+\.html$/);
+    url.pathname = new URL(file, url).pathname;
+    url.searchParams.delete('guide');
+  }
+  return url;
+}
+
+export async function waitForGuide(page, href, language) {
+  const target = new URL(href, page.url());
+  await page.waitForURL(address => {
+    const actual = guideURL(address);
+    if (actual.protocol === 'file:' && language && !target.searchParams.has('wiki-language')
+        && actual.searchParams.get('wiki-language') === language) actual.searchParams.delete('wiki-language');
+    return actual.href === target.href;
+  });
+  // Changing history alone is not enough. The correct guide must be mounted.
+  const slug = target.pathname.split('/').pop().replace(/\.html$/, '');
+  await page.locator('main.page-' + slug).waitFor({state:'attached'});
+}
+
 // Open the lesson without unfolding the target itself. This also works for
 // elements inside closed disclosures that the caller still needs to exercise.
 export async function revealSection(locator) {
@@ -15,7 +41,7 @@ export async function revealSection(locator) {
 // Measure headings as well as wrappers. A folded section can retain a border
 // box while none of its text is readable.
 export async function checkGuideLayout(page) {
-  const file = new URL(page.url()).pathname.split('/').pop();
+  const file = guideURL(page.url()).pathname.split('/').pop();
   if (['index.html', 'quick-reference.html', 'glossary.html', 'items.html', 'medications.html'].includes(file)) return;
   const {sections, headings, contents, jumps, forward, nextFile, selected, printing} = await page.evaluate(() => {
     const ids = (selector, key) => [...document.querySelectorAll(selector)].map(el => el.getAttribute(key));

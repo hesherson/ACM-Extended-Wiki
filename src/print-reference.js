@@ -15,7 +15,7 @@
       try { window.print(); } catch (error) { reset(); throw error; }
     });
   });
-  window.addEventListener('afterprint', reset);
+  listen(window, 'afterprint', reset);
   // Also reset on browsers that signal the print-media transition instead.
-  window.matchMedia('print').addEventListener('change', event => { if (!event.matches) reset(); });
+  listen(window.matchMedia('print'),'change', event => { if (!event.matches) reset(); });
 })();

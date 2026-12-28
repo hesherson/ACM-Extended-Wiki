@@ -132,6 +132,7 @@ try{{if(localStorage.getItem('pillarNight')==='1'){{document.documentElement.cla
 {page_entry}
 </script>
 <link rel="stylesheet" href="{css}">
+<script id="guide-data" async fetchpriority="low" src="{guides}" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -291,7 +292,7 @@ var QUESTIONS={questions};
       var first=side.querySelector('a,button,input');
       if(first) first.focus({{preventScroll:true}});
     }}
-    else if(lastFocus&&lastFocus.focus){{ lastFocus.focus(); }}
+    else if(lastFocus&&lastFocus.focus){{ lastFocus.focus({{preventScroll:true}}); }}
   }}
   btn.addEventListener('click',function(){{ setOpen(!document.body.classList.contains('nav-open')); }});
   if(scr) scr.addEventListener('click',function(){{ setOpen(false); }});
@@ -563,6 +564,17 @@ def build():
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
                     for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
+    # All features can appear during a session without replacing the document.
+    def source(name):
+        with open(os.path.join(SRC, name), encoding="utf-8") as file:
+            return file.read()
+
+    for name in ("home", "items", "blood-match", "options", "tempus/tour",
+                 "ventway/guide", "ventway/live", "device-player"):
+        style = source(name + ".css")
+        if name.startswith("ventway/"):
+            style = style.replace('url("art/', 'url("ventway/art/')
+        css += "\n" + style
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
         encoded = base64.b64encode(font.read()).decode("ascii")
@@ -573,9 +585,29 @@ def build():
     versions = write_languages(OUT, LANGUAGES)
     with open(os.path.join(SRC, "language-loader.js"), encoding="utf-8") as script:
         page_entry = script.read().replace("/*LANGUAGES*/{}", versions) + "\n" + page_entry
-    reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "search-history.js", "stats.js", "stats-toggle.js", "code-view.js", "experimental.js", "experimental/efast/guide.js", "navigation.js")
-                             if os.path.isfile(os.path.join(SRC, name)))
+    def scripts(*names):
+        return "\n".join(source(name + ".js") for name in names)
+
+    # A single reader owns global controls. The lifetime of listeners, timers
+    # and device audio inside mountGuide ends when its article is replaced.
+    permanent = scripts("languages", "language-search", "matching", "code-view", "reader")
+    article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
+                      "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
+                      "mixture-guide", "print-reference", "screens", "menu-photos", "handbook",
+                      "search", "search-history", "stats", "stats-toggle")
+    features = {
+        "index": ("home",), "items": ("items",), "blood": ("blood-match",), "settings": ("options",),
+        "monitors": ("tempus/hover", "tempus/tour"),
+        "ventilator": ("ventway/fields", "ventway/live", "ventway/graph", "ventway/guide"),
+    }
+    article += "\nif (view.slug === 'monitors' || view.slug === 'ventilator') {\n" + scripts(
+        "device-player", "tempus/callout") + "\n}\n"
+    for slug, names in features.items():
+        article += f"if (view.slug === '{slug}') {{\n" + scripts(*names) + "\n}\n"
+    reference_js = (permanent + "\nstartReader(function mountGuide(view) {\n"
+                    "const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, "
+                    "setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;\n"
+                    + article + "\n});\n" + scripts("experimental", "experimental/efast/guide", "navigation"))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
 
@@ -756,8 +788,27 @@ def build():
             zone = zone.replace(f"<!-- {demo} -->", illustrate_controls(panel.read()))
     zone = '<div id="previewContent" role="main" hidden>' + zone + '</div>'
 
+    # The same markup serves standalone bookmarks, printing and in-place
+    # navigation. A local classic script works even with file URL restrictions.
+    guides = {}
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
+            continue
+        article = (contents(slug, bodies[slug]) +
+                   f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' +
+                   bodies[slug] + next_guide(slug, PAGES) +
+                   (home_prompts if slug == "index" else ""))
+        if slug == "settings":
+            article, option_images = render_options(article)
+        guides[fname] = {"slug": slug, "title": f"ACM Extended Wiki | {title}", "html": article + "</main>"}
+    # Template fragments can parse fallback styles and images as live nodes.
+    # Only standalone documents need their script-free alternative.
+    fragments = {name: {"title": g["title"], "html": re.sub(r"<noscript>.*?</noscript>", "", g["html"], flags=re.S)}
+                 for name, g in guides.items()}
+    data = json.dumps(fragments, ensure_ascii=False, separators=(",", ":"))
+    guides_url = shared("guides.js", "window.WikiGuides=" + data + ";")
+    for slug, fname, title, group in PAGES:
+        if fname not in guides:
             continue
         entry = page_entry
         if slug in redirects:
@@ -771,33 +822,11 @@ def build():
             entry = ("if(location.hash){const moved=" + json.dumps(targets, separators=(",", ":")) +
                      ";const to=moved[location.hash.slice(1)];if(typeof to==='string')"
                      "location.replace(to+location.search+location.hash);}\n" + page_entry)
-        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=style_url, runtime=runtime_url, page_entry=entry, canonical=PUBLIC_URL + fname)
-                + masthead(slug, outlines) + "\n" + contents(slug, bodies[slug])
-                + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
-                + next_guide(slug, PAGES)
-                + (home_prompts if slug == "index" else "")
+        page = (HEAD.format(title=guides[fname]["title"], css=style_url, runtime=runtime_url, guides=guides_url,
+                            page_entry=entry, canonical=PUBLIC_URL + fname)
+                + masthead(slug, outlines) + "\n" + guides[fname]["html"].removesuffix("</main>")
                 + FOOT.format(version=VERSION, built=built, runtime=runtime_url))
         page = page.replace("</main>", "</main>" + zone, 1)
-        if slug in {"index", "items", "blood"}:
-            module = {"index": "home", "items": "items", "blood": "blood-match"}[slug]
-            with open(os.path.join(SRC, module + ".css"), encoding="utf-8") as style:
-                page = page.replace("</head>", "<style>" + style.read() + "</style></head>", 1)
-            with open(os.path.join(SRC, module + ".js"), encoding="utf-8") as script:
-                page = page.replace("</body>", "<script>" + script.read() + "</script></body>")
-        if slug == "settings":
-            page, option_images = render_options(page)
-        if slug in ("monitors", "ventilator"):
-            page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css"></head>', 1)
-            page = page.replace("</body>", '<script src="device-player.js"></script><script src="tempus/callout.js"></script></body>')
-        if slug == "ventilator":
-            page = page.replace("</head>", '<link rel="stylesheet" href="ventway/guide.css">'
-                                '<link rel="stylesheet" href="ventway/live.css"></head>', 1)
-            device_js = "".join(f'<script src="ventway/{f}.js"></script>' for f in ("fields", "live", "graph", "guide"))
-            page = page.replace("</body>", device_js + "</body>")
-        if slug in ("monitors", "ventilator"):
-            page = page.replace("</head>", '<link rel="stylesheet" href="device-player.css"></head>', 1)
-        if slug == "monitors":
-            page = page.replace("</body>", '<script src="tempus/hover.js"></script><script src="tempus/tour.js"></script></body>')
         open(os.path.join(OUT, fname), "w", encoding="utf-8").write(page)
 
     write_bundle(OUT)

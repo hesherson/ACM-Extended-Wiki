@@ -27,6 +27,8 @@
     --gutter:clamp(1.2rem,3.6vw,4rem);
   }
   html {scroll-behavior:auto}
+  .side .library,.side {overflow-anchor:none}
+  .side .library [data-shortcut][hidden] {display:none}
   :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
   .main, .side, .secbar {font-family:Roboto,sans-serif}
   .main :is(h1,h2,h3,h4,h5), .main .dn {text-wrap:balance;hyphens:none}
@@ -43,7 +45,8 @@
   .side .tb-wrap {margin:0;min-width:0}
   .side .tb-wrap::before {content:"";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;pointer-events:none;
     background:var(--label);mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a7c2ca' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E")}
-  .side input.tb-q {padding:.65rem .8rem .65rem 2.65rem;height:2.65rem;font:400 .98rem Roboto,sans-serif;border:1px solid var(--rule-2)}
+  .side .search-jump {cursor:text;color:var(--muted);text-align:start}
+  .side :is(input,button).tb-q {padding:.65rem .8rem .65rem 2.65rem;height:2.65rem;font:400 .98rem Roboto,sans-serif;border:1px solid var(--rule-2)}
   .side input.tb-q:focus {border-color:var(--accent);box-shadow:none}
   .side .tb-res {width:min(32rem,calc(100vw - 24rem));max-height:min(69vh,38rem);border-color:var(--rule-2)}
   .side .tb-res a {padding:.8rem 1rem}
@@ -139,7 +142,7 @@
   .side .nav.library {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.8rem 0 0;padding:0 .8rem .4rem 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
   .side .nav.library a {font-size:.94rem;padding:.5rem .68rem;line-height:1.35}
   .side .shortcuts a:hover {background:rgba(var(--fill-rgb),.055);color:var(--heading)}
-  .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none;font-weight:600}
+  .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none}
   body .shell>.main {width:100%;grid-column:2;grid-row:2;padding:2.55rem clamp(1.55rem,3vw,3.15rem) 4rem;max-width:73rem;justify-self:center;border:0}
   body .shell:not(:has(.secbar))>.main {grid-row:1/-1;max-width:78rem}
   body .shell>.main.page-glossary {max-width:65rem}

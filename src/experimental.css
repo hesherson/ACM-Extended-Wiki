@@ -116,6 +116,15 @@
   .experimental body .shell>.main.page-index:has(#experimental-zone) {max-width:116rem}
   .experimental #experimental-zone {max-width:108.75rem}
   #experimental-zone .tz-guide {max-width:65rem}
+  /* Restore the original charcoal surface behind the front view and notes. */
+  #experimental-zone .tz-preview {background:var(--panel-bg);gap:0}
+  #experimental-zone .tz-preview .tz-map {
+    background:radial-gradient(ellipse at 28% 56%,#272827,#101111 78%)
+  }
+  #experimental-zone .tz-text {padding:clamp(1rem,1.5cqi,1.3rem) clamp(1rem,2.4cqi,1.65rem);text-wrap:pretty}
+  @container (min-width:44.01rem) {
+    #experimental-zone .tz-preview {grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  }
   #experimental-zone .zone-head {position:relative}
 }
 @media screen and (min-width:1100px) {
@@ -124,10 +133,11 @@
     display:flex;align-items:center;gap:1rem;justify-content:space-between;
     margin-block-end:1rem
   }
-  #experimental-zone .zone-mast {gap:.8rem}
-  #experimental-zone .zone-mast h2 {font-size:clamp(1.75rem,2.55vw,2.6rem)}
-  #experimental-zone .zone-mast p {font-size:.9rem}
-  #experimental-zone .zone-warning {width:47px;height:46px}
+  /* Keep the large construction masthead except where the scan needs the height. */
+  .scan-view #experimental-zone .zone-mast {gap:.8rem}
+  .scan-view #experimental-zone .zone-mast h2 {font-size:clamp(1.75rem,2.55vw,2.6rem)}
+  .scan-view #experimental-zone .zone-mast p {font-size:.9rem}
+  .scan-view #experimental-zone .zone-warning {width:47px;height:46px}
   #experimental-zone .zone-tabs {margin:0}
   #experimental-zone .zone-tabs a {min-width:7rem;white-space:nowrap}
 }
@@ -165,7 +175,13 @@
   .side .experiment-list .nav-topic .guide-jumps {margin-inline-start:.3rem}
   .side .experiment-list .nav-topic .guide-jumps a.on {font-weight:600}
   .experimental .side:has(.shortcuts[hidden]) .zone-tools {margin-top:var(--zone-space,0px)}
-  .zone-view :is(#mainContent,#secbar,#mSearch,#statsToggle,#glpop,.side .tb-wrap) {display:none!important}
+  .zone-view :is(#mainContent,#secbar,#mSearch,#statsToggle,#glpop) {display:none!important}
+  /* Reserve the search row so the switch ends exactly where Home stood. */
+  .zone-view .side .tb-wrap {visibility:hidden;pointer-events:none}
+  .zone-view .side-head {transform:translateY(1.4rem)}
+  @media (prefers-reduced-motion:no-preference) {
+    .side .side-head {transition:transform .32s ease}
+  }
   html.zone-view body .shell>#previewContent {grid-row:1/-1;grid-column:2/-1}
   body.nav-open #previewContent {pointer-events:none}
   /* Give every preview exactly the area left by the navigation. Only
@@ -176,7 +192,9 @@
     min-height:0;height:100%;max-width:116rem;width:100%;
     margin-block:0;padding-block:0;overflow:auto;overscroll-behavior:contain
   }
-  html.zone-view #experimental-zone {min-height:0;margin-block:0;padding-bottom:1rem;scroll-margin:0}
+  /* Size the faded grid against the full reading area, including short
+     previews. The phone header is already excluded by its parent. */
+  html.zone-view #experimental-zone {box-sizing:border-box;min-height:100%;margin-block:0;padding-bottom:1rem;scroll-margin:0}
   html.zone-view :is(#wound-locations,#why-the-side-matters,#efast-controls) {scroll-margin-top:1.5rem}
   html.scan-view body .shell>.main.page-index {overflow:clip}
   html.scan-view #experimental-zone {padding-bottom:0}

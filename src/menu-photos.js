@@ -11,6 +11,7 @@
   box.setAttribute('aria-hidden','true');
   box.append(img);
   document.body.append(box);
+  view.cleanup(() => box.remove());
 
   let current, pinned;
   const find = e => e.target.closest?.(selector);
@@ -46,30 +47,30 @@
     el.setAttribute('aria-expanded','false');
     el.setAttribute('tabindex','0');
   });
-  document.addEventListener('pointerover', e => {
+  listen(document, 'pointerover', e => {
     const el = find(e);
     if (el && e.pointerType === 'mouse' && !pinned && el !== current) show(el);
   });
-  document.addEventListener('pointerout', e => {
+  listen(document, 'pointerout', e => {
     if (current && !pinned && find(e) === current && !current.contains(e.relatedTarget)) close();
   });
-  document.addEventListener('click', e => {
+  listen(document, 'click', e => {
     const el = find(e);
     if (!el || el.closest('a,button') || pinned === el) return close();
     show(el,true);
   });
-  document.addEventListener('keydown', e => {
+  listen(document, 'keydown', e => {
     if (e.key === 'Escape') return close();
     const el = find(e);
     if (!el || el.getAttribute('role') !== 'button' || !['Enter',' '].includes(e.key)) return;
     e.preventDefault();
     if (!e.repeat) el.click();
   });
-  document.addEventListener('focusout', e => {if (current === e.target) close()});
-  window.addEventListener('resize',close);
-  window.addEventListener('scroll', event => {
+  listen(document, 'focusout', e => {if (current === e.target) close()});
+  listen(window, 'resize',close);
+  listen(window, 'scroll', event => {
     if (current && (event.target === document || event.target.contains?.(current))) close();
   },{passive:true,capture:true});
-  window.addEventListener('pagehide',close);
+  listen(window, 'pagehide',close);
   img.addEventListener('error',close);
 })();

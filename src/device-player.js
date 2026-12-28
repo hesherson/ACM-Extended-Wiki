@@ -56,7 +56,7 @@
     item.audio.pause();
   }
   function play(src, {loop=false, gain=1, channel=loop ? 'loop' : 'effect'}={}) {
-    if (lesson?.hidden || guide?.hidden) return;
+    if (!box.isConnected || lesson?.hidden || guide?.hidden) return;
     stop(channel);
     const audio = new Audio(src);
     audio.loop = loop;
@@ -69,7 +69,7 @@
     audio.play().catch(release);
     return audio;
   }
-  window.WikiDeviceAudio = {play,stop};
+  window.WikiDeviceAudio = view.deviceAudio = {play,stop};
 
   // Let the current title act as Jump to. A real select provides keyboard
   // navigation, type to find and the platform picker on phones.
@@ -167,8 +167,8 @@
     else if (el.closest('.tp-device button,.tp-device input,.tp-device select,[data-vw],[data-view-btn],.vw-flip')) interrupt();
   }
   for (const type of ['pointerdown','click','input','change']) box.addEventListener(type,manual,true);
-  window.addEventListener('wiki-language-change', () => { adjust(); render(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  view.on(window, 'wiki-language-change', () => { adjust(); render(); });
+  view.on(document, 'visibilitychange', () => { if (document.hidden) pause(); });
   // A different topic can replace this tour without navigating away.
   const hidden = new MutationObserver(() => {
     if (!lesson?.hidden && !guide?.hidden) return;
@@ -179,5 +179,13 @@
   for (const region of [lesson, guide]) {
     if (region) hidden.observe(region,{attributes:true,attributeFilter:['hidden']});
   }
-  window.addEventListener('pagehide', () => {pause();stop();});
+  const leave = () => { pause(); stop(); };
+  view.on(window, 'pagehide', leave);
+  view.cleanup(() => {
+    leave();
+    if (window.WikiDeviceAudio === view.deviceAudio) {
+      delete window.WikiDeviceAudio;
+      document.documentElement.classList.remove('tp-open');
+    }
+  });
 })();

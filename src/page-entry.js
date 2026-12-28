@@ -2,6 +2,15 @@
 // With scripts disabled the attribute is absent and the entire guide stays readable.
 (() => {
   const root = document.documentElement;
+  // Reloading an offline guide must also work without an existing reader.
+  const url = new URL(location.href);
+  const file = url.searchParams.get('guide');
+  if (url.protocol === 'file:' && file && /^[\w-]+\.html$/.test(file)) {
+    url.searchParams.delete('guide');
+    url.pathname = new URL(file,url).pathname;
+    location.replace(url);
+    return;
+  }
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   // Set the palette before the first paint, including shared preview links.
   const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast|#wound-locations|#why-the-side-matters|#efast-controls)$/.test(location.hash);

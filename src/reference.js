@@ -70,18 +70,18 @@
       } else target.scrollIntoView({ block: "start" });
     });
   }
-  window.addEventListener("hashchange", revealAnchor);
+  listen(window, "hashchange", revealAnchor);
   revealAnchor();
   var printDetails = [];
-  window.addEventListener("beforeprint", function () {
+  listen(window, "beforeprint", function () {
     printDetails = Array.from(document.querySelectorAll("main details")).filter(function (d) { return !d.open; });
     printDetails.forEach(function (d) { d.open = true; });
   });
-  window.addEventListener("afterprint", function () {
+  listen(window, "afterprint", function () {
     printDetails.forEach(function (d) { d.open = false; });
     printDetails = [];
   });
-  document.addEventListener("keydown", function (event) {
+  listen(document, "keydown", function (event) {
     var el = event.target;
     if (document.documentElement.classList.contains('zone-view') ||
         event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
@@ -362,7 +362,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   const english=entries;
   window.WikiGlossary={restore,link};
   link();
-  document.addEventListener("keydown",event=>{
+  listen(document, "keydown",event=>{
     if(event.target.matches('.gl[role="button"]')&&["Enter"," "].includes(event.key)){event.preventDefault();event.target.click();}
   });
 })();

@@ -51,7 +51,8 @@ try {
     }
     if (process.env.WIKI_SCREENSHOT_DIR) await page.waitForTimeout(160);
     if (process.env.WIKI_SCREENSHOT_DIR) await page.screenshot({path:resolve(process.env.WIKI_SCREENSHOT_DIR,'download'+width+'.png')});
-    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/items.html') && r.responseEnd>0));
+    await page.waitForFunction(()=>window.WikiGuides?.['items.html']);
+    await page.evaluate(()=>{window.originalSidebar = document.getElementById('sideNav');});
     assert(!hits.has('experimental/efast/simulator/index.html'));
     for (const name of ['medications','items','glossary']) {
       if (width<820) await page.locator('#navBtn').click();
@@ -60,11 +61,71 @@ try {
       await page.locator('.shortcuts a[href="'+name+'.html"]').click();
       await page.waitForURL(base+name+'.html');
       await page.waitForSelector('html:not([data-preparing])');
+      if (name==='items') assert(await page.locator('.item-tools').isVisible(),'Routed item search must stay available');
+      assert.equal(await page.locator('main noscript').count(),0,'Script fallback styles must not leak into guides');
       assert.equal(hits.get('wiki.css'),1,'Shared CSS should be reused');
       assert.equal(hits.get('wiki.js'),1,'Shared JS should be reused');
-      assert.equal(hits.get(name+'.html'),1,name+' should reuse its warmed document');
+      assert.equal(hits.get(name+'.html'),undefined,name+' must switch without a document request');
+      assert.equal(hits.get('guides.js'),1);
+      assert(await page.evaluate(()=>document.getElementById('sideNav')===window.originalSidebar));
     }
-    if (width<820) await page.locator('#navBtn').click();
+    // Preserve the actual nodes, exact expansion state and pixels at every level.
+    const drawer = async () => {
+      if (width<820 && await page.locator('#navBtn').getAttribute('aria-expanded')==='false') {
+        await page.locator('#navBtn').click();
+        await page.waitForTimeout(350);
+      }
+    };
+    await drawer();
+    await page.evaluate(() => {
+      window.initialTree = document.querySelector('.side .library');
+      for (const slug of ['bleeding','airway','breathing']) {
+        const link = document.getElementById('page-'+slug);
+        link.closest('details').open = true;
+        link.previousElementSibling.click();
+        document.querySelector('#sections-'+slug+' .skill-branch button').click();
+      }
+      window.keptLink = document.querySelector('#sections-bleeding a[href$="#item-trauma-dressing"]');
+      window.readTree = () => ({
+        same: initialTree === document.querySelector('.side .library') && keptLink.isConnected &&
+          originalSidebar === document.getElementById('sideNav'),
+        base:originalSidebar.scrollTop, inner:initialTree.scrollTop,
+        offset:keptLink.getBoundingClientRect().top,
+        topics:[...initialTree.querySelectorAll('details[open] summary')].map(el=>el.textContent),
+        branches:[...initialTree.querySelectorAll('[aria-expanded=true]')].map(el=>el.getAttribute('aria-controls'))
+      });
+    });
+    await page.waitForTimeout(500);
+    await page.evaluate(()=>keptLink.scrollIntoView({block:'center',behavior:'instant'}));
+    const expected = await page.evaluate(()=>readTree());
+    assert(expected.same && expected.topics.length>=3 && expected.branches.length>=6 &&
+      expected.inner+expected.base>0,'Test must begin scrolled with multiple topics and nested skills open');
+    async function verifyTree(path) {
+      await page.waitForURL(base+path);
+      await drawer();
+      await page.waitForTimeout(380);
+      assert.deepEqual(await page.evaluate(()=>readTree()),expected,'Tree moved on '+path+' at '+width);
+      assert.equal(hits.get(path.split('#')[0]),undefined,'Article reloaded at '+width);
+    }
+    // Keep the previous expansion button focused on desktop, then change
+    // pages without moving focus, as with keyboard and history navigation.
+    await page.evaluate(()=>document.querySelector('.shortcuts a[href="index.html"]').click());
+    await drawer();
+    await page.waitForTimeout(380);
+    assert.deepEqual(await page.evaluate(()=>readTree()),expected,'Home moved the sidebar at '+width);
+    assert.equal(hits.get('index.html'),1);
+    const first = 'bleeding.html#item-trauma-dressing';
+    await page.locator('.library a[href$="#item-trauma-dressing"]').click();
+    await verifyTree(first);
+    const second = 'airway.html#airway-collapse';
+    await page.evaluate(()=>document.querySelector('.library a[href$="#airway-collapse"]').click());
+    await verifyTree(second);
+    await page.goBack();
+    await verifyTree(first);
+    await page.goForward();
+    await verifyTree(second);
+    await page.evaluate(()=>document.getElementById('page-breathing').click());
+    await verifyTree('breathing.html');
     await page.locator('.zone-link').click();
     assert(await page.locator('#mainContent').isHidden());
     assert(await page.locator('#previewContent').isVisible());

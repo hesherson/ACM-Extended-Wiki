@@ -54,6 +54,7 @@
   hint.setAttribute('aria-hidden','true');
   hint.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg><span>Click to zoom</span>';
   document.body.append(hint);
+  viewCleanup(() => hint.remove());
   let hovered;
   function hideHint() { hovered = null; hint.hidden = true; }
   function showHint(el) {
@@ -68,23 +69,23 @@
     hint.style.left = Math.max(2,Math.min(innerWidth,r.right) - hint.offsetWidth - 5) + 'px';
     hint.style.top = Math.max(4,r.top+5) + 'px';
   }
-  document.addEventListener('pointerover', e => {
+  listen(document, 'pointerover', e => {
     const el = e.target.closest('.photo-trigger');
     if (el && e.pointerType === 'mouse') showHint(el);
   });
-  document.addEventListener('pointerout', e => {
+  listen(document, 'pointerout', e => {
     if (hovered && !hovered.contains(e.relatedTarget)) hideHint();
   });
-  document.addEventListener('focusin', e => {
+  listen(document, 'focusin', e => {
     if (e.target.matches('.photo-trigger:focus-visible')) showHint(e.target);
   });
-  document.addEventListener('focusout', hideHint);
-  window.addEventListener('scroll', () => {
+  listen(document, 'focusout', hideHint);
+  listen(window, 'scroll', () => {
     if (!hovered) return;
     if (hovered.matches(':hover,:focus-visible')) showHint(hovered);
     else hideHint();
   }, true);
-  window.addEventListener('resize', hideHint);
+  listen(window, 'resize', hideHint);
 
   const dialog = document.createElement('dialog');
   dialog.className = 'photo-dialog';
@@ -99,6 +100,7 @@
     '<div class="photo-footer"><button type="button" aria-label="Previous screenshot">Prev</button>' +
     '<p id="photo-description"></p><button type="button" aria-label="Next screenshot">Next</button></div>';
   const [minus,fit,plus,close,previous,next] = dialog.querySelectorAll('button');
+  viewCleanup(() => dialog.remove());
   const view = dialog.querySelector('.photo-viewport');
   const image = view.querySelector('img');
   const output = dialog.querySelector('output');
@@ -173,14 +175,14 @@
   }
   image.addEventListener('load',layout);
   new ResizeObserver(layout).observe(view);
-  document.addEventListener('click', event => {
+  listen(document, 'click', event => {
     const el = event.target.closest('.photo-trigger');
     if (!el || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
     event.preventDefault();
     el.focus({preventScroll:true});
     show(el);
   });
-  document.addEventListener('keydown', event => {
+  listen(document, 'keydown', event => {
     if (!event.target.matches('.photo-trigger:not(a)') || !['Enter',' '].includes(event.key)) return;
     event.preventDefault();
     if (!event.repeat) show(event.target);

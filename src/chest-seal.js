@@ -62,10 +62,10 @@
       if (previous) elapsed = (elapsed + Math.min(now - previous, 100)) % cycle;
       previous = now;
       render();
-      request = window.requestAnimationFrame(tick);
+      request = requestAnimationFrame(tick);
     }
     function sync() {
-      if (request) window.cancelAnimationFrame(request);
+      if (request) cancelAnimationFrame(request);
       request = 0;
       previous = 0;
       toggle.disabled = motion.matches;
@@ -73,7 +73,7 @@
       toggle.textContent = motion.matches ? 'Reduced motion' : paused ? 'Play animation' : 'Pause animation';
       toggle.setAttribute('aria-pressed', String(paused || motion.matches));
       caption.setAttribute('aria-live', paused || motion.matches ? 'polite' : 'off');
-      if (shouldRun()) request = window.requestAnimationFrame(tick);
+      if (shouldRun()) request = requestAnimationFrame(tick);
     }
     toggle.addEventListener('click', () => {
       paused = !paused;
@@ -93,8 +93,8 @@
       draw(chosen);
       sync();
     });
-    motion.addEventListener('change', () => { paused = true; draw(Math.round(position)); sync(); });
-    document.addEventListener('visibilitychange', sync);
+    listen(motion, 'change', () => { paused = true; draw(Math.round(position)); sync(); });
+    listen(document, 'visibilitychange', sync);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.1 }).observe(stage);
     }

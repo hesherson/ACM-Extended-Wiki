@@ -20,6 +20,8 @@ jobs:
         run: |
           node --check src/page-entry.js
           node --check src/navigation.js
+          node --check src/reader.js
+          node --check docs/guides.js
           node --check docs/wiki.js
           node --check src/menu-photos.js
           node --check src/options.js

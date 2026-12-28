@@ -109,7 +109,7 @@ var QUESTIONS=[{"ask":"place an IV","href":"access.html#iv-catheter-slideshow","
       var first=side.querySelector('a,button,input');
       if(first) first.focus({preventScroll:true});
     }
-    else if(lastFocus&&lastFocus.focus){ lastFocus.focus(); }
+    else if(lastFocus&&lastFocus.focus){ lastFocus.focus({preventScroll:true}); }
   }
   btn.addEventListener('click',function(){ setOpen(!document.body.classList.contains('nav-open')); });
   if(scr) scr.addEventListener('click',function(){ setOpen(false); });
@@ -150,1394 +150,6 @@ var QUESTIONS=[{"ask":"place an IV","href":"access.html#iv-catheter-slideshow","
   });
   sync();
   if(mq.addEventListener) mq.addEventListener('change',sync); else if(mq.addListener) mq.addListener(sync);
-})();
-
-
-/* Offline reference controls. No requests, analytics or stored patient data. */
-(function () {
-  "use strict";
-  function drip(values) {
-    var p = values.position, d = values.dropSet, max = values.maximum;
-    var curve = values.curve, volume = values.volume, concentration = values.concentration;
-    if (![p,d,max,curve,volume,concentration].every(Number.isFinite) ||
-        p < 0 || p > 100 || [10,15,20,60].indexOf(d) < 0 ||
-        max < 60 || max > 300 || curve < 1 || curve > 4 ||
-        volume < 0 || volume > 10000 || concentration < 0 || concentration > 10000) return null;
-    var drops = p <= 1 ? 0 : Math.round(max * Math.pow(p / 100, curve) / 5) * 5;
-    var rate = drops / d;
-    return { drops: drops, rate: rate, hourly: rate * 60, dose: rate * concentration,
-      duration: volume === 0 ? 0 : rate > 0 ? volume / rate : null };
-  }
-  window.ACMEWiki = { calculateDrip: drip };
-  var form = document.querySelector("[data-drip-calculator]");
-  if (form) {
-    var keys = ["position","dropSet","maximum","curve","volume","concentration"], out = {};
-    ["drops","rate","hourly","dose","duration","error"].forEach(function (key) {
-      out[key] = form.querySelector('[data-result="' + key + '"]');
-    });
-    function number(value) { return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value); }
-    function update() {
-      var values = {}, empty = false;
-      keys.forEach(function (key) {
-        var field = form.elements.namedItem(key);
-        if (field.value.trim() === "") empty = true;
-        values[key] = Number(field.value);
-      });
-      var result = empty || !form.checkValidity() ? null : drip(values);
-      out.error.hidden = !!result;
-      if (!result) {
-        out.error.textContent = "Check every field. Use a clamp position of 0 to 100%, a maximum of 60 to 300 gtt/min and an exponent of 1 to 4.";
-        ["drops","rate","hourly","dose","duration"].forEach(function (key) { out[key].textContent = "Unavailable"; });
-        return;
-      }
-      out.drops.textContent = number(result.drops) + " gtt/min";
-      out.rate.textContent = number(result.rate) + " mL/min";
-      out.hourly.textContent = number(result.hourly) + " mL/h";
-      out.dose.textContent = number(result.dose) + " mg/min";
-      out.duration.textContent = result.duration === null ? "Stopped" : number(result.duration) + " min";
-    }
-    form.addEventListener("input", update);
-    form.addEventListener("change", update);
-    form.addEventListener("submit", function (event) { event.preventDefault(); update(); });
-    update();
-  }
-  function revealAnchor(event) {
-    var id;
-    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
-    if (!id) return;
-    var target = document.getElementById(id);
-    if (!target || target.closest('#experimental-zone')) return;
-    // A fragment change can already have positioned an open section. Avoid
-    // repeating that scroll on the next frame after the reader has moved.
-    var requested = location.hash;
-    var visible = event && target.getClientRects().length > 0;
-    var scrollY = window.scrollY;
-    for (var parent = target; parent; parent = parent.parentElement) {
-      if (parent.tagName === "DETAILS") parent.open = true;
-    }
-    requestAnimationFrame(function () {
-      if (location.hash !== requested) return;
-      if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
-      // Medication selection replaces the card. All guide anchors stay in the article.
-      if (target.matches('.directory-ready .drug')) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      } else target.scrollIntoView({ block: "start" });
-    });
-  }
-  window.addEventListener("hashchange", revealAnchor);
-  revealAnchor();
-  var printDetails = [];
-  window.addEventListener("beforeprint", function () {
-    printDetails = Array.from(document.querySelectorAll("main details")).filter(function (d) { return !d.open; });
-    printDetails.forEach(function (d) { d.open = true; });
-  });
-  window.addEventListener("afterprint", function () {
-    printDetails.forEach(function (d) { d.open = false; });
-    printDetails = [];
-  });
-  document.addEventListener("keydown", function (event) {
-    var el = event.target;
-    if (document.documentElement.classList.contains('zone-view') ||
-        event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
-        el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
-    var q = document.getElementById("q"), button = document.getElementById("mSearch");
-    if (!q) return;
-    event.preventDefault();
-    if (window.innerWidth < 820 && button) button.click(); else q.focus();
-  });
-})();
-
-/* Normalized DO2 illustration for perfusing scenarios at default settings. */
-(function () {
-"use strict";
-function do2(blood,saline=0,plasma=0,hr=75,sat=97,ppv=false,peep=5,dilution=saline){
- const total=Math.max(.1,blood+saline+plasma),v=Math.min(1.1,total/6);
- let sv=Math.pow(v,1.6);
- if(ppv){const empty=1-Math.min(1,v/1.1),pen=Math.max(0,Math.min(1,(empty-.12)/.88))*.35*(1+Math.max(0,Math.min(1,(peep-5)/10))*.5);sv*=Math.max(.25,1-pen);}
- let rate=Math.max(.3,Math.min(1.35,1+(hr/75-1)*.4));
- if(hr>150){const raw=1-Math.max(0,Math.min(1,(hr-150)/70))*.55;rate*=1-(1-raw)*(1-Math.min(1,v));}
- return {sv,co:sv*rate,hb:Math.min(1,blood/Math.max(.1,blood+dilution+plasma)),do2:Math.min(1,blood/Math.max(.1,blood+dilution+plasma))*(sat/100)*sv*rate/.97};
-}
-window.ACMEWiki.calculateDO2 = function(v) {
- if (!v || !["blood","saline","plasma","heartRate","saturation","peep"].every(k => Number.isFinite(v[k])) || v.blood < .1 || v.blood > 6.6 || v.saline < 0 || v.saline > 6 || v.plasma < 0 || v.plasma > 6 || v.heartRate < 20 || v.heartRate > 220 || v.saturation < 1 || v.saturation > 100 || v.peep < 0 || v.peep > 20 || !["none","bvm","vent"].includes(v.support)) return null;
- return do2(v.blood,v.saline,v.plasma,v.heartRate,v.saturation,v.support!=="none",v.support==="vent"?v.peep:5);
-};
-const form=document.querySelector("[data-do2-calculator]");
-if (!form) return;
-const keys=["blood","saline","plasma","heartRate","saturation","peep"], labels={sv:"sv",co:"co",hb:"hb",delivery:"do2"};
-function update(){
- const values={support:form.elements.namedItem("support").value};
- let empty=false;
- for(const key of keys){const field=form.elements.namedItem(key);if(field.value.trim()==="")empty=true;values[key]=Number(field.value);}
- const result=empty || !form.checkValidity()?null:window.ACMEWiki.calculateDO2(values);
- const error=form.querySelector('[data-do2-result="error"]');error.hidden=!!result;error.textContent=result?"":"Enter a valid value in each field to calculate delivery.";
- for(const [label,key] of Object.entries(labels))form.querySelector('[data-do2-result="'+label+'"]').textContent=result?new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(result[key]*100)+"%":"Unavailable";
-}
-form.addEventListener("input",update);form.addEventListener("change",update);form.addEventListener("submit",e=>{e.preventDefault();update();});update();
-})();
-
-
-(function inspectCharts() {
-  "use strict";
-  const api = window.ACMEWiki;
-  const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
-  function medicationEffect(t,peak,hold,duration,route,halfLife=0,episode="") {
-    if (![t,peak,hold,duration].every(Number.isFinite) || peak<=0 || hold<0 ||
-        duration<=peak+hold || !["iv","im"].includes(route)) return null;
-    if(t<0) return 0;
-    if(episode==="adenosine") return t>=15 ? 0 : t<1 ? t : t<2 ? 1 : 2**(-(t-2)/2);
-    if(halfLife>0 && t>=peak+hold) {
-      const fraction=2**(-(t-peak-hold)/halfLife);
-      return fraction<.001 ? 0 : fraction;
-    }
-    if(t>=duration) return 0;
-    if(t>peak && t<peak+hold) return 1;
-    const elapsed=t-peak-hold, elimination=duration-peak-hold;
-    const value=t>peak+hold
-      ? route==="im" ? 1-(elapsed/elimination)**2 : Math.cos(elapsed/(elimination/3.1))/2+.5
-      : route==="im" ? 1.1**(t-peak) : Math.sin(t/(2*peak/3.113));
-    return clamp(value,0,1);
-  }
-  api.medicationEffect = medicationEffect;
-  const pretty=(v,d=2)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:d}).format(v);
-  // Keep the inspection markers readable as SVG charts shrink on phones.
-  api.sizeChartMarkers=(svg,dots)=>{
-    const matrix=svg.getScreenCTM();
-    const scale=matrix?Math.hypot(matrix.a,matrix.b):1;
-    const radius=5.5/(Number.isFinite(scale)&&scale>0?scale:1);
-    dots.forEach(dot=>{
-      dot.setAttribute("r",radius);
-      dot.setAttribute("stroke","#f2e8d2");
-      dot.setAttribute("vector-effect","non-scaling-stroke");
-    });
-  };
-  const configs={
-    "hemorrhage-delivery":{min:0,max:50,ymax:125,label:"Blood loss",unit:"%",names:["SV / DO₂ at HR 75","DO₂ at HR 120"],
-      values:x=>[100*(1-x/100)**1.6,124*(1-x/100)**1.6]},
-    "pressure-bleeding":{min:0,max:160,ymax:2,label:"MAP",unit:"mmHg",names:["Active bleeding multiplier"],
-      values:x=>[x<=0?1:clamp(x/70,.55,2)],valueUnit:"×"},
-    "ppv-delivery":{min:0,max:50,ymax:150,label:"Blood loss",unit:"%",names:["No PPV","PPV, PEEP 5","PPV, PEEP 15"],
-      values:x=>["none","bvm","vent"].map(support=>100*api.calculateDO2({blood:6*(1-x/100),saline:0,plasma:0,heartRate:130,saturation:97,peep:15,support}).do2)},
-    "poiseuille-radius":{min:50,max:100,ymax:100,label:"Relative radius",unit:"%",names:["Ideal relative flow"],
-      values:x=>[100*(x/100)**4]},
-    "altitude-pressure-gas":{min:0,max:10000,ymax:160,label:"Corrected altitude",unit:"ft",names:["Ambient pressure","Ideal closed gas volume"],
-      values:x=>{const p=(1-2.25577e-5*x*.3048)**5.25588;return[100*p,100/p];}}
-  };
-  api.chartValues=(id,x)=>configs[id]&&Number.isFinite(x)&&x>=configs[id].min&&x<=configs[id].max ? configs[id].values(x) : null;
-  api.statsChart = key => configs[key];
-  let serial=0;
-  document.querySelectorAll(".med-curve,.physiology-chart").forEach(figure=>{
-    if (figure.closest('.nerd-stats')) return;
-    const med=figure.classList.contains("med-curve"), svg=figure.querySelector("svg");
-    if(!svg)return;
-    const cfg=med?{min:0,max:Number(figure.dataset.duration),ymax:100,label:"Time since delivery",unit:"s",names:["Relative game effect"],
-      values:t=>[100*medicationEffect(t,Number(figure.dataset.peak),Number(figure.dataset.hold),Number(figure.dataset.duration),figure.dataset.route,Number(figure.dataset.halfLife||0),figure.dataset.episode)]}:configs[figure.dataset.chart];
-    if(!cfg || !Number.isFinite(cfg.max))return;
-    const left=med?68:72,right=med?690:672,bottom=med?184:238,top=med?40:64;
-    const lines=Array.from(svg.querySelectorAll("polyline"));
-    if(lines.length!==cfg.names.length)return;
-    const ns="http://www.w3.org/2000/svg", group=document.createElementNS(ns,"g");
-    group.setAttribute("class","chart-cursor");group.setAttribute("aria-hidden","true");group.style.display="none";
-    const guide=document.createElementNS(ns,"line");
-    for(const [k,v] of Object.entries({y1:top,y2:bottom,stroke:"#bdcbd9","stroke-dasharray":"3 4","stroke-width":1}))guide.setAttribute(k,v);
-    group.append(guide);
-    const dots=lines.map(line=>{
-      const dot=document.createElementNS(ns,"circle");
-      for(const[k,v]of Object.entries({r:5.5,fill:line.getAttribute("stroke"),stroke:"#f2e8d2","stroke-width":2}))dot.setAttribute(k,v);
-      group.append(dot);return dot;
-    });
-
-    const bubble=document.createElementNS(ns,"g"),box=document.createElementNS(ns,"rect");
-    const bubbleWidth=270,bubbleHeight=med?68:20+cfg.names.length*18;
-    for(const[k,v]of Object.entries({width:bubbleWidth,height:bubbleHeight,rx:5,fill:"#111c29",stroke:"#8ac3fb","stroke-width":1}))box.setAttribute(k,v);
-    bubble.append(box);
-    const bubbleText=document.createElementNS(ns,"text");
-    for(const[k,v]of Object.entries({x:10,y:18,fill:"#f2e8d2","font-size":13}))bubbleText.setAttribute(k,v);
-    bubble.append(bubbleText);group.append(bubble);
-    // Draw every curve marker above the readout box on charts with several lines.
-    dots.forEach(dot=>group.append(dot));
-    svg.append(group);svg.classList.add("chart-interactive");
-    const panel=document.createElement("div");panel.className="chart-inspector";panel.dataset.noGlossary="";
-    const label=document.createElement("label"),input=document.createElement("input"),readout=document.createElement("output");
-    input.id="chart-input-"+(++serial);input.type="number";input.min=cfg.min;input.max=cfg.max;input.step="any";
-    input.value=cfg.min;label.htmlFor=input.id;label.append(document.createTextNode(cfg.label+" ("+cfg.unit+")"),input);
-    readout.id="chart-readout-"+serial;readout.className="chart-readout";readout.setAttribute("aria-live","off");input.setAttribute("aria-describedby",readout.id);
-    panel.append(label,readout);figure.insertBefore(panel,figure.querySelector("figcaption"));
-    function render(x,fromPointer=false,initial=false){
-      if(!Number.isFinite(x)||x<cfg.min||x>cfg.max){group.style.display="none";readout.textContent="Enter a value from "+cfg.min+" to "+cfg.max+" "+cfg.unit+".";return;}
-      const values=cfg.values(x),px=left+(x-cfg.min)/(cfg.max-cfg.min)*(right-left);
-      guide.setAttribute("x1",px);guide.setAttribute("x2",px);
-      values.forEach((v,i)=>{dots[i].setAttribute("cx",px);dots[i].setAttribute("cy",bottom-v/cfg.ymax*(bottom-top));});
-      // The pointer marker is hidden at startup. Measuring every invisible
-      // plot would force layout for each medication before the first paint.
-      if(!initial)api.sizeChartMarkers(svg,dots);
-      group.style.display=initial?"none":"";
-      if(fromPointer)input.value=String(Number(x.toFixed(med?3:2)));
-      readout.replaceChildren();
-      const row=(label,value)=>{const span=document.createElement("span"),strong=document.createElement("strong");strong.textContent=label+": ";span.append(strong,document.createTextNode(value));readout.append(span);};
-      const measure=pretty(x,3)+(med?"":" ")+cfg.unit;
-      const minutes=Math.floor(x/60), remain=x%60;
-      const elapsed=minutes+(minutes===1?"min":"mins")+(remain?" "+pretty(remain,3)+"s":"");
-      row(cfg.label,measure+(med&&minutes?" ("+elapsed+")":""));
-      if(med)row("Delivered reference dose",figure.dataset.dose);
-
-      values.forEach((v,i)=>row(cfg.names[i],pretty(v,3)+(cfg.valueUnit||"%")));
-      const bubbleLines=[cfg.label+": "+measure];
-      if(med)bubbleLines.push("Dose: "+figure.dataset.dose);
-      values.forEach((v,i)=>bubbleLines.push((med?"Effect":cfg.names[i])+": "+pretty(v,3)+(cfg.valueUnit||"%")));
-      bubbleText.replaceChildren();
-      bubbleLines.forEach((line,i)=>{const t=document.createElementNS(ns,"tspan");t.setAttribute("x",10);t.setAttribute("dy",i?18:0);t.textContent=line;bubbleText.append(t);});
-      const by=clamp(bottom-values[0]/cfg.ymax*(bottom-top)-bubbleHeight-8,top,bottom-bubbleHeight);
-      bubble.setAttribute("transform","translate("+(px+bubbleWidth+14<right?px+12:Math.max(left,px-bubbleWidth-12))+","+by+")");
-    }
-    input.addEventListener("input",()=>render(input.value.trim()===""?NaN:Number(input.value)));
-    input.addEventListener("keydown",event=>{
-      const steps={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1};
-      if(event.key in steps){event.preventDefault();input.value=clamp(Number(input.value)+steps[event.key]*(event.shiftKey?10:1),cfg.min,cfg.max);render(Number(input.value));}
-      if(event.key==="Home"||event.key==="End"){event.preventDefault();input.value=event.key==="Home"?cfg.min:cfg.max;render(Number(input.value));}
-    });
-    function locate(event){
-      const matrix=svg.getScreenCTM();if(!matrix)return;
-      const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
-      const local=point.matrixTransform(matrix.inverse());
-      const fraction=clamp((local.x-left)/(right-left),0,1);
-      render(cfg.min+fraction*(cfg.max-cfg.min),true);
-    }
-    svg.addEventListener("pointermove",locate);
-    svg.addEventListener("pointerdown",locate);
-    svg.addEventListener("pointerleave",event=>{if(event.pointerType!=="touch")group.style.display="none";});
-    input.addEventListener("focus",()=>render(input.value.trim()===""?NaN:Number(input.value)));
-    render(cfg.min,false,true);
-  });
-})();
-
-(function linkGlossary(){
-  "use strict";
-  const aliases={
-    "AAJT":"aajt-s","HPMK":"hpmk",
-    "SVR":"svr","systemic resistance":"svr","hemoglobin":"haemoglobin","haemoglobin":"haemoglobin",
-    "DO2":"oxygen-delivery","DO₂":"oxygen-delivery","SpO₂":"spo2","EtCO₂":"etco2","FiO₂":"fio2","PaCO₂":"paco2","PaO₂":"pao2",
-    "SV":"stroke-volume","CO":"cardiac-output","HR":"heart-rate","BPM":"bpm",
-    "intramuscular":"im","intravenous":"iv","intraosseous":"io","EJ":"ej",
-    "AFib":"afib","AF":"afib","atrial fibrillation":"afib","AV-nodal":"av-node","AV nodal":"av-node","AV node":"av-node","AV-nodal slowing":"av-node","AV nodal slowing":"av-node",
-    "supraventricular tachycardia":"svt","ventricular tachycardia":"vt","ventricular fibrillation":"vf","pulseless electrical activity":"pea",
-    "QT prolongation":"qt","prolonged QT":"qt","QT":"qt","QRS":"qrs","R-R":"rr-interval","P-QRS-T":"ecg",
-    "systolic":"systolic","diastolic":"diastolic","ventricular":"ventricle","ventricles":"ventricle","atrial":"atrium","atria":"atrium","arteriolar":"arteriole","arterioles":"arteriole",
-    "hypocalcemia":"hypocalcaemia","hypocalcemic":"hypocalcaemia","hypocalcaemic":"hypocalcaemia",
-    "hypokalemia":"hypokalemia","hypokalaemia":"hypokalemia","hyperkalemia":"hyperkalaemia","hypernatremia":"hypernatraemia",
-    "hypovolemia":"hypovolaemia","hypovolemic":"hypovolaemia","hypovolaemic":"hypovolaemia",
-    "haemorrhage":"hemorrhage","hemorrhaged":"hemorrhage","haemorrhaged":"hemorrhage","hemorrhaging":"hemorrhage",
-    "haemodilution":"hemodilution","haematocrit":"hematocrit","haemostasis":"hemostasis","clotting":"coagulation",
-    "hypoxemic":"hypoxemia","hypoxaemia":"hypoxemia","hypoxic":"hypoxia","ischemic":"ischemia","ischaemia":"ischemia",
-    "diaphoretic":"diaphoretic","cyanotic":"cyanosis","obtunded":"obtundation","obtundation":"obtundation",
-    "tachypneic":"tachypnea","tachypnoea":"tachypnea","bradypneic":"bradypnea","apneic":"apnea","apnoea":"apnea",
-    "agonal":"agonal","jaundiced":"jaundice","pinpoint":"miosis","mottling":"mottled",
-    "arterial oxygen content":"oxygen-delivery","ionized calcium":"ionised-calcium",
-    "coronary perfusion pressure":"coronary-perfusion","cerebral perfusion pressure":"cpp","intracranial pressure":"icp",
-    "mean arterial pressure":"map","tidal volumes":"tidal-volume","VTi":"vti","VTe":"vte","MV":"minute-ventilation","RR":"respiratory-rate",
-    "positive pressure ventilation":"ppv","positive-pressure ventilation":"ppv","bag valve mask":"bvm","bagging":"bvm",
-    "end-tidal carbon dioxide":"etco2","end tidal carbon dioxide":"etco2","intubate":"intubation","intubated":"intubation","auscultate":"auscultation","auscultating":"auscultation",
-    "tachyarrhythmias":"tachyarrhythmia","arrhythmias":"arrhythmia","anticoagulation":"anticoagulation",
-    "repolarization":"repolarisation","afterdepolarization":"afterdepolarisation","torsades":"torsades",
-    "pressors":"pressor","vasopressor":"pressor","vasopressors":"pressor","catecholamines":"catecholamine",
-    "inotropy":"contractility","chronotropic":"chronotropy","titration":"titrate","titrated":"titrate",
-    "analgesic":"analgesia","analgesics":"analgesia","sedative":"sedation","sedatives":"sedation","sedated":"sedation",
-    "hypnosis":"hypnosis","neuromuscular blockade":"neuromuscular-blocker","paralysis":"paralysis",
-    "opioids":"opioid","benzodiazepines":"benzodiazepine","antiarrhythmics":"antiarrhythmic",
-    "vesicants":"vesicant","crystalloids":"crystalloid","colloids":"colloid","antifibrinolytics":"antifibrinolytic",
-    "diuresis":"diuresis","diuretic":"diuresis","contraindications":"contraindication","patent":"patency",
-    "occluded":"occlusion","extravasated":"extravasation","infiltrated":"infiltration",
-    "Semi-Fowler’s":"semi-fowlers","Semi-Fowler's":"semi-fowlers","Fowler’s":"fowlers","Fowler's":"fowlers",
-    "Boyle’s law":"boyles-law","Boyle's law":"boyles-law","Dalton’s law":"daltons-law","Henry’s law":"henrys-law",
-    "Frank–Starling":"frank-starling","Frank Starling":"frank-starling","Poiseuille":"poiseuille","Poiseuille's law":"poiseuille",
-    "Breacher's syndrome":"breachers-syndrome","Breacher’s syndrome":"breachers-syndrome",
-    "paracetamol":"paracetamol","laminar":"laminar","turbulent":"turbulent","barometric":"barometric","Newtonian":"newtonian"
-  };
-  const entries=new Map();
-  function add(label,slug){
-    if(!TERMS[slug]||!label)return;
-    entries.set(label.toLowerCase(),{slug,exact:/^[A-Z][A-Z0-9₂]*$/.test(label)?label:null});
-  }
-  Object.entries(TERMS).forEach(([slug,value])=>{add(value[0],slug);const short=value[0].match(/^(.+?) \(([A-Za-z0-9]+)\)$/);if(short){add(short[1],slug);add(short[2],slug);}});
-  Object.entries(aliases).forEach(([label,slug])=>add(label,slug));
-  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  // Glossary shortcuts split sentences into text nodes. Put the original
-  // nodes back before translating and find the terms again in the new copy.
-  const shortcuts=new Map();
-  function restore(){
-    for(const [original,parts] of shortcuts){
-      const [first,...rest]=parts;
-      if(!first.isConnected || rest.some(n=>n.parentNode!==first.parentNode))continue;
-      first.replaceWith(original);
-      rest.forEach(n=>n.remove());
-    }
-    shortcuts.clear();
-  }
-  function link(translate=text=>text){
-    const entries=new Map(english);
-    const localize=(label,slug)=>{
-      const local=translate(label);
-      if(local!==label && local.length>1 && !entries.has(local.toLowerCase())){
-        entries.set(local.toLowerCase(),{slug,exact:null});
-      }
-    };
-    for(const [slug,[label]] of Object.entries(TERMS))localize(label,slug);
-    for(const [label,{slug}] of english)localize(label,slug);
-    const pattern=new RegExp("(?<![\\p{L}\\p{N}])("+Array.from(entries.keys()).sort((a,b)=>b.length-a.length).map(escape).join("|")+")(?![\\p{L}\\p{N}])","giu");
-    const root=document.getElementById("mainContent");if(!root)return;
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
-      acceptNode(node){
-        const p=node.parentElement;
-        return p&&!p.closest("h1,h2,h3,h4,h5,h6,kbd,label,figcaption,.dn,.step-count,.reading-label,.source-note,.med-vial,a,button,summary,script,style,svg,code,pre,input,select,textarea,option,nav,footer,.gl,.glist,[data-no-glossary]")
-          &&node.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
-      }
-    });
-    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-    // Each section or medication card needs just one shortcut per definition.
-    const definitions=new WeakMap();
-    nodes.forEach(node=>{
-      const scope=node.parentElement.closest(".drug,.sec,article,details")||root;
-      if(!definitions.has(scope))definitions.set(scope,new Set());
-      const seen=definitions.get(scope);
-      const text=node.textContent;pattern.lastIndex=0;
-      const matches=Array.from(text.matchAll(pattern)).filter(m=>{const e=entries.get(m[0].toLowerCase());if(seen.has(e.slug)||(e.exact&&e.exact!==m[0]))return false;seen.add(e.slug);return true;});
-      if(!matches.length)return;
-      const fragment=document.createDocumentFragment();let at=0;
-      for(const m of matches){
-        fragment.append(document.createTextNode(text.slice(at,m.index)));
-        const term=document.createElement("span");term.className="gl";term.dataset.t=entries.get(m[0].toLowerCase()).slug;
-        term.setAttribute("role","button");term.tabIndex=0;term.setAttribute("aria-label",translate("Define")+" "+m[0]);term.setAttribute("aria-haspopup","dialog");
-        term.textContent=m[0];fragment.append(term);at=m.index+m[0].length;
-      }
-      fragment.append(document.createTextNode(text.slice(at)));shortcuts.set(node,[...fragment.childNodes]);
-      node.replaceWith(fragment);
-    });
-  }
-  const english=entries;
-  window.WikiGlossary={restore,link};
-  link();
-  document.addEventListener("keydown",event=>{
-    if(event.target.matches('.gl[role="button"]')&&["Enter"," "].includes(event.key)){event.preventDefault();event.target.click();}
-  });
-})();
-
-/* Timed visual procedure guide. Stages remain available without JavaScript. */
-(function () {
-  'use strict';
-  document.querySelectorAll('[data-slideshow]').forEach(root => {
-    if (root.classList.contains('is-enhanced')) return;
-    const slides = [...root.querySelectorAll('[data-slide]')];
-    const select = root.querySelector('[data-slide-select]');
-    const previous = root.querySelector('[data-slide-prev]');
-    const next = root.querySelector('[data-slide-next]');
-    const all = root.querySelector('[data-slide-all]');
-    const play = root.querySelector('[data-slide-play]');
-    const status = root.querySelector('[data-slide-status]');
-    const progress = root.querySelector('[data-slide-progress]');
-    if (!slides.length || !select || !play) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const frames = slides.map(slide => [...slide.querySelectorAll('[data-motion-frame]')]);
-    // Buffer the original motion frames before a fast sequence starts.
-    frames.flat().forEach(frame => { frame.loading = 'eager'; });
-    const seek = root.querySelector('.iv-seek');
-    const slider = seek.querySelector('input');
-    const position = seek.querySelector('output');
-    const stills = slides.map(slide => [...slide.querySelectorAll('.iv-art img')]);
-    const timeline = stills.flatMap((group, scene) => group.map((_, frame) => ({scene, frame})));
-    const start = slides.map((_, i) => timeline.findIndex(item => item.scene === i));
-    slider.max = timeline.length - 1;
-    let inspected = null, lastFrame = -1;
-    const FRAME_TIME = 220, END_HOLD = 900;
-    let index = 0, paused = reduced.matches, showAll = false, inView = false;
-    let elapsed = 0, lastTick = 0, animation = 0, fadeTimer;
-    const duration = () => Number(slides[index].dataset.duration) || 7000;
-    const canRun = () => !paused && !showAll && inView && !document.hidden;
-
-    // One clock drives the scene, its animation and the progress line. Pausing
-    // preserves elapsed time, including when the guide leaves the viewport.
-    function render() {
-      if (progress) progress.style.transform = 'scaleX(' + Math.min(1, elapsed / duration()) + ')';
-      const group = frames[index];
-
-      const cycle = FRAME_TIME * (group.length - 1) + END_HOLD;
-      const current = inspected ?? (!group.length || reduced.matches ? 0 :
-        Math.min(group.length - 1, Math.floor((elapsed % cycle) / FRAME_TIME)));
-      const n = start[index] + current;
-      if (lastFrame !== n) {
-        lastFrame = n;
-        slider.value = n;
-        position.textContent = (n + 1) + ' / ' + timeline.length;
-        slider.setAttribute('aria-valuetext', select.options[index].text + ', frame ' + (n + 1) + ' of ' + timeline.length);
-      }
-      group.forEach((frame, i) => frame.classList.toggle('frame-active', i === current));
-    }
-    function stopClock() {
-      if (animation) {
-        elapsed = Math.min(duration(), elapsed + performance.now() - lastTick);
-        cancelAnimationFrame(animation);
-        animation = 0;
-        render();
-      }
-    }
-    function tick(now) {
-      animation = 0;
-      if (!canRun()) return;
-      elapsed += now - lastTick;
-      lastTick = now;
-      if (elapsed >= duration()) {
-        change(index + 1, false, elapsed - duration());
-        return;
-      }
-      render();
-      animation = requestAnimationFrame(tick);
-    }
-    function schedule() {
-      stopClock();
-      root.classList.toggle('slideshow-running', canRun());
-      if (!canRun()) return;
-      lastTick = performance.now();
-      animation = requestAnimationFrame(tick);
-    }
-    function controls(announce = false) {
-      seek.hidden = showAll;
-      select.value = String(index);
-      select.disabled = showAll;
-      previous.disabled = showAll;
-      next.disabled = showAll;
-      all.setAttribute('aria-pressed', String(showAll));
-      all.textContent = showAll ? 'Show one stage' : 'Show all stages';
-      play.disabled = showAll;
-      play.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
-      play.setAttribute('aria-pressed', String(!paused));
-      status.setAttribute('aria-live', announce ? 'polite' : 'off');
-      status.textContent = showAll ? 'All ' + slides.length + ' stages shown.' :
-        'Stage ' + (index + 1) + ' of ' + slides.length + ': ' + slides[index].querySelector('h3,h4').textContent;
-    }
-    function change(value, manual = true, carry = 0, frame = null) {
-      clearTimeout(fadeTimer);
-      stopClock();
-      inspected = frame;
-      const old = slides[index];
-      index = (value + slides.length) % slides.length;
-      elapsed = Math.max(0, carry);
-      const current = slides[index];
-      slides.forEach(slide => {
-        slide.hidden = slide !== current;
-        slide.inert = slide !== current;
-        slide.classList.remove('slide-active', 'slide-leaving');
-        slide.removeAttribute('aria-hidden');
-      });
-      frames[index].forEach((frame, i) => frame.classList.toggle('frame-active', i === 0));
-      if (old !== current && !reduced.matches && frame === null) {
-        old.hidden = false;
-        old.classList.add('slide-leaving');
-        old.setAttribute('aria-hidden', 'true');
-        void current.offsetWidth;
-        current.classList.add('slide-active');
-        fadeTimer = setTimeout(() => {
-          if (old !== slides[index]) old.hidden = true;
-          old.classList.remove('slide-leaving');
-        }, 320);
-      } else current.classList.add('slide-active');
-      controls(manual);
-      render();
-      schedule();
-      window.dispatchEvent(new Event('scroll'));
-    }
-    slider.addEventListener('input', () => {
-      const {scene, frame} = timeline[slider.valueAsNumber];
-      paused = true;
-      change(scene, false, frame * FRAME_TIME, frame);
-    });
-    previous.addEventListener('click', () => change(index - 1));
-    next.addEventListener('click', () => change(index + 1));
-    select.addEventListener('change', () => change(Number(select.value)));
-    play.addEventListener('click', () => { paused = !paused; inspected = null; controls(true); schedule(); });
-    all.addEventListener('click', () => {
-      showAll = !showAll;
-      stopClock();
-      clearTimeout(fadeTimer);
-      root.classList.toggle('show-all', showAll);
-      if (showAll) {
-        root.classList.remove('slideshow-running');
-        slides.forEach(slide => {
-          slide.hidden = false;
-          slide.inert = false;
-          slide.classList.add('slide-active');
-          slide.classList.remove('slide-leaving');
-          slide.removeAttribute('aria-hidden');
-        });
-        controls(true);
-      } else change(index);
-      window.dispatchEvent(new Event('scroll'));
-    });
-    root.addEventListener('keydown', event => {
-      if (showAll || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-          /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable) return;
-      const keys = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
-      if (!Object.prototype.hasOwnProperty.call(keys, event.key)) return;
-      event.preventDefault();
-      change(keys[event.key]);
-    });
-    document.addEventListener('visibilitychange', schedule);
-    reduced.addEventListener('change', () => {
-      if (reduced.matches) paused = true;
-      controls();
-      schedule();
-    });
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries => {
-        inView = entries[0].isIntersecting;
-        schedule();
-      }, { threshold: 0.1 });
-      observer.observe(root);
-    } else inView = true;
-    root.classList.add('is-enhanced');
-    root.querySelector('[data-slide-controls]').hidden = false;
-    root.querySelector('[data-slide-hint]').hidden = false;
-    function linkedStage() {
-      const target = slides.findIndex(slide => '#' + slide.getAttribute('aria-labelledby') === location.hash);
-      if (target < 0) return false;
-      if (showAll) all.click();
-      paused = true;
-      change(target, false);
-      root.scrollIntoView({block: 'center'});
-      return true;
-    }
-    window.addEventListener('hashchange', linkedStage);
-    if (!linkedStage()) change(0, false);
-  });
-})();
-
-/* Readouts for the remaining reference charts. The plotted values and phase
-   boundaries come from their SVG labels and paths, not an additional model. */
-(function enhanceReferenceCharts() {
-  "use strict";
-  const ns = "http://www.w3.org/2000/svg";
-  const api = window.ACMEWiki = window.ACMEWiki || {};
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const pretty = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
-  let serial = 0;
-
-  function element(tag, attrs) {
-    const node = document.createElementNS(ns, tag);
-    Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
-    return node;
-  }
-
-  function makeInspector(svg, labelText, options) {
-    const figure = svg.closest("figure");
-    if (!figure || svg.classList.contains("chart-interactive")) return null;
-    const id = "reference-chart-" + (++serial);
-    const panel = document.createElement("div");
-    panel.className = "chart-inspector";
-    panel.dataset.noGlossary = "";
-    const label = document.createElement("label");
-    const control = document.createElement(options ? "select" : "input");
-    control.id = id;
-    if (options) options.forEach((text, index) => {
-      const option = document.createElement("option");
-      option.value = index;
-      option.textContent = text;
-      control.append(option);
-    });
-    label.htmlFor = id;
-    label.append(document.createTextNode(labelText), control);
-    const readout = document.createElement("output");
-    readout.id = id + "-readout";
-    readout.className = "chart-readout";
-    readout.setAttribute("aria-live", "off");
-    control.setAttribute("aria-describedby", readout.id);
-    panel.append(label, readout);
-    figure.insertBefore(panel, figure.querySelector("figcaption"));
-
-    const group = element("g", { class: "chart-cursor", "aria-hidden": "true" });
-    group.style.pointerEvents = "none";
-    const guide = element("line", { stroke: "#a8b8c5", "stroke-dasharray": "3 4", "stroke-width": 1 });
-    group.append(guide);
-    const bubble = element("g");
-    const box = element("rect", { width: 290, height: 68, rx: 5, fill: "#111c29", stroke: "#667685", "stroke-width": 1 });
-    const text = element("text", { x: 10, y: 19, fill: "#f2e8d2", "font-size": 14 });
-    bubble.append(box, text);
-    group.append(bubble);
-    svg.append(group);
-    svg.classList.add("chart-interactive");
-    svg.dataset.extraReadout = "";
-
-    function update(rows, points, bounds) {
-      readout.replaceChildren();
-      rows.forEach(([name, value]) => {
-        const row = document.createElement("span");
-        const strong = document.createElement("strong");
-        strong.textContent = name + ": ";
-        row.append(strong, document.createTextNode(value));
-        readout.append(row);
-      });
-      group.querySelectorAll("circle").forEach(node => node.remove());
-      points.forEach(point => group.append(element("circle", {
-        cx: point.x, cy: point.y, r: 5.5, fill: point.color || "#edbd58", stroke: "#f2e8d2", "stroke-width": 2
-      })));
-      api.sizeChartMarkers(svg, Array.from(group.querySelectorAll("circle")));
-      const first = points[0];
-      guide.setAttribute("x1", first.x);
-      guide.setAttribute("x2", first.x);
-      guide.setAttribute("y1", bounds.top);
-      guide.setAttribute("y2", bounds.bottom);
-      const height = 14 + rows.length * 19;
-      box.setAttribute("height", height);
-      text.replaceChildren();
-      rows.forEach(([name, value], index) => {
-        const line = element("tspan", { x: 10, dy: index ? 19 : 0 });
-        line.textContent = name + ": " + value;
-        text.append(line);
-      });
-      const x = first.x + 306 <= bounds.right
-        ? first.x + 16 : Math.max(bounds.left, first.x - 306);
-      const y = clamp(first.y - height - 12, bounds.top, bounds.bottom - height);
-      bubble.setAttribute("transform", "translate(" + x + "," + y + ")");
-      group.style.display = "";
-    }
-    function locate(event, callback) {
-      const matrix = svg.getScreenCTM();
-      if (!matrix) return;
-      const point = svg.createSVGPoint();
-      point.x = event.clientX;
-      point.y = event.clientY;
-      let local;
-      try { local = point.matrixTransform(matrix.inverse()); } catch (_) { return; }
-      callback(local);
-    }
-    function bind(render, pointer) {
-      control.addEventListener("input", () => render());
-      control.addEventListener("change", () => render());
-      control.addEventListener("focus", () => render());
-      svg.addEventListener("pointermove", event => locate(event, pointer));
-      svg.addEventListener("pointerdown", event => locate(event, pointer));
-      svg.addEventListener("pointerleave", event => { if (event.pointerType !== "touch") group.style.display = "none"; });
-      render();
-      group.style.display = "none";
-    }
-    return { control, readout, group, update, bind };
-  }
-
-  function enhanceCapacity() {
-    const svg = document.getElementById("gauge-title")?.closest("svg");
-    if (!svg) return;
-    // The labels are the authoritative displayed capacities. Bar widths are
-    // rounded, so use each rectangle only to position its highlight.
-    const labels = Array.from(svg.querySelectorAll("text"));
-    const bars = Array.from(svg.querySelectorAll("rect"));
-    const choices = bars.map(bar => {
-      const y = Number(bar.getAttribute("y"));
-      const row = labels.filter(label => Math.abs(Number(label.getAttribute("y")) - y - 19) < 1);
-      return { bar, name: row.find(label => Number(label.getAttribute("x")) === 0)?.textContent,
-        value: Number(row.find(label => Number(label.getAttribute("x")) === 520)?.textContent) };
-    });
-    if (choices.length !== 6 || choices.some(choice => !choice.name || !Number.isFinite(choice.value))) return;
-    const view = makeInspector(svg, "Access type", choices.map(choice => choice.name));
-    if (!view) return;
-    function render() {
-      const choice = choices[Number(view.control.value)];
-      if (!choice) return;
-      const x = Number(choice.bar.getAttribute("x")) + Number(choice.bar.getAttribute("width"));
-      const y = Number(choice.bar.getAttribute("y")) + Number(choice.bar.getAttribute("height")) / 2;
-      view.update([["Access", choice.name], ["Base capacity", pretty(choice.value) + " mL/min"]],
-        [{ x, y, color: "#55a9fa" }], { left: 110, right: 690, top: 35, bottom: 305 });
-    }
-    view.bind(render, point => {
-      let index = 0;
-      let distance = Infinity;
-      choices.forEach((choice, i) => {
-        const center = Number(choice.bar.getAttribute("y")) + Number(choice.bar.getAttribute("height")) / 2;
-        if (Math.abs(center - point.y) < distance) { index = i; distance = Math.abs(center - point.y); }
-      });
-      view.control.value = index;
-      render();
-    });
-  }
-
-  function enhanceFluidConversion() {
-    const svg = document.getElementById("fluid-graph-title")?.closest("svg");
-    if (!svg) return;
-    const view = makeInspector(svg, "Time after fluid is present (min)");
-    if (!view) return;
-    const input = view.control;
-    Object.assign(input, { type: "number", min: "0", max: "25", step: "any", value: "0" });
-    // Labelled chart rates: 180 mL/min plasma, 42 mL/min crystalloid.
-    // Both start with 1,000 mL present, without losses or a capacity limit.
-    const values = minutes => [Math.min(1000, 180 * minutes), Math.min(1000, 42 * minutes)];
-    api.fluidConversionValues = minutes => Number.isFinite(minutes) && minutes >= 0 && minutes <= 25 ? values(minutes) : null;
-    function render() {
-      const minutes = input.value.trim() === "" ? NaN : Number(input.value);
-      if (!Number.isFinite(minutes) || minutes < 0 || minutes > 25) {
-        view.group.style.display = "none";
-        view.readout.textContent = "Enter a time from 0 to 25 minutes.";
-        return;
-      }
-      const converted = values(minutes);
-      const x = 65 + minutes / 25 * 605;
-      view.update([["Time", pretty(minutes) + " min"], ["Plasma", pretty(converted[0]) + " mL"],
-        ["Saline", pretty(converted[1]) + " mL"]], converted.map((volume, index) => ({
-          x, y: 260 - volume / 1000 * 220, color: ["#55a9fa", "#e5be73"][index]
-        })), { left: 65, right: 680, top: 35, bottom: 260 });
-    }
-    input.addEventListener("keydown", event => {
-      const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
-      if (event.key in steps) {
-        event.preventDefault();
-        input.value = clamp(Number(input.value) + steps[event.key] * (event.shiftKey ? 5 : 0.1), 0, 25).toFixed(2);
-        render();
-      } else if (event.key === "Home" || event.key === "End") {
-        event.preventDefault();
-        input.value = event.key === "Home" ? "0" : "25";
-        render();
-      }
-    });
-    view.bind(render, point => {
-      input.value = (clamp((point.x - 65) / 605, 0, 1) * 25).toFixed(2);
-      render();
-    });
-  }
-
-  function enhancePressureSchematic() {
-    const svg = document.querySelector("svg.wavefig");
-    if (!svg) return;
-    const trace = Array.from(svg.querySelectorAll("path")).find(path => path.getAttribute("stroke-width") === "2.6");
-    if (!trace) return;
-    const points = (trace.getAttribute("d").match(/[ML]\s*[-\d.]+[\s,]+[-\d.]+/gi) || []).map(pair =>
-      pair.slice(1).trim().split(/[\s,]+/).map(Number));
-    if (points.length < 2 || points.some(pair => pair.length !== 2 || pair.some(value => !Number.isFinite(value)))) return;
-    // Existing labelled phase boundaries, in SVG coordinates. This figure has
-    // no numeric ticks, so never infer seconds or cmH2O from its artwork.
-    const phases = [
-      { name: "Inspiratory flow", start: 96, end: 246, observation: "Pressure rises toward its peak" },
-      { name: "Inspiratory pause", start: 246, end: 400, observation: "Pressure settles toward a plateau" },
-      { name: "Expiratory flow", start: 400, end: 534, observation: "Pressure falls toward PEEP" },
-      { name: "Expiratory pause", start: 534, end: 600, observation: "Pressure rests near PEEP" },
-      { name: "Next inspiration", start: 600, end: 648, observation: "A new breath begins" }
-    ];
-    const view = makeInspector(svg, "Breath phase (schematic)", phases.map(phase => phase.name));
-    if (!view) return;
-    function render(at) {
-      const phase = phases[Number(view.control.value)];
-      const x = Number.isFinite(at) ? clamp(at, 96, 648) : (phase.start + phase.end) / 2;
-      const next = points.findIndex(point => point[0] >= x);
-      const high = points[Math.max(1, next)];
-      const low = points[Math.max(0, next - 1)];
-      const y = low[1] + (high[1] - low[1]) * (x - low[0]) / (high[0] - low[0]);
-      view.update([["Phase", phase.name]], [{ x, y }], { left: 98, right: 664, top: 50, bottom: 300 });
-      const row = document.createElement("span");
-      row.textContent = phase.observation + ". Shape only; time and pressure are not to scale.";
-      view.readout.append(row);
-    }
-    view.bind(render, point => {
-      const x = clamp(point.x, 96, 648);
-      const index = phases.findIndex(phase => x >= phase.start && x < phase.end);
-      view.control.value = index < 0 ? phases.length - 1 : index;
-      render(x);
-    });
-  }
-
-  enhanceCapacity();
-  enhanceFluidConversion();
-  enhancePressureSchematic();
-})();
-
-/* A short schematic sweep demonstration. The game's suction logic remains the reference. */
-(() => {
-  'use strict';
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('.suction-demo').forEach((demo) => {
-    const path = demo.querySelector('.suction-path');
-    const trace = demo.querySelector('.suction-trace');
-    const tip = demo.querySelector('.suction-tip');
-    const tool = demo.querySelector('.suction-tool');
-    const phase = demo.querySelector('.suction-phase');
-    const toggle = demo.querySelector('[data-suction-toggle]');
-    if (!path || !trace || !tip || !phase || !toggle) return;
-
-    let length;
-    let elapsed = 0;
-    let previousTime = 0;
-    let frame = 0;
-    let visible = !('IntersectionObserver' in window);
-    let paused = false;
-    const cycle = 6500;
-
-    function draw(progress, opacity = 1) {
-      if (length == null) {
-        length = path.getTotalLength();
-        trace.style.strokeDasharray = String(length);
-      }
-      const point = path.getPointAtLength(length * progress);
-      trace.style.strokeDashoffset = String(length * (1 - progress));
-      trace.style.opacity = String(opacity);
-      tip.setAttribute('cx', point.x.toFixed(2));
-      tip.setAttribute('cy', point.y.toFixed(2));
-      tip.style.opacity = String(opacity);
-      if (tool) {
-        tool.setAttribute('x', (point.x - 36.5).toFixed(2));
-        tool.setAttribute('y', (point.y - 3.25).toFixed(2));
-        tool.style.opacity = String(opacity);
-      }
-    }
-
-    function describe(text) {
-      if (phase.textContent !== text) phase.textContent = text;
-    }
-
-    function render() {
-      const t = elapsed % cycle;
-      if (reducedMotion.matches) {
-        draw(1);
-        describe('Sweep side to side from bottom to top, then release and reassess.');
-      } else if (t < 4200) {
-        draw(t / 4200);
-        describe('Sweep from side to side as you move up.');
-      } else if (t < 5200) {
-        draw(1);
-        describe('Pause at the top, release suction and reassess.');
-      } else if (t < 5800) {
-        draw(1, 1 - (t - 5200) / 600);
-        describe('End of example.');
-      } else {
-        draw(0, (t - 5800) / 700);
-        describe('Return to the bottom for the next example.');
-      }
-    }
-
-    function shouldRun() {
-      return visible && !document.hidden && !paused && !reducedMotion.matches;
-    }
-
-    function tick(now) {
-      frame = 0;
-      if (!shouldRun()) return;
-      if (previousTime) elapsed += Math.min(now - previousTime, 100);
-      previousTime = now;
-      render();
-      frame = window.requestAnimationFrame(tick);
-    }
-
-    function sync() {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = 0;
-      previousTime = 0;
-      toggle.hidden = reducedMotion.matches;
-      toggle.textContent = paused ? 'Play sweep' : 'Pause sweep';
-      toggle.setAttribute('aria-pressed', String(paused));
-      if (visible) render();
-      if (shouldRun()) frame = window.requestAnimationFrame(tick);
-    }
-
-    toggle.addEventListener('click', () => { paused = !paused; sync(); });
-    reducedMotion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        sync();
-      }, { threshold: 0.08 }).observe(demo);
-    }
-    sync();
-  });
-
-  // Keep the native playback controls; selecting another sound stops the previous preview.
-  document.querySelectorAll('.sound-card audio').forEach((audio) => {
-    audio.addEventListener('play', () => {
-      document.querySelectorAll('.sound-card audio').forEach((other) => {
-        if (other !== audio) other.pause();
-      });
-    });
-  });
-})();
-
-/* Teaching traces use the four morphology functions in ACM Extended's
-   fn_emmaTick.sqf (21f8694). Selected peak values scale the normalized shape
-   into an illustrative CO2 trace; this is not an EMMA pixel-height conversion,
-   patient physiology calculation or emulation of its averaged numeric readout. */
-(() => {
-  'use strict';
-  const api = window.ACMEWiki = window.ACMEWiki || {};
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const titles = { normal: 'Normal plateau', shark: 'Obstruction / shark fin', cleft: 'Curare cleft', flat: 'Flat trace' };
-
-  function sample({ pattern, peak, rate, severity, time }) {
-    if (!(pattern in titles) || ![peak, rate, severity, time].every(Number.isFinite) ||
-        peak < 5 || peak > 80 || rate < 4 || rate > 60 || severity < 0 || severity > 1 || time < 0) return null;
-    const period = 60 / Math.round(rate);
-    const phase = (time / period) % 1;
-    let value = phase < .05 ? phase / .05 : phase < .40 ? .9 + .1 * ((phase - .05) / .35) :
-      phase < .45 ? 1 - ((phase - .40) / .05) : 0;
-    let label = phase < .05 ? 'Exhaled gas rises' : phase < .40 ? 'Expiratory plateau' :
-      phase < .45 ? 'Inspiratory downstroke' : 'Baseline';
-    if (pattern === 'shark') {
-      const fin = phase < .42 ? (phase / .42) ** .55 : phase < .47 ? (1 - ((phase - .42) / .05)) * .95 : 0;
-      value = value * (1 - severity) + fin * severity;
-      label = phase < .42 ? 'Sloping expiration' : phase < .47 ? 'Inspiratory downstroke' : 'Baseline';
-    } else if (pattern === 'cleft') {
-      const width = .05 + .05 * severity;
-      if (Math.abs(phase - .26) < width) {
-        value *= 1 - (.30 + .45 * severity) * (1 - Math.abs(phase - .26) / width);
-        label = 'Cleft during expiration';
-      }
-    } else if (pattern === 'flat') { value = 0; label = 'No exhaled CO2 waveform'; }
-    return { co2: clamp(value, 0, 1) * peak, phase: label, period };
-  }
-  api.capnographyExample = sample;
-
-  document.querySelectorAll('[data-capnography]').forEach(root => {
-    const svg = root.querySelector('[data-capno-wave]');
-    if (!svg || svg.dataset.capnoReady) return;
-    svg.dataset.capnoReady = 'true';
-    svg.classList.add('chart-interactive');
-    const fields = Object.fromEntries(['pattern', 'peak', 'rate', 'severity'].map(name => [name, root.querySelector('[name="' + name + '"]')]));
-    const input = root.querySelector('#capno-time');
-    const cursor = root.querySelector('[data-capno-cursor]');
-    const guide = root.querySelector('[data-capno-guide]');
-    const dot = root.querySelector('[data-capno-dot]');
-    // Keep a selected sample readable when the column changes width.
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(() => api.sizeChartMarkers(svg, [dot])).observe(svg);
-    }
-    const bubble = root.querySelector('[data-capno-bubble]');
-    const readout = root.querySelector('[data-capno-readout]');
-    const help = root.querySelector('[data-capno-help]');
-    const play = root.querySelector('[data-capno-play]');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const duration = 10.5;
-    const plot = { left: 72, right: 972, top: 36, bottom: 276 };
-    let parameters = { pattern: 'normal', peak: 40, rate: 12, severity: .7 };
-    let playing = false;
-    let inspecting = false;
-    let visible = !('IntersectionObserver' in window);
-    let frame = 0;
-    let previous = 0;
-    let scanTime = 0;
-    let currentValid = true;
-    let pointerShown = false;
-    input.setAttribute('aria-describedby', readout.id);
-    root.querySelector('[data-capno-controls]').hidden = false;
-    root.querySelector('[data-capno-inspector]').hidden = false;
-
-    function row(name, value) {
-      const span = document.createElement('span');
-      const strong = document.createElement('strong');
-      strong.textContent = name + ': ';
-      span.append(strong, document.createTextNode(value));
-      return span;
-    }
-    function inspect(time, updateInput = false) {
-      if (!currentValid || !Number.isFinite(time) || time < 0 || time > duration) {
-        cursor.style.display = 'none';
-        readout.textContent = currentValid ? 'Choose a time from 0 to 10.5 seconds.' : 'Enter valid example settings to inspect the waveform.';
-        return;
-      }
-      const result = sample({ ...parameters, time });
-      const x = plot.left + time / duration * (plot.right - plot.left);
-      const y = plot.bottom - result.co2 / 80 * (plot.bottom - plot.top);
-      guide.setAttribute('x1', x); guide.setAttribute('x2', x);
-      dot.setAttribute('cx', x); dot.setAttribute('cy', y);
-      api.sizeChartMarkers(svg, [dot]);
-      dot.dataset.time = time; dot.dataset.co2 = result.co2;
-      const left = x + 280 <= plot.right ? x + 14 : x - 278;
-      const top = clamp(y - 75, plot.top + 4, plot.bottom - 65);
-      bubble.setAttribute('transform', 'translate(' + clamp(left, plot.left, plot.right - 264) + ',' + top + ')');
-      root.querySelector('[data-capno-bubble-time]').textContent = 'Time: ' + time.toFixed(2) + ' s';
-      root.querySelector('[data-capno-bubble-value]').textContent = 'Example CO2: ' + result.co2.toFixed(2) + ' mmHg';
-      cursor.style.display = '';
-      readout.replaceChildren(row('Time', time.toFixed(2) + ' s'), row('Example CO2', result.co2.toFixed(2) + ' mmHg'), row('Phase', result.phase));
-      if (updateInput) input.value = time.toFixed(2);
-      scanTime = time;
-    }
-
-    function updateChart() {
-      const selected = fields.pattern.value;
-      const severe = selected === 'shark' || selected === 'cleft';
-      fields.severity.disabled = !severe;
-      fields.peak.disabled = selected === 'flat';
-      fields.rate.disabled = selected === 'flat';
-      root.querySelector('[data-capno-severity-label]').textContent = selected === 'cleft' ? 'Unmatched effort' : selected === 'shark' ? 'Obstruction severity' : 'Shape severity';
-      root.querySelector('[data-capno-severity-value]').textContent = severe ? fields.severity.value + '%' : 'Not used';
-      root.querySelectorAll('[data-capno-pattern-note]').forEach(note => { note.hidden = note.dataset.capnoPatternNote !== selected; });
-      currentValid = Object.entries(fields).filter(([name]) => name !== 'pattern').every(([, field]) => field.disabled || field.value.trim() !== '' && field.checkValidity());
-      if (!currentValid) {
-        help.textContent = 'Use a breathing rate of 4 to 60/min and a CO2 level of 5 to 80 mmHg.';
-        inspect(NaN); stopScan(); return;
-      }
-      // Disabled controls retain the last valid settings when flat is selected.
-      parameters = { pattern: selected, peak: Number(fields.peak.value) || parameters.peak,
-        rate: Number(fields.rate.value) || parameters.rate, severity: Number(fields.severity.value) / 100 };
-      if (selected === 'flat') { parameters.peak = clamp(parameters.peak, 5, 80); parameters.rate = clamp(parameters.rate, 4, 60); }
-      const points = [];
-      for (let i = 0; i <= 1500; i++) {
-        const time = i / 1500 * duration;
-        points.push((plot.left + i / 1500 * (plot.right - plot.left)).toFixed(2) + ',' +
-          (plot.bottom - sample({ ...parameters, time }).co2 / 80 * (plot.bottom - plot.top)).toFixed(2));
-      }
-      root.querySelector('[data-capno-line]').setAttribute('points', points.join(' '));
-      const summary = titles[selected] + (selected === 'flat' ? ': no waveform in this example.' : ', example CO2 level ' + parameters.peak + ' mmHg and breathing rate ' + parameters.rate + '/min.');
-      help.textContent = summary + ' Hover, tap or choose a time to inspect the trace.';
-      root.querySelector('#capno-desc').textContent = summary + ' The graph spans 10.5 seconds.';
-      inspect(input.value.trim() === '' ? NaN : Number(input.value));
-      if (!pointerShown && !playing && document.activeElement !== input) cursor.style.display = 'none';
-    }
-
-    function shouldRun() { return playing && currentValid && visible && !document.hidden && !inspecting; }
-    function tick(now) {
-      frame = 0;
-      if (!shouldRun()) return;
-      if (previous) scanTime = (scanTime + Math.min(now - previous, 100) / 1000) % duration;
-      previous = now;
-      inspect(scanTime, true);
-      frame = requestAnimationFrame(tick);
-    }
-    function syncScan() {
-      cancelAnimationFrame(frame); frame = 0; previous = 0;
-      play.textContent = playing ? 'Pause scan' : 'Play scan';
-      play.setAttribute('aria-pressed', String(playing));
-      if (shouldRun()) frame = requestAnimationFrame(tick);
-    }
-    function stopScan() { playing = false; syncScan(); }
-    play.addEventListener('click', () => { playing = !playing; inspecting = false; syncScan(); });
-    Object.values(fields).forEach(field => field.addEventListener('input', updateChart));
-    fields.pattern.addEventListener('change', updateChart);
-    input.addEventListener('input', () => { stopScan(); pointerShown = true; inspect(input.value.trim() === '' ? NaN : Number(input.value)); });
-    input.addEventListener('focus', () => { inspecting = true; pointerShown = true; syncScan(); inspect(Number(input.value)); });
-    input.addEventListener('blur', () => { inspecting = false; syncScan(); });
-    input.addEventListener('keydown', event => {
-      const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
-      if (event.key in steps) {
-        event.preventDefault(); stopScan();
-        inspect(clamp((Number(input.value) || 0) + steps[event.key] * (event.shiftKey ? .1 : .01), 0, duration), true);
-      } else if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault(); stopScan(); inspect(event.key === 'Home' ? 0 : duration, true);
-      }
-    });
-    function locate(event) {
-      const matrix = svg.getScreenCTM(); if (!matrix || !currentValid) return;
-      const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY;
-      let local; try { local = point.matrixTransform(matrix.inverse()); } catch (_) { return; }
-      inspecting = true; pointerShown = true; syncScan();
-      inspect(clamp((local.x - plot.left) / (plot.right - plot.left), 0, 1) * duration, true);
-    }
-    svg.addEventListener('pointermove', locate);
-    svg.addEventListener('pointerdown', locate);
-    svg.addEventListener('pointerleave', event => {
-      inspecting = false;
-      // A tap ends with pointerleave: retain that selected sample for reading.
-      if (event.pointerType === 'touch') { stopScan(); return; }
-      pointerShown = false;
-      if (!playing) cursor.style.display = 'none';
-      syncScan();
-    });
-    document.addEventListener('visibilitychange', syncScan);
-    reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) stopScan(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncScan(); }, { threshold: .08 }).observe(svg);
-    updateChart();
-  });
-})();
-
-/* ECG teaching strips from hesherson/ACM-Extended at
-   dd50edf34497588d473ffe3c70797f2eaa52f6f8:
-   addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf
-   addons/acm_extended/functions/fn_genRhythmEKG.sqf
-   addons/circulation/functions/fnc_handleAED.sqf
-   Native/custom shapes and noise retain the game's 30 ms sampling. The
-   six-second strips extend the monitor's 176-column window. AFib uses a
-   fixed example sequence within its scheduler's interval distribution;
-   this is not a captured patient's rhythm. Movement/CPR artifacts are off.
-   Screen offsets are relative display units, not calibrated millivolts. */
-(() => {
-  'use strict';
-  const api = window.ACMEWiki = window.ACMEWiki || {};
-  const duration = 6;
-  const dt = .03;
-  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const sin = degrees => Math.sin(degrees * Math.PI / 180);
-  // SQF rounds halves away from zero, including offsets before a beat.
-  const round = value => Math.sign(value) * Math.floor(Math.abs(value) + .5);
-  const nativeNoise = (i, amp, salt = 0) => (sin(i * 137.507 + salt) * .62 + sin(i * 47.311 + 91 + salt) * .38) * amp;
-  const customNoise = (i, amp, salt = 0) => (sin(i * 127.31 + salt) * .58 + sin(i * 43.73 + 79 + salt) * .42) * amp;
-  const definitions = {
-    sinus: { code: 0, rate: 75 },
-    'sinus-bradycardia': { code: 0, rate: 45 },
-    'sinus-tachycardia': { code: 0, rate: 130 },
-    'atrial-fibrillation': { code: 103, rate: 90 },
-    'afib-rvr': { code: 100, rate: 150 },
-    'atrial-tachycardia': { code: 101, rate: 185 },
-    svt: { code: 104, rate: 190 },
-    'vt-with-pulse': { code: 4, rate: 230 },
-    'pulseless-vt': { code: 3, rate: 230 },
-    vf: { code: 2, rate: 0 },
-    torsades: { code: 102, rate: 220 },
-    pea: { code: 5, rate: 80 },
-    asystole: { code: 1, rate: 0 }
-  };
-  function beatAt(time, rate, irregular) {
-    const rr = 60 / rate;
-    const anchor = .3;
-    if (!irregular) {
-      const ordinal = round((time - anchor) / rr);
-      return { time: anchor + ordinal * rr, ordinal };
-    }
-    // All factors are within the current random[.62,.94,1.42] range.
-    // Two of ten examples add the scheduler's permitted longer pause.
-    const factors = [.76, 1.26, .88, .66, 1.70, 1.04, .72, 1.31, .94, 1.51];
-    const beats = [{ time: anchor - rr, ordinal: -1 }, { time: anchor, ordinal: 0 }];
-    for (let i = 0; beats[beats.length - 1].time < duration + rr; i++) {
-      beats.push({ time: beats[beats.length - 1].time + Math.max(.24, rr * factors[i % factors.length]), ordinal: i + 1 });
-    }
-    return beats.reduce((best, beat) => Math.abs(beat.time - time) < Math.abs(best.time - time) ? beat : best);
-  }
-  function nativeSample(code, rate, time, index) {
-    if (code === 1) return nativeNoise(index, 1.8, 13);
-    if (code === 2) return sin(index * 71.7 + 11) * 14 + sin(index * 31.9 + 123) * 9 + sin(index * 113.3 + 41) * 6 + nativeNoise(index, 3, 211);
-    const beat = beatAt(time, rate, false);
-    let template, rIndex, noiseAmp;
-    if (code === 5) {
-      template = [0,-2,-8,-20,-38,-50,-48,-36,-16,5,18,27,23,14,6,1,0]; rIndex = 5; noiseAmp = 2.6;
-    } else if (code === 3 || code === 4) {
-      template = [5,-30,-47,-49,-49,-47,-42,-34,-24]; rIndex = 3; noiseAmp = 2.5;
-    } else {
-      const fast = (60 / rate / dt) < 18;
-      template = fast ? [0,-4,-40,22,4,-4,2,0] : [0,-1,-5,2,-4,-40,25,5,0,-5,-7,-1,5,4,.8];
-      rIndex = fast ? 2 : 5; noiseAmp = 1.8;
-    }
-    const ti = rIndex + round((time - beat.time) / dt);
-    if (ti < 0 || ti >= template.length) return nativeNoise(index, code === 5 ? 2.2 : 1.4, code * 37);
-    let value = template[ti];
-    if (code === 5) {
-      const amplitude = .84 + .30 * ((sin(beat.ordinal * 73 + 19) + 1) / 2);
-      const tAmplitude = .78 + .44 * ((sin(beat.ordinal * 41 + 117) + 1) / 2);
-      const base = sin(beat.ordinal * 29 + 53) * 2.4;
-      value = value * amplitude + base;
-      if (ti >= 9) value = (value - base) * tAmplitude + base;
-      if ([4,7,8].includes(ti) && Math.abs(sin(beat.ordinal * 97 + 7)) > .72) value += sin(beat.ordinal * 131 + ti * 17) * 5.5;
-    }
-    return value + nativeNoise(index, noiseAmp, beat.ordinal * 17 + code * 31);
-  }
-  function customSample(code, rate, time, index) {
-    const rr = 60 / rate;
-    if (code === 102) {
-      // Mature torsades, after the default 15.84 s entry morph has ended.
-      // An example starts at beat zero to make a full spindle easy to see.
-      const beatFloat = time / Math.max(rr, dt * 5);
-      const ordinal = Math.floor(beatFloat);
-      const phase = beatFloat - ordinal;
-      const variants = [[0,-8,-34,-47,27,-25,13,-7,0], [0,-13,-42,15,-37,20,-15,8,0], [0,-5,-26,-50,22,-20,10,-9,0]];
-      const shape = variants[Math.abs(ordinal) % 3];
-      const env = sin((ordinal + phase) * (180 / 7));
-      const amplitude = .12 + .88 * Math.abs(env);
-      const polarity = env < 0 ? -1 : 1;
-      return shape[Math.min(8, Math.floor(phase * 9))] * amplitude * polarity + sin(index * 149.3 + ordinal * 23) * 4.5 + customNoise(index, 3.5, 102 + ordinal * 11);
-    }
-    const irregular = code === 100 || code === 103;
-    const beat = beatAt(time, rate, irregular);
-    let template, rIndex, noiseAmp;
-    const baseline = irregular ? sin(index * 29.7 + 17) * 3.2 + sin(index * 53.1 + 101) * 2 : 0;
-    if (code === 101) {
-      const fast = rr / dt < 15;
-      template = fast ? [0,-5,-42,22,3,-3,0] : [0,-6,-8,-2,2,-44,25,5,-4,-2,5,8,2];
-      rIndex = fast ? 2 : 5; noiseAmp = 1.5;
-    } else {
-      template = rr / dt < 11 ? [0,-44,18,-4,0] : [0,-46,18,-3,-7,-9,-6,-2,0];
-      rIndex = 1; noiseAmp = irregular ? 1.8 : 1.4;
-    }
-    const ti = rIndex + round((time - beat.time) / dt);
-    if (ti < 0 || ti >= template.length) return baseline + customNoise(index, irregular ? 1.2 : .9, code);
-    const amplitude = .94 + .12 * ((sin(beat.ordinal * 67 + code * 3) + 1) / 2);
-    return baseline + template[ti] * amplitude + customNoise(index, noiseAmp, beat.ordinal * 19 + code);
-  }
-  function samples(name) {
-    const definition = definitions[name];
-    if (!definition) return null;
-    return Array.from({ length: Math.round(duration / dt) + 1 }, (_, index) => {
-      const time = index * dt;
-      const value = definition.code >= 100 ? customSample(definition.code, definition.rate, time, index) : nativeSample(definition.code, definition.rate, time, index);
-      return { time, value, deflection: -value };
-    });
-  }
-  const cache = Object.fromEntries(Object.keys(definitions).map(name => [name, samples(name)]));
-  api.rhythmStripSamples = name => cache[name]?.map(point => ({ ...point })) || null;
-  api.rhythmStripExample = (name, time) => {
-    if (!cache[name] || !Number.isFinite(time) || time < 0 || time > duration) return null;
-    // Inspection follows the drawn line between native samples.
-    const a = Math.min(199, Math.floor(time / dt));
-    const amount = clamp((time - a * dt) / dt, 0, 1);
-    const value = cache[name][a].value + (cache[name][a + 1].value - cache[name][a].value) * amount;
-    return { time, value, deflection: -value };
-  };
-  if (typeof document === 'undefined') return;
-  document.querySelectorAll('.rhythm-monitor[data-rhythm]').forEach(root => {
-    const name = root.dataset.rhythm;
-    const svg = root.querySelector('.rhythm-ecg');
-    if (!svg || svg.dataset.rhythmReady || !cache[name]) return;
-    svg.dataset.rhythmReady = 'true';
-    svg.classList.add('chart-interactive');
-    const control = root.querySelector('[data-rhythm-time]');
-    const cursor = root.querySelector('.rhythm-cursor');
-    const guide = root.querySelector('.rhythm-guide');
-    const dot = root.querySelector('.rhythm-dot');
-    // Keep a selected sample readable when the column changes width.
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(() => api.sizeChartMarkers(svg, [dot])).observe(svg);
-    }
-    const bubble = root.querySelector('.rhythm-bubble');
-    const readout = root.querySelector('[data-rhythm-readout]');
-    root.querySelector('.rhythm-inspector').hidden = false;
-    const plot = { left: 24, right: 976, top: 15, bottom: 178, baseline: 114, scale: 1.35 };
-    function inspect(time) {
-      const result = api.rhythmStripExample(name, time);
-      if (!result) {
-        cursor.style.display = 'none';
-        readout.textContent = 'Choose a time from 0 to 6 seconds.';
-        return;
-      }
-      const x = plot.left + time / duration * (plot.right - plot.left);
-      const y = plot.baseline + result.value * plot.scale;
-      guide.setAttribute('x1', x); guide.setAttribute('x2', x);
-      dot.setAttribute('cx', x); dot.setAttribute('cy', y);
-      api.sizeChartMarkers(svg, [dot]);
-      dot.dataset.time = time; dot.dataset.deflection = result.deflection;
-      const label = 'Time: ' + time.toFixed(2) + ' s';
-      const value = 'Deflection: ' + (result.deflection > 0 ? '+' : '') + result.deflection.toFixed(1) + ' relative units';
-      root.querySelector('[data-rhythm-bubble-time]').textContent = label;
-      root.querySelector('[data-rhythm-bubble-value]').textContent = 'Offset: ' + (result.deflection > 0 ? '+' : '') + result.deflection.toFixed(1) + ' units';
-      bubble.setAttribute('transform', 'translate(' + clamp(x + 14, plot.left, plot.right - 276) + ',' + clamp(y - 74, plot.top, plot.bottom - 61) + ')');
-      readout.replaceChildren();
-      [label, value].forEach(text => { const span = document.createElement('span'); span.textContent = text; readout.append(span); });
-      cursor.style.display = '';
-    }
-    control.addEventListener('input', () => inspect(control.value.trim() === '' ? NaN : Number(control.value)));
-    control.addEventListener('focus', () => inspect(Number(control.value)));
-    control.addEventListener('keydown', event => {
-      const steps = { ArrowLeft: -.03, ArrowRight: .03, ArrowDown: -.03, ArrowUp: .03 };
-      if (!(event.key in steps) && event.key !== 'Home' && event.key !== 'End') return;
-      event.preventDefault();
-      const value = event.key === 'Home' ? 0 : event.key === 'End' ? duration : clamp((Number(control.value) || 0) + steps[event.key], 0, duration);
-      control.value = value.toFixed(2); inspect(value);
-    });
-    function pointer(event) {
-      const matrix = svg.getScreenCTM();
-      if (!matrix) return;
-      const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY;
-      let local;
-      try { local = point.matrixTransform(matrix.inverse()); } catch (_) { return; }
-      const time = clamp((local.x - plot.left) / (plot.right - plot.left) * duration, 0, duration);
-      control.value = time.toFixed(2); inspect(time);
-    }
-    svg.addEventListener('pointermove', pointer);
-    svg.addEventListener('pointerdown', pointer);
-    svg.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') cursor.style.display = 'none'; });
-    inspect(0); cursor.style.display = 'none';
-  });
-})();
-
-/* Original five-frame mod artwork, interpolated for an eased wiki demonstration.
-   The in-game gesture is manual: one wheel notch per frame, full lift at frame 5. */
-(() => {
-  'use strict';
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll('[data-chest-seal-demo]').forEach((demo) => {
-    if (demo.dataset.sealReady) return;
-    const controls = demo.querySelector('[data-seal-controls]');
-    const toggle = demo.querySelector('[data-seal-toggle]');
-    const replay = demo.querySelector('[data-seal-replay]');
-    const corner = demo.querySelector('[data-seal-corner]');
-    const slider = demo.querySelector('[data-seal-position]');
-    const readout = demo.querySelector('[data-seal-readout]');
-    const caption = demo.querySelector('[data-seal-caption]');
-    const stage = demo.querySelector('[data-seal-stage]');
-    const pictures = [...demo.querySelectorAll('[data-seal-image]')];
-    if (!controls || !toggle || !replay || !corner || !slider || !readout || !caption || !stage || pictures.length !== 11) return;
-    demo.dataset.sealReady = 'true';
-    const cycle = 8000;
-    let elapsed = 0;
-    let previous = 0;
-    let request = 0;
-    let visible = !('IntersectionObserver' in window);
-    let paused = motion.matches;
-    let position = 0;
-    const ease = (t) => t * t * (3 - 2 * t);
-
-    function draw(value, description) {
-      position = Math.max(0, Math.min(5, value));
-      const lower = Math.floor(position);
-      const upper = Math.ceil(position);
-      const mix = position - lower;
-      pictures.forEach((picture) => {
-        const n = Number(picture.dataset.sealImage);
-        const eligible = n === 0 || picture.dataset.corner === corner.value;
-        const opacity = !eligible ? 0 : n === lower ? 1 - mix : n === upper ? mix : 0;
-        picture.style.opacity = String(opacity);
-      });
-      const notch = Math.floor(position + 0.00001);
-      slider.value = String(notch);
-      slider.setAttribute('aria-valuetext', notch === 0 ? 'Seal flat' : notch === 5 ? 'Full lift: burp reached' : `Lift ${notch} of 5: incomplete burp`);
-      readout.textContent = notch === 0 ? 'Seal flat' : notch === 5 ? 'Full lift' : `Lift ${notch} of 5`;
-      demo.dataset.sealFrame = position.toFixed(3);
-      const phrase = description || (position === 5 ? 'Full lift: the game applies burping relief here.' : position === 0 ? 'Seal flat: reassess breathing and circulation.' : 'Partial lift: the burping action has not reached full lift.');
-      if (caption.textContent !== phrase) caption.textContent = phrase;
-      stage.setAttribute('aria-label', `${corner.value === 'left' ? 'Left' : 'Right'} corner of the original chest seal. ${phrase}`);
-    }
-
-    function render() {
-      const t = elapsed % cycle;
-      if (t < 900) draw(0, 'Start with a placed seal and an empty hand.');
-      else if (t < 2900) draw(5 * ease((t - 900) / 2000), 'Lift the selected corner all the way with the mouse wheel.');
-      else if (t < 4500) draw(5, 'Full lift: the game applies burping relief here.');
-      else if (t < 6500) draw(5 * (1 - ease((t - 4500) / 2000)), 'Reverse the wheel to lay the same corner back down.');
-      else draw(0, 'Seal flat: reassess breathing and circulation.');
-    }
-
-    function shouldRun() { return visible && !document.hidden && !paused && !motion.matches; }
-    function tick(now) {
-      request = 0;
-      if (!shouldRun()) return;
-      if (previous) elapsed = (elapsed + Math.min(now - previous, 100)) % cycle;
-      previous = now;
-      render();
-      request = window.requestAnimationFrame(tick);
-    }
-    function sync() {
-      if (request) window.cancelAnimationFrame(request);
-      request = 0;
-      previous = 0;
-      toggle.disabled = motion.matches;
-      replay.disabled = motion.matches;
-      toggle.textContent = motion.matches ? 'Reduced motion' : paused ? 'Play animation' : 'Pause animation';
-      toggle.setAttribute('aria-pressed', String(paused || motion.matches));
-      caption.setAttribute('aria-live', paused || motion.matches ? 'polite' : 'off');
-      if (shouldRun()) request = window.requestAnimationFrame(tick);
-    }
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      sync();
-    });
-    replay.addEventListener('click', () => { elapsed = 0; paused = false; render(); sync(); });
-    corner.addEventListener('change', () => { draw(position); sync(); });
-    slider.addEventListener('input', () => {
-      paused = true;
-      const chosen = Number(slider.value);
-      let lo = 0, hi = 1;
-      for (let i = 0; i < 20; i++) {
-        const middle = (lo + hi) / 2;
-        if (ease(middle) < chosen / 5) lo = middle; else hi = middle;
-      }
-      elapsed = chosen === 0 ? 0 : chosen === 5 ? 2900 : 900 + 2000 * (lo + hi) / 2;
-      draw(chosen);
-      sync();
-    });
-    motion.addEventListener('change', () => { paused = true; draw(Math.round(position)); sync(); });
-    document.addEventListener('visibilitychange', sync);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.1 }).observe(stage);
-    }
-    controls.hidden = false;
-    draw(0);
-    sync();
-  });
 })();
 
 /* In place localization of static guides and live controls. */
@@ -1752,7 +364,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     }
     return null;
   }
-  const initialTitle=document.title;
+  let initialTitle=document.title;
   async function choose(code,persist=false){
     if(!packs.valid(code))return;
     const task=++revision;
@@ -1796,7 +408,25 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
     }
   }
-  window.WikiLanguage={text:textFor,get current(){return active;}};
+  function mount(title) {
+    initialTitle = title;
+    document.title = title.split(' | ').map(textFor).join(' | ');
+    if (active !== 'en-US') {
+      observer.disconnect();
+      try {
+        window.WikiGlossary?.restore();
+        for (const node of document.querySelectorAll('#secbar,main,.tb-wrap,.med-picker')) visit(node);
+        window.WikiGlossary?.link(textFor);
+      } finally { observe(); }
+    }
+    window.dispatchEvent(new CustomEvent('wiki-language-change',{detail:active}));
+  }
+  function carryLanguage(url) {
+    if (url.protocol==='file:' && (active!=='en-US' || packs.saved())) {
+      url.searchParams.set('wiki-language',active);
+    }
+  }
+  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;}};
   picker.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!picker.open)return;
     event.preventDefault();event.stopPropagation();close();
@@ -1814,11 +444,15 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   // Browsers can isolate storage for each file in an extracted offline wiki.
   if(location.protocol==='file:')document.addEventListener('click',event=>{
     const link=event.target.closest('a[href]');
-    if(!link || event.defaultPrevented || link.protocol!=='file:' || link.pathname===location.pathname ||
+    // The reader carries the language on its own URL for ordinary clicks.
+    // Never rewrite a persistent sidebar link while a guide is switching.
+    if(!link || event.defaultPrevented || (!link.target && !event.button && !event.altKey &&
+        !event.ctrlKey && !event.shiftKey && !event.metaKey) ||
+        link.protocol!=='file:' || link.pathname===location.pathname ||
         !link.pathname.endsWith('.html') || (active==='en-US'&&!packs.saved()))return;
     const source=link.getAttribute('href');
     const next=new URL(link.href);
-    next.searchParams.set('wiki-language',active);
+    carryLanguage(next);
     link.href=next.href;
     setTimeout(()=>link.setAttribute('href',source),0);
   });
@@ -1828,708 +462,6 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       finally {resolve();}
     },{once:true});
   });
-})();
-
-/* Filtering supplements native details elements; all guidance is present without JS. */
-(() => {
-  const guide = document.querySelector('[data-infusion-guide]');
-  if (!guide) return;
-  const input = guide.querySelector('[data-infusion-filter]');
-  const cards = [...guide.querySelectorAll('.infusion-guide')];
-  const count = guide.querySelector('[data-infusion-count]');
-  const expand = guide.querySelector('[data-infusion-expand]');
-  const empty = guide.querySelector('[data-infusion-empty]');
-  guide.querySelector('[data-infusion-controls]').hidden = false;
-  const filter = () => {
-    const query = input.value.trim().toLocaleLowerCase();
-    cards.forEach(card => { card.hidden = !card.textContent.toLocaleLowerCase().includes(query); });
-    const visible = cards.filter(card => !card.hidden);
-    count.textContent = `${visible.length} of ${cards.length} infusions`;
-    empty.hidden = visible.length > 0;
-    expand.disabled = visible.length === 0;
-    expand.textContent = visible.length && visible.every(card => card.open) ? 'Collapse visible' : 'Expand visible';
-  };
-  input.addEventListener('input', filter);
-  expand.addEventListener('click', () => {
-    const visible = cards.filter(card => !card.hidden);
-    const open = !visible.every(card => card.open);
-    visible.forEach(card => { card.open = open; });
-    filter();
-  });
-  cards.forEach(card => card.addEventListener('toggle', filter));
-  const revealHash = () => {
-    let id;
-    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
-    const card = cards.find(item => item.id === id);
-    if (!card) return;
-    input.value = '';
-    filter();
-    card.open = true;
-    requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
-  };
-  window.addEventListener('hashchange', revealHash);
-  filter();
-  revealHash();
-})();
-
-/* Game estimates only. The source supplies bands, units and accumulation rules. */
-(() => {
-  const root = document.querySelector('[data-infusion-explorer]');
-  if (!root) return;
-  const data = JSON.parse(document.getElementById('infusion-level-data').textContent);
-  const $ = name => root.querySelector(`[data-${name}]`);
-  const finite = value => Number.isFinite(Number(value));
-  const fmt = value => Number(value).toLocaleString('en-US', { maximumSignificantDigits: 4 });
-  const scale = row => row.rateUnit === 'mcg/min' ? 1000 : 1;
-  const label = row => row.bandLow != null ? `${fmt(row.bandLow)} to ${fmt(row.bandHigh)} ${row.unit}`
-    : row.bandHigh != null ? `${fmt(row.bandHigh)} ${row.unit}` : 'No serum target';
-
-  function project(row, options) {
-    const { rateMgMin, minutes, weightKg = 83, stopMinutes = null, shock = false, esmolol = false } = options;
-    if (row.model === 'none') return null;
-    if (![rateMgMin, minutes, weightKg].every(finite) || rateMgMin < 0 || rateMgMin > 1000000 || minutes <= 0 || minutes > 360 || weightKg < 30 || weightKg > 200 || (stopMinutes != null && (!finite(stopMinutes) || stopMinutes < 0 || stopMinutes > minutes))) throw new RangeError('Invalid infusion inputs');
-    const modifier = row.id === 'lidocaine' ? (shock ? 0.6 : 1) * (esmolol ? 0.7 : 1) : 1;
-    const k = Math.LN2 * modifier / row.halfLifeSec;
-    const clearance = row.model === 'one-compartment' ? 60 * weightKg * row.volumeLPerKg * k : row.clearance;
-    let fast = 0, tissue = 0;
-    const plateau = rateMgMin * row.inputFactor / clearance;
-    const points = [{ seconds: 0, level: 0, deliveredMg: 0 }];
-    let level = 0, easedRate = 0, deliveredMg = 0;
-    const end = Math.round(minutes * 60), stop = stopMinutes == null ? Infinity : stopMinutes * 60;
-    for (let t = 1; t <= end; t++) {
-      const admittedRate = t - 1 < stop ? rateMgMin : 0;
-      if (row.inputEasing) {
-        const tau = admittedRate > easedRate ? row.inputEasing.onsetSec : row.inputEasing.offsetSec;
-        easedRate += (admittedRate - easedRate) * Math.min(1 / tau, 1);
-      } else easedRate = admittedRate;
-      const target = easedRate * row.inputFactor / clearance;
-      if (row.initialHalfLifeSec) {
-        fast += (target - fast) * -Math.expm1(-Math.LN2 / row.initialHalfLifeSec);
-        tissue += (target - tissue) * -Math.expm1(-k);
-        level = row.initialFraction * fast + (1 - row.initialFraction) * tissue;
-      } else {
-        level += (row.inputEasing ? 0.693 / row.halfLifeSec : -Math.expm1(-k)) * (target - level);
-      }
-      deliveredMg += admittedRate / 60;
-      points.push({ seconds: t, level: Math.max(0, level), deliveredMg });
-    }
-    return { points, plateau, halfLifeMinutes: Math.log(2) / k / 60, clearance };
-  }
-  // Small public math surface lets verification check against independent values.
-  window.ACMInfusionModel = Object.freeze({ project });
-  let row = data.rows[0], result, yMax = 1, chartWidth = 0;
-  const svg = $('level-svg');
-  const select = $('level-drug'), rate = $('level-rate'), slider = $('level-rate-slider');
-  const duration = $('level-duration'), stopEnabled = $('level-stop-enabled'), stop = $('level-stop');
-  const weight = $('level-weight'), time = $('level-time-slider');
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const el = (tag, attrs, value) => {
-    const node = document.createElementNS(svgNS, tag);
-    Object.entries(attrs).forEach(([key, val]) => node.setAttribute(key, val));
-    if (value != null) node.textContent = value;
-    return node;
-  };
-  const x = minute => 60 + (chartWidth - 76) * minute / Number(duration.value);
-  const y = value => 226 - 212 * value / yMax;
-  const txt = (name, value) => { $(name).textContent = value; };
-  function thresholds(point) {
-    const list = $('level-thresholds');
-    list.replaceChildren();
-    for (const boundary of row.thresholds) {
-      const item = document.createElement('li'), value = document.createElement('b');
-      value.textContent = `${boundary.comparison} ${fmt(boundary.value)} ${row.unit}: `;
-      item.append(value, `${boundary.label}${boundary.detail ? '. ' + boundary.detail : ''}`);
-      if (point && boundary.purpose === 'toxicity') item.dataset.reached = String(boundary.comparison === '>' ? point.level > boundary.value : point.level >= boundary.value);
-      list.append(item);
-    }
-    for (const boundary of row.rateThresholds) {
-      const item = document.createElement('li'), value = document.createElement('b');
-      value.textContent = `${boundary.comparison} ${fmt(boundary.value * scale(row))} ${row.rateUnit}: `;
-      item.append(value, `${boundary.label} (based on ${boundary.basis || 'actual admitted rate'})`);
-      list.append(item);
-    }
-    list.hidden = list.children.length === 0;
-  }
-  function inspect(minute) {
-    if (!result) return;
-    const point = result.points[Math.min(result.points.length - 1, Math.max(0, Math.round(minute * 60)))];
-    const actualMinute = point.seconds / 60;
-    time.value = actualMinute;
-    txt('level-cursor-time', `${fmt(actualMinute)} min`);
-    txt('level-current', `${fmt(point.level)} ${row.unit}`);
-    txt('level-time', `At ${fmt(actualMinute)} min from a zero starting value`);
-    const dose = row.rateUnit === 'mcg/min' ? `${fmt(point.deliveredMg * 1000)} mcg` : `${fmt(point.deliveredMg)} mg`;
-    txt('level-readout', `${fmt(actualMinute)} min · ${fmt(point.level)} ${row.unit} · ${dose} admitted`);
-    thresholds(point);
-    if (!chartWidth) return;
-    $('level-dot').setAttribute('cx', x(actualMinute));
-    $('level-dot').setAttribute('cy', y(point.level));
-    window.ACMEWiki.sizeChartMarkers(svg, [$('level-dot')]);
-    $('level-cursor').setAttribute('x1', x(actualMinute));
-    $('level-cursor').setAttribute('x2', x(actualMinute));
-  }
-  function draw() {
-    // The time slider and numeric results also work with the graph closed.
-    chartWidth = svg.clientWidth;
-    if (!chartWidth) return;
-    chartWidth = Math.max(140, chartWidth);
-    svg.setAttribute('viewBox', `0 0 ${chartWidth} 270`);
-    $('level-hit').setAttribute('width', chartWidth - 76);
-    const peak = Math.max(...result.points.map(p => p.level));
-    yMax = Math.max(peak * 1.15, (row.bandHigh || 0) * 1.5, 0.0001);
-    const grid = $('level-grid');
-    grid.replaceChildren();
-    for (let i = 0; i <= 4; i++) {
-      const value = yMax * i / 4, minute = Number(duration.value) * i / 4;
-      grid.append(el('line', { x1: 60, x2: chartWidth - 16, y1: y(value), y2: y(value), stroke: '#203440', 'stroke-width': 1 }));
-      grid.append(el('text', { x: 52, y: y(value) + 4, 'text-anchor': 'end' }, fmt(value)));
-      if (chartWidth > 400 || i % 2 === 0) grid.append(el('text', { x: x(minute), y: 249, 'text-anchor': i === 4 ? 'end' : 'middle' }, fmt(minute)));
-    }
-    const band = $('level-shade'), bounds = $('level-boundaries');
-    bounds.replaceChildren();
-    const shaded = row.bandLow != null && row.bandHigh != null;
-    band.style.display = shaded ? '' : 'none';
-    $('level-shade-key').hidden = !shaded;
-    if (shaded) {
-      Object.entries({ x: 60, y: y(row.bandHigh), width: chartWidth - 76, height: y(row.bandLow) - y(row.bandHigh) }).forEach(([key, value]) => band.setAttribute(key, value));
-    }
-    const boundaries = [...new Set([row.bandLow, row.bandHigh, ...row.thresholds.filter(b => b.purpose === 'toxicity').map(b => b.value)].filter(v => v != null && v <= yMax))];
-    boundaries.forEach(value => bounds.append(el('line', { x1: 60, x2: chartWidth - 16, y1: y(value), y2: y(value), stroke: '#cfaa65', opacity: .6, 'stroke-dasharray': '5 6' })));
-    const step = Math.max(1, Math.floor(result.points.length / 700));
-    const points = result.points.filter((p, i) => i % step === 0 || i === result.points.length - 1);
-    $('level-path').setAttribute('d', points.map((p, i) => `${i ? 'L' : 'M'}${x(p.seconds / 60).toFixed(2)},${y(p.level).toFixed(2)}`).join(' '));
-    document.getElementById('level-chart-title').textContent = `${row.medication}: estimated game concentration`;
-    txt('level-axis', row.unit);
-  }
-  function render() {
-    txt('level-meaning', row.meaning);
-    txt('level-band', label(row));
-    txt('level-reference-label', row.bandLow == null && row.bandHigh != null ? 'Caution boundary' : 'Configured reference');
-    txt('level-band-note', row.therapeuticDisplayLabel);
-    $('level-card-link').href = `#infusion-risk-${row.id}`;
-    const modeled = row.model !== 'none';
-    root.querySelectorAll('[data-model-control]').forEach(control => { control.hidden = !modeled; });
-    $('weight-control').hidden = row.model !== 'one-compartment';
-    $('lidocaine-controls').hidden = row.id !== 'lidocaine';
-    $('level-plot').hidden = !modeled;
-    $('level-output').hidden = false;
-    $('level-error').hidden = true;
-    if (!modeled) {
-      result = null;
-      txt('level-current-label', row.osmotherapy ? 'Modeled ICP response' : 'What the game reads');
-      txt('level-current', row.osmotherapy ? `Up to ${row.osmotherapy.icpDropPerReferenceMmHg} mmHg` : 'Native medication effect');
-      txt('level-time', row.osmotherapy ? `Per ${row.osmotherapy.referenceVolumeMl} mL reference with a TBI state` : 'The game uses the active dose without a serum target.');
-      txt('level-plateau-label', row.osmotherapy ? 'Sodium ceiling' : 'Preparation');
-      txt('level-plateau', row.osmotherapy ? `${row.osmotherapy.sodiumCeiling} mEq/L` : 'Single drug or mixture');
-      txt('level-half-life', row.osmotherapy ? 'The benefit ends at this ceiling. Avoid treating it as a target.' : 'See Ketofol and the dose guide for combined effects.');
-      thresholds(null);
-      return;
-    }
-    txt('level-current-label', 'At the selected time');
-    txt('level-plateau-label', 'With continuous delivery');
-    const rateValue = rate.value === '' ? NaN : Number(rate.value);
-    const options = { rateMgMin: rateValue / scale(row), minutes: Number(duration.value), weightKg: row.model === 'one-compartment' ? (weight.value === '' ? NaN : Number(weight.value)) : 83, stopMinutes: stopEnabled.checked ? (stop.value === '' ? NaN : Number(stop.value)) : null, shock: $('level-shock').checked, esmolol: $('level-esmolol').checked };
-    try { result = project(row, options); } catch {
-      result = null;
-      txt('level-error', rateValue / scale(row) > 1000000 ? 'Enter a smaller value within the calculator’s range.' : 'Enter a nonnegative delivered rate, a weight of 30 to 200 kg and a stop time within the selected duration.');
-      $('level-error').hidden = false;
-      $('level-output').hidden = true;
-      return;
-    }
-    txt('level-plateau', `${fmt(result.plateau)} ${row.unit}`);
-    txt('level-half-life', row.initialHalfLifeSec ? 'Two phases · 99% at 10 min and 1% at 20 days.' : `The half life is about ${fmt(result.halfLifeMinutes)} min at default settings.`);
-    const previousTime = Number(time.value), atEnd = previousTime === Number(time.max);
-    time.max = duration.value;
-    time.value = atEnd ? duration.value : Math.min(previousTime, Number(duration.value));
-    stop.max = duration.value;
-    slider.value = Math.min(rateValue, Number(slider.max));
-    draw();
-    inspect(Number(time.value));
-  }
-  function choose(id) {
-    row = data.rows.find(item => item.id === id) || data.rows[0];
-    select.value = row.id;
-    if (row.model !== 'none') {
-      rate.value = row.defaultRateMgMin * scale(row);
-      slider.max = row.rateMaxMgMin * scale(row);
-      slider.step = Number(slider.max) / 1000;
-      txt('rate-unit', `(${row.rateUnit})`);
-    }
-    render();
-  }
-  select.addEventListener('change', () => choose(select.value));
-  for (const control of [rate, weight, stop, $('level-shock'), $('level-esmolol')]) control.addEventListener('input', render);
-  duration.addEventListener('input', () => { stop.value = Math.min(Number(stop.value), Number(duration.value)); render(); });
-  slider.addEventListener('input', () => { rate.value = slider.value; render(); });
-  stopEnabled.addEventListener('change', () => { stop.disabled = !stopEnabled.checked; render(); });
-  time.addEventListener('input', () => inspect(Number(time.value)));
-  const hit = $('level-hit');
-  function pointer(event) {
-    const matrix = svg.getScreenCTM();
-    if (!matrix || !result) return;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    inspect(Math.max(0, Math.min(1, (point.x - 60) / (chartWidth - 76))) * Number(duration.value));
-  }
-  hit.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' || event.buttons) pointer(event); });
-  hit.addEventListener('pointerdown', pointer);
-  document.querySelectorAll('[data-explore-infusion]').forEach(button => {
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      choose(button.dataset.exploreInfusion);
-      root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      select.focus({ preventScroll: true });
-    });
-  });
-  $('explorer-controls').hidden = false;
-  choose(select.value);
-  // Revealing the optional graph gives the SVG its first measurable width.
-  new ResizeObserver(() => {
-    if (!svg.clientWidth) { chartWidth = 0; return; }
-    if (result && Math.max(140, svg.clientWidth) !== chartWidth) {
-      draw();
-      inspect(Number(time.value));
-    }
-  }).observe(svg);
-})();
-
-/* Preparation arithmetic only; this does not simulate serum or patient response. */
-(() => {
-  'use strict';
-  const amountAt = (amount, totalMl, selectedMl) => amount * selectedMl / totalMl;
-  const rateAt = (amount, totalMl, mlPerHour) => amount * mlPerHour / totalMl / 60;
-  const format = value => Number(value.toFixed(3)).toLocaleString('en-US', { maximumFractionDigits: 3 });
-  const guides = document.querySelectorAll('[data-mixture-guide]');
-  for (const guide of guides) {
-    const picker = guide.querySelector('[data-mixture-picker]');
-    const recipes = [...guide.querySelectorAll('[data-mixture-recipe]')];
-    if (!picker || !recipes.length) continue;
-    for (const recipe of recipes) {
-      const steps = [...recipe.querySelectorAll('.mixture-step')];
-      const buttons = [...recipe.querySelectorAll('[data-mixture-go]')];
-      const previous = recipe.querySelector('[data-mixture-previous]');
-      const next = recipe.querySelector('[data-mixture-next]');
-      let current = 0;
-      function showStep(index) {
-        current = Math.max(0, Math.min(steps.length - 1, index));
-        steps.forEach((step, i) => { step.hidden = i !== current; });
-        buttons.forEach((button, i) => {
-          if (i === current) button.setAttribute('aria-current', 'step');
-          else button.removeAttribute('aria-current');
-        });
-        const step = steps[current];
-        recipe.querySelector('.mixture-syringe-canvas').style.setProperty('--mixture-fill', Number(step.dataset.mixtureFill) / 10);
-        recipe.querySelector('[data-mixture-drawing]').textContent = step.dataset.mixtureContents;
-        recipe.querySelector('[data-mixture-step-count]').textContent = `Step ${current + 1} of ${steps.length}`;
-        previous.disabled = current === 0;
-        next.disabled = current === steps.length - 1;
-      }
-      buttons.forEach(button => button.addEventListener('click', () => showStep(Number(button.dataset.mixtureGo))));
-      previous.addEventListener('click', () => showStep(current - 1));
-      next.addEventListener('click', () => showStep(current + 1));
-      recipe.querySelector('.mixture-step-picker').hidden = false;
-      recipe.querySelector('.mixture-step-controls').hidden = false;
-      const quantity = recipe.querySelector('[data-mixture-quantity]');
-      const range = recipe.querySelector('[data-mixture-range]');
-      const output = recipe.querySelector('[data-mixture-output]');
-      const components = JSON.parse(recipe.dataset.mixtureComponents);
-      const totalMl = Number(recipe.dataset.mixtureTotal);
-      const isBag = recipe.dataset.mixtureKind === 'bag';
-      const error = recipe.querySelector('[data-mixture-error]');
-      function updatePreview() {
-        const value = quantity.valueAsNumber;
-        const valid = Number.isFinite(value) && value >= Number(quantity.min) && value <= Number(quantity.max);
-        quantity.setAttribute('aria-invalid', String(!valid));
-        error.hidden = valid;
-        output.replaceChildren();
-        if (!valid) {
-          const message = document.createElement('p');
-          message.textContent = 'Enter a valid volume or rate to see the result.';
-          output.append(message);
-          return;
-        }
-        if (range) range.value = value;
-        for (const component of components) {
-          const card = document.createElement('div');
-          const name = document.createElement('span');
-          const result = document.createElement('strong');
-          const detail = document.createElement('small');
-          name.textContent = component.name;
-          const measured = isBag ? rateAt(component.amount, totalMl, value) : amountAt(component.amount, totalMl, value);
-          result.textContent = `${format(measured)} ${component.unit}${isBag ? '/min' : ''}`;
-          detail.textContent = isBag
-            ? `${format(component.amount / totalMl)} ${component.unit}/mL × ${format(value / 60)} mL/min`
-            : `In ${format(value)} mL of the prepared syringe`;
-          card.append(name, result, detail);
-          output.append(card);
-        }
-      }
-      quantity.addEventListener('input', updatePreview);
-      if (range) range.addEventListener('input', () => { quantity.value = range.value; updatePreview(); });
-      recipe.querySelector('.mixture-interactive').hidden = false;
-      showStep(0);
-      updatePreview();
-    }
-    const selectRecipe = () => {
-      for (const recipe of recipes) recipe.hidden = recipe.dataset.mixtureRecipe !== picker.value;
-    };
-    picker.addEventListener('change', selectRecipe);
-    guide.querySelector('.mixture-picker').hidden = false;
-    const hashRecipe = recipes.find(recipe => `#${recipe.id}` === location.hash);
-    if (hashRecipe) picker.value = hashRecipe.dataset.mixtureRecipe;
-    selectRecipe();
-    window.addEventListener('hashchange', () => {
-      const match = recipes.find(recipe => `#${recipe.id}` === location.hash);
-      if (match) {
-        picker.value = match.dataset.mixtureRecipe;
-        selectRecipe();
-        match.scrollIntoView({ block: 'start' });
-      }
-    });
-  }
-  // Pure arithmetic is exposed for validation without coupling checks to the DOM.
-  window.ACMMixtureMath = Object.freeze({ amountAt, rateAt });
-})();
-
-/* Same-page printing avoids popup blockers and works with downloaded HTML. */
-(() => {
-  'use strict';
-  const packs = [...document.querySelectorAll('[data-print-pack]')];
-  if (!packs.length) return;
-  const buttons = document.querySelectorAll('[data-print-chart]');
-  const reset = () => packs.forEach(pack => pack.classList.remove('print-excluded'));
-  buttons.forEach(button => {
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      const selected = button.dataset.printChart;
-      reset();
-      packs.forEach(pack => pack.classList.toggle('print-excluded', selected !== 'all' && pack.dataset.printPack !== selected));
-      // Layout is already rendered. The print CSS selects only the requested sheets.
-      try { window.print(); } catch (error) { reset(); throw error; }
-    });
-  });
-  window.addEventListener('afterprint', reset);
-  // Also reset on browsers that signal the print-media transition instead.
-  window.matchMedia('print').addEventListener('change', event => { if (!event.matches) reset(); });
-})();
-
-// Links and full-sized photos remain usable without JavaScript.
-(() => {
-  for (const gallery of document.querySelectorAll('.start-guide')) {
-    const tasks = gallery.querySelectorAll('[data-scene]');
-    const previews = gallery.querySelectorAll('[data-preview]');
-    function preview(task) {
-      for (const el of tasks) el.classList.toggle('previewing', el === task);
-      for (const el of previews) el.hidden = el.dataset.preview !== task.dataset.scene;
-    }
-    tasks.forEach(task => {
-      task.addEventListener('focus', () => preview(task));
-      task.addEventListener('pointerenter', () => preview(task));
-    });
-    preview(tasks[0]);
-  }
-  if (!window.HTMLDialogElement) return;
-  // Keep the link for the original file. Smaller illustrations and dynamic
-  // item previews can use the viewer without a wrapper that changes layout.
-  const links = 'a.shot-view,figure > a[href^="img/"]:has(img)';
-  const photos = [...document.querySelectorAll(links)];
-  const illustrations = 'figure > img,.item-preview img,img.med-vial,img.item-art,.premix-thumb,.iv-art,.seal-stage';
-  function prepare(el) {
-    if (el.closest('summary,button,.med-picker') || (!el.matches('a') && el.closest('a'))) return;
-    el.classList.add('photo-trigger');
-    el.setAttribute('aria-haspopup','dialog');
-    if (!el.matches('a')) {
-      el.tabIndex = 0;
-      el.setAttribute('role','button');
-      if (!el.getAttribute('alt') && !el.hasAttribute('aria-label')) {
-        el.setAttribute('aria-label', caption(el, picture(el)));
-      }
-    }
-  }
-  function picture(el) {
-    if (el.matches('img')) return el;
-    if (el.matches('.seal-stage')) {
-      return [...el.querySelectorAll('img')].reduce((a,b) =>
-        Number(getComputedStyle(a).opacity) > Number(getComputedStyle(b).opacity) ? a : b);
-    }
-    return el.querySelector('.frame-active') || el.querySelector('img');
-  }
-  function caption(el,img) {
-    if (el.matches('.iv-art')) return el.closest('figure').querySelector('h4')?.textContent || img.alt;
-    if (el.matches('.seal-stage')) return el.getAttribute('aria-label');
-    return (el.closest('figure')?.querySelector('figcaption')?.textContent ||
-      el.closest('.med-identity')?.querySelector('.dn')?.textContent ||
-      el.closest('h3')?.textContent || img?.alt || el.getAttribute('aria-label') || 'Enlarge').trim();
-  }
-  [...photos, ...document.querySelectorAll(illustrations)].forEach(prepare);
-
-  const hint = document.createElement('span');
-  hint.className = 'photo-hint';
-  hint.hidden = true;
-  hint.setAttribute('aria-hidden','true');
-  hint.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg><span>Click to zoom</span>';
-  document.body.append(hint);
-  let hovered;
-  function hideHint() { hovered = null; hint.hidden = true; }
-  function showHint(el) {
-    hovered = el;
-    const r = el.getBoundingClientRect();
-    const parent = el.closest('dialog') || document.body;
-    if (hint.parentElement !== parent) parent.append(hint);
-    if (!r.width || r.bottom < 0 || r.top > innerHeight) return hideHint();
-    hint.classList.toggle('compact',r.width < 220 || r.height < 90);
-    hint.hidden = false;
-    if (hint.offsetWidth > r.width - 10) hint.classList.add('compact');
-    hint.style.left = Math.max(2,Math.min(innerWidth,r.right) - hint.offsetWidth - 5) + 'px';
-    hint.style.top = Math.max(4,r.top+5) + 'px';
-  }
-  document.addEventListener('pointerover', e => {
-    const el = e.target.closest('.photo-trigger');
-    if (el && e.pointerType === 'mouse') showHint(el);
-  });
-  document.addEventListener('pointerout', e => {
-    if (hovered && !hovered.contains(e.relatedTarget)) hideHint();
-  });
-  document.addEventListener('focusin', e => {
-    if (e.target.matches('.photo-trigger:focus-visible')) showHint(e.target);
-  });
-  document.addEventListener('focusout', hideHint);
-  window.addEventListener('scroll', () => {
-    if (!hovered) return;
-    if (hovered.matches(':hover,:focus-visible')) showHint(hovered);
-    else hideHint();
-  }, true);
-  window.addEventListener('resize', hideHint);
-
-  const dialog = document.createElement('dialog');
-  dialog.className = 'photo-dialog';
-  dialog.setAttribute('aria-labelledby','photo-description');
-  dialog.innerHTML = '<div class="photo-toolbar"><span class="photo-count" translate="no"></span>' +
-    '<button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg></button>' +
-    '<button type="button" data-zoom="fit" title="Fit" aria-label="Fit"><output translate="no">100%</output></button>' +
-    '<button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg></button>' +
-    '<a target="_blank" rel="noopener" title="Full size" aria-label="Full size"><svg viewBox="0 0 20 20"><path d="M8 4H3v13h13v-5M9 11l8-8M10 3h7v7"/></svg></a>' +
-    '<button type="button" data-zoom="close" title="Close" aria-label="Close" autofocus><svg viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button></div>' +
-    '<div class="photo-viewport" tabindex="0" role="group" aria-labelledby="photo-description"><img alt="" draggable="false"></div>' +
-    '<div class="photo-footer"><button type="button" aria-label="Previous screenshot">Prev</button>' +
-    '<p id="photo-description"></p><button type="button" aria-label="Next screenshot">Next</button></div>';
-  const [minus,fit,plus,close,previous,next] = dialog.querySelectorAll('button');
-  const view = dialog.querySelector('.photo-viewport');
-  const image = view.querySelector('img');
-  const output = dialog.querySelector('output');
-  const points = new Map();
-  const limit = (v,min,max) => Math.max(min, Math.min(max,v));
-  let index = -1, scale = 1, x = 0, y = 0, width, height, crop, moved;
-  function paint() {
-    if (!width || !height) return;
-    const dx = Math.max(0, (width*scale - view.clientWidth)/2);
-    const dy = Math.max(0, (height*scale - view.clientHeight)/2);
-    x = limit(x,-dx,dx);
-    y = limit(y,-dy,dy);
-    image.style.transform = 'translate('+x+'px,'+y+'px) scale('+scale+')';
-    view.classList.toggle('magnified', scale > 1);
-    output.textContent = Math.round(scale*100)+'%';
-    minus.disabled = scale <= 1;
-    plus.disabled = scale >= 8;
-  }
-  function layout() {
-    if (!dialog.open || !image.complete || !image.naturalWidth) return;
-    const w = view.clientWidth, h = view.clientHeight;
-    const ratio = Math.min(w/image.naturalWidth,h/image.naturalHeight);
-    width = image.naturalWidth*ratio;
-    height = image.naturalHeight*ratio;
-    image.style.width = width+'px';
-    image.style.height = height+'px';
-    // Menu closeups share a full screenshot. Start at the crop the user
-    // chose, then allow Fit to show the entire original scene.
-    if (crop) {
-      const [left,top,cw,ch] = crop;
-      scale = limit(.95*Math.min(w/cw,h/ch)/ratio,1,8);
-      x = (width/2-(left+cw/2)*ratio)*scale;
-      y = (height/2-(top+ch/2)*ratio)*scale;
-      crop = null;
-    }
-    paint();
-    image.style.visibility = 'visible';
-  }
-  function zoom(to,clientX,clientY) {
-    const box = view.getBoundingClientRect();
-    const px = clientX == null ? 0 : clientX-box.left-box.width/2;
-    const py = clientY == null ? 0 : clientY-box.top-box.height/2;
-    const size = limit(to,1,8);
-    x = px - (px-x)*size/scale;
-    y = py - (py-y)*size/scale;
-    scale = size;
-    paint();
-  }
-  function show(el) {
-    const source = picture(el);
-    if (!source) return;
-    hideHint();
-    points.clear();
-    index = photos.indexOf(el);
-    const gallery = index >= 0 && photos.length > 1;
-    previous.hidden = next.hidden = !gallery;
-    dialog.querySelector('.photo-count').textContent = gallery ? (index+1)+' / '+photos.length : '';
-    image.style.visibility = 'hidden';
-    image.alt = source.alt;
-    image.src = el.href || source.currentSrc || source.src;
-    dialog.querySelector('a').href = image.src;
-    dialog.querySelector('p').textContent = caption(el,source);
-    scale = 1; x = y = width = height = 0;
-    const css = getComputedStyle(el);
-    crop = el.matches('.menu-frame') ? ['mx','my','mw','mh'].map(k=>parseFloat(css.getPropertyValue('--'+k))) : null;
-    if (!dialog.isConnected) document.body.append(dialog);
-    if (!dialog.open) dialog.showModal();
-    layout();
-  }
-  function step(delta) {
-    if (index >= 0 && photos.length > 1) show(photos[(index+delta+photos.length)%photos.length]);
-  }
-  image.addEventListener('load',layout);
-  new ResizeObserver(layout).observe(view);
-  document.addEventListener('click', event => {
-    const el = event.target.closest('.photo-trigger');
-    if (!el || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
-    event.preventDefault();
-    el.focus({preventScroll:true});
-    show(el);
-  });
-  document.addEventListener('keydown', event => {
-    if (!event.target.matches('.photo-trigger:not(a)') || !['Enter',' '].includes(event.key)) return;
-    event.preventDefault();
-    if (!event.repeat) show(event.target);
-  });
-  previous.onclick = () => step(-1);
-  next.onclick = () => step(1);
-  close.onclick = () => dialog.close();
-  minus.onclick = () => zoom(scale/1.5);
-  plus.onclick = () => zoom(scale*1.5);
-  fit.onclick = () => zoom(1);
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const key = event.key;
-    if (['+','='].includes(key)) zoom(scale*1.5);
-    else if (key === '-') zoom(scale/1.5);
-    else if (key === '0') zoom(1);
-    else if (event.target === view && ['Enter',' '].includes(key)) zoom(scale > 1 ? 1 : 2);
-    else if (key.startsWith('Arrow') && scale>1 && event.target===view) {
-      x += key==='ArrowLeft' ? 48 : key==='ArrowRight' ? -48 : 0;
-      y += key==='ArrowUp' ? 48 : key==='ArrowDown' ? -48 : 0;
-      paint();
-    } else if (key==='ArrowLeft' || key==='ArrowRight') step(key==='ArrowLeft' ? -1 : 1);
-    else return;
-    event.preventDefault();
-  });
-  view.addEventListener('wheel', e => {
-    if (e.ctrlKey || !e.deltaY) return;
-    e.preventDefault();
-    zoom(scale*Math.exp(limit(-e.deltaY*.002,-.35,.35)),e.clientX,e.clientY);
-  },{passive:false});
-  const distance = ([a,b]) => Math.hypot(a.x-b.x,a.y-b.y);
-  view.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    moved = points.size > 0;
-    points.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    view.setPointerCapture(e.pointerId);
-  });
-  view.addEventListener('pointermove', e => {
-    const old = points.get(e.pointerId);
-    if (!old) return;
-    const dx = e.clientX-old.x, dy = e.clientY-old.y;
-    if (!moved && Math.hypot(dx,dy)<4) return;
-    moved = true;
-    const before = [...points.values()];
-    points.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if (points.size===2) {
-      const after = [...points.values()];
-      const [a,b] = after;
-      x += dx/2; y += dy/2;
-      zoom(scale*distance(after)/Math.max(1,distance(before)),(a.x+b.x)/2,(a.y+b.y)/2);
-    } else if (points.size===1) {
-      x += dx; y += dy; paint();
-    }
-  });
-  view.addEventListener('pointerup', e => {
-    if (points.delete(e.pointerId) && !moved) zoom(scale>1 ? 1 : 2,e.clientX,e.clientY);
-  });
-  view.addEventListener('lostpointercapture',e=>points.delete(e.pointerId));
-})();
-
-// Use a single, out of flow viewport for all action previews, including cloned cards.
-(() => {
-  const selector = '.game-action[data-menu-src]';
-  if (!document.querySelector(selector)) return;
-  const box = document.createElement('div');
-  const img = document.createElement('img');
-  img.alt = '';
-  box.className = 'menu-preview';
-  box.id = 'action-picture';
-  box.hidden = true;
-  box.setAttribute('aria-hidden','true');
-  box.append(img);
-  document.body.append(box);
-
-  let current, pinned;
-  const find = e => e.target.closest?.(selector);
-  function close() {
-    current?.setAttribute('aria-expanded','false');
-    current = pinned = null;
-    box.hidden = true;
-  }
-  function show(el, lock) {
-    if (el.closest('dialog, [inert]')) return;
-    close();
-    current = el;
-    if (lock) pinned = el;
-    const [x,y,w,h] = el.dataset.menuBox.split(' ').map(Number);
-    const rect = el.getBoundingClientRect(), gap = 10;
-    const above = rect.top - gap*2, below = innerHeight - rect.bottom - gap*2;
-    const width = Math.min(document.documentElement.clientWidth - gap*2, w*1.16, Math.max(above,below)*w/h);
-    if (width <= 0) return close();
-    const height = width*h/w;
-    const left = Math.max(gap, Math.min(rect.left+rect.width/2-width/2, document.documentElement.clientWidth-gap-width));
-    const top = below >= height || below >= above ? rect.bottom + gap : rect.top - gap - height;
-    for (const [k,v] of Object.entries({mx:x,my:y,mw:w,mh:h})) box.style.setProperty('--'+k,v);
-    Object.assign(box.style,{width:width+'px',left:left+'px',top:top+'px'});
-    if (img.getAttribute('src') !== el.dataset.menuSrc) img.src = el.dataset.menuSrc;
-    box.hidden = false;
-    el.setAttribute('aria-expanded','true');
-  }
-  document.querySelectorAll(selector).forEach(el => {
-    if (el.closest('a,button')) return;
-    el.setAttribute('role','button');
-    el.setAttribute('aria-label','Show menu for '+el.textContent.trim());
-    el.setAttribute('aria-controls',box.id);
-    el.setAttribute('aria-expanded','false');
-    el.setAttribute('tabindex','0');
-  });
-  document.addEventListener('pointerover', e => {
-    const el = find(e);
-    if (el && e.pointerType === 'mouse' && !pinned && el !== current) show(el);
-  });
-  document.addEventListener('pointerout', e => {
-    if (current && !pinned && find(e) === current && !current.contains(e.relatedTarget)) close();
-  });
-  document.addEventListener('click', e => {
-    const el = find(e);
-    if (!el || el.closest('a,button') || pinned === el) return close();
-    show(el,true);
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') return close();
-    const el = find(e);
-    if (!el || el.getAttribute('role') !== 'button' || !['Enter',' '].includes(e.key)) return;
-    e.preventDefault();
-    if (!e.repeat) el.click();
-  });
-  document.addEventListener('focusout', e => {if (current === e.target) close()});
-  window.addEventListener('resize',close);
-  window.addEventListener('scroll', event => {
-    if (current && (event.target === document || event.target.contains?.(current))) close();
-  },{passive:true,capture:true});
-  window.addEventListener('pagehide',close);
-  img.addEventListener('error',close);
 })();
 
 /* Offline aliases for the language picker. Use phrases the English search
@@ -2874,6 +806,2463 @@ window.WikiMatch = (() => {
   return {normalize,expand,fields,rank,near};
 })();
 
+// Open a source file without leaving the article or loading the full bundle on every page.
+(() => {
+  'use strict';
+  let pending;
+  function sources() {
+    if (window.ACMESources) return Promise.resolve(window.ACMESources);
+    if (!pending) {
+      pending = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'game-sources.js';
+        script.onload = () => window.ACMESources ? resolve(window.ACMESources) : reject();
+        script.onerror = () => reject();
+        document.head.append(script);
+      }).catch(() => { pending = null; });
+    }
+    return pending;
+  }
+
+  const viewer = document.createElement('dialog');
+  viewer.id = 'codeView';
+  viewer.className = 'code-view';
+  viewer.setAttribute('aria-labelledby', 'codeName');
+  // Only fixed controls are markup. File names, code and search results are text nodes.
+  viewer.innerHTML = '<header><div><strong id="codeName"></strong><div class="code-path"></div></div>' +
+    '<button type="button" data-code-close autofocus>Close</button></header>' +
+    '<div class="code-tools" role="search" aria-label="Search source">' +
+    '<label><input type="search" aria-label="Find in file" placeholder="Find in file" autocomplete="off" spellcheck="false">' +
+    '<output aria-live="polite"></output></label>' +
+    '<button type="button" data-code-prev aria-label="Previous match" title="Previous match">' +
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg></button>' +
+    '<button type="button" data-code-next aria-label="Next match" title="Next match">' +
+    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>' +
+    '<button type="button" data-code-wrap aria-pressed="false">Wrap</button></div>' +
+    '<div class="code-status" role="status"></div>' +
+    '<pre tabindex="0" aria-label="Source code" translate="no"><code></code></pre>';
+  document.body.append(viewer);
+  const get = selector => viewer.querySelector(selector);
+  const input = get('input'), result = get('output'), status = get('.code-status');
+  const prev = get('[data-code-prev]'), next = get('[data-code-next]'), wrap = get('[data-code-wrap]');
+  const pane = get('pre'), code = get('code');
+  let serial = 0, matches = [], position = 0, selected, start = 0, lines = [];
+  function clear() {
+    if (selected) {
+      selected.classList.remove('current');
+      if (selected.firstElementChild) selected.textContent = lines[Number(selected.dataset.line) - 1];
+      selected = null;
+    }
+  }
+  function show(line, at = -1) {
+    clear();
+    selected = code.children[line];
+    if (!selected) return;
+    selected.classList.add('current');
+    if (at !== -1) {
+      const mark = document.createElement('mark');
+      const text = lines[line], end = at + input.value.length;
+      mark.textContent = text.slice(at, end);
+      selected.replaceChildren(text.slice(0, at), mark, text.slice(end));
+      mark.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    } else {
+      pane.scrollLeft = 0;
+      pane.scrollTop = selected.offsetTop - pane.clientHeight / 3;
+    }
+  }
+  function move(step) {
+    if (!matches.length) return;
+    position = (position + step + matches.length) % matches.length;
+    result.textContent = (position + 1) + ' / ' + matches.length;
+    show(...matches[position]);
+  }
+  function search() {
+    const query = input.value.toLowerCase();
+    matches = [];
+    position = 0;
+    if (query) {
+      lines.forEach((line, i) => {
+        const lower = line.toLowerCase();
+        for (let at = lower.indexOf(query); at >= 0; at = lower.indexOf(query, at + query.length)) matches.push([i, at]);
+      });
+    }
+    prev.disabled = next.disabled = !matches.length;
+    if (matches.length) return move(0);
+    clear();
+    result.textContent = query ? 'No matches' : '';
+    if (!query && lines.length) show(start);
+  }
+  async function open(button) {
+    const token = ++serial;
+    const path = button.dataset.codePath, slash = path.lastIndexOf('/');
+    get('#codeName').textContent = path.slice(slash + 1);
+    get('.code-path').textContent = path.slice(0, slash + 1);
+    input.value = '';
+    input.disabled = true;
+    wrap.disabled = true;
+    status.textContent = 'Loading source…';
+    status.hidden = false;
+    pane.hidden = true;
+    search();
+    viewer.showModal();
+    const files = await sources();
+    if (!viewer.open || token !== serial) return;
+    if (!files || !Object.hasOwn(files, path) || typeof files[path] !== 'string') {
+      status.textContent = 'This source file is unavailable in the local guide.';
+      return;
+    }
+    // Preserve newlines in the actual text, with line numbers drawn only in CSS.
+    const text = files[path].replace(/\r\n?/g, '\n');
+    lines = text.match(/[^\n]*\n|[^\n]+$/g) || [''];
+    const fragment = document.createDocumentFragment();
+    lines.forEach((line, i) => {
+      const row = document.createElement('span');
+      row.dataset.line = i + 1;
+      row.textContent = line;
+      fragment.append(row);
+    });
+    code.style.setProperty('--digits', String(lines.length).length);
+    code.replaceChildren(fragment);
+    start = Math.min(lines.length - 1, Math.max(0, (parseInt(button.dataset.codeLine, 10) || 1) - 1));
+    input.disabled = wrap.disabled = false;
+    status.hidden = true;
+    pane.hidden = false;
+    show(start);
+  }
+
+  input.addEventListener('input', search);
+  prev.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  wrap.onclick = () => {
+    wrap.setAttribute('aria-pressed', String(pane.classList.toggle('wrap')));
+    selected?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  };
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      viewer.close();
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      input.focus();
+      input.select();
+    } else if (event.target === input && event.key === 'Enter') {
+      event.preventDefault();
+      move(event.shiftKey ? -1 : 1);
+    }
+  });
+  get('[data-code-close]').onclick = () => viewer.close();
+  viewer.addEventListener('click', event => {
+    if (event.target !== viewer) return;
+    const r = viewer.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    if (viewer.open) return;
+    ++serial;
+    selected = null;
+    lines = matches = [];
+    code.replaceChildren();
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button[data-code-path]');
+    if (button && !viewer.open) {
+      event.preventDefault();
+      open(button);
+    }
+  });
+})();
+
+// Articles have a shorter lifetime than the library, language controls and
+// preview. Tie their global listeners and asynchronous work to one visit.
+function guideLifetime(file, initial, fromHistory) {
+  const controller = new AbortController();
+  const {signal} = controller;
+  const disposers = [], mounted = [];
+  const cleanup = fn => disposers.push(fn);
+  function listen(target, type, fn, options) {
+    const config = typeof options === 'boolean' ? {capture:options} : options;
+    target?.addEventListener(type,fn,{...config,signal});
+  }
+  function observer(Type) {
+    if (!Type) return;
+    return class extends Type {
+      constructor(callback,options) {
+        super((...args) => { if (!signal.aborted) callback(...args); },options);
+        cleanup(() => this.disconnect());
+      }
+    };
+  }
+  function tasks(start, cancel, repeat = false) {
+    const pending = new Set();
+    cleanup(() => pending.forEach(id => cancel(id)));
+    return [(callback,...params) => {
+      if (signal.aborted) return 0;
+      const id = start((...args) => {
+        if (!repeat) pending.delete(id);
+        if (!signal.aborted) callback(...args);
+      },...params);
+      pending.add(id);
+      return id;
+    }, id => { pending.delete(id); cancel(id); }];
+  }
+  const [frame, stopFrame] = tasks(requestAnimationFrame,cancelAnimationFrame);
+  const [later, stopLater] = tasks(setTimeout,clearTimeout);
+  const [repeat, stopRepeat] = tasks(setInterval,clearInterval,true);
+  return {
+    slug:file.slice(0,-5), path:new URL(file,location.href).pathname,
+    initial, fromHistory, signal, listen, on:listen, cleanup,
+    requestAnimationFrame:frame, cancelAnimationFrame:stopFrame,
+    setTimeout:later, clearTimeout:stopLater, setInterval:repeat, clearInterval:stopRepeat,
+    MutationObserver:observer(window.MutationObserver),
+    ResizeObserver:observer(window.ResizeObserver),
+    IntersectionObserver:observer(window.IntersectionObserver),
+    afterMount:fn => mounted.push(fn),
+    finish() { this.ready = true; for (const fn of mounted) fn(); },
+    dispose() {
+      controller.abort();
+      for (const fn of disposers.reverse()) fn();
+    }
+  };
+}
+
+function startReader(mountGuide) {
+  const side = document.getElementById('sideNav');
+  const library = side.querySelector('.library');
+  const base = new URL('.',location.href);
+  const offline = location.protocol === 'file:';
+  const fileOf = url => (offline && url.searchParams.get('guide')) ||
+    url.pathname.slice(base.pathname.length) || 'index.html';
+  const pages = new Set([...side.querySelectorAll('.shortcuts a,.guide-row a')].map(a=>a.getAttribute('href')));
+  const data = document.getElementById('guide-data');
+  let file = location.pathname.slice(base.pathname.length) || 'index.html';
+  let view, pending = 0;
+  const footer = document.querySelector('main > footer');
+  const canonical = document.querySelector('link[rel=canonical]');
+  const defaultSearch = document.querySelector('#q').placeholder;
+  const catalog = window.WikiGuides || !data || data.dataset.failed ? Promise.resolve() : new Promise(resolve => {
+    data.addEventListener('load',() => resolve(window.WikiGuides),{once:true});
+    data.addEventListener('error',() => resolve(null),{once:true});
+  });
+
+  // Relative fragment links remain native on the active guide. Change only
+  // the departing and arriving branches, never their disclosure state.
+  function branch(name, active) {
+    const link = side.querySelector('.shortcuts a[href="'+name+'"],.guide-row a[href="'+name+'"]');
+    if (!link) return;
+    link.classList.toggle('on',active);
+    if (active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    const group = link.closest('.guide-branch') || library.querySelector('[data-shortcut="'+name+'"]');
+    if (!group) return;
+    if (group.dataset.shortcut) group.hidden = !active;
+    for (const a of group.querySelectorAll('.guide-jumps a, .skill-links a')) {
+      a.classList.remove('on');
+      a.removeAttribute('aria-current');
+      a.setAttribute('href',(active ? '' : name) + a.hash);
+      if (active && !a.closest('.skill-links')) a.dataset.jump = a.hash.slice(1);
+      else delete a.dataset.jump;
+    }
+  }
+
+  function mount(initial, fromHistory) {
+    view = guideLifetime(file,initial,fromHistory);
+    mountGuide(view);
+    if (!initial) WikiLanguage.mount(window.WikiGuides[file].title);
+    view.finish();
+  }
+
+  function display(url, name, fromHistory) {
+    const record = window.WikiGuides?.[name];
+    if (!record) { location.assign(url.href); return; }
+    const template = document.createElement('template');
+    template.innerHTML = record.html;
+    const main = template.content.querySelector('main');
+    if (!document.getElementById('previewContent').hidden) {
+      window.dispatchEvent(new Event('wiki:leave-preview'));
+    }
+    const position = [library.scrollTop,side.scrollTop];
+    if (!fromHistory) {
+      history.replaceState({...history.state,guideY:scrollY},'');
+      // Local documents can update their query and fragment, but the browser
+      // does not permit pushState to change the path of an extracted file.
+      if (offline) {
+        url.pathname = location.pathname;
+        if (url.pathname !== new URL(name,base).pathname) url.searchParams.set('guide',name);
+      }
+      history.pushState(null,'',url);
+    }
+    const y = fromHistory ? history.state?.guideY : undefined;
+    const focus = document.activeElement;
+    const keepFocus = side.contains(focus) && !side.inert;
+    view.dispose();
+    // A history entry with a saved sidebar query will reopen the drawer
+    // after the new article is attached. Do not dismiss the incoming search.
+    if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
+    const previous = document.getElementById('mainContent');
+    previous.querySelectorAll('audio,video').forEach(el => el.pause());
+    document.getElementById('glpop').hidden = true;
+    document.getElementById('veil').classList.remove('on');
+    const q = document.getElementById('q');
+    q.value = '';
+    q.placeholder = defaultSearch;
+    q.setAttribute('aria-label',defaultSearch);
+    document.getElementById('qr').hidden = true;
+    document.getElementById('secbar')?.remove();
+    main.append(footer);
+    previous.replaceWith(template.content);
+    branch(file,false);
+    file = name;
+    branch(file,true);
+    canonical.href = new URL(file,canonical.href).href;
+    scrollTo({top:0,behavior:'instant'});
+    mount(false,fromHistory);
+    if (!keepFocus && !history.state?.wikiSearch && !document.querySelector('dialog[open]')) {
+      main.focus({preventScroll:true});
+    }
+    if (Number.isFinite(y)) {
+      scrollTo({top:y,behavior:'instant'});
+      view.requestAnimationFrame(() => scrollTo({top:y,behavior:'instant'}));
+    }
+    library.scrollTop = position[0];
+    side.scrollTop = position[1];
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
+    }
+  }
+
+  function navigate(url, name, fromHistory) {
+    const id = ++pending;
+    if (window.WikiGuides) return display(url,name,fromHistory);
+    catalog.then(() => { if (pending === id) display(url,name,fromHistory); });
+  }
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', () => {
+    const url = new URL(location.href);
+    if (offline && url.searchParams.has('wiki-language') && url.searchParams.get('wiki-language') !== WikiLanguage.current) {
+      url.searchParams.set('wiki-language',WikiLanguage.current);
+      history.replaceState(history.state,'',url);
+    }
+    const name = fileOf(url);
+    if (name !== file && pages.has(name)) navigate(url,name,true);
+  },true);
+  // Run after menu handlers, including history capture on a search result.
+  document.addEventListener('click',event=>{
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+    const url = new URL(link.href);
+    if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
+    const name = fileOf(url);
+    if (!pages.has(name)) return;
+    if (url.hash && url.href === location.href) return;
+    event.preventDefault();
+    if (url.hash && ((name === file && url.search === location.search) ||
+        document.getElementById(url.hash.slice(1))?.closest('#experimental-zone'))) {
+      if (url.hash !== location.hash) location.hash = url.hash;
+      return;
+    }
+    if (offline) WikiLanguage.carryLanguage(url);
+    navigate(url,name,false);
+  });
+  mount(true,false);
+}
+
+startReader(function mountGuide(view) {
+const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;
+
+/* Offline reference controls. No requests, analytics or stored patient data. */
+(function () {
+  "use strict";
+  function drip(values) {
+    var p = values.position, d = values.dropSet, max = values.maximum;
+    var curve = values.curve, volume = values.volume, concentration = values.concentration;
+    if (![p,d,max,curve,volume,concentration].every(Number.isFinite) ||
+        p < 0 || p > 100 || [10,15,20,60].indexOf(d) < 0 ||
+        max < 60 || max > 300 || curve < 1 || curve > 4 ||
+        volume < 0 || volume > 10000 || concentration < 0 || concentration > 10000) return null;
+    var drops = p <= 1 ? 0 : Math.round(max * Math.pow(p / 100, curve) / 5) * 5;
+    var rate = drops / d;
+    return { drops: drops, rate: rate, hourly: rate * 60, dose: rate * concentration,
+      duration: volume === 0 ? 0 : rate > 0 ? volume / rate : null };
+  }
+  window.ACMEWiki = { calculateDrip: drip };
+  var form = document.querySelector("[data-drip-calculator]");
+  if (form) {
+    var keys = ["position","dropSet","maximum","curve","volume","concentration"], out = {};
+    ["drops","rate","hourly","dose","duration","error"].forEach(function (key) {
+      out[key] = form.querySelector('[data-result="' + key + '"]');
+    });
+    function number(value) { return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value); }
+    function update() {
+      var values = {}, empty = false;
+      keys.forEach(function (key) {
+        var field = form.elements.namedItem(key);
+        if (field.value.trim() === "") empty = true;
+        values[key] = Number(field.value);
+      });
+      var result = empty || !form.checkValidity() ? null : drip(values);
+      out.error.hidden = !!result;
+      if (!result) {
+        out.error.textContent = "Check every field. Use a clamp position of 0 to 100%, a maximum of 60 to 300 gtt/min and an exponent of 1 to 4.";
+        ["drops","rate","hourly","dose","duration"].forEach(function (key) { out[key].textContent = "Unavailable"; });
+        return;
+      }
+      out.drops.textContent = number(result.drops) + " gtt/min";
+      out.rate.textContent = number(result.rate) + " mL/min";
+      out.hourly.textContent = number(result.hourly) + " mL/h";
+      out.dose.textContent = number(result.dose) + " mg/min";
+      out.duration.textContent = result.duration === null ? "Stopped" : number(result.duration) + " min";
+    }
+    form.addEventListener("input", update);
+    form.addEventListener("change", update);
+    form.addEventListener("submit", function (event) { event.preventDefault(); update(); });
+    update();
+  }
+  function revealAnchor(event) {
+    var id;
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target || target.closest('#experimental-zone')) return;
+    // A fragment change can already have positioned an open section. Avoid
+    // repeating that scroll on the next frame after the reader has moved.
+    var requested = location.hash;
+    var visible = event && target.getClientRects().length > 0;
+    var scrollY = window.scrollY;
+    for (var parent = target; parent; parent = parent.parentElement) {
+      if (parent.tagName === "DETAILS") parent.open = true;
+    }
+    requestAnimationFrame(function () {
+      if (location.hash !== requested) return;
+      if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
+      // Medication selection replaces the card. All guide anchors stay in the article.
+      if (target.matches('.directory-ready .drug')) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } else target.scrollIntoView({ block: "start" });
+    });
+  }
+  listen(window, "hashchange", revealAnchor);
+  revealAnchor();
+  var printDetails = [];
+  listen(window, "beforeprint", function () {
+    printDetails = Array.from(document.querySelectorAll("main details")).filter(function (d) { return !d.open; });
+    printDetails.forEach(function (d) { d.open = true; });
+  });
+  listen(window, "afterprint", function () {
+    printDetails.forEach(function (d) { d.open = false; });
+    printDetails = [];
+  });
+  listen(document, "keydown", function (event) {
+    var el = event.target;
+    if (document.documentElement.classList.contains('zone-view') ||
+        event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
+        el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+    var q = document.getElementById("q"), button = document.getElementById("mSearch");
+    if (!q) return;
+    event.preventDefault();
+    if (window.innerWidth < 820 && button) button.click(); else q.focus();
+  });
+})();
+
+/* Normalized DO2 illustration for perfusing scenarios at default settings. */
+(function () {
+"use strict";
+function do2(blood,saline=0,plasma=0,hr=75,sat=97,ppv=false,peep=5,dilution=saline){
+ const total=Math.max(.1,blood+saline+plasma),v=Math.min(1.1,total/6);
+ let sv=Math.pow(v,1.6);
+ if(ppv){const empty=1-Math.min(1,v/1.1),pen=Math.max(0,Math.min(1,(empty-.12)/.88))*.35*(1+Math.max(0,Math.min(1,(peep-5)/10))*.5);sv*=Math.max(.25,1-pen);}
+ let rate=Math.max(.3,Math.min(1.35,1+(hr/75-1)*.4));
+ if(hr>150){const raw=1-Math.max(0,Math.min(1,(hr-150)/70))*.55;rate*=1-(1-raw)*(1-Math.min(1,v));}
+ return {sv,co:sv*rate,hb:Math.min(1,blood/Math.max(.1,blood+dilution+plasma)),do2:Math.min(1,blood/Math.max(.1,blood+dilution+plasma))*(sat/100)*sv*rate/.97};
+}
+window.ACMEWiki.calculateDO2 = function(v) {
+ if (!v || !["blood","saline","plasma","heartRate","saturation","peep"].every(k => Number.isFinite(v[k])) || v.blood < .1 || v.blood > 6.6 || v.saline < 0 || v.saline > 6 || v.plasma < 0 || v.plasma > 6 || v.heartRate < 20 || v.heartRate > 220 || v.saturation < 1 || v.saturation > 100 || v.peep < 0 || v.peep > 20 || !["none","bvm","vent"].includes(v.support)) return null;
+ return do2(v.blood,v.saline,v.plasma,v.heartRate,v.saturation,v.support!=="none",v.support==="vent"?v.peep:5);
+};
+const form=document.querySelector("[data-do2-calculator]");
+if (!form) return;
+const keys=["blood","saline","plasma","heartRate","saturation","peep"], labels={sv:"sv",co:"co",hb:"hb",delivery:"do2"};
+function update(){
+ const values={support:form.elements.namedItem("support").value};
+ let empty=false;
+ for(const key of keys){const field=form.elements.namedItem(key);if(field.value.trim()==="")empty=true;values[key]=Number(field.value);}
+ const result=empty || !form.checkValidity()?null:window.ACMEWiki.calculateDO2(values);
+ const error=form.querySelector('[data-do2-result="error"]');error.hidden=!!result;error.textContent=result?"":"Enter a valid value in each field to calculate delivery.";
+ for(const [label,key] of Object.entries(labels))form.querySelector('[data-do2-result="'+label+'"]').textContent=result?new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(result[key]*100)+"%":"Unavailable";
+}
+form.addEventListener("input",update);form.addEventListener("change",update);form.addEventListener("submit",e=>{e.preventDefault();update();});update();
+})();
+
+
+(function inspectCharts() {
+  "use strict";
+  const api = window.ACMEWiki;
+  const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+  function medicationEffect(t,peak,hold,duration,route,halfLife=0,episode="") {
+    if (![t,peak,hold,duration].every(Number.isFinite) || peak<=0 || hold<0 ||
+        duration<=peak+hold || !["iv","im"].includes(route)) return null;
+    if(t<0) return 0;
+    if(episode==="adenosine") return t>=15 ? 0 : t<1 ? t : t<2 ? 1 : 2**(-(t-2)/2);
+    if(halfLife>0 && t>=peak+hold) {
+      const fraction=2**(-(t-peak-hold)/halfLife);
+      return fraction<.001 ? 0 : fraction;
+    }
+    if(t>=duration) return 0;
+    if(t>peak && t<peak+hold) return 1;
+    const elapsed=t-peak-hold, elimination=duration-peak-hold;
+    const value=t>peak+hold
+      ? route==="im" ? 1-(elapsed/elimination)**2 : Math.cos(elapsed/(elimination/3.1))/2+.5
+      : route==="im" ? 1.1**(t-peak) : Math.sin(t/(2*peak/3.113));
+    return clamp(value,0,1);
+  }
+  api.medicationEffect = medicationEffect;
+  const pretty=(v,d=2)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:d}).format(v);
+  // Keep the inspection markers readable as SVG charts shrink on phones.
+  api.sizeChartMarkers=(svg,dots)=>{
+    const matrix=svg.getScreenCTM();
+    const scale=matrix?Math.hypot(matrix.a,matrix.b):1;
+    const radius=5.5/(Number.isFinite(scale)&&scale>0?scale:1);
+    dots.forEach(dot=>{
+      dot.setAttribute("r",radius);
+      dot.setAttribute("stroke","#f2e8d2");
+      dot.setAttribute("vector-effect","non-scaling-stroke");
+    });
+  };
+  const configs={
+    "hemorrhage-delivery":{min:0,max:50,ymax:125,label:"Blood loss",unit:"%",names:["SV / DO₂ at HR 75","DO₂ at HR 120"],
+      values:x=>[100*(1-x/100)**1.6,124*(1-x/100)**1.6]},
+    "pressure-bleeding":{min:0,max:160,ymax:2,label:"MAP",unit:"mmHg",names:["Active bleeding multiplier"],
+      values:x=>[x<=0?1:clamp(x/70,.55,2)],valueUnit:"×"},
+    "ppv-delivery":{min:0,max:50,ymax:150,label:"Blood loss",unit:"%",names:["No PPV","PPV, PEEP 5","PPV, PEEP 15"],
+      values:x=>["none","bvm","vent"].map(support=>100*api.calculateDO2({blood:6*(1-x/100),saline:0,plasma:0,heartRate:130,saturation:97,peep:15,support}).do2)},
+    "poiseuille-radius":{min:50,max:100,ymax:100,label:"Relative radius",unit:"%",names:["Ideal relative flow"],
+      values:x=>[100*(x/100)**4]},
+    "altitude-pressure-gas":{min:0,max:10000,ymax:160,label:"Corrected altitude",unit:"ft",names:["Ambient pressure","Ideal closed gas volume"],
+      values:x=>{const p=(1-2.25577e-5*x*.3048)**5.25588;return[100*p,100/p];}}
+  };
+  api.chartValues=(id,x)=>configs[id]&&Number.isFinite(x)&&x>=configs[id].min&&x<=configs[id].max ? configs[id].values(x) : null;
+  api.statsChart = key => configs[key];
+  let serial=0;
+  document.querySelectorAll(".med-curve,.physiology-chart").forEach(figure=>{
+    if (figure.closest('.nerd-stats')) return;
+    const med=figure.classList.contains("med-curve"), svg=figure.querySelector("svg");
+    if(!svg)return;
+    const cfg=med?{min:0,max:Number(figure.dataset.duration),ymax:100,label:"Time since delivery",unit:"s",names:["Relative game effect"],
+      values:t=>[100*medicationEffect(t,Number(figure.dataset.peak),Number(figure.dataset.hold),Number(figure.dataset.duration),figure.dataset.route,Number(figure.dataset.halfLife||0),figure.dataset.episode)]}:configs[figure.dataset.chart];
+    if(!cfg || !Number.isFinite(cfg.max))return;
+    const left=med?68:72,right=med?690:672,bottom=med?184:238,top=med?40:64;
+    const lines=Array.from(svg.querySelectorAll("polyline"));
+    if(lines.length!==cfg.names.length)return;
+    const ns="http://www.w3.org/2000/svg", group=document.createElementNS(ns,"g");
+    group.setAttribute("class","chart-cursor");group.setAttribute("aria-hidden","true");group.style.display="none";
+    const guide=document.createElementNS(ns,"line");
+    for(const [k,v] of Object.entries({y1:top,y2:bottom,stroke:"#bdcbd9","stroke-dasharray":"3 4","stroke-width":1}))guide.setAttribute(k,v);
+    group.append(guide);
+    const dots=lines.map(line=>{
+      const dot=document.createElementNS(ns,"circle");
+      for(const[k,v]of Object.entries({r:5.5,fill:line.getAttribute("stroke"),stroke:"#f2e8d2","stroke-width":2}))dot.setAttribute(k,v);
+      group.append(dot);return dot;
+    });
+
+    const bubble=document.createElementNS(ns,"g"),box=document.createElementNS(ns,"rect");
+    const bubbleWidth=270,bubbleHeight=med?68:20+cfg.names.length*18;
+    for(const[k,v]of Object.entries({width:bubbleWidth,height:bubbleHeight,rx:5,fill:"#111c29",stroke:"#8ac3fb","stroke-width":1}))box.setAttribute(k,v);
+    bubble.append(box);
+    const bubbleText=document.createElementNS(ns,"text");
+    for(const[k,v]of Object.entries({x:10,y:18,fill:"#f2e8d2","font-size":13}))bubbleText.setAttribute(k,v);
+    bubble.append(bubbleText);group.append(bubble);
+    // Draw every curve marker above the readout box on charts with several lines.
+    dots.forEach(dot=>group.append(dot));
+    svg.append(group);svg.classList.add("chart-interactive");
+    const panel=document.createElement("div");panel.className="chart-inspector";panel.dataset.noGlossary="";
+    const label=document.createElement("label"),input=document.createElement("input"),readout=document.createElement("output");
+    input.id="chart-input-"+(++serial);input.type="number";input.min=cfg.min;input.max=cfg.max;input.step="any";
+    input.value=cfg.min;label.htmlFor=input.id;label.append(document.createTextNode(cfg.label+" ("+cfg.unit+")"),input);
+    readout.id="chart-readout-"+serial;readout.className="chart-readout";readout.setAttribute("aria-live","off");input.setAttribute("aria-describedby",readout.id);
+    panel.append(label,readout);figure.insertBefore(panel,figure.querySelector("figcaption"));
+    function render(x,fromPointer=false,initial=false){
+      if(!Number.isFinite(x)||x<cfg.min||x>cfg.max){group.style.display="none";readout.textContent="Enter a value from "+cfg.min+" to "+cfg.max+" "+cfg.unit+".";return;}
+      const values=cfg.values(x),px=left+(x-cfg.min)/(cfg.max-cfg.min)*(right-left);
+      guide.setAttribute("x1",px);guide.setAttribute("x2",px);
+      values.forEach((v,i)=>{dots[i].setAttribute("cx",px);dots[i].setAttribute("cy",bottom-v/cfg.ymax*(bottom-top));});
+      // The pointer marker is hidden at startup. Measuring every invisible
+      // plot would force layout for each medication before the first paint.
+      if(!initial)api.sizeChartMarkers(svg,dots);
+      group.style.display=initial?"none":"";
+      if(fromPointer)input.value=String(Number(x.toFixed(med?3:2)));
+      readout.replaceChildren();
+      const row=(label,value)=>{const span=document.createElement("span"),strong=document.createElement("strong");strong.textContent=label+": ";span.append(strong,document.createTextNode(value));readout.append(span);};
+      const measure=pretty(x,3)+(med?"":" ")+cfg.unit;
+      const minutes=Math.floor(x/60), remain=x%60;
+      const elapsed=minutes+(minutes===1?"min":"mins")+(remain?" "+pretty(remain,3)+"s":"");
+      row(cfg.label,measure+(med&&minutes?" ("+elapsed+")":""));
+      if(med)row("Delivered reference dose",figure.dataset.dose);
+
+      values.forEach((v,i)=>row(cfg.names[i],pretty(v,3)+(cfg.valueUnit||"%")));
+      const bubbleLines=[cfg.label+": "+measure];
+      if(med)bubbleLines.push("Dose: "+figure.dataset.dose);
+      values.forEach((v,i)=>bubbleLines.push((med?"Effect":cfg.names[i])+": "+pretty(v,3)+(cfg.valueUnit||"%")));
+      bubbleText.replaceChildren();
+      bubbleLines.forEach((line,i)=>{const t=document.createElementNS(ns,"tspan");t.setAttribute("x",10);t.setAttribute("dy",i?18:0);t.textContent=line;bubbleText.append(t);});
+      const by=clamp(bottom-values[0]/cfg.ymax*(bottom-top)-bubbleHeight-8,top,bottom-bubbleHeight);
+      bubble.setAttribute("transform","translate("+(px+bubbleWidth+14<right?px+12:Math.max(left,px-bubbleWidth-12))+","+by+")");
+    }
+    input.addEventListener("input",()=>render(input.value.trim()===""?NaN:Number(input.value)));
+    input.addEventListener("keydown",event=>{
+      const steps={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1};
+      if(event.key in steps){event.preventDefault();input.value=clamp(Number(input.value)+steps[event.key]*(event.shiftKey?10:1),cfg.min,cfg.max);render(Number(input.value));}
+      if(event.key==="Home"||event.key==="End"){event.preventDefault();input.value=event.key==="Home"?cfg.min:cfg.max;render(Number(input.value));}
+    });
+    function locate(event){
+      const matrix=svg.getScreenCTM();if(!matrix)return;
+      const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+      const local=point.matrixTransform(matrix.inverse());
+      const fraction=clamp((local.x-left)/(right-left),0,1);
+      render(cfg.min+fraction*(cfg.max-cfg.min),true);
+    }
+    svg.addEventListener("pointermove",locate);
+    svg.addEventListener("pointerdown",locate);
+    svg.addEventListener("pointerleave",event=>{if(event.pointerType!=="touch")group.style.display="none";});
+    input.addEventListener("focus",()=>render(input.value.trim()===""?NaN:Number(input.value)));
+    render(cfg.min,false,true);
+  });
+})();
+
+(function linkGlossary(){
+  "use strict";
+  const aliases={
+    "AAJT":"aajt-s","HPMK":"hpmk",
+    "SVR":"svr","systemic resistance":"svr","hemoglobin":"haemoglobin","haemoglobin":"haemoglobin",
+    "DO2":"oxygen-delivery","DO₂":"oxygen-delivery","SpO₂":"spo2","EtCO₂":"etco2","FiO₂":"fio2","PaCO₂":"paco2","PaO₂":"pao2",
+    "SV":"stroke-volume","CO":"cardiac-output","HR":"heart-rate","BPM":"bpm",
+    "intramuscular":"im","intravenous":"iv","intraosseous":"io","EJ":"ej",
+    "AFib":"afib","AF":"afib","atrial fibrillation":"afib","AV-nodal":"av-node","AV nodal":"av-node","AV node":"av-node","AV-nodal slowing":"av-node","AV nodal slowing":"av-node",
+    "supraventricular tachycardia":"svt","ventricular tachycardia":"vt","ventricular fibrillation":"vf","pulseless electrical activity":"pea",
+    "QT prolongation":"qt","prolonged QT":"qt","QT":"qt","QRS":"qrs","R-R":"rr-interval","P-QRS-T":"ecg",
+    "systolic":"systolic","diastolic":"diastolic","ventricular":"ventricle","ventricles":"ventricle","atrial":"atrium","atria":"atrium","arteriolar":"arteriole","arterioles":"arteriole",
+    "hypocalcemia":"hypocalcaemia","hypocalcemic":"hypocalcaemia","hypocalcaemic":"hypocalcaemia",
+    "hypokalemia":"hypokalemia","hypokalaemia":"hypokalemia","hyperkalemia":"hyperkalaemia","hypernatremia":"hypernatraemia",
+    "hypovolemia":"hypovolaemia","hypovolemic":"hypovolaemia","hypovolaemic":"hypovolaemia",
+    "haemorrhage":"hemorrhage","hemorrhaged":"hemorrhage","haemorrhaged":"hemorrhage","hemorrhaging":"hemorrhage",
+    "haemodilution":"hemodilution","haematocrit":"hematocrit","haemostasis":"hemostasis","clotting":"coagulation",
+    "hypoxemic":"hypoxemia","hypoxaemia":"hypoxemia","hypoxic":"hypoxia","ischemic":"ischemia","ischaemia":"ischemia",
+    "diaphoretic":"diaphoretic","cyanotic":"cyanosis","obtunded":"obtundation","obtundation":"obtundation",
+    "tachypneic":"tachypnea","tachypnoea":"tachypnea","bradypneic":"bradypnea","apneic":"apnea","apnoea":"apnea",
+    "agonal":"agonal","jaundiced":"jaundice","pinpoint":"miosis","mottling":"mottled",
+    "arterial oxygen content":"oxygen-delivery","ionized calcium":"ionised-calcium",
+    "coronary perfusion pressure":"coronary-perfusion","cerebral perfusion pressure":"cpp","intracranial pressure":"icp",
+    "mean arterial pressure":"map","tidal volumes":"tidal-volume","VTi":"vti","VTe":"vte","MV":"minute-ventilation","RR":"respiratory-rate",
+    "positive pressure ventilation":"ppv","positive-pressure ventilation":"ppv","bag valve mask":"bvm","bagging":"bvm",
+    "end-tidal carbon dioxide":"etco2","end tidal carbon dioxide":"etco2","intubate":"intubation","intubated":"intubation","auscultate":"auscultation","auscultating":"auscultation",
+    "tachyarrhythmias":"tachyarrhythmia","arrhythmias":"arrhythmia","anticoagulation":"anticoagulation",
+    "repolarization":"repolarisation","afterdepolarization":"afterdepolarisation","torsades":"torsades",
+    "pressors":"pressor","vasopressor":"pressor","vasopressors":"pressor","catecholamines":"catecholamine",
+    "inotropy":"contractility","chronotropic":"chronotropy","titration":"titrate","titrated":"titrate",
+    "analgesic":"analgesia","analgesics":"analgesia","sedative":"sedation","sedatives":"sedation","sedated":"sedation",
+    "hypnosis":"hypnosis","neuromuscular blockade":"neuromuscular-blocker","paralysis":"paralysis",
+    "opioids":"opioid","benzodiazepines":"benzodiazepine","antiarrhythmics":"antiarrhythmic",
+    "vesicants":"vesicant","crystalloids":"crystalloid","colloids":"colloid","antifibrinolytics":"antifibrinolytic",
+    "diuresis":"diuresis","diuretic":"diuresis","contraindications":"contraindication","patent":"patency",
+    "occluded":"occlusion","extravasated":"extravasation","infiltrated":"infiltration",
+    "Semi-Fowler’s":"semi-fowlers","Semi-Fowler's":"semi-fowlers","Fowler’s":"fowlers","Fowler's":"fowlers",
+    "Boyle’s law":"boyles-law","Boyle's law":"boyles-law","Dalton’s law":"daltons-law","Henry’s law":"henrys-law",
+    "Frank–Starling":"frank-starling","Frank Starling":"frank-starling","Poiseuille":"poiseuille","Poiseuille's law":"poiseuille",
+    "Breacher's syndrome":"breachers-syndrome","Breacher’s syndrome":"breachers-syndrome",
+    "paracetamol":"paracetamol","laminar":"laminar","turbulent":"turbulent","barometric":"barometric","Newtonian":"newtonian"
+  };
+  const entries=new Map();
+  function add(label,slug){
+    if(!TERMS[slug]||!label)return;
+    entries.set(label.toLowerCase(),{slug,exact:/^[A-Z][A-Z0-9₂]*$/.test(label)?label:null});
+  }
+  Object.entries(TERMS).forEach(([slug,value])=>{add(value[0],slug);const short=value[0].match(/^(.+?) \(([A-Za-z0-9]+)\)$/);if(short){add(short[1],slug);add(short[2],slug);}});
+  Object.entries(aliases).forEach(([label,slug])=>add(label,slug));
+  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  // Glossary shortcuts split sentences into text nodes. Put the original
+  // nodes back before translating and find the terms again in the new copy.
+  const shortcuts=new Map();
+  function restore(){
+    for(const [original,parts] of shortcuts){
+      const [first,...rest]=parts;
+      if(!first.isConnected || rest.some(n=>n.parentNode!==first.parentNode))continue;
+      first.replaceWith(original);
+      rest.forEach(n=>n.remove());
+    }
+    shortcuts.clear();
+  }
+  function link(translate=text=>text){
+    const entries=new Map(english);
+    const localize=(label,slug)=>{
+      const local=translate(label);
+      if(local!==label && local.length>1 && !entries.has(local.toLowerCase())){
+        entries.set(local.toLowerCase(),{slug,exact:null});
+      }
+    };
+    for(const [slug,[label]] of Object.entries(TERMS))localize(label,slug);
+    for(const [label,{slug}] of english)localize(label,slug);
+    const pattern=new RegExp("(?<![\\p{L}\\p{N}])("+Array.from(entries.keys()).sort((a,b)=>b.length-a.length).map(escape).join("|")+")(?![\\p{L}\\p{N}])","giu");
+    const root=document.getElementById("mainContent");if(!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+      acceptNode(node){
+        const p=node.parentElement;
+        return p&&!p.closest("h1,h2,h3,h4,h5,h6,kbd,label,figcaption,.dn,.step-count,.reading-label,.source-note,.med-vial,a,button,summary,script,style,svg,code,pre,input,select,textarea,option,nav,footer,.gl,.glist,[data-no-glossary]")
+          &&node.textContent.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    // Each section or medication card needs just one shortcut per definition.
+    const definitions=new WeakMap();
+    nodes.forEach(node=>{
+      const scope=node.parentElement.closest(".drug,.sec,article,details")||root;
+      if(!definitions.has(scope))definitions.set(scope,new Set());
+      const seen=definitions.get(scope);
+      const text=node.textContent;pattern.lastIndex=0;
+      const matches=Array.from(text.matchAll(pattern)).filter(m=>{const e=entries.get(m[0].toLowerCase());if(seen.has(e.slug)||(e.exact&&e.exact!==m[0]))return false;seen.add(e.slug);return true;});
+      if(!matches.length)return;
+      const fragment=document.createDocumentFragment();let at=0;
+      for(const m of matches){
+        fragment.append(document.createTextNode(text.slice(at,m.index)));
+        const term=document.createElement("span");term.className="gl";term.dataset.t=entries.get(m[0].toLowerCase()).slug;
+        term.setAttribute("role","button");term.tabIndex=0;term.setAttribute("aria-label",translate("Define")+" "+m[0]);term.setAttribute("aria-haspopup","dialog");
+        term.textContent=m[0];fragment.append(term);at=m.index+m[0].length;
+      }
+      fragment.append(document.createTextNode(text.slice(at)));shortcuts.set(node,[...fragment.childNodes]);
+      node.replaceWith(fragment);
+    });
+  }
+  const english=entries;
+  window.WikiGlossary={restore,link};
+  link();
+  listen(document, "keydown",event=>{
+    if(event.target.matches('.gl[role="button"]')&&["Enter"," "].includes(event.key)){event.preventDefault();event.target.click();}
+  });
+})();
+
+/* Timed visual procedure guide. Stages remain available without JavaScript. */
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-slideshow]').forEach(root => {
+    if (root.classList.contains('is-enhanced')) return;
+    const slides = [...root.querySelectorAll('[data-slide]')];
+    const select = root.querySelector('[data-slide-select]');
+    const previous = root.querySelector('[data-slide-prev]');
+    const next = root.querySelector('[data-slide-next]');
+    const all = root.querySelector('[data-slide-all]');
+    const play = root.querySelector('[data-slide-play]');
+    const status = root.querySelector('[data-slide-status]');
+    const progress = root.querySelector('[data-slide-progress]');
+    if (!slides.length || !select || !play) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const frames = slides.map(slide => [...slide.querySelectorAll('[data-motion-frame]')]);
+    // Buffer the original motion frames before a fast sequence starts.
+    frames.flat().forEach(frame => { frame.loading = 'eager'; });
+    const seek = root.querySelector('.iv-seek');
+    const slider = seek.querySelector('input');
+    const position = seek.querySelector('output');
+    const stills = slides.map(slide => [...slide.querySelectorAll('.iv-art img')]);
+    const timeline = stills.flatMap((group, scene) => group.map((_, frame) => ({scene, frame})));
+    const start = slides.map((_, i) => timeline.findIndex(item => item.scene === i));
+    slider.max = timeline.length - 1;
+    let inspected = null, lastFrame = -1;
+    const FRAME_TIME = 220, END_HOLD = 900;
+    let index = 0, paused = reduced.matches, showAll = false, inView = false;
+    let elapsed = 0, lastTick = 0, animation = 0, fadeTimer;
+    const duration = () => Number(slides[index].dataset.duration) || 7000;
+    const canRun = () => !paused && !showAll && inView && !document.hidden;
+
+    // One clock drives the scene, its animation and the progress line. Pausing
+    // preserves elapsed time, including when the guide leaves the viewport.
+    function render() {
+      if (progress) progress.style.transform = 'scaleX(' + Math.min(1, elapsed / duration()) + ')';
+      const group = frames[index];
+
+      const cycle = FRAME_TIME * (group.length - 1) + END_HOLD;
+      const current = inspected ?? (!group.length || reduced.matches ? 0 :
+        Math.min(group.length - 1, Math.floor((elapsed % cycle) / FRAME_TIME)));
+      const n = start[index] + current;
+      if (lastFrame !== n) {
+        lastFrame = n;
+        slider.value = n;
+        position.textContent = (n + 1) + ' / ' + timeline.length;
+        slider.setAttribute('aria-valuetext', select.options[index].text + ', frame ' + (n + 1) + ' of ' + timeline.length);
+      }
+      group.forEach((frame, i) => frame.classList.toggle('frame-active', i === current));
+    }
+    function stopClock() {
+      if (animation) {
+        elapsed = Math.min(duration(), elapsed + performance.now() - lastTick);
+        cancelAnimationFrame(animation);
+        animation = 0;
+        render();
+      }
+    }
+    function tick(now) {
+      animation = 0;
+      if (!canRun()) return;
+      elapsed += now - lastTick;
+      lastTick = now;
+      if (elapsed >= duration()) {
+        change(index + 1, false, elapsed - duration());
+        return;
+      }
+      render();
+      animation = requestAnimationFrame(tick);
+    }
+    function schedule() {
+      stopClock();
+      root.classList.toggle('slideshow-running', canRun());
+      if (!canRun()) return;
+      lastTick = performance.now();
+      animation = requestAnimationFrame(tick);
+    }
+    function controls(announce = false) {
+      seek.hidden = showAll;
+      select.value = String(index);
+      select.disabled = showAll;
+      previous.disabled = showAll;
+      next.disabled = showAll;
+      all.setAttribute('aria-pressed', String(showAll));
+      all.textContent = showAll ? 'Show one stage' : 'Show all stages';
+      play.disabled = showAll;
+      play.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
+      play.setAttribute('aria-pressed', String(!paused));
+      status.setAttribute('aria-live', announce ? 'polite' : 'off');
+      status.textContent = showAll ? 'All ' + slides.length + ' stages shown.' :
+        'Stage ' + (index + 1) + ' of ' + slides.length + ': ' + slides[index].querySelector('h3,h4').textContent;
+    }
+    function change(value, manual = true, carry = 0, frame = null) {
+      clearTimeout(fadeTimer);
+      stopClock();
+      inspected = frame;
+      const old = slides[index];
+      index = (value + slides.length) % slides.length;
+      elapsed = Math.max(0, carry);
+      const current = slides[index];
+      slides.forEach(slide => {
+        slide.hidden = slide !== current;
+        slide.inert = slide !== current;
+        slide.classList.remove('slide-active', 'slide-leaving');
+        slide.removeAttribute('aria-hidden');
+      });
+      frames[index].forEach((frame, i) => frame.classList.toggle('frame-active', i === 0));
+      if (old !== current && !reduced.matches && frame === null) {
+        old.hidden = false;
+        old.classList.add('slide-leaving');
+        old.setAttribute('aria-hidden', 'true');
+        void current.offsetWidth;
+        current.classList.add('slide-active');
+        fadeTimer = setTimeout(() => {
+          if (old !== slides[index]) old.hidden = true;
+          old.classList.remove('slide-leaving');
+        }, 320);
+      } else current.classList.add('slide-active');
+      controls(manual);
+      render();
+      schedule();
+      window.dispatchEvent(new Event('scroll'));
+    }
+    slider.addEventListener('input', () => {
+      const {scene, frame} = timeline[slider.valueAsNumber];
+      paused = true;
+      change(scene, false, frame * FRAME_TIME, frame);
+    });
+    previous.addEventListener('click', () => change(index - 1));
+    next.addEventListener('click', () => change(index + 1));
+    select.addEventListener('change', () => change(Number(select.value)));
+    play.addEventListener('click', () => { paused = !paused; inspected = null; controls(true); schedule(); });
+    all.addEventListener('click', () => {
+      showAll = !showAll;
+      stopClock();
+      clearTimeout(fadeTimer);
+      root.classList.toggle('show-all', showAll);
+      if (showAll) {
+        root.classList.remove('slideshow-running');
+        slides.forEach(slide => {
+          slide.hidden = false;
+          slide.inert = false;
+          slide.classList.add('slide-active');
+          slide.classList.remove('slide-leaving');
+          slide.removeAttribute('aria-hidden');
+        });
+        controls(true);
+      } else change(index);
+      window.dispatchEvent(new Event('scroll'));
+    });
+    root.addEventListener('keydown', event => {
+      if (showAll || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+      const keys = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
+      if (!Object.prototype.hasOwnProperty.call(keys, event.key)) return;
+      event.preventDefault();
+      change(keys[event.key]);
+    });
+    listen(document, 'visibilitychange', schedule);
+    listen(reduced, 'change', () => {
+      if (reduced.matches) paused = true;
+      controls();
+      schedule();
+    });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        inView = entries[0].isIntersecting;
+        schedule();
+      }, { threshold: 0.1 });
+      observer.observe(root);
+    } else inView = true;
+    root.classList.add('is-enhanced');
+    root.querySelector('[data-slide-controls]').hidden = false;
+    root.querySelector('[data-slide-hint]').hidden = false;
+    function linkedStage() {
+      const target = slides.findIndex(slide => '#' + slide.getAttribute('aria-labelledby') === location.hash);
+      if (target < 0) return false;
+      if (showAll) all.click();
+      paused = true;
+      change(target, false);
+      root.scrollIntoView({block: 'center'});
+      return true;
+    }
+    listen(window, 'hashchange', linkedStage);
+    if (!linkedStage()) change(0, false);
+  });
+})();
+
+/* Readouts for the remaining reference charts. The plotted values and phase
+   boundaries come from their SVG labels and paths, not an additional model. */
+(function enhanceReferenceCharts() {
+  "use strict";
+  const ns = "http://www.w3.org/2000/svg";
+  const api = window.ACMEWiki = window.ACMEWiki || {};
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const pretty = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+  let serial = 0;
+
+  function element(tag, attrs) {
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
+    return node;
+  }
+
+  function makeInspector(svg, labelText, options) {
+    const figure = svg.closest("figure");
+    if (!figure || svg.classList.contains("chart-interactive")) return null;
+    const id = "reference-chart-" + (++serial);
+    const panel = document.createElement("div");
+    panel.className = "chart-inspector";
+    panel.dataset.noGlossary = "";
+    const label = document.createElement("label");
+    const control = document.createElement(options ? "select" : "input");
+    control.id = id;
+    if (options) options.forEach((text, index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent = text;
+      control.append(option);
+    });
+    label.htmlFor = id;
+    label.append(document.createTextNode(labelText), control);
+    const readout = document.createElement("output");
+    readout.id = id + "-readout";
+    readout.className = "chart-readout";
+    readout.setAttribute("aria-live", "off");
+    control.setAttribute("aria-describedby", readout.id);
+    panel.append(label, readout);
+    figure.insertBefore(panel, figure.querySelector("figcaption"));
+
+    const group = element("g", { class: "chart-cursor", "aria-hidden": "true" });
+    group.style.pointerEvents = "none";
+    const guide = element("line", { stroke: "#a8b8c5", "stroke-dasharray": "3 4", "stroke-width": 1 });
+    group.append(guide);
+    const bubble = element("g");
+    const box = element("rect", { width: 290, height: 68, rx: 5, fill: "#111c29", stroke: "#667685", "stroke-width": 1 });
+    const text = element("text", { x: 10, y: 19, fill: "#f2e8d2", "font-size": 14 });
+    bubble.append(box, text);
+    group.append(bubble);
+    svg.append(group);
+    svg.classList.add("chart-interactive");
+    svg.dataset.extraReadout = "";
+
+    function update(rows, points, bounds) {
+      readout.replaceChildren();
+      rows.forEach(([name, value]) => {
+        const row = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = name + ": ";
+        row.append(strong, document.createTextNode(value));
+        readout.append(row);
+      });
+      group.querySelectorAll("circle").forEach(node => node.remove());
+      points.forEach(point => group.append(element("circle", {
+        cx: point.x, cy: point.y, r: 5.5, fill: point.color || "#edbd58", stroke: "#f2e8d2", "stroke-width": 2
+      })));
+      api.sizeChartMarkers(svg, Array.from(group.querySelectorAll("circle")));
+      const first = points[0];
+      guide.setAttribute("x1", first.x);
+      guide.setAttribute("x2", first.x);
+      guide.setAttribute("y1", bounds.top);
+      guide.setAttribute("y2", bounds.bottom);
+      const height = 14 + rows.length * 19;
+      box.setAttribute("height", height);
+      text.replaceChildren();
+      rows.forEach(([name, value], index) => {
+        const line = element("tspan", { x: 10, dy: index ? 19 : 0 });
+        line.textContent = name + ": " + value;
+        text.append(line);
+      });
+      const x = first.x + 306 <= bounds.right
+        ? first.x + 16 : Math.max(bounds.left, first.x - 306);
+      const y = clamp(first.y - height - 12, bounds.top, bounds.bottom - height);
+      bubble.setAttribute("transform", "translate(" + x + "," + y + ")");
+      group.style.display = "";
+    }
+    function locate(event, callback) {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      let local;
+      try { local = point.matrixTransform(matrix.inverse()); } catch (_) { return; }
+      callback(local);
+    }
+    function bind(render, pointer) {
+      control.addEventListener("input", () => render());
+      control.addEventListener("change", () => render());
+      control.addEventListener("focus", () => render());
+      svg.addEventListener("pointermove", event => locate(event, pointer));
+      svg.addEventListener("pointerdown", event => locate(event, pointer));
+      svg.addEventListener("pointerleave", event => { if (event.pointerType !== "touch") group.style.display = "none"; });
+      render();
+      group.style.display = "none";
+    }
+    return { control, readout, group, update, bind };
+  }
+
+  function enhanceCapacity() {
+    const svg = document.getElementById("gauge-title")?.closest("svg");
+    if (!svg) return;
+    // The labels are the authoritative displayed capacities. Bar widths are
+    // rounded, so use each rectangle only to position its highlight.
+    const labels = Array.from(svg.querySelectorAll("text"));
+    const bars = Array.from(svg.querySelectorAll("rect"));
+    const choices = bars.map(bar => {
+      const y = Number(bar.getAttribute("y"));
+      const row = labels.filter(label => Math.abs(Number(label.getAttribute("y")) - y - 19) < 1);
+      return { bar, name: row.find(label => Number(label.getAttribute("x")) === 0)?.textContent,
+        value: Number(row.find(label => Number(label.getAttribute("x")) === 520)?.textContent) };
+    });
+    if (choices.length !== 6 || choices.some(choice => !choice.name || !Number.isFinite(choice.value))) return;
+    const view = makeInspector(svg, "Access type", choices.map(choice => choice.name));
+    if (!view) return;
+    function render() {
+      const choice = choices[Number(view.control.value)];
+      if (!choice) return;
+      const x = Number(choice.bar.getAttribute("x")) + Number(choice.bar.getAttribute("width"));
+      const y = Number(choice.bar.getAttribute("y")) + Number(choice.bar.getAttribute("height")) / 2;
+      view.update([["Access", choice.name], ["Base capacity", pretty(choice.value) + " mL/min"]],
+        [{ x, y, color: "#55a9fa" }], { left: 110, right: 690, top: 35, bottom: 305 });
+    }
+    view.bind(render, point => {
+      let index = 0;
+      let distance = Infinity;
+      choices.forEach((choice, i) => {
+        const center = Number(choice.bar.getAttribute("y")) + Number(choice.bar.getAttribute("height")) / 2;
+        if (Math.abs(center - point.y) < distance) { index = i; distance = Math.abs(center - point.y); }
+      });
+      view.control.value = index;
+      render();
+    });
+  }
+
+  function enhanceFluidConversion() {
+    const svg = document.getElementById("fluid-graph-title")?.closest("svg");
+    if (!svg) return;
+    const view = makeInspector(svg, "Time after fluid is present (min)");
+    if (!view) return;
+    const input = view.control;
+    Object.assign(input, { type: "number", min: "0", max: "25", step: "any", value: "0" });
+    // Labelled chart rates: 180 mL/min plasma, 42 mL/min crystalloid.
+    // Both start with 1,000 mL present, without losses or a capacity limit.
+    const values = minutes => [Math.min(1000, 180 * minutes), Math.min(1000, 42 * minutes)];
+    api.fluidConversionValues = minutes => Number.isFinite(minutes) && minutes >= 0 && minutes <= 25 ? values(minutes) : null;
+    function render() {
+      const minutes = input.value.trim() === "" ? NaN : Number(input.value);
+      if (!Number.isFinite(minutes) || minutes < 0 || minutes > 25) {
+        view.group.style.display = "none";
+        view.readout.textContent = "Enter a time from 0 to 25 minutes.";
+        return;
+      }
+      const converted = values(minutes);
+      const x = 65 + minutes / 25 * 605;
+      view.update([["Time", pretty(minutes) + " min"], ["Plasma", pretty(converted[0]) + " mL"],
+        ["Saline", pretty(converted[1]) + " mL"]], converted.map((volume, index) => ({
+          x, y: 260 - volume / 1000 * 220, color: ["#55a9fa", "#e5be73"][index]
+        })), { left: 65, right: 680, top: 35, bottom: 260 });
+    }
+    input.addEventListener("keydown", event => {
+      const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+      if (event.key in steps) {
+        event.preventDefault();
+        input.value = clamp(Number(input.value) + steps[event.key] * (event.shiftKey ? 5 : 0.1), 0, 25).toFixed(2);
+        render();
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        input.value = event.key === "Home" ? "0" : "25";
+        render();
+      }
+    });
+    view.bind(render, point => {
+      input.value = (clamp((point.x - 65) / 605, 0, 1) * 25).toFixed(2);
+      render();
+    });
+  }
+
+  function enhancePressureSchematic() {
+    const svg = document.querySelector("svg.wavefig");
+    if (!svg) return;
+    const trace = Array.from(svg.querySelectorAll("path")).find(path => path.getAttribute("stroke-width") === "2.6");
+    if (!trace) return;
+    const points = (trace.getAttribute("d").match(/[ML]\s*[-\d.]+[\s,]+[-\d.]+/gi) || []).map(pair =>
+      pair.slice(1).trim().split(/[\s,]+/).map(Number));
+    if (points.length < 2 || points.some(pair => pair.length !== 2 || pair.some(value => !Number.isFinite(value)))) return;
+    // Existing labelled phase boundaries, in SVG coordinates. This figure has
+    // no numeric ticks, so never infer seconds or cmH2O from its artwork.
+    const phases = [
+      { name: "Inspiratory flow", start: 96, end: 246, observation: "Pressure rises toward its peak" },
+      { name: "Inspiratory pause", start: 246, end: 400, observation: "Pressure settles toward a plateau" },
+      { name: "Expiratory flow", start: 400, end: 534, observation: "Pressure falls toward PEEP" },
+      { name: "Expiratory pause", start: 534, end: 600, observation: "Pressure rests near PEEP" },
+      { name: "Next inspiration", start: 600, end: 648, observation: "A new breath begins" }
+    ];
+    const view = makeInspector(svg, "Breath phase (schematic)", phases.map(phase => phase.name));
+    if (!view) return;
+    function render(at) {
+      const phase = phases[Number(view.control.value)];
+      const x = Number.isFinite(at) ? clamp(at, 96, 648) : (phase.start + phase.end) / 2;
+      const next = points.findIndex(point => point[0] >= x);
+      const high = points[Math.max(1, next)];
+      const low = points[Math.max(0, next - 1)];
+      const y = low[1] + (high[1] - low[1]) * (x - low[0]) / (high[0] - low[0]);
+      view.update([["Phase", phase.name]], [{ x, y }], { left: 98, right: 664, top: 50, bottom: 300 });
+      const row = document.createElement("span");
+      row.textContent = phase.observation + ". Shape only; time and pressure are not to scale.";
+      view.readout.append(row);
+    }
+    view.bind(render, point => {
+      const x = clamp(point.x, 96, 648);
+      const index = phases.findIndex(phase => x >= phase.start && x < phase.end);
+      view.control.value = index < 0 ? phases.length - 1 : index;
+      render(x);
+    });
+  }
+
+  enhanceCapacity();
+  enhanceFluidConversion();
+  enhancePressureSchematic();
+})();
+
+/* A short schematic sweep demonstration. The game's suction logic remains the reference. */
+(() => {
+  'use strict';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.suction-demo').forEach((demo) => {
+    const path = demo.querySelector('.suction-path');
+    const trace = demo.querySelector('.suction-trace');
+    const tip = demo.querySelector('.suction-tip');
+    const tool = demo.querySelector('.suction-tool');
+    const phase = demo.querySelector('.suction-phase');
+    const toggle = demo.querySelector('[data-suction-toggle]');
+    if (!path || !trace || !tip || !phase || !toggle) return;
+
+    let length;
+    let elapsed = 0;
+    let previousTime = 0;
+    let frame = 0;
+    let visible = !('IntersectionObserver' in window);
+    let paused = false;
+    const cycle = 6500;
+
+    function draw(progress, opacity = 1) {
+      if (length == null) {
+        length = path.getTotalLength();
+        trace.style.strokeDasharray = String(length);
+      }
+      const point = path.getPointAtLength(length * progress);
+      trace.style.strokeDashoffset = String(length * (1 - progress));
+      trace.style.opacity = String(opacity);
+      tip.setAttribute('cx', point.x.toFixed(2));
+      tip.setAttribute('cy', point.y.toFixed(2));
+      tip.style.opacity = String(opacity);
+      if (tool) {
+        tool.setAttribute('x', (point.x - 36.5).toFixed(2));
+        tool.setAttribute('y', (point.y - 3.25).toFixed(2));
+        tool.style.opacity = String(opacity);
+      }
+    }
+
+    function describe(text) {
+      if (phase.textContent !== text) phase.textContent = text;
+    }
+
+    function render() {
+      const t = elapsed % cycle;
+      if (reducedMotion.matches) {
+        draw(1);
+        describe('Sweep side to side from bottom to top, then release and reassess.');
+      } else if (t < 4200) {
+        draw(t / 4200);
+        describe('Sweep from side to side as you move up.');
+      } else if (t < 5200) {
+        draw(1);
+        describe('Pause at the top, release suction and reassess.');
+      } else if (t < 5800) {
+        draw(1, 1 - (t - 5200) / 600);
+        describe('End of example.');
+      } else {
+        draw(0, (t - 5800) / 700);
+        describe('Return to the bottom for the next example.');
+      }
+    }
+
+    function shouldRun() {
+      return visible && !document.hidden && !paused && !reducedMotion.matches;
+    }
+
+    function tick(now) {
+      frame = 0;
+      if (!shouldRun()) return;
+      if (previousTime) elapsed += Math.min(now - previousTime, 100);
+      previousTime = now;
+      render();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      previousTime = 0;
+      toggle.hidden = reducedMotion.matches;
+      toggle.textContent = paused ? 'Play sweep' : 'Pause sweep';
+      toggle.setAttribute('aria-pressed', String(paused));
+      if (visible) render();
+      if (shouldRun()) frame = requestAnimationFrame(tick);
+    }
+
+    toggle.addEventListener('click', () => { paused = !paused; sync(); });
+    listen(reducedMotion, 'change', sync);
+    listen(document, 'visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      }, { threshold: 0.08 }).observe(demo);
+    }
+    sync();
+  });
+
+  // Keep the native playback controls; selecting another sound stops the previous preview.
+  document.querySelectorAll('.sound-card audio').forEach((audio) => {
+    audio.addEventListener('play', () => {
+      document.querySelectorAll('.sound-card audio').forEach((other) => {
+        if (other !== audio) other.pause();
+      });
+    });
+  });
+})();
+
+/* Teaching traces use the four morphology functions in ACM Extended's
+   fn_emmaTick.sqf (21f8694). Selected peak values scale the normalized shape
+   into an illustrative CO2 trace; this is not an EMMA pixel-height conversion,
+   patient physiology calculation or emulation of its averaged numeric readout. */
+(() => {
+  'use strict';
+  const api = window.ACMEWiki = window.ACMEWiki || {};
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const titles = { normal: 'Normal plateau', shark: 'Obstruction / shark fin', cleft: 'Curare cleft', flat: 'Flat trace' };
+
+  function sample({ pattern, peak, rate, severity, time }) {
+    if (!(pattern in titles) || ![peak, rate, severity, time].every(Number.isFinite) ||
+        peak < 5 || peak > 80 || rate < 4 || rate > 60 || severity < 0 || severity > 1 || time < 0) return null;
+    const period = 60 / Math.round(rate);
+    const phase = (time / period) % 1;
+    let value = phase < .05 ? phase / .05 : phase < .40 ? .9 + .1 * ((phase - .05) / .35) :
+      phase < .45 ? 1 - ((phase - .40) / .05) : 0;
+    let label = phase < .05 ? 'Exhaled gas rises' : phase < .40 ? 'Expiratory plateau' :
+      phase < .45 ? 'Inspiratory downstroke' : 'Baseline';
+    if (pattern === 'shark') {
+      const fin = phase < .42 ? (phase / .42) ** .55 : phase < .47 ? (1 - ((phase - .42) / .05)) * .95 : 0;
+      value = value * (1 - severity) + fin * severity;
+      label = phase < .42 ? 'Sloping expiration' : phase < .47 ? 'Inspiratory downstroke' : 'Baseline';
+    } else if (pattern === 'cleft') {
+      const width = .05 + .05 * severity;
+      if (Math.abs(phase - .26) < width) {
+        value *= 1 - (.30 + .45 * severity) * (1 - Math.abs(phase - .26) / width);
+        label = 'Cleft during expiration';
+      }
+    } else if (pattern === 'flat') { value = 0; label = 'No exhaled CO2 waveform'; }
+    return { co2: clamp(value, 0, 1) * peak, phase: label, period };
+  }
+  api.capnographyExample = sample;
+
+  document.querySelectorAll('[data-capnography]').forEach(root => {
+    const svg = root.querySelector('[data-capno-wave]');
+    if (!svg || svg.dataset.capnoReady) return;
+    svg.dataset.capnoReady = 'true';
+    svg.classList.add('chart-interactive');
+    const fields = Object.fromEntries(['pattern', 'peak', 'rate', 'severity'].map(name => [name, root.querySelector('[name="' + name + '"]')]));
+    const input = root.querySelector('#capno-time');
+    const cursor = root.querySelector('[data-capno-cursor]');
+    const guide = root.querySelector('[data-capno-guide]');
+    const dot = root.querySelector('[data-capno-dot]');
+    // Keep a selected sample readable when the column changes width.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => api.sizeChartMarkers(svg, [dot])).observe(svg);
+    }
+    const bubble = root.querySelector('[data-capno-bubble]');
+    const readout = root.querySelector('[data-capno-readout]');
+    const help = root.querySelector('[data-capno-help]');
+    const play = root.querySelector('[data-capno-play]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const duration = 10.5;
+    const plot = { left: 72, right: 972, top: 36, bottom: 276 };
+    let parameters = { pattern: 'normal', peak: 40, rate: 12, severity: .7 };
+    let playing = false;
+    let inspecting = false;
+    let visible = !('IntersectionObserver' in window);
+    let frame = 0;
+    let previous = 0;
+    let scanTime = 0;
+    let currentValid = true;
+    let pointerShown = false;
+    input.setAttribute('aria-describedby', readout.id);
+    root.querySelector('[data-capno-controls]').hidden = false;
+    root.querySelector('[data-capno-inspector]').hidden = false;
+
+    function row(name, value) {
+      const span = document.createElement('span');
+      const strong = document.createElement('strong');
+      strong.textContent = name + ': ';
+      span.append(strong, document.createTextNode(value));
+      return span;
+    }
+    function inspect(time, updateInput = false) {
+      if (!currentValid || !Number.isFinite(time) || time < 0 || time > duration) {
+        cursor.style.display = 'none';
+        readout.textContent = currentValid ? 'Choose a time from 0 to 10.5 seconds.' : 'Enter valid example settings to inspect the waveform.';
+        return;
+      }
+      const result = sample({ ...parameters, time });
+      const x = plot.left + time / duration * (plot.right - plot.left);
+      const y = plot.bottom - result.co2 / 80 * (plot.bottom - plot.top);
+      guide.setAttribute('x1', x); guide.setAttribute('x2', x);
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+      api.sizeChartMarkers(svg, [dot]);
+      dot.dataset.time = time; dot.dataset.co2 = result.co2;
+      const left = x + 280 <= plot.right ? x + 14 : x - 278;
+      const top = clamp(y - 75, plot.top + 4, plot.bottom - 65);
+      bubble.setAttribute('transform', 'translate(' + clamp(left, plot.left, plot.right - 264) + ',' + top + ')');
+      root.querySelector('[data-capno-bubble-time]').textContent = 'Time: ' + time.toFixed(2) + ' s';
+      root.querySelector('[data-capno-bubble-value]').textContent = 'Example CO2: ' + result.co2.toFixed(2) + ' mmHg';
+      cursor.style.display = '';
+      readout.replaceChildren(row('Time', time.toFixed(2) + ' s'), row('Example CO2', result.co2.toFixed(2) + ' mmHg'), row('Phase', result.phase));
+      if (updateInput) input.value = time.toFixed(2);
+      scanTime = time;
+    }
+
+    function updateChart() {
+      const selected = fields.pattern.value;
+      const severe = selected === 'shark' || selected === 'cleft';
+      fields.severity.disabled = !severe;
+      fields.peak.disabled = selected === 'flat';
+      fields.rate.disabled = selected === 'flat';
+      root.querySelector('[data-capno-severity-label]').textContent = selected === 'cleft' ? 'Unmatched effort' : selected === 'shark' ? 'Obstruction severity' : 'Shape severity';
+      root.querySelector('[data-capno-severity-value]').textContent = severe ? fields.severity.value + '%' : 'Not used';
+      root.querySelectorAll('[data-capno-pattern-note]').forEach(note => { note.hidden = note.dataset.capnoPatternNote !== selected; });
+      currentValid = Object.entries(fields).filter(([name]) => name !== 'pattern').every(([, field]) => field.disabled || field.value.trim() !== '' && field.checkValidity());
+      if (!currentValid) {
+        help.textContent = 'Use a breathing rate of 4 to 60/min and a CO2 level of 5 to 80 mmHg.';
+        inspect(NaN); stopScan(); return;
+      }
+      // Disabled controls retain the last valid settings when flat is selected.
+      parameters = { pattern: selected, peak: Number(fields.peak.value) || parameters.peak,
+        rate: Number(fields.rate.value) || parameters.rate, severity: Number(fields.severity.value) / 100 };
+      if (selected === 'flat') { parameters.peak = clamp(parameters.peak, 5, 80); parameters.rate = clamp(parameters.rate, 4, 60); }
+      const points = [];
+      for (let i = 0; i <= 1500; i++) {
+        const time = i / 1500 * duration;
+        points.push((plot.left + i / 1500 * (plot.right - plot.left)).toFixed(2) + ',' +
+          (plot.bottom - sample({ ...parameters, time }).co2 / 80 * (plot.bottom - plot.top)).toFixed(2));
+      }
+      root.querySelector('[data-capno-line]').setAttribute('points', points.join(' '));
+      const summary = titles[selected] + (selected === 'flat' ? ': no waveform in this example.' : ', example CO2 level ' + parameters.peak + ' mmHg and breathing rate ' + parameters.rate + '/min.');
+      help.textContent = summary + ' Hover, tap or choose a time to inspect the trace.';
+      root.querySelector('#capno-desc').textContent = summary + ' The graph spans 10.5 seconds.';
+      inspect(input.value.trim() === '' ? NaN : Number(input.value));
+      if (!pointerShown && !playing && document.activeElement !== input) cursor.style.display = 'none';
+    }
+
+    function shouldRun() { return playing && currentValid && visible && !document.hidden && !inspecting; }
+    function tick(now) {
+      frame = 0;
+      if (!shouldRun()) return;
+      if (previous) scanTime = (scanTime + Math.min(now - previous, 100) / 1000) % duration;
+      previous = now;
+      inspect(scanTime, true);
+      frame = requestAnimationFrame(tick);
+    }
+    function syncScan() {
+      cancelAnimationFrame(frame); frame = 0; previous = 0;
+      play.textContent = playing ? 'Pause scan' : 'Play scan';
+      play.setAttribute('aria-pressed', String(playing));
+      if (shouldRun()) frame = requestAnimationFrame(tick);
+    }
+    function stopScan() { playing = false; syncScan(); }
+    play.addEventListener('click', () => { playing = !playing; inspecting = false; syncScan(); });
+    Object.values(fields).forEach(field => field.addEventListener('input', updateChart));
+    fields.pattern.addEventListener('change', updateChart);
+    input.addEventListener('input', () => { stopScan(); pointerShown = true; inspect(input.value.trim() === '' ? NaN : Number(input.value)); });
+    input.addEventListener('focus', () => { inspecting = true; pointerShown = true; syncScan(); inspect(Number(input.value)); });
+    input.addEventListener('blur', () => { inspecting = false; syncScan(); });
+    input.addEventListener('keydown', event => {
+      const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+      if (event.key in steps) {
+        event.preventDefault(); stopScan();
+        inspect(clamp((Number(input.value) || 0) + steps[event.key] * (event.shiftKey ? .1 : .01), 0, duration), true);
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault(); stopScan(); inspect(event.key === 'Home' ? 0 : duration, true);
+      }
+    });
+    function locate(event) {
+      const matrix = svg.getScreenCTM(); if (!matrix || !currentValid) return;
+      const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY;
+      let local; try { local = point.matrixTransform(matrix.inverse()); } catch (_) { return; }
+      inspecting = true; pointerShown = true; syncScan();
+      inspect(clamp((local.x - plot.left) / (plot.right - plot.left), 0, 1) * duration, true);
+    }
+    svg.addEventListener('pointermove', locate);
+    svg.addEventListener('pointerdown', locate);
+    svg.addEventListener('pointerleave', event => {
+      inspecting = false;
+      // A tap ends with pointerleave: retain that selected sample for reading.
+      if (event.pointerType === 'touch') { stopScan(); return; }
+      pointerShown = false;
+      if (!playing) cursor.style.display = 'none';
+      syncScan();
+    });
+    listen(document, 'visibilitychange', syncScan);
+    listen(reducedMotion, 'change', () => { if (reducedMotion.matches) stopScan(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; syncScan(); }, { threshold: .08 }).observe(svg);
+    updateChart();
+  });
+})();
+
+/* ECG teaching strips from hesherson/ACM-Extended at
+   dd50edf34497588d473ffe3c70797f2eaa52f6f8:
+   addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf
+   addons/acm_extended/functions/fn_genRhythmEKG.sqf
+   addons/circulation/functions/fnc_handleAED.sqf
+   Native/custom shapes and noise retain the game's 30 ms sampling. The
+   six-second strips extend the monitor's 176-column window. AFib uses a
+   fixed example sequence within its scheduler's interval distribution;
+   this is not a captured patient's rhythm. Movement/CPR artifacts are off.
+   Screen offsets are relative display units, not calibrated millivolts. */
+(() => {
+  'use strict';
+  const api = window.ACMEWiki = window.ACMEWiki || {};
+  const duration = 6;
+  const dt = .03;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const sin = degrees => Math.sin(degrees * Math.PI / 180);
+  // SQF rounds halves away from zero, including offsets before a beat.
+  const round = value => Math.sign(value) * Math.floor(Math.abs(value) + .5);
+  const nativeNoise = (i, amp, salt = 0) => (sin(i * 137.507 + salt) * .62 + sin(i * 47.311 + 91 + salt) * .38) * amp;
+  const customNoise = (i, amp, salt = 0) => (sin(i * 127.31 + salt) * .58 + sin(i * 43.73 + 79 + salt) * .42) * amp;
+  const definitions = {
+    sinus: { code: 0, rate: 75 },
+    'sinus-bradycardia': { code: 0, rate: 45 },
+    'sinus-tachycardia': { code: 0, rate: 130 },
+    'atrial-fibrillation': { code: 103, rate: 90 },
+    'afib-rvr': { code: 100, rate: 150 },
+    'atrial-tachycardia': { code: 101, rate: 185 },
+    svt: { code: 104, rate: 190 },
+    'vt-with-pulse': { code: 4, rate: 230 },
+    'pulseless-vt': { code: 3, rate: 230 },
+    vf: { code: 2, rate: 0 },
+    torsades: { code: 102, rate: 220 },
+    pea: { code: 5, rate: 80 },
+    asystole: { code: 1, rate: 0 }
+  };
+  function beatAt(time, rate, irregular) {
+    const rr = 60 / rate;
+    const anchor = .3;
+    if (!irregular) {
+      const ordinal = round((time - anchor) / rr);
+      return { time: anchor + ordinal * rr, ordinal };
+    }
+    // All factors are within the current random[.62,.94,1.42] range.
+    // Two of ten examples add the scheduler's permitted longer pause.
+    const factors = [.76, 1.26, .88, .66, 1.70, 1.04, .72, 1.31, .94, 1.51];
+    const beats = [{ time: anchor - rr, ordinal: -1 }, { time: anchor, ordinal: 0 }];
+    for (let i = 0; beats[beats.length - 1].time < duration + rr; i++) {
+      beats.push({ time: beats[beats.length - 1].time + Math.max(.24, rr * factors[i % factors.length]), ordinal: i + 1 });
+    }
+    return beats.reduce((best, beat) => Math.abs(beat.time - time) < Math.abs(best.time - time) ? beat : best);
+  }
+  function nativeSample(code, rate, time, index) {
+    if (code === 1) return nativeNoise(index, 1.8, 13);
+    if (code === 2) return sin(index * 71.7 + 11) * 14 + sin(index * 31.9 + 123) * 9 + sin(index * 113.3 + 41) * 6 + nativeNoise(index, 3, 211);
+    const beat = beatAt(time, rate, false);
+    let template, rIndex, noiseAmp;
+    if (code === 5) {
+      template = [0,-2,-8,-20,-38,-50,-48,-36,-16,5,18,27,23,14,6,1,0]; rIndex = 5; noiseAmp = 2.6;
+    } else if (code === 3 || code === 4) {
+      template = [5,-30,-47,-49,-49,-47,-42,-34,-24]; rIndex = 3; noiseAmp = 2.5;
+    } else {
+      const fast = (60 / rate / dt) < 18;
+      template = fast ? [0,-4,-40,22,4,-4,2,0] : [0,-1,-5,2,-4,-40,25,5,0,-5,-7,-1,5,4,.8];
+      rIndex = fast ? 2 : 5; noiseAmp = 1.8;
+    }
+    const ti = rIndex + round((time - beat.time) / dt);
+    if (ti < 0 || ti >= template.length) return nativeNoise(index, code === 5 ? 2.2 : 1.4, code * 37);
+    let value = template[ti];
+    if (code === 5) {
+      const amplitude = .84 + .30 * ((sin(beat.ordinal * 73 + 19) + 1) / 2);
+      const tAmplitude = .78 + .44 * ((sin(beat.ordinal * 41 + 117) + 1) / 2);
+      const base = sin(beat.ordinal * 29 + 53) * 2.4;
+      value = value * amplitude + base;
+      if (ti >= 9) value = (value - base) * tAmplitude + base;
+      if ([4,7,8].includes(ti) && Math.abs(sin(beat.ordinal * 97 + 7)) > .72) value += sin(beat.ordinal * 131 + ti * 17) * 5.5;
+    }
+    return value + nativeNoise(index, noiseAmp, beat.ordinal * 17 + code * 31);
+  }
+  function customSample(code, rate, time, index) {
+    const rr = 60 / rate;
+    if (code === 102) {
+      // Mature torsades, after the default 15.84 s entry morph has ended.
+      // An example starts at beat zero to make a full spindle easy to see.
+      const beatFloat = time / Math.max(rr, dt * 5);
+      const ordinal = Math.floor(beatFloat);
+      const phase = beatFloat - ordinal;
+      const variants = [[0,-8,-34,-47,27,-25,13,-7,0], [0,-13,-42,15,-37,20,-15,8,0], [0,-5,-26,-50,22,-20,10,-9,0]];
+      const shape = variants[Math.abs(ordinal) % 3];
+      const env = sin((ordinal + phase) * (180 / 7));
+      const amplitude = .12 + .88 * Math.abs(env);
+      const polarity = env < 0 ? -1 : 1;
+      return shape[Math.min(8, Math.floor(phase * 9))] * amplitude * polarity + sin(index * 149.3 + ordinal * 23) * 4.5 + customNoise(index, 3.5, 102 + ordinal * 11);
+    }
+    const irregular = code === 100 || code === 103;
+    const beat = beatAt(time, rate, irregular);
+    let template, rIndex, noiseAmp;
+    const baseline = irregular ? sin(index * 29.7 + 17) * 3.2 + sin(index * 53.1 + 101) * 2 : 0;
+    if (code === 101) {
+      const fast = rr / dt < 15;
+      template = fast ? [0,-5,-42,22,3,-3,0] : [0,-6,-8,-2,2,-44,25,5,-4,-2,5,8,2];
+      rIndex = fast ? 2 : 5; noiseAmp = 1.5;
+    } else {
+      template = rr / dt < 11 ? [0,-44,18,-4,0] : [0,-46,18,-3,-7,-9,-6,-2,0];
+      rIndex = 1; noiseAmp = irregular ? 1.8 : 1.4;
+    }
+    const ti = rIndex + round((time - beat.time) / dt);
+    if (ti < 0 || ti >= template.length) return baseline + customNoise(index, irregular ? 1.2 : .9, code);
+    const amplitude = .94 + .12 * ((sin(beat.ordinal * 67 + code * 3) + 1) / 2);
+    return baseline + template[ti] * amplitude + customNoise(index, noiseAmp, beat.ordinal * 19 + code);
+  }
+  function samples(name) {
+    const definition = definitions[name];
+    if (!definition) return null;
+    return Array.from({ length: Math.round(duration / dt) + 1 }, (_, index) => {
+      const time = index * dt;
+      const value = definition.code >= 100 ? customSample(definition.code, definition.rate, time, index) : nativeSample(definition.code, definition.rate, time, index);
+      return { time, value, deflection: -value };
+    });
+  }
+  const cache = Object.fromEntries(Object.keys(definitions).map(name => [name, samples(name)]));
+  api.rhythmStripSamples = name => cache[name]?.map(point => ({ ...point })) || null;
+  api.rhythmStripExample = (name, time) => {
+    if (!cache[name] || !Number.isFinite(time) || time < 0 || time > duration) return null;
+    // Inspection follows the drawn line between native samples.
+    const a = Math.min(199, Math.floor(time / dt));
+    const amount = clamp((time - a * dt) / dt, 0, 1);
+    const value = cache[name][a].value + (cache[name][a + 1].value - cache[name][a].value) * amount;
+    return { time, value, deflection: -value };
+  };
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('.rhythm-monitor[data-rhythm]').forEach(root => {
+    const name = root.dataset.rhythm;
+    const svg = root.querySelector('.rhythm-ecg');
+    if (!svg || svg.dataset.rhythmReady || !cache[name]) return;
+    svg.dataset.rhythmReady = 'true';
+    svg.classList.add('chart-interactive');
+    const control = root.querySelector('[data-rhythm-time]');
+    const cursor = root.querySelector('.rhythm-cursor');
+    const guide = root.querySelector('.rhythm-guide');
+    const dot = root.querySelector('.rhythm-dot');
+    // Keep a selected sample readable when the column changes width.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => api.sizeChartMarkers(svg, [dot])).observe(svg);
+    }
+    const bubble = root.querySelector('.rhythm-bubble');
+    const readout = root.querySelector('[data-rhythm-readout]');
+    root.querySelector('.rhythm-inspector').hidden = false;
+    const plot = { left: 24, right: 976, top: 15, bottom: 178, baseline: 114, scale: 1.35 };
+    function inspect(time) {
+      const result = api.rhythmStripExample(name, time);
+      if (!result) {
+        cursor.style.display = 'none';
+        readout.textContent = 'Choose a time from 0 to 6 seconds.';
+        return;
+      }
+      const x = plot.left + time / duration * (plot.right - plot.left);
+      const y = plot.baseline + result.value * plot.scale;
+      guide.setAttribute('x1', x); guide.setAttribute('x2', x);
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+      api.sizeChartMarkers(svg, [dot]);
+      dot.dataset.time = time; dot.dataset.deflection = result.deflection;
+      const label = 'Time: ' + time.toFixed(2) + ' s';
+      const value = 'Deflection: ' + (result.deflection > 0 ? '+' : '') + result.deflection.toFixed(1) + ' relative units';
+      root.querySelector('[data-rhythm-bubble-time]').textContent = label;
+      root.querySelector('[data-rhythm-bubble-value]').textContent = 'Offset: ' + (result.deflection > 0 ? '+' : '') + result.deflection.toFixed(1) + ' units';
+      bubble.setAttribute('transform', 'translate(' + clamp(x + 14, plot.left, plot.right - 276) + ',' + clamp(y - 74, plot.top, plot.bottom - 61) + ')');
+      readout.replaceChildren();
+      [label, value].forEach(text => { const span = document.createElement('span'); span.textContent = text; readout.append(span); });
+      cursor.style.display = '';
+    }
+    control.addEventListener('input', () => inspect(control.value.trim() === '' ? NaN : Number(control.value)));
+    control.addEventListener('focus', () => inspect(Number(control.value)));
+    control.addEventListener('keydown', event => {
+      const steps = { ArrowLeft: -.03, ArrowRight: .03, ArrowDown: -.03, ArrowUp: .03 };
+      if (!(event.key in steps) && event.key !== 'Home' && event.key !== 'End') return;
+      event.preventDefault();
+      const value = event.key === 'Home' ? 0 : event.key === 'End' ? duration : clamp((Number(control.value) || 0) + steps[event.key], 0, duration);
+      control.value = value.toFixed(2); inspect(value);
+    });
+    function pointer(event) {
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const point = svg.createSVGPoint(); point.x = event.clientX; point.y = event.clientY;
+      let local;
+      try { local = point.matrixTransform(matrix.inverse()); } catch (_) { return; }
+      const time = clamp((local.x - plot.left) / (plot.right - plot.left) * duration, 0, duration);
+      control.value = time.toFixed(2); inspect(time);
+    }
+    svg.addEventListener('pointermove', pointer);
+    svg.addEventListener('pointerdown', pointer);
+    svg.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') cursor.style.display = 'none'; });
+    inspect(0); cursor.style.display = 'none';
+  });
+})();
+
+/* Original five-frame mod artwork, interpolated for an eased wiki demonstration.
+   The in-game gesture is manual: one wheel notch per frame, full lift at frame 5. */
+(() => {
+  'use strict';
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('[data-chest-seal-demo]').forEach((demo) => {
+    if (demo.dataset.sealReady) return;
+    const controls = demo.querySelector('[data-seal-controls]');
+    const toggle = demo.querySelector('[data-seal-toggle]');
+    const replay = demo.querySelector('[data-seal-replay]');
+    const corner = demo.querySelector('[data-seal-corner]');
+    const slider = demo.querySelector('[data-seal-position]');
+    const readout = demo.querySelector('[data-seal-readout]');
+    const caption = demo.querySelector('[data-seal-caption]');
+    const stage = demo.querySelector('[data-seal-stage]');
+    const pictures = [...demo.querySelectorAll('[data-seal-image]')];
+    if (!controls || !toggle || !replay || !corner || !slider || !readout || !caption || !stage || pictures.length !== 11) return;
+    demo.dataset.sealReady = 'true';
+    const cycle = 8000;
+    let elapsed = 0;
+    let previous = 0;
+    let request = 0;
+    let visible = !('IntersectionObserver' in window);
+    let paused = motion.matches;
+    let position = 0;
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    function draw(value, description) {
+      position = Math.max(0, Math.min(5, value));
+      const lower = Math.floor(position);
+      const upper = Math.ceil(position);
+      const mix = position - lower;
+      pictures.forEach((picture) => {
+        const n = Number(picture.dataset.sealImage);
+        const eligible = n === 0 || picture.dataset.corner === corner.value;
+        const opacity = !eligible ? 0 : n === lower ? 1 - mix : n === upper ? mix : 0;
+        picture.style.opacity = String(opacity);
+      });
+      const notch = Math.floor(position + 0.00001);
+      slider.value = String(notch);
+      slider.setAttribute('aria-valuetext', notch === 0 ? 'Seal flat' : notch === 5 ? 'Full lift: burp reached' : `Lift ${notch} of 5: incomplete burp`);
+      readout.textContent = notch === 0 ? 'Seal flat' : notch === 5 ? 'Full lift' : `Lift ${notch} of 5`;
+      demo.dataset.sealFrame = position.toFixed(3);
+      const phrase = description || (position === 5 ? 'Full lift: the game applies burping relief here.' : position === 0 ? 'Seal flat: reassess breathing and circulation.' : 'Partial lift: the burping action has not reached full lift.');
+      if (caption.textContent !== phrase) caption.textContent = phrase;
+      stage.setAttribute('aria-label', `${corner.value === 'left' ? 'Left' : 'Right'} corner of the original chest seal. ${phrase}`);
+    }
+
+    function render() {
+      const t = elapsed % cycle;
+      if (t < 900) draw(0, 'Start with a placed seal and an empty hand.');
+      else if (t < 2900) draw(5 * ease((t - 900) / 2000), 'Lift the selected corner all the way with the mouse wheel.');
+      else if (t < 4500) draw(5, 'Full lift: the game applies burping relief here.');
+      else if (t < 6500) draw(5 * (1 - ease((t - 4500) / 2000)), 'Reverse the wheel to lay the same corner back down.');
+      else draw(0, 'Seal flat: reassess breathing and circulation.');
+    }
+
+    function shouldRun() { return visible && !document.hidden && !paused && !motion.matches; }
+    function tick(now) {
+      request = 0;
+      if (!shouldRun()) return;
+      if (previous) elapsed = (elapsed + Math.min(now - previous, 100)) % cycle;
+      previous = now;
+      render();
+      request = requestAnimationFrame(tick);
+    }
+    function sync() {
+      if (request) cancelAnimationFrame(request);
+      request = 0;
+      previous = 0;
+      toggle.disabled = motion.matches;
+      replay.disabled = motion.matches;
+      toggle.textContent = motion.matches ? 'Reduced motion' : paused ? 'Play animation' : 'Pause animation';
+      toggle.setAttribute('aria-pressed', String(paused || motion.matches));
+      caption.setAttribute('aria-live', paused || motion.matches ? 'polite' : 'off');
+      if (shouldRun()) request = requestAnimationFrame(tick);
+    }
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      sync();
+    });
+    replay.addEventListener('click', () => { elapsed = 0; paused = false; render(); sync(); });
+    corner.addEventListener('change', () => { draw(position); sync(); });
+    slider.addEventListener('input', () => {
+      paused = true;
+      const chosen = Number(slider.value);
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 20; i++) {
+        const middle = (lo + hi) / 2;
+        if (ease(middle) < chosen / 5) lo = middle; else hi = middle;
+      }
+      elapsed = chosen === 0 ? 0 : chosen === 5 ? 2900 : 900 + 2000 * (lo + hi) / 2;
+      draw(chosen);
+      sync();
+    });
+    listen(motion, 'change', () => { paused = true; draw(Math.round(position)); sync(); });
+    listen(document, 'visibilitychange', sync);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: 0.1 }).observe(stage);
+    }
+    controls.hidden = false;
+    draw(0);
+    sync();
+  });
+})();
+
+/* Filtering supplements native details elements; all guidance is present without JS. */
+(() => {
+  const guide = document.querySelector('[data-infusion-guide]');
+  if (!guide) return;
+  const input = guide.querySelector('[data-infusion-filter]');
+  const cards = [...guide.querySelectorAll('.infusion-guide')];
+  const count = guide.querySelector('[data-infusion-count]');
+  const expand = guide.querySelector('[data-infusion-expand]');
+  const empty = guide.querySelector('[data-infusion-empty]');
+  guide.querySelector('[data-infusion-controls]').hidden = false;
+  const filter = () => {
+    const query = input.value.trim().toLocaleLowerCase();
+    cards.forEach(card => { card.hidden = !card.textContent.toLocaleLowerCase().includes(query); });
+    const visible = cards.filter(card => !card.hidden);
+    count.textContent = `${visible.length} of ${cards.length} infusions`;
+    empty.hidden = visible.length > 0;
+    expand.disabled = visible.length === 0;
+    expand.textContent = visible.length && visible.every(card => card.open) ? 'Collapse visible' : 'Expand visible';
+  };
+  input.addEventListener('input', filter);
+  expand.addEventListener('click', () => {
+    const visible = cards.filter(card => !card.hidden);
+    const open = !visible.every(card => card.open);
+    visible.forEach(card => { card.open = open; });
+    filter();
+  });
+  cards.forEach(card => card.addEventListener('toggle', filter));
+  const revealHash = () => {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const card = cards.find(item => item.id === id);
+    if (!card) return;
+    input.value = '';
+    filter();
+    card.open = true;
+    requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
+  };
+  listen(window, 'hashchange', revealHash);
+  filter();
+  revealHash();
+})();
+
+/* Game estimates only. The source supplies bands, units and accumulation rules. */
+(() => {
+  const root = document.querySelector('[data-infusion-explorer]');
+  if (!root) return;
+  const data = JSON.parse(document.getElementById('infusion-level-data').textContent);
+  const $ = name => root.querySelector(`[data-${name}]`);
+  const finite = value => Number.isFinite(Number(value));
+  const fmt = value => Number(value).toLocaleString('en-US', { maximumSignificantDigits: 4 });
+  const scale = row => row.rateUnit === 'mcg/min' ? 1000 : 1;
+  const label = row => row.bandLow != null ? `${fmt(row.bandLow)} to ${fmt(row.bandHigh)} ${row.unit}`
+    : row.bandHigh != null ? `${fmt(row.bandHigh)} ${row.unit}` : 'No serum target';
+
+  function project(row, options) {
+    const { rateMgMin, minutes, weightKg = 83, stopMinutes = null, shock = false, esmolol = false } = options;
+    if (row.model === 'none') return null;
+    if (![rateMgMin, minutes, weightKg].every(finite) || rateMgMin < 0 || rateMgMin > 1000000 || minutes <= 0 || minutes > 360 || weightKg < 30 || weightKg > 200 || (stopMinutes != null && (!finite(stopMinutes) || stopMinutes < 0 || stopMinutes > minutes))) throw new RangeError('Invalid infusion inputs');
+    const modifier = row.id === 'lidocaine' ? (shock ? 0.6 : 1) * (esmolol ? 0.7 : 1) : 1;
+    const k = Math.LN2 * modifier / row.halfLifeSec;
+    const clearance = row.model === 'one-compartment' ? 60 * weightKg * row.volumeLPerKg * k : row.clearance;
+    let fast = 0, tissue = 0;
+    const plateau = rateMgMin * row.inputFactor / clearance;
+    const points = [{ seconds: 0, level: 0, deliveredMg: 0 }];
+    let level = 0, easedRate = 0, deliveredMg = 0;
+    const end = Math.round(minutes * 60), stop = stopMinutes == null ? Infinity : stopMinutes * 60;
+    for (let t = 1; t <= end; t++) {
+      const admittedRate = t - 1 < stop ? rateMgMin : 0;
+      if (row.inputEasing) {
+        const tau = admittedRate > easedRate ? row.inputEasing.onsetSec : row.inputEasing.offsetSec;
+        easedRate += (admittedRate - easedRate) * Math.min(1 / tau, 1);
+      } else easedRate = admittedRate;
+      const target = easedRate * row.inputFactor / clearance;
+      if (row.initialHalfLifeSec) {
+        fast += (target - fast) * -Math.expm1(-Math.LN2 / row.initialHalfLifeSec);
+        tissue += (target - tissue) * -Math.expm1(-k);
+        level = row.initialFraction * fast + (1 - row.initialFraction) * tissue;
+      } else {
+        level += (row.inputEasing ? 0.693 / row.halfLifeSec : -Math.expm1(-k)) * (target - level);
+      }
+      deliveredMg += admittedRate / 60;
+      points.push({ seconds: t, level: Math.max(0, level), deliveredMg });
+    }
+    return { points, plateau, halfLifeMinutes: Math.log(2) / k / 60, clearance };
+  }
+  // Small public math surface lets verification check against independent values.
+  window.ACMInfusionModel = Object.freeze({ project });
+  let row = data.rows[0], result, yMax = 1, chartWidth = 0;
+  const svg = $('level-svg');
+  const select = $('level-drug'), rate = $('level-rate'), slider = $('level-rate-slider');
+  const duration = $('level-duration'), stopEnabled = $('level-stop-enabled'), stop = $('level-stop');
+  const weight = $('level-weight'), time = $('level-time-slider');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, value) => {
+    const node = document.createElementNS(svgNS, tag);
+    Object.entries(attrs).forEach(([key, val]) => node.setAttribute(key, val));
+    if (value != null) node.textContent = value;
+    return node;
+  };
+  const x = minute => 60 + (chartWidth - 76) * minute / Number(duration.value);
+  const y = value => 226 - 212 * value / yMax;
+  const txt = (name, value) => { $(name).textContent = value; };
+  function thresholds(point) {
+    const list = $('level-thresholds');
+    list.replaceChildren();
+    for (const boundary of row.thresholds) {
+      const item = document.createElement('li'), value = document.createElement('b');
+      value.textContent = `${boundary.comparison} ${fmt(boundary.value)} ${row.unit}: `;
+      item.append(value, `${boundary.label}${boundary.detail ? '. ' + boundary.detail : ''}`);
+      if (point && boundary.purpose === 'toxicity') item.dataset.reached = String(boundary.comparison === '>' ? point.level > boundary.value : point.level >= boundary.value);
+      list.append(item);
+    }
+    for (const boundary of row.rateThresholds) {
+      const item = document.createElement('li'), value = document.createElement('b');
+      value.textContent = `${boundary.comparison} ${fmt(boundary.value * scale(row))} ${row.rateUnit}: `;
+      item.append(value, `${boundary.label} (based on ${boundary.basis || 'actual admitted rate'})`);
+      list.append(item);
+    }
+    list.hidden = list.children.length === 0;
+  }
+  function inspect(minute) {
+    if (!result) return;
+    const point = result.points[Math.min(result.points.length - 1, Math.max(0, Math.round(minute * 60)))];
+    const actualMinute = point.seconds / 60;
+    time.value = actualMinute;
+    txt('level-cursor-time', `${fmt(actualMinute)} min`);
+    txt('level-current', `${fmt(point.level)} ${row.unit}`);
+    txt('level-time', `At ${fmt(actualMinute)} min from a zero starting value`);
+    const dose = row.rateUnit === 'mcg/min' ? `${fmt(point.deliveredMg * 1000)} mcg` : `${fmt(point.deliveredMg)} mg`;
+    txt('level-readout', `${fmt(actualMinute)} min · ${fmt(point.level)} ${row.unit} · ${dose} admitted`);
+    thresholds(point);
+    if (!chartWidth) return;
+    $('level-dot').setAttribute('cx', x(actualMinute));
+    $('level-dot').setAttribute('cy', y(point.level));
+    window.ACMEWiki.sizeChartMarkers(svg, [$('level-dot')]);
+    $('level-cursor').setAttribute('x1', x(actualMinute));
+    $('level-cursor').setAttribute('x2', x(actualMinute));
+  }
+  function draw() {
+    // The time slider and numeric results also work with the graph closed.
+    chartWidth = svg.clientWidth;
+    if (!chartWidth) return;
+    chartWidth = Math.max(140, chartWidth);
+    svg.setAttribute('viewBox', `0 0 ${chartWidth} 270`);
+    $('level-hit').setAttribute('width', chartWidth - 76);
+    const peak = Math.max(...result.points.map(p => p.level));
+    yMax = Math.max(peak * 1.15, (row.bandHigh || 0) * 1.5, 0.0001);
+    const grid = $('level-grid');
+    grid.replaceChildren();
+    for (let i = 0; i <= 4; i++) {
+      const value = yMax * i / 4, minute = Number(duration.value) * i / 4;
+      grid.append(el('line', { x1: 60, x2: chartWidth - 16, y1: y(value), y2: y(value), stroke: '#203440', 'stroke-width': 1 }));
+      grid.append(el('text', { x: 52, y: y(value) + 4, 'text-anchor': 'end' }, fmt(value)));
+      if (chartWidth > 400 || i % 2 === 0) grid.append(el('text', { x: x(minute), y: 249, 'text-anchor': i === 4 ? 'end' : 'middle' }, fmt(minute)));
+    }
+    const band = $('level-shade'), bounds = $('level-boundaries');
+    bounds.replaceChildren();
+    const shaded = row.bandLow != null && row.bandHigh != null;
+    band.style.display = shaded ? '' : 'none';
+    $('level-shade-key').hidden = !shaded;
+    if (shaded) {
+      Object.entries({ x: 60, y: y(row.bandHigh), width: chartWidth - 76, height: y(row.bandLow) - y(row.bandHigh) }).forEach(([key, value]) => band.setAttribute(key, value));
+    }
+    const boundaries = [...new Set([row.bandLow, row.bandHigh, ...row.thresholds.filter(b => b.purpose === 'toxicity').map(b => b.value)].filter(v => v != null && v <= yMax))];
+    boundaries.forEach(value => bounds.append(el('line', { x1: 60, x2: chartWidth - 16, y1: y(value), y2: y(value), stroke: '#cfaa65', opacity: .6, 'stroke-dasharray': '5 6' })));
+    const step = Math.max(1, Math.floor(result.points.length / 700));
+    const points = result.points.filter((p, i) => i % step === 0 || i === result.points.length - 1);
+    $('level-path').setAttribute('d', points.map((p, i) => `${i ? 'L' : 'M'}${x(p.seconds / 60).toFixed(2)},${y(p.level).toFixed(2)}`).join(' '));
+    document.getElementById('level-chart-title').textContent = `${row.medication}: estimated game concentration`;
+    txt('level-axis', row.unit);
+  }
+  function render() {
+    txt('level-meaning', row.meaning);
+    txt('level-band', label(row));
+    txt('level-reference-label', row.bandLow == null && row.bandHigh != null ? 'Caution boundary' : 'Configured reference');
+    txt('level-band-note', row.therapeuticDisplayLabel);
+    $('level-card-link').href = `#infusion-risk-${row.id}`;
+    const modeled = row.model !== 'none';
+    root.querySelectorAll('[data-model-control]').forEach(control => { control.hidden = !modeled; });
+    $('weight-control').hidden = row.model !== 'one-compartment';
+    $('lidocaine-controls').hidden = row.id !== 'lidocaine';
+    $('level-plot').hidden = !modeled;
+    $('level-output').hidden = false;
+    $('level-error').hidden = true;
+    if (!modeled) {
+      result = null;
+      txt('level-current-label', row.osmotherapy ? 'Modeled ICP response' : 'What the game reads');
+      txt('level-current', row.osmotherapy ? `Up to ${row.osmotherapy.icpDropPerReferenceMmHg} mmHg` : 'Native medication effect');
+      txt('level-time', row.osmotherapy ? `Per ${row.osmotherapy.referenceVolumeMl} mL reference with a TBI state` : 'The game uses the active dose without a serum target.');
+      txt('level-plateau-label', row.osmotherapy ? 'Sodium ceiling' : 'Preparation');
+      txt('level-plateau', row.osmotherapy ? `${row.osmotherapy.sodiumCeiling} mEq/L` : 'Single drug or mixture');
+      txt('level-half-life', row.osmotherapy ? 'The benefit ends at this ceiling. Avoid treating it as a target.' : 'See Ketofol and the dose guide for combined effects.');
+      thresholds(null);
+      return;
+    }
+    txt('level-current-label', 'At the selected time');
+    txt('level-plateau-label', 'With continuous delivery');
+    const rateValue = rate.value === '' ? NaN : Number(rate.value);
+    const options = { rateMgMin: rateValue / scale(row), minutes: Number(duration.value), weightKg: row.model === 'one-compartment' ? (weight.value === '' ? NaN : Number(weight.value)) : 83, stopMinutes: stopEnabled.checked ? (stop.value === '' ? NaN : Number(stop.value)) : null, shock: $('level-shock').checked, esmolol: $('level-esmolol').checked };
+    try { result = project(row, options); } catch {
+      result = null;
+      txt('level-error', rateValue / scale(row) > 1000000 ? 'Enter a smaller value within the calculator’s range.' : 'Enter a nonnegative delivered rate, a weight of 30 to 200 kg and a stop time within the selected duration.');
+      $('level-error').hidden = false;
+      $('level-output').hidden = true;
+      return;
+    }
+    txt('level-plateau', `${fmt(result.plateau)} ${row.unit}`);
+    txt('level-half-life', row.initialHalfLifeSec ? 'Two phases · 99% at 10 min and 1% at 20 days.' : `The half life is about ${fmt(result.halfLifeMinutes)} min at default settings.`);
+    const previousTime = Number(time.value), atEnd = previousTime === Number(time.max);
+    time.max = duration.value;
+    time.value = atEnd ? duration.value : Math.min(previousTime, Number(duration.value));
+    stop.max = duration.value;
+    slider.value = Math.min(rateValue, Number(slider.max));
+    draw();
+    inspect(Number(time.value));
+  }
+  function choose(id) {
+    row = data.rows.find(item => item.id === id) || data.rows[0];
+    select.value = row.id;
+    if (row.model !== 'none') {
+      rate.value = row.defaultRateMgMin * scale(row);
+      slider.max = row.rateMaxMgMin * scale(row);
+      slider.step = Number(slider.max) / 1000;
+      txt('rate-unit', `(${row.rateUnit})`);
+    }
+    render();
+  }
+  select.addEventListener('change', () => choose(select.value));
+  for (const control of [rate, weight, stop, $('level-shock'), $('level-esmolol')]) control.addEventListener('input', render);
+  duration.addEventListener('input', () => { stop.value = Math.min(Number(stop.value), Number(duration.value)); render(); });
+  slider.addEventListener('input', () => { rate.value = slider.value; render(); });
+  stopEnabled.addEventListener('change', () => { stop.disabled = !stopEnabled.checked; render(); });
+  time.addEventListener('input', () => inspect(Number(time.value)));
+  const hit = $('level-hit');
+  function pointer(event) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix || !result) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    inspect(Math.max(0, Math.min(1, (point.x - 60) / (chartWidth - 76))) * Number(duration.value));
+  }
+  hit.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' || event.buttons) pointer(event); });
+  hit.addEventListener('pointerdown', pointer);
+  document.querySelectorAll('[data-explore-infusion]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      choose(button.dataset.exploreInfusion);
+      root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      select.focus({ preventScroll: true });
+    });
+  });
+  $('explorer-controls').hidden = false;
+  choose(select.value);
+  // Revealing the optional graph gives the SVG its first measurable width.
+  new ResizeObserver(() => {
+    if (!svg.clientWidth) { chartWidth = 0; return; }
+    if (result && Math.max(140, svg.clientWidth) !== chartWidth) {
+      draw();
+      inspect(Number(time.value));
+    }
+  }).observe(svg);
+})();
+
+/* Preparation arithmetic only; this does not simulate serum or patient response. */
+(() => {
+  'use strict';
+  const amountAt = (amount, totalMl, selectedMl) => amount * selectedMl / totalMl;
+  const rateAt = (amount, totalMl, mlPerHour) => amount * mlPerHour / totalMl / 60;
+  const format = value => Number(value.toFixed(3)).toLocaleString('en-US', { maximumFractionDigits: 3 });
+  const guides = document.querySelectorAll('[data-mixture-guide]');
+  for (const guide of guides) {
+    const picker = guide.querySelector('[data-mixture-picker]');
+    const recipes = [...guide.querySelectorAll('[data-mixture-recipe]')];
+    if (!picker || !recipes.length) continue;
+    for (const recipe of recipes) {
+      const steps = [...recipe.querySelectorAll('.mixture-step')];
+      const buttons = [...recipe.querySelectorAll('[data-mixture-go]')];
+      const previous = recipe.querySelector('[data-mixture-previous]');
+      const next = recipe.querySelector('[data-mixture-next]');
+      let current = 0;
+      function showStep(index) {
+        current = Math.max(0, Math.min(steps.length - 1, index));
+        steps.forEach((step, i) => { step.hidden = i !== current; });
+        buttons.forEach((button, i) => {
+          if (i === current) button.setAttribute('aria-current', 'step');
+          else button.removeAttribute('aria-current');
+        });
+        const step = steps[current];
+        recipe.querySelector('.mixture-syringe-canvas').style.setProperty('--mixture-fill', Number(step.dataset.mixtureFill) / 10);
+        recipe.querySelector('[data-mixture-drawing]').textContent = step.dataset.mixtureContents;
+        recipe.querySelector('[data-mixture-step-count]').textContent = `Step ${current + 1} of ${steps.length}`;
+        previous.disabled = current === 0;
+        next.disabled = current === steps.length - 1;
+      }
+      buttons.forEach(button => button.addEventListener('click', () => showStep(Number(button.dataset.mixtureGo))));
+      previous.addEventListener('click', () => showStep(current - 1));
+      next.addEventListener('click', () => showStep(current + 1));
+      recipe.querySelector('.mixture-step-picker').hidden = false;
+      recipe.querySelector('.mixture-step-controls').hidden = false;
+      const quantity = recipe.querySelector('[data-mixture-quantity]');
+      const range = recipe.querySelector('[data-mixture-range]');
+      const output = recipe.querySelector('[data-mixture-output]');
+      const components = JSON.parse(recipe.dataset.mixtureComponents);
+      const totalMl = Number(recipe.dataset.mixtureTotal);
+      const isBag = recipe.dataset.mixtureKind === 'bag';
+      const error = recipe.querySelector('[data-mixture-error]');
+      function updatePreview() {
+        const value = quantity.valueAsNumber;
+        const valid = Number.isFinite(value) && value >= Number(quantity.min) && value <= Number(quantity.max);
+        quantity.setAttribute('aria-invalid', String(!valid));
+        error.hidden = valid;
+        output.replaceChildren();
+        if (!valid) {
+          const message = document.createElement('p');
+          message.textContent = 'Enter a valid volume or rate to see the result.';
+          output.append(message);
+          return;
+        }
+        if (range) range.value = value;
+        for (const component of components) {
+          const card = document.createElement('div');
+          const name = document.createElement('span');
+          const result = document.createElement('strong');
+          const detail = document.createElement('small');
+          name.textContent = component.name;
+          const measured = isBag ? rateAt(component.amount, totalMl, value) : amountAt(component.amount, totalMl, value);
+          result.textContent = `${format(measured)} ${component.unit}${isBag ? '/min' : ''}`;
+          detail.textContent = isBag
+            ? `${format(component.amount / totalMl)} ${component.unit}/mL × ${format(value / 60)} mL/min`
+            : `In ${format(value)} mL of the prepared syringe`;
+          card.append(name, result, detail);
+          output.append(card);
+        }
+      }
+      quantity.addEventListener('input', updatePreview);
+      if (range) range.addEventListener('input', () => { quantity.value = range.value; updatePreview(); });
+      recipe.querySelector('.mixture-interactive').hidden = false;
+      showStep(0);
+      updatePreview();
+    }
+    const selectRecipe = () => {
+      for (const recipe of recipes) recipe.hidden = recipe.dataset.mixtureRecipe !== picker.value;
+    };
+    picker.addEventListener('change', selectRecipe);
+    guide.querySelector('.mixture-picker').hidden = false;
+    const hashRecipe = recipes.find(recipe => `#${recipe.id}` === location.hash);
+    if (hashRecipe) picker.value = hashRecipe.dataset.mixtureRecipe;
+    selectRecipe();
+    listen(window, 'hashchange', () => {
+      const match = recipes.find(recipe => `#${recipe.id}` === location.hash);
+      if (match) {
+        picker.value = match.dataset.mixtureRecipe;
+        selectRecipe();
+        match.scrollIntoView({ block: 'start' });
+      }
+    });
+  }
+  // Pure arithmetic is exposed for validation without coupling checks to the DOM.
+  window.ACMMixtureMath = Object.freeze({ amountAt, rateAt });
+})();
+
+/* Same-page printing avoids popup blockers and works with downloaded HTML. */
+(() => {
+  'use strict';
+  const packs = [...document.querySelectorAll('[data-print-pack]')];
+  if (!packs.length) return;
+  const buttons = document.querySelectorAll('[data-print-chart]');
+  const reset = () => packs.forEach(pack => pack.classList.remove('print-excluded'));
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const selected = button.dataset.printChart;
+      reset();
+      packs.forEach(pack => pack.classList.toggle('print-excluded', selected !== 'all' && pack.dataset.printPack !== selected));
+      // Layout is already rendered. The print CSS selects only the requested sheets.
+      try { window.print(); } catch (error) { reset(); throw error; }
+    });
+  });
+  listen(window, 'afterprint', reset);
+  // Also reset on browsers that signal the print-media transition instead.
+  listen(window.matchMedia('print'),'change', event => { if (!event.matches) reset(); });
+})();
+
+// Links and full-sized photos remain usable without JavaScript.
+(() => {
+  for (const gallery of document.querySelectorAll('.start-guide')) {
+    const tasks = gallery.querySelectorAll('[data-scene]');
+    const previews = gallery.querySelectorAll('[data-preview]');
+    function preview(task) {
+      for (const el of tasks) el.classList.toggle('previewing', el === task);
+      for (const el of previews) el.hidden = el.dataset.preview !== task.dataset.scene;
+    }
+    tasks.forEach(task => {
+      task.addEventListener('focus', () => preview(task));
+      task.addEventListener('pointerenter', () => preview(task));
+    });
+    preview(tasks[0]);
+  }
+  if (!window.HTMLDialogElement) return;
+  // Keep the link for the original file. Smaller illustrations and dynamic
+  // item previews can use the viewer without a wrapper that changes layout.
+  const links = 'a.shot-view,figure > a[href^="img/"]:has(img)';
+  const photos = [...document.querySelectorAll(links)];
+  const illustrations = 'figure > img,.item-preview img,img.med-vial,img.item-art,.premix-thumb,.iv-art,.seal-stage';
+  function prepare(el) {
+    if (el.closest('summary,button,.med-picker') || (!el.matches('a') && el.closest('a'))) return;
+    el.classList.add('photo-trigger');
+    el.setAttribute('aria-haspopup','dialog');
+    if (!el.matches('a')) {
+      el.tabIndex = 0;
+      el.setAttribute('role','button');
+      if (!el.getAttribute('alt') && !el.hasAttribute('aria-label')) {
+        el.setAttribute('aria-label', caption(el, picture(el)));
+      }
+    }
+  }
+  function picture(el) {
+    if (el.matches('img')) return el;
+    if (el.matches('.seal-stage')) {
+      return [...el.querySelectorAll('img')].reduce((a,b) =>
+        Number(getComputedStyle(a).opacity) > Number(getComputedStyle(b).opacity) ? a : b);
+    }
+    return el.querySelector('.frame-active') || el.querySelector('img');
+  }
+  function caption(el,img) {
+    if (el.matches('.iv-art')) return el.closest('figure').querySelector('h4')?.textContent || img.alt;
+    if (el.matches('.seal-stage')) return el.getAttribute('aria-label');
+    return (el.closest('figure')?.querySelector('figcaption')?.textContent ||
+      el.closest('.med-identity')?.querySelector('.dn')?.textContent ||
+      el.closest('h3')?.textContent || img?.alt || el.getAttribute('aria-label') || 'Enlarge').trim();
+  }
+  [...photos, ...document.querySelectorAll(illustrations)].forEach(prepare);
+
+  const hint = document.createElement('span');
+  hint.className = 'photo-hint';
+  hint.hidden = true;
+  hint.setAttribute('aria-hidden','true');
+  hint.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg><span>Click to zoom</span>';
+  document.body.append(hint);
+  viewCleanup(() => hint.remove());
+  let hovered;
+  function hideHint() { hovered = null; hint.hidden = true; }
+  function showHint(el) {
+    hovered = el;
+    const r = el.getBoundingClientRect();
+    const parent = el.closest('dialog') || document.body;
+    if (hint.parentElement !== parent) parent.append(hint);
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) return hideHint();
+    hint.classList.toggle('compact',r.width < 220 || r.height < 90);
+    hint.hidden = false;
+    if (hint.offsetWidth > r.width - 10) hint.classList.add('compact');
+    hint.style.left = Math.max(2,Math.min(innerWidth,r.right) - hint.offsetWidth - 5) + 'px';
+    hint.style.top = Math.max(4,r.top+5) + 'px';
+  }
+  listen(document, 'pointerover', e => {
+    const el = e.target.closest('.photo-trigger');
+    if (el && e.pointerType === 'mouse') showHint(el);
+  });
+  listen(document, 'pointerout', e => {
+    if (hovered && !hovered.contains(e.relatedTarget)) hideHint();
+  });
+  listen(document, 'focusin', e => {
+    if (e.target.matches('.photo-trigger:focus-visible')) showHint(e.target);
+  });
+  listen(document, 'focusout', hideHint);
+  listen(window, 'scroll', () => {
+    if (!hovered) return;
+    if (hovered.matches(':hover,:focus-visible')) showHint(hovered);
+    else hideHint();
+  }, true);
+  listen(window, 'resize', hideHint);
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'photo-dialog';
+  dialog.setAttribute('aria-labelledby','photo-description');
+  dialog.innerHTML = '<div class="photo-toolbar"><span class="photo-count" translate="no"></span>' +
+    '<button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M3 10h14"/></svg></button>' +
+    '<button type="button" data-zoom="fit" title="Fit" aria-label="Fit"><output translate="no">100%</output></button>' +
+    '<button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg></button>' +
+    '<a target="_blank" rel="noopener" title="Full size" aria-label="Full size"><svg viewBox="0 0 20 20"><path d="M8 4H3v13h13v-5M9 11l8-8M10 3h7v7"/></svg></a>' +
+    '<button type="button" data-zoom="close" title="Close" aria-label="Close" autofocus><svg viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg></button></div>' +
+    '<div class="photo-viewport" tabindex="0" role="group" aria-labelledby="photo-description"><img alt="" draggable="false"></div>' +
+    '<div class="photo-footer"><button type="button" aria-label="Previous screenshot">Prev</button>' +
+    '<p id="photo-description"></p><button type="button" aria-label="Next screenshot">Next</button></div>';
+  const [minus,fit,plus,close,previous,next] = dialog.querySelectorAll('button');
+  viewCleanup(() => dialog.remove());
+  const view = dialog.querySelector('.photo-viewport');
+  const image = view.querySelector('img');
+  const output = dialog.querySelector('output');
+  const points = new Map();
+  const limit = (v,min,max) => Math.max(min, Math.min(max,v));
+  let index = -1, scale = 1, x = 0, y = 0, width, height, crop, moved;
+  function paint() {
+    if (!width || !height) return;
+    const dx = Math.max(0, (width*scale - view.clientWidth)/2);
+    const dy = Math.max(0, (height*scale - view.clientHeight)/2);
+    x = limit(x,-dx,dx);
+    y = limit(y,-dy,dy);
+    image.style.transform = 'translate('+x+'px,'+y+'px) scale('+scale+')';
+    view.classList.toggle('magnified', scale > 1);
+    output.textContent = Math.round(scale*100)+'%';
+    minus.disabled = scale <= 1;
+    plus.disabled = scale >= 8;
+  }
+  function layout() {
+    if (!dialog.open || !image.complete || !image.naturalWidth) return;
+    const w = view.clientWidth, h = view.clientHeight;
+    const ratio = Math.min(w/image.naturalWidth,h/image.naturalHeight);
+    width = image.naturalWidth*ratio;
+    height = image.naturalHeight*ratio;
+    image.style.width = width+'px';
+    image.style.height = height+'px';
+    // Menu closeups share a full screenshot. Start at the crop the user
+    // chose, then allow Fit to show the entire original scene.
+    if (crop) {
+      const [left,top,cw,ch] = crop;
+      scale = limit(.95*Math.min(w/cw,h/ch)/ratio,1,8);
+      x = (width/2-(left+cw/2)*ratio)*scale;
+      y = (height/2-(top+ch/2)*ratio)*scale;
+      crop = null;
+    }
+    paint();
+    image.style.visibility = 'visible';
+  }
+  function zoom(to,clientX,clientY) {
+    const box = view.getBoundingClientRect();
+    const px = clientX == null ? 0 : clientX-box.left-box.width/2;
+    const py = clientY == null ? 0 : clientY-box.top-box.height/2;
+    const size = limit(to,1,8);
+    x = px - (px-x)*size/scale;
+    y = py - (py-y)*size/scale;
+    scale = size;
+    paint();
+  }
+  function show(el) {
+    const source = picture(el);
+    if (!source) return;
+    hideHint();
+    points.clear();
+    index = photos.indexOf(el);
+    const gallery = index >= 0 && photos.length > 1;
+    previous.hidden = next.hidden = !gallery;
+    dialog.querySelector('.photo-count').textContent = gallery ? (index+1)+' / '+photos.length : '';
+    image.style.visibility = 'hidden';
+    image.alt = source.alt;
+    image.src = el.href || source.currentSrc || source.src;
+    dialog.querySelector('a').href = image.src;
+    dialog.querySelector('p').textContent = caption(el,source);
+    scale = 1; x = y = width = height = 0;
+    const css = getComputedStyle(el);
+    crop = el.matches('.menu-frame') ? ['mx','my','mw','mh'].map(k=>parseFloat(css.getPropertyValue('--'+k))) : null;
+    if (!dialog.isConnected) document.body.append(dialog);
+    if (!dialog.open) dialog.showModal();
+    layout();
+  }
+  function step(delta) {
+    if (index >= 0 && photos.length > 1) show(photos[(index+delta+photos.length)%photos.length]);
+  }
+  image.addEventListener('load',layout);
+  new ResizeObserver(layout).observe(view);
+  listen(document, 'click', event => {
+    const el = event.target.closest('.photo-trigger');
+    if (!el || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    el.focus({preventScroll:true});
+    show(el);
+  });
+  listen(document, 'keydown', event => {
+    if (!event.target.matches('.photo-trigger:not(a)') || !['Enter',' '].includes(event.key)) return;
+    event.preventDefault();
+    if (!event.repeat) show(event.target);
+  });
+  previous.onclick = () => step(-1);
+  next.onclick = () => step(1);
+  close.onclick = () => dialog.close();
+  minus.onclick = () => zoom(scale/1.5);
+  plus.onclick = () => zoom(scale*1.5);
+  fit.onclick = () => zoom(1);
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key;
+    if (['+','='].includes(key)) zoom(scale*1.5);
+    else if (key === '-') zoom(scale/1.5);
+    else if (key === '0') zoom(1);
+    else if (event.target === view && ['Enter',' '].includes(key)) zoom(scale > 1 ? 1 : 2);
+    else if (key.startsWith('Arrow') && scale>1 && event.target===view) {
+      x += key==='ArrowLeft' ? 48 : key==='ArrowRight' ? -48 : 0;
+      y += key==='ArrowUp' ? 48 : key==='ArrowDown' ? -48 : 0;
+      paint();
+    } else if (key==='ArrowLeft' || key==='ArrowRight') step(key==='ArrowLeft' ? -1 : 1);
+    else return;
+    event.preventDefault();
+  });
+  view.addEventListener('wheel', e => {
+    if (e.ctrlKey || !e.deltaY) return;
+    e.preventDefault();
+    zoom(scale*Math.exp(limit(-e.deltaY*.002,-.35,.35)),e.clientX,e.clientY);
+  },{passive:false});
+  const distance = ([a,b]) => Math.hypot(a.x-b.x,a.y-b.y);
+  view.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    moved = points.size > 0;
+    points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener('pointermove', e => {
+    const old = points.get(e.pointerId);
+    if (!old) return;
+    const dx = e.clientX-old.x, dy = e.clientY-old.y;
+    if (!moved && Math.hypot(dx,dy)<4) return;
+    moved = true;
+    const before = [...points.values()];
+    points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if (points.size===2) {
+      const after = [...points.values()];
+      const [a,b] = after;
+      x += dx/2; y += dy/2;
+      zoom(scale*distance(after)/Math.max(1,distance(before)),(a.x+b.x)/2,(a.y+b.y)/2);
+    } else if (points.size===1) {
+      x += dx; y += dy; paint();
+    }
+  });
+  view.addEventListener('pointerup', e => {
+    if (points.delete(e.pointerId) && !moved) zoom(scale>1 ? 1 : 2,e.clientX,e.clientY);
+  });
+  view.addEventListener('lostpointercapture',e=>points.delete(e.pointerId));
+})();
+
+// Use a single, out of flow viewport for all action previews, including cloned cards.
+(() => {
+  const selector = '.game-action[data-menu-src]';
+  if (!document.querySelector(selector)) return;
+  const box = document.createElement('div');
+  const img = document.createElement('img');
+  img.alt = '';
+  box.className = 'menu-preview';
+  box.id = 'action-picture';
+  box.hidden = true;
+  box.setAttribute('aria-hidden','true');
+  box.append(img);
+  document.body.append(box);
+  view.cleanup(() => box.remove());
+
+  let current, pinned;
+  const find = e => e.target.closest?.(selector);
+  function close() {
+    current?.setAttribute('aria-expanded','false');
+    current = pinned = null;
+    box.hidden = true;
+  }
+  function show(el, lock) {
+    if (el.closest('dialog, [inert]')) return;
+    close();
+    current = el;
+    if (lock) pinned = el;
+    const [x,y,w,h] = el.dataset.menuBox.split(' ').map(Number);
+    const rect = el.getBoundingClientRect(), gap = 10;
+    const above = rect.top - gap*2, below = innerHeight - rect.bottom - gap*2;
+    const width = Math.min(document.documentElement.clientWidth - gap*2, w*1.16, Math.max(above,below)*w/h);
+    if (width <= 0) return close();
+    const height = width*h/w;
+    const left = Math.max(gap, Math.min(rect.left+rect.width/2-width/2, document.documentElement.clientWidth-gap-width));
+    const top = below >= height || below >= above ? rect.bottom + gap : rect.top - gap - height;
+    for (const [k,v] of Object.entries({mx:x,my:y,mw:w,mh:h})) box.style.setProperty('--'+k,v);
+    Object.assign(box.style,{width:width+'px',left:left+'px',top:top+'px'});
+    if (img.getAttribute('src') !== el.dataset.menuSrc) img.src = el.dataset.menuSrc;
+    box.hidden = false;
+    el.setAttribute('aria-expanded','true');
+  }
+  document.querySelectorAll(selector).forEach(el => {
+    if (el.closest('a,button')) return;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label','Show menu for '+el.textContent.trim());
+    el.setAttribute('aria-controls',box.id);
+    el.setAttribute('aria-expanded','false');
+    el.setAttribute('tabindex','0');
+  });
+  listen(document, 'pointerover', e => {
+    const el = find(e);
+    if (el && e.pointerType === 'mouse' && !pinned && el !== current) show(el);
+  });
+  listen(document, 'pointerout', e => {
+    if (current && !pinned && find(e) === current && !current.contains(e.relatedTarget)) close();
+  });
+  listen(document, 'click', e => {
+    const el = find(e);
+    if (!el || el.closest('a,button') || pinned === el) return close();
+    show(el,true);
+  });
+  listen(document, 'keydown', e => {
+    if (e.key === 'Escape') return close();
+    const el = find(e);
+    if (!el || el.getAttribute('role') !== 'button' || !['Enter',' '].includes(e.key)) return;
+    e.preventDefault();
+    if (!e.repeat) el.click();
+  });
+  listen(document, 'focusout', e => {if (current === e.target) close()});
+  listen(window, 'resize',close);
+  listen(window, 'scroll', event => {
+    if (current && (event.target === document || event.target.contains?.(current))) close();
+  },{passive:true,capture:true});
+  listen(window, 'pagehide',close);
+  img.addEventListener('error',close);
+})();
+
 /* Offline handbook. Deep links, browser history and print keep the original document order. */
 (() => {
   'use strict';
@@ -2921,7 +3310,7 @@ window.WikiMatch = (() => {
     if (link.bottom > box.bottom || link.top < top)
       parent.scrollTop += link.top - top - (box.bottom - top) * .4;
   };
-  // Reveal the selected topic, including links reached through search and Back.
+  // Only the right outline follows reading progress. The left tree belongs to the reader.
   function revealTopic(link) {
     const group = link?.closest('.nav-topic');
     if (group) group.open = true;
@@ -2946,11 +3335,21 @@ window.WikiMatch = (() => {
     if (offset < -1 || excess > 1) panel.scrollTop += Math.min(offset, excess > 1 ? excess : 0);
   }
   const resizing = new ResizeObserver(entries => {
-    for (const entry of entries) fitGroup(entry.target);
+    for (const entry of entries) {
+      // Sidebar size changes from new content must never move a reader's place.
+      const focus = document.activeElement;
+      if (!menu.contains(entry.target) ||
+          (entry.target.contains(focus) && focus.matches('summary,button[aria-expanded=true]'))) fitGroup(entry.target);
+    }
   });
   for (const group of document.querySelectorAll('.nav-topic')) {
-    resizing.observe(group);
-    group.addEventListener('toggle', () => fitGroup(group));
+    // ResizeObserver always reports a first measurement. Observe a library
+    // branch only after the reader asks to open it, never on article mount.
+    if (!menu.contains(group)) resizing.observe(group);
+    listen(group, 'toggle', () => {
+      if (menu.contains(group) && group.open) resizing.observe(group);
+      fitGroup(group);
+    });
   }
 
   // The arrow expands a guide independently. Its name remains a direct link.
@@ -2962,9 +3361,11 @@ window.WikiMatch = (() => {
   }
   for (const branch of menu.querySelectorAll('.guide-branch,.skill-branch')) {
     const button = branch.querySelector('button');
-    expandBranch(branch, button.getAttribute('aria-expanded') === 'true');
-    button.addEventListener('click', () => {
+    if (view.initial) expandBranch(branch, button.getAttribute('aria-expanded') === 'true');
+    listen(button, 'click', () => {
       button.focus({preventScroll:true});
+      const group = branch.closest('.nav-topic');
+      if (group) resizing.observe(group);
       expandBranch(branch, button.getAttribute('aria-expanded') !== 'true');
     });
   }
@@ -2975,22 +3376,29 @@ window.WikiMatch = (() => {
     for (const link of menu.querySelectorAll('.skill-links a.on')) link.classList.remove('on');
     if (!selected) return;
     selected.classList.add('on');
-    revealTopic(selected);
-    expandBranch(selected.closest('.guide-branch'), true);
-    expandBranch(selected.closest('.skill-branch'), true);
-    if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
+    // Only a fresh bookmark should choose which branches the reader sees.
+    if (view.initial && !view.ready) {
+      revealTopic(selected);
+      expandBranch(selected.closest('.guide-branch'), true);
+      expandBranch(selected.closest('.skill-branch'), true);
+      if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
+    }
   }
-  window.addEventListener('hashchange', revealSkill);
+  listen(window, 'hashchange', revealSkill);
   revealSkill();
 
-  const topicBar = create('div','topic-bar');
-  const showDirectory = create('button','view-topics','View all');
-  showDirectory.type = 'button';
-  showDirectory.setAttribute('aria-haspopup','dialog');
-  showDirectory.setAttribute('aria-label','View all guides');
-  topicBar.append(create('strong','','Topics'),showDirectory);
-  menu.before(topicBar);
-  showDirectory.addEventListener('click', () => {
+  let showDirectory = side.querySelector('.view-topics');
+  if (!showDirectory) {
+    const topicBar = create('div','topic-bar');
+    showDirectory = create('button','view-topics','View all');
+    showDirectory.type = 'button';
+    showDirectory.setAttribute('aria-haspopup','dialog');
+    showDirectory.setAttribute('aria-label','View all guides');
+    topicBar.append(create('strong','','Topics'),showDirectory);
+    menu.before(topicBar);
+  }
+  view.cleanup(() => document.querySelector('dialog.guide-index')?.remove());
+  listen(showDirectory, 'click', () => {
     const overview = create('dialog','guide-index');
     overview.setAttribute('aria-labelledby','guide-index-title');
     const head = create('header');
@@ -3035,27 +3443,27 @@ window.WikiMatch = (() => {
   function layout() {
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
-    if (desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
+    if (view.initial && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
     preferences.open = false;
     openList(false);
   }
   layout();
-  wide.addEventListener('change', layout);
-  desktop.addEventListener('change', layout);
+  listen(wide, 'change', layout);
+  listen(desktop, 'change', layout);
   picker?.addEventListener('click', () => openList(list.hidden));
-  document.addEventListener('click', event => {
+  listen(document, 'click', event => {
     const hit = event.target;
     if (!preferences.contains(hit)) preferences.open = false;
     if (!rail?.contains(hit) || hit.closest('#sbList a')) openList(false);
   });
-  document.addEventListener('keydown', event => {
+  listen(document, 'keydown', event => {
     if (event.key !== 'Escape') return;
     if (!wide.matches && list && !list.hidden) picker.focus();
     openList(false);
     if (preferences.open && desktop.matches) preferences.querySelector('summary').focus();
     preferences.open = false;
   });
-  preferences.addEventListener('focusout', event => {
+  listen(preferences, 'focusout', event => {
     if (desktop.matches && event.relatedTarget && !preferences.contains(event.relatedTarget)) preferences.open = false;
   });
 
@@ -3083,14 +3491,14 @@ window.WikiMatch = (() => {
       status.textContent = window.WikiLanguage?.text(message) ?? message;
     }
     search.addEventListener('input', filter);
-    window.addEventListener('wiki-language-change', () => {
+    listen(window, 'wiki-language-change', () => {
       const order = new Intl.Collator(document.documentElement.lang, {sensitivity:'base', numeric:true});
       const labels = new Map(items.map(item => [item,item.querySelector('.gt').textContent]));
       items.sort((a,b) => order.compare(labels.get(a),labels.get(b)));
       main.querySelector('.glist').append(...items);
       filter();
     });
-    window.addEventListener('hashchange', () => {
+    listen(window, 'hashchange', () => {
       if (target()?.closest('#experimental-zone')) return;
       search.value = '';
       filter();
@@ -3112,8 +3520,8 @@ window.WikiMatch = (() => {
   }
   function navigate(show) {
     const go = () => { if (!target()?.closest('#experimental-zone')) show(target()); };
-    window.addEventListener('hashchange', go);
-    document.addEventListener('click', e => {
+    listen(window, 'hashchange', go);
+    listen(document, 'click', e => {
       const link = e.target.closest('a');
       if (link && !e.defaultPrevented && link.href === location.href && link.hash) {
         go();
@@ -3302,6 +3710,7 @@ window.WikiMatch = (() => {
     }
     popup.append(find,countLine,choices);
     document.body.append(popup);
+    view.cleanup(() => popup.remove());
     let trigger, results = [], highlighted;
     // Use the visual viewport so an onscreen keyboard cannot cover the results.
     function placePicker() {
@@ -3403,12 +3812,12 @@ window.WikiMatch = (() => {
     function outside(event) {
       if (trigger && !popup.contains(event.target) && !trigger.contains(event.target)) closePicker();
     }
-    document.addEventListener('pointerdown',outside);
-    document.addEventListener('focusin',outside);
-    window.addEventListener('scroll',placePicker,{passive:true});
-    window.addEventListener('resize',placePicker);
-    window.visualViewport?.addEventListener('resize',placePicker);
-    window.visualViewport?.addEventListener('scroll',placePicker);
+    listen(document, 'pointerdown',outside);
+    listen(document, 'focusin',outside);
+    listen(window, 'scroll',placePicker,{passive:true});
+    listen(window, 'resize',placePicker);
+    listen(window.visualViewport,'resize',placePicker);
+    listen(window.visualViewport,'scroll',placePicker);
     close.addEventListener('click', () => { location.hash = primary; });
     swap.addEventListener('click', () => choose(secondary, primary));
 
@@ -3472,7 +3881,7 @@ window.WikiMatch = (() => {
       });
     }
     input.addEventListener('input', () => filter());
-    window.addEventListener('wiki-language-change', () => {
+    listen(window, 'wiki-language-change', () => {
       for (const entry of entries) {
         const {data,card} = entry;
         entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
@@ -3482,7 +3891,7 @@ window.WikiMatch = (() => {
       if (trigger) updateChoices();
       position(byId.get(primary).link, index);
     });
-    wide.addEventListener('change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
+    listen(wide, 'change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
     clear.addEventListener('click', () => { reset(); input.focus(); });
     input.addEventListener('keydown', event => {
       if (event.isComposing || !['Enter','ArrowDown'].includes(event.key)) return;
@@ -3551,12 +3960,12 @@ window.WikiMatch = (() => {
   }
   // Unhide fragment destinations before other controls open and position them.
   followLocation();
-  window.addEventListener('hashchange', followLocation, true);
-  window.addEventListener('beforeprint', () => {
+  listen(window, 'hashchange', followLocation, true);
+  listen(window, 'beforeprint', () => {
     followLocation();
     for (const node of [...sections, ...groups]) node.hidden = false;
   });
-  window.addEventListener('afterprint', () => { followLocation(); scheduleTracking(); });
+  listen(window, 'afterprint', () => { followLocation(); scheduleTracking(); });
 
   function advance(link, next, destination) {
     if (turnFrame) return;
@@ -3633,7 +4042,7 @@ window.WikiMatch = (() => {
 
   // A fragment jump should never mark the intervening sections as viewed.
   // Keep the visit local to this guide and to this version of the wiki.
-  const progressKey = ['acm.viewed',document.querySelector('.side .ver')?.textContent,location.pathname].join(':');
+  const progressKey = ['acm.viewed',document.querySelector('.side .ver')?.textContent,view.path].join(':');
   const viewed = new Set();
   function markViewed(item) {
     viewed.add(item.heading.id);
@@ -3681,7 +4090,7 @@ window.WikiMatch = (() => {
       try { localStorage.setItem(progressKey,JSON.stringify([...viewed])); } catch { /* Session only. */ }
     }
   }
-  document.addEventListener('visibilitychange',() => {
+  listen(document, 'visibilitychange',() => {
     if (document.hidden) {
       clearTimeout(visitTimer);
       for (const item of stops) item.since = null;
@@ -3690,7 +4099,7 @@ window.WikiMatch = (() => {
   const watchReadingArea = new MutationObserver(scheduleTracking);
   watchReadingArea.observe(list,{attributes:true,attributeFilter:['hidden']});
   watchReadingArea.observe(main,{attributes:true,attributeFilter:['inert']});
-  document.addEventListener('close',scheduleTracking,true);
+  listen(document, 'close',scheduleTracking,true);
   let current = -1;
   let frame = 0;
   function mark(index) {
@@ -3700,10 +4109,6 @@ window.WikiMatch = (() => {
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
-    const jump = jumps.get(heading.id);
-    const selected = jump?.closest('.skill-branch')?.querySelector('.skill-links a.on') || jump;
-    if (selected && desktop.matches && selected.offsetHeight &&
-        !menu.matches(':hover,:focus-within')) position(selected,menu);
     if (wide.matches) {
       revealTopic(link);
       position(link, list);
@@ -3742,12 +4147,12 @@ window.WikiMatch = (() => {
   }
   // Scrolling and jumping both update the guide. Dynamic content such as
   // opening an infusion panel can reposition later headings without scrolling.
-  window.addEventListener('scroll',scheduleTracking,{passive:true});
-  window.addEventListener('resize',scheduleTracking);
-  window.addEventListener('hashchange',scheduleTracking);
-  window.addEventListener('pageshow',scheduleTracking);
+  listen(window, 'scroll',scheduleTracking,{passive:true});
+  listen(window, 'resize',scheduleTracking);
+  listen(window, 'hashchange',scheduleTracking);
+  listen(window, 'pageshow',scheduleTracking);
   new ResizeObserver(scheduleTracking).observe(main);
-  wide.addEventListener('change',() => { current = -1; scheduleTracking(); });
+  listen(wide, 'change',() => { current = -1; scheduleTracking(); });
   track();
 })();
 
@@ -3836,7 +4241,7 @@ window.WikiMatch = (() => {
   // actual wording, including non-Latin scripts, before English ranking.
   const localQuestions = new Map();
   const questionKey = value => value.normalize('NFC').toLowerCase().replace(/[¿?？؟]/g,'').trim();
-  window.addEventListener('wiki-language-change', () => {
+  listen(window, 'wiki-language-change', () => {
     localQuestions.clear();
     for (const record of new Set(routes.values())) {
       for (const key of [record.h, ...record.phrases]) {
@@ -4070,7 +4475,7 @@ window.WikiMatch = (() => {
   // RESET ON ARRIVAL. A page restored from the back/forward cache keeps the DOM exactly as it was left,
   // including a focused search box and a lit veil, which locked the page until a manual reload. Clearing
   // on pageshow covers both a fresh load and a restore.
-  window.addEventListener('pageshow',function(){
+  listen(window, 'pageshow',function(){
     qr.hidden=true; veil.classList.remove('on');
     if(document.activeElement===q) q.blur();
   });
@@ -4086,8 +4491,8 @@ window.WikiMatch = (() => {
     qr.style.top=Math.round(r.bottom+6)+'px';
   }
   var sideEl=document.querySelector('.side');
-  if(sideEl) sideEl.addEventListener('scroll',function(){ if(!qr.hidden) placeRes(); },{passive:true});
-  window.addEventListener('resize',function(){ if(!qr.hidden) placeRes(); });
+  if(sideEl) listen(sideEl, 'scroll',function(){ if(!qr.hidden) placeRes(); },{passive:true});
+  listen(window, 'resize',function(){ if(!qr.hidden) placeRes(); });
 
   if (box) {
     const prompt = box.querySelector('.question-prompt');
@@ -4108,9 +4513,27 @@ window.WikiMatch = (() => {
       q.setAttribute('aria-label',startPrompt+' '+window.WikiLanguage.text('Search the wiki'));
       reset();
     }
-    window.addEventListener('wiki-language-change',languageChanged);
+    listen(window, 'wiki-language-change',languageChanged);
     q.setAttribute('aria-controls', 'qr');
     qr.setAttribute('aria-label','Search results');
+    // Keep the shortcut and topic rows in the same place on Home. The
+    // sidebar control takes readers to the one live search field.
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.className = 'tb-wrap tb-q search-jump';
+    jump.textContent = 'Search the wiki';
+    jump.addEventListener('click', () => {
+      if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
+      q.focus({preventScroll:true});
+      q.scrollIntoView({block:'center',behavior:'instant'});
+    });
+    field.before(jump);
+    view.cleanup(() => {
+      prompt.remove();
+      button.remove();
+      jump.replaceWith(field);
+      document.getElementById('mSearch').style.visibility = '';
+    });
     box.prepend(field);
     field.insertBefore(prompt, qr);
     field.append(button);
@@ -4185,17 +4608,17 @@ window.WikiMatch = (() => {
       schedule();
     }
     reset();
-    field.addEventListener('pointerenter',schedule);
-    field.addEventListener('pointerleave',schedule);
-    field.addEventListener('focusin',schedule);
-    field.addEventListener('focusout', () => setTimeout(() => {
+    listen(field, 'pointerenter',schedule);
+    listen(field, 'pointerleave',schedule);
+    listen(field, 'focusin',schedule);
+    listen(field, 'focusout', () => setTimeout(() => {
       if (!field.matches(':focus-within')) qr.hidden = true;
       schedule();
     }, 0));
-    document.addEventListener('visibilitychange',schedule);
-    window.addEventListener('resize',reset);
-    reduced.addEventListener('change',reset);
-    window.addEventListener('home-motion',schedule);
+    listen(document, 'visibilitychange',schedule);
+    listen(window, 'resize',reset);
+    listen(reduced, 'change',reset);
+    listen(window, 'home-motion',schedule);
     button.addEventListener('click', () => {
       if (!q.value && !example) {q.focus();run();return;}
       run();
@@ -4204,20 +4627,20 @@ window.WikiMatch = (() => {
       else q.focus();
     });
   }
-  q.addEventListener('input',run);
-  q.addEventListener('focus',function(){ focusMode(true); run(); });
-  q.addEventListener('blur',function(){ setTimeout(function(){
+  listen(q, 'input',run);
+  listen(q, 'focus',function(){ focusMode(true); run(); });
+  listen(q, 'blur',function(){ setTimeout(function(){
     if(!qr.matches(':hover') && !field.matches(':focus-within')) focusMode(false);
   },120); });
-  veil.addEventListener('click',dismiss);
+  listen(veil, 'click',dismiss);
   // Fragment links stay in the current document, so pageshow will not clear the overlay.
-  qr.addEventListener('click', ev => {
+  listen(qr, 'click', ev => {
     if (ev.target.closest('a[href]') && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) dismiss();
   });
-  document.addEventListener('click',function(ev){
+  listen(document, 'click',function(ev){
     if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil,#mSearch')) { qr.hidden=true; focusMode(false); }
   });
-  q.addEventListener('keydown',function(ev){
+  listen(q, 'keydown',function(ev){
     if(ev.key==='Escape') dismiss();
     const first=qr.querySelector('a');
     if(!qr.hidden && first && ['ArrowDown','Enter'].includes(ev.key)){
@@ -4226,7 +4649,7 @@ window.WikiMatch = (() => {
       else if(!first.hasAttribute('data-suggestion')) first.click();
     }
   });
-  qr.addEventListener('keydown',function(ev){
+  listen(qr, 'keydown',function(ev){
     const a=ev.target.closest('a');
     if(!a)return;
     if(ev.key==='Escape'){dismiss();q.focus();qr.hidden=true;focusMode(false);return;}
@@ -4256,16 +4679,16 @@ window.WikiMatch = (() => {
   }
   // Leave the entry available for Forward followed by Back, until the reader
   // edits the search, dismisses it or chooses something else.
-  q.addEventListener('input', () => { if (restored) forget(); });
-  document.addEventListener('click', event => {
+  listen(q, 'input', () => { if (restored) forget(); });
+  listen(document, 'click', event => {
     if (restored && !event.target.closest('.tb-wrap')) forget();
   }, true);
-  document.addEventListener('keydown', event => {
+  listen(document, 'keydown', event => {
     if (restored && event.key === 'Escape') forget();
   }, true);
 
   // Capture before dismiss hides the list and resets its scroll position.
-  results.addEventListener('click', event => {
+  listen(results, 'click', event => {
     const link = event.target.closest('a[href]');
     if (!link || link.href === location.href || !q.value.trim() || event.defaultPrevented ||
         event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -4300,8 +4723,9 @@ window.WikiMatch = (() => {
     results.scrollTop = saved.scroll;
     restored = true;
   }
-  window.addEventListener('pageshow', restore);
-  window.addEventListener('popstate', restore);
+  listen(window, 'pageshow', restore);
+  listen(window, 'popstate', restore);
+  if (view.fromHistory) view.afterMount(() => restore({type:'popstate'}));
 })();
 
 /* Keep the original SVG for offline reading without scripting. Replot its
@@ -4482,9 +4906,9 @@ window.WikiMatch = (() => {
     if (event.target.getAnimations().some(a => a.animationName === 'nerd-talk')) return;
     button.classList.remove('is-talking');
   }
-  button.addEventListener('animationend', stopTalking);
-  button.addEventListener('animationcancel', stopTalking);
-  button.addEventListener('click', () => {
+  listen(button, 'animationend', stopTalking);
+  listen(button, 'animationcancel', stopTalking);
+  listen(button, 'click', () => {
     const enabled = !root.classList.contains('show-stats');
     const position = readingPosition();
     if (!enabled && linkedStat()) {
@@ -4505,10 +4929,10 @@ window.WikiMatch = (() => {
 
   // reference.js opens ancestor disclosures and scrolls to the fragment on
   // the next frame. Reveal the target before that frame, including search hits.
-  window.addEventListener('hashchange', () => {
+  listen(window, 'hashchange', () => {
     if (linkedStat() && !root.classList.contains('show-stats')) show(true);
   });
-  window.addEventListener('pageshow', event => {
+  listen(window, 'pageshow', event => {
     if (event.persisted) {
       const enabled = !!linkedStat() || saved();
       if (enabled !== root.classList.contains('show-stats')) show(enabled);
@@ -4518,174 +4942,3271 @@ window.WikiMatch = (() => {
   root.classList.add('stats-ready');
 })();
 
-// Open a source file without leaving the article or loading the full bundle on every page.
+if (view.slug === 'monitors' || view.slug === 'ventilator') {
+// Both lessons use the device's own power sequence and native step selector.
 (() => {
   'use strict';
-  if (!document.querySelector('button[data-code-path]')) return;
-  let pending;
-  function sources() {
-    if (window.ACMESources) return Promise.resolve(window.ACMESources);
-    if (!pending) {
-      pending = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'game-sources.js';
-        script.onload = () => window.ACMESources ? resolve(window.ACMESources) : reject();
-        script.onerror = () => reject();
-        document.head.append(script);
-      }).catch(() => { pending = null; });
-    }
-    return pending;
-  }
+  const box = document.querySelector('.tp-guide');
+  if (!box) return;
+  const lesson = box.closest('.sec');
+  const guide = box.closest('main');
+  const find = selector => box.querySelector(selector);
+  const label = (element, text) => {
+    const localized = window.WikiLanguage?.text(text) || text;
+    element.title = localized;
+    element.setAttribute('aria-label', localized);
+  };
 
-  const viewer = document.createElement('dialog');
-  viewer.id = 'codeView';
-  viewer.className = 'code-view';
-  viewer.setAttribute('aria-labelledby', 'codeName');
-  // Only fixed controls are markup. File names, code and search results are text nodes.
-  viewer.innerHTML = '<header><div><strong id="codeName"></strong><div class="code-path"></div></div>' +
-    '<button type="button" data-code-close autofocus>Close</button></header>' +
-    '<div class="code-tools" role="search" aria-label="Search source">' +
-    '<label><input type="search" aria-label="Find in file" placeholder="Find in file" autocomplete="off" spellcheck="false">' +
-    '<output aria-live="polite"></output></label>' +
-    '<button type="button" data-code-prev aria-label="Previous match" title="Previous match">' +
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg></button>' +
-    '<button type="button" data-code-next aria-label="Next match" title="Next match">' +
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>' +
-    '<button type="button" data-code-wrap aria-pressed="false">Wrap</button></div>' +
-    '<div class="code-status" role="status"></div>' +
-    '<pre tabindex="0" aria-label="Source code" translate="no"><code></code></pre>';
-  document.body.append(viewer);
-  const get = selector => viewer.querySelector(selector);
-  const input = get('input'), result = get('output'), status = get('.code-status');
-  const prev = get('[data-code-prev]'), next = get('[data-code-next]'), wrap = get('[data-code-wrap]');
-  const pane = get('pre'), code = get('code');
-  let serial = 0, matches = [], position = 0, selected, start = 0, lines = [];
-  function clear() {
-    if (selected) {
-      selected.classList.remove('current');
-      if (selected.firstElementChild) selected.textContent = lines[Number(selected.dataset.line) - 1];
-      selected = null;
-    }
+  const volume = document.createElement('div');
+  volume.className = 'device-volume';
+  volume.innerHTML = '<button type="button" class="device-mute" aria-pressed="false">' +
+    '<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-on" d="M16 8.5a5 5 0 0 1 0 7M18.7 5.5a9 9 0 0 1 0 13"/>' +
+    '<path class="sound-off" d="m16 9 6 6m-6 0 6-6"/></svg></button>' +
+    '<input type="range" min="0" max="100" step="1" value="15"><span aria-hidden="true" translate="no"></span>';
+  find('.tp-zoom').before(volume);
+  const slider = volume.querySelector('input');
+  const mute = volume.querySelector('button');
+  const readout = volume.querySelector('span');
+  const sounds = new Map();
+  let previous = 15;
+  function adjust() {
+    const value = slider.valueAsNumber;
+    if (value > 0) previous = value;
+    mute.setAttribute('aria-pressed', String(!value));
+    label(mute, value ? 'Mute' : 'Unmute');
+    label(slider, 'Device volume');
+    readout.textContent = value + '%';
+    slider.setAttribute('aria-valuetext', readout.textContent);
+    slider.style.setProperty('--level', readout.textContent);
+    for (const {audio,gain} of sounds.values()) audio.volume = Math.min(1, value * gain / 100);
   }
-  function show(line, at = -1) {
-    clear();
-    selected = code.children[line];
-    if (!selected) return;
-    selected.classList.add('current');
-    if (at !== -1) {
-      const mark = document.createElement('mark');
-      const text = lines[line], end = at + input.value.length;
-      mark.textContent = text.slice(at, end);
-      selected.replaceChildren(text.slice(0, at), mark, text.slice(end));
-      mark.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-    } else {
-      pane.scrollLeft = 0;
-      pane.scrollTop = selected.offsetTop - pane.clientHeight / 3;
-    }
-  }
-  function move(step) {
-    if (!matches.length) return;
-    position = (position + step + matches.length) % matches.length;
-    result.textContent = (position + 1) + ' / ' + matches.length;
-    show(...matches[position]);
-  }
-  function search() {
-    const query = input.value.toLowerCase();
-    matches = [];
-    position = 0;
-    if (query) {
-      lines.forEach((line, i) => {
-        const lower = line.toLowerCase();
-        for (let at = lower.indexOf(query); at >= 0; at = lower.indexOf(query, at + query.length)) matches.push([i, at]);
-      });
-    }
-    prev.disabled = next.disabled = !matches.length;
-    if (matches.length) return move(0);
-    clear();
-    result.textContent = query ? 'No matches' : '';
-    if (!query && lines.length) show(start);
-  }
-  async function open(button) {
-    const token = ++serial;
-    const path = button.dataset.codePath, slash = path.lastIndexOf('/');
-    get('#codeName').textContent = path.slice(slash + 1);
-    get('.code-path').textContent = path.slice(0, slash + 1);
-    input.value = '';
-    input.disabled = true;
-    wrap.disabled = true;
-    status.textContent = 'Loading source…';
-    status.hidden = false;
-    pane.hidden = true;
-    search();
-    viewer.showModal();
-    const files = await sources();
-    if (!viewer.open || token !== serial) return;
-    if (!files || !Object.hasOwn(files, path) || typeof files[path] !== 'string') {
-      status.textContent = 'This source file is unavailable in the local guide.';
+  mute.onclick = () => {
+    slider.value = slider.valueAsNumber ? 0 : previous;
+    adjust();
+  };
+  slider.oninput = adjust;
+  adjust();
+
+  // A turbine can run underneath a click or a voice prompt. Both obey the
+  // same level. Stopping an old clip must never stop its replacement.
+  function stop(channel) {
+    if (!channel) {
+      for (const key of sounds.keys()) stop(key);
       return;
     }
-    // Preserve newlines in the actual text, with line numbers drawn only in CSS.
-    const text = files[path].replace(/\r\n?/g, '\n');
-    lines = text.match(/[^\n]*\n|[^\n]+$/g) || [''];
-    const fragment = document.createDocumentFragment();
-    lines.forEach((line, i) => {
-      const row = document.createElement('span');
-      row.dataset.line = i + 1;
-      row.textContent = line;
-      fragment.append(row);
-    });
-    code.style.setProperty('--digits', String(lines.length).length);
-    code.replaceChildren(fragment);
-    start = Math.min(lines.length - 1, Math.max(0, (parseInt(button.dataset.codeLine, 10) || 1) - 1));
-    input.disabled = wrap.disabled = false;
-    status.hidden = true;
-    pane.hidden = false;
-    show(start);
+    const item = sounds.get(channel);
+    if (!item) return;
+    sounds.delete(channel);
+    item.audio.pause();
   }
+  function play(src, {loop=false, gain=1, channel=loop ? 'loop' : 'effect'}={}) {
+    if (!box.isConnected || lesson?.hidden || guide?.hidden) return;
+    stop(channel);
+    const audio = new Audio(src);
+    audio.loop = loop;
+    audio.volume = Math.min(1, slider.valueAsNumber * gain / 100);
+    sounds.set(channel, {audio,gain});
+    const release = () => {
+      if (sounds.get(channel)?.audio === audio) sounds.delete(channel);
+    };
+    audio.addEventListener('ended',release,{once:true});
+    audio.play().catch(release);
+    return audio;
+  }
+  window.WikiDeviceAudio = view.deviceAudio = {play,stop};
 
-  input.addEventListener('input', search);
-  prev.onclick = () => move(-1);
-  next.onclick = () => move(1);
-  wrap.onclick = () => {
-    wrap.setAttribute('aria-pressed', String(pane.classList.toggle('wrap')));
-    selected?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-  };
-  viewer.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      viewer.close();
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
-      event.preventDefault();
-      input.focus();
-      input.select();
-    } else if (event.target === input && event.key === 'Enter') {
-      event.preventDefault();
-      move(event.shiftKey ? -1 : 1);
+  // Let the current title act as Jump to. A real select provides keyboard
+  // navigation, type to find and the platform picker on phones.
+  const title = find('.tp-name');
+  const heading = document.createElement('div');
+  heading.className = 'tour-heading';
+  title.before(heading);
+  heading.append(title, find('.tp-select'));
+  const select = heading.querySelector('select');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'tour-play';
+  find('[data-step="1"]').before(button);
+  const controls = find('.tp-next');
+  let timer, deadline, remaining, bookmark, playing = false;
+  function render() {
+    button.textContent = window.WikiLanguage?.text(playing ? 'Pause' : 'Play') || (playing ? 'Pause' : 'Play');
+    box.dataset.playing = String(playing);
+    controls.hidden = box.dataset.guided === 'false' && bookmark == null;
+    if (bookmark != null && box.dataset.guided === 'false') {
+      button.dataset.resume = (Math.max(0,bookmark) + 1) + ' / ' + select.length;
+    } else delete button.dataset.resume;
+  }
+  function pause() {
+    if (!playing) return;
+    playing = false;
+    clearTimeout(timer);
+    if (deadline != null) remaining = Math.max(0,deadline - performance.now());
+    deadline = null;
+    box.wikiTour?.cancelStart?.();
+    render();
+  }
+  function discard() {
+    pause();
+    bookmark = remaining = null;
+    render();
+  }
+  function interrupt() {
+    if (box.dataset.guided !== 'true' || !box.wikiTour) return;
+    if (box.dataset.power !== 'on' && !playing) return;
+    // Save once, before an exploratory edit, power change or circuit swap
+    // can replace the device's current screen. Keep the first action intact.
+    bookmark = select.selectedIndex;
+    pause();
+    box.wikiTour.explore();
+  }
+  box.wikiPlayer = {interrupt,render};
+  function schedule() {
+    if (!playing) return;
+    if (controls.hidden || document.hidden) return pause();
+    // Start the reading clock only when the saved screen has been rebuilt.
+    if (box.dataset.power === 'starting' || box.dataset.pending === 'true') {
+      timer = setTimeout(schedule, 100);
+      return;
     }
+    if (box.dataset.power === 'off') return pause();
+    const duration = remaining ?? Math.min(12000, Math.max(5000, 1600 + find('.tp-note').textContent.length * 49));
+    remaining = null;
+    deadline = performance.now() + duration;
+    timer = setTimeout(() => {
+      deadline = null;
+      if (box.dataset.pending !== 'true' && !box.wikiTour.advance()) return pause();
+      schedule();
+    }, duration);
+  }
+  button.onclick = () => {
+    if (playing) return pause();
+    if (!box.wikiTour) return;
+    const saved = bookmark;
+    bookmark = null;
+    playing = true;
+    if (saved != null) box.wikiTour.resume(saved);
+    render();
+    if (box.dataset.power === 'off' || (box.dataset.power === 'starting' && box.dataset.device === 'pro')) box.wikiTour.advance();
+    else if (saved == null && remaining == null && box.dataset.power === 'on' && select.selectedIndex === select.length - 1) {
+      select.selectedIndex = 0;
+      select.onchange();
+      if (box.dataset.power === 'off') box.wikiTour.advance();
+    }
+    schedule();
+  };
+  render();
+  // Deliberate navigation replaces the bookmark. Volume, mute, hover and
+  // fullscreen leave playback alone.
+  function manual(event) {
+    const el = event.target;
+    if (el.closest('.tour-play,.device-volume,.tp-zoom')) return;
+    if (el.closest('[data-mode="explore"]')) {
+      if (playing || remaining != null) interrupt();
+    } else if (el.closest('[data-step],[data-unit],.tp-reset,[data-mode="tour"]')) {
+      // Hiding the resume controls on pointerdown moves Reset out from under the pointer.
+      if (event.type === 'click') discard();
+    } else if (event.type === 'change' && el === select) discard();
+    else if (el === select) pause();
+    else if (el.closest('.tp-device button,.tp-device input,.tp-device select,[data-vw],[data-view-btn],.vw-flip')) interrupt();
+  }
+  for (const type of ['pointerdown','click','input','change']) box.addEventListener(type,manual,true);
+  view.on(window, 'wiki-language-change', () => { adjust(); render(); });
+  view.on(document, 'visibilitychange', () => { if (document.hidden) pause(); });
+  // A different topic can replace this tour without navigating away.
+  const hidden = new MutationObserver(() => {
+    if (!lesson?.hidden && !guide?.hidden) return;
+    pause();
+    stop();
+    if (box.classList.contains('tp-full')) find('.tp-zoom').click();
   });
-  get('[data-code-close]').onclick = () => viewer.close();
-  viewer.addEventListener('click', event => {
-    if (event.target !== viewer) return;
-    const r = viewer.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) viewer.close();
-  });
-  viewer.addEventListener('close', () => {
-    if (viewer.open) return;
-    ++serial;
-    selected = null;
-    lines = matches = [];
-    code.replaceChildren();
-  });
-  document.addEventListener('click', event => {
-    const button = event.target.closest('button[data-code-path]');
-    if (button && !viewer.open) {
-      event.preventDefault();
-      open(button);
+  for (const region of [lesson, guide]) {
+    if (region) hidden.observe(region,{attributes:true,attributeFilter:['hidden']});
+  }
+  const leave = () => { pause(); stop(); };
+  view.on(window, 'pagehide', leave);
+  view.cleanup(() => {
+    leave();
+    if (window.WikiDeviceAudio === view.deviceAudio) {
+      delete window.WikiDeviceAudio;
+      document.documentElement.classList.remove('tp-open');
     }
   });
 })();
 
+// The outline, dot and leader share a single timeline on all three devices.
+view.createTourCallout = function (grid) {
+  'use strict';
+  const edge = grid.querySelector('.tp-target');
+  const line = grid.querySelector('.tp-line');
+  const paths = line.querySelectorAll('path'), dot = line.querySelector('circle');
+  const device = grid.querySelector('.tp-device'), label = grid.querySelector('.tp-stop');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current, destination, surface, pending;
+  // Keep the full contrast box. Only soften the part of the leader that
+  // crosses a device reading or key. The remaining run stays easy to trace.
+  const crossing = document.createElementNS(line.namespaceURI, 'g');
+  crossing.setAttribute('opacity','.31');
+  const segments = Array.from(paths, path => crossing.appendChild(path.cloneNode(false)));
+  line.insertBefore(crossing, dot);
+  let deviceRight = 0;
+
+  function paint(values) {
+    current = values;
+    const [x,y,w,h,bendX,bendY,tx,ty,opacity] = values;
+    const sx = x + w, sy = y + h / 2;
+    Object.assign(edge.style, {left:x+'px', top:y+'px', width:w+'px', height:h+'px'});
+    const split = Math.max(sx, Math.min(deviceRight, bendX));
+    for (const path of segments) path.setAttribute('d','M'+sx+' '+sy+' H'+split);
+    const d = 'M'+split+' '+sy+' H'+bendX+' V'+bendY+' H'+tx+' V'+ty;
+    for (const p of paths) p.setAttribute('d',d);
+    dot.setAttribute('cx',sx);
+    dot.setAttribute('cy',sy);
+    edge.style.opacity = line.style.opacity = opacity;
+  }
+
+  function finish() {
+    cancelAnimationFrame(pending);
+    if (destination) paint(destination);
+    else {
+      current = null;
+      edge.style.display = line.style.display = 'none';
+    }
+  }
+  view.on(reduced, 'change', finish);
+
+  return function pointTo(target, scene) {
+    let next = null;
+    if (target?.width && target.height) {
+      const g = grid.getBoundingClientRect(), panel = device.getBoundingClientRect();
+      deviceRight = panel.right - g.left;
+      const note = label.getBoundingClientRect();
+      const side = note.left > panel.right;
+      const tx = note.left - g.left + 1, ty = note.top - g.top + (side ? 19 : 0);
+      const bendX = side ? (panel.right - g.left + tx) / 2 : panel.right - g.left + 6;
+      const bendY = side ? ty : (panel.bottom - g.top + ty) / 2;
+      next = [target.left-g.left, target.top-g.top, target.width, target.height,
+        bendX, bendY, tx, ty, 1];
+      // A reflow or a new screen needs a fresh reveal, not a sweep across unrelated controls.
+      scene += side ? '/side' : '/below';
+    }
+    if (!next && !destination) return;
+    if (scene === surface && destination && next?.every((n,i) => n === destination[i])) return;
+    cancelAnimationFrame(pending);
+    destination = next;
+    if (next) {
+      edge.style.display = line.style.display = 'block';
+      if (!current || scene !== surface) paint([...next.slice(0,-1),0]);
+      surface = scene;
+    }
+    if (reduced.matches) return finish();
+
+    // Retarget from the last painted frame even if the pointer crosses a gap.
+    const from = current, to = next || [...current.slice(0,-1),0];
+    const start = performance.now(), duration = next ? 155 : 85;
+    function tick(now) {
+      const progress = Math.max(0, (now - start) / duration);
+      if (progress >= 1) return finish();
+      const ease = next ? 1 - (1 - progress) ** 3 : progress ** 2;
+      paint(from.map((value,i) => value + (to[i] - value) * ease));
+      pending = requestAnimationFrame(tick);
+    }
+    pending = requestAnimationFrame(tick);
+  };
+};
+
+}
+if (view.slug === 'index') {
+(() => {
+  const home = document.querySelector('.start-page');
+  const button = home.querySelector('.home-motion');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = false;
+  try { paused = localStorage.getItem('acmePauseHome') === '1'; } catch {}
+  function update() {
+    const label = paused ? 'Resume motion' : 'Pause motion';
+    button.hidden = reduced.matches;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    home.classList.toggle('motion-paused', paused || reduced.matches);
+    window.dispatchEvent(new Event('home-motion'));
+  }
+  button.addEventListener('click', () => {
+    paused = !paused;
+    try { localStorage.setItem('acmePauseHome', paused ? '1' : '0'); } catch {}
+    update();
+  });
+  listen(reduced, 'change', update);
+  new IntersectionObserver(([entry]) => {
+    home.classList.toggle('out-of-view', !entry.isIntersecting);
+  }).observe(home);
+  const shortcut = document.getElementById('mSearch');
+  new IntersectionObserver(([entry]) => {
+    // Reserve the header space so the title stays put when scrolling.
+    shortcut.style.visibility = entry.intersectionRatio >= .5 ? 'hidden' : '';
+  }, {rootMargin:'-58px 0px 0px', threshold:.5}).observe(home.querySelector('#q'));
+  update();
+})();
+
+// Keep all three lists readable without scripts. Deep links, browser history
+// and the tab strip share the same panel ids.
+(() => {
+  const strip = document.querySelector('.guide-tabs');
+  const tabs = Array.from(strip.children);
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  const keys = panels.map(panel => panel.querySelector('h2').id);
+  function select(selected) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === selected));
+      tab.tabIndex = i === selected ? 0 : -1;
+      panels[i].hidden = i !== selected;
+    });
+  }
+  function fromURL() {
+    const selected = keys.indexOf(location.hash.slice(1));
+    select(Math.max(0, selected));
+    if (selected >= 0) strip.scrollIntoView({block:'nearest'});
+  }
+  function activate(i) {
+    if (panels[i].hidden) {
+      history.pushState({}, '', '#' + keys[i]);
+      select(i);
+    }
+    tabs[i].focus({preventScroll:true});
+  }
+  strip.setAttribute('role','tablist');
+  tabs.forEach((tab, i) => {
+    tab.id = 'tab-' + keys[i];
+    tab.setAttribute('role','tab');
+    panels[i].setAttribute('role','tabpanel');
+    panels[i].setAttribute('aria-labelledby',tab.id);
+    tab.addEventListener('click', () => activate(i));
+    tab.addEventListener('keydown', event => {
+      const step = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
+      const next = {ArrowLeft:i-step, ArrowRight:i+step, Home:0, End:tabs.length-1}[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      activate((next + tabs.length) % tabs.length);
+    });
+  });
+  strip.hidden = false;
+  fromURL();
+  listen(window, 'hashchange', fromURL);
+})();
+
+}
+if (view.slug === 'items') {
+(() => {
+  'use strict';
+  // The address stores filters, expanded variants and the comparison together.
+  // Restore scroll only after the matching set of rows has been put back.
+  history.scrollRestoration = 'manual';
+  const catalog = document.querySelector('.page-items');
+  const intro = catalog.querySelector('.item-intro');
+  const byId = id => document.getElementById('item-' + id);
+  const search = byId('search'), category = byId('group'), source = byId('source');
+  const reset = byId('reset'), tools = document.querySelector('.item-tools');
+  const dialog = byId('detail'), mode = byId('mode'), compare = byId('compare');
+  const results = byId('results'), origin = byId('origin');
+  const directory = new Map(), inventory = new Map();
+  const stocks = new Set([...source.options].map(o => o.value).filter(s => /Medical Chest|Supply Crate|Blood Fridge/.test(s)));
+  const groups = [...document.querySelectorAll('.item-group')].map(section => {
+    const name = section.dataset.group;
+    const list = section.querySelector('ul');
+    const group = {
+      name, section, list, heading:section.querySelector('h2'), manual:false, folded:false, expanded:false,
+      common:section.querySelector('.item-group-source'),
+      count:section.querySelector('.item-group-count')
+    };
+    // Native toggle events can arrive after a subsequent input or reload.
+    // Save the new state as soon as the browser changes the open attribute.
+    new MutationObserver(() => {
+      if (section.open === group.expanded) return;
+      group.expanded = section.open;
+      if (filtering()) group.folded = !section.open;
+      else group.manual = section.open;
+      saveList();
+    }).observe(section,{attributes:true,attributeFilter:['open']});
+    group.entries = [...list.children].map(row => {
+      const button = row.querySelector('.item-card');
+      const title = button.querySelector('strong').textContent;
+      const use = row.querySelector('.item-use').textContent;
+      const picker = row.querySelector('.item-variant');
+      const variants = [...picker.options].map(option => {
+        const places = option.dataset.places.split('|');
+        return {
+          option, places,
+          fields: WikiMatch.fields({
+            name: title, aliases: button.dataset.tags, variants: option.text,
+            body: [use, option.dataset.note, name, ...places].join(' ')
+          })
+        };
+      });
+      const entry = {
+        id:row.id, row, group, title, use, priority:Number(row.dataset.priority), variants, matches:variants, button, picker,
+        disclosure:row.querySelector('details'), expanded:false, choice:null,
+        preview:row.querySelector('.item-preview img'),
+        place:button.querySelector('.item-place'), thumb:button.querySelector('img'),
+        guide:row.querySelector('.item-guide'), alternative:row.dataset.alternate
+      };
+      directory.set(row.id, entry);
+      for (const variant of variants) inventory.set(variant.option.value,entry);
+      enhance(entry);
+      return entry;
+    });
+    group.fan = section.querySelector('.item-fan');
+    group.slots = [...group.fan.children];
+    group.examples = group.slots.map(slot => group.entries.find(entry => entry.title === slot.firstElementChild.title));
+    return group;
+  });
+
+  // Search opens matching categories temporarily. Preserve browsing choices
+  // separately so clearing a filter restores exactly the previous list.
+  const filtering = () => !!(source.value || category.value || search.value.trim());
+  function setCategory(group, open) {
+    group.expanded = open;
+    group.section.open = open;
+  }
+
+  // Move only rows that changed rank. Keep the real reading and keyboard
+  // order in sync with the visible order, including on a return from a guide.
+  function order(parent, rows) {
+    let next = parent.firstElementChild;
+    for (const row of rows) {
+      if (row !== next) parent.insertBefore(row, next);
+      else next = next.nextElementSibling;
+    }
+  }
+
+  // Reuse the category preview slots while filtering. A match with several variants
+  // uses the current thumbnail, and shared artwork is shown only once.
+  function showFan(g, rows, ranked) {
+    const pictures = new Set();
+    const candidates = ranked ? rows : [...g.examples, ...rows];
+    for (const entry of candidates) {
+      if (entry.row.hidden) continue;
+      const src = entry.thumb.getAttribute('src');
+      if (pictures.has(src)) continue;
+      const slot = g.slots[pictures.size];
+      const image = slot.firstElementChild;
+      if (image.getAttribute('src') !== src) image.src = src;
+      if (image.title !== entry.title) image.title = entry.title;
+      if (!slot.isConnected) g.fan.append(slot);
+      pictures.add(src);
+      if (pictures.size === g.slots.length) break;
+    }
+    for (const slot of g.slots.slice(pictures.size)) slot.remove();
+  }
+
+  const byRelevance = (a,b) => b.rank - a.rank || a.priority - b.priority;
+  let visible = [];
+  function filter(restoring = false) {
+    const query = search.value.trim(), where = source.value;
+    const active = filtering();
+    const matching = [];
+    for (const g of groups) {
+      const eligible = !category.value || category.value === g.name;
+      g.common.hidden = !!where || !g.common.textContent;
+      const rows = [];
+      for (const entry of g.entries) {
+        const scores = [];
+        if (eligible) {
+          for (const variant of entry.variants) {
+            if (where && !variant.places.includes(where)) continue;
+            const score = query ? WikiMatch.rank(query, variant.fields) : 0;
+            if (score >= 0) scores.push({variant, score});
+          }
+        }
+        scores.sort((a,b) => b.score - a.score);
+        entry.matches = scores.map(s => s.variant);
+        entry.row.hidden = !scores.length;
+        if (!scores.length) continue;
+        rows.push(entry);
+        entry.rank = scores[0].score;
+        // A specific search can suggest a variant until the reader chooses one.
+        const choices = restoring ? entry.variants : entry.matches;
+        const chosen = choices.find(v => v.option.value === entry.choice);
+        entry.picker.value = (chosen || entry.matches[0]).option.value;
+        entry.hasLocation = !where && g.common.hidden;
+        displayVariant(entry);
+      }
+      g.section.hidden = !rows.length;
+      if (!restoring) g.folded = false;
+      setCategory(g, !!rows.length && (active ? !g.folded : g.manual));
+      if (!rows.length) continue;
+      if (query) rows.sort(byRelevance);
+      order(g.list, (query ? rows : g.entries).map(entry => entry.row));
+      g.count.textContent = rows.length;
+      showFan(g, rows, !!query);
+      matching.push({group:g, rows});
+    }
+    if (query) matching.sort((a,b) => byRelevance(a.rows[0], b.rows[0]));
+    order(results, query ? matching.map(m => m.group.section) : groups.map(g => g.section));
+    visible = matching.flatMap(m => m.rows);
+    origin.textContent = where;
+    origin.hidden = !where;
+    const n = visible.length;
+    byId('count').textContent = n + (n === 1 ? ' item' : ' items');
+    byId('empty').hidden = n !== 0;
+    compare.hidden = n === 0;
+    reset.hidden = !active;
+  }
+
+  function filterParams() {
+    const params = new URLSearchParams();
+    if (search.value) params.set('q',search.value);
+    if (category.value) params.set('group',category.value);
+    if (source.value) params.set('source',source.value);
+    for (const group of groups) {
+      if (group.manual) params.append('expanded',group.name);
+      if (group.folded) params.append('folded',group.name);
+      for (const entry of group.entries) {
+        if (entry.disclosure.open) params.append('open',entry.picker.value);
+      }
+    }
+    // Distinguish deliberately folded categories from older item bookmarks.
+    if (params.has('open') && !params.has('expanded')) params.set('expanded','');
+    return params;
+  }
+  function listHash() {
+    const query = filterParams().toString();
+    return query ? '#inventory?' + query : location.href.split('#')[0];
+  }
+  function savePosition() {
+    history.replaceState({...history.state, itemY:window.scrollY}, '');
+  }
+  function showFirst() {
+    const inset = parseFloat(getComputedStyle(tools).top) || 0;
+    const distance = intro.getBoundingClientRect().bottom - inset;
+    if (distance < 0) window.scrollBy({top:distance, behavior:'instant'});
+  }
+  function changeFilter() {
+    filter();
+    showFirst();
+    history.replaceState({itemY:window.scrollY}, '', listHash());
+  }
+  function showStock(place) {
+    savePosition();
+    if (dialog.open) dialog.close();
+    for (const entry of directory.values()) expand(entry,false);
+    source.value = place;
+    search.value = category.value = '';
+    filter();
+    showFirst();
+    history.pushState({itemY:window.scrollY}, '', listHash());
+    source.focus({preventScroll:true});
+  }
+  search.addEventListener('input', changeFilter);
+  for (const field of [category,source]) field.addEventListener('change',changeFilter);
+  reset.addEventListener('click', () => {
+    search.value = category.value = source.value = '';
+    changeFilter();
+    search.focus({preventScroll:true});
+  });
+
+  function renderPlaces(list, places) {
+    list.replaceChildren(...places.split('|').map(place => {
+      const li = document.createElement('li');
+      if (stocks.has(place)) {
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.textContent = place;
+        link.addEventListener('click', () => showStock(place));
+        li.append(link);
+      } else {
+        li.textContent = place;
+      }
+      return li;
+    }));
+  }
+
+  function showWeight(container, option) {
+    const amount = option.dataset.weight;
+    container.hidden = !amount;
+    container.querySelector('bdi').textContent = amount;
+  }
+
+  function displayVariant(entry) {
+    const option = entry.picker.selectedOptions[0];
+    const {src,places,note,stock} = option.dataset;
+    const specific = entry.picker.length > 1 &&
+      (entry.choice === option.value || entry.matches.length < entry.variants.length);
+    entry.place.hidden = !specific && !entry.hasLocation;
+    entry.place.textContent = specific ? option.text : places.split('|')[0];
+    if (entry.thumb.getAttribute('src') !== src) {
+      entry.thumb.src = src;
+      entry.thumb.parentElement.classList.toggle('is-photo', !src.startsWith('img/items/'));
+    }
+    if (!entry.disclosure.open || entry.rendered === option.value) return;
+    entry.rendered = option.value;
+    showWeight(entry.row.querySelector('.gear-weight'),option);
+    entry.preview.src = src;
+    entry.preview.alt = option.text;
+    entry.preview.parentElement.classList.toggle('is-photo', !src.startsWith('img/items/'));
+    const message = entry.row.querySelector('.item-note');
+    message.textContent = note;
+    message.hidden = !note;
+    entry.row.querySelector('.item-stock').hidden = !stock;
+    renderPlaces(entry.row.querySelector('.item-places'),places);
+  }
+
+  function expand(entry, on) {
+    entry.expanded = on;
+    entry.disclosure.open = on;
+    if (on) displayVariant(entry);
+  }
+
+  function saveList() {
+    history.replaceState({itemY:window.scrollY}, '', listHash());
+  }
+
+  function enhance(entry) {
+    const {row,picker,button,disclosure} = entry;
+    if (picker.length > 1) {
+      row.querySelector('.item-name').hidden = true;
+      picker.parentElement.hidden = false;
+    }
+    picker.addEventListener('change', () => {
+      entry.choice = picker.value;
+      displayVariant(entry);
+      showFan(entry.group, visible.filter(e => e.group === entry.group), !!search.value.trim());
+      saveList();
+    });
+    const launch = row.querySelector('.item-inline-compare');
+    launch.hidden = false;
+    launch.addEventListener('click', () => open(entry,partner(entry)));
+    row.querySelector('.item-stock').addEventListener('click', () => showStock(picker.selectedOptions[0].dataset.stock));
+    entry.guide?.addEventListener('click',savePosition);
+    const alternate = row.querySelector('.item-alternate a');
+    if (alternate) {
+      alternate.setAttribute('aria-haspopup','dialog');
+      alternate.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open(entry,directory.get(entry.alternative));
+      });
+    }
+    // Keep native summary activation, including keyboard and browser find.
+    // Changes made during history restoration already have a matching state.
+    disclosure.addEventListener('toggle', () => {
+      if (entry.expanded === disclosure.open) return;
+      expand(entry,disclosure.open);
+      saveList();
+    });
+    function collapse() {
+      expand(entry,false);
+      button.focus({preventScroll:true});
+      if (button.getBoundingClientRect().top < tools.getBoundingClientRect().bottom)
+        row.scrollIntoView({block:'start',behavior:'instant'});
+      saveList();
+    }
+    const closeButton = row.querySelector('.item-inline-close');
+    closeButton.hidden = false;
+    closeButton.addEventListener('click',collapse);
+    disclosure.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && disclosure.open && e.target !== picker) {
+        e.preventDefault();
+        collapse();
+      }
+    });
+  }
+
+  function sizeLabel(name) {
+    // In a narrow comparison keep the selected size, blood type or drug visible.
+    // Option text always retains the game's full inventory name.
+    const blood = name.match(/^Blood Bag ([ABO]+[+-]) \((.+)\)$/);
+    if (blood) return blood[1] + ' · ' + blood[2].replace(/\s*ml$/i,' mL');
+    if (name.startsWith('Medical Chest ')) return name.slice(14).replace(/^\((.+)\)$/,'$1');
+    const suffix = name.match(/(?:\(([^)]+)\)|\[([^\]]+)\])$/);
+    if (suffix) return (suffix[1] || suffix[2]).replace(/\s*ml$/i,' mL');
+    if (name === 'Pocket BVM') return 'Open';
+    return name;
+  }
+
+  function panel(second) {
+    const el = id => byId((second ? 'other-' : '') + id);
+    const section = el('panel'), image = section.querySelector('img');
+    const choice = el('choice'), variant = el('variant'), stock = el('stock');
+    const guide = el('guide'), alternate = el('alternative'), alternative = alternate.querySelector('button');
+    const model = {section,choice,variant,fill,selectVariant};
+    for (const group of groups) {
+      const options = document.createElement('optgroup');
+      options.label = group.name;
+      for (const item of group.entries) options.append(new Option(item.title,item.id));
+      choice.append(options);
+    }
+    function fill(entry, key) {
+      model.entry = entry;
+      choice.value = entry.id;
+      el('title').textContent = entry.title;
+      el('purpose').textContent = entry.use;
+      guide.hidden = !entry.guide;
+      if (entry.guide) {
+        guide.href = entry.guide.href;
+        guide.textContent = entry.guide.textContent;
+      } else {
+        guide.removeAttribute('href');
+      }
+      alternate.hidden = !entry.alternative;
+      if (entry.alternative) {
+        alternative.textContent = directory.get(entry.alternative).title;
+        alternate.querySelector('p').textContent = entry.row.dataset.difference;
+      }
+      // A filter suggests a variant. Keep the complete picker available to compare sizes.
+      variant.replaceChildren(...entry.variants.map(v => v.option.cloneNode(true)));
+      const selected = entry.variants.find(v => v.option.value === (key || entry.picker.value)) || entry.variants[0];
+      variant.value = selected.option.value;
+      variant.parentElement.hidden = variant.length === 1;
+    }
+    function selectVariant() {
+      const selected = variant.selectedOptions[0];
+      const {src,note,places} = selected.dataset;
+      image.src = src;
+      image.alt = selected.text;
+      image.parentElement.classList.toggle('is-photo', !src.startsWith('img/items/'));
+      showWeight(el('weight'),selected);
+      const showName = variant.length === 1 ? selected.text !== model.entry.title && selected.text+' (ETD)' !== model.entry.title :
+        selected.label.length > 14;
+      el('name').hidden = !showName;
+      el('name').textContent = selected.text;
+      el('note').textContent = note;
+      el('note').hidden = !note;
+      renderPlaces(el('places'),places);
+      stock.hidden = !selected.dataset.stock;
+      guide.parentElement.hidden = stock.hidden && guide.hidden;
+    }
+    stock.addEventListener('click', () => showStock(variant.selectedOptions[0].dataset.stock));
+    guide.addEventListener('click',savePosition);
+    choice.addEventListener('change', () => {
+      fill(directory.get(choice.value));
+      syncDetail();
+    });
+    variant.addEventListener('change',() => syncDetail());
+    alternative.addEventListener('click', () => {
+      const other = directory.get(model.entry.alternative);
+      if (second) first.fill(other);
+      else right.fill(other);
+      syncDetail();
+      dialog.scrollTop = 0;
+      (second ? first : right).choice.focus({preventScroll:true});
+    });
+    return model;
+  }
+
+  const first = panel(false), right = panel(true);
+  // Sort the translated headings and optgroups in the reader's language.
+  // Inventory names stay as printed in game, so their order never changes.
+  listen(window, 'wiki-language-change', ({detail:locale}) => {
+    const collator = new Intl.Collator(locale,{sensitivity:'base',numeric:true});
+    groups.sort((a,b) => collator.compare(a.heading.textContent,b.heading.textContent));
+    for (const picker of [category,first.choice,right.choice]) {
+      const selected = picker.value;
+      const options = [...picker.children];
+      const placeholder = picker === category ? [options.shift()] : [];
+      options.sort((a,b) => collator.compare(a.label,b.label));
+      order(picker, [...placeholder,...options]);
+      picker.value = selected;
+    }
+    if (!search.value.trim()) {
+      order(results, groups.map(g => g.section));
+      visible = groups.flatMap(g => g.entries.filter(e => !e.row.hidden));
+    }
+  });
+
+  function setPair() {
+    for (const side of [first,right]) {
+      for (const option of side.variant.options) option.label = sizeLabel(option.text);
+      side.selectVariant();
+      const alternate = side.section.querySelector('.item-alternate');
+      const other = side === first ? right : first;
+      alternate.hidden = !side.entry.alternative || side.entry.alternative === other.entry.id;
+    }
+  }
+  function partner(entry) {
+    return visible.find(i => i !== entry && i.group.section.open && i.disclosure.open) ||
+      directory.get(entry.alternative) || visible.find(i => i !== entry) ||
+      groups.find(g => g.entries.includes(entry)).entries.find(i => i !== entry) ||
+      [...directory.values()].find(i => i !== entry);
+  }
+  function detailHash() {
+    const params = filterParams();
+    params.set('v',first.variant.value);
+    params.set('v2',right.variant.value);
+    return '#' + first.entry.id + '+' + right.entry.id + '?' + params;
+  }
+  function syncDetail() {
+    setPair();
+    history.replaceState({...history.state, itemY:window.scrollY}, '', detailHash());
+  }
+  function open(entry, other) {
+    savePosition();
+    first.fill(entry);
+    right.fill(other);
+    setPair();
+    history.pushState({itemY:window.scrollY,fromList:true}, '',detailHash());
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  compare.addEventListener('click', () => {
+    const entry = visible.find(i => i.group.section.open && i.disclosure.open) ||
+      visible.find(i => i.group.section.open) || visible[0];
+    open(entry,partner(entry));
+  });
+  mode.addEventListener('click',close);
+
+  function revealItem(entry) {
+    // Keep the heading in view for the first result. Later rows should line
+    // up below the toolbar even when translated filter labels wrap.
+    const {section,list} = entry.group;
+    const first = list.querySelector('.item-slot:not([hidden])') === entry.row;
+    const heading = first ? entry.row.getBoundingClientRect().top - section.getBoundingClientRect().top : 0;
+    const sticky = getComputedStyle(tools);
+    const inset = sticky.position === 'sticky' ? parseFloat(sticky.top) + tools.offsetHeight : 0;
+    // Native fragment navigation also uses this margin after popstate.
+    entry.row.style.scrollMarginTop = (heading + inset + 12) + 'px';
+    entry.row.scrollIntoView({block:'start',behavior:'instant'});
+  }
+
+  // Fragment state works from a local file, through reloads and on GitHub Pages.
+  let lastURL;
+  function restore() {
+    catalog.classList.add('items-restoring');
+    lastURL = location.href;
+    const [target,query] = location.hash.slice(1).split('?');
+    const filters = new URLSearchParams(query);
+    search.value = filters.get('q') || '';
+    category.value = filters.get('group') || '';
+    source.value = filters.get('source') || '';
+    const [a,b] = target.split('+').map(id => directory.get(id));
+    const opened = new Map();
+    for (const key of filters.getAll('open')) {
+      const entry = inventory.get(key);
+      if (entry) opened.set(entry,key);
+    }
+    if (a && !b) {
+      const key = filters.get('v');
+      opened.set(a,inventory.get(key) === a ? key : null);
+    }
+    const expanded = new Set(filters.getAll('expanded'));
+    const folded = new Set(filters.getAll('folded'));
+    for (const group of groups) {
+      group.manual = expanded.has(group.name) ||
+        (!filters.has('expanded') && group.entries.some(entry => opened.has(entry)));
+      group.folded = folded.has(group.name);
+    }
+    if (a && !b) {
+      a.group.manual = true;
+      a.group.folded = false;
+    }
+    for (const entry of directory.values()) {
+      entry.choice = opened.get(entry) || null;
+      if (entry.choice) entry.picker.value = entry.choice;
+      expand(entry,opened.has(entry));
+    }
+    filter(true);
+    if (a && b) {
+      first.fill(a,filters.get('v'));
+      right.fill(b,filters.get('v2'));
+      setPair();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    } else if (dialog.open) {
+      dialog.close();
+    }
+    const initial = a || [...opened.keys()].find(e => !e.row.hidden);
+    if (history.state?.itemY != null)
+      window.scrollTo({top:history.state.itemY,behavior:'instant'});
+    else if (initial && !initial.row.hidden && initial.group.section.open)
+      revealItem(initial);
+    catalog.classList.remove('items-restoring');
+  }
+  function close() {
+    const {fromList} = history.state || {};
+    dialog.close();
+    if (fromList) {
+      history.back();
+    } else {
+      const entry = first.entry;
+      if (!entry.row.hidden) {
+        if (!filtering()) entry.group.manual = true;
+        entry.group.folded = false;
+        setCategory(entry.group,true);
+        entry.choice = entry.picker.value = first.variant.value;
+        expand(entry,true);
+        revealItem(entry);
+        entry.button.focus({preventScroll:true});
+      }
+      saveList();
+    }
+  }
+  dialog.querySelector('.item-close').addEventListener('click',close);
+  dialog.addEventListener('cancel',e => {e.preventDefault();close();});
+  dialog.addEventListener('click',e => {if (e.target === dialog) close();});
+  listen(window, 'popstate',restore);
+  listen(window, 'hashchange',() => {if (location.href !== lastURL) restore();});
+  listen(window, 'pageshow',restore);
+  restore();
+})();
+
+}
+if (view.slug === 'blood') {
+(() => {
+  'use strict';
+  const root = document.querySelector('.blood-match');
+  if (!root) return;
+
+  // The visible print and scriptless list is also the lookup for the picker.
+  // B456 fnc_isBloodTypeCompatible accepts every donor for AB+ before
+  // consulting BLOODTYPE_COMPATIBLE_LIST for the other seven groups.
+  const matches = new Map([...root.querySelectorAll('dt')].map(term =>
+    [term.textContent, term.nextElementSibling.textContent.split(', ')]
+  ));
+  const label = type => type.slice(0, -1) + (type.endsWith('+') ? ' positive' : ' negative');
+  const ui = document.createElement('div');
+  ui.className = 'blood-picker';
+
+  function choices(name, caption, bags) {
+    const group = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = caption;
+    const options = document.createElement('div');
+    options.className = 'blood-options';
+    for (const type of matches.keys()) {
+      const option = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = name;
+      radio.value = type;
+      radio.setAttribute('aria-label', label(type));
+      const face = document.createElement('span');
+      if (bags) {
+        const bag = document.createElement('img');
+        bag.src = 'img/items/bloodiv_ca.png';
+        bag.width = 38;
+        bag.height = 38;
+        bag.alt = '';
+        face.append(bag);
+      }
+      face.append(type);
+      option.append(radio, face);
+      options.append(option);
+    }
+    group.append(legend, options);
+    ui.append(group);
+    return group;
+  }
+
+  const patient = choices('recipient', 'Casualty’s blood type', false);
+  const bags = choices('donor', 'Whole blood bags', true);
+  const answer = document.createElement('output');
+  answer.setAttribute('aria-live', 'polite');
+  answer.setAttribute('aria-atomic', 'true');
+  const donors = [...bags.querySelectorAll('input')];
+  bags.disabled = true;
+  answer.textContent = 'Select the type on the dog tag to highlight compatible bags.';
+
+  function showMatches() {
+    const type = patient.querySelector(':checked')?.value;
+    if (!type) return;
+    const allowed = matches.get(type);
+    for (const donor of donors) {
+      const compatible = allowed.includes(donor.value);
+      donor.checked = false;
+      donor.parentElement.dataset.match = compatible ? 'yes' : 'no';
+      donor.setAttribute('aria-label', label(donor.value) + (compatible ? ', compatible' : ', incompatible'));
+    }
+    bags.disabled = false;
+    answer.removeAttribute('data-match');
+    answer.textContent = type === 'AB+' ? 'AB+ accepts all eight blood types.' :
+      type + ' accepts ' + allowed.join(', ').replace(/, ([^,]+)$/, ' or $1') + ' blood.';
+  }
+
+  patient.addEventListener('change', showMatches);
+  bags.addEventListener('change', event => {
+    const recipient = patient.querySelector(':checked').value;
+    const donor = event.target.value;
+    const compatible = matches.get(recipient).includes(donor);
+    answer.dataset.match = compatible ? 'yes' : 'no';
+    answer.textContent = donor + ' blood is ' + (compatible ? 'compatible' : 'incompatible') +
+      ' with ' + recipient + ' recipients.';
+  });
+  ui.append(answer);
+  root.append(ui);
+  root.classList.add('is-ready');
+})();
+
+}
+if (view.slug === 'settings') {
+// Each image is the original 1920 by 1080 frame. Positions are in game pixels.
+(() => {
+  const get = id => document.getElementById('opt-' + id);
+  const browser = get('browser');
+  const addons = JSON.parse(document.getElementById('option-data').textContent);
+  const category = get('category'), pages = get('page'), zoom = get('zoom');
+  const photo = get('photo'), view = get('view'), targets = get('targets');
+  const setting = get('setting'), choices = get('choices'), help = get('help');
+  const search = get('search'), matches = get('matches');
+  const scopes = ['Personal unless enforced', 'Server or Mission', 'Personal only'];
+  const legends = Object.fromEntries([...document.querySelectorAll('.opt-legend [data-tip]')].map(el => [el.dataset.tip, el]));
+  const controls = [
+    // Left, top, width, height, explanation in the legend.
+    [509,293,190,25,'server'], [699,293,190,25,'mission'], [889,293,190,25,'client'],
+    [1204,359,187,24,'overrides'], [615,329,504,27,'Addon'], [1122,329,260,27,'Search'],
+    [518,758,146,26,'preset','Save'], [664,758,146,26,'preset','Load'],
+    [1112,758,146,26,'transfer','Import'], [1258,758,146,26,'transfer','Export'],
+    [509,787,149,25,'apply','Cancel'], [1262,787,150,25,'apply','OK']
+  ];
+  const draft = new Map();
+  let addon, frame, item, loading = 0;
+
+  function format(row, value) {
+    if (row.kind === 'checkbox') return value ? 'On' : 'Off';
+    if (row.kind === 'list') return row.params[1][row.params[0].indexOf(value)];
+    if (row.kind === 'editbox') return value || 'Empty';
+    return row.params[3] ? Math.round(value * 100) + '%' : value.toFixed(row.params[2]);
+  }
+
+  function preview(row) {
+    const field = document.createElement(row.kind === 'list' ? 'select' : 'input');
+    field.id = 'opt-input';
+    field.setAttribute('aria-label', 'Preview ' + row.title);
+    const control = get('control');
+    const value = draft.get(row.key) ?? row.value;
+    control.replaceChildren();
+    if (row.kind === 'slider') {
+      const [min, max, digits, percent] = row.params;
+      field.type = 'range';
+      field.min = min.toFixed(percent ? 2 : digits);
+      field.max = max;
+      field.step = percent ? .01 : 10 ** -digits;
+      field.value = value;
+      control.append(format(row,min), field, format(row,max));
+    } else if (row.kind === 'list') {
+      row.params[1].forEach((label,i) => field.add(new Option(label,i)));
+      field.selectedIndex = row.params[0].indexOf(value);
+      control.append(field);
+    } else if (row.kind === 'checkbox') {
+      field.type = 'checkbox';
+      field.checked = value;
+      control.append(field);
+    } else {
+      field.type = 'text';
+      field.placeholder = 'Class names';
+      field.spellcheck = false;
+      field.value = value;
+      control.append(field);
+    }
+    function update(v) {
+      let label = format(row,v) + (row.unit || '');
+      if (row.fractionOf) label += ' (' + Math.round(v * 100) + '% ' + row.fractionOf + ')';
+      get('val').textContent = ['list','editbox'].includes(row.kind) ? '' : label;
+      if (row.kind === 'slider') field.setAttribute('aria-valuetext',label);
+      get('reset').disabled = v === row.value;
+    }
+    field.addEventListener('input', () => {
+      const v = row.kind === 'checkbox' ? field.checked :
+        row.kind === 'list' ? row.params[0][field.selectedIndex] :
+        row.kind === 'slider' ? field.valueAsNumber : field.value;
+      draft.set(row.key,v);
+      update(v);
+    });
+    get('reset').onclick = () => {
+      draft.delete(row.key);
+      preview(row);
+      get('input').focus({preventScroll:true});
+    };
+    update(value);
+  }
+
+  function spotlight(target) {
+    targets.querySelector('[data-spotlight]')?.removeAttribute('data-spotlight');
+    target?.setAttribute('data-spotlight','');
+  }
+
+  // Keep the full frame and its explanation together. In enlarged mode the
+  // viewport pans inside the frame so the selected row stays in reach.
+  function panToRow() {
+    if (!view.classList.contains('is-large')) return;
+    const target = targets.querySelector('[data-spotlight]');
+    if (!target) return;
+    view.scrollTop = target.offsetTop - (view.clientHeight - target.offsetHeight) / 2;
+    if (target.offsetWidth < view.clientWidth) {
+      view.scrollLeft = target.offsetLeft - (view.clientWidth - target.offsetWidth) / 2;
+    }
+  }
+
+  function contentsBottom(menu) {
+    const bar = document.querySelector('.secbar')?.getBoundingClientRect();
+    return bar && bar.left < menu.right ? bar.bottom : 0;
+  }
+
+  // On short phones keep the selected name and picture below sticky Contents.
+  function revealDescription() {
+    if (browser.hidden) return;
+    const description = help.hidden ? get('text') : help;
+    const overflow = description.getBoundingClientRect().bottom + 4 - innerHeight;
+    if (overflow <= 0) return;
+    const menu = view.getBoundingClientRect();
+    const start = help.hidden ? Math.min(menu.top, setting.getBoundingClientRect().top) : menu.top;
+    const shift = Math.min(overflow, start - contentsBottom(menu) - 4);
+    if (shift > 0) window.scrollBy({top:shift, behavior:
+      matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
+
+  function explain(index, control) {
+    spotlight(control);
+    const title = legends[index];
+    help.querySelector('b').textContent = title.textContent;
+    help.querySelector('p').textContent = title.nextElementSibling.textContent;
+    help.hidden = false;
+    panToRow();
+    revealDescription();
+  }
+  help.querySelector('button').onclick = () => {
+    help.hidden = true;
+    spotlight(targets.querySelector('[aria-pressed=true]'));
+    panToRow();
+  };
+
+  function button(x, y, w, h, label, action) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.setAttribute('aria-label', label);
+    el.title = label;
+    Object.assign(el.style, {
+      left:(x-509)/904*100+'%', top:(y-265)/547*100+'%',
+      width:w/904*100+'%', height:h/547*100+'%'
+    });
+    el.onclick = action;
+    return el;
+  }
+
+  function highlight() {
+    for (const el of targets.querySelectorAll('[data-row]')) {
+      const active = +el.dataset.row === item;
+      el.setAttribute('aria-pressed', String(active));
+      el.tabIndex = active ? 0 : -1;
+      if (active) spotlight(el);
+    }
+    panToRow();
+  }
+
+  async function loadFrame() {
+    const n = ++loading;
+    const img = new Image(1920,1080);
+    img.alt = addon.title + ', view ' + (frame+1) + ' of ' + addon.frames.length;
+    const current = addon.frames[frame];
+    // Reused file names must not pair a cached screenshot with new row positions.
+    img.src = 'img/options/' + current.file + (addon.build ? '?build=' + addon.build : '');
+    photo.setAttribute('aria-busy','true');
+    targets.replaceChildren();
+    try {
+      await img.decode();
+    } catch {
+      if (loading !== n) return;
+      photo.textContent = 'Image unavailable. Select a setting by name.';
+      photo.removeAttribute('aria-busy');
+      return;
+    }
+    if (loading !== n) return;
+    photo.replaceChildren(img);
+    photo.removeAttribute('aria-busy');
+    for (const [x,y,w,h,ref,label] of controls) {
+      targets.append(button(x,y,w,h,label || legends[ref]?.textContent || ref, event => {
+        if (ref === 'Search') search.focus();
+        else if (ref === 'Addon') {
+          category.focus();
+          if (category.showPicker && navigator.userActivation.isActive) category.showPicker();
+        } else explain(ref,event.currentTarget);
+      }));
+    }
+    for (const [idx, y] of current.rows) {
+      const el = button(532,y-14,851,28,addon.items[idx].title, () => select(addon,idx,frame));
+      el.dataset.row = idx;
+      targets.append(el);
+    }
+    highlight();
+  }
+
+  function toggleChoices(open) {
+    choices.hidden = !open;
+    setting.setAttribute('aria-expanded',String(open));
+    if (open) {
+      const anchor = setting.parentElement.getBoundingClientRect();
+      const above = anchor.top - contentsBottom(anchor), below = innerHeight - anchor.bottom;
+      choices.classList.toggle('is-above', above > below);
+      choices.style.setProperty('--choice-room', Math.max(above,below) + 'px');
+      const el = choices.querySelector('[aria-current="true"]');
+      choices.scrollTop = el.offsetTop - choices.clientHeight / 3;
+      el.focus({preventScroll:true});
+    }
+  }
+
+  function fillChoices() {
+    choices.replaceChildren();
+    let section;
+    addon.items.forEach((row, idx) => {
+      if (section !== row.section) {
+        section = row.section;
+        const label = document.createElement('strong');
+        label.textContent = section;
+        choices.append(label);
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = row.title;
+      b.onclick = () => {
+        select(addon,idx);
+        setting.focus({preventScroll:true});
+      };
+      choices.append(b);
+    });
+  }
+
+  function select(group, index, page) {
+    // Prefer the shared view for related settings. Keep the current frame
+    // when a player selects a visible row on an overlapping screenshot.
+    const target = page ?? group.items[index].frame ?? group.frames.findIndex(f => f.rows.some(([i]) => i === index));
+    const changed = addon !== group || frame !== target;
+    if (addon !== group) {
+      addon = group;
+      category.value = group.slug;
+      fillChoices();
+    }
+    frame = target;
+    item = index;
+    const row = addon.items[index];
+    help.hidden = true;
+    toggleChoices(false);
+    pages.max = addon.frames.length;
+    pages.value = frame + 1;
+    pages.disabled = addon.frames.length === 1;
+    get('back').disabled = frame === 0;
+    get('next').disabled = frame === addon.frames.length - 1;
+    get('count').value = (frame+1) + ' of ' + addon.frames.length;
+    pages.setAttribute('aria-valuetext',get('count').value);
+    if (changed) {
+      view.scrollLeft = 0;
+      loadFrame();
+    } else highlight();
+    get('section').textContent = row.section;
+    setting.textContent = row.title;
+    choices.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    choices.querySelectorAll('button')[index].setAttribute('aria-current','true');
+    const text = get('text');
+    if (row.formatted) {
+      // The build escapes prose and adds the same action previews as the articles.
+      text.innerHTML = row.formatted;
+      for (const action of text.querySelectorAll('[data-menu-src]')) {
+        action.tabIndex = 0;
+        action.setAttribute('role','button');
+        action.setAttribute('aria-controls','action-picture');
+        action.setAttribute('aria-expanded','false');
+        action.setAttribute('aria-label','Show menu for ' + action.textContent.trim());
+      }
+    } else text.textContent = row.info;
+    const meta = get('meta');
+    meta.replaceChildren();
+    for (const label of ['Default ' + format(row,row.value) + (row.unit || ''),scopes[row.scope],row.restart && 'Restart the mission']) {
+      if (!label) continue;
+      const span = document.createElement('span');
+      span.textContent = label;
+      meta.append(span);
+    }
+    get('detail').hidden = !row.detail;
+    if (row.detail) get('detail').href = '#' + row.detail;
+    preview(row);
+    // Let the language observer finish translating the new name and facts
+    // before measuring their wrapped height.
+    if (window.WikiLanguage && !document.documentElement.lang.startsWith('en')) {
+      requestAnimationFrame(revealDescription);
+    } else revealDescription();
+  }
+
+  function go(page) {
+    if (addon.frames[page]) select(addon,addon.frames[page].rows[0][0],page);
+  }
+  let touch;
+  view.addEventListener('touchstart', e => {
+    touch = !view.classList.contains('is-large') && e.touches.length === 1 ? e.touches[0] : null;
+  },{passive:true});
+  view.addEventListener('touchend', e => {
+    if (!touch || e.touches.length) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(45, 2*Math.abs(dy))) go(frame + (dx < 0 ? 1 : -1));
+    touch = null;
+  },{passive:true});
+  pages.oninput = () => go(pages.valueAsNumber-1);
+  get('back').onclick = () => go(frame-1);
+  get('next').onclick = () => go(frame+1);
+  zoom.onclick = () => {
+    const enlarged = view.classList.toggle('is-large');
+    zoom.setAttribute('aria-pressed',String(enlarged));
+    zoom.querySelector('span').textContent = enlarged ? 'Fit' : 'Enlarge';
+    view.scrollLeft = 0;
+    if (enlarged) panToRow();
+    else view.scrollTop = 0;
+  };
+  setting.onclick = () => toggleChoices(choices.hidden);
+  choices.onkeydown = e => {
+    if (e.key === 'Escape') {
+      toggleChoices(false);
+      setting.focus();
+    }
+    if (['ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const buttons = [...choices.querySelectorAll('button')];
+      buttons[buttons.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1)]?.focus();
+    }
+  };
+  targets.onkeydown = e => {
+    if (!e.target.hasAttribute('data-row') || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const next = item + (e.key === 'ArrowDown' ? 1 : -1);
+    if (!addon.items[next]) return;
+    const same = addon.frames[frame].rows.some(([i])=>i===next);
+    select(addon,next,same ? frame : undefined);
+    if (same) targets.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    else {
+      const observer = new MutationObserver(() => {
+        targets.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+        observer.disconnect();
+      });
+      observer.observe(targets,{childList:true});
+    }
+  };
+
+  const normalize = text => text.toLowerCase().replaceAll('₂','2').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const records = addons.flatMap(group => group.items.map((row,index) => ({
+    group,index,row,name:normalize(row.title),text:normalize([row.title,group.title,row.section,
+      row.kind === 'list' ? row.params[1].join(' ') : '',row.key,row.info].join(' '))
+  })));
+  let results = [], cursor = -1;
+  listen(window, 'wiki-language-change',()=>{
+    const translate=window.WikiLanguage.text;
+    for(const result of records) {
+      const {row, group}=result;
+      result.localized=normalize([row.title,group.title,row.section,row.info].filter(Boolean).map(translate).join(' '));
+    }
+    if(!matches.hidden)find();
+  });
+
+  function hideMatches() {
+    matches.hidden = true;
+    search.setAttribute('aria-expanded','false');
+    search.removeAttribute('aria-activedescendant');
+    cursor = -1;
+  }
+
+  function choose(result) {
+    hideMatches();
+    search.value = '';
+    search.blur();
+    select(result.group,result.index);
+  }
+
+  function find() {
+    const query = normalize(search.value);
+    if (!query) return hideMatches();
+    const terms = query.split(' ');
+    const rank = r => r.name === query ? 0 : r.name.startsWith(query) ? 1 :
+      r.name.includes(query) ? 2 : terms.every(t=>r.name.includes(t)) ? 3 : 4;
+    results = records.filter(r => terms.every(t=>r.text.includes(t) || r.localized?.includes(t))).sort((a,b)=>rank(a)-rank(b));
+    matches.replaceChildren();
+    for (const [i,result] of results.entries()) {
+      const option = document.createElement('div'), path = document.createElement('small');
+      option.id = 'opt-result-' + i;
+      option.setAttribute('role','option');
+      option.tabIndex = -1;
+      path.textContent = result.group.title + ' > ' + result.row.section;
+      option.append(result.row.title,path);
+      option.onclick = () => choose(result);
+      matches.append(option);
+    }
+    if (!results.length) matches.textContent = 'No matching settings.';
+    matches.hidden = false;
+    matches.scrollTop = 0;
+    cursor = -1;
+    search.setAttribute('aria-expanded','true');
+    search.removeAttribute('aria-activedescendant');
+  }
+
+  // Keep focus on the input until the result's click has been delivered.
+  // Otherwise browsers may focus the article and dismiss the list on press.
+  matches.addEventListener('mousedown', e => {
+    if (e.target.closest('[role=option]')) e.preventDefault();
+  });
+  search.oninput = search.onfocus = find;
+  search.onkeydown = e => {
+    if (matches.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      hideMatches();
+    } else if (results.length && ['Enter','ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === 'Enter') return choose(results[Math.max(0,cursor)]);
+      matches.children[cursor]?.removeAttribute('aria-selected');
+      cursor = e.key === 'ArrowDown' ? (cursor+1)%results.length : (cursor<=0 ? results.length-1 : cursor-1);
+      const current = matches.children[cursor];
+      current.setAttribute('aria-selected','true');
+      search.setAttribute('aria-activedescendant', current.id);
+      current.scrollIntoView({block:'nearest'});
+    }
+  };
+  for (const event of ['pointerdown','focusin']) {
+    listen(document, event, e => {
+      if (!search.parentElement.contains(e.target)) hideMatches();
+      if (!choices.contains(e.target) && e.target !== setting) toggleChoices(false);
+    });
+  }
+
+  for (const group of addons) {
+    const option = new Option(group.title.replace(/^ACME: /, ''), group.slug);
+    option.title = group.title;
+    category.add(option);
+  }
+  category.onchange = () => select(addons[category.selectedIndex],0);
+  const linked = new Map(records.filter(r => r.row.anchor).map(r => ['#'+r.row.anchor,r]));
+  function followLink() {
+    const result = linked.get(location.hash);
+    if (result) select(result.group,result.index);
+  }
+  listen(window, 'hashchange',followLink);
+  // Clicking the same link again after exploring other settings has no hashchange.
+  listen(document, 'click',event => {
+    const link = event.target.closest('a[href]');
+    if (link && link.href === location.href && !event.defaultPrevented && !event.ctrlKey && !event.metaKey) followLink();
+  });
+  const start = linked.get(location.hash) || records.find(r => r.row.key === 'ACME_interventionAnimations');
+  select(start.group,start.index);
+  browser.hidden = false;
+})();
+
+}
+if (view.slug === 'monitors') {
+// Passive help only. The device keeps its own exact click and press targets.
+(() => {
+  'use strict';
+  // Monitor frames have their own window. The outer guide can be replaced in place.
+  const owner = typeof view === 'undefined' ? window : view;
+  owner.tempusHover = function (root, selector, enabled, show, hide) {
+    let current = null, pointing = false, pending = 0;
+    const eligible = el => el && !el.closest('[inert],[hidden]') && el.getClientRects().length &&
+      getComputedStyle(el).visibility === 'visible';
+    function nearest(event) {
+      const direct = event.target.closest?.(selector);
+      if (eligible(direct)) return direct;
+      // Never reach through another control, the frame, or the TC3 form.
+      if (event.target.closest?.('iframe,button,select,input,textarea,a,[role=button]')) return null;
+      const scope = root.querySelector('.tc3-dialog') || root;
+      const {clientX:x,clientY:y} = event;
+      let best = null;
+      let distance = 12;
+      for (const el of scope.querySelectorAll(selector)) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.right <= 0 || r.left >= innerWidth || r.bottom <= 0 || r.top >= innerHeight) continue;
+        const dx = Math.max(r.left-x, 0, x-r.right);
+        const dy = Math.max(r.top-y, 0, y-r.bottom);
+        const gap = Math.hypot(dx,dy);
+        if (gap > distance || !eligible(el)) continue;
+        // Reject controls hidden behind other menus.
+        const hit = document.elementFromPoint(
+          Math.max(r.left+1, Math.min(x, r.right-1)),
+          Math.max(r.top+1, Math.min(y, r.bottom-1)));
+        if (!el.contains(hit)) continue;
+        if (gap < distance || !best || el === current) { best=el; distance=gap; }
+      }
+      return best;
+    }
+    function clear() {
+      cancelAnimationFrame(pending);
+      pending = 0;
+      if (current) hide();
+      current = null;
+      pointing = false;
+    }
+    function update(el, pointer, entered) {
+      if (el===current && pointer===pointing) return;
+      if (!el || !enabled()) { clear(); return; }
+      current = el;
+      pointing = pointer;
+      show(el, pointer, entered);
+    }
+    root.addEventListener('pointermove', e => {
+      if (e.pointerType==='touch' || e.buttons || !enabled()) return;
+      const entered = Date.now();
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        update(nearest(e),true,entered);
+      });
+    }, {capture:true,passive:true});
+    root.addEventListener('pointerleave',clear);
+    root.addEventListener('pointerdown',clear,true);
+    root.addEventListener('pointercancel',clear,true);
+    // Keyboard users get the description and the device's native focus outline.
+    root.addEventListener('focusin',e=>{
+      const el=e.target.closest?.(selector);
+      if(el && el.matches(':focus-visible') && enabled()) update(el,false,Date.now());
+    },true);
+    root.addEventListener('focusout',e=>{
+      if (!pointing && current?.contains(e.target)) clear();
+    },true);
+    const listen = (event, options) => owner === window
+      ? window.addEventListener(event, clear, options)
+      : owner.on(window, event, clear, options);
+    listen('blur');
+    listen('resize');
+    listen('scroll', {capture:true,passive:true});
+    return clear;
+  };
+})();
+
+// One stop per control or menu. Sequences use the same buttons as free exploration.
+(() => {
+  const box = document.querySelector('.tp-guide');
+  if (!box) return;
+  const $ = sel => box.querySelector(sel);
+  const $$ = sel => Array.from(box.querySelectorAll(sel));
+  const pro = [], ls = [];
+  let group;
+  function add(title, note, path, target) { group.push({title, note, path, target}); }
+  function chapter(device, name) { group = []; device.push({name, stops: group}); }
+  chapter(pro, 'Monitor');
+  add('Live readings', 'Hover over a trace for details or select it for settings. Green shows ECG, blue shows pulse and yellow shows CO₂.', '', '.wave-settings-target');
+  add('Main menu', 'Choose a sensor on the left. The keys on the right open alarms, trends, records and display settings.', 'main', '.menu-row');
+  add('Blood pressure', 'Press Start to run one cuff cycle or press it again to stop. The time below NIBP marks the last reading.', '', '.cuff-button');
+  add('Snapshot', 'Save the current readings to the patient record and check the time in Events.', '', '#snapshot');
+  add('Previous screen', 'Return to the last menu you opened. Home always returns to the live traces.', 'ecg|main', '#previous');
+  chapter(pro, 'Sensor settings');
+  add('ECG', 'Choose lead I or II for heart rate. Select Pulse to show PR from the oximeter.', 'ecg', '@Lead II');
+  add('Waveform and lead', 'Select a row, then a lead or trace. Row one requires ECG. Save & Back applies the layout.', 'leads', '.lead-list button');
+  add('ECG gain', 'Adjust the height of the ECG trace without changing the rate.', 'ecg', '[aria-label="Increase ECG gain"]');
+  add('ECG page 2', 'Switch arrhythmia analysis on or off. Wave speed changes how fast the trace moves.', 'ecg|[aria-label="Next menu page"]', '[aria-label="Arrhythmia analysis"]');
+  add('NIBP', 'Use Manual for one reading, Auto for timed readings or Rapid Cuff for repeated measurements.', '.nibp-settings-target', '.nibp-choices');
+  add('Pulse oximeter', 'Set SpO₂ and SpHb limits, change the rate source or enlarge the pulse trace.', 'spo2', '[aria-label="Large pleth waveform"]');
+  add('Capnometer', 'Change CO₂ units, scale and sweep speed. No breaths sets the delay before an alert.', 'co2', '@kPa');
+  add('Temperature', 'Choose Celsius or Fahrenheit for T1 readings and limits.', 'temp', '@°C');
+  add('Display', 'Toggle High contrast or adjust the speeds of the cardiac and breathing traces separately.', 'display', '[aria-label="High contrast"]');
+  chapter(pro, 'Alarms');
+  add('All alarms', 'Open the bell for four pages of limits. Use the page controls to move between sensor groups.', 'alarms', '.d-arrow.down');
+  add('Trigger delay', 'Change how long a reading must stay outside its limits before the alarm starts.', 'alarms', '.d-row');
+  add('Pulse alarms', 'Page 2 sets oxygen saturation and hemoglobin limits. The switch controls pulse oximeter alarms.', 'alarms|.d-arrow.down', '.d-row');
+  add('Breathing and temperature', 'Page 3 groups CO₂, missed breaths, breathing rate and T1. Each switch controls its own group.', 'alarms|.d-arrow.down|.d-arrow.down', '.d-row');
+  add('Pressure alarms', 'Page 4 sets separate limits for systolic, mean and diastolic pressure.', 'alarms|.d-arrow.down|.d-arrow.down|.d-arrow.down', '.d-row');
+  chapter(pro, 'Limit editors');
+  for (const [name, route, units] of [
+    ['Heart rate','hrLimits','bpm'], ['SpO₂','spo2Limits','percent'], ['SpHb','sphbLimits','g/dL'],
+    ['End tidal CO₂','co2Limits','the selected CO₂ unit'], ['Respiration','respLimits','breaths per minute'],
+    ['T1 temperature','temperatureLimits','the selected temperature unit'], ['Systolic pressure','bpLimits','mmHg'],
+    ['Mean pressure','bpMeanLimits','mmHg'], ['Diastolic pressure','bpDiaLimits','mmHg']
+  ]) add(name + ' limits', 'Set the lower and upper limits in ' + units + '. Save & Back applies both values.', route, '.d-number-field');
+  add('No breaths', 'Enter the delay in seconds and select Save & Back.', 'apnoea', '.d-number-field');
+  chapter(pro, '12 lead ECG');
+  add('12 lead preview', 'Check all twelve leads together before recording.', 'diagnostic', '.d-diagnostic-leads');
+  add('Record and review', 'Start Record captures ten seconds. Use Earlier and Later to move through the strip. Start Mon. returns to live monitoring.', 'diagnostic', '.d-record-button');
+  add('Previous recording', 'After recording a strip, use this key to reopen the last completed recording for this patient.', 'diagnostic', '.d-previous-recording');
+  chapter(pro, 'Trends and events');
+  add('Trend graph', 'Select up to two readings. Zoom changes the time span. Now returns to the latest sample.', 'trends|@Graph', '.d-vital-choices');
+  add('Trend table', 'Choose intervals of one or five minutes and use Earlier and Later to review the readings.', 'trends|@Table', '.d-time-choices');
+  add('Events', 'Review timed entries from the patient card, snapshots and the paired LS.', 'events', '.d-tabs button:nth-child(3)');
+  chapter(pro, 'TC3 card');
+  const one = 'tc3|@TC3 Card Side 1', two = 'tc3|@TC3 Card Side 2';
+  add('Patient record', 'Side 1 holds identity, evacuation priority, injury sites and observations.', one, '.tc3-patient');
+  add('Update from patient', 'Fill missing entries from the casualty. Try it here with a sample name, dressing and tourniquet.', one, '.tc3-fill');
+  add('Patient details', 'Edit identity, unit and allergies. Save & Back updates the card.', one + '|.tc3-patient', '.tc3-dialog-fields');
+  add('Injuries and tourniquets', 'Choose a mechanism or TQ, then mark the front or back. Select a mark to remove it.', one, '.tc3-map-tools');
+  add('AVPU and pain', 'New adds an observation with the current readings, responsiveness and pain score.', one + '|.tc3-observation-heading button', '.tc3-dialog-fields');
+  add('Interventions', 'On side 2, select a treatment once to mark it or again to clear it.', two, '.tc3-interventions');
+  add('Fluid', 'Record the fluid and amount. Select an existing row to remove it.', two + '|@Fluid', '.tc3-dialog-fields');
+  add('Drug', 'Enter the drug, dose and route, then select Save & Back to update the card.', two + '|@Drug', '.tc3-dialog-fields');
+  add('Medics', 'Enter the names of the medics on this record.', two + '|@Medics', '.tc3-dialog-fields');
+  add('TC3 notes', 'Add handoff details that do not fit the other fields.', two + '|@TC3 Notes', '.tc3-dialog-fields');
+  chapter(pro, 'Admission');
+  add('New patient', 'Admit a new patient now or enter details later. Still monitoring keeps the current record.', 'tc3|@New patient', '.startup-new-later');
+  add('Earlier patients', 'Select a saved record to resume it. Check the name before entering new readings.', 'tc3|@New patient|@Switch to a previous patient', '.startup-previous-list');
+  chapter(ls, 'Manual');
+  const soft = i => '.ls-soft-label:nth-child(' + i + ')';
+  const row = i => '.ls-menu-row:nth-child(' + i + ') button:first-child';
+  add('LS controls', 'The five keys beside the display change with the current mode. Menu opens the settings for that mode.', '', soft(5));
+  add('Energy', 'Use the rocker to adjust the energy in joules shown on screen.', '', '.ls-energy-rocker');
+  add('Charge and shock', 'Charge prepares the selected energy. The shock key activates when ready. Disarm cancels the charge.', '', '.ls-charge');
+  add('Sync', 'Select Sync, charge and hold the shock key until delivery. Releasing early cancels the hold.', '', soft(3));
+  add('Tactical', 'Reduce volume and turn off the lamps. Press again to restore the normal display.', '', soft(4));
+  chapter(ls, 'Settings');
+  add('Manual menu', 'Select a row with Up or Down. Use Set to change its value or open a submenu and Back to return.', 'k5', '.ls-menu-row');
+  add('Metronome', 'Turn on the metronome and choose 30:2, 15:2 or continuous beats in the next row.', 'k5', row(1));
+  add('Sync mode', 'Toggle synchronization from the Manual menu or the Sync key.', 'k5', row(3));
+  add('ECG settings', 'Choose pads or lead I, II or III. Adjust trace height with Amplitude and the time scale with Sweep speed.', 'k5|r4', row(1));
+  add('Volume', 'Choose Low, Mid or High. Tactical mode reduces the selected volume.', 'k5', row(5));
+  add('Brightness', 'Choose Low, Mid or High for the display.', 'k5', row(6));
+  add('Patient', 'Choose Adult or Child. New Patient clears the previous shock count.', 'k5|r7', row(1));
+  add('System and pairing', 'Select Tempus Pro to request pairing. This demo simulates the connection locally.', 'k5|r8', row(2));
+  add('Device information', 'Review device details and use Back to return to System.', 'k5|r8|r3', '.ls-info');
+  chapter(ls, 'AED');
+  add('AED analysis', 'Select Analyse to check the sample rhythm. CPR interrupts analysis.', 'k1', soft(3));
+  add('AED menu', 'Open ECG, sound, display, patient or system settings while AED mode stays active.', 'k1|k5', '.ls-menu-row');
+  add('Return to Manual', 'Confirm the switch to Manual or select No to stay in AED.', 'k1|k1', '.ls-confirm');
+  chapter(ls, 'Pacer');
+  add('Pacer', 'Connect pads and ECG, then use the middle key to start or pause pacing. Watch for CAPTURE or NO CAPTURE.', 'k2', soft(3));
+  add('Rate and current', 'Use keys 1 and 2 for rate, 3 and 4 for current and Back to return to the pacer.', 'k2|k2', soft(3));
+  add('Pacer mode', 'Select Fix or On Demand. In On Demand, STANDBY means the patient rate meets or exceeds the set rate.', 'k2|k5', row(1));
+
+
+  const grid = $('.tp-grid'), screen = $('.tp-screen'), frame = $('iframe');
+  const index = $('#tp-index'), note = $('.tp-note'), head = $('.tp-name');
+  const pointTo = view.createTourCallout(grid);
+  const menu = { pro, ls };
+  let device = 'pro', list = [], pos = 0, guided = true, ready = false, serial = 0;
+  let anchor = null, hardware = '', lastFocus;
+  let phase = 'off', lsPower, lsLCD, admission, hold, autoHold, autoAdmit, admitTimer;
+  const powerButton = $('[data-key=power]');
+  const powerTip = 'Hold the green power key for 2.5s to turn the monitor on or off.';
+  const unitName = () => 'Tempus ' + (device === 'ls' ? 'LS' : 'Pro');
+  const isStarting = () => ['boot','admit','previous'].includes(phase);
+  const powerAnchor = () => device === 'ls' ? lsPower : null;
+  function send(data) {
+    frame.contentWindow?.postMessage({source:'wikiLesson', ...data}, '*');
+  }
+  function draw() {
+    const f = screen.getBoundingClientRect();
+    const button = hardware && $$('[data-key]').find(b => b.dataset.key === hardware);
+    const r = button ? button.getBoundingClientRect() : anchor ? {
+      left:f.left + f.width*anchor[0], top:f.top + f.height*anchor[1],
+      width:f.width*anchor[2], height:f.height*anchor[3]
+    } : null;
+    pointTo(r, device);
+  }
+  function fit() {
+    // Give the game an exact 4:3 viewport. Its React renderer scales both
+    // axes from the frame size, including when the browser zoom changes.
+    const width = Math.floor(screen.parentElement.getBoundingClientRect().width);
+    const fit = device === 'pro' ? 4 * Math.floor(width / 4) : width;
+    screen.style.width = fit + 'px';
+    screen.style.marginInline = 'auto';
+    frame.width = fit;
+    frame.height = Math.round(fit * (device === 'pro' ? 3/4 : 866/978));
+    draw();
+  }
+  new ResizeObserver(fit).observe(grid);
+  new ResizeObserver(fit).observe(screen.parentElement);
+  const show = (title, text, count) => {
+    head.textContent = title;
+    note.textContent = text;
+    $('.tp-count').textContent = count;
+  };
+  // The membrane command toggles only after a continuous 2.5s press.
+  // Starting playback simulates the same press for keyboard and touch users.
+  function endHold() {
+    if (!hold) return;
+    clearTimeout(hold);
+    hold = null;
+    autoHold = false;
+    box.dataset.holding = 'false';
+    if (device === 'ls') send({type:'holding',held:false});
+    if (!isStarting()) box.dataset.power = phase;
+    if (phase === 'off' && !guided) { anchor = null; hardware = ''; draw(); }
+  }
+  function cancelStart() {
+    if (autoHold) endHold();
+    clearTimeout(admitTimer);
+    autoAdmit = false;
+  }
+  function startHold(automatic = false, admit = false) {
+    if (hold || !ready) return;
+    autoHold = automatic;
+    box.dataset.holding = 'true';
+    if (device === 'ls') send({type:'holding',held:true});
+    if (phase === 'off') {
+      box.dataset.power = 'starting';
+      anchor = powerAnchor();
+      hardware = device === 'pro' ? 'power' : '';
+      draw();
+    }
+    hold = setTimeout(() => {
+      const on = phase === 'off';
+      endHold();
+      cancelStart();
+      stopAudio();
+      autoAdmit = admit && on;
+      phase = on ? 'boot' : 'off';
+      pos = 0;
+      ++serial;
+      send({type:'power',on});
+      lesson();
+    },2500);
+  }
+  function release() {
+    if (!autoHold) endHold();
+  }
+  function choosePatient() {
+    clearTimeout(admitTimer);
+    if (autoAdmit && phase === 'admit') {
+      admitTimer = setTimeout(() => send({type:'admit'}),2200);
+    }
+  }
+  powerButton.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    powerButton.setPointerCapture(event.pointerId);
+    startHold();
+  });
+  powerButton.addEventListener('pointermove', event => {
+    if (!powerButton.hasPointerCapture(event.pointerId)) return;
+    const r = powerButton.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) release();
+  });
+  powerButton.addEventListener('keydown',event => {
+    if (['Enter',' '].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) startHold();
+    }
+  });
+  for (const event of ['keyup','blur','pointerup','pointercancel','lostpointercapture']) {
+    powerButton.addEventListener(event,release);
+  }
+  powerButton.addEventListener('contextmenu',event=>event.preventDefault());
+  view.on(window, 'blur',release);
+  view.on(document, 'visibilitychange',() => {
+    if (document.hidden) { endHold(); stopAudio(); }
+  });
+
+  // The frame reports the same charge, analysis and metronome events as
+  // fn_tempusLsSound. Only these local clips can be played by the guide.
+  const clips = { charge:'aed_charging', ready:'aed_alarm', drop:null, disarm:'aed_3beep',
+    analyse:'aed_analyzingnow', advised:'aed_shockadvised', noShock:'aed_noshockadvised',
+    cpr:'aed_startcpr', clear:'aed_standclear_pushtoshock', shock:'shock_jolt1', tick:'aed_cprtick' };
+  let soundTimer;
+  function stopAudio() {
+    clearTimeout(soundTimer);
+    view.deviceAudio?.stop();
+  }
+  function cue(name,gain) {
+    if (!Object.hasOwn(clips,name) || document.hidden || device !== 'ls' || phase !== 'on') return;
+    gain = Math.min(1.6, Math.max(.1, Number(gain) || 1));
+    if (name === 'tick') {
+      view.deviceAudio?.play('tempus/audio/' + clips.tick + '.wav',{gain,channel:'tick'});
+      return;
+    }
+    stopAudio();
+    if (name === 'drop') return;
+    const play = sound => view.deviceAudio?.play('tempus/audio/' + clips[sound] + '.wav',
+      {gain,loop:sound === 'ready'});
+    if (name !== 'ready') play(name);
+    if (name === 'ready' || name === 'clear') soundTimer = setTimeout(() => play('ready'),530);
+    if (name === 'noShock') soundTimer = setTimeout(() => play('cpr'),2200);
+  }
+  function startup() {
+    const off = phase === 'off', picking = phase === 'admit' || phase === 'previous';
+    index.selectedIndex = -1;
+    $('[data-step="-1"]').disabled = true;
+    $('[data-step="1"]').textContent = off ? 'Turn on' : picking ? 'Next' : 'Skip startup';
+    box.dataset.pending = String(!ready);
+    if (off) {
+      show('Power', powerTip, unitName());
+      if (guided && ready) {
+        anchor = powerAnchor();
+        hardware = device === 'pro' ? 'power' : '';
+      }
+    } else if (picking) {
+      const earlier = phase === 'previous';
+      show(earlier ? 'Earlier patients' : 'New patient', earlier ?
+        list.find(step => step.title === 'Earlier patients').note :
+        'Select Enter details later to start monitoring, or Enter details now to open the patient record.', unitName());
+      if (guided) anchor = admission;
+    } else {
+      show(device === 'ls' ? 'Tempus LS self test' : 'Startup', 'Wait for the self test to finish.', unitName());
+      if (guided) anchor = device === 'ls' ? lsLCD : [0,0,1,1];
+    }
+    fit();
+  }
+  function lesson() {
+    clearKeys();
+    saved = null;
+    anchor = hardware = null;
+    const step = list[pos];
+    box.dataset.power = isStarting() || hold ? 'starting' : phase;
+    powerButton.disabled = !ready;
+    powerButton.setAttribute('aria-pressed',phase !== 'off');
+    for (const control of $$('.tp-keys button,[data-field]')) control.disabled = phase !== 'on';
+    for (const control of $$('[data-step]')) control.disabled = !ready;
+    index.disabled = !ready;
+    box.dataset.guided = String(guided);
+    for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', (b.dataset.mode === 'tour') === guided);
+    box.wikiPlayer.render();
+    if (phase !== 'on') return startup();
+    index.value = pos;
+    $('[data-step="-1"]').disabled = !pos;
+    $('[data-step="1"]').textContent = pos === list.length-1 ? 'Finish' : 'Next';
+    draw();
+    if (guided) {
+      show(step.title, step.note, step.group + '  ·  ' + (pos+1) + ' / ' + list.length);
+      box.dataset.pending = 'true';
+      if (ready) {
+        if (device === 'ls') { stopAudio(); resetSample(); }
+        send({type:'open', path:step.path, target:step.target, key:++serial});
+      }
+    } else {
+      box.dataset.pending = 'false';
+      show('Choose a control', 'Hover over a control or focus it for details before selecting it.', 'Explore');
+      if (ready) send({type:'explore'});
+    }
+    fit();
+  }
+  function resetSample() {
+    $('[data-field="rhythm"]').value = 'sinus';
+    for (const input of $$('input[data-field]')) input.checked = input.dataset.field !== 'cpr';
+  }
+  function select(name, reload = true) {
+    endHold();
+    cancelStart();
+    stopAudio();
+    guided = true;
+    ++serial;
+    phase = 'off'; lsPower = lsLCD = admission = null;
+    box.dataset.device = device = name;
+    list = []; pos = 0; ready = false;
+    for (const b of $$('[data-unit]')) b.setAttribute('aria-pressed', b.dataset.unit === name);
+    $('.tp-keys').hidden = name !== 'pro';
+    $('.tp-samples').hidden = name !== 'ls';
+    frame.title = unitName() + ' with sample readings';
+    index.replaceChildren();
+    for (const section of menu[name]) {
+      const opt = document.createElement('optgroup'); opt.label = section.name;
+      for (const step of section.stops) {
+        opt.append(new Option(step.title, list.length));
+        list.push({...step, group:section.name});
+      }
+      index.append(opt);
+    }
+    resetSample();
+    if (reload) frame.src = 'tempus/' + name + '.html';
+    lesson();
+  }
+  const shortcuts = {home:'Live readings', main:'Main menu', previous:'Previous screen', alarms:'All alarms', display:'Display', tc3:'Patient record', events:'Events', snapshot:'Snapshot'};
+  const hints = [
+    [/previous recording/i,'Previous recording'], [/start ecg|stop ecg|earlier ecg|later ecg|start mon/i,'Record and review'],
+    [/12 lead/i,'12 lead preview'], [/nibp measurement/i,'Blood pressure'], [/nibp settings|^NIBP$|cuff|interval/i,'NIBP'],
+    [/lead selection|^waveform \d/i,'Waveform and lead'], [/gain/i,'ECG gain'], [/ecg settings|^ECG$/i,'ECG'],
+    [/pulse ox|spo2 settings|pleth/i,'Pulse oximeter'], [/CO2 settings|capno/i,'Capnometer'], [/temp.*settings|^Temperature$/i,'Temperature'],
+    [/^all alarms|alarm page/i,'All alarms'], [/trigger delay/i,'Trigger delay'], [/^graph|^zoom|^trends/i,'Trend graph'],
+    [/^table|earlier readings|later readings/i,'Trend table'], [/^events/i,'Events'], [/update from patient/i,'Update from patient'],
+    [/patient details/i,'Patient details'], [/^new patient|enter details/i,'New patient'], [/previous patient/i,'Earlier patients'],
+    [/^new$|AVPU/i,'AVPU and pain'], [/^drug/i,'Drug'], [/^fluid/i,'Fluid'], [/medics/i,'Medics'], [/TC3 notes/i,'TC3 notes'],
+    [/injuries|^TQ$|^GSW$|^IED$|^fall$|^burn$/i,'Injuries and tourniquets'], [/TC3 card side 2/i,'Interventions'],
+    [/patient record|TC3 card side 1/i,'Patient record'], [/high contrast|display/i,'Display'],
+    [/^start manual/i,'Return to Manual'], [/rate.*current/i,'Rate and current'], [/pacer|pacing/i,'Pacer'],
+    [/aed|analys/i,'AED analysis'], [/metronome/i,'Metronome'], [/energy|joules/i,'Energy'], [/charge|shock/i,'Charge and shock'],
+    [/tactical/i,'Tactical'], [/sync/i,'Sync'], [/brightness/i,'Brightness'], [/^volume/i,'Volume'], [/^system|tempus pro/i,'System and pairing'],
+    [/^device info/i,'Device information'], [/menu/i,'Manual menu']
+  ];
+  function explain(m) {
+    const label = m.label.replace(/\s*[‐‑–—-]\s*/g, ' ').replace(/\s+/g,' ').trim();
+    const limitLabel = label.toLowerCase().replace(/spo2/g,'spo₂').replace(/etco2/g,'end tidal').replace(/heart rate/,'heart');
+    const limits = /limit/i.test(label) && list.find(s => s.title.endsWith(' limits') && limitLabel.includes(s.title.split(' ')[0].toLowerCase()));
+    const matched = hints.find(([rx,title]) => rx.test(label) && list.some(step => step.title === title));
+    const lsState = {menu:'Manual menu', ecg:'ECG settings', patient:'Patient', system:'System and pairing', info:'Device information', rate:'Rate and current',confirm:'Return to Manual'}[m.current.split('/')[1]];
+    const name = shortcuts[m.hw] || matched?.[1] || lsState || m.current;
+    const desc = limits || list.find(s => s.title === name) || list.find(s => s.title === m.current);
+    const context = m.type === 'preview' ? 'Control preview' : guided ? 'Tour paused  ·  ' + (pos + 1) + ' / ' + list.length : 'Explore';
+    let heading = desc?.title || label.slice(0,42) || 'Monitor';
+    let message = desc?.note || 'Choose another setting or use Back to return.';
+    if (/^back|save & back|^cancel|^close/i.test(label)) {
+      heading = label; message = /^save/i.test(label) ? 'Save changes and return to the previous screen.' : 'Return to the previous screen.';
+    } else if (m.hw === 'power') {
+      heading = 'Power'; message = powerTip;
+    } else if (/lower limit|upper limit|limit \d|increase lower|decrease lower/i.test(label)) {
+      heading = 'Edit limits'; message = 'Enter a value within the range shown and select Save & Back.';
+    } else if (!matched && m.context && !m.hw && label.length < 24) {
+      heading = label || heading; message = m.context.replace(/\s+-\s+/g,' ');
+    }
+    const tips = [
+      [/^hold to power/i,'Power',powerTip],
+      [/^unused/i,'Inactive key','This mode has no action on this key.'],
+      [/^up$|^down$/i,'Select a row','Move the highlight one row. Set opens or changes the selected item.'],
+      [/^set$/i,'Set','Change the highlighted value or enter its submenu.'],
+      [/^main screen$/i,'Main screen','Return to the live waveform and mode controls.'],
+      [/^start aed/i,'Start AED','Switch to AED. Analyse checks the rhythm when pads are connected.'],
+      [/^start pacer/i,'Start Pacer','Switch to the pacing controls. Connect both pads and ECG for pacing.'],
+      [/^exit pacer/i,'Exit Pacer','Leave pacing and return to Manual.'],
+      [/^disarm/i,'Disarm','Cancel the charge without delivering a shock.'],
+      [/^trigger|alarm trigger/i,'Trigger delay','Adjust how long an out of range value must persist before an alarm.'],
+      [/^reset to defaults/i,'Alarm defaults','Restore the original alarm settings.'],
+      [/^all alarms on/i,'Enable alarms','Turn on every alarm group without changing individual limits.'],
+      [/^previous alarm|^next alarm/i,'Alarm pages','Move between heart, pulse, breathing and pressure limits.'],
+      [/^next menu|^previous menu/i,'ECG pages','Page 1 sets leads, source and gain. Page 2 sets analysis and speed.'],
+      [/^auto$|NIBP interval/i,'Automatic cuff','Choose Auto and set the minutes between readings.'],
+      [/^manual$/i,'Manual cuff','Use Start for each pressure reading.'],
+      [/^rapid cuff$/i,'Rapid Cuff','Repeat cuff readings without waiting for the Auto interval.'],
+      [/^pulse$/i,'Pulse rate','Show the pulse oximeter rate as PR.'],
+      [/^lead [i]+$/i,'Heart rate lead','Select the ECG lead used for the rate.'],
+      [/^arrhythmia/i,'Arrhythmia analysis','Toggle rhythm analysis on the monitor.'],
+      [/^large pleth/i,'Pulse trace','Toggle the larger pulse waveform.'],
+      [/^no breaths/i,'No breaths','Set the delay before the monitor flags a missing breath.'],
+      [/^°[FC]/,'Temperature unit','Change the unit for T1 and its alarm limits.'],
+      [/^kPa$|^mmHg$/i,'CO₂ unit','Select the unit for the CO₂ reading and limits.'],
+      [/^Trend events/i,'Show events','Toggle event marks on the trend graph.'],
+      [/^(Now|Earlier|Later)$/i,'Trend time','Move through past readings or return to the newest sample with Now.'],
+      [/^Still monitoring/i,'Continue monitoring','Keep the current patient and record.'],
+      [/^(urgent|priority|routine)$/i,'Evacuation priority','Set the evacuation priority on the TC3 card.'],
+      [/^enter details now/i,'Enter details now','Start a new record and open the patient form.'],
+      [/^enter details later/i,'Enter details later','Start a new record and go straight to monitoring.'],
+      [/^(I|II|III|aVR|aVL|aVF|V[1-6])$/,'ECG lead','Assign this lead to the selected waveform row.'],
+      [/^earlier ecg|^later ecg/i,'Review recording','Move through the saved trace in half second steps.']
+    ];
+    const topic = device === 'ls' && /^(Off|On|Low|Mid|High|>>>|30:2|15:2|Cont)$/.test(label) ? m.context : label;
+    const tip = tips.find(([rx]) => rx.test(topic));
+    if (tip) { heading = tip[1]; message = tip[2]; }
+    else if (device === 'ls' && /ECG settings|ECG source|amplitude|sweep speed/i.test(topic)) {
+      heading = 'ECG settings'; message = 'Choose the signal source, waveform height and sweep speed.';
+    } else if (device === 'ls' && /^patient/i.test(topic)) {
+      heading = 'Patient'; message = 'Select Adult or Child. New Patient clears the prior shock count.';
+    } else if (device === 'ls' && /^menu$/i.test(topic) && /home/.test(m.current)) {
+      heading = 'Menu'; message = 'Open settings for ' + m.current.split('/')[0] + ' mode.';
+    } else if (/^(ecg|temp|capno|pulse ox.|resp|nibp) alarms/i.test(label)) {
+      heading = label; message = 'Toggle this alarm group without changing its saved limits.';
+    } else if (m.current === 'Interventions' && !desc?.title?.match(/TC3 notes|Medics|Fluid|Drug/) && !matched && !m.hw) {
+      heading = label; message = 'Select this intervention once to mark it on the TC3 card or again to remove it.';
+    } else if (topic !== label) {
+      const related = hints.find(([rx,title]) => rx.test(topic) && list.some(step => step.title === title));
+      const found = list.find(step => step.title === related?.[1]);
+      if (found) { heading = found.title; message = found.note; }
+    }
+
+    show(heading, message, context);
+    // A step, click or keyboard focus can change the copy without drawing a pointer.
+    const hover = m.type === 'preview' && m.pointer;
+    anchor = hover ? m.anchor : null;
+    hardware = hover ? m.hw : '';
+    draw();
+  }
+  let saved = null;
+  function restore(source) {
+    if (!saved || source!==saved.source) return;
+    show(saved.title, saved.note, saved.count);
+    ({anchor,hardware} = saved); saved=null;
+    draw();
+  }
+  let lastOutside = 0;
+  function outside() {
+    lastOutside = Date.now();
+    restore('screen');
+    send({type:'outside'});
+  }
+  frame.addEventListener('pointerleave',outside);
+  // Some browsers omit pointerout when crossing a sandbox boundary.
+  view.on(document, 'pointermove', e => {
+    if (e.target === frame) return;
+    lastOutside = Date.now();
+    if (saved?.source==='screen' || e.relatedTarget === frame) outside();
+  }, {passive:true});
+  // Focusing an LS key can scroll the parent document. There is no
+  // pointer to reposition or clear for a keyboard description.
+  view.on(window, 'scroll', () => {
+    if (saved?.pointer) outside();
+  },{capture:true,passive:true});
+  view.on(window, 'resize',outside);
+  function preview(m) {
+    if (m.pointer && !m.hw && lastOutside > m.entered) return;
+    if (box.dataset.playing === 'true' || box.dataset.pending === 'true' || phase !== 'on' || hold) return;
+    if (!saved) saved = {anchor,hardware,title:head.textContent, note:note.textContent, count:$('.tp-count').textContent};
+    saved.source = m.hw ? 'keys' : 'screen';
+    saved.pointer = m.pointer;
+    explain(m);
+  }
+  const clearKeys = view.tempusHover(box,'[data-key]:not(:disabled)',()=>box.dataset.pending!=='true', (key,pointer)=>{
+    preview({type:'preview',pointer,label:key.textContent,hw:key.dataset.key,current:'',context:''});
+  },()=>restore('keys'));
+  frame.addEventListener('pointerenter',clearKeys);
+
+  view.on(window, 'message', e => {
+    const m = e.data;
+    if (e.source !== frame.contentWindow || m?.source !== 'tempusLesson') return;
+    if (m.type === 'ready' && !ready && m.device === device) {
+      ready = true; lsPower = m.keyBounds; lsLCD = m.lcdBounds; lesson();
+    }
+    if (m.type === 'position') {
+      lsPower = m.keyBounds; lsLCD = m.lcdBounds;
+      if (phase === 'admit' || phase === 'previous') admission = m.anchor;
+      if (guided && !saved && box.dataset.pending === 'false') {
+        if (phase === 'off') anchor = powerAnchor();
+        else if (device === 'ls' && phase === 'boot') anchor = lsLCD;
+        else if (m.anchor && !hardware) anchor = m.anchor;
+        draw();
+      }
+    }
+    if (m.type === 'manual') box.wikiPlayer.interrupt();
+    if (m.type === 'powerKey' && device === 'ls') m.pressed ? startHold() : release();
+    if (m.type === 'sound') cue(m.name,m.gain);
+    if (m.type === 'admit' && isStarting()) {
+      phase = m.previous ? 'previous' : 'admit';
+      admission = m.anchor;
+      lesson();
+      choosePatient();
+    }
+    if (m.type === 'powered' && m.on && isStarting()) {
+      cancelStart();
+      phase = 'on';
+      if (m.patientForm) guided = false;
+      lesson();
+    }
+    if (m.type === 'stop' && m.key === serial && guided) {
+      saved = null;
+      box.dataset.pending = 'false';
+      box.dataset.missing = m.missing || '';
+      anchor = m.anchor;
+      hardware = list[pos].target.startsWith('#') ? list[pos].target.slice(1) : '';
+      if (m.missing) note.textContent = 'Reset the monitor to open this menu again.';
+      draw();
+    }
+    if (m.type === 'preview') preview(m);
+    if (m.type === 'leave') restore('screen');
+    if (m.type === 'click' && phase === 'on' && box.dataset.pending !== 'true') {
+      if (guided) { guided = false; lesson(); }
+      if (!saved) explain(m);
+    }
+    if (m.type === 'escape' && box.classList.contains('tp-full')) expand(false);
+  });
+  for (const button of $$('.tp-keys [data-key]')) button.onclick = () => send({type:'key',key:button.dataset.key,name:button.textContent});
+  for (const b of $$('[data-unit]')) b.onclick = () => { if (device !== b.dataset.unit) select(b.dataset.unit); };
+  for (const b of $$('[data-mode]')) b.onclick = () => {
+    cancelStart();
+    guided = b.dataset.mode === 'tour';
+    lesson();
+  };
+  function jump(next) {
+    endHold();
+    cancelStart();
+    phase = 'on';
+    guided = true;
+    pos = next;
+    lesson();
+  }
+  box.wikiTour = {
+    explore() { guided = false; lesson(); },
+    resume(saved) {
+      if (saved >= 0 || phase === 'on') jump(Math.max(0,saved));
+      else { guided = true; lesson(); }
+    },
+    advance() {
+      if (!ready || box.dataset.pending === 'true') return true;
+      if (phase === 'off') startHold(true, true);
+      else if (isStarting()) {
+        autoAdmit = true;
+        choosePatient();
+      } else if (pos === list.length - 1) return false;
+      else jump(pos+1);
+      return true;
+    },
+    cancelStart
+  };
+  for (const b of $$('[data-step]')) b.onclick = () => {
+    if (phase === 'off') startHold(true);
+    else if (phase === 'admit') send({type:'admit'});
+    else if (isStarting()) jump(0);
+    else if (pos + Number(b.dataset.step) >= list.length) { pos = 0; guided = false; lesson(); }
+    else jump(pos + Number(b.dataset.step));
+  };
+  for (const el of $$('[data-field]')) el.onchange = () => send({type:'sample',field:el.dataset.field,value:el.tagName === 'INPUT' ? el.checked : el.value});
+  index.onchange = () => jump(Number(index.value));
+  $('.tp-reset').onclick = () => select(device);
+  const zoom = $('.tp-zoom');
+  function expand(reveal) {
+    box.classList.toggle('tp-full', reveal);
+    document.documentElement.classList.toggle('tp-open', reveal);
+    zoom.setAttribute('aria-pressed', reveal);
+    zoom.textContent = reveal ? 'Close' : 'Expand';
+    if (reveal) {
+      lastFocus = document.activeElement;
+      box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+      box.scrollTop = 0; zoom.focus({preventScroll:true});
+    } else {
+      box.setAttribute('role','region'); box.removeAttribute('aria-modal');
+      lastFocus?.focus({preventScroll:true});
+    }
+    requestAnimationFrame(fit);
+  }
+  zoom.onclick = () => expand(!box.classList.contains('tp-full'));
+  view.on(document, 'keydown', e => {
+    if (!box.classList.contains('tp-full')) return;
+    if (e.key === 'Escape') { e.preventDefault(); expand(false); }
+    if (e.key === 'Tab') {
+      const keys = $$('button,iframe,select,input').filter(el => el.offsetWidth && !el.disabled);
+      if (e.shiftKey && document.activeElement === keys[0]) { e.preventDefault(); keys.at(-1).focus(); }
+      else if (!e.shiftKey && document.activeElement === keys.at(-1)) { e.preventDefault(); keys[0].focus(); }
+    }
+  });
+  select('pro', false);
+  send({type:'ping'});
+})();
+
+}
+if (view.slug === 'ventilator') {
+// ACM Extended v1.5 B455 (33f73f1a). fn_ventCustomLayout and fn_ventPanelRefresh
+// define the labels and order. Values are stored settings, not patient readings.
+(() => {
+  "use strict";
+
+  const initial = {
+    bpm: 12, vt: 500, pinsp: 20, fio2: 21, ie: 2, peep: 5, psup: 10, trigger: -2,
+    rrLow: 6, rrHigh: 25, pLimit: 40, pAlert: 40, invIE: true,
+    lowTVe: 85, leak: 100, apnea: 30, mvLow: 3, mvHigh: 10, peepAlert: 5,
+    brightness: 3, alarmVol: 3, dispType: "VTE", weight: 70
+  };
+
+  // fn_ventPanelKnob, fn_ventPanelLiveEdit and fn_ventMVLimits.
+  const ranges = {
+    bpm: [4, 60], vt: [50, 1500, 10], fio2: [21, 95], peep: [0, 20], psup: [0, 50],
+    rrLow: [2, 15], rrHigh: [16, 60], pLimit: [20, 60], pAlert: [20, 60],
+    lowTVe: [50, 95], leak: [50, 100, 5], apnea: [10, 60, 5], peepAlert: [0, 20, 0.5],
+    brightness: [1, 4], alarmVol: [1, 4]
+  };
+  const ratios = [4, 3, 2.5, 2, 1.5, 1, 0.5, 0.33];
+  const triggers = [0, -0.25, -0.5, -1, -1.5, -2, -3, -4, -5, -7, -10];
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const pressureFloor = s => Math.max(11, s.peep + 1);
+  const formatIE = n => n >= 1 ? "1:" + n.toFixed(1) : (1 / n).toFixed(1) + ":1";
+  const row = (key, label, value, help) => ({key, label, value: String(value), help});
+
+  function fields(screen, s) {
+    const simple = s.simple && !s.mask;
+    const auto = field => simple ? {...field, value: "AUTO", disabled: true,
+      help: "Simple mode controls this setting automatically."} : field;
+    const cpr = !simple && s.mode === "IMV VC (CPR)";
+    const cpap = !simple && s.mode === "CPAP PS HF";
+    switch (screen) {
+      case "live": {
+        const rate = row("bpm", "BPM", s.bpm + " BPM",
+          cpr ? "CPR uses its own rate, normally 10 BPM." :
+          cpap ? "CPAP follows patient effort while keeping the set rate in memory." :
+          "Set mandatory breaths per minute and compare with the measured rate in parentheses.");
+        if (simple) return [rate];
+        if (s.mode === "SIMV PC") {
+          const pressure = clamp(s.pinsp, pressureFloor(s), 60);
+          return [rate, row("pinsp", "PInsp", String(pressure).padStart(3, "0") + " cmH2O",
+            "Set inspiratory pressure to at least " + pressureFloor(s) + " cmH2O at this PEEP.")];
+        }
+        return [rate, row("vt", s.dispType === "VTI" ? "VTi" : "VTe", String(s.vt).padStart(4, "0") + " mL",
+          cpr ? "CPR uses its own volume, normally 420 mL at 70 kg." :
+          cpap && s.mask ? "Mask CPAP stores this volume but provides no backup breaths." :
+          cpap ? "Sets backup breath volume for a secured airway." :
+          "Adjust tidal volume in 10 mL steps while the display shows VTi.")];
+      }
+      case "params":
+      case "ie":
+      case "peep":
+      case "o2": {
+        const oxygen = row("fio2", "O2 ENRICHMENT", (s.mixer ? s.fio2 : 21) + "%",
+          screen === "params" ? "Opens oxygen supply and enrichment controls." :
+          s.mixer ? "Sets requested oxygen from 21% to 95%." : "Connect a usable tank to raise oxygen above 21%.");
+        if (screen === "o2") return [s.mixer ? oxygen : {...oxygen, disabled: true}];
+        const ie = auto(row("ie", screen === "ie" ? "I:E" : "I:E RATIO", formatIE(s.ie),
+          "Changes the time split between inhalation and exhalation."));
+        const peep = auto(row("peep", "PEEP", s.peep + " cmH2O",
+          cpr ? "CPR uses zero PEEP without changing the stored value." : "Sets the pressure left at the end of exhalation."));
+        if (screen === "ie") return [ie];
+        if (screen === "peep") return [peep];
+        return [oxygen, ie, peep,
+          auto(row("psup", "P. SUPPORT", s.psup + " cmH2O", "Adds pressure above PEEP for spontaneous breaths.")),
+          auto(row("trigger", "TRIGGER", s.trigger === 0 ? "OFF" : "−" + Math.abs(s.trigger) + " cmH2O",
+            "More negative values require stronger effort. OFF disables triggering."))
+        ];
+      }
+      case "alerts":
+        return [
+          row("rrLow", "LOW RR", s.rrLow + " BPM", "Warns when a measured breathing rate falls below this value."),
+          row("rrHigh", "HIGH RR", s.rrHigh + " BPM", "Warns above this measured breathing rate."),
+          auto(row("pLimit", "PRESSURE LIMIT", s.pLimit + " cmH2O", "Reduces delivered volume to limit pressure.")),
+          row("pAlert", "PRESSURE ALERT", s.pAlert + " cmH2O", "Raises HIGH AIRWAY PRESSURE at this value or above."),
+          row("invIE", "INV I:E", s.invIE ? "ON" : "OFF", "Allows the 2:1 and 3:1 steps on the I:E dial.")
+        ];
+      case "alerts2":
+        // fn_ventAlarmTick only reads the two MV fields on this page.
+        return [
+          row("lowTVe", "LOW TVe", s.lowTVe + "%", "The panel saves this setting, but the alarm still uses 70% of reference volume by default."),
+          row("leak", "LEAK", s.leak + "%", "The panel saves the percentage without triggering a separate leak alarm."),
+          row("apnea", "APNEA T.", s.apnea + " s", "The panel saves this time, but APNEA checks breathing rate and recent manual breaths."),
+          row("mvLow", "LOW MV", s.mvLow.toFixed(1) + " L/min", "Warns below this exhaled minute volume after startup."),
+          row("mvHigh", "HIGH MV", s.mvHigh.toFixed(1) + " L/min", "Warns at or above this exhaled minute volume after startup."),
+          row("peepAlert", "PEEP", s.peepAlert.toFixed(1) + " cmH2O", "The panel saves this value, but GAS TRAPPING uses a separate pressure threshold.")
+        ];
+      case "advset":
+        return [
+          row("brightness", "BRIGHTNESS", s.brightness, "Entering level 1 also sets alarm volume to 1."),
+          row("alarmVol", "ALARM VOLUME", s.alarmVol, "Sets alarm volume from 1 to 4, even in night mode.")
+        ];
+      default:
+        // Weight and VTI/VTE are menu choices, with no dial edits.
+        return [];
+    }
+  }
+
+  function change(screen, s, key, dir) {
+    const current = fields(screen, s).find(field => field.key === key);
+    const step = Math.sign(dir);
+    if (!step || !current || current.disabled || (key === "fio2" && !s.mixer)) return false;
+    const before = s[key];
+    if (key === "invIE") {
+      s.invIE = !before;
+    } else if (key === "ie" || key === "trigger") {
+      const ladder = key === "trigger" ? triggers : s.invIE ? ratios : ratios.slice(0, 6);
+      // Disabling inverse ratios leaves the stored ratio alone until the next edit.
+      let i = ladder.findIndex(v => Math.abs(v - before) < 0.01);
+      if (i < 0) i = ladder.indexOf(initial[key]);
+      s[key] = ladder[clamp(i + step, 0, ladder.length - 1)];
+    } else {
+      let bounds = ranges[key];
+      if (key === "pinsp") bounds = [pressureFloor(s), 60];
+      if (key === "mvLow") bounds = [0, s.mvHigh - 0.5, 0.5];
+      if (key === "mvHigh") bounds = [s.mvLow + 0.5, 30, 0.5];
+      const [lo, hi, increment = 1] = bounds;
+      s[key] = Math.round(clamp(before + step * increment, lo, hi) * 10) / 10;
+      if (key === "brightness" && before > 1 && s.brightness === 1) s.alarmVol = 1;
+    }
+    return s[key] !== before;
+  }
+
+  view.ventFields = {initial, fields, change};
+})();
+
+// B455 fn_ventPanelInit, fn_ventPanelRefresh and fn_ventPanelTick.
+// Illustrative readings assume normal compliance and the base leak in fn_ventDriveTick.
+(() => {
+  "use strict";
+
+  const reading = (field, content, extra = "") =>
+    `<button type="button" data-vw="${field.key}" data-label="${field.label}" data-help="${field.help}" class="vw-reading ${extra}">${content}</button>`;
+  const row = (field, value, caption = field.label) => reading(field,
+    `<span class="vw-read-name">${caption}</span><span class="vw-read-value">${value}</span>`, "vw-read-row");
+  const digits = n => String(Math.round(n)).padStart(4, "0");
+
+  function gauge(s, peak, simple) {
+    const duration = 60 / s.bpm;
+    const floor = simple ? 5 / 60 : 0.12;
+    const top = Math.min(1, Math.max(0.15, peak / 60));
+    const held = Math.max(floor, top - duration * 0.45 * 0.04);
+    const ticks = [60, 50, 40, 30, 20, 10, 0].map((n, i) =>
+      `<span class="vw-read-tick" style="top:${5 + i * 15}%">${n}</span>`).join("");
+    const color = peak >= 35 ? "vw-read-danger" : peak >= 30 ? "vw-read-caution" : "";
+    const bars = s.running ? `<span class="vw-read-track ${color}"
+      style="--low:${floor};--high:${top};--held:${held};--cycle:${duration}s">
+      <span class="vw-read-peak"></span><span class="vw-read-pressure"></span></span>` : "";
+    return reading({key: "liveGauge", label: "Airway pressure",
+      help: "The upper segment marks peak pressure in cmH2O. The bar turns amber at 30 and red at 35."},
+      ticks + bars, "vw-read-gauge");
+  }
+
+  view.ventExample = s => {
+    const control = view.ventFields.fields("live", s)[1];
+    const simple = !control;
+    const pc = control?.key === "pinsp";
+    const cpap = !simple && s.mode === "CPAP PS HF";
+    const cpr = !simple && s.mode === "IMV VC (CPR)";
+    const peep = simple ? 5 : cpr && s.running ? 0 : s.peep;
+    const auto = s.running ? s.autoPeep || 0 : 0;
+    const ie = simple ? 2 : s.ie;
+    const measured = s.measBpm ?? (!s.running ? 0 : cpr ? 10 : cpap ? 12 : s.bpm);
+    const pinsp = pc ? parseInt(control.value, 10) : 0;
+    const setVolume = simple ? 500 : pc ? 500 * (pinsp - peep) / 15 : s.vt;
+
+    // Running CPR uses its own volume. CPAP illustrates spontaneous breaths at 12 BPM.
+    const effort = 0.8 + 0.35 * (12 - 4) / 26;
+    const target = cpr ? Math.min(500, Math.max(300, s.weight * 6))
+      : cpap ? Math.min(1000, (280 + 22 * s.psup) * effort)
+      : Math.min(setVolume, 1500);
+    const pressure = pc ? pinsp : cpap ? peep + s.psup : 8 + 12 * target / 500;
+    const limit = simple ? 35 : s.pLimit;
+    const peak = s.pip ?? Math.round(Math.max(cpr ? 0 : peep, Math.min(limit, pressure + auto)));
+    const vti = s.vti ?? target * Math.min(1, Math.max(0, limit - auto) / Math.max(0.1, pressure));
+    const vte = s.vte ?? vti * 0.97;
+    const mv = s.running ? measured * vte / 1000 : s.bpm * setVolume / 1000;
+    return {bpm: measured, vti, vte, mv, pip: peak, peep, ie, auto, pressure, limit, target};
+  };
+
+  view.ventLive = s => {
+    const [rate, control] = view.ventFields.fields("live", s);
+    const {bpm, vti, vte, mv, pip, peep, ie, auto} = view.ventExample(s);
+    const ratio = ie >= 1 ? "1:" + ie.toFixed(1) : (1 / ie).toFixed(1) + ":1";
+    const inspired = s.dispType === "VTI";
+    let volume;
+    if (!control) {
+      volume = row({key: "liveVt", label: inspired ? "VTi" : "VTe",
+        help: "Simple mode controls the volume of each breath, shown in mL."},
+        s.running ? Math.round(inspired ? vti : vte) : "AUTO");
+    } else if (control.key === "pinsp") {
+      volume = row(control, control.value.split(" ")[0]);
+    } else {
+      const editPair = (normal, editing) =>
+        `<span class="vw-read-normal">${normal}</span><span class="vw-read-edit">${editing}</span>`;
+      volume = row(control, editPair(digits(s.running ? (inspired ? vti : vte) : s.vt), digits(s.vt)),
+        editPair(control.label, "VTi"));
+    }
+    const mvField = {key: "liveMv", label: "Minute volume", help: s.running ?
+      "A leak or pressure limit can reduce the exhaled volume shown in litres per minute." :
+      "Until ventilation starts, the display estimates litres per minute from the current settings."};
+    const peepField = {key: "livePeep", label: "PEEP",
+      help: "PEEP shows pressure at the end of exhalation in cmH2O, with extra pressure from trapped air in parentheses."};
+    const ieField = {key: "liveIe", label: "I:E",
+      help: "At an I:E ratio of 1:2.0, exhalation lasts twice as long as inhalation."};
+    return `<div class="vw-live">
+      ${row(rate, `${s.bpm} (${Math.round(bpm)})`)}
+      ${row(mvField, mv.toFixed(2).padStart(5, "0"), "M.V")}
+      ${volume}
+      ${reading(peepField, `<span>PEEP ${peep.toFixed(1)}</span>${auto > 0.3 ? `<small>(+${auto.toFixed(1)})</small>` : ""}`,
+        "vw-read-peep" + (auto > 3 ? " vw-read-warn" : ""))}
+      ${reading(ieField, `<span>I:E ${ratio}</span>`, "vw-read-ie")}
+      ${gauge(s, pip, !control)}
+    </div>`;
+  };
+})();
+
+// Ventway graph, B455 (33f73f1a). fn_ventPanelShowScreen and fn_ventPanelTick
+// use 140 columns, one sample per 40 ms, with three seconds of sensor zeroing.
+(() => {
+  "use strict";
+  const count = 140, interval = 40, zeroing = 3000;
+  const sessions = new WeakMap();
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+  const digits = n => String(Math.round(n)).padStart(4, "0");
+
+  // The same sample circuit drives the live LCD and both graph views.
+  function example(s) {
+    const {bpm, vti, vte, peep, pip, ie} = view.ventExample(s);
+    return {
+      bpm, vti, vte, peep,
+      pip: pip > peep ? pip : peep + 10,
+      ti: clamp(1 / (1 + ie), 0.12, 0.7),
+      amplitude: clamp(0.6 + 0.4 * (vti - 300) / 500, 0.5, 1.15)
+    };
+  }
+
+  function pressureAt(phase, {peep, pip, ti}) {
+    // The B455 panel labels the upper line 20 but scales the trace against 50.
+    const floor = peep / 50;
+    const peak = Math.min(1, pip / 50);
+    const plateau = Math.min(1, (peep + (pip - peep) * 0.78) / 50);
+    if (phase >= ti) {
+      return floor + (plateau - floor) * Math.exp(-3.2 * (phase - ti) / (1 - ti));
+    }
+    const u = phase / ti;
+    if (u < 0.3) return floor + (peak - floor) * Math.sin(u / 0.3 * Math.PI / 2);
+    const k = (u - 0.3) / 0.7;
+    if (k < 0.18) return plateau + (peak - plateau) * (1 - k / 0.18) ** 2;
+    return plateau - (plateau - floor) * 0.05 * (k - 0.18) / 0.82;
+  }
+
+  function flowAt(phase) {
+    if (phase < 0.02) return phase / 0.02;
+    if (phase < 0.35) return (0.35 - phase) / 0.33;
+    if (phase < 0.40) return 0;
+    if (phase < 0.44) return -0.85 * (phase - 0.40) / 0.04;
+    if (phase < 0.62) return -0.85 * (0.62 - phase) / 0.18;
+    return 0;
+  }
+
+  // Keep hatch marks fixed in plot coordinates as each new sample replaces them.
+  function hatching(start, end) {
+    let path = "";
+    for (let k = 1; k <= 13; k++) {
+      const x = Math.max(start, (k / 3 - 1) * 40);
+      const stop = Math.min(end, k / 3 * 40);
+      if (stop > x) path += "M" + x * 3 + " " + (k / 3 - x / 40) * 230 +
+        "L" + stop * 3 + " " + (k / 3 - stop / 40) * 230;
+    }
+    return path;
+  }
+
+  function mount(element, state, type) {
+    const flow = type === "FLOW";
+    const labels = flow ? ["40", "20", "0", "−20", "−40"] : ["20", "10", "0"];
+    const axis = flow ? 115 : 230;
+    const grid = labels.map((label, i) => {
+      const y = 230 * i / (labels.length - 1);
+      return '<path d="M0 ' + y + 'h420" stroke="#f2f7ff" stroke-opacity="' + (y === axis ? 0.85 : 0.45) +
+        '" vector-effect="non-scaling-stroke"/><text x="-7" y="' + (y + 9) + '" text-anchor="end">' + label + '</text>';
+    }).join("");
+    element.innerHTML =
+      '<svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid meet" role="img" width="100%" height="100%" ' +
+      'style="display:block;font:400 28px &quot;Roboto Condensed&quot;,Arial,sans-serif;font-variant-numeric:tabular-nums" fill="#f2f7ff">' +
+      '<g transform="translate(68 18)"><rect width="420" height="230" fill="#111214"/>' + grid +
+      '<path data-hatch fill="none" stroke="#8cb3e0" stroke-opacity=".85" stroke-width="1.25" vector-effect="non-scaling-stroke"/>' +
+      '<path data-fill fill="#0000fe"/><path data-wave fill="none" stroke="#f2f7ff" stroke-width="1.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '<rect width="420" height="230" fill="none" stroke="#f2f7ff" stroke-width="1.25" vector-effect="non-scaling-stroke"/>' +
+      '<path data-sweep d="M0 0V230" stroke="#f2f7ff" stroke-width="1.8" vector-effect="non-scaling-stroke"/>' +
+      '<text data-volumes y="269" style="white-space:pre;font-size:32px"></text></g></svg>';
+    const svg = element.firstElementChild;
+    const hatch = svg.querySelector("[data-hatch]");
+    const fill = svg.querySelector("[data-fill]");
+    const wave = svg.querySelector("[data-wave]");
+    const sweep = svg.querySelector("[data-sweep]");
+    const volumes = svg.querySelector("[data-volumes]");
+
+    // Changing graph type preserves the sample clock and the sweep position.
+    const old = sessions.get(state);
+    if (old) cancelAnimationFrame(old.frame);
+    const session = {start: old ? old.start : performance.now(), frame: 0};
+    sessions.set(state, session);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = -1;
+    function draw(now) {
+      if (sessions.get(state) !== session) return;
+      if (!svg.isConnected && last !== -1) {
+        sessions.delete(state);
+        return;
+      }
+      if (!still) session.frame = requestAnimationFrame(draw);
+      // Park the static example at the last column so the full breath stays visible.
+      const tick = still ? 2 * count - 1 : Math.max(0, Math.floor((now - session.start) / interval));
+      if (tick === last) return;
+      last = tick;
+      const model = example(state);
+      const cursor = tick % count;
+      const start = Math.max(0, tick - count + 2);
+      let trace = "", area = "", marks = "";
+      // Split at the cursor, the erase gap and sensor zeroing. No path crosses a gap.
+      for (let t = start; t < tick;) {
+        const i = t % count;
+        const blank = !state.running || t * interval < zeroing;
+        const end = Math.min(tick, t + count - i, blank && state.running ? zeroing / interval : Infinity);
+        if (blank) {
+          marks += hatching(i, i + end - t);
+        } else {
+          let line = "", y;
+          for (let j = t; j < end; j++) {
+            const phase = ((j * interval - zeroing) * model.bpm / 60000) % 1;
+            const v = flow ? clamp(flowAt(phase) * model.amplitude, -1, 1) : pressureAt(phase, model);
+            y = (axis * (1 - v)).toFixed(2);
+            line += (j === t ? "M" : "L") + (j % count * 3) + " " + y;
+          }
+          line += "h3";
+          trace += line;
+          area += line + "V" + axis + "H" + i * 3 + "Z";
+        }
+        t = end;
+      }
+      hatch.setAttribute("d", marks);
+      fill.setAttribute("d", area);
+      wave.setAttribute("d", trace);
+      sweep.setAttribute("transform", "translate(" + cursor * 3 + " 0)");
+      const text = state.running ? "VTE " + digits(model.vte) + "  I " + digits(model.vti) : "VTE ----  I ----";
+      if (volumes.textContent !== text) {
+        volumes.textContent = text;
+        svg.setAttribute("aria-label", (flow ? "Flow" : "Pressure") + " graph. " +
+          (state.running ? "Illustrative trace. " + text : "No input."));
+      }
+    }
+    draw(performance.now());
+  }
+
+  view.ventPlot = {mount};
+})();
+
+// Local Ventway Sparrow panel. B456 menu order and locks follow fn_ventPanel*.
+((route) => {
+  'use strict';
+  const box = document.querySelector('.vw-guide');
+  if (!box) return;
+  const $ = q => box.querySelector(q);
+  const $$ = q => Array.from(box.querySelectorAll(q));
+  const stage = $('.vw-stage'), body = $('.vw-body'), lcd = $('.vw-lcd');
+  const modal = $('.vw-modal'), tray = $('.vw-bottom'), index = $('#vw-index');
+  const {fields, change, initial} = route.ventFields;
+  const art = src => 'ventway/art/' + src + '.webp';
+  const esc = value => String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const button = (key, label, help, html, cls='') => '<button type="button" class="' + cls +
+    '" data-vw="' + key + '" aria-label="' + esc(label) + '" data-help="' + esc(help) + '">' + html + '</button>';
+  const row = (key,label,help,value='') => ({key,label,help,value});
+  const demo = kind => ({...initial, simple:kind==='simple', mask:kind==='mask', preset:kind==='preset',
+    mode:kind==='mask' ? 'CPAP PS HF' : 'SIMV VC PS', iface:kind==='mask' ? 'NON INVASIVE' : 'INVASIVE',
+    mixer:true, running:kind!=='preset', configured:true, charge:82, spare:true, silentUntil:0, unlocked:false});
+  let s = demo('airway'), page = 'live', view = 'screen', selected = '', editing = '', popup = '';
+  let logPage = 0, alarmPage = 0, graph = 'PRESSURE', confirm = '', fromParams = false;
+  let guided = true, stop = 0, pinned = '', highlighted = '', note = '', lastView = 'screen';
+  let toastTimer, wheelTimer, motorTimer, holding, arming, muteTimer, swapTimer, lastWheel = 0, holdDone = false;
+  // fn_ventBootStart, fn_ventPanelShowScreen and fn_ventPanelTick. Durations in ms.
+  const preDelay=1000, blackout=450, chimeDelay=500, chimeLength=1675, handover=250;
+  const bootDuration=blackout+chimeDelay+chimeLength+handover;
+  const spool=2324, run=5721, overlap=110, testDuration=spool+run-overlap;
+  const timed=[], sound=(name,options)=>route.deviceAudio?.play('ventway/sound/'+name+'.ogg',options);
+  let testStep=0;
+  function after(ms,fn) { timed.push(setTimeout(fn,ms)); }
+  function cancelSequence() {
+    while(timed.length) clearTimeout(timed.pop());
+    clearTimeout(motorTimer);
+    cancelHold();
+    route.deviceAudio?.stop();
+  }
+  const logDefault = ['Power on','Self test complete','Patient weight 70 kg','Mode SIMV VC PS','Interface INVASIVE','Oxygen attached','Ventilation started'];
+  let history = [];
+  const record = entry => {
+    const now = new Date();
+    history.unshift([now.toTimeString().slice(0,5),entry]);
+    logPage = 0;
+  };
+  const modes = [
+    row('vc','SIMV VC PS','The ventilator targets a set volume and adds pressure support for spontaneous breaths.'),
+    row('cpr','IMV VC (CPR)','The ventilator uses the CPR rate and volume with zero PEEP.'),
+    row('pc','SIMV PC','Set inspiratory pressure, then check the volume delivered with each breath.'),
+    row('cpap','CPAP PS HF','CPAP supports patient effort but provides no backup breaths with a mask.')
+  ];
+  const interfaces = [
+    row('invasive','INVASIVE','Use the secured airway circuit.'),
+    row('niv','NON INVASIVE','The CPAP mask circuit supports only CPAP PS HF.'),
+    row('neb','NEBULIZER','The preset shows a nebulizer without delivering medication.')
+  ];
+  const weight = [15,20,30,40,50,60,70].map(n => row('kg'+n,n===70?'70+':String(n),
+    n===70?'Select 70 kg+ to use the adult weight of 70 kg.':'Only 70 kg+ can be selected in this build.'));
+  const serviceHelp = 'This option has no effect in this version.';
+  const titles = {live:'', menu:'MENU', weight:'WEIGHT', mode:'VENT. MODE', interface:'PAT. INT.', connect:'CONNECT',
+    params:'PARAMS (1/2)', params2:'PARAMS (2/2)', o2:'O2 ENRICHMENT', alerts:'ALERTS (1/2)', alerts2:'ALERTS (2/2)',
+    advset:'ADV. SETTINGS', ventdisp:'VENT. DISPLAY', tech:'TECH (1/2)', tech2:'TECH (2/2)', logbook:'LOGBOOK',
+    graph:'', selftest:'SELF TEST', startup:'', blackout:'', shutdown:'', off:''};
+  const nav = {
+    live:['bell','graphs','breath','menu'], weight:['next','home'], connect:['ok','home','back'],
+    params:['next','home','back'], params2:['next','home','back'], alerts:['next','home','back'],
+    tech:['next','home','back'], graph:['back'], o2:['back'], startup:[],blackout:[],selftest:[],shutdown:[],off:[]
+  };
+  const icons = {
+    bell:['Alarms','Select the crossed bell to silence alarms for 60s.','alarm'],
+    graphs:['Graphs','Switch between sample pressure and flow traces.','graphs'],
+    breath:['Manual breath','Request one breath while ventilation is running.','breath'],
+    menu:['Menu','Start or stop ventilation, set up a patient or open settings.','menu'],
+    next:['Next page','Move to the next page of this menu.','next'],
+    ok:['OK','Confirm the circuit and start ventilation. A preset only stores the setup.','confirm'],
+    home:['Home','Return to the live display after setup.','home'],
+    back:['Back','Return to the previous menu.','return']
+  };
+  const settings = key => fields(key,s);
+  function rows() {
+    switch (page) {
+      case 'weight': return weight;
+      case 'mode': return s.mask ? modes.slice(3) : modes;
+      case 'interface': return s.preset ? interfaces : [interfaces[s.mask ? 1 : 0]];
+      case 'menu': return [
+        row('start',s.running?'STOP VENT':'START VENT',s.running?'Stop ventilation before choosing New Patient or Self Test.':'Start ventilation with the current settings. A preset needs a casualty.'),
+        row('new','NEW PATIENT','Stop ventilation before clearing the setup and returning to patient selection.'),
+        row('params','VENT. PARAMS','Change oxygen, breath timing, pressure support and trigger sensitivity.'),
+        row('alerts','ALERT SETTINGS','Open both pages of alarm thresholds.'),
+        row('advset','ADV. SETTINGS','Change brightness, alarm volume and display, or open Tech Mode.')];
+      case 'params2': return [
+        row('mode','MODE','Choose a ventilation mode.',s.simple?'SIMPLE':s.mode),
+        row('interface','INTERFACE','The attached circuit determines the choices.',s.simple?'AUTO':s.iface==='NON INVASIVE'?'NON-INV':s.iface==='NEBULIZER'?'NEB':s.iface),
+        row('weight','WEIGHT','Return to the weight selector.',s.simple?'AUTO':'70 kg')
+      ].map(r=>s.simple ? {...r,disabled:true,help:'Simple mode controls this setting.'} : r);
+      case 'o2': return [...settings('o2'), row('oxygen',s.mixer?'DISCONNECT OXYGEN':'ATTACH OXYGEN',
+        s.mixer?'Disconnect the tank to run the turbine on room air at 21% oxygen.':'Attach a sample oxygen tank to enable enrichment.')];
+      case 'advset': return [...settings('advset'),
+        row('ventdisp','VENT. DISPLAY','Choose inspired or exhaled volume for the live display.'),
+        row('tech','TECH MODE','Review the logbook, self test and service options.')];
+      case 'ventdisp': return [row('VTI','VTI','Show inspired volume.'),row('VTE','VTE','Show exhaled volume.')];
+      case 'tech': return [row('time','SET TIME',serviceHelp),row('calibrate','CALIBRATION','Stop ventilation, unlock technician access and confirm. The demo skips calibration.'),
+        row('hours','WORK HOURS',serviceHelp),row('test','SELF TEST','Stop ventilation to run the eight step self test.'),
+        row('logbook','LOGBOOK','Review six events per page, newest first.')];
+      case 'tech2': return [row('export','EXPORT LOG',serviceHelp),row('version','SW VERSION',serviceHelp),
+        row('update','SW UPDATE','Stop ventilation, unlock technician access and confirm. The demo installs no software.'),
+        row('system','SYSTEM MODE',serviceHelp),{...row('altitude','ALTITUDE','The tour shows a sample altitude above sea level.','120 M'),disabled:true}];
+      case 'graph': return [row('pressure','PRESSURE','View the pressure trace for this example.'),row('flow','FLOW','View air movement during inspiration and expiration.')];
+      default: return settings(page);
+    }
+  }
+  function bottomKeys() {
+    if (page==='logbook') return history.length>6 ? ['next','back'] : ['back'];
+    return nav[page] || ['home','back'];
+  }
+  function alarmList() {
+    const a = [];
+    if (s.running) {
+      const sample = route.ventExample(s);
+      const bpm = sample.bpm ?? s.bpm, mv = sample.vte*bpm/1000;
+      if (sample.pip>=s.pAlert) a.push('HIGH AIRWAY PRESSURE');
+      if (bpm<s.rrLow) a.push('LOW RESP RATE');
+      if (bpm>s.rrHigh) a.push('HIGH RESP RATE');
+      if (mv<s.mvLow) a.push('LOW MINUTE VOLUME');
+      if (mv>=s.mvHigh) a.push('HIGH MINUTE VOLUME');
+    }
+    if (s.charge<=25) a.push('LOW BATTERY');
+    return a;
+  }
+  function selectable() {
+    if (view==='rear') return ['power','swap'];
+    if (popup==='alarms') return alarmList().length>1?['mute','more']:['mute'];
+    if (popup==='access') return ['unlock','cancel'];
+    if (popup) return ['apply'];
+    if (page==='weight') return ['kg70',...bottomKeys()];
+    return [...rows().filter(r=>!r.disabled).map(r=>r.key), ...bottomKeys()];
+  }
+  // fn_ventAlarmLetter. The status slot shows the highest priority unsilenced alarm.
+  const alarmCodes={'HIGH AIRWAY PRESSURE':'P','LOW RESP RATE':'lR','HIGH RESP RATE':'hR',
+    'LOW MINUTE VOLUME':'lV','HIGH MINUTE VOLUME':'hV','LOW BATTERY':'!'};
+  function title() {
+    if (['off','blackout','startup','shutdown'].includes(page)) return '';
+    const alarm=page==='live'&&s.silentUntil<=Date.now()?alarmList()[0]:null;
+    const txt = page==='live' ? (s.simple?'SIMPLE':s.mode) : page==='graph'?graph:titles[page];
+    return button('battery','Battery','Check the remaining charge or flip the device to replace the battery.',
+      '<span class="vw-cell"><i style="width:'+s.charge+'%"></i></span>','vw-batt') +
+      (page==='live'?button('triggerInfo',alarm?'Alarms':'Trigger',alarm||'Shows patient effort on the live display.',
+        alarm?alarmCodes[alarm]:'',alarm?'vw-trigger vw-warning':'vw-trigger'):'')+
+      '<strong>'+esc(txt)+'</strong>';
+  }
+  function drawRow(r,label=r.label) {
+    const parts=String(r.value).match(/^(.*?)\s?(%|BPM|cmH2O|L\/min|kg|s)$/);
+    const value=parts?parts[1]:r.value;
+    const reading=value!==''?'<b>'+esc(value)+'</b>'+(parts?'<small>'+esc(parts[2])+'</small>':''):'';
+    return button(r.key,r.label,r.help,(label?'<span>'+esc(label)+'</span>':'')+reading,'vw-row'+(r.disabled?' vw-locked':''));
+  }
+  function drawRows(data) {
+    return data.map(r=>drawRow(r)).join('');
+  }
+  function weightSelection(data) {
+    return '<div class="vw-weight"><div>SELECT<br>PATIENT<br>WEIGHT</div>'+data.map(r=>
+      button(r.key,r.label,r.help,'<b>'+parseInt(r.label)+'</b>'+(r.key==='kg70'?'+':'<small>kg</small>'),
+        'vw-row'+(r.key==='kg70'?'':' vw-locked'))).join('')+'</div>';
+  }
+  function alertRows(data) {
+    // Each bound of RR and MV can be selected independently on the same line.
+    const range=(i,label)=>'<div class="vw-range">'+drawRow({...data[i],value:parseFloat(data[i].value).toFixed(i?1:0)},'')+
+      '<span>&lt; '+label+' &lt;</span>'+drawRow(data[i+1],'')+'</div>';
+    return '<div class="vw-list">'+(page==='alerts'?
+      range(0,'RR')+'<div>PRESSURE</div>'+drawRow(data[2],'LIMIT')+drawRow(data[3],'ALERT')+drawRow(data[4]):
+      drawRows(data.slice(0,3))+range(3,'MV')+drawRow(data[5],'PEEP:'))+'</div>';
+  }
+  function interior() {
+    const data = rows();
+    switch (page) {
+      case 'live': return route.ventLive(s);
+      case 'weight': return weightSelection(data);
+      case 'alerts': case 'alerts2': return alertRows(data);
+      case 'connect': return button('confirmConnect','Connect patient',icons.ok[1],'CONNECT PATIENT<br>AND PRESS OK','vw-connect');
+      case 'o2': return '<div class="vw-oxygen">'+
+        button('tank','Oxygen supply','Check the connected oxygen supply here. Without a supply, FiO₂ stays at 21%.',
+          s.mixer?'OXYGEN CONNECTED':'NO OXYGEN SUPPLY','vw-source')+
+        button('oxygen',data[1].label,data[1].help,'<img src="'+art('oxygen')+'" alt="">'+data[1].label,'vw-attach')+
+        button('fio2',data[0].label,data[0].help,'<span>OXYGEN:</span><b>'+data[0].value+'</b>','vw-row'+(s.mixer?'':' vw-locked'))+'</div>';
+      case 'graph': return '<div class="vw-plot"></div>';
+      case 'logbook': return '<div class="vw-log">'+history.slice(logPage*6,logPage*6+6).map(([time,event],i)=>
+        button('event'+i,'Log entry',event,'<time>'+time+'</time><span>'+esc(event)+'</span>')).join('')+'</div>';
+      case 'startup': case 'shutdown':
+        return '<img class="vw-splash" src="'+art('splash')+'" alt="Ventway startup">'+
+          (page==='shutdown'?'<span class="vw-powering">POWERING OFF...</span>':'');
+      case 'selftest': return testRing();
+      case 'off': case 'blackout': return '';
+      default: return '<div class="vw-list" style="--rows:'+(page==='advset'?4:5)+'">'+drawRows(data)+'</div>';
+    }
+  }
+  // Each of the 64 square segments lies on a circle with radius 30% of the LCD height.
+  function testRing() {
+    const dots=Array.from({length:64},(_,i)=>{
+      const angle=i*Math.PI/32;
+      return '<rect x="'+(30+30*Math.sin(angle))+'" y="'+(30-30*Math.cos(angle))+'" width="5" height="5"'+
+        (i<testStep*8?' class="lit"':'')+'/>';
+    });
+    return '<div class="vw-test" role="progressbar" aria-label="Self test" aria-valuenow="'+testStep+'" aria-valuemax="8">'+
+      '<svg viewBox="0 0 65 65" aria-hidden="true">'+dots.join('')+'</svg><span>'+Math.floor(testStep*12.5)+'%</span></div>';
+  }
+  function pop() {
+    modal.hidden = !popup;
+    if (!popup) return '';
+    const a = alarmList();
+    if (popup==='alarms') {
+      const n=alarmPage%a.length, alarm=a[n];
+      const high=alarm==='HIGH AIRWAY PRESSURE', multi=a.length>1;
+      const lines=[];
+      for (const word of (high?alarm+'!!!':alarm).split(' ')) {
+        if(!lines.length || lines.at(-1).length+word.length>=10) lines.push(word);
+        else lines[lines.length-1]+=' '+word;
+      }
+      return '<strong>'+(high?'ALARM':alarm==='LOW BATTERY'?'ALERT':'WARNING')+'</strong>'+
+        '<div class="vw-alarm-name'+(high?' high':'')+'">'+lines.map(esc).join('<br>')+'</div>'+
+        (multi?'<small>('+(n+1)+'/'+a.length+')</small>':'')+
+        button('mute','Silence','Mute active alarms for 60 seconds and close this window.','<img src="'+art('silenced')+'" alt="">')+
+        (multi?button('more','Next alarm','Read the next active alarm.','<img src="'+art('next')+'" alt="">'):'');
+    }
+    if (popup==='access') return '<strong>TECHNICIAN ACCESS</strong><input type="text" autocomplete="off" maxlength="12" placeholder="0000" aria-label="Demo code" data-vw="code" data-help="Enter the sample code 0000. Missions can set a different code."><span>Enter the mission technician code.</span><div>'+
+      button('unlock','Unlock','Use the demo code 0000. Missions can change the code.','UNLOCK')+button('cancel','Cancel','Return without unlocking.','CANCEL')+'</div>';
+    const field = settings('advset').find(f=>f.key===popup);
+    return '<strong>'+field.label+'</strong><div class="vw-level">'+[1,2,3,4].map(i=>
+      button('level'+i,field.label+' '+i,field.help,'<i style="height:'+(28+18*i)+'%"></i>',i<=s[popup]?'lit':'')).join('')+'</div>'+
+      button('apply','OK','Keep the selected level and return to settings.','OK');
+  }
+  function draw() {
+    const focus = document.activeElement?.dataset?.vw;
+    box.dataset.view = view;
+    box.dataset.screen = page;
+    const starting=['blackout','startup','selftest'].includes(page);
+    box.dataset.power=page==='off'?'off':starting?'starting':'on';
+    box.dataset.pending=String(starting||page==='shutdown'||Boolean(swapTimer));
+    box.dataset.popup = popup;
+    box.dataset.editing = editing;
+    for(const b of $$('[data-view-btn]')) b.setAttribute('aria-pressed', b.dataset.viewBtn===view);
+    const shell=art(view==='rear'?'back':'front');
+    if($('.vw-shell').getAttribute('src')!==shell) $('.vw-shell').src=shell;
+    $('.vw-status').textContent = page==='off'?'Power off':page==='selftest'?'Self test':starting?'Startup':s.preset?'Preset':s.running?'Running':'Stopped';
+    $('.vw-dial').hidden = view==='rear';
+    for(const b of $$('[data-dial]')) b.disabled=page==='off'||starting||page==='shutdown';
+    lcd.dataset.page=page;
+    lcd.style.setProperty('--lcd-light',[1,.03,.38,.70,1][s.brightness]);
+    const alarms=alarmList();
+    if(s.silentUntil && alarms.some(name=>!s.silenced?.includes(name))) {
+      s.silentUntil=0;clearTimeout(muteTimer);
+    }
+    $('.vw-head').innerHTML=title();
+    body.innerHTML=interior();
+    if (page==='graph') route.ventPlot.mount($('.vw-plot'),s,graph);
+    tray.innerHTML=bottomKeys().map(key=>{
+      const [name,help,img]=icons[key], icon=key==='bell'&&s.silentUntil>Date.now()?'silenced':img;
+      const count=key==='bell'?'<small>('+alarms.length+')</small>':'';
+      const alert=count&&alarms.length&&s.silentUntil<=Date.now()?' vw-alarming':'';
+      return button(key, name, key==='next'&&page==='weight'?'Confirm the supported adult weight.':help,
+        '<img src="'+art(icon)+'" alt="">'+count,'vw-icon vw-'+key+alert);
+    }).join('');
+    if(page==='graph') tray.insertAdjacentHTML('afterbegin',rows().map(r=>button(r.key,r.label,r.help,r.label,'vw-graph-btn')).join(''));
+    modal.classList.toggle('vw-level-panel',popup==='brightness'||popup==='alarmVol');
+    modal.innerHTML=pop();
+    const list=selectable();
+    if(!list.includes(selected)) selected=list[0] || '';
+    for (const b of $$('[data-vw]')) {
+      const dim = view!=='rear' && popup && !modal.contains(b);
+      b.tabIndex=dim?-1:0;
+      b.classList.toggle('vw-active',!dim && b.dataset.vw===selected);
+      if(!dim && b.dataset.vw===editing) b.classList.add('vw-editing');
+    }
+    if(focus && !popup) control(focus)?.focus({preventScroll:true});
+    if(popup==='access'&&view!=='rear') modal.querySelector('input').focus({preventScroll:true});
+    requestAnimationFrame(pointer);
+  }
+
+
+  function toast(msg) {
+    const el=$('.vw-toast');
+    clearTimeout(toastTimer);
+    el.textContent=msg;
+    el.hidden=!msg;
+    if(msg) toastTimer=setTimeout(()=>{el.hidden=true;},2450);
+  }
+  function go(target, key='') {
+    page=target;
+    selected=key;
+    editing=popup=confirm='';
+    if(page==='weight') selected='kg70';
+    if(page==='mode') selected=modes.find(r=>r.label===s.mode)?.key;
+    if(page==='interface') selected=interfaces.find(r=>r.label===s.iface)?.key;
+    if(page==='ventdisp') selected=s.dispType;
+    if(page==='graph') selected=graph.toLowerCase();
+    if(page==='logbook') logPage=0;
+    draw();
+  }
+  function finishSetup(next) {
+    if(fromParams) {fromParams=false;go('params2');}
+    else go(next);
+  }
+  function back() {
+    if (popup) { popup='';draw();return; }
+    if (fromParams && ['weight','mode','interface'].includes(page)) return finishSetup();
+    const routes={mode:'weight',interface:'mode',connect:s.simple?'menu':'interface',menu:'live',params:'menu',
+      params2:'params',o2:'params',alerts:'menu',alerts2:'alerts',advset:'menu',ventdisp:'advset',
+      tech:'advset',tech2:'tech',logbook:'tech',graph:'live'};
+    go(routes[page] || 'live');
+  }
+  function start() {
+    s.configured=true;
+    if(s.preset){go('menu');toast('Connect the device to a casualty to use the saved preset.');return;}
+    s.running=true;record('Ventilation started');go('live');
+    sound('ventilator_startup',{channel:'loop'});
+    clearTimeout(motorTimer);
+    motorTimer=setTimeout(()=>sound('ventilator_running',{loop:true}),spool-overlap);
+  }
+  function phase(next) {
+    highlighted=note='';
+    go(next);
+    pinned=view==='rear'?'power':selected;
+    showSelected();
+  }
+  function selfTest(service) {
+    testStep=0;
+    phase('selftest');
+    sound('ventilator_startup',{channel:'loop'});
+    after(spool-overlap,()=>sound('ventilator_running'));
+    after(testDuration-overlap,()=>sound('ventilator_shutdown',{channel:'loop'}));
+    // First increment at 500ms. Hold 100% for one full interval before opening Weight.
+    const first=500, step=(testDuration-first)/8;
+    for(let i=0;i<8;i++) after(first+step*i,()=>{
+      testStep=i+1;
+      body.innerHTML=testRing();
+    });
+    after(testDuration,()=>{
+      record('Self test complete');
+      if(!service && guided && stop===0 && !s.simple) {
+        // Finish on the actual first setup stop. Play can now advance directly to mode.
+        stop=1;index.value=stop;status();
+        go('weight');pinned=view==='rear'?'power':'kg70';
+        highlighted='';note=view==='rear'?'':'lesson';showSelected();
+      } else phase(service?'tech':s.simple?'connect':'weight');
+    });
+  }
+  function boot() {
+    cancelSequence();
+    s.running=s.configured=false;
+    s.brightness=3;
+    record('Power on');
+    sound('vent_power_btn');
+    phase('blackout');
+    // The guided demonstration turns the device over for the user. Explore leaves F to the player.
+    if(guided) after(preDelay,()=>{if(guided && view==='rear') changeView('screen');});
+    after(preDelay+blackout,()=>phase('startup'));
+    after(preDelay+blackout+chimeDelay,()=>sound('vent_jingle'));
+    after(preDelay+bootDuration,()=>selfTest(false));
+  }
+  function switchOff() {
+    cancelSequence();
+    if(s.running) sound('ventilator_shutdown',{channel:'loop'});
+    clearTimeout(muteTimer);s.silentUntil=0;
+    s.running=s.configured=false;s.unlocked=false;fromParams=false;
+    record('Power off');phase('off');
+  }
+  function cancelHold() {
+    clearTimeout(holding);clearTimeout(arming);
+    $('.vw-hold').hidden=true;
+  }
+  function holdDial() {
+    cancelHold();holdDone=false;
+    if(view==='rear'||box.dataset.power!=='on'||box.dataset.pending==='true') return;
+    arming=setTimeout(()=>{
+      sound('vent_rotary_dial_click');
+      $('.vw-hold').hidden=false;
+    },450);
+    holding=setTimeout(()=>{
+      cancelSequence();holdDone=true;
+      sound('vent_rotary_dial_click');
+      phase('shutdown');
+      after(bootDuration/2,switchOff);
+    },4000);
+  }
+  function changeView(next) {
+    if(swapTimer) return;
+    cancelHold();
+    if(next==='rear'&&view!=='rear') lastView=view;
+    view=next;
+    box.dataset.view=next;
+    if(view!=='rear') {
+      if(selected==='power'||selected==='swap') selected=selectable()[0] || '';
+    }
+    pinned=view==='rear'?'power':view==='front'?'knob':selected;
+    highlighted='';note='';
+    draw();showSelected();
+  }
+  function stepPage() {
+    if(page==='weight') {record('Patient weight 70 kg');return finishSetup('mode');}
+    if(page==='logbook') {
+      logPage=(logPage+1)%Math.max(1,Math.ceil(history.length/6));
+      draw();return;
+    }
+    go({params:'params2',params2:'params',alerts:'alerts2',tech:'tech2'}[page] || 'menu');
+  }
+  function service(key) {
+    if(s.running) return toast('Stop ventilation first.');
+    if(!s.unlocked) {popup='access';confirm=key;draw();return;}
+    if(confirm!==key) {confirm=key;toast('Press again to confirm.');return;}
+    confirm='';toast('Display only in this build.');
+  }
+  function act(key) {
+    if(swapTimer) return;
+    if(key==='power') {
+      if(page==='off') boot();
+      else {switchOff();sound('vent_power_btn');}
+      return;
+    }
+    if(key==='swap') {
+      if(box.dataset.pending==='true') return toast('BUSY');
+      if(!s.spare) return toast('No spare battery.');
+      switchOff();sound('vent_battery_swap');toast('Swapping battery…');
+      box.dataset.pending='true';
+      $('.vw-status').textContent='Swapping…';
+      swapTimer=setTimeout(()=>{
+        swapTimer=null;s.charge=100;s.spare=false;record('Battery replaced');draw();toast('Switch on the device with the new battery.');
+      },4375);
+      return;
+    }
+    if(key==='knob') return activate(selected);
+    if(box.dataset.power!=='on'||box.dataset.pending==='true') return;
+    if(!['battery','triggerInfo','tank','liveGauge','liveMv','livePeep','liveIe','liveVt'].includes(key)) sound('vent_rotary_dial_click');
+    if(popup) {
+      if(key==='more') {alarmPage++;draw();return;}
+      if(key==='mute') {
+        if(alarmList().length) {
+          s.silentUntil=Date.now()+60000;s.silenced=alarmList();record('Alarms silenced');
+          clearTimeout(muteTimer);
+          muteTimer=setTimeout(()=>{s.silentUntil=0;if(page==='live'&&!popup) draw();},60000);
+        }
+        popup='';selected='bell';draw();return;
+      }
+      if(key==='unlock') {
+        if(modal.querySelector('input').value!=='0000') {
+          modal.querySelector('input').value='';
+          modal.querySelector('span').textContent='Incorrect code. Try again or cancel.';
+          return;
+        }
+        s.unlocked=true;selected=confirm;confirm='';popup='';draw();toast('Select the unlocked item twice to confirm.');return;
+      }
+      if(key==='cancel') {popup='';selected=confirm;confirm='';draw();return;}
+      if(key.startsWith('level')) {
+        const target=Number(key.at(-1));
+        for(let i=0;i<4 && target!==s[popup];i++) change('advset',s,popup,Math.sign(target-s[popup]));
+        draw();return;
+      }
+      if(key==='apply') {record(popup==='brightness'?'Brightness '+s.brightness:'Alarm volume '+s.alarmVol); selected=popup;popup='';draw();}
+      return;
+    }
+    if(key==='back') return back();
+    if(key==='home') {fromParams=false;return go(s.configured?'live':'menu');}
+    if(key==='next') return stepPage();
+    if(key==='ok'||key==='confirmConnect') return start();
+    if(key==='bell') {
+      if(!alarmList().length) return toast('No active alarms.');
+      alarmPage=0;popup='alarms';draw();return;
+    }
+    if(key==='graphs') return go('graph');
+    if(key==='breath') {
+      if(s.running) record('Manual breath');
+      return toast(s.running?'Manual breath requested.':'Start ventilation first.');
+    }
+    if(key==='menu') return go('menu');
+    if(key==='pressure'||key==='flow') {graph=key.toUpperCase();return go('graph');}
+    if(key==='start') {
+      if(s.running) {clearTimeout(motorTimer);sound('ventilator_shutdown',{channel:'loop'});s.running=false;record('Ventilation stopped');go('live');}
+      else start();
+      return;
+    }
+    if(key==='new') {
+      if(s.running) return toast('Stop ventilation first.');
+      const {brightness,alarmVol,charge,spare,mixer}=s;
+      s={...demo($('#vw-circuit').value), brightness,alarmVol,charge,spare,mixer,running:false,configured:false};
+      record('New patient');go(s.simple?'connect':'weight');return;
+    }
+    if(key==='test') {
+      if(s.running) return toast('Stop ventilation first.');
+      cancelSequence();selfTest(true); return;
+    }
+    if(key==='calibrate'||key==='update') return service(key);
+    if(['export','version','hours','system','time'].includes(key)) return toast(serviceHelp);
+    if(key==='oxygen') {
+      s.mixer=!s.mixer;editing='';s.fio2=21;record(s.mixer?'Oxygen attached':'Oxygen disconnected');draw();return;
+    }
+    if(['brightness','alarmVol'].includes(key)) {popup=key;draw();return;}
+    if(['VTI','VTE'].includes(key)) {s.dispType=key;record('Display '+key);go('advset','ventdisp');return;}
+    const item=rows().find(r=>r.key===key);
+    if(!item || item.disabled) return;
+    if(page==='weight') return key==='kg70'?stepPage():toast('Only 70 kg+ is available.');
+    if(page==='mode') {
+      s.mode=item.label;
+      if(key==='pc') s.pinsp=Math.max(11,s.peep+1,s.pinsp);
+      record('Mode '+s.mode);finishSetup(s.running?'live':'interface');return;
+    }
+    if(page==='interface') {
+      s.iface=item.label;record('Interface '+s.iface);finishSetup('connect');
+      if(key==='neb') toast('Display only.');return;
+    }
+    if(page==='params2') {fromParams=true;go(key);return;}
+    if(page==='params' && key==='fio2') return go('o2');
+    if(['params','alerts','advset','ventdisp','tech','logbook'].includes(key)) return go(key);
+    if(key==='invIE') {change(page,s,key,1);record('INV I:E '+(s.invIE?'ON':'OFF'));draw();return;}
+    if(settings(page).some(r=>r.key===key)) {
+      if(editing===key) {editing='';record(item.label+' '+item.value);}
+      else editing=key;
+      selected=key;draw();
+    }
+  }
+  function activate(key) {
+    if(!key || key==='code' || (key==='knob'&&box.dataset.pending==='true')) return;
+    const prev=control(key), prevHelp=prev?.dataset.help;
+    if(key!=='knob' && !popup && selectable().includes(key)) selected=key;
+    toast('');highlighted='';note='';
+    const was=page;
+    act(key);
+    if(key==='knob') return;
+    pinned=popup?(popup==='access'?'code':selected):was===page&&control(key)?.offsetWidth?key:selected;
+    if(!pinned) pinned=view==='rear'?'power':'';
+    if(!control(pinned) && prevHelp && was===page) note=prevHelp;
+    showSelected();
+  }
+  function turn(dir) {
+    if(!dir||view==='rear'||box.dataset.power!=='on'||box.dataset.pending==='true'||popup==='access') return;
+    const click=sound('vent_rotary_dial');
+    if(click) click.playbackRate=1.5;
+    const dial=$('.vw-turn');
+    clearTimeout(wheelTimer);dial.src=art(dir>0?'knob-left':'knob-right');dial.hidden=false;
+    wheelTimer=setTimeout(()=>{dial.hidden=true;},180);
+    if(popup==='brightness'||popup==='alarmVol') change('advset',s,popup,dir);
+    else if(editing) change(page,s,editing,dir);
+    else {
+      const keys=selectable();
+      if(!keys.length) return;
+      selected=keys[(Math.max(0,keys.indexOf(selected))-dir+keys.length)%keys.length];
+      if(page==='graph' && selected!=='back') graph=selected.toUpperCase();
+    }
+    highlighted='';note='';pinned=editing||selected;
+    draw();showSelected();
+  }
+
+
+  // Each jump loads a stable example. Explore keeps edits until a reset or setup change.
+  const stops=[];
+  let chapter, group;
+  function section(label) {
+    chapter=label;
+    group=document.createElement('optgroup');group.label=label;index.append(group);
+  }
+  function add(name,screen,target,help='',options={}) {
+    group.append(new Option(name,String(stops.length)));
+    stops.push({name,screen,target,help,chapter,...options});
+  }
+  section('Startup');
+  add('Rear power','off','power','Press the power button on the back.',{view:'rear',setup:true});
+  add('Weight','weight','kg70','Choose 70 kg+, the only active weight button.',{setup:true});
+  add('Ventilation mode','mode','vc','Choose a volume, CPR, pressure or CPAP mode. The connected circuit limits the list.',{setup:true});
+  add('Patient interface','interface','invasive','A secured airway offers Invasive. Choose Preset only to view all three interfaces.',{setup:true});
+  add('Connect','connect','ok','Confirm the circuit to start ventilation, then check the live readings.',{setup:true});
+  section('Live display');
+  add('Live readings','live','bpm','Hover for details. Select a value, scroll to adjust it and press MMB to confirm.');
+  add('Tidal volume','live','vt');
+  add('Minute volume','live','liveMv');
+  add('Airway pressure','live','liveGauge');
+  add('Manual breath','live','breath');
+  add('Alarms','live','bell','Select the bell to review both active alerts in this example.',{alarms:true});
+  add('Read and silence','live','mute','Select Next to read another alarm. Select the crossed bell to silence alarms for 60s.',{alarms:true,popup:'alarms'});
+  add('Pressure graph','graph','pressure','In this sample, pressure rises during inspiration and falls toward PEEP. Scroll to switch traces.');
+  add('Flow graph','graph','flow','Positive flow shows inspiration and negative flow shows expiration. Select Back to return.',{graph:'FLOW'});
+  section('Setup');
+  add('Main menu','menu','start');
+  add('New patient','menu','new','With ventilation stopped, New Patient resets the setup.',{stopped:true});
+  add('Pressure control','live','pinsp','SIMV PC replaces the volume setting with inspiratory pressure.',{mode:'SIMV PC'});
+  add('Mask circuit','mode','cpap','A mask restricts the mode to CPAP PS HF and the interface to Non Invasive.',{kind:'mask',setup:true});
+  add('Preset options','interface','neb','A preset stores settings without connecting a casualty. Nebulizer is cosmetic.',{kind:'preset',setup:true});
+  add('Simple mode','params','fio2','Set the rate on the live screen and oxygen here. The game controls the remaining settings.',{kind:'simple'});
+  section('Ventilation parameters');
+  add('Parameters','params','fio2','Select an editable value and turn the dial. Next opens mode, interface and weight.');
+  add('Oxygen supply','o2','oxygen','Attach oxygen here. The turbine works on room air without a tank.',{room:true});
+  add('Oxygen enrichment','o2','fio2');
+  for (const r of settings('params').slice(1)) add(({ie:'I:E ratio',peep:'PEEP',psup:'Pressure support',trigger:'Trigger'})[r.key],'params',r.key);
+  add('Mode and circuit','params2','mode','Select Mode, Interface or Weight. A selection returns to this page.');
+  section('Alert settings');
+  for (const screen of ['alerts','alerts2']) for (const r of settings(screen)) add(r.label,screen,r.key);
+  section('Advanced settings');
+  add('Advanced settings','advset','brightness','Change brightness, alarm volume, the displayed volume or technician settings.');
+  add('Brightness','advset','level1','Select a level or turn the dial. Level 1 also sets alarm volume to 1.',{popup:'brightness'});
+  add('Alarm volume','advset','level3','Choose one of four volume levels and press OK to save it.',{popup:'alarmVol'});
+  add('Ventilation display','ventdisp','VTE','VTi shows inspired volume and VTe shows exhaled volume.');
+  add('Tech mode','tech','test','Stop ventilation before running Self Test. Logbook remains available while running.',{stopped:true});
+  add('Technician access','tech','code','Use 0000 in this example. After unlocking, select the item twice to confirm.',{stopped:true,popup:'access'});
+  add('Logbook','logbook','next','Each page holds six entries. Next returns to the first page after the last.');
+  add('Service options','tech2','altitude','Check the altitude reading here. The other items on this page have no effect.',{stopped:true});
+  section('Device');
+  add('Dial','live','knob','Scroll to move and press MMB to select. Press F to flip the device.',{view:'front'});
+  add('Battery change','live','swap','Select the hatch to fit a spare battery. This stops ventilation, so switch the device back on after the swap.',{view:'rear'});
+
+  function control(key) {
+    if(!key) return null;
+    return $$('[data-vw]').find(b=>b.dataset.vw===key && b.offsetWidth);
+  }
+  const pointTo = route.createTourCallout($('.tp-grid'));
+  function pointer() {
+    const target=control(highlighted||(guided?pinned:'')) || (guided&&view!=='rear'?
+      (page==='off'?$('.vw-flip'):box.dataset.pending==='true'?$('.vw-test')||lcd:null):null);
+    box.dataset.target=target?.dataset.vw||(target?'display':'');
+    pointTo(target?.getBoundingClientRect(), view+'/'+page+'/'+popup);
+  }
+  function showSelected() {
+    const t=stops[stop],el=control(highlighted||pinned);
+    const preview=Boolean(highlighted),lesson=guided&&!preview&&note==='lesson';
+    const caption=el?.dataset.label||el?.getAttribute('aria-label')||'';
+    const sectionName=page==='off'||page==='shutdown'?'Power off':page==='startup'||page==='blackout'?'Startup':page==='selftest'?'Self test':'Select a control';
+    const bodyText=el?.dataset.help || (page==='selftest'?'The panel runs eight checks before setup.':'Select a control for details. Scroll to move and press MMB to select.');
+    const chapter=lesson||box.dataset.playing==='true'||box.dataset.power==='starting'?t.chapter:'Tour paused';
+    $('.tp-count').textContent=preview?'Control preview':guided?chapter+'  ·  '+(stop+1)+' / '+stops.length:'Explore';
+    $('.tp-name').textContent=lesson?t.name:caption||sectionName;
+    const starting=box.dataset.power==='starting', remainsRear=view==='rear'&&pinned==='power';
+    const off=page==='off'&&!swapTimer;
+    if(!preview && (off || starting)) {
+      $('.tp-name').textContent=off&&remainsRear?'Rear power':sectionName;
+      $('.tp-note').textContent=off?'Press the power button on the back.':
+        remainsRear&&!guided?'Press F to see the display.':'The panel runs eight checks before setup.';
+    } else $('.tp-note').textContent=lesson?t.help||bodyText:bodyText;
+    if(editing && !preview) $('.tp-note').textContent='Scroll to adjust and press the dial to finish. '+bodyText;
+    const noteEl=$('.tp-note');
+    // Keep the tour's mouse prompt consistent with the static control guide.
+    const [before,after]=noteEl.textContent.split('MMB');
+    if (after!==undefined) {
+      const key=document.querySelector('.main .sec:not(:has(.vw-guide)) .mouse-key[title="Middle mouse button"]');
+      if(key) noteEl.replaceChildren(before,key.cloneNode(true),after);
+    }
+    pointer();
+  }
+  function reset(kind) {
+    cancelSequence();clearTimeout(muteTimer);clearTimeout(swapTimer);swapTimer=null;
+    s=demo(kind);$('#vw-circuit').value=kind;
+    logPage=alarmPage=0;history=logDefault.slice(0,s.running?7:6).map((label,i)=>['14:0'+i,label]).reverse();
+    history.find(r=>r[1].startsWith('Mode'))[1]='Mode '+(s.simple?'SIMPLE':s.mode);
+    history.find(r=>r[1].startsWith('Interface'))[1]='Interface '+s.iface;
+    fromParams=false;selected=editing=popup=confirm=highlighted=note='';
+    view=lastView='screen';graph='PRESSURE';toast('');
+  }
+  function status() {
+    box.dataset.guided=String(guided);
+    for(const b of $$('[data-mode]')) b.setAttribute('aria-pressed',guided===(b.dataset.mode==='tour'));
+    box.wikiPlayer.render();
+    $('[data-step="-1"]').disabled=stop===0;
+    $('[data-step="1"]').textContent=stop===stops.length-1?'Finish':'Next';
+  }
+  function jump(i) {
+    stop=i;guided=true;index.value=i;
+    const t=stops[i];
+    reset(t.kind||'airway');
+    if(t.alarms) {s.rrLow=14;s.mvLow=7;}
+    if(t.room) s.mixer=false;
+    if(t.mode) s.mode=t.mode;
+    if(t.stopped||t.setup) s.running=false;
+    if(t.setup) s.configured=false;
+    if(t.screen==='off') history=[];
+    if(t.popup==='access') confirm='calibrate';
+    graph=t.graph||'PRESSURE';page=t.screen;view=t.view||'screen';popup=t.popup||'';
+    selected=pinned=t.target;note='lesson';
+    status();draw();showSelected();
+  }
+  function explore() {
+    guided=false;highlighted=note=pinned='';
+    status();showSelected();
+  }
+  box.wikiTour={
+    explore,
+    resume(saved) {
+      if (saved===0 && box.dataset.power==='starting') {
+        guided=true;status();
+        if(view==='rear') changeView('screen');
+        else showSelected();
+      } else jump(saved===0 && box.dataset.power==='on' ? 1 : saved);
+    },
+    advance() {
+      if(box.dataset.pending==='true') return true;
+      if(page==='off') {
+        if(view!=='rear') changeView('rear');
+        activate('power');
+      } else if(stop>=stops.length-1) return false;
+      else jump(stop+1);
+      return true;
+    },
+    cancelStart() {
+      // Power is a physical switch. Pausing playback does not interrupt a running self test.
+    }
+  };
+  function rotate() {changeView(view==='rear'?lastView:'rear');}
+  index.onchange=()=>jump(Number(index.value));
+  for(const b of $$('[data-view-btn]')) b.onclick=()=>changeView(b.dataset.viewBtn);
+  $('[data-mode="tour"]').onclick=()=>jump(stop);
+  $('[data-mode="explore"]').onclick=explore;
+  for(const b of $$('[data-step]')) b.onclick=()=>{
+    const next=stop+Number(b.dataset.step);
+    if(next>=stops.length) {stop=0;index.value=0;explore();} else jump(next);
+  };
+  for(const b of $$('[data-dial]')) b.onclick=()=>Number(b.dataset.dial)?turn(Number(b.dataset.dial)):activate(selected);
+  const dial=$('[data-dial="0"]');
+  dial.addEventListener('pointerdown',e=>{
+    if(e.button!==0) return;
+    dial.setPointerCapture(e.pointerId);
+    holdDial();
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture']) dial.addEventListener(event,cancelHold);
+  $('.vw-flip').onclick=rotate;
+  $('.tp-reset').onclick=()=>jump(0);
+  $('#vw-circuit').onchange=e=>{
+    const standby=page==='off'||box.dataset.pending==='true';
+    reset(e.target.value);
+    if(standby) {
+      s.running=s.configured=false;
+      history=[];view='rear';go('off');
+    } else go(s.preset?'weight':'live');
+    explore();
+  };
+  function zoom(on) {
+    box.classList.toggle('tp-full',on);
+    document.documentElement.classList.toggle('tp-open',on);
+    box.setAttribute('role',on?'dialog':'region');
+    if(on) box.setAttribute('aria-modal','true'); else box.removeAttribute('aria-modal');
+    $('.tp-zoom').textContent=on?'Close':'Expand';
+    $('.tp-zoom').setAttribute('aria-pressed',on);
+    box.scrollTop=0;$('.tp-zoom').focus({preventScroll:true});requestAnimationFrame(pointer);
+  }
+  $('.tp-zoom').onclick=()=>zoom(!box.classList.contains('tp-full'));
+  function preview(e) {
+    const btn=e.target.closest('[data-vw]');
+    if(!btn || box.dataset.playing==='true' || e.pointerType==='touch' || (view!=='rear'&&popup&&!modal.contains(btn)) || e.type==='focusin'&&!btn.matches(':focus-visible'))return;
+    if(highlighted!==btn.dataset.vw){highlighted=btn.dataset.vw;showSelected();}
+  }
+  function restore(e) {
+    if(!highlighted || e.target.closest('[data-vw]')?.contains(e.relatedTarget)) return;
+    // Moving directly to another control never needs an intermediate pinned frame.
+    const next=e.relatedTarget?.closest?.('[data-vw]');
+    if(e.type==='pointerout' && next && stage.contains(next) && (!popup||modal.contains(next))) return;
+    highlighted='';showSelected();
+  }
+  stage.addEventListener('pointerover',preview);
+  stage.addEventListener('pointerout',restore);
+  stage.addEventListener('focusin',preview);
+  stage.addEventListener('focusout',restore);
+  stage.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-vw]');
+    if(btn) activate(btn.dataset.vw);
+  });
+  stage.addEventListener('wheel',e=>{
+    if(view==='rear'||box.dataset.power!=='on'||box.dataset.pending==='true'||e.ctrlKey||!e.deltaY) return;
+    box.wikiPlayer.interrupt();
+    e.preventDefault();
+    if(performance.now()-lastWheel>=65) {lastWheel=performance.now();turn(e.deltaY<0?1:-1);}
+  },{passive:false});
+  stage.addEventListener('mousedown',e=>{
+    if(e.button!==1) return;
+    box.wikiPlayer.interrupt();
+    e.preventDefault();holdDial();
+  });
+  route.on(document, 'mouseup',e=>{if(e.button===1) cancelHold();});
+  route.on(window, 'blur',cancelHold);
+  stage.addEventListener('auxclick',e=>{
+    if(e.button!==1)return;
+    e.preventDefault();
+    if(!holdDone)activate(view==='rear'?e.target.closest('[data-vw]')?.dataset.vw:selected);
+  });
+  route.on(document, 'keydown',e=>{
+    const expanded=box.classList.contains('tp-full');
+    if(e.key==='Escape'&&expanded) {zoom(false);return;}
+    if(!box.contains(e.target)&&!stage.matches(':hover')&&!expanded) return;
+    if(expanded&&e.key==='Tab') {
+      const tabbable=$$('button,select,input,[tabindex]').filter(x=>x.offsetWidth&&x.tabIndex>=0&&!x.disabled);
+      const last=tabbable.at(-1),first=tabbable[0];
+      if(e.shiftKey&&e.target===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus();}
+    }
+    if(e.key==='Escape'&&popup){box.wikiPlayer.interrupt();back();pinned=selected;showSelected();return;}
+    if(e.target.matches('input,textarea,select')) {
+      if(popup==='access'&&e.key==='Enter') activate('unlock');
+      return;
+    }
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(['f','F','ArrowDown','ArrowUp'].includes(e.key) ||
+        (['Enter',' '].includes(e.key) && !e.target.closest('button'))) box.wikiPlayer.interrupt();
+    if(e.key.toLowerCase()==='f') {e.preventDefault();if(!e.repeat) rotate();}
+    else if(['ArrowDown','ArrowUp'].includes(e.key)) {e.preventDefault();turn(e.key==='ArrowUp'?1:-1);stage.focus({preventScroll:true});}
+    else if(['Enter',' '].includes(e.key)&&!e.target.closest('button')) {e.preventDefault();activate(selected);}
+  });
+  route.on(window, 'pagehide',()=>{clearTimeout(motorTimer);cancelHold();});
+  const observer=new ResizeObserver(pointer);
+  observer.observe($('.tp-grid'));observer.observe(stage);observer.observe($('.tp-stop'));
+  jump(0);
+})(view);
+
+}
+
+});
 // The preview has its own tree. Keep the original nodes, open branches,
 // listeners and reading position intact while the other tree is in use.
 (() => {
@@ -4698,7 +8219,6 @@ window.WikiMatch = (() => {
   const topics = document.querySelector('.topic-bar');
   const library = document.querySelector('.library');
   const tabs = [...document.querySelectorAll('.zone-tabs a')];
-  const reader = document.getElementById('mainContent');
   const preview = document.getElementById('previewContent');
   const skip = document.querySelector('.skip-link');
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
@@ -4826,7 +8346,7 @@ window.WikiMatch = (() => {
     if (animate && document.body.classList.contains('nav-open')) {
       document.getElementById('navBtn').click();
     }
-    reader.hidden = on;
+    document.getElementById('mainContent').hidden = on;
     preview.classList.toggle('main',on);
     preview.classList.toggle('page-index',on);
     preview.hidden = !on;
@@ -4887,6 +8407,13 @@ window.WikiMatch = (() => {
       if (!inZone() && Math.abs(scrollY-y)>1) window.scrollTo({top:y,behavior:'instant'});
     });
   }
+  // A link or browser history can also take the reader straight to another
+  // article. Reattach the original tree before the reader binds that article.
+  window.addEventListener('wiki:leave-preview', () => {
+    active(false,false);
+    saved = null;
+    reloaded = false;
+  });
   skip.addEventListener('click',event => {
     if (!inZone()) return;
     event.preventDefault();
@@ -4910,6 +8437,10 @@ window.WikiMatch = (() => {
   window.addEventListener('hashchange',event => {
     if (inZone()) {
       event.stopImmediatePropagation();
+      if (preview.hidden && !history.state?.acmeReader && !saved) {
+        remember();
+        saved.hash = new URL(event.oldURL).hash;
+      }
       saved = history.state?.acmeReader || saved;
       if (preview.hidden) active(true,true);
       show();
@@ -4975,17 +8506,13 @@ window.WikiMatch = (() => {
   fit();
 })();
 
-// Let the browser cache the next documents while the reader is on the current
+// Let the browser cache the next device assets while the reader is on the current
 // page. Nothing below intercepts a click, starts a simulator or manages history.
 (() => {
   if (!/^https?:$/.test(location.protocol)) return;
   const connection = navigator.connection;
   if (connection?.saveData || /(?:2g|3g)$/.test(connection?.effectiveType)) return;
   const base = new URL('.',location.href);
-  const current = location.pathname.slice(base.pathname.length) || 'index.html';
-  const names = new Set([...document.querySelectorAll('.shortcuts a,.guide-row a')]
-    .map(a => a.getAttribute('href').split('#')[0]).filter(name => /^[\w-]+\.html$/.test(name)));
-  names.delete(current);
   const pending = new Set();
   const queue = new Set();
   const key = 'acmeWarm:' + base.pathname;
@@ -4993,7 +8520,7 @@ window.WikiMatch = (() => {
   try { recent = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
   const warm = url => pending.has(url) || Date.now() - recent[url] < 300000;
 
-  // Two small HTML transfers at a time. Use normal HTTP cache rules so a
+  // Two device assets at a time. Use normal HTTP cache rules so a
   // changed page is never pinned to an outdated version in application storage.
   async function load(url) {
     if (warm(url)) return;
@@ -5036,29 +8563,20 @@ window.WikiMatch = (() => {
 
   let languageTimer;
   function intent(event) {
-    const target = event.target.closest('a[href],button[data-language]');
+    const target = event.target.closest('button[data-language]');
     if (!target || target.contains(event.relatedTarget)) return;
-    if (target.dataset.language) {
-      clearTimeout(languageTimer);
-      languageTimer = setTimeout(() => {
-        if (target.matches(':hover,:focus')) WikiPacks.load(target.dataset.language);
-      },95);
-      return;
-    }
-    const name = target.pathname?.slice(base.pathname.length);
-    if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname) || !names.has(name)) return;
-    queue.delete(name);
-    load(name);
+    clearTimeout(languageTimer);
+    languageTimer = setTimeout(() => {
+      if (target.matches(':hover,:focus')) WikiPacks.load(target.dataset.language);
+    },95);
   }
   for (const event of ['pointerover','focusin','pointerdown']) {
     document.addEventListener(event,intent,{passive:true});
   }
   document.addEventListener('visibilitychange',drain);
-  const idle = window.requestIdleCallback || (task => setTimeout(task,0));
-  idle(() => {
-    const next = document.querySelector('#next-guide')?.getAttribute('href')?.split('#')[0];
-    if (names.has(next)) schedule([next]);
-    if (current === 'monitors.html') schedule(['tempus/ls.html']);
-    schedule(names);
-  });
+  function monitors() {
+    if (document.querySelector('.page-monitors')) schedule(['tempus/ls.html']);
+  }
+  window.addEventListener('wiki-language-change',monitors);
+  monitors();
 })();

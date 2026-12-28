@@ -1,0 +1,194 @@
+// Articles have a shorter lifetime than the library, language controls and
+// preview. Tie their global listeners and asynchronous work to one visit.
+function guideLifetime(file, initial, fromHistory) {
+  const controller = new AbortController();
+  const {signal} = controller;
+  const disposers = [], mounted = [];
+  const cleanup = fn => disposers.push(fn);
+  function listen(target, type, fn, options) {
+    const config = typeof options === 'boolean' ? {capture:options} : options;
+    target?.addEventListener(type,fn,{...config,signal});
+  }
+  function observer(Type) {
+    if (!Type) return;
+    return class extends Type {
+      constructor(callback,options) {
+        super((...args) => { if (!signal.aborted) callback(...args); },options);
+        cleanup(() => this.disconnect());
+      }
+    };
+  }
+  function tasks(start, cancel, repeat = false) {
+    const pending = new Set();
+    cleanup(() => pending.forEach(id => cancel(id)));
+    return [(callback,...params) => {
+      if (signal.aborted) return 0;
+      const id = start((...args) => {
+        if (!repeat) pending.delete(id);
+        if (!signal.aborted) callback(...args);
+      },...params);
+      pending.add(id);
+      return id;
+    }, id => { pending.delete(id); cancel(id); }];
+  }
+  const [frame, stopFrame] = tasks(requestAnimationFrame,cancelAnimationFrame);
+  const [later, stopLater] = tasks(setTimeout,clearTimeout);
+  const [repeat, stopRepeat] = tasks(setInterval,clearInterval,true);
+  return {
+    slug:file.slice(0,-5), path:new URL(file,location.href).pathname,
+    initial, fromHistory, signal, listen, on:listen, cleanup,
+    requestAnimationFrame:frame, cancelAnimationFrame:stopFrame,
+    setTimeout:later, clearTimeout:stopLater, setInterval:repeat, clearInterval:stopRepeat,
+    MutationObserver:observer(window.MutationObserver),
+    ResizeObserver:observer(window.ResizeObserver),
+    IntersectionObserver:observer(window.IntersectionObserver),
+    afterMount:fn => mounted.push(fn),
+    finish() { this.ready = true; for (const fn of mounted) fn(); },
+    dispose() {
+      controller.abort();
+      for (const fn of disposers.reverse()) fn();
+    }
+  };
+}
+
+function startReader(mountGuide) {
+  const side = document.getElementById('sideNav');
+  const library = side.querySelector('.library');
+  const base = new URL('.',location.href);
+  const offline = location.protocol === 'file:';
+  const fileOf = url => (offline && url.searchParams.get('guide')) ||
+    url.pathname.slice(base.pathname.length) || 'index.html';
+  const pages = new Set([...side.querySelectorAll('.shortcuts a,.guide-row a')].map(a=>a.getAttribute('href')));
+  const data = document.getElementById('guide-data');
+  let file = location.pathname.slice(base.pathname.length) || 'index.html';
+  let view, pending = 0;
+  const footer = document.querySelector('main > footer');
+  const canonical = document.querySelector('link[rel=canonical]');
+  const defaultSearch = document.querySelector('#q').placeholder;
+  const catalog = window.WikiGuides || !data || data.dataset.failed ? Promise.resolve() : new Promise(resolve => {
+    data.addEventListener('load',() => resolve(window.WikiGuides),{once:true});
+    data.addEventListener('error',() => resolve(null),{once:true});
+  });
+
+  // Relative fragment links remain native on the active guide. Change only
+  // the departing and arriving branches, never their disclosure state.
+  function branch(name, active) {
+    const link = side.querySelector('.shortcuts a[href="'+name+'"],.guide-row a[href="'+name+'"]');
+    if (!link) return;
+    link.classList.toggle('on',active);
+    if (active) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+    const group = link.closest('.guide-branch') || library.querySelector('[data-shortcut="'+name+'"]');
+    if (!group) return;
+    if (group.dataset.shortcut) group.hidden = !active;
+    for (const a of group.querySelectorAll('.guide-jumps a, .skill-links a')) {
+      a.classList.remove('on');
+      a.removeAttribute('aria-current');
+      a.setAttribute('href',(active ? '' : name) + a.hash);
+      if (active && !a.closest('.skill-links')) a.dataset.jump = a.hash.slice(1);
+      else delete a.dataset.jump;
+    }
+  }
+
+  function mount(initial, fromHistory) {
+    view = guideLifetime(file,initial,fromHistory);
+    mountGuide(view);
+    if (!initial) WikiLanguage.mount(window.WikiGuides[file].title);
+    view.finish();
+  }
+
+  function display(url, name, fromHistory) {
+    const record = window.WikiGuides?.[name];
+    if (!record) { location.assign(url.href); return; }
+    const template = document.createElement('template');
+    template.innerHTML = record.html;
+    const main = template.content.querySelector('main');
+    if (!document.getElementById('previewContent').hidden) {
+      window.dispatchEvent(new Event('wiki:leave-preview'));
+    }
+    const position = [library.scrollTop,side.scrollTop];
+    if (!fromHistory) {
+      history.replaceState({...history.state,guideY:scrollY},'');
+      // Local documents can update their query and fragment, but the browser
+      // does not permit pushState to change the path of an extracted file.
+      if (offline) {
+        url.pathname = location.pathname;
+        if (url.pathname !== new URL(name,base).pathname) url.searchParams.set('guide',name);
+      }
+      history.pushState(null,'',url);
+    }
+    const y = fromHistory ? history.state?.guideY : undefined;
+    const focus = document.activeElement;
+    const keepFocus = side.contains(focus) && !side.inert;
+    view.dispose();
+    // A history entry with a saved sidebar query will reopen the drawer
+    // after the new article is attached. Do not dismiss the incoming search.
+    if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
+    const previous = document.getElementById('mainContent');
+    previous.querySelectorAll('audio,video').forEach(el => el.pause());
+    document.getElementById('glpop').hidden = true;
+    document.getElementById('veil').classList.remove('on');
+    const q = document.getElementById('q');
+    q.value = '';
+    q.placeholder = defaultSearch;
+    q.setAttribute('aria-label',defaultSearch);
+    document.getElementById('qr').hidden = true;
+    document.getElementById('secbar')?.remove();
+    main.append(footer);
+    previous.replaceWith(template.content);
+    branch(file,false);
+    file = name;
+    branch(file,true);
+    canonical.href = new URL(file,canonical.href).href;
+    scrollTo({top:0,behavior:'instant'});
+    mount(false,fromHistory);
+    if (!keepFocus && !history.state?.wikiSearch && !document.querySelector('dialog[open]')) {
+      main.focus({preventScroll:true});
+    }
+    if (Number.isFinite(y)) {
+      scrollTo({top:y,behavior:'instant'});
+      view.requestAnimationFrame(() => scrollTo({top:y,behavior:'instant'}));
+    }
+    library.scrollTop = position[0];
+    side.scrollTop = position[1];
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
+    }
+  }
+
+  function navigate(url, name, fromHistory) {
+    const id = ++pending;
+    if (window.WikiGuides) return display(url,name,fromHistory);
+    catalog.then(() => { if (pending === id) display(url,name,fromHistory); });
+  }
+  history.scrollRestoration = 'manual';
+  window.addEventListener('popstate', () => {
+    const url = new URL(location.href);
+    if (offline && url.searchParams.has('wiki-language') && url.searchParams.get('wiki-language') !== WikiLanguage.current) {
+      url.searchParams.set('wiki-language',WikiLanguage.current);
+      history.replaceState(history.state,'',url);
+    }
+    const name = fileOf(url);
+    if (name !== file && pages.has(name)) navigate(url,name,true);
+  },true);
+  // Run after menu handlers, including history capture on a search result.
+  document.addEventListener('click',event=>{
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+    const url = new URL(link.href);
+    if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
+    const name = fileOf(url);
+    if (!pages.has(name)) return;
+    if (url.hash && url.href === location.href) return;
+    event.preventDefault();
+    if (url.hash && ((name === file && url.search === location.search) ||
+        document.getElementById(url.hash.slice(1))?.closest('#experimental-zone'))) {
+      if (url.hash !== location.hash) location.hash = url.hash;
+      return;
+    }
+    if (offline) WikiLanguage.carryLanguage(url);
+    navigate(url,name,false);
+  });
+  mount(true,false);
+}

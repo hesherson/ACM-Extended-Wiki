@@ -1,14 +1,10 @@
-// Let the browser cache the next documents while the reader is on the current
+// Let the browser cache the next device assets while the reader is on the current
 // page. Nothing below intercepts a click, starts a simulator or manages history.
 (() => {
   if (!/^https?:$/.test(location.protocol)) return;
   const connection = navigator.connection;
   if (connection?.saveData || /(?:2g|3g)$/.test(connection?.effectiveType)) return;
   const base = new URL('.',location.href);
-  const current = location.pathname.slice(base.pathname.length) || 'index.html';
-  const names = new Set([...document.querySelectorAll('.shortcuts a,.guide-row a')]
-    .map(a => a.getAttribute('href').split('#')[0]).filter(name => /^[\w-]+\.html$/.test(name)));
-  names.delete(current);
   const pending = new Set();
   const queue = new Set();
   const key = 'acmeWarm:' + base.pathname;
@@ -16,7 +12,7 @@
   try { recent = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
   const warm = url => pending.has(url) || Date.now() - recent[url] < 300000;
 
-  // Two small HTML transfers at a time. Use normal HTTP cache rules so a
+  // Two device assets at a time. Use normal HTTP cache rules so a
   // changed page is never pinned to an outdated version in application storage.
   async function load(url) {
     if (warm(url)) return;
@@ -59,29 +55,20 @@
 
   let languageTimer;
   function intent(event) {
-    const target = event.target.closest('a[href],button[data-language]');
+    const target = event.target.closest('button[data-language]');
     if (!target || target.contains(event.relatedTarget)) return;
-    if (target.dataset.language) {
-      clearTimeout(languageTimer);
-      languageTimer = setTimeout(() => {
-        if (target.matches(':hover,:focus')) WikiPacks.load(target.dataset.language);
-      },95);
-      return;
-    }
-    const name = target.pathname?.slice(base.pathname.length);
-    if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname) || !names.has(name)) return;
-    queue.delete(name);
-    load(name);
+    clearTimeout(languageTimer);
+    languageTimer = setTimeout(() => {
+      if (target.matches(':hover,:focus')) WikiPacks.load(target.dataset.language);
+    },95);
   }
   for (const event of ['pointerover','focusin','pointerdown']) {
     document.addEventListener(event,intent,{passive:true});
   }
   document.addEventListener('visibilitychange',drain);
-  const idle = window.requestIdleCallback || (task => setTimeout(task,0));
-  idle(() => {
-    const next = document.querySelector('#next-guide')?.getAttribute('href')?.split('#')[0];
-    if (names.has(next)) schedule([next]);
-    if (current === 'monitors.html') schedule(['tempus/ls.html']);
-    schedule(names);
-  });
+  function monitors() {
+    if (document.querySelector('.page-monitors')) schedule(['tempus/ls.html']);
+  }
+  window.addEventListener('wiki-language-change',monitors);
+  monitors();
 })();

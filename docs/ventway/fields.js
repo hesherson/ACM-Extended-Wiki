@@ -122,5 +122,5 @@
     return s[key] !== before;
   }
 
-  window.ventFields = {initial, fields, change};
+  view.ventFields = {initial, fields, change};
 })();

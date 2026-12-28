@@ -1,7 +1,6 @@
 // Open a source file without leaving the article or loading the full bundle on every page.
 (() => {
   'use strict';
-  if (!document.querySelector('button[data-code-path]')) return;
   let pending;
   function sources() {
     if (window.ACMESources) return Promise.resolve(window.ACMESources);

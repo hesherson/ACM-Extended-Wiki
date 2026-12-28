@@ -210,7 +210,7 @@
     }
     return null;
   }
-  const initialTitle=document.title;
+  let initialTitle=document.title;
   async function choose(code,persist=false){
     if(!packs.valid(code))return;
     const task=++revision;
@@ -254,7 +254,25 @@
       if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
     }
   }
-  window.WikiLanguage={text:textFor,get current(){return active;}};
+  function mount(title) {
+    initialTitle = title;
+    document.title = title.split(' | ').map(textFor).join(' | ');
+    if (active !== 'en-US') {
+      observer.disconnect();
+      try {
+        window.WikiGlossary?.restore();
+        for (const node of document.querySelectorAll('#secbar,main,.tb-wrap,.med-picker')) visit(node);
+        window.WikiGlossary?.link(textFor);
+      } finally { observe(); }
+    }
+    window.dispatchEvent(new CustomEvent('wiki-language-change',{detail:active}));
+  }
+  function carryLanguage(url) {
+    if (url.protocol==='file:' && (active!=='en-US' || packs.saved())) {
+      url.searchParams.set('wiki-language',active);
+    }
+  }
+  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;}};
   picker.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!picker.open)return;
     event.preventDefault();event.stopPropagation();close();
@@ -272,11 +290,15 @@
   // Browsers can isolate storage for each file in an extracted offline wiki.
   if(location.protocol==='file:')document.addEventListener('click',event=>{
     const link=event.target.closest('a[href]');
-    if(!link || event.defaultPrevented || link.protocol!=='file:' || link.pathname===location.pathname ||
+    // The reader carries the language on its own URL for ordinary clicks.
+    // Never rewrite a persistent sidebar link while a guide is switching.
+    if(!link || event.defaultPrevented || (!link.target && !event.button && !event.altKey &&
+        !event.ctrlKey && !event.shiftKey && !event.metaKey) ||
+        link.protocol!=='file:' || link.pathname===location.pathname ||
         !link.pathname.endsWith('.html') || (active==='en-US'&&!packs.saved()))return;
     const source=link.getAttribute('href');
     const next=new URL(link.href);
-    next.searchParams.set('wiki-language',active);
+    carryLanguage(next);
     link.href=next.href;
     setTimeout(()=>link.setAttribute('href',source),0);
   });

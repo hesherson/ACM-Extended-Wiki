@@ -9,7 +9,7 @@
 
   // The same sample circuit drives the live LCD and both graph views.
   function example(s) {
-    const {bpm, vti, vte, peep, pip, ie} = window.ventExample(s);
+    const {bpm, vti, vte, peep, pip, ie} = view.ventExample(s);
     return {
       bpm, vti, vte, peep,
       pip: pip > peep ? pip : peep + 10,
@@ -136,5 +136,5 @@
     draw(performance.now());
   }
 
-  window.ventPlot = {mount};
+  view.ventPlot = {mount};
 })();

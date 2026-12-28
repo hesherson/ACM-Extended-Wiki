@@ -35,7 +35,7 @@
     card.open = true;
     requestAnimationFrame(() => card.scrollIntoView({ block: 'start' }));
   };
-  window.addEventListener('hashchange', revealHash);
+  listen(window, 'hashchange', revealHash);
   filter();
   revealHash();
 })();

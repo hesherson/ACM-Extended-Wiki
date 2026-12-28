@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
+import {waitForGuide} from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(resolve(root, 'src/items.json'), 'utf8'));
@@ -290,7 +291,7 @@ try {
     await blood.locator('.item-guide').scrollIntoViewIfNeeded();
     const start = await page.evaluate(() => scrollY);
     await blood.locator('.item-guide').click();
-    await page.waitForURL('**/blood.html#choose-blood');
+    await waitForGuide(page, 'blood.html#choose-blood');
     await page.goBack();
     await blood.locator('.item-inline').waitFor();
     assert.equal(await search.inputValue(),'Stored Whole Blood');
@@ -364,7 +365,7 @@ try {
     const result = page.locator('#qr a').first();
     assert.equal(await result.getAttribute('href'), 'items.html#item-xstat-30');
     await result.click();
-    await page.waitForURL('**/items.html#item-xstat-30');
+    await waitForGuide(page, 'items.html#item-xstat-30');
     assert.equal(await page.locator('#veil.on').count(), 0);
     const xstat = page.locator('#item-xstat-30');
     await xstat.locator('.item-inline').waitFor();

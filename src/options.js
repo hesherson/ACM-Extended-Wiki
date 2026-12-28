@@ -344,7 +344,7 @@
       row.kind === 'list' ? row.params[1].join(' ') : '',row.key,row.info].join(' '))
   })));
   let results = [], cursor = -1;
-  window.addEventListener('wiki-language-change',()=>{
+  listen(window, 'wiki-language-change',()=>{
     const translate=window.WikiLanguage.text;
     for(const result of records) {
       const {row, group}=result;
@@ -416,7 +416,7 @@
     }
   };
   for (const event of ['pointerdown','focusin']) {
-    document.addEventListener(event, e => {
+    listen(document, event, e => {
       if (!search.parentElement.contains(e.target)) hideMatches();
       if (!choices.contains(e.target) && e.target !== setting) toggleChoices(false);
     });
@@ -433,9 +433,9 @@
     const result = linked.get(location.hash);
     if (result) select(result.group,result.index);
   }
-  window.addEventListener('hashchange',followLink);
+  listen(window, 'hashchange',followLink);
   // Clicking the same link again after exploring other settings has no hashchange.
-  document.addEventListener('click',event => {
+  listen(document, 'click',event => {
     const link = event.target.closest('a[href]');
     if (link && link.href === location.href && !event.defaultPrevented && !event.ctrlKey && !event.metaKey) followLink();
   });

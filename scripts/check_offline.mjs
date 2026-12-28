@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { waitForGuide } from './reader.mjs';
 
 // Accept an extracted download as well as the local Pages directory.
 const docs = resolve(process.argv[2] || resolve(import.meta.dirname, '../docs'));
@@ -26,12 +27,19 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === 'de');
   await page.locator('#q').fill('Blutung stoppen');
   await page.locator('#q').press('Enter');
-  await page.waitForURL(new URL('bleeding.html#hemorrhage-classes', entry).href);
+  await waitForGuide(page, 'bleeding.html#hemorrhage-classes', 'de');
   const tourniquet = page.locator('main [data-gear="ACE_tourniquet"]');
   await tourniquet.locator('.gear-icon').evaluate(image => image.decode());
   await page.waitForFunction(() => document.documentElement.lang === 'de');
   assert.equal(await tourniquet.locator('.action-label').innerText(), 'Aktion:');
 
+  await page.locator('.shortcuts a[href="medications.html"]').click();
+  await waitForGuide(page, 'medications.html', 'de');
+  assert.equal(await page.locator('#sideNav [aria-current="page"]').getAttribute('href'),'medications.html');
+  await page.evaluate(()=>document.querySelector('#sections-airway a[href$="#airway-collapse"]').click());
+  await waitForGuide(page, 'airway.html#airway-collapse', 'de');
+  assert.equal(await page.locator('#sideNav [aria-current="page"]').getAttribute('href'),'airway.html');
+  assert.equal(await page.locator('#sections-airway a[href$="#airway-collapse"]').getAttribute('href'),'#airway-collapse');
   await visit('medications.html#d-atropine+d-paracetamol');
   await page.waitForSelector('main.comparing');
   assert.equal(await page.locator('main .drug:visible').count(), 2);

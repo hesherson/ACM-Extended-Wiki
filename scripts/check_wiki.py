@@ -110,7 +110,7 @@ with tempfile.TemporaryDirectory(prefix="acme-wiki-check-") as scratch:
     current = {p.name: p.read_text(encoding="utf-8") for p in (DOCS / "locales").glob("*.js")}
     if not packs or current != packs:
         errors.append("Language packs differ from the source. Rebuild and remove obsolete packs.")
-    for filename in expected | {"wiki.css", "wiki.js"}:
+    for filename in expected | {"wiki.css", "wiki.js", "guides.js"}:
         generated = DOCS / filename
         if generated.is_file() and normalize(generated.read_text(encoding="utf-8")) != normalize(
                 (clean / "docs" / filename).read_text(encoding="utf-8")):
