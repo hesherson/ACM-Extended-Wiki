@@ -22,7 +22,47 @@
   <button class="question-go" type="button" aria-label="Search"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
 </div>
 </div>
-<section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="quick-reference">Procedures</h2></div>
+<div class="home-guides">
+<div class="guide-tabs" hidden>
+  <button type="button" aria-controls="panel-start-here">Start here</button>
+  <button type="button" aria-controls="panel-symptoms">Symptoms</button>
+  <button type="button" aria-controls="panel-quick-reference">Procedures</button>
+</div>
+<section class="home-group" id="panel-start-here"><h2 id="start-here">Start here</h2>
+<div class="start-guide"><div class="start-links">
+<a href="menu.html?learn=1#examine" data-scene="examination" class="task-link"><img class="task-thumb" src="img/game/examination.webp" alt="" width="84" height="66"><strong>Examine a casualty</strong><span>Medical menu and controls</span></a>
+<a href="bleeding.html?learn=1#hemorrhage-classes" data-scene="bandages" class="task-link"><img class="task-thumb" src="img/game/pressure.webp" alt="" width="84" height="66"><strong>Control bleeding</strong><span>Tourniquets and dressings</span></a>
+<a href="airway.html?learn=1#quick-assessment" data-scene="chest" class="task-link"><img class="task-thumb" src="img/menus/breathing.png" alt="" width="84" height="66"><strong>Check breathing</strong><span>Airway and chest movement</span></a>
+<a href="monitors.html?learn=1#spot-checks" data-scene="limb" class="task-link"><img class="task-thumb" src="img/menus/limb.png" alt="" width="84" height="66"><strong>Check vital signs</strong><span>Pulse, blood pressure and SpO₂</span></a>
+<a href="ov_bleeding.html?learn=1#start-cpr" data-scene="cpr" class="task-link"><img class="task-thumb" src="img/menus/tempus-pro.png" alt="" width="84" height="66"><strong>Start CPR</strong><span>Compressions and handoff</span></a>
+<a href="ov_intro.html?learn=1#follow-delivery-and-response" data-scene="tempus" class="task-link"><img class="task-thumb" src="img/game/tempus.webp" alt="" width="84" height="66"><strong>Check treatment results</strong><span>IV fluids, breathing and response</span></a>
+</div><div class="start-photos">
+<a class="start-photo scene-examination" data-preview="examination" tabindex="-1" href="menu.html?learn=1#examine"><img alt="Examine a casualty" width="1920" height="1080" src="img/game/examination.webp"></a>
+<a class="start-photo scene-bandages" data-preview="bandages" tabindex="-1" href="bleeding.html?learn=1#hemorrhage-classes" hidden><img alt="Control bleeding" width="1920" height="1080" src="img/game/pressure.webp"></a>
+<a class="start-photo scene-chest" data-preview="chest" tabindex="-1" href="airway.html?learn=1#quick-assessment" hidden><img alt="Check breathing" width="1920" height="1080" src="img/menus/breathing.png"></a>
+<a class="start-photo scene-limb" data-preview="limb" tabindex="-1" href="monitors.html?learn=1#spot-checks" hidden><img alt="Check vital signs" width="1920" height="1080" src="img/menus/limb.png"></a>
+<a class="start-photo scene-cpr" data-preview="cpr" tabindex="-1" href="ov_bleeding.html?learn=1#start-cpr" hidden><img alt="Start CPR" width="1920" height="1080" src="img/menus/tempus-pro.png"></a>
+<a class="start-photo scene-tempus" data-preview="tempus" tabindex="-1" href="ov_intro.html?learn=1#follow-delivery-and-response" hidden><img alt="Check treatment results" width="1920" height="1080" src="img/game/tempus.webp"></a>
+</div></div>
+</section>
+<section class="home-group" id="panel-symptoms"><h2 id="symptoms">Symptoms</h2>
+<div class="start-guide"><div class="start-links">
+<a href="airway.html#quick-assessment" data-scene="chest" class="task-link"><img class="task-thumb" src="img/menus/breathing.png" alt="" width="84" height="66"><strong>Patient isn’t breathing</strong><span>Airway and chest movement</span></a>
+<a href="troubleshooting.html#pressure-dropping" data-scene="bandages" class="task-link"><img class="task-thumb" src="img/game/tempus.webp" alt="" width="84" height="66"><strong>Blood pressure keeps dropping</strong><span>Check for blood loss</span></a>
+<a href="troubleshooting.html#iv-no-flow" data-scene="clamp" class="task-link"><img class="task-thumb" src="img/game/clamp.webp" alt="" width="84" height="66"><strong>IV isn’t flowing</strong><span>Check the IV line</span></a>
+<a href="obtunded.html#assessment-and-treatment" data-scene="examination" class="task-link"><img class="task-thumb" src="img/menus/head.png" alt="" width="84" height="66"><strong>Patient won’t wake up</strong><span>Check for a response</span></a>
+<a href="troubleshooting.html#ventway-alarms" data-scene="alarm" class="task-link"><img class="task-thumb" src="img/menus/vent_disconnect.png" alt="" width="84" height="66"><strong>Ventilator keeps alarming</strong><span>Read the Ventway alarm</span></a>
+<a href="descriptors.html#fracture-inspection" data-scene="splint" class="task-link"><img class="task-thumb" src="img/menus/limb.png" alt="" width="84" height="66"><strong>Broken arm or leg</strong><span>Check for fractures</span></a>
+</div><div class="start-photos">
+<a class="start-photo scene-chest" data-preview="chest" tabindex="-1" href="airway.html#quick-assessment"><img alt="Patient isn’t breathing" width="1920" height="1080" src="img/menus/breathing.png"></a>
+<a class="start-photo scene-bandages" data-preview="bandages" tabindex="-1" href="troubleshooting.html#pressure-dropping" hidden><img alt="Blood pressure keeps dropping" width="1920" height="1080" src="img/game/tempus.webp"></a>
+<a class="start-photo scene-clamp" data-preview="clamp" tabindex="-1" href="troubleshooting.html#iv-no-flow" hidden><img alt="IV isn’t flowing" width="1920" height="1080" src="img/game/clamp.webp"></a>
+<a class="start-photo scene-head" data-preview="examination" tabindex="-1" href="obtunded.html#assessment-and-treatment" hidden><img alt="Patient won’t wake up" width="1920" height="1080" src="img/menus/head.png"></a>
+<a class="start-photo scene-alarm" data-preview="alarm" tabindex="-1" href="troubleshooting.html#ventway-alarms" hidden><img alt="Ventilator keeps alarming" width="1920" height="1080" src="img/menus/vent_disconnect.png"></a>
+<a class="start-photo scene-splint" data-preview="splint" tabindex="-1" href="descriptors.html#fracture-inspection" hidden><img alt="Broken arm or leg" width="1920" height="1080" src="img/menus/limb.png"></a>
+</div></div>
+</section>
+<section class="home-group" id="panel-quick-reference"><h2 id="quick-reference">Procedures</h2>
 <div class="start-guide"><div class="start-links">
 <a href="menu.html" data-scene="examination" class="task-link"><img class="task-thumb" src="img/game/examination.webp" alt="" width="84" height="66"><strong>Examine a casualty</strong><span>Medical menu and controls</span></a>
 <a href="access.html#iv-catheter-slideshow" data-scene="iv-tray" class="task-link"><img class="task-thumb" src="img/game/iv-tray.webp" alt="" width="84" height="66"><strong>Place an IV</strong><span>Tray and catheter controls</span></a>
@@ -38,15 +78,16 @@
 <a class="start-photo scene-carrier" data-preview="carrier" tabindex="-1" href="transport.html" hidden><img alt="Talon II on the wheeled carrier" width="1920" height="1080" src="img/game/carrier.webp"></a>
 </div></div>
 </section>
+</div>
 <section class="sec"><div class="sec-head"><h2 id="system-guides">Quick lookup</h2></div>
 <nav class="home-directory" aria-label="Quick lookup">
 <div><h3>Reference</h3>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="items.html">Items</a>
-<a href="medications.html">Medication cards</a>
-<a href="circulation.html">ECG rhythms</a>
+<a href="medications.html">Medications</a>
+<a href="circulation.html">Cardiac rhythms</a>
 <a href="descriptors.html">Exam findings</a>
-<a href="quick-reference.html">Printable charts</a>
+<a href="quick-reference.html">Charts</a>
 </div>
 <div><h3>Calculators</h3>
 <a href="access.html#drip-calculator">IV drip rate</a>

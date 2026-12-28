@@ -33,6 +33,28 @@
     const r = {p:page?.p || 'Guide', h:task.ask.endsWith('?') ? task.ask : 'How do I ' + task.ask + '?', f:file, a:anchor};
     return {r, terms, ask:task.ask, href:task.href};
   });
+  // Match whole observations separately from partial title matches.
+  // Keep negation and qualifiers so e.g. CPR endurance remains a setting.
+  function observation(text) {
+    return wordsOf(text.toLowerCase()
+      .replace(/\b(?:isn|aren|doesn|didn|wasn)['’ ]?t\b/g, 'not')
+      .replace(/\bwon['’ ]?t\b/g, 'will not')
+      .replace(/\bcan['’ ]?t\b/g, 'cannot')
+      .replace(/\b(?:patient|casualty|teammate|soldier|friend|someone|buddy|player|person|guy|he|she|they|his|her|their|our|him|them|if|while|keep|keeps|still|just)\b/gi,' '))
+      .join(' ');
+  }
+  const routes = new Map();
+  for (const record of IDX) {
+    for (const phrase of record.phrases || []) {
+      const key = observation(phrase);
+      if (key.length >= 2) routes.set(key, record);
+    }
+  }
+  function findRoute(text, raw) {
+    const key = observation(text);
+    return routes.get(observation(raw)) || routes.get(key) ||
+      routes.get(key.replace(/^(?:help|treat|check|fix|deal|handle|manage|perform|use|see|think|start|learn|find|diagnose) /, ''));
+  }
   const examplePaths = ['access.html#iv-catheter-slideshow','ventilator.html#ventway-tour',
     'iv-sets.html#y-set','monitors.html#tempus-tour','medications.html#medication-cards'];
   const examples = examplePaths.map(href => tasks.find(x => x.href === href)).filter(Boolean);
@@ -63,6 +85,12 @@
   const questionKey = value => value.normalize('NFC').toLowerCase().replace(/[¿?？؟]/g,'').trim();
   window.addEventListener('wiki-language-change', () => {
     localQuestions.clear();
+    for (const record of new Set(routes.values())) {
+      for (const key of [record.h, ...record.phrases]) {
+        const label = window.WikiLanguage.text(key);
+        if (label !== key) localQuestions.set(questionKey(label), {r:record});
+      }
+    }
     for (const task of tasks) {
       const label = window.WikiLanguage.text(task.r.h);
       if (label !== task.r.h) localQuestions.set(questionKey(label),task);
@@ -81,7 +109,10 @@
         '<span class="tb-h">' + esc(hit.r.h) + '</span>' + snippet + '</a>');
       if (selected.length === (box ? 8 : 12)) break;
     }
-    qr.innerHTML = selected.join('') || '<div class="tb-none">No matches. Try a shorter phrase.</div>';
+    qr.innerHTML = selected.join('') || '<div class="tb-none">No matches</div>' +
+      ['index.html#symptoms','index.html#start-here','items.html'].map((href,i) =>
+        '<a data-suggestion href="' + href + '"><span class="tb-h">' +
+        ['Symptoms','Start here','Items'][i] + '</span></a>').join('');
     qr.scrollTop = 0;
     qr.hidden = false;
     placeRes();
@@ -154,7 +185,8 @@
     }
     const directExample = exactExamples.get(entered.toLowerCase()) || localQuestions.get(questionKey(entered));
     if (directExample) {render([directExample]);return;}
-    const raw = normalize(window.WikiLanguageSearch?.(entered) ?? entered);
+    const translated = window.WikiLanguageSearch?.(entered) ?? entered;
+    const raw = normalize(translated);
     // A question about stock should lead to the item, while a treatment
     // search should still lead to the procedure or medication card.
     const lookingForGear = /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
@@ -163,7 +195,9 @@
     const words = lookingForGear && gearWords.length ? gearWords : queryWords;
     const v = words.join(' ');
     if (v.length < 2) {
-      if (box && (!raw || !words.length)) {
+      if (entered && !raw) {
+        render([]);
+      } else if (box && (!raw || !words.length)) {
         render(example ? [example,...defaults] : defaults);
       } else {
         qr.hidden = true;
@@ -173,7 +207,18 @@
     }
     const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
     const hits = questionHits(raw, stripped, words);
-    const exactTask = hits.some(h => h.s >= 280);
+    const destination = findRoute(entered, translated);
+    const exactTask = !!destination || hits.some(h => h.s >= 280);
+    if (destination) {
+      hits.push({r:destination, s:270});
+      // For broad observations, offer related checks before incidental mentions.
+      if (destination.a === 'start-cpr') {
+        for (const [i, anchor] of ['cpr-fatigue','bvm-controls','rosc-and-reversible-causes'].entries()) {
+          const related = IDX.find(item => item.a === anchor && item.f !== 'settings.html');
+          if (related) hits.push({r:related,s:135-i});
+        }
+      }
+    }
     const expanded = WikiMatch.expand(v);
     if (expanded !== v && !exactTask) {
       const extra = questionHits(normalize(expanded), '', wordsOf(expanded));
@@ -206,7 +251,7 @@
         if (lookingForGear && gearWords.length) sc += 110;
         else if (item.heading !== v) sc -= 39;
       }
-      if(r.f==='index.html')sc-=9;
+      if(r.f==='index.html')sc-=22;
       if(r.f==='quick-reference.html' && r.a)sc-=4;
       for(var w=0;w<words.length;w++){
         var word=words[w], whole=' '+word+' ';
@@ -252,6 +297,14 @@
             hits.push({r:item.record,s:item.heading === fixed.join(' ') ? 100 : 25});
           }
         }
+      }
+    }
+    // General skill searches should leave room for treatment steps.
+    // Exact option names and explicit configuration searches keep their rank.
+    const configuring = /\b(?:settings?|options?|configure|configuration|cba|addon|enable|disable|server|multiplier)\b/.test(raw);
+    if (!configuring) {
+      for (const hit of hits) {
+        if (hit.r.f === 'settings.html' && hit.s < 280 && normalize(hit.r.h) !== v) hit.s -= 22;
       }
     }
     hits.sort(function(a,b){return b.s-a.s;});
@@ -394,7 +447,7 @@
       if (!q.value && !example) {q.focus();run();return;}
       run();
       const first = qr.querySelector('a');
-      if (first) first.click();
+      if (first && !first.hasAttribute("data-suggestion")) first.click();
       else q.focus();
     });
   }
@@ -416,17 +469,18 @@
     const first=qr.querySelector('a');
     if(!qr.hidden && first && ['ArrowDown','Enter'].includes(ev.key)){
       ev.preventDefault();
-      if(ev.key==='Enter') first.click(); else first.focus();
+      if(ev.key==='ArrowDown') first.focus();
+      else if(!first.hasAttribute('data-suggestion')) first.click();
     }
   });
   qr.addEventListener('keydown',function(ev){
     const a=ev.target.closest('a');
     if(!a)return;
-    if(ev.key==='Escape'){dismiss();q.focus();qr.hidden=true;return;}
+    if(ev.key==='Escape'){dismiss();q.focus();qr.hidden=true;focusMode(false);return;}
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
       ev.preventDefault();
       const next=ev.key==='ArrowDown' ? a.nextElementSibling : a.previousElementSibling;
-      if(next)next.focus();else if(ev.key==='ArrowUp')q.focus();
+      if(next?.matches('a'))next.focus();else if(ev.key==='ArrowUp')q.focus();
     }
   });
 

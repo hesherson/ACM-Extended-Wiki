@@ -56,8 +56,8 @@ try {
       await document.fonts.ready;
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const view = rect('#opt-view');
-      const info = rect('.opt-inspector');
-      const sideBySide = info.left >= view.right && Math.abs(info.top - view.top) < 1;
+      const picker = rect('.opt-picker');
+      const sideBySide = picker.left >= view.right && Math.abs(picker.top - view.top) < 1;
       const ratio = view.width / view.height;
       const contents = rect('.secbar');
       const top = contents.left < view.right ? contents.bottom : 0;
@@ -70,6 +70,7 @@ try {
         [...document.querySelectorAll('#opt-choices button')].forEach((button,i) => {
           button.click();
           const shot = rect('#opt-view');
+          const title = rect('#opt-setting');
           const meta = rect('#opt-meta');
           const description = rect('#opt-text');
           const bottom = sideBySide ? rect('.opt-example').bottom : description.bottom;
@@ -77,7 +78,9 @@ try {
           if (document.querySelector('#opt-setting').textContent !== group.items[i].title ||
               !document.querySelector('#opt-meta').textContent.startsWith('Default ') ||
               meta.bottom > description.top || !description.height || bottom > innerHeight + 1 ||
-              (innerHeight >= 768 && Math.abs(shot.top - view.top) > 1) ||
+              (!sideBySide && (title.height < 44 || title.top < top || title.bottom > shot.top || meta.top < shot.bottom)) ||
+              (innerHeight >= 768 && Math.abs(rect('.opt-picker').top - picker.top) > 1) ||
+              (sideBySide && Math.abs(shot.top - view.top) > 1) ||
               shot.top < top || shot.bottom > innerHeight + 1 ||
               document.documentElement.scrollWidth > innerWidth + 1) problems.push(key);
           seen++;
@@ -106,6 +109,31 @@ try {
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     };
     await shown();
+    if (width < 600) {
+      const picker = el('setting'), choices = el('choices');
+      await picker.tap();
+      assert.equal(await picker.getAttribute('aria-expanded'),'true');
+      assert(await choices.evaluate(list => {
+        const box = list.getBoundingClientRect();
+        const active = list.querySelector('[aria-current=true]');
+        const row = active.getBoundingClientRect();
+        return active === document.activeElement && box.bottom <= innerHeight + 1 &&
+          row.top >= box.top && row.bottom <= box.bottom &&
+          [...list.querySelectorAll('button')].every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1);
+      }), 'Show the selected row and full-width tap targets');
+      await page.keyboard.press('ArrowDown');
+      assert.equal(await choices.locator('button:focus').textContent(),'Medics stay free during CPR and bagging');
+      await page.keyboard.press('Escape');
+      assert(await picker.evaluate(b=>document.activeElement===b && b.getAttribute('aria-expanded')==='false'));
+      await picker.press('Enter');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      assert.equal(await picker.textContent(),'Medics stay free during CPR and bagging');
+      await picker.tap();
+      await choices.getByRole('button',{name:'Intervention Animations',exact:true}).tap();
+      await shown();
+      assert(await choices.isHidden());
+    }
     const action = page.locator('.game-action[data-menu-src="img/options/pause.png"]').first();
     await action.press('Enter');
     await page.locator('#action-picture:not([hidden]) img').waitFor();
@@ -268,6 +296,41 @@ try {
     await page.waitForFunction(()=>document.querySelector('#hardcore-chest-seals').open,null,{timeout:3500});
     assert.deepEqual(errors,[]);
     console.log(width,'Screenshot navigation, explanations, picker, search, previews and Hardcore links passed');
+    await page.close();
+  }
+  // The eyewear setting wraps to multiple lines in German. On a short phone
+  // keep its name and the start of the explanation visible at the same time.
+  for (const [width,height] of [[320,568],[390,844]]) {
+    const page = await b.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+    const localized = new URL(url);
+    localized.searchParams.set('wiki-language','de');
+    await page.goto(localized.href);
+    await page.waitForFunction(()=>document.documentElement.lang==='de');
+    await page.evaluate(()=>document.fonts.ready);
+    const input = page.locator('#opt-search');
+    const key = 'ACM_ophthalmology_goggles_name_fallback';
+    const row = records.find(r=>r.key===key);
+    await input.fill(key);
+    await input.press('Enter');
+    await page.waitForSelector('#opt-targets [aria-pressed=true]');
+    const trigger = page.locator('#opt-setting');
+    const translated = await page.evaluate(title=>window.WikiLanguage.text(title),row.title);
+    assert.notEqual(translated,row.title);
+    assert.equal(await trigger.textContent(),translated);
+    await page.waitForFunction(()=>{
+      const rect = sel=>document.querySelector(sel).getBoundingClientRect();
+      const trigger = rect('#opt-setting'), text = rect('#opt-text');
+      return trigger.top >= rect('.secbar').bottom && trigger.bottom <= rect('#opt-view').top &&
+        text.top + 40 <= innerHeight && (innerWidth < 390 || text.bottom <= innerHeight);
+    },null,{timeout:3000});
+    await trigger.tap();
+    const active = page.locator('#opt-choices [aria-current=true]');
+    assert.equal(await active.textContent(),translated);
+    assert(await active.evaluate(button=>{
+      const row = button.getBoundingClientRect(), box = button.parentElement.getBoundingClientRect();
+      return row.top >= box.top && row.bottom <= box.bottom && box.bottom <= innerHeight + 1 &&
+        button.scrollWidth <= button.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1;
+    }));
     await page.close();
   }
   const plain = await b.newPage({viewport:{width:360,height:800},javaScriptEnabled:false,hasTouch:true});

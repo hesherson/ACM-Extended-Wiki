@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const main = document.querySelector('main');
+  if (new URLSearchParams(location.search).get('learn') === '1') {
+    main.querySelectorAll('.lesson-nav').forEach(nav => { nav.hidden = false; });
+  }
   const desktop = matchMedia('(min-width: 820px)');
   const wide = matchMedia('(min-width: 1200px)');
   const menu = document.querySelector('.library');

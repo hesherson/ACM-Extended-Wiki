@@ -16,6 +16,13 @@ A player should be able to recognize an item, find its control and understand th
 * Use natural words without discretionary hyphens. Preserve exact names such as AAJT-S, HPMK-I and PlasmaLyte-A, literal game text, code and signs in blood types. Use `>` between menu levels. No arrow characters.
 * State one consequence at a time. Keep the value and its unit together. Distinguish the game default from a server override, a sample value or a training scenario.
 
+## Find a skill
+
+* Use the same title in the sidebar, article and search. Retain previous names as search aliases. A general skill query opens the playable action first. An exact option name opens that control.
+* Include common descriptions players use for each symptom in all supported languages. Test the first result, Enter, returning with Back, and recovery after no match. Keep search history within its browser entry.
+* Keep at least two complete shortcuts visible on a 390 × 844 phone. Show the search button in the phone header when the main search field scrolls away. Keep Start here in learning order, with the matching game image and a direct link to each skill. Show the next lesson only to readers following this path.
+* Place the matching screenshot beside the steps it illustrates or directly after them at narrow widths. Keep text alternatives for small controls at least 44px tall. Balance short captions.
+
 ## Build for scanning
 
 * Use Barlow Extra Bold for titles, Roboto for body text and Roboto Condensed for labels and controls. Let the shared styles handle title capitalization.

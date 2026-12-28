@@ -8,6 +8,11 @@
     <label class="wiki-picker"><select id="opt-category" aria-label="Addon"></select></label>
   </div>
   <div class="opt-stage">
+    <div class="opt-picker">
+      <div id="opt-section"></div>
+      <button id="opt-setting" type="button" aria-expanded="false" aria-controls="opt-choices" aria-describedby="opt-section"></button>
+      <div id="opt-choices" hidden></div>
+    </div>
     <div class="opt-game">
       <div class="opt-viewport" id="opt-view">
         <div class="opt-screen">
@@ -26,10 +31,7 @@
     <div class="opt-inspector">
       <div id="opt-help" hidden role="status"><button type="button">Close</button><b></b><p></p></div>
       <div class="opt-info">
-        <div id="opt-section"></div>
         <div aria-live="polite" aria-atomic="true">
-          <button id="opt-setting" type="button" aria-expanded="false" aria-controls="opt-choices"></button>
-          <div id="opt-choices" hidden></div>
           <div id="opt-meta"></div>
           <div id="opt-text"></div>
         </div>

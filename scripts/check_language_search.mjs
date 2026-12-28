@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -25,11 +26,60 @@ const cases = [
   ['Кровотечение', 'ov_bleeding.html'],
   ['Medicijnen', 'medications.html'],
   ['İLAÇLAR', 'medications.html'],
-  ['心肺蘇生', 'circulation.html#topic-resuscitation-and-settings'],
+  ['心肺蘇生', 'ov_bleeding.html#start-cpr'],
+  ['CPR stamina drain per minute', 'settings.html#opt-cpr-stamina-rate'],
+  ['CPR endurance', 'settings.html#opt-cpr-endurance'],
   ['지혈대', 'bleeding.html#hemorrhage-classes'],
   ['检查瞳孔', 'tbi.html#assessment-priorities'],
   ['مجرى الهواء', 'airway.html#topic-airway-management']
 ];
+
+// Check everyday wording independently of the translated guide titles.
+const cpr = JSON.parse(await readFile(resolve(import.meta.dirname, '../src/locales/cpr.json'), 'utf8'));
+const labels = JSON.parse(await readFile(resolve(import.meta.dirname, '../src/locales/interface.json'), 'utf8'));
+const questions = [
+  ['broken arm or leg', 'descriptors.html#fracture-inspection', labels['Broken arm or leg']],
+  ['not breathing', 'airway.html#quick-assessment', labels['Patient isn’t breathing']],
+  ['wont wake up', 'obtunded.html#assessment-and-treatment', labels['Patient won’t wake up']],
+  ['iv not working', 'troubleshooting.html#iv-no-flow', labels['IV isn’t flowing']],
+  ['ventilator alarm', 'troubleshooting.html#ventway-alarms', labels['Ventilator keeps alarming']],
+  ['blood pressure dropping', 'troubleshooting.html#pressure-dropping', labels['Blood pressure keeps dropping']],
+  ['broken arm', 'descriptors.html#fracture-inspection', [
+    'Arm gebrochen','brazo roto','bras cassé','braço quebrado','braccio rotto','złamana ręka','зламана рука',
+    'сломана рука','gebroken arm','kol kırığı','腕の骨折','팔 골절','胳膊骨折','كسر في الذراع'
+  ]],
+  ['broken leg', 'descriptors.html#fracture-inspection', [
+    'Beinbruch','pierna rota','jambe cassée','perna partida','gamba rotta','złamana noga','перелом ноги',
+    'сломанная нога','been gebroken','bacağı kırıldı','足が折れた','다리가 부러짐','腿断了','كسر الساق'
+  ]],
+  ['start cpr', 'ov_bleeding.html#start-cpr', cpr['Start CPR']],
+  ['start cpr', 'ov_bleeding.html#start-cpr', cpr['Chest compressions']],
+  ['CPR settings', 'settings.html#medication-options', cpr['CPR settings']],
+  ['not breathing', 'airway.html#quick-assessment', [
+    'Patient atmet nicht','no respira','le patient ne respire plus','não respira','non respira','pacjent nie oddycha','не дихає',
+    'пациент не дышит','ademt niet','hasta nefes almıyor','息をしていない','호흡 없음','没有呼吸','المريض لا يتنفس'
+  ]],
+  ['wont wake up', 'obtunded.html#assessment-and-treatment', [
+    'wacht nicht auf','no se despierta','ne se réveille pas','não acorda','non si sveglia','pacjent się nie budzi','не прокидається',
+    'не приходит в себя','wordt niet wakker','uyanmıyor','意識が戻らない','환자가 안 깨어나요','叫不醒','لا يستيقظ'
+  ]],
+  ['iv not working', 'troubleshooting.html#iv-no-flow', [
+    'Infusion funktioniert nicht','la vía no funciona','perfusion bloquée','soro não desce','la flebo non funziona','kroplówka nie działa','крапельниця не працює',
+    'капельница не работает','infuus werkt niet','serum akmıyor','点滴が流れない','수액이 안 들어가요','输液不滴','المحلول لا ينزل'
+  ]],
+  ['ventilator alarm', 'troubleshooting.html#ventway-alarms', [
+    'Beatmungsgerät piept','alarma del ventilador','alarme du respirateur','alarme do ventilador','allarme del ventilatore','respirator piszczy','тривога ШВЛ',
+    'тревога ИВЛ','beademingsapparaat piept','solunum cihazı alarmı','人工呼吸器のアラーム','인공호흡기 알람','呼吸机报警','إنذار جهاز التنفس'
+  ]],
+  ['blood pressure dropping', 'troubleshooting.html#pressure-dropping', [
+    'Blutdruck fällt','baja la presión','chute de tension','pressão caindo','pressione in calo','spada ciśnienie','тиск падає',
+    'падает давление','bloeddruk daalt','tansiyon düşüyor','血圧が下がる','혈압이 떨어져요','血压下降','ضغط الدم ينخفض'
+  ]]
+];
+for (const [english, href, variants] of questions) {
+  assert.equal(variants.length, 14, english);
+  for (const query of variants) cases.push([query, href, english]);
+}
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
@@ -54,7 +104,9 @@ try {
     const panel = document.getElementById('qr');
     const failures = [];
     input.focus();
-    for (const [query, expected] of cases) {
+    for (const [query, expected, english] of cases) {
+      if (english && WikiLanguageSearch(query) !== english)
+        failures.push({query, translated:WikiLanguageSearch(query), english});
       input.value = query;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       const actual = panel.hidden ? null : panel.querySelector('a')?.getAttribute('href');

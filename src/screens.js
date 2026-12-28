@@ -1,8 +1,8 @@
 // Links and full-sized photos remain usable without JavaScript.
 (() => {
-  const tasks = [...document.querySelectorAll('[data-scene]')];
-  const previews = [...document.querySelectorAll('[data-preview]')];
-  if (tasks.length) {
+  for (const gallery of document.querySelectorAll('.start-guide')) {
+    const tasks = gallery.querySelectorAll('[data-scene]');
+    const previews = gallery.querySelectorAll('[data-preview]');
     function preview(task) {
       for (const el of tasks) el.classList.toggle('previewing', el === task);
       for (const el of previews) el.hidden = el.dataset.preview !== task.dataset.scene;

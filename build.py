@@ -35,7 +35,7 @@ from responsive_tables import responsive_tables
 from route_lists import stack_route_lists
 from print_reference import render_print_reference
 from med_cards import compact_med_cards
-from handbook import MEDICATIONS, contents, library, medication_index
+from handbook import MEDICATIONS, connect_lessons, contents, library, medication_index
 from stats import render_stats
 from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
@@ -50,44 +50,62 @@ PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
 REVIEWED = {"troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
-# Order here is the order in the sidebar. Groups are emitted in first-seen order.
+# The directory in handbook.py determines reading order.
 PAGES = [
-    ("index", "index.html", "Wiki home", "Quick reference"),
-    ("medications", "medications.html", "Medication cards", "Quick reference"),
-    ("quick-reference", "quick-reference.html", "Printable charts", "Quick reference"),
+    ("index", "index.html", "Home", "Quick reference"),
+    ("medications", "medications.html", "Medications", "Quick reference"),
+    ("quick-reference", "quick-reference.html", "Charts", "Quick reference"),
     ("access", "access.html", "IV access & infusions", "Quick reference"),
     ("iv-sets", "iv-sets.html", "IV sets & blood storage", "Quick reference"),
     ("fluids", "fluids.html", "IV fluids", "Quick reference"),
-    ("descriptors", "descriptors.html", "Clinical descriptors", "Quick reference"),
+    ("descriptors", "descriptors.html", "Exam findings", "Quick reference"),
     ("glossary", "glossary.html", "Glossary", "Quick reference"),
     ("items", "items.html", "Items", "Quick reference"),
     ("troubleshooting", "troubleshooting.html", "Troubleshooting", "Quick reference"),
     ("transport", "transport.html", "SKED & Talon II", "Systems"),
     ("monitors", "monitors.html", "Tempus & LifePak", "Systems"),
-    ("injuries", "injuries.html", "Burns, infection & eyes", "Systems"),
+    ("injuries", "injuries.html", "Burns, infection & eye injuries", "Systems"),
     ("ventilator", "ventilator.html", "Ventway Sparrow", "Systems"),
-    ("airway", "airway.html", "Airway & Breathing", "Systems"),
-    ("oxygen", "oxygen.html", "Oxygen Delivery (DO2)", "Systems"),
-    ("bleeding", "bleeding.html", "Hemorrhage & Shock", "Systems"),
+    ("airway", "airway.html", "Airway and chest", "Systems"),
+    ("oxygen", "oxygen.html", "Oxygen delivery", "Systems"),
+    ("bleeding", "bleeding.html", "Bleeding and shock", "Systems"),
     ("clotting", "clotting.html", "Clotting", "Systems"),
     ("circulation", "circulation.html", "Cardiac rhythms", "Systems"),
-    ("tbi", "tbi.html", "Traumatic Brain Injury", "Systems"),
-    ("obtunded", "obtunded.html", "Obtunded states", "Systems"),
+    ("tbi", "tbi.html", "Traumatic brain injury", "Systems"),
+    ("obtunded", "obtunded.html", "Confusion and response", "Systems"),
     ("blast", "blast.html", "Blast overpressure", "Systems"),
-    ("flight", "flight.html", "Flight Physiology", "Systems"),
-    ("menu", "menu.html", "Medical Menu", "Interface"),
+    ("flight", "flight.html", "Flight physiology", "Systems"),
+    ("menu", "menu.html", "Medical menu", "Interface"),
     ("accessibility", "accessibility.html", "Accessibility", "Interface"),
-    ("settings", "settings.html", "Settings reference", "Reference"),
+    ("settings", "settings.html", "Addon options", "Reference"),
     ("zeus", "zeus.html", "Zeus modules", "Reference"),
     ("debug", "debug.html", "Debug menu", "Reference"),
     ("ov_intro", "ov_intro.html", "How systems connect", "Further reference"),
-    ("ov_bleeding", "ov_bleeding.html", "Bleeding & resuscitation", "Further reference"),
-    ("ov_oxygen", "ov_oxygen.html", "Oxygen readings", "Further reference"),
-    ("ov_circ", "ov_circ.html", "Rhythm treatment reference", "Further reference"),
+    ("ov_bleeding", "ov_bleeding.html", "Bleeding and resuscitation", "Further reference"),
+    ("ov_oxygen", "ov_oxygen.html", "Check oxygen readings", "Further reference"),
+    ("ov_circ", "ov_circ.html", "Rhythm treatment", "Further reference"),
     ("ov_chest", "ov_chest.html", "Breathing support", "Further reference"),
     ("ov_tbi", "ov_tbi.html", "Head injury assessment", "Further reference"),
-    ("ov_access", "ov_access.html", "Flow calculation reference", "Further reference"),
+    ("ov_access", "ov_access.html", "Calculate flow", "Further reference"),
 ]
+
+PREVIOUS_LABELS = {
+    "medications": "Medication cards Medication reference",
+    "descriptors": "Clinical descriptors",
+    "monitors": "Tempus Pro, Tempus LS & LifePak",
+    "injuries": "Burns, infection & eyes",
+    "airway": "Airway & Breathing",
+    "oxygen": "Oxygen Delivery (DO2)",
+    "bleeding": "Hemorrhage & Shock",
+    "obtunded": "Obtunded states Confusion and obtundation",
+    "menu": "Medical menu & controls",
+    "settings": "Settings reference",
+    "ov_bleeding": "Bleeding & resuscitation",
+    "ov_oxygen": "Oxygen readings",
+    "ov_circ": "Rhythm treatment reference",
+    "ov_access": "Flow calculation reference",
+    "quick-reference": "Printable charts"
+}
 
 HEAD = """<!DOCTYPE html>
 <html lang="en-US">
@@ -537,7 +555,7 @@ def build():
     with open(os.path.join(SRC, "language-loader.js"), encoding="utf-8") as script:
         page_entry = script.read().replace("/*LANGUAGES*/{}", versions) + "\n" + page_entry
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "stats.js", "stats-toggle.js", "code-view.js")
+                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "search-history.js", "stats.js", "stats-toggle.js", "code-view.js")
                              if os.path.isfile(os.path.join(SRC, name)))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
@@ -635,7 +653,21 @@ def build():
         body = reading_blocks(slug, illustrate_controls(format_actions(body)))
         body = embed_code(body)
         bodies[slug] = body
-        index += index_page(slug, fname, title, body)
+        records = index_page(slug, fname, title, body)
+        if slug in PREVIOUS_LABELS:
+            next(r for r in records if not r["a"])["aliases"] = PREVIOUS_LABELS[slug]
+        index += records
+
+    # Store lookup phrases on their destination so translated results use the
+    # same headings as the page and its outline. Broken targets fail the build.
+    records = {r["f"] + "#" + r["a"]: r for r in index}
+    with open(os.path.join(SRC, "search_routes.json"), encoding="utf-8") as routes:
+        for href, phrases in json.load(routes).items():
+            if href not in records:
+                raise ValueError(f"Missing search destination: {href}")
+            records[href]["phrases"] = phrases
+
+    connect_lessons(bodies)
 
     # PASS 2: write pages. The index is inlined into each page rather than fetched, so a page still
     # searches when opened from disk with no server behind it.

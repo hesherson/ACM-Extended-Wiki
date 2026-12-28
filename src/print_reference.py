@@ -37,7 +37,7 @@ def pack(key, title, description, contents):
 
 
 def render_print_reference():
-    out = ['<div class="eyebrow">ACM EXTENDED / QUICK REFERENCE</div><h1>Printable quick reference</h1>',
+    out = ['<div class="eyebrow">ACM EXTENDED / QUICK REFERENCE</div><h1>Charts</h1>',
            '<p class="lede">Open a chart on a second screen or print the sheets you need.</p>',
            '<div class="print-toolbar"><button class="print-button" type="button" data-print-chart="all" hidden>Print all charts</button>'
            '<ol class="fact-list"><li>Choose a chart below.</li> <li>Print in <b>landscape</b> on A4 or US Letter, or choose <b>Save as PDF</b>.</li></ol>'

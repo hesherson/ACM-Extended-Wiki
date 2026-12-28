@@ -32,7 +32,8 @@ class GuideKeys(HTMLParser):
             if tag in INLINE:
                 parts.append(f"[{len(parts)}]")
                 if tag in ("a", "b", "em", "strong", "i", "button", "span"):
-                    row = not classes.intersection({"game-action", "mouse-key", "sec-num"})
+                    row = (dict(attrs).get("translate") != "no" and
+                           not classes.intersection({"game-action", "mouse-key", "sec-num"}))
             elif tag not in ("ol", "ul"):
                 # A container, such as a dd wrapping a paragraph, has no
                 # sentence of its own. Its children are checked separately.

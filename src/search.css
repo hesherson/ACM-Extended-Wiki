@@ -3,7 +3,7 @@
   body .shell>.main.page-index:has(.start-page.ready) {padding-top:0}
   .start-page.ready {
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    min-height:100svh;text-align:center;padding:1rem 0 5.3rem
+    min-height:clamp(19rem,43svh,29rem);text-align:center;padding:3rem 0 2.5rem;z-index:1
   }
   body .main.page-index .start-page.ready h1 {
     font:800 clamp(2rem,3.9vw,3.75rem)/1.09 var(--title-face);letter-spacing:-.012em;
@@ -67,14 +67,10 @@
   .question-box .tb-h {font:500 1.025rem/1.35 Roboto,sans-serif;color:inherit;margin:0;text-transform:none;letter-spacing:0}
   .question-box .tb-p {font:500 .87rem/1.32 var(--label-face);letter-spacing:.025em;color:var(--muted);text-align:right;max-width:34%}
   .question-box .tb-none {font:400 1rem/1.45 Roboto,sans-serif;padding:1rem 1.35rem}
-  .main.page-index .start-page.ready+.sec {margin-top:0}
-  body .main.page-index .start-page.ready+.sec .sec-head:has(#quick-reference) {
-    position:static;clip-path:none;height:auto;width:auto;overflow:visible;margin:0 0 1rem
-  }
   .shell:has(.start-page) .side .shortcuts {margin-top:0}
 }
 @media screen and (max-width:819px) {
-  .start-page.ready {min-height:calc(100svh - 58px);padding-bottom:6rem}
+  .start-page.ready {min-height:clamp(14rem,34svh,20rem);padding:3rem 0 2rem}
   body .main.page-index .start-page.ready h1 {font-size:clamp(1.55rem,7.55vw,2.65rem)}
   body .main.page-index .start-page.ready .lede {font-size:.98rem;margin-top:.55rem}
   .question-box:not([hidden]) {--ask-size:clamp(1rem,4.5vw,1.27rem);--ask-inset:1.05rem;--ask-button:3.62rem;margin-top:1.75rem}

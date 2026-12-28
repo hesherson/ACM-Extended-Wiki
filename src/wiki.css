@@ -198,3 +198,9 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
  .main .source-details {margin-top:1.25rem;padding-top:.55rem;border-top:1px solid var(--rule)}
  .main :is(.sec,.info-body) > figure figcaption:not(.iv-caption) {line-height:1.5}
 }
+
+.main :is(.game-shot,.menu-photo,figure) figcaption {text-wrap:balance}
+@media screen and (min-width:1100px) {
+ .main .procedure-pair {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:1.35rem;align-items:start;margin-block:1.3rem}
+ .main .procedure-pair :is(ol,.game-shot) {margin-block:0}
+}

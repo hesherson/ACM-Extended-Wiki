@@ -246,7 +246,7 @@
   }
   .main .sec-head::after {display:none}
   .main .sec-head .clinical-icon {float:left;width:2rem;height:2rem;margin-right:.65rem}
-  .main.page-index .home-directory {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;border-top:1px solid var(--rule);padding-top:1.25rem}
+  .main.page-index .home-directory {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;padding-top:.5rem}
   .main.page-index .home-directory h3 {margin:0 0 .62rem;font-size:1.1rem;font-weight:615}
   .main.page-index .home-directory a[href] {display:block;font-size:1.02rem;font-weight:440;padding:.22rem 0;width:fit-content;line-height:1.5;text-decoration:none}
   .main.page-index .home-directory a[href]:hover {text-decoration:underline}
@@ -378,3 +378,17 @@
     .main.page-accessibility .scroll table.t tr>:nth-child(2):not(:last-child) {min-width:6.15rem;width:6.15rem}
   }
 }
+
+@media screen {
+  .main .lesson-nav:not([hidden]) {
+    display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1.25rem;
+    justify-content:space-between;margin-block:1.25rem;background:var(--panel-bg);
+    border-inline-start:2px solid var(--accent);padding:.4rem 1rem
+  }
+  .main .lesson-nav a[href] {display:flex;gap:.6rem;align-items:center;min-height:44px;text-decoration:none}
+  .main .lesson-nav a[href] :is(span,bdi) {color:var(--muted);font:500 1rem/1.25 var(--label-face)}
+  .main .lesson-nav a[href]:is(:hover,:focus-visible) strong {color:var(--heading)}
+  .main .lesson-nav a[rel="next"] {margin-inline-start:auto}
+  .main .lesson-nav a[rel="next"]::after {content:'>'}
+}
+@media print {.lesson-nav {display:none!important}}

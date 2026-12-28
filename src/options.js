@@ -96,17 +96,20 @@
     }
   }
 
-  // On short phones a long description can run below the fold. Move only
-  // enough to reveal it and never push the screenshot behind sticky Contents.
+  function contentsBottom(menu) {
+    const bar = document.querySelector('.secbar')?.getBoundingClientRect();
+    return bar && bar.left < menu.right ? bar.bottom : 0;
+  }
+
+  // On short phones keep the selected name and picture below sticky Contents.
   function revealDescription() {
     if (browser.hidden) return;
     const description = help.hidden ? get('text') : help;
     const overflow = description.getBoundingClientRect().bottom + 4 - innerHeight;
     if (overflow <= 0) return;
     const menu = view.getBoundingClientRect();
-    const bar = document.querySelector('.secbar')?.getBoundingClientRect();
-    const top = bar && bar.left < menu.right ? bar.bottom : 0;
-    const shift = Math.min(overflow, menu.top - top - 4);
+    const start = help.hidden ? Math.min(menu.top, setting.getBoundingClientRect().top) : menu.top;
+    const shift = Math.min(overflow, start - contentsBottom(menu) - 4);
     if (shift > 0) window.scrollBy({top:shift, behavior:
       matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   }
@@ -190,7 +193,10 @@
     choices.hidden = !open;
     setting.setAttribute('aria-expanded',String(open));
     if (open) {
-      choices.classList.toggle("is-above", setting.getBoundingClientRect().top > innerHeight * .56);
+      const anchor = setting.parentElement.getBoundingClientRect();
+      const above = anchor.top - contentsBottom(anchor), below = innerHeight - anchor.bottom;
+      choices.classList.toggle('is-above', above > below);
+      choices.style.setProperty('--choice-room', Math.max(above,below) + 'px');
       const el = choices.querySelector('[aria-current="true"]');
       choices.scrollTop = el.offsetTop - choices.clientHeight / 3;
       el.focus({preventScroll:true});
@@ -271,7 +277,11 @@
     get('detail').hidden = !row.detail;
     if (row.detail) get('detail').href = '#' + row.detail;
     preview(row);
-    revealDescription();
+    // Let the language observer finish translating the new name and facts
+    // before measuring their wrapped height.
+    if (window.WikiLanguage && !document.documentElement.lang.startsWith('en')) {
+      requestAnimationFrame(revealDescription);
+    } else revealDescription();
   }
 
   function go(page) {

@@ -37,6 +37,7 @@ jobs:
           node --check src/chart-readouts.js
           node --check src/suction-guide.js
           node --check src/search.js
+          node --check src/search-history.js
           node --check src/language-search.js
           node --check src/matching.js
           node --check src/home.js
@@ -74,6 +75,7 @@ jobs:
           node scripts/check_compare.mjs
           node scripts/check_continuous.mjs
           node scripts/check_search.mjs
+          node scripts/check_discovery.mjs
           node scripts/check_language_search.mjs
           node scripts/check_locale_state.mjs
           node scripts/check_stats.mjs

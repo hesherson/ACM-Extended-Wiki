@@ -110,6 +110,72 @@ async function checkPair(page, query, left, right) {
   assert.equal(await page.locator('.drug:visible').count(), 2, query);
 }
 
+async function checkRecovery(page, touch) {
+  const input = page.locator('#q');
+  const results = page.locator('#qr');
+  const links = results.locator('a[href]');
+  const ranking = () => links.evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
+  const scroll = () => results.evaluate(el => el.scrollTop);
+  const closed = async () => {
+    assert(await results.isHidden(), 'Results covered the answer');
+    assert.equal(await page.locator('#veil.on, body.nav-open, main[inert]').count(), 0);
+  };
+  // Exercise a home search, the guide drawer and a link within the same document.
+  for (const file of ['index.html','access.html','bleeding.html']) {
+    const samePage = file === 'bleeding.html';
+    const start = new URL(file, home).href;
+    await page.goto(start);
+    await page.evaluate(() => {
+      history.replaceState({...history.state, otherState:17}, '');
+      return document.fonts.ready;
+    });
+    assert.equal(await input.inputValue(), '', 'New visit kept the old search');
+    await closed();
+    if (touch && start !== home) {
+      await page.locator('#mSearch').tap();
+      await page.waitForFunction(() => document.querySelector('#q:focus'));
+    }
+    const query = samePage ? 'TQ' : 'blood';
+    await input.fill(query);
+    const expected = await ranking();
+    const selected = samePage ? links.first() : links.last();
+    const href = await selected.getAttribute('href');
+    if (samePage) assert(href.startsWith(file + '#'));
+    else {
+      assert(expected.length > 1);
+      await selected.scrollIntoViewIfNeeded();
+    }
+    const top = await scroll();
+    if (!samePage) assert(top > 0, 'Exercise a scrolled list of alternatives');
+    if (touch) await selected.tap();
+    else if (samePage) await input.press('Enter');
+    else await selected.press('Enter');
+    await page.waitForURL(new URL(href, home).href);
+    await closed();
+
+    await page.goBack();
+    await page.waitForURL(start);
+    await results.waitFor({state:'visible'});
+    assert.equal(await input.inputValue(), query);
+    assert.deepEqual(await ranking(), expected, 'Back changed the ranked alternatives');
+    assert.equal(await scroll(), top, 'Back lost the result list position');
+    assert(await selected.evaluate(el => document.activeElement === el && !el.closest('[inert]')));
+    assert.equal(await page.locator('#veil.on').count(), 0);
+    assert.equal(await page.evaluate(() => history.state.otherState), 17);
+    if (samePage) {
+      await page.goForward();
+      await closed();
+      await page.goBack();
+      await results.waitFor({state:'visible'});
+    }
+    await page.keyboard.press('Escape');
+    await closed();
+    await page.goForward();
+    await page.goBack();
+    await closed();
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const animated = await browser.newPage({ viewport: { width: 1440, height: 860 } });
@@ -135,7 +201,7 @@ try {
   assert.equal(await opened.count(), count, 'Guide topics expand independently');
   await animated.close();
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', hasTouch:width < 820 });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(home);
@@ -143,9 +209,10 @@ try {
     await checkKeyboard(page);
     await checkPair(page, 'Compare ketamine and propofol', 'd-ketamine', 'd-propofol');
     await checkPair(page, 'Morphine vs fentanyl', 'd-morphine', 'd-fentanyl');
+    await checkRecovery(page, width < 820);
     assert.deepEqual(errors, [], 'Search page errors at ' + width + 'px');
     await page.close();
-    console.log(width + 'px checked ' + queries.length + ' search phrases, keyboard controls, answers and comparisons');
+    console.log(width + 'px checked ' + queries.length + ' search phrases, keyboard controls, answers, comparisons and Back');
   }
 } finally {
   await browser.close();

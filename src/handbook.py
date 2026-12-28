@@ -16,12 +16,6 @@ DIRECTORY = {
     'Transport': ['transport', 'flight'],
     'Setup & Training': ['settings', 'accessibility', 'zeus', 'debug'],
 }
-NAV_LABELS = {
-    'menu': 'Medical menu', 'descriptors': 'Exam findings', 'obtunded': 'Confusion and response',
-    'airway': 'Airway and chest', 'oxygen': 'Oxygen delivery', 'ov_oxygen': 'Check oxygen readings',
-    'ov_circ': 'Rhythm treatment', 'bleeding': 'Bleeding and shock', 'ov_bleeding': 'Resuscitation',
-    'ov_access': 'Calculate flow', 'tbi': 'Traumatic brain injury', 'settings': 'Addon options',
-}
 SHORTCUTS = {'index': 'Home', 'medications': 'Medications', 'quick-reference': 'Charts', 'glossary': 'Glossary', 'items': 'Items', 'troubleshooting': 'Troubleshooting'}
 
 
@@ -54,7 +48,7 @@ def library(current, pages, body):
         icon = (f'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" '
                 f'fill="none" stroke="currentColor" stroke-width="1.6"><path d="{ICONS[slug]}"/></svg>'
                 if slug in ICONS else '')
-        row = f'<a href="{file}"{active}>{icon}{escape(label or NAV_LABELS.get(slug, title))}</a>'
+        row = f'<a href="{file}"{active}>{icon}{escape(label or title)}</a>'
         return row + jumps if active and slug not in SHORTCUTS else row
 
     # The troubleshooting shortcut sits above the scrollable directory.
@@ -128,3 +122,23 @@ def contents(slug, body):
         out.append(medication_directory())
     out.append('</nav></div>')
     return '\n'.join(out)
+
+
+def connect_lessons(pages):
+    """Use the home list as the single source of the reading order."""
+    lessons = re.findall(r'<a href="([^"]+\.html\?learn=1#\S+?)" data-scene="[^"]+" class="task-link">'
+                         r'<img [^>]+><strong>([^<]+)</strong>', pages['index'])
+    if not lessons or len(lessons) != len({link for link, _ in lessons}) or pages['index'].count('?learn=1#') != 2 * len(lessons):
+        raise ValueError("Start here needs a distinct destination for each lesson")
+    for i, (link, _) in enumerate(lessons):
+        slug, anchor = link.split('.html?learn=1#')
+        body = pages[slug]
+        pos = body.index('</section>', body.index(f'id="{anchor}"'))
+        href, label = (lessons[i + 1] if i + 1 < len(lessons) else
+                       ('index.html#quick-reference', 'Procedures'))
+        links = (
+            '<nav class="lesson-nav" hidden><a href="index.html#start-here"><span>Start here</span>'
+            f' <bdi>{i + 1} / {len(lessons)}</bdi></a>'
+            f'<a href="{href}" rel="next"><span>Next</span> <strong>{label}</strong></a></nav>'
+        )
+        pages[slug] = body[:pos] + links + body[pos:]
