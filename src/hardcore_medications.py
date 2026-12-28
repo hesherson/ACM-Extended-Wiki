@@ -41,7 +41,7 @@ def add_push_card_notes(body):
         tips = fact_list([timer, *map(escape, why)])
         note = (f'<aside class="sect push-card-note" data-push-medication="{key}">'
                 f'<h4>Hardcore IV / IO push</h4>{tips}'
-                f'<p><a href="access.html#slow-push-{key}">Push timing and stopping a dose &gt;</a></p></aside>')
+                f'<p><a href="infusions.html#slow-push-{key}">Push timing and stopping a dose &gt;</a></p></aside>')
         parts[i] = parts[i].replace('<div class="med-details">', '<div class="med-details">' + note, 1)
     return ''.join(parts)
 
@@ -66,7 +66,7 @@ def render_slow_push_guide():
 <h3 id="push-duration-and-dose">Set the time for the actual contents</h3>
 <div class="push-instructions">
 <figure class="push-syringe-reference"><img src="img/syringes/syringe_10_ca.png" width="256" height="256" alt="Original 10 mL syringe inventory artwork" loading="lazy"><figcaption>Read the remaining mL and medication contents before starting.</figcaption></figure>
-<ol class="fact-list"><li>Select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary>Open Narc Box</span> to prepare a syringe.</li> <li>On the casualty, select <span class="game-action" data-no-glossary>Give Drawn Syringe</span> and choose the syringe and IV or IO site on <a href="iv-sets.html#body-map">Body Map</a>.</li> <li>Enter <b>1 to 300 seconds</b> in <b>Seconds to Push over:</b> or leave it blank for 3 seconds.</li> <li>The timer covers the remaining drug and saline. For measured epinephrine, select 1 mL, 2 mL or the full remaining volume.</li> <li>Press <span class="game-action" data-no-glossary>Push</span>. The syringe, timer and site lock during delivery. Watch the remaining volume.</li></ol>
+<ol class="fact-list"><li>Select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary>Open Narc Box</span> to prepare a syringe.</li> <li>On the casualty, select <span class="game-action" data-no-glossary>Give Drawn Syringe</span> and choose the syringe and IV or IO site on <a href="infusions.html#body-map">Body Map</a>.</li> <li>Enter <b>1 to 300 seconds</b> in <b>Seconds to Push over:</b> or leave it blank for 3 seconds.</li> <li>The timer covers the remaining drug and saline. For measured epinephrine, select 1 mL, 2 mL or the full remaining volume.</li> <li>Press <span class="game-action" data-no-glossary>Push</span>. The syringe, timer and site lock during delivery. Watch the remaining volume.</li></ol>
 </div>
 <!-- photos: epi -->
 <div class="formula push-rate-example"><strong>Example: 5.00 mL over 30 seconds</strong><div class="math-row"><span class="math-term"><small>Selected volume</small><strong>5.00 mL</strong></span><span aria-hidden="true">÷</span><span class="math-term"><small>Selected time</small><strong>30 s</strong></span><span aria-hidden="true">=</span><span class="math-term"><small>Solution rate</small><strong>0.167 mL/s</strong></span></div><p>After 15 s, 2.50 mL has left the syringe and 2.50 mL remains. Press <span class="game-action" data-no-glossary>Stop Push</span> to keep the rest.</p></div>

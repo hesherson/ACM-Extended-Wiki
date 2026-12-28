@@ -46,7 +46,7 @@ async function checkReader(width, refs) {
   page.on('request', req => {
     if (req.url().endsWith('/game-sources.js')) loads.push(req.url());
   });
-  const url = guide('bleeding') + '#stats-pressure';
+  const url = guide('shock') + '#stats-pressure';
   await page.goto(url);
   const source = page.locator('#stats-pressure .nerd-code').first();
   await source.locator(':scope > summary').click();

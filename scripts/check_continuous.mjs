@@ -8,6 +8,24 @@ const docs = pathToFileURL(resolve(import.meta.dirname, '../docs/index.html'));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 const errors = [];
 
+const ivLessons = {
+  access:['gauge-selection', 'what-changes-actual-flow', 'pressure-and-site-difficulty',
+    'iv-catheter-slideshow', 'ej-access', 'field-iv', 'io-access'],
+  drip:['choose-fluids', 'pfc-and-tfc', 'drip-calculator', 'fluid-loss-at-a-compromised-site'],
+  blood:['choose-blood', 'cold-chain'],
+  infusions:['slow-and-incremental-medication-pushes', 'body-map', 'preparing-and-flushing-medication',
+    'medication-mixtures-and-preparation', 'infusion-rates', 'infusion-dose-ranges', 'full-infusion-list',
+    'medications-without-infusion-support']
+};
+
+async function checkIVLessons(page, guide, hash = '') {
+  await page.goto(new URL(guide + '.html' + hash, docs).href);
+  await checkGuideLayout(page);
+  const anchors = new Set(Object.values(ivLessons).flat());
+  const outline = await page.locator('#sbList a[data-a]').evaluateAll(links => links.map(a => a.dataset.a));
+  assert.deepEqual(outline.filter(id => anchors.has(id)), ivLessons[guide], guide + ': keep the right IV lessons in order');
+}
+
 async function checkCurrent(page, id) {
   const current = page.locator('#sbList [data-a].on');
   await page.locator('#sbList [data-a="' + id + '"].on').waitFor({ state: 'attached' });
@@ -51,6 +69,39 @@ async function followContents(page, id) {
   if (compact) assert(await page.locator('#sbList').isHidden(), 'A selected link must close the compact list');
   await checkCurrent(page, id);
   await checkLanding(page, '#' + id);
+}
+
+async function checkSkillLink(page, file, id, parent) {
+  await page.goto(new URL(file + '.html#' + id, docs).href);
+  await checkLanding(page, '#' + id);
+  await checkCurrent(page, parent);
+  const drawer = page.locator('#navBtn');
+  if (await drawer.isVisible()) await drawer.click();
+  const guide = page.locator('#sections-' + file);
+  const selected = guide.locator('.skill-links a.on[href="#' + id + '"]');
+  assert(await selected.isVisible(), id + ': show the current skill and open its ancestors');
+  assert(await selected.evaluate(link => {
+    const branch = link.closest('.guide-branch');
+    return branch.closest('.nav-topic').open &&
+      branch.querySelector('.guide-row a').getAttribute('aria-current') === 'page' &&
+      [branch,link.closest('.skill-branch')].every(node => {
+        const button = node.querySelector('button');
+        return button.getAttribute('aria-expanded') === 'true' &&
+          document.getElementById(button.getAttribute('aria-controls')).contains(link);
+      });
+  }), id + ': active guide and skill controls must belong to the linked page');
+  if (await drawer.isVisible()) await page.keyboard.press('Escape');
+}
+
+async function finishSection(page, id) {
+  // Count the last lines of content without relying on the height of the Next control.
+  await page.locator('#' + id).evaluate(heading => {
+    const section = heading.closest('.sec');
+    const tail = section.querySelector('.lesson-tail');
+    const bottom = tail ? tail.getBoundingClientRect().top : section.getBoundingClientRect().bottom;
+    if (bottom > innerHeight) scrollBy({top:bottom-innerHeight+2, behavior:'instant'});
+  });
+  await page.locator('#sbList a.viewed[data-a="' + id + '"]').waitFor({state:'attached'});
 }
 
 // A branch spans the gap to the next item. Its last connection stops
@@ -120,13 +171,20 @@ try {
     if (width < 820) await drawer.click();
     const shortcut = width < 1200 ? sidebar : contents;
     const branches = page.locator('.guide-jumps .jump-children');
-    assert.equal(await page.locator('.guide-jumps [data-jump]').count(),await page.locator('#sbList [data-a]').count());
-    assert(await page.locator('.guide-jumps:has([data-jump])').count() === 3, 'Keep distinct airway, breathing and chest branches');
+    assert.deepEqual(await page.locator('.guide-jumps:has([data-jump])').evaluateAll(nodes => nodes.map(el => el.id)),
+      ['sections-airway'], 'Only Airway should have local jumps on this page');
+    assert.deepEqual(await page.locator('#sbList [data-a]').evaluateAll(links => links.map(a => a.dataset.a)),
+      ['quick-assessment', 'suction-controls-and-sweep', 'airway-adjuncts', skill, 'surgical-airway'],
+      'Limit the Airway outline to assessment and airway interventions');
+    assert.equal(await page.locator('#sections-airway :is(a[href="#bvm"],a[href="#breathing-check"],a[href="#chest-examination"],a[href="#chest-tube"])').count(), 0);
     assert(await branches.evaluateAll(nodes => nodes.every(node =>
       document.getElementById(node.getAttribute('aria-labelledby')) === node.previousElementSibling)));
+    const adjuncts = page.locator('#sections-airway .skill-branch:has([data-jump="airway-adjuncts"])');
+    await adjuncts.locator('button').click();
+    await checkBranch(adjuncts.locator('.skill-links a'));
     const branch = page.locator('#sections-airway .skill-branch:has([data-jump="endotracheal-tube-checks"])');
     await branch.locator('button').click();
-    await checkBranch(branch.locator('.skill-links a'));
+    assert(await adjuncts.locator('a[href="#opa"]').isVisible(), 'Keep other skills open');
     assert(await branch.locator('a[href="#tube-depth"]').isVisible());
     if (width >= 1200) await checkBranch(page.locator('#sbList .nav-topic').first().locator('a'));
     assert(await shortcut.isVisible(), 'ETT should be directly accessible from the visible column');
@@ -136,7 +194,12 @@ try {
     await checkCurrent(page, skill);
     assert.equal(await sidebar.getAttribute('aria-current'), 'location');
     if (width < 820) assert.equal(await drawer.getAttribute('aria-expanded'), 'false');
-    await page.goto(new URL('access.html', docs).href);
+    await checkSkillLink(page, 'breathing', 'bvm-controls', 'positive-pressure-and-circulation');
+    await checkSkillLink(page, 'chest', 'chest-tube', 'thoracostomy');
+    await checkSkillLink(page, 'airway', 'tube-depth', skill);
+    await checkIVLessons(page, 'access');
+    await scrollToTopic(page, 'gauge-selection');
+    await scrollToTopic(page, 'iv-catheter-slideshow');
     if (width < 820) await drawer.click();
     const lastBranch = page.locator('#sections-access .skill-branch').last();
     const lastToggle = lastBranch.locator('button');
@@ -153,8 +216,7 @@ try {
     await checkGuideLayout(page);
     await checkCurrent(page, 'spo2-and-poor-perfusion');
     await scrollToTopic(page, 'delivery-calculator');
-    // When optional charts are hidden, the last three topics can share
-    // the bottom viewport. Use the actual anchor to disambiguate the stop.
+    // Check the actual contents anchors as well as free scrolling.
     await followContents(page, 'positive-pressure-and-preload');
     await followContents(page, 'delivery-calculator');
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
@@ -165,25 +227,29 @@ try {
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await checkCurrent(page, 'spo2-and-poor-perfusion');
 
-    // An incoming link to a disclosure must open it, highlight its containing
-    // section, and leave the rest of the guide available in both directions.
-    await page.goto(new URL('access.html#infusion-risk-magnesium', docs).href);
-    await checkLanding(page, '#infusion-risk-magnesium[open] > summary');
-    await checkCurrent(page, 'infusion-dose-ranges');
-    await scrollToTopic(page, 'gauge-selection');
-    const outline = await page.locator('#sbList a[data-a]').evaluateAll(links => links.map(a => a.dataset.a));
-    const sequence = ['gauge-selection','what-changes-actual-flow','pressure-and-site-difficulty',
-      'iv-catheter-slideshow','ej-access','field-iv','io-access','choose-fluids','pfc-and-tfc',
-      'drip-calculator','fluid-loss-at-a-compromised-site','infusion-rates','infusion-dose-ranges','full-infusion-list'];
-    assert.deepEqual(outline.filter(id => sequence.includes(id)),sequence,'IV setup must precede delivery and infusion examples');
-    await scrollToTopic(page, 'iv-catheter-slideshow');
+    await checkIVLessons(page, 'drip');
     await scrollToTopic(page, 'drip-calculator');
     const calc = page.locator('[data-drip-calculator]');
     assert.equal(await calc.locator('[data-result="hourly"]').innerText(),'90 mL/h');
     await calc.locator('select[name="dropSet"]').selectOption('60');
     assert.equal(await calc.locator('[data-result="drops"]').innerText(),'30 gtt/min');
     assert.equal(await calc.locator('[data-result="hourly"]').innerText(),'30 mL/h');
+    await checkIVLessons(page, 'blood');
+    await followContents(page, 'cold-chain');
+    // A direct link to a disclosure opens it and selects its containing section.
+    await checkIVLessons(page, 'infusions', '#infusion-risk-magnesium');
+    await checkLanding(page, '#infusion-risk-magnesium[open] > summary');
+    await checkCurrent(page, 'infusion-dose-ranges');
+    await scrollToTopic(page, 'slow-and-incremental-medication-pushes');
     await scrollToTopic(page, 'full-infusion-list');
+    // Existing bookmarks must keep the selected lesson and any reading options.
+    for (const [file, anchor] of [['shock','stroke-volume-and-resistance'], ['warming','hypothermia-amp-active-rewarming-hpmk']]) {
+      const suffix = '?learn=1#' + anchor;
+      await page.goto(new URL('bleeding.html' + suffix, docs).href, {waitUntil:'commit'});
+      await page.waitForURL(new URL(file + '.html' + suffix, docs).href);
+      await checkLanding(page, '#' + anchor);
+      await checkCurrent(page, anchor);
+    }
     // Mark the section in reading position, without counting the ones a
     // reader skipped. Completion must survive reload without moving the links.
     await page.goto(new URL('bleeding.html', docs).href);
@@ -203,21 +269,15 @@ try {
     const limits = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().locator('dd').nth(1);
     await checkBranch(limits.locator('ul.fact-list > li'));
     const first = page.locator('[data-a="hemorrhage-classes"]');
-    const skipped = page.locator('[data-a="stroke-volume-and-resistance"]');
-    const third = page.locator('[data-a="permissive-hypotension-amp-map-targets"]');
+    const skipped = page.locator('[data-a="direct-pressure-over-a-fracture"]');
+    const third = page.locator('[data-a="junctional-haemorrhage-amp-aajt-s"]');
     const checks = page.locator('#sbList a.viewed');
     const widthBefore = await first.evaluate(link => link.clientWidth);
-    // The dressing entries extend below the fold. Read to the last line
-    // with the following topic still outside the reading area.
-    await page.locator('#hemorrhage-classes').evaluate(h => {
-      const end = h.closest('.sec').getBoundingClientRect().bottom;
-      if (end > innerHeight) scrollBy({top:end-innerHeight+2, behavior:'instant'});
-    });
-    await first.and(checks).waitFor({state:'attached'});
+    await finishSection(page, 'hemorrhage-classes');
     assert.equal(await first.evaluate(link => link.clientWidth),widthBefore);
     assert.equal(await checks.count(),1,'Visible headings below the reading position should not be checked');
-    await followContents(page, 'permissive-hypotension-amp-map-targets');
-    await third.and(checks).waitFor({state:'attached'});
+    await followContents(page, 'junctional-haemorrhage-amp-aajt-s');
+    await finishSection(page, 'junctional-haemorrhage-amp-aajt-s');
     assert.equal(await skipped.and(checks).count(),0,'A skipped heading must not be checked');
     await page.reload();
     await first.and(checks).waitFor({state:'attached'});

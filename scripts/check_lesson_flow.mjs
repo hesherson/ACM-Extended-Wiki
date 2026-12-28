@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {chromium} from 'playwright';
+
+const docs = pathToFileURL(resolve(import.meta.dirname,'../docs/index.html'));
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+const errors = [];
+try {
+  for (const width of [1440,1024,390]) {
+    const phone = width < 820;
+    const motion = width === 1440;
+    const page = await browser.newPage({viewport:{width,height:844},hasTouch:phone,
+      reducedMotion:motion ? 'no-preference' : 'reduce'});
+    page.setDefaultTimeout(6000);
+    page.on('pageerror',e => errors.push(e.message));
+    const visit = async path => {
+      await page.goto(new URL(path,docs).href);
+      await page.evaluate(() => window.WikiLanguage.ready);
+      await page.waitForSelector('html:not([data-preparing])');
+    };
+    const activate = link => phone ? link.tap() : link.click();
+    const current = id => page.locator('#sbList [data-a="'+id+'"].on').waitFor({state:'attached'});
+    async function advance(id,keyboard = false) {
+      const link = page.locator('.lesson-next[href="#'+id+'"]');
+      const heading = page.locator('#'+id);
+      assert.equal(await link.locator('strong').textContent(),(await heading.textContent()).trim());
+      assert.equal(await link.locator('svg path').count(),1);
+      assert.equal(await link.locator('span').textContent(),await page.evaluate(() => WikiLanguage.text('Next')));
+      await link.evaluate(el => el.scrollIntoView({block:'end',behavior:'instant'}));
+      const start = await page.evaluate(() => scrollY);
+      assert((await heading.boundingBox()).y > page.viewportSize().height + 30,'Leave space before the next heading');
+      await page.evaluate(() => {
+        window.movement = {positions:new Set(),fade:false};
+        const observe = () => {
+          movement.positions.add(scrollY);
+          if (document.getAnimations().some(a => a.id === 'lesson-arrival')) movement.fade = true;
+          movement.frame = requestAnimationFrame(observe);
+        };
+        observe();
+      });
+      if (keyboard) await link.press('Enter');
+      else await activate(link);
+      await page.waitForURL(url => url.hash === '#'+id);
+      await current(id);
+      await page.waitForFunction(id => {
+        const target = document.getElementById(id);
+        return Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)) < 2;
+      },id);
+      const result = await page.evaluate(() => {
+        cancelAnimationFrame(movement.frame);
+        const h = document.activeElement;
+        const r = h.getBoundingClientRect();
+        return {id:h.id,y:scrollY,visible:h.contains(document.elementFromPoint(r.left+5,r.top+3)),
+          frames:movement.positions.size,fade:movement.fade,overflow:document.documentElement.scrollWidth-innerWidth};
+      });
+      assert.equal(result.id,id,'Keyboard focus follows the new heading');
+      assert(result.visible && result.y-start > 500,'Scroll the document below the sticky controls');
+      assert(result.overflow <= 1);
+      assert.equal(result.fade,motion,'Respect the motion preference');
+      if (motion) assert(result.frames > 2,'Normal motion must physically scroll through intermediate positions');
+    }
+
+    await visit('menu.html#choose-colors-and-alignment');
+    await current('choose-colors-and-alignment');
+    const next = page.locator('.lesson-next[href="#gloves"]');
+    const bounds = await next.boundingBox();
+    assert(bounds.height >= 44 && bounds.y + bounds.height <= 828 && bounds.y > 420);
+    await page.locator('#sbList [data-a="choose-colors-and-alignment"].viewed').waitFor({state:'attached'});
+    assert.equal(await page.locator('#sbList .viewed').count(),1,'Direct links must not mark skipped topics');
+    await advance('gloves');
+    await page.goBack();
+    await current('choose-colors-and-alignment');
+    await page.goForward();
+    await current('gloves');
+    await advance('diagnostic-display',true);
+    const last = page.locator('.lesson-next').last();
+    const source = page.locator('#next-guide');
+    assert.equal(await last.getAttribute('href'),await source.getAttribute('href'));
+    assert.equal(await last.locator('svg path').count(),1,'Another guide in the same section uses one arrow');
+    await page.emulateMedia({media:'print'});
+    assert.equal(await page.locator('.lesson-next:visible').count(),0);
+    await page.emulateMedia({media:'screen'});
+    await visit('monitors.html#tempus-tour');
+    await page.locator('.tp-guide .tour-play').waitFor();
+    await advance('connect');
+    await visit('airway.html#surgical-airway');
+    await current('surgical-airway');
+    const transition = await last.boundingBox();
+    assert(transition.y > 0 && transition.y + transition.height <= 828,
+      'Keep the complete Breathing link in view under Surgical airway');
+    assert.equal(await last.getAttribute('data-next-section'),'Breathing');
+    assert.equal(await last.locator('svg path').count(),2,'Crossing a section boundary needs two arrows');
+    assert.equal(await last.textContent(),'Continue on to Breathing');
+    const destination = await source.evaluate(link => link.href);
+    await activate(last);
+    await page.waitForURL(destination);
+    await page.locator('main.page-breathing #breathing-assessment').waitFor();
+    await current('breathing-assessment');
+
+    // Start here keeps its own counter and forward destination, using the
+    // same control as the standard guide, with no second section arrow.
+    await visit('airway.html?learn=1');
+    const lesson = page.locator('.lesson-nav:visible');
+    const forward = lesson.locator('a[rel="next"]');
+    assert.equal(await page.locator('.sec:has(.lesson-nav:visible) .lesson-next').count(),1);
+    assert.equal(await lesson.locator('bdi').textContent(),'3 / 7');
+    assert.equal(await forward.getAttribute('data-next-section'),'Breathing');
+    assert.equal(await forward.locator('svg path').count(),2);
+    assert.equal(await forward.locator('strong').textContent(),'Continue on to Breathing');
+    await activate(forward);
+    await page.waitForURL(url => url.pathname.endsWith('breathing.html') && url.searchParams.get('learn') === '1'
+      && url.hash === '#breathing-assessment');
+    await current('breathing-assessment');
+    assert.equal(await lesson.locator('bdi').textContent(),'4 / 7');
+
+    await visit('airway.html?wiki-language=de');
+    const translated = await page.evaluate(() => WikiLanguage.text('Continue on to Breathing'));
+    assert.notEqual(translated,'Continue on to Breathing');
+    assert.equal(await last.textContent(),translated);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.close();
+    console.log('Checked Next, section transitions, focus, scrolling, progress and print at '+width+'px.');
+  }
+  // Old links in saved games, chat and bookmarks should keep the language
+  // and open the same skill in its new guide without a history detour.
+  const saved = await browser.newPage({reducedMotion:'reduce'});
+  for (const [origin, destination, id] of [
+    ['airway','breathing','bvm-controls'],['airway','chest','chest-tube'],
+    ['bleeding','shock','stroke-volume-and-resistance'],['bleeding','warming','hypothermia-amp-active-rewarming-hpmk'],
+    ['ov_bleeding','bleeding','control-hemorrhage'],['access','infusions','slow-medication-pushes'],
+    ['access','drip','drip-calculator'],['iv-sets','blood','choose-blood'],['injuries','cbrn','cbrn']
+  ]) {
+    const suffix = '.html?wiki-language=de#'+id;
+    await saved.goto(new URL(origin+suffix,docs).href, {waitUntil:'commit'});
+    await saved.waitForURL(new URL(destination+suffix,docs).href, {timeout:8000});
+    await saved.locator('main #'+id).waitFor({state:'attached'});
+    await saved.waitForSelector('html[lang="de"]');
+  }
+  await saved.close();
+  assert.deepEqual(errors,[]);
+} finally { await browser.close(); }

@@ -18,7 +18,11 @@ try {
   assert.equal(await guide.locator('h3').count(),2);
   assert.equal(await guide.locator('li').count(),4);
   assert.match(await guide.innerText(),/trapped on the right/);
-  assert.match(await guide.innerText(),/ACE groups torso wounds under Body/);
+  const intro = await guide.locator('.tz-intro').allTextContents();
+  assert.equal(intro.length, 3);
+  assert.match(intro[0], /ACE traditionally groups torso wounds under "Body"/);
+  assert.match(intro[1], /abdominal injuries and chest injuries separated/);
+  assert.match(intro[2], /each wound’s location/);
   const keys = await guide.locator('.tz-label,.tz-intro,h3,li').allTextContents();
   assert(keys.every(text=>labels[text]),'The diagram and each point need translations.');
   for (const width of [1440,390,320]) {

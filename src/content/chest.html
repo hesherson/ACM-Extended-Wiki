@@ -1,0 +1,121 @@
+<h1>Chest injuries</h1>
+<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-seal.png" width="48"/><h2 id="chest-seals-and-thoracostomy">Chest seal</h2></div>
+<article class="item-entry" id="chest-seal">
+<div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
+<ol class="fact-list"><li>With an empty hand, hold LMB and sweep for holes.</li> <li>Pick up a seal and press LMB over the wound.</li> <li>Use <span class="game-action" data-no-glossary>Flip</span> to find and seal exit wounds.</li></ol>
+<dl class="procedure-facts">
+<dt>Tray</dt><dd><ul class="fact-list">
+<li>Seals and NAR SPEAR needles share the same window.</li>
+<li>Return items to the tray before feeling for another site.</li>
+</ul></dd>
+</dl>
+</article>
+<figure class="game-shot tray-shot" data-build="B451">
+<a href="img/game/seal.webp" class="shot-view" aria-label="Enlarge screenshot. Chest wound and a seal on the body map with the seal and needle tray on the right."><img src="img/game/seal.webp" width="1920" height="1080" alt="Chest wound and a seal on the body map with the seal and needle tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>Choose a seal or needle on the right and use <span class="game-action" data-no-glossary>Flip</span> to view the back.</figcaption></figure>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><img class="clinical-icon" src="img/trauma/chest-seal.png" alt="" width="48" height="48"><h2 id="burping-a-chest-seal">Burp a chest seal</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
+<p>If bleeding blocks the outlet, reopen the seal window and return any tools to the tray.</p>
+</article>
+<div class="chest-seal-demo" data-chest-seal-demo>
+<figure>
+<div class="seal-stage" data-seal-stage role="img" aria-label="Original chest seal artwork, shown flat before the corner is lifted.">
+<img src="img/trauma/chest-seal.png" alt="" width="512" height="512" data-seal-image="0">
+<img src="img/chest-seal/chest_seal_burp_left_frame_01_ca.png" alt="" width="1024" height="1024" data-seal-image="1" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_02_ca.png" alt="" width="1024" height="1024" data-seal-image="2" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_03_ca.png" alt="" width="1024" height="1024" data-seal-image="3" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_04_ca.png" alt="" width="1024" height="1024" data-seal-image="4" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_left_frame_05_ca.png" alt="" width="1024" height="1024" data-seal-image="5" data-corner="left" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_01_ca.png" alt="" width="1024" height="1024" data-seal-image="1" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_02_ca.png" alt="" width="1024" height="1024" data-seal-image="2" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_03_ca.png" alt="" width="1024" height="1024" data-seal-image="3" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_04_ca.png" alt="" width="1024" height="1024" data-seal-image="4" data-corner="right" loading="lazy">
+<img src="img/chest-seal/chest_seal_burp_right_frame_05_ca.png" alt="" width="1024" height="1024" data-seal-image="5" data-corner="right" loading="lazy">
+
+</div>
+<p class="seal-caption" data-seal-caption>The fifth frame vents the seal. Reverse the wheel to close it.</p>
+<div class="seal-controls" data-seal-controls hidden data-no-glossary>
+<label for="seal-corner">Corner to lift<select id="seal-corner" data-seal-corner><option value="right">Right corner: scroll down</option><option value="left">Left corner: scroll up</option></select></label>
+<button type="button" data-seal-toggle aria-pressed="false">Pause animation</button>
+<button type="button" data-seal-replay>Replay</button>
+<label class="seal-position" for="seal-position">Inspect the lift <output for="seal-position" data-seal-readout>Seal flat</output><input id="seal-position" data-seal-position type="range" min="0" max="5" value="0" step="1" aria-valuetext="Seal flat"></label>
+</div>
+<figcaption class="seal-source-caption">In game, each wheel notch advances one frame.</figcaption>
+</figure>
+<div class="seal-instructions">
+<h3>Mouse wheel controls</h3>
+<ol class="procedure-steps">
+<li>Keep the pointer over the applied seal.</li>
+<li>Scroll <b>down</b> for the right corner or <b>up</b> for the left.</li>
+<li>Turn the wheel <b>five notches</b> in that direction. A partial lift does nothing.</li>
+<li>Reverse the wheel or move off the seal to close it.</li>
+<li>Compare chest rise and breath sounds on the left and right, then recheck delivered breaths and blood pressure.</li>
+</ol>
+<p>A full lift reopens the outlet and can clear tension. Even if SpO₂ improves, a leak or residual collapse can remain.</p>
+</div>
+</div>
+<p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_chestSealScroll.sqf">Seal controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxContext.sqf">Drainage</a></p>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/needle-decompression.png" width="48"/><span aria-hidden="true" class="legacy-anchor" id="tension-pneumothorax-amp-needle-decompression"></span><h2 id="needle-decompression">Needle decompression</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Perform NCD (NAR SPEAR)</b></div>
+<ol class="fact-list"><li>Compare chest rise and breath sounds on the left and right.</li> <li>With empty hands, hold RMB to feel for the fifth rib space.</li> <li>Pick up the needle from the tray and press LMB over the site.</li> <li>Repeat <span class="game-action" data-no-glossary>Inspect Chest</span> and listen to both lungs again.</li></ol>
+<dl class="procedure-facts">
+<dt>Limit</dt><dd><ul class="fact-list">
+<li>Needling an unaffected chest can cause pneumothorax.</li>
+<li>From the third needle onward, an extra air leak worsens until you place a chest tube.</li>
+</ul></dd>
+<dt>Availability</dt><dd><ul class="fact-list">
+<li>Check <b>Allow Needle Decompression</b> and <b>Needle Decompression: Required Training</b>.</li>
+<li>Find both in <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</li>
+</ul></dd>
+</dl>
+</article>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/thoracostomy-kit.png" width="48"/><h2 id="thoracostomy">Thoracostomy</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Perform Thoracostomy</b><b>Adjust Thoracostomy</b></div>
+<ol class="fact-list"><li>Hold LMB to find the fifth rib space, then release to mark the site.</li> <li>Use chlorhexidine before the scalpel to reduce <a href="injuries.html#infection">infection</a> risk.</li> <li>Press RMB over the cut to spread the opening, then use the clamp and finger.</li></ol>
+<dl class="procedure-facts">
+<dt>Availability</dt><dd><ul class="fact-list">
+<li>A completed side uses one Thoracostomy Kit.</li>
+<li>A reusable Surgical Kit works only if <b>Allow Surgical Kit use for Thoracostomy</b> is enabled.</li>
+<li>Check <b>Allow New Thoracostomies</b> and <b>Thoracostomy: Required Training</b>.</li>
+<li>Find both in <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</li>
+<li>Existing tracts still allow aftercare.</li>
+</ul></dd>
+</dl>
+</article>
+<article class="item-entry"><div class="item-line"><h3 id="chest-tube" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/chest-tube-kit.png" width="48"/>Chest tube</h3>
+<div class="item-actions" data-no-glossary><b>Insert Chest Tube</b><b>Suture Chest Tube</b><b>Reseal Chest Tube</b></div></div>
+<p>After the finger sweep, insert a tube or cover the opening with a seal.</p>
+<ul class="fact-list"><li>To switch from a seal to a tube, reopen <span class="game-action" data-no-glossary>Adjust Thoracostomy</span> and press RMB over the seal.</li> <li>Pressing RMB near the incision removes an unsutured tube.</li> <li>A suture blocks removal.</li></ul>
+</article>
+<article class="item-entry"><div class="item-line"><h3 id="fluid-drainage">Fluid drainage</h3>
+<div class="item-actions" data-no-glossary><b>Drain Fluid (ACCUVAC)</b><b>Drain Fluid (Suction Bag)</b></div></div>
+<ul class="fact-list"><li>A finger sweep drains the blood already in the chest.</li> <li>Each tube then drains up to 120 mL/min.</li> <li>Blood can collect again because drainage does not stop the internal bleed.</li></ul><ul class="fact-list"><li>With a tube in place, either suction device empties the current collection.</li> <li>The ACCUVAC reports mL in Quick View.</li> <li>The suction bag reports an approximate amount.</li></ul>
+</article>
+<article class="item-entry"><div class="item-line"><h3 id="incision-closure">Incision closure</h3>
+<div class="item-actions" data-no-glossary><b>Close Incision (Suture)</b></div></div>
+<ul class="fact-list"><li>Remove any chest tubes, cover all open wounds and wait for the leak to settle.</li> <li>Healing can continue under a vented seal.</li> <li>After a pneumothorax, the game also requires a stable observation period of 60 seconds by default.</li> <li>Closure affects both surgical openings and leaves traumatic wound seals in place.</li></ul>
+</article>
+</section>
+<section class="sec"><div class="sec-head icon-heading"><img class="clinical-icon" src="img/trauma/stethoscope.png" alt="" width="48" height="48"><h2 id="how-pneumothorax-improves">Recheck pneumothorax</h2></div>
+<article class="item-entry">
+<div class="item-actions" data-no-glossary><b>Inspect Chest</b><b>Measure Respirations</b></div>
+<ul class="fact-list"><li>Pressure can fall before a leak settles.</li> <li>After treatment or movement, compare breath sounds on both sides and recheck oxygenation and ventilation.</li></ul>
+</article><div class="scroll" tabindex="0" role="region" aria-label="Intervention, Effect in game"><table class="t"><thead><tr><th scope="col">Intervention</th><th scope="col">Effect</th></tr></thead><tbody>
+<tr><th scope="row">Seal entry and exit wounds</th><td>Seals block incoming air, but trapped air can still cause tension.</td></tr>
+<tr><th scope="row">Full seal burp or NCD</th><td>Air escapes, but bleeding, a leak or an open wound can let pressure build again.</td></tr>
+<tr><th scope="row">Completed finger thoracostomy</th><td>Drainage starts after the finger sweep.</td></tr>
+<tr><th scope="row">Chest tube</th><td>A tube clears air faster, but pleural blood and blast lung can still impair breathing.</td></tr>
+<tr><th scope="row">BVM or ventilator</th><td>Positive pressure supports breathing but can force air through a leak.</td></tr>
+</tbody></table></div><details class="dd"><summary>Leak and recovery timers</summary><div class="dd-body">
+<p>Open <b>ACME: Airway &amp; Breathing &gt; Pneumothorax</b>.</p><dl class="procedure-facts">
+<dt>Pneumothorax leak settling time</dt><dd><ul class="fact-list"><li>Defaults to 600 seconds for a full leak.</li> <li>Smaller leaks settle faster.</li> <li>Bleeding delays recovery.</li></ul></dd>
+<dt>Pneumothorax stability interval</dt><dd><ul class="fact-list"><li>Defaults to 60 seconds.</li> <li>Cover all holes and relieve tension.</li> <li>With trapped air low and stable, a tube or an open or vented thoracostomy can settle the leak after this interval.</li></ul></dd>
+<dt>Pneumothorax residual air clearance</dt><dd><ul class="fact-list"><li>Defaults to 600 seconds per unit once the leak settles.</li> <li>Open finger drainage and tubes speed clearance.</li></ul></dd>
+</dl></div></details><p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxStep.sqf">Air and pressure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxCanClose.sqf">Closure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ncdAirLeakTick.sqf">Repeated NCD</a></p>
+</section>

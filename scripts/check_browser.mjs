@@ -33,7 +33,7 @@ try {
         const name = await page.locator('.side nav a[href="' + file + '"]').first().textContent();
         assert.equal((await page.locator('main h1').first().textContent()).trim(), name.trim(), file + " guide title");
       }
-      if (!["medications.html", "circulation.html", "settings.html", "menu.html", "bleeding.html", "oxygen.html", "flight.html", "access.html", "ventilator.html", "accessibility.html"].includes(file)) continue;
+      if (!["medications.html", "circulation.html", "settings.html", "menu.html", "bleeding.html", "shock.html", "warming.html", "infusions.html", "drip.html", "chest.html", "breathing.html", "airway.html", "oxygen.html", "flight.html", "access.html", "ventilator.html", "accessibility.html"].includes(file)) continue;
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         file + ": page overflows at " + width);
       const summaries = page.locator("details.dd > summary");
@@ -132,14 +132,14 @@ try {
     await medIndex.locator('a[href="#d-adenosine"]').click();
     await page.locator("#d-adenosine .dn").waitFor({state:"visible"});
     assert.equal(await page.locator(".drug .dn:visible").count(),1);
-    await page.goto(pathToFileURL(resolve(root, "docs/access.html")).href);
+    await page.goto(pathToFileURL(resolve(root, "docs/infusions.html")).href);
     assert.equal(await page.locator("tr[data-infusion]").count(), 32, "Incomplete medication infusion coverage");
     if (width < 820) await page.locator("#mSearch").click();
     for(const [term,target] of Object.entries({
       "field IV":"access.html#field-iv","tourniquet":"bleeding.html#hemorrhage-classes",
       "AAJT S":"bleeding.html#junctional-haemorrhage-amp-aajt-s",
-      "HPMK I":"bleeding.html#hypothermia-amp-active-rewarming-hpmk",
-      "LifeWarmer":"iv-sets.html#hang-bag","BVM":"airway.html#positive-pressure-and-circulation",
+      "HPMK I":"warming.html#hypothermia-amp-active-rewarming-hpmk",
+      "LifeWarmer":"iv-sets.html#hang-bag","BVM":"breathing.html#positive-pressure-and-circulation",
       "ketamine":"medications.html#d-ketamine","paracetamol":"medications.html#d-paracetamol",
       "OTFC":"medications.html#d-fentanyl-lozenge","noradrenaline":"medications.html#d-norepinephrine"
     })){
@@ -147,9 +147,9 @@ try {
       assert.equal(await page.locator("#qr a").first().getAttribute("href"),target,term);
     }
     await page.locator("#q").fill("propofol infusion");
-    assert(await page.locator('#qr a[href="access.html#infusion-propofol"]').count()>0, "Infusion rows missing from search");
+    assert(await page.locator('#qr a[href="infusions.html#infusion-propofol"]').count()>0, "Infusion rows missing from search");
     await page.locator("#q").fill("magnesium push time");
-    assert(await page.locator('#qr a[href="access.html#slow-push-magnesium"]').count()>0, "Individual push times missing from search");
+    assert(await page.locator('#qr a[href="infusions.html#slow-push-magnesium"]').count()>0, "Individual push times missing from search");
     await page.locator("#q").fill("hardcore ventilation");
     const settingResult = page.locator('#qr a[href="settings.html#hardcore-ventilation"]');
     assert(await settingResult.count()>0, "Individual Hardcore settings missing from search");
@@ -193,7 +193,7 @@ try {
     assert(!(await page.locator('[data-do2-result="error"]').isVisible()));
     assert.equal(await page.locator('[data-do2-result="delivery"]').textContent(),"64.9%");
     let chartCount=0;
-    for(const file of ["bleeding.html","oxygen.html","flight.html"]){
+    for(const file of ["shock.html","oxygen.html","flight.html"]){
       await page.goto(pathToFileURL(resolve(root,"docs",file)).href);
       const charts=page.locator(".physiology-chart svg");chartCount+=await charts.count();
       for(const chart of await charts.all()){
@@ -243,7 +243,7 @@ try {
       assert.deepEqual(await group.locator(".peak-time").allTextContents(),["5s","30s"]);
     }
     assert.equal(await page.locator(".drug .dn:visible").count(),1);
-    await page.goto(pathToFileURL(resolve(root,"docs/bleeding.html")).href);
+    await page.goto(pathToFileURL(resolve(root,"docs/shock.html")).href);
     const definition=page.locator('.gl[data-t="afterload"]').first();
     assert(await definition.count()>0,"Afterload is missing its definition");
     await definition.focus();await definition.press("Enter");
@@ -256,12 +256,14 @@ try {
     assert.equal(await page.locator(".nerd-stats .physiology-chart .chart-readout").count(),2);
     assert.equal(await page.locator('.nerd-stats .physiology-chart input[type="range"]').count(),2);
     assert.equal(await page.locator("a .gl,button .gl,summary .gl,svg .gl").count(),0,"Glossary links nested in controls");
+    await page.goto(pathToFileURL(resolve(root,"docs/bleeding.html")).href);
     const placement = page.locator("table.t").filter({hasText: "Apply AAJT-S (Zone 3 REBOA)"});
     assert.equal(await placement.count(),1,"AAJT-S site controls must be present");
-    assert.match(await page.locator("#hypothermia-amp-active-rewarming-hpmk").textContent(), /\bHPMK-I\b/);
-    assert.equal(await page.locator('main .game-action').filter({hasText:/^Prep HPMK$/}).count(),1,"Preserve the B456 action label");
     assert(await placement.locator("td,th").evaluateAll(cells=>cells.every(el=>el.scrollWidth<=el.clientWidth+1)), "Tourniquet and coverage labels must fit");
-    await page.goto(pathToFileURL(resolve(root,"docs/access.html")).href);
+    await page.goto(pathToFileURL(resolve(root,"docs/warming.html")).href);
+    assert.match(await page.locator("#hypothermia-amp-active-rewarming-hpmk").textContent(), /\bHPMK-I\b/);
+    assert.equal(await page.locator('section.sec:has(#hypothermia-amp-active-rewarming-hpmk) .game-action').filter({hasText:/^Prep HPMK$/}).count(),1,"Preserve the B456 action label");
+    await page.goto(pathToFileURL(resolve(root,"docs/infusions.html")).href);
     const concentrations=await page.locator("[data-concentration-mg]").evaluateAll(cells=>cells.map(el=>({actual:+el.dataset.concentrationMg,text:el.textContent,title:el.title})));
     assert.equal(concentrations.length,15);
     for(const c of concentrations){const unit=c.text.includes("mcg")?1000:1;const shown=Number(c.text.match(/[\d.]+/)[0]);assert(shown+1e-9>=c.actual*unit);assert(shown-c.actual*unit<.010001);assert(c.title.includes("Unrounded"));}

@@ -55,7 +55,7 @@ def render_card(key):
         for row in routes:
             route, dose, peak = (escape(row[k]) for k in ("route", "dose", "peak"))
             if 'guide' in row:
-                route = f'<a href="access.html#infusion-risk-{escape(row["guide"])}">{route}</a>'
+                route = f'<a href="infusions.html#infusion-risk-{escape(row["guide"])}">{route}</a>'
             volume = (f' <small class="med-volume" translate="no">{escape(row["volume"])}</small>'
                       if "volume" in row else '')
             locked = ' translate="no"' if re.fullmatch(r'[\d.]+(?:mg|g|mcg|U)(?:/kg)?', dose) else ''

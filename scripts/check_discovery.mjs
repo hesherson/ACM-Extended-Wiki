@@ -19,7 +19,7 @@ try {
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
   await visit('index.html');
   const links = page.locator('#panel-start-here .task-link');
-  assert.equal(await links.count(),6);
+  assert.equal(await links.count(),7);
   for (const [width,height] of [[320,568],[390,844],[820,800],[980,780],[1024,768],[1200,800],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await fits();
@@ -27,7 +27,7 @@ try {
     const photos = page.locator('#panel-start-here .start-photos');
     if (await photos.isVisible()) {
       await links.first().focus();
-      await links.nth(4).hover();
+      await links.nth(5).hover();
       assert.equal(await photos.locator('[data-preview]:visible').getAttribute('data-preview'),'cpr');
       await links.nth(1).focus();
       assert.equal(await photos.locator('[data-preview]:visible').getAttribute('data-preview'),'bandages');
@@ -58,7 +58,11 @@ try {
     'settings.html#opt-cpr-stamina-rate':['CPR stamina drain'],
     'settings.html#medication-options':['CPR settings'],
     'descriptors.html#fracture-inspection':['broken arm','broken leg','fractured arm','my arm is broken'],
-    'airway.html#quick-assessment':["patient isn't breathing",'what do I do if my patient is not breathing?'],
+    'access.html':['vascular access'],
+    'chest.html':['chest injury','chest wounds'],
+    'breathing.html#chest-examination':['listen to lungs','auscultate chest'],
+    'airway.html#quick-assessment':['check airway','airway blocked','open the airway'],
+    'breathing.html#breathing-assessment':["patient isn't breathing",'what do I do if my patient is not breathing?'],
     'troubleshooting.html#pressure-dropping':['blood pressure keeps dropping','low BP'],
     'troubleshooting.html#iv-no-flow':["IV isn't working",'iv not running'],
     'troubleshooting.html#ventway-alarms':['Ventilator keeps alarming','ventilator beeping'],
@@ -81,9 +85,9 @@ try {
   await page.locator('#panel-symptoms').waitFor();
   await page.locator('#tab-start-here').click();
   await links.first().click();
-  for (let i=1; i<=6; i++) {
+  for (let i=1; i<=7; i++) {
     const lesson = page.locator('.lesson-nav:visible');
-    assert.equal((await lesson.locator('bdi').textContent()).trim(),i+' / 6');
+    assert.equal((await lesson.locator('bdi').textContent()).trim(),i+' / 7');
     await fits();
     await lesson.locator('a[rel="next"]').click();
   }

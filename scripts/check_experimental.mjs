@@ -8,44 +8,129 @@ const base = pathToFileURL(resolve(import.meta.dirname,'../docs/index.html'));
 const labels = JSON.parse(readFileSync(new URL('../src/locales/zone.json',import.meta.url),'utf8'));
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 const errors = [];
+const regular = '.library:not(.experiment-list)';
+const experiments = '.experiment-list';
+const topics = '.topic-bar:not(.experiment-bar)';
+
+// Observe the actual switch animation, including the departing menu, which
+// is detached by the time the replacement menu finishes unfolding.
+async function switchMode(page, activate, on) {
+  const motion = await page.evaluate(() => {
+    const running = new Map();
+    function observe() {
+      for (const a of document.getAnimations()) {
+        if (a.id.startsWith('zone-')) running.set(a.id,a);
+      }
+      window.observeSwitch = requestAnimationFrame(observe);
+    }
+    window.switchMotion = running;
+    observe();
+    return matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  });
+  await activate();
+  await page.locator(on ? experiments : regular).waitFor();
+  await page.locator('button.zone-link[aria-pressed="' + on + '"]').waitFor();
+  const seen = await page.evaluate(async () => {
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+    await frame();
+    await frame();
+    await Promise.all(document.getAnimations().filter(a => a.id.startsWith('zone-')).map(a => a.finished.catch(() => {})));
+    await frame();
+    cancelAnimationFrame(window.observeSwitch);
+    return [...window.switchMotion.values()].map(a => ({
+      id:a.id, duration:a.effect.getTiming().duration,
+      frames:a.effect.getKeyframes().map(f => f.height || f.clipPath || f.transform)
+    }));
+  });
+  if (!motion) {
+    assert.deepEqual(seen, [], 'Reduced motion skips the wipe and menu animations');
+    return;
+  }
+  for (const id of ['zone-wipe','zone-fold','zone-unfold']) {
+    const animation = seen.find(a => a.id === id);
+    assert(animation && animation.duration > 0, id + ' must animate on ' + (on ? 'entry' : 'exit'));
+    assert(new Set(animation.frames).size > 1, id + ' needs a visible change');
+    if (id === 'zone-wipe') {
+      const [rest,collapsed] = on ? animation.frames : animation.frames.toReversed();
+      assert(parseFloat(rest) > 0 && parseFloat(collapsed) === 0, 'Wipe shortcuts up on entry and restore on exit');
+    }
+  }
+}
+
 try {
   for (const width of [1440,390]) {
     const mobile = width < 820;
-    const p = await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+    const p = await browser.newPage({viewport:{width,height:844},hasTouch:mobile,reducedMotion:'no-preference'});
     p.on('pageerror', e => errors.push(e.message));
-    p.setDefaultTimeout(6000);
+    p.setDefaultTimeout(6500);
     const visit = async path => {
       await p.goto(new URL(path,base).href);
       await p.evaluate(() => window.WikiLanguage.ready);
       await p.waitForSelector('html:not([data-preparing])');
     };
-    const openNav = async () => { if (mobile) await p.locator('#navBtn').click(); };
-    const enabled = () => p.evaluate(() => document.documentElement.classList.contains('experimental'));
+    const activate = el => mobile ? el.tap() : el.click();
+    const drawer = p.locator('#navBtn');
+    const openNav = async () => {
+      if (mobile && await drawer.getAttribute('aria-expanded') === 'false') {
+        await activate(drawer);
+        await p.locator('.side').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
+      }
+    };
     const toggle = p.locator('button.zone-link');
     const zone = p.locator('#experimental-zone');
-    const search = p.locator('#q');
-    const header = p.locator('.zone-mast');
-    const expectMode = async on => {
-      assert.equal(await enabled(),on);
+    const library = p.locator(regular);
+    const list = p.locator(experiments);
+    const home = p.locator('.shortcuts a[href="index.html"]');
+    const expectMode = async (on, open = false) => {
+      assert.equal(await p.evaluate(() => document.documentElement.classList.contains('experimental')),on);
       assert.equal(await toggle.getAttribute('aria-pressed'),String(on));
       assert.equal(await p.locator('.zone-tools button').count(),1);
-      if (mobile) assert.equal(await p.locator('#navBtn').getAttribute('aria-expanded'),'false');
+      assert.equal(await p.locator('.zone-close, #exitZone').count(),0,'Use the same switch to exit');
+      if (mobile) assert.equal(await drawer.getAttribute('aria-expanded'),String(open));
+      if (mobile && !open) return;
+      assert.equal(await library.isVisible(),!on);
+      assert.equal(await p.locator(topics).isVisible(),!on);
+      assert.equal(await p.locator('.shortcuts').isVisible(),!on);
+      assert.equal(await list.isVisible(),on);
+      assert.equal(await p.locator('.experiment-bar').isVisible(),on);
+      if (on) assert.equal(await p.locator('.experiment-bar strong').textContent(),'Ongoing Experiments');
     };
-    const visible = async tab => {
-      const selected = p.locator('.zone-tabs [aria-current="true"]');
-      assert.equal(await selected.getAttribute('href'), '#'+tab);
-      assert(await p.locator('#'+tab).locator('..').locator('..').isVisible());
+    const preview = async (tab, anchor = tab) => {
+      await p.locator('.zone-tabs [aria-current="true"][href="#' + tab + '"]').waitFor();
+      assert(await zone.locator('section[aria-labelledby="' + tab + '"]').isVisible());
       assert.equal(await zone.locator('section:visible').count(),1);
-      await p.waitForFunction(mobile=>{
-        const y = document.querySelector('.zone-mast').getBoundingClientRect().top;
-        return y >= (mobile ? 58 : 7) && y < (mobile ? 113 : 60);
-      },mobile);
+      if (tab === 'efast') {
+        assert.equal(await p.locator('.start-page:visible,.home-guides:visible,#q:visible').count(),0,
+          'The simulator needs its own reading area');
+      }
+      await p.waitForFunction(({mobile,tab,anchor}) => {
+        if (mobile && anchor === 'efast') {
+          const tabs = document.querySelector('.zone-tabs').getBoundingClientRect();
+          return Math.abs(tabs.top-7) <= 1 && tabs.bottom <= 58;
+        }
+        const el = anchor === tab ? document.querySelector('.zone-head') : document.getElementById(anchor);
+        const rect = el?.getBoundingClientRect();
+        return rect && rect.top >= (mobile ? 58 : 7) && rect.top < (anchor === tab ? (mobile ? 113 : 60) : innerHeight - 15);
+      },{mobile,tab,anchor});
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     };
+    const selectExperiment = async (tab, anchor = tab) => {
+      await openNav();
+      const link = list.locator('a[href="index.html#'+anchor+'"]');
+      const group = list.locator('.nav-topic').filter({has:p.locator('a[href="index.html#'+tab+'"]')});
+      if (!await group.evaluate(el => el.open)) await activate(group.locator('summary'));
+      assert(await group.locator('a[href="index.html#'+anchor+'"]').isVisible());
+      await activate(link);
+      await p.waitForURL(url => url.hash === '#'+anchor && url.pathname === base.pathname);
+      await preview(tab,anchor);
+      await expectMode(true);
+    };
+
     await visit('index.html');
     await expectMode(false);
     assert(!await zone.isVisible());
-    assert.equal(await p.evaluate(() => typeof window.USRender), 'undefined');
+    assert.equal(await p.locator('.efast-guide iframe[src]').count(),0);
+    const search = p.locator('#q');
     for (const [query,anchor] of [['torso zones','torso-zones'],['eFAST','efast'],['ultrasound','efast']]) {
       await search.fill(query);
       await p.locator('#qr a').first().waitFor();
@@ -53,56 +138,101 @@ try {
     }
     await search.press('Escape');
     await openNav();
-    await toggle.click();
-    await header.waitFor();
-    await expectMode(true);
-    await visible('torso-zones');
-    await openNav();
-    await toggle.click();
-    await expectMode(false);
+    const homeY = (await home.boundingBox()).y;
+    await switchMode(p, () => activate(toggle), true);
+    await expectMode(true,true);
+    assert(Math.abs((await toggle.boundingBox()).y-homeY) <= 2, 'The switch should take the former Home position');
+    assert.equal(await list.locator('.nav-topic > summary').count(),2);
+    await preview('torso-zones');
+    await switchMode(p, () => activate(toggle), false);
+    await expectMode(false,true);
+    assert(Math.abs((await home.boundingBox()).y-homeY) <= 2);
     assert(!await zone.isVisible());
     assert.equal(new URL(p.url()).hash,'');
-    await openNav();
-    await toggle.click();
-    await visible('torso-zones');
-    await p.locator('.zone-tabs [href="#efast"]').click();
-    await p.locator('.efast-guide').waitFor();
-    await visible('efast');
-    await p.goBack();
-    await p.locator('.tz-guide').waitFor();
-    await visible('torso-zones');
+
+    // The guide, active skill, independently expanded topics and sidebar
+    // scroll position all survive switching modes in place.
     await visit('airway.html#tube-depth');
-    await expectMode(true);
+    await p.evaluate(() => scrollBy({top:83,behavior:'instant'}));
+    await openNav();
+    const bleeding = library.locator('.nav-topic:has(.guide-row a[href="bleeding.html"])');
+    await activate(bleeding.locator('summary'));
+    await activate(bleeding.locator('.guide-row button').first());
+    const savedState = () => library.evaluate((el,mobile) => ({
+      scroll:(mobile ? el.closest('.side') : el).scrollTop,
+      groups:[...el.querySelectorAll('details[open] summary')].map(node => node.textContent),
+      branches:[...el.querySelectorAll('[aria-expanded=true]')].map(node => node.getAttribute('aria-controls')),
+      active:el.querySelector('.skill-links .on')?.hash
+    }),mobile);
+    await library.evaluate(async (el,mobile) => {
+      await Promise.all(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity)
+        .map(a => a.finished.catch(() => {})));
+      (mobile ? el.closest('.side') : el).scrollTop = 110;
+    },mobile);
+    const before = await savedState();
+    assert(before.groups.length >= 2 && before.scroll > 0 && before.active === '#tube-depth');
+    const reader = await p.evaluate(() => [location.href,scrollY]);
+    await switchMode(p, () => toggle.press('Enter'), true);
+    await expectMode(true,true);
+    assert.deepEqual(await p.evaluate(() => [location.href,scrollY]),reader,'Entering from a guide must not move the reader');
     assert(await p.evaluate(() => getComputedStyle(document.documentElement,'::before').backgroundImage.includes('repeating-linear-gradient')));
+    for (const group of await list.locator('.nav-topic').all()) {
+      if (!await group.evaluate(el => el.open)) await activate(group.locator('summary'));
+    }
+    assert.equal(await list.locator('.nav-topic[open]').count(),2);
+    await switchMode(p, () => activate(toggle), false);
+    await expectMode(false,true);
+    assert.deepEqual(await savedState(),before,'Restore the original topic tree and reading position');
+    assert.deepEqual(await p.evaluate(() => [location.href,scrollY]),reader);
+    await p.emulateMedia({reducedMotion:'reduce'});
+    const returnY = await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve(scrollY))));
+    await switchMode(p, () => activate(toggle), true);
+    await selectExperiment('torso-zones');
+    await activate(p.locator('.zone-tabs [href="#efast"]'));
+    await preview('efast');
+    await p.goBack();
+    await preview('torso-zones');
+    await selectExperiment('torso-zones','wound-locations');
+    await selectExperiment('torso-zones','why-the-side-matters');
+    await selectExperiment('efast');
+    await selectExperiment('efast','efast-controls');
+
     await openNav();
-    await p.locator('.shortcuts a[href="index.html#experimental-zone"]').click();
-    await visible('torso-zones');
-    await visit('airway.html#tube-depth');
-    await openNav();
-    await p.locator('#nightBtn').click();
-    await toggle.click();
+    await activate(toggle);
+    await p.waitForURL(reader[0]);
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await p.waitForFunction(y => Math.abs(scrollY-y) <= 1, returnY);
     await expectMode(false);
+    await openNav();
+    assert.deepEqual(await savedState(),before,'Reopening the sidebar after a preview must preserve the guide tree and scroll');
+    await switchMode(p, () => activate(toggle), true);
+    await p.reload();
+    await expectMode(true);
+    await openNav();
+    await p.keyboard.press('Escape');
+    await expectMode(true);
+    await openNav();
+    await activate(p.locator('#nightBtn'));
+    await switchMode(p, () => activate(toggle), false);
+    await expectMode(false,true);
     assert(await p.evaluate(() => document.documentElement.classList.contains('night')));
     assert.equal(new URL(p.url()).hash,'#tube-depth');
-    assert.equal(await p.locator('.shortcuts a[href="index.html"]').count(),1);
     await visit('index.html');
     await expectMode(false);
+    assert(await search.isVisible() && await p.locator('.home-guides').isVisible());
     await visit('index.html#efast');
-    await visible('efast');
-    await p.locator('.zone-close').click();
-    await expectMode(false);
+    await preview('efast');
+    await openNav();
+    await switchMode(p, () => activate(toggle), false);
+    await expectMode(false,true);
     assert(!await zone.isVisible());
     assert.equal(new URL(p.url()).hash,'');
     assert.equal(await p.evaluate(()=>scrollY),0);
-    await visit('airway.html#tube-depth');
-    await openNav();
-    await toggle.press('Enter');
-    await visible('torso-zones');
-    await expectMode(true);
-    console.log('Experimental previews, search, history, night mode and sidebar toggle passed at '+width+'px');
+    console.log('Experimental switch, motion, topic restoration and deep links passed at '+width+'px');
     await p.close();
   }
-  const phone = await browser.newPage({viewport:{width:320,height:720},reducedMotion:'reduce'});
+
+  const phone = await browser.newPage({viewport:{width:320,height:720},hasTouch:true,reducedMotion:'reduce'});
   phone.on('pageerror', e => errors.push(e.message));
   await phone.goto(base.href);
   const languages = await phone.locator('[data-language-picker] .language-list button').evaluateAll(nodes=>nodes.map(b=>b.dataset.language));
@@ -112,11 +242,16 @@ try {
     await phone.evaluate(()=>window.WikiLanguage.ready);
     assert.equal(await phone.locator('.zone-mast h2').textContent(),labels['Experimental Zone'][i]);
     assert.equal(await phone.locator('.zone-tabs a span').first().textContent(),labels['Torso zones'][i]);
+    await phone.locator('#navBtn').tap();
+    assert.equal(await phone.locator('.experiment-bar strong').textContent(),labels['Ongoing Experiments'][i]);
+    assert.equal(await phone.locator('.experiment-list .nav-topic summary').count(),2);
+    assert(await phone.locator('.experiment-list').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await phone.keyboard.press('Escape');
     for (const fragment of ['#torso-zones','#efast']) {
-      await phone.locator('.zone-tabs a[href="'+fragment+'"]').click();
+      await phone.locator('.zone-tabs a[href="'+fragment+'"]').tap();
       await phone.waitForSelector('.zone-tabs [aria-current="true"][href="'+fragment+'"]');
-      const extra = await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
-      assert.equal(extra,0,lang+' '+fragment+' overflow');
+      if (fragment === '#efast') assert.equal(await phone.locator('.start-page:visible,.home-guides:visible,#q:visible').count(),0);
+      assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,lang+' '+fragment+' overflow');
     }
   }
   assert.deepEqual(errors,[]);

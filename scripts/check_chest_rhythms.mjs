@@ -80,7 +80,7 @@ try {
   const start = new Date('2026-09-14T12:00:00Z');
   await motion.clock.install({ time: start });
   await motion.clock.pauseAt(new Date(start.getTime() + 1000));
-  await visit(motion, 'airway.html');
+  await visit(motion, 'chest.html');
   const demo = motion.locator('[data-chest-seal-demo]');
   const toggle = demo.locator('[data-seal-toggle]');
   const replay = demo.locator('[data-seal-replay]');
@@ -145,8 +145,9 @@ try {
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   monitor(page);
-  await visit(page, 'airway.html');
+  await visit(page, 'breathing.html');
   await checkTraceScale(page, '[data-capno-wave]', 1);
+  await visit(page, 'chest.html');
   assert(await page.locator('[data-seal-toggle]').isDisabled(), 'Reduced motion must prevent automatic playback');
   assert(await page.locator('[data-seal-replay]').isDisabled());
   await page.locator('[data-seal-position]').fill('5');
@@ -224,7 +225,7 @@ try {
   await checkStaticStrips(noJS);
   await checkTraceScale(noJS, '.rhythm-ecg', rhythmNames.length, [375, 1440]);
   assert.equal(await noJS.locator('.rhythm-inspector:visible').count(), 0);
-  await visit(noJS, 'airway.html');
+  await visit(noJS, 'chest.html');
   assert(await noJS.locator('[data-seal-image="0"]').isVisible());
   assert.equal(await noJS.locator('[data-seal-controls]:visible').count(), 0);
   assert.match(await noJS.locator('.seal-instructions').textContent(), /five notches/);

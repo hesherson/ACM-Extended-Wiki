@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 
 const root = resolve(import.meta.dirname, '..');
-const url = process.argv[2] || pathToFileURL(resolve(root, 'docs/iv-sets.html')).href;
+const url = process.argv[2] || pathToFileURL(resolve(root, 'docs/blood.html')).href;
 const {files} = JSON.parse(readFileSync(resolve(root, 'src/game-sources.json'), 'utf8'));
 const macros = files['addons/main/script_macros.hpp'];
 const lookup = files['addons/circulation/functions/fnc_isBloodTypeCompatible.sqf'];

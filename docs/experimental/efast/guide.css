@@ -1,12 +1,17 @@
-/* On narrow screens the native scan stays pinned above its own scrollable
-   controls. Reserve the full space before either script or artwork loads. */
-#experimental-zone .efast-guide {min-width:0}
-.efast-stage {height:max(32rem,var(--scan-height,calc(100dvh - 10rem)));background:var(--page-bg)}
-.efast-stage iframe {display:block;width:100%;height:100%;border:0;max-width:none}
+#experimental-zone .efast-guide {min-width:0;min-height:0}
+#experimental-zone .efast-stage {
+  min-height:0;
+  height:var(--scan-height,calc(100dvh - 10rem));
+  background:var(--page-bg);
+}
+.efast-stage iframe {display:block;width:100%;height:100%;border:0;max-width:none;opacity:0}
+.efast-stage iframe.ready {opacity:1}
+@media(prefers-reduced-motion:no-preference) {
+  .efast-stage iframe.ready {transition:opacity .16s ease}
+}
 .efast-guide .procedure-facts {margin:1.6rem auto 0;max-width:65rem}
+html.scan-view .efast-guide .procedure-facts,
+html.scan-help #experimental-zone .efast-stage {display:none}
 html.scan-expanded,html.scan-expanded body {overflow:hidden}
 html.scan-expanded #experimental-zone {z-index:13000}
 html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;width:100vw;z-index:1}
-@media screen and (max-height:575px) and (orientation:landscape) {
-  .efast-stage {height:max(18rem,calc(100dvh - 4rem))}
-}

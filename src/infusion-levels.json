@@ -69,7 +69,7 @@
       "medication": "Amiodarone",
       "meaning": "The 1 to 2.5 mg/L band is a debug reference. Fast infusion hypotension reads the eased mg/min rate, while cumulative exposure and active medication burden have separate rhythm and overdose gates.",
       "modeNote": "The syringe suggests 300 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 600 s.",
-      "modeHref": "access.html#slow-push-amiodarone",
+      "modeHref": "infusions.html#slow-push-amiodarone",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 600,
       "initialHalfLifeSec": 600,
@@ -124,7 +124,7 @@
       "medication": "Epinephrine",
       "meaning": "The debug concentration is for display only. Heart rate and pressor effects read admitted delivery and native effect, while arrhythmia gates also depend on rhythm, pulse, rate and sustained exposure.",
       "modeNote": "Measured epinephrine pushes use a separate pressure effect.",
-      "modeHref": "access.html#slow-medication-pushes"
+      "modeHref": "infusions.html#slow-medication-pushes"
     },
     {
       "model": "exponential-proxy",
@@ -156,7 +156,7 @@
       "medication": "Norepinephrine",
       "meaning": "The estimated level does not show the volume limit. Below 5.1 L, pressure support fades linearly to zero at 3.6 L.",
       "modeNote": "The syringe suggests 60 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 60 s.",
-      "modeHref": "access.html#slow-push-norepinephrine",
+      "modeHref": "infusions.html#slow-push-norepinephrine",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 60
     },
@@ -239,7 +239,7 @@
         }
       ],
       "modeNote": "The syringe suggests 60 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 120 s.",
-      "modeHref": "access.html#slow-push-lidocaine",
+      "modeHref": "infusions.html#slow-push-lidocaine",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 120
     },
@@ -273,7 +273,7 @@
       "medication": "Ketamine",
       "meaning": "The debug concentration does not determine hypnosis. Sedation reads active native ketamine effect normalized to an induction reference, plus the effects of other hypnotics and opioid adjuncts.",
       "modeNote": "The syringe suggests 30 s. A blank timer gives 3 s. Earlier doses still contribute to sedation.",
-      "modeHref": "access.html#slow-push-ketamine",
+      "modeHref": "infusions.html#slow-push-ketamine",
       "hardcorePushDefaultSeconds": 30
     },
     {
@@ -336,7 +336,7 @@
       "medication": "Fentanyl",
       "meaning": "Opioid effects add together. Active naloxone also blunts a new opioid dose. Check breathing and pain relief.",
       "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
-      "modeHref": "access.html#slow-push-fentanyl",
+      "modeHref": "infusions.html#slow-push-fentanyl",
       "hardcorePushDefaultSeconds": 30
     },
     {
@@ -369,7 +369,7 @@
       "medication": "Morphine",
       "meaning": "Opioid effects add together. Active naloxone also blunts a new opioid dose. Check breathing and pain relief.",
       "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
-      "modeHref": "access.html#slow-push-morphine",
+      "modeHref": "infusions.html#slow-push-morphine",
       "hardcorePushDefaultSeconds": 60
     },
     {
@@ -402,7 +402,7 @@
       "medication": "Midazolam",
       "meaning": "IV and IM doses add to the same exposure. Excess midazolam can stop spontaneous breathing. Check ventilation and pressure.",
       "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
-      "modeHref": "access.html#slow-push-midazolam",
+      "modeHref": "infusions.html#slow-push-midazolam",
       "hardcorePushDefaultSeconds": 60
     },
     {
@@ -502,7 +502,7 @@
       "sharedAccumulator": "elemental-calcium",
       "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized calcium replacement state. Both calcium salts contribute to the same accumulator. The stronger penalty determines toxicity, whether from rapid delivery or accumulation.",
       "modeNote": "The syringe suggests 300 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 300 s.",
-      "modeHref": "access.html#slow-push-calcium-chloride",
+      "modeHref": "infusions.html#slow-push-calcium-chloride",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 300
     },
@@ -573,7 +573,7 @@
       "sharedAccumulator": "elemental-calcium",
       "meaning": "This is elemental calcium excess above baseline, not measured total serum calcium or the ionized calcium replacement state. Both calcium salts contribute to the same accumulator. The stronger penalty determines toxicity, whether from rapid delivery or accumulation.",
       "modeNote": "The syringe suggests 120 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 180 s.",
-      "modeHref": "access.html#slow-push-calcium-gluconate",
+      "modeHref": "infusions.html#slow-push-calcium-gluconate",
       "hardcorePushDefaultSeconds": 120,
       "normalBolusDriveMinimumSeconds": 180
     },
@@ -642,7 +642,7 @@
         "meaning": "One full propofol native effect contributes one induction equivalent before interactions with other drugs."
       },
       "modeNote": "Rapid Hardcore pushes can further depress breathing and pressure. Overdose and interactions apply in both modes.",
-      "modeHref": "access.html#slow-push-propofol",
+      "modeHref": "infusions.html#slow-push-propofol",
       "hardcorePushDefaultSeconds": 30
     },
     {
@@ -688,7 +688,7 @@
       "medication": "Esmolol",
       "meaning": "The 0.5 to 2 mcg/mL band is a configured debug reference; concentration above 2 drives additional bradycardia and pressure loss, reaching full depth at 5. Native rhythm control remains separate. Prior admitted doses change the starting level.",
       "modeNote": "The syringe suggests 60 s. A blank timer gives 3 s. With Hardcore off, the game calculates push rate effects over at least 60 s.",
-      "modeHref": "access.html#slow-push-esmolol",
+      "modeHref": "infusions.html#slow-push-esmolol",
       "hardcorePushDefaultSeconds": 60,
       "normalBolusDriveMinimumSeconds": 60
     },
@@ -743,7 +743,7 @@
         "offsetSec": 35
       },
       "modeNote": "Only the premixed bag is available. Both modes use actual infusion flow.",
-      "modeHref": "access.html#slow-push-magnesium",
+      "modeHref": "infusions.html#slow-push-magnesium",
       "hardcorePushDefaultSeconds": 300,
       "normalBolusDriveMinimumSeconds": 300
     },

@@ -1,4 +1,5 @@
 {
+  "About the experiment": ["Zum Experiment","Sobre el experimento","À propos de l’expérience","L’esperimento","Over het experiment","O eksperymencie","Sobre o experimento","Deney hakkında","Об эксперименте","Про експеримент","عن التجربة","实验简介","実験について","실험 소개"],
   "Experimental Zone": [
     "Experimentelle Zone",
     "Zona experimental",
@@ -47,22 +48,6 @@
     "胴体の部位",
     "몸통 부위"
   ],
-  "Exit Experimental Zone": [
-    "Experimentelle Zone verlassen",
-    "Salir de la zona experimental",
-    "Quitter la zone expérimentale",
-    "Esci dalla zona sperimentale",
-    "Experimentele zone verlaten",
-    "Opuść strefę eksperymentalną",
-    "Sair da zona experimental",
-    "Deney alanından çık",
-    "Выйти из зоны экспериментов",
-    "Вийти із зони експериментів",
-    "مغادرة المنطقة التجريبية",
-    "退出实验区",
-    "実験エリアを終了",
-    "실험 구역 나가기"
-  ],
   "eFAST": [
     "eFAST",
     "eFAST",
@@ -78,5 +63,37 @@
     "eFAST",
     "eFAST",
     "eFAST"
+  ],
+  "Ongoing Experiments": [
+    "Laufende Experimente",
+    "Experimentos en curso",
+    "Expériences en cours",
+    "Esperimenti in corso",
+    "Lopende experimenten",
+    "Trwające eksperymenty",
+    "Experimentos em andamento",
+    "Devam eden deneyler",
+    "Текущие эксперименты",
+    "Поточні експерименти",
+    "التجارب الجارية",
+    "进行中的实验",
+    "進行中の実験",
+    "진행 중인 실험"
+  ],
+  "Simulator": [
+    "Simulator",
+    "Simulador",
+    "Simulateur",
+    "Simulatore",
+    "Simulator",
+    "Symulator",
+    "Simulador",
+    "Simülatör",
+    "Симулятор",
+    "Симулятор",
+    "المحاكي",
+    "模拟器",
+    "シミュレーター",
+    "시뮬레이터"
   ]
 }

@@ -4,7 +4,7 @@
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   // Set the palette before the first paint, including shared preview links.
-  const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast)$/.test(location.hash);
+  const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast|#wound-locations|#why-the-side-matters|#efast-controls)$/.test(location.hash);
   let zone = zoneLink;
   try { zone ||= localStorage.getItem('acmeExperimental') === '1'; } catch {}
   root.classList.toggle('experimental', zone);

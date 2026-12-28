@@ -7,7 +7,6 @@
   <meta name="description" content="Move the probe across the chest to see a live eFAST simulation for ACM Extended (Arma 3).">
   <meta name="theme-color" content="#11151a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=10">
   <link rel="stylesheet" href="zone.css">
   <script defer src="usrender.js?v=10"></script>
   <script defer src="simulator.js?v=10"></script>
@@ -34,16 +33,6 @@
     <symbol id="autoIcon" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M8.5 16l3.5-9 3.5 9m-6-2.8h5"/></symbol>
     <symbol id="chevronIcon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
   </svg>
-  <header class="top">
-    <div class="brand">
-      <img src="favicon.svg" width="44" height="44" alt="">
-      <h1>eFAST <span>Ultrasound Simulator</span></h1>
-    </div>
-    <div class="actions">
-      <button id="reset" aria-label="Reset simulator" title="Reset simulator"><svg><use href="#resetIcon"/></svg><span>Reset</span></button>
-      <button id="help" aria-label="Open guide" title="Guide" aria-haspopup="dialog"><svg><use href="#helpIcon"/></svg><span>Guide</span></button>
-    </div>
-  </header>
   <noscript>Enable JavaScript to run the ultrasound simulator.</noscript>
   <main>
     <section id="monitor" aria-label="Ultrasound scan">
@@ -51,6 +40,13 @@
         <div class="toolbar">
           <span id="status" role="status">Live</span>
           <h2 id="where"></h2>
+          <header class="top">
+            <h1 class="sr">eFAST Ultrasound Simulator</h1>
+            <div class="actions">
+              <button id="reset" aria-label="Reset simulator" title="Reset simulator"><svg><use href="#resetIcon"/></svg><span>Reset</span></button>
+              <button id="help" aria-label="Open guide" title="Guide" aria-haspopup="dialog"><svg><use href="#helpIcon"/></svg><span>Guide</span></button>
+            </div>
+          </header>
           <button id="freeze" aria-label="Freeze scan" title="Freeze scan (Space)"><svg><use href="#pauseIcon"/></svg><span>Freeze</span></button>
           <button id="expand" class="square" title="Expand scan (F)" aria-label="Expand scan"><svg><use href="#fullIcon"/></svg></button>
         </div>
@@ -131,51 +127,69 @@
           </div>
         </div>
       </section>
-      <section id="patient" aria-labelledby="patientHeading">
-        <div class="label">
+      <div class="patient-tools">
+        <div class="patient-label">
           <h2 id="patientHeading"><svg><use href="#patientIcon"/></svg>Patient<span id="count" hidden></span></h2>
-          <button id="clear">Reset patient</button>
+          <button id="clear" aria-label="Reset patient" title="Reset patient"><svg><use href="#resetIcon"/></svg><span>Reset patient</span></button>
         </div>
-        <div class="rhythmRow">
-          <label for="rhythm">Rhythm</label>
-          <span class="rhythmSelect"><select id="rhythm" aria-describedby="rhythmNote"></select></span>
-          <button id="showHeart" title="Show the mitral and tricuspid valves">View heart</button>
+        <div class="tabs" role="group" aria-label="Controls">
+          <button type="button" data-tab="probe" aria-controls="probe" aria-pressed="false">Probe</button>
+          <button type="button" data-tab="vitals" aria-controls="vitals" aria-pressed="false">Vitals</button>
+          <button type="button" data-tab="chest" aria-controls="chest" aria-pressed="false">Chest</button>
+          <button type="button" data-tab="lungs" aria-controls="lungs" aria-pressed="false">Lungs</button>
+          <button type="button" data-tab="tubePanel" aria-controls="tubePanel" aria-pressed="false">Tube</button>
         </div>
-        <p id="rhythmNote" hidden></p>
-        <div class="sl"><label for="rr">Breaths</label><input type="range" id="rr" min="0" max="40" step="1" value="16"><output id="rrO" for="rr">16</output></div>
-        <div class="sl"><label id="pulseLabel" for="hr">Pulse</label><input type="range" id="hr" min="0" max="180" step="1" value="78"><output id="hrO" for="hr">78</output></div>
-        <div class="conditions">
+      </div>
+      <section id="patient" aria-labelledby="patientHeading">
+        <div id="vitals">
+          <div class="rhythmRow">
+            <label for="rhythm">Rhythm</label>
+            <span class="rhythmSelect"><select id="rhythm" aria-describedby="rhythmNote"></select></span>
+            <button id="showHeart" title="Show the mitral and tricuspid valves">View heart</button>
+          </div>
+          <p id="rhythmNote" hidden></p>
+          <div class="sl"><label for="rr">Breaths</label><input type="range" id="rr" min="0" max="40" step="1" value="16"><output id="rrO" for="rr">16</output></div>
+          <div class="sl"><label id="pulseLabel" for="hr">Pulse</label><input type="range" id="hr" min="0" max="180" step="1" value="78"><output id="hrO" for="hr">78</output></div>
+          <label class="line"><input type="checkbox" id="arr">Cardiac arrest</label>
+        </div>
+        <div id="chest">
           <div class="laterality"><h3>Chest injuries</h3><span>Right</span><span>Left</span></div>
           <div class="laterality">
             <span>Pneumothorax</span>
             <label><input type="checkbox" id="ptxR" aria-label="Pneumothorax, right"></label>
             <label><input type="checkbox" id="ptxL" aria-label="Pneumothorax, left"></label>
           </div>
-          <div class="sl off" id="ptxRowR"><label for="ptxSR">Air, right</label><input type="range" id="ptxSR" min="5" max="100" step="5" value="45"><output id="ptxOR" for="ptxSR"></output></div>
-          <div class="sl off" id="ptxRowL"><label for="ptxSL">Air, left</label><input type="range" id="ptxSL" min="5" max="100" step="5" value="45"><output id="ptxOL" for="ptxSL"></output></div>
+          <div class="pairSettings">
+            <div class="sl off" id="ptxRowR"><label for="ptxSR">Air, right</label><input type="range" id="ptxSR" min="5" max="100" step="5" value="45"><output id="ptxOR" for="ptxSR"></output></div>
+            <div class="sl off" id="ptxRowL"><label for="ptxSL">Air, left</label><input type="range" id="ptxSL" min="5" max="100" step="5" value="45"><output id="ptxOL" for="ptxSL"></output></div>
+          </div>
           <div class="laterality">
             <span>Hemothorax</span>
             <label><input type="checkbox" id="hemR" aria-label="Hemothorax, right"></label>
             <label><input type="checkbox" id="hemL" aria-label="Hemothorax, left"></label>
           </div>
-          <div class="sl off" id="hemRowR"><label for="hemSR">Blood, right</label><input type="range" id="hemSR" min="0.1" max="1.5" step="0.1" value="0.6"><output id="hemOR" for="hemSR"></output></div>
-          <div class="sl off" id="hemRowL"><label for="hemSL">Blood, left</label><input type="range" id="hemSL" min="0.1" max="1.5" step="0.1" value="0.6"><output id="hemOL" for="hemSL"></output></div>
+          <div class="pairSettings">
+            <div class="sl off" id="hemRowR"><label for="hemSR">Blood, right</label><input type="range" id="hemSR" min="0.1" max="1.5" step="0.1" value="0.6"><output id="hemOR" for="hemSR"></output></div>
+            <div class="sl off" id="hemRowL"><label for="hemSL">Blood, left</label><input type="range" id="hemSL" min="0.1" max="1.5" step="0.1" value="0.6"><output id="hemOL" for="hemSL"></output></div>
+          </div>
           <div id="tension" hidden>
             <label><input type="checkbox" id="ten">Tension</label>
             <span id="shiftText" hidden></span>
             <button id="pressureHeart">View heart</button>
           </div>
         </div>
-        <div class="conditions">
-          <h3>Other conditions</h3>
+        <div id="lungs">
           <div class="tog">
             <label><input type="checkbox" id="blast">Blast lung</label>
             <label><input type="checkbox" id="ards">ARDS</label>
             <label><input type="checkbox" id="asp">Aspiration</label>
             <label><input type="checkbox" id="ovl">Fluid overload</label>
-            <label><input type="checkbox" id="tube" aria-controls="tubeSide">Endotracheal tube</label>
-            <label><input type="checkbox" id="arr">Cardiac arrest</label>
           </div>
+          <div class="sl off" id="blastRow"><label for="blastS">Blast</label><input type="range" id="blastS" min="10" max="100" step="5" value="50"><output id="blastO" for="blastS"></output></div>
+          <div class="sl off" id="ovlRow"><label for="ovlS">Overload</label><input type="range" id="ovlS" min="0.5" max="6" step="0.5" value="3"><output id="ovlO" for="ovlS"></output></div>
+        </div>
+        <div id="tubePanel">
+          <label class="line"><input type="checkbox" id="tube" aria-controls="tubeSide">Endotracheal tube</label>
           <div id="tubeSide" hidden>
             <div class="tubeRow">
               <span id="tubeLabel">Tube tip</span>
@@ -195,8 +209,6 @@
               <button id="viewNeck" type="button">View neck</button>
             </div>
           </div>
-          <div class="sl off" id="blastRow"><label for="blastS">Blast</label><input type="range" id="blastS" min="10" max="100" step="5" value="50"><output id="blastO" for="blastS"></output></div>
-          <div class="sl off" id="ovlRow"><label for="ovlS">Overload</label><input type="range" id="ovlS" min="0.5" max="6" step="0.5" value="3"><output id="ovlO" for="ovlS"></output></div>
         </div>
       </section>
     </aside>

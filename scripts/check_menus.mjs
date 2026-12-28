@@ -34,7 +34,7 @@ try {
       assert.equal(await page.locator('#sbList [data-a]').first().getAttribute('data-a'),id);
       assert(await page.locator('main .tp-guide').first().isVisible());
     }
-    await open('airway.html#bvm-controls');
+    await open('breathing.html#bvm-controls');
     assert.deepEqual(await page.locator('.breath-inputs dt .mouse-key').allTextContents(),['LMB','RMB','MMB']);
     assert.equal(await page.locator('.breath-inputs dt svg').count(),3);
     const anchor=page.locator('#bvm-controls');

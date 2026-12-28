@@ -236,7 +236,7 @@
     {
       "title": "HPMK-I",
       "use": "Insulates and warms the casualty to slow heat loss and help clotting.",
-      "guide": "bleeding.html#hypothermia-amp-active-rewarming-hpmk",
+      "guide": "warming.html#hypothermia-amp-active-rewarming-hpmk",
       "tags": "hypothermia warming blanket",
       "variants": [
         {
@@ -454,7 +454,7 @@
     {
       "title": "Pocket BVM",
       "use": "Delivers one breath per squeeze. The stored mask unfolds on first use.",
-      "guide": "airway.html#bvm-controls",
+      "guide": "breathing.html#bvm-controls",
       "tags": "bag valve mask ventilation bag valve mask",
       "variants": [
         {
@@ -491,7 +491,7 @@
     {
       "title": "Bag Valve Mask",
       "use": "Provides manual breaths in missions that still issue the original mask.",
-      "guide": "airway.html#bvm-controls",
+      "guide": "breathing.html#bvm-controls",
       "tags": "BVM",
       "variants": [
         {
@@ -512,7 +512,7 @@
     {
       "title": "Nonrebreather Mask",
       "use": "Supplies oxygen from a tank while the casualty breathes on their own.",
-      "guide": "airway.html#nrb-mask",
+      "guide": "breathing.html#nrb-mask",
       "tags": "NRB",
       "variants": [
         {
@@ -532,7 +532,7 @@
     {
       "title": "Oxygen Tank",
       "use": "Supplies oxygen to a mask, BVM or Ventway.",
-      "guide": "airway.html#oxygen-tubing",
+      "guide": "breathing.html#oxygen-tubing",
       "tags": "cylinder",
       "variants": [
         {
@@ -567,7 +567,7 @@
     {
       "title": "Empty Oxygen Tank",
       "use": "An empty cylinder supplies no oxygen. Replace it to restore flow.",
-      "guide": "airway.html#oxygen-tubing",
+      "guide": "breathing.html#oxygen-tubing",
       "variants": [
         {
           "key": "ACME_OxygenTank_255_Empty",
@@ -650,7 +650,7 @@
     {
       "title": "Chest Seal",
       "use": "Covers a hole in the chest wall to stop air entering through the wound.",
-      "guide": "airway.html#chest-seal",
+      "guide": "chest.html#chest-seal",
       "variants": [
         {
           "key": "ACME_ChestSeal",
@@ -671,7 +671,7 @@
     {
       "title": "NCD Kit",
       "use": "Vents trapped air from the selected side of the chest through a needle.",
-      "guide": "airway.html#needle-decompression",
+      "guide": "chest.html#needle-decompression",
       "tags": "needle decompression pneumothorax",
       "variants": [
         {
@@ -692,7 +692,7 @@
     {
       "title": "NAR SPEAR",
       "use": "Releases trapped air through a needle placed in the chest procedure window.",
-      "guide": "airway.html#needle-decompression",
+      "guide": "chest.html#needle-decompression",
       "tags": "NCD pneumothorax",
       "variants": [
         {
@@ -710,7 +710,7 @@
     {
       "title": "Thoracostomy Kit",
       "use": "Opens the chest wall to release trapped air and allow chest tube placement.",
-      "guide": "airway.html#thoracostomy",
+      "guide": "chest.html#thoracostomy",
       "variants": [
         {
           "key": "ACME_ThoracostomyKit",
@@ -729,7 +729,7 @@
     {
       "title": "Chest Tube Kit",
       "use": "Drains air and blood through an existing thoracostomy.",
-      "guide": "airway.html#chest-tube",
+      "guide": "chest.html#chest-tube",
       "tags": "hemothorax pneumothorax",
       "variants": [
         {
@@ -751,7 +751,7 @@
     {
       "title": "Stethoscope",
       "use": "Lets you listen to the heart and compare breath sounds in each lung.",
-      "guide": "airway.html#chest-examination",
+      "guide": "breathing.html#chest-examination",
       "tags": "auscultation",
       "variants": [
         {
@@ -830,7 +830,7 @@
     {
       "title": "EMMA Capnograph",
       "use": "Measures exhaled CO₂ and breathing rate at the airway.",
-      "guide": "airway.html#capnography-explorer",
+      "guide": "breathing.html#capnography-explorer",
       "tags": "capnography etco2",
       "variants": [
         {
@@ -1684,7 +1684,7 @@
     {
       "title": "Stored Whole Blood",
       "use": "Compatible blood replaces lost volume and red cells as soon as it enters circulation.",
-      "guide": "iv-sets.html#choose-blood",
+      "guide": "blood.html#choose-blood",
       "tags": "transfusion blood type packed blood bag blood bag whole blood",
       "variants": [
         {
@@ -1948,7 +1948,7 @@
     {
       "title": "Field Blood Transfusion Kit",
       "use": "Collects blood from a donor for a fresh transfusion.",
-      "guide": "iv-sets.html#fresh-collection",
+      "guide": "blood.html#fresh-collection",
       "tags": "FBTK draw blood donation kit",
       "variants": [
         {
@@ -2008,7 +2008,7 @@
     {
       "title": "Spoiled Blood",
       "use": "Blood that expired or lost refrigeration. Discard it.",
-      "guide": "iv-sets.html#cold-chain",
+      "guide": "blood.html#cold-chain",
       "variants": [
         {
           "key": "ACME_SpoiledBlood",
@@ -2052,7 +2052,7 @@
     {
       "title": "1U Blood Cooler",
       "use": "Keeps up to 500 mL of blood cold during transport.",
-      "guide": "iv-sets.html#cold-chain",
+      "guide": "blood.html#cold-chain",
       "variants": [
         {
           "key": "ACME_BloodCooler_CSWB1U",
@@ -2075,7 +2075,7 @@
     {
       "title": "2U Blood Cooler",
       "use": "Keeps up to 1000 mL of blood cold during transport.",
-      "guide": "iv-sets.html#cold-chain",
+      "guide": "blood.html#cold-chain",
       "variants": [
         {
           "key": "ACME_BloodCooler_CSWB2U",
@@ -2098,7 +2098,7 @@
     {
       "title": "4U Blood Cooler",
       "use": "Keeps up to 2000 mL of blood cold during transport.",
-      "guide": "iv-sets.html#cold-chain",
+      "guide": "blood.html#cold-chain",
       "variants": [
         {
           "key": "ACME_BloodCooler_CSWB4U",
@@ -2139,7 +2139,7 @@
     {
       "title": "Empty Syringe",
       "use": "Draws a measured dose for injection or mixing.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "infusions.html#preparing-and-flushing-medication",
       "tags": "narc box",
       "variants": [
         {
@@ -2200,7 +2200,7 @@
     {
       "title": "Prepared Syringe",
       "use": "Stores a measured dose for later use.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "infusions.html#preparing-and-flushing-medication",
       "tags": "narc box",
       "variants": [
         {
@@ -2241,7 +2241,7 @@
     {
       "title": "1 mL Drawn Syringe",
       "use": "Holds up to 1 mL drawn from a vial.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "infusions.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
         {
@@ -2442,7 +2442,7 @@
     {
       "title": "3 mL Drawn Syringe",
       "use": "Holds up to 3 mL drawn from a vial.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "infusions.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
         {
@@ -2643,7 +2643,7 @@
     {
       "title": "5 mL Drawn Syringe",
       "use": "Holds up to 5 mL drawn from a vial.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "infusions.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
         {
@@ -2844,7 +2844,7 @@
     {
       "title": "10 mL Drawn Syringe",
       "use": "Holds up to 10 mL drawn from a vial.",
-      "guide": "access.html#preparing-and-flushing-medication",
+      "guide": "infusions.html#preparing-and-flushing-medication",
       "tags": "narc box filled",
       "variants": [
         {
@@ -3230,7 +3230,7 @@
     {
       "title": "Dimercaprol Ampule",
       "use": "Reduces Lewisite buildup if a mission supplies the ampule.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "variants": [
         {
           "key": "ACME_Ampule_Dimercaprol",
@@ -4128,7 +4128,7 @@
     {
       "title": "CBRN Suit",
       "use": "Covers exposed skin in a contaminated area. Wear a respirator for breathing protection.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "variants": [
         {
           "key": "U_C_CBRN_Suit_01_Blue_F",
@@ -4145,7 +4145,7 @@
     {
       "title": "Air Purifying Respirator",
       "use": "Filters contaminated air while a working filter is fitted.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "tags": "gas mask",
       "variants": [
         {
@@ -4163,7 +4163,7 @@
     {
       "title": "Gas Mask Filter",
       "use": "Restores gas mask protection when the old filter runs out.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "variants": [
         {
           "key": "ACME_GasMaskFilter",
@@ -4181,7 +4181,7 @@
     {
       "title": "Chemical Detector",
       "use": "Warns of chemical exposure when switched on.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "variants": [
         {
           "key": "ChemicalDetector_01_watch_F",
@@ -4198,7 +4198,7 @@
     {
       "title": "CS Grenade",
       "use": "Releases tear gas that irritates the eyes and airway.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "variants": [
         {
           "key": "ACME_Grenade_CS",
@@ -4214,7 +4214,7 @@
     {
       "title": "CS Grenade Shell",
       "use": "Carries tear gas for a compatible grenade launcher.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "tags": "40 mm",
       "variants": [
         {
@@ -4231,7 +4231,7 @@
     {
       "title": "CS Mortar Shells",
       "use": "Carries eight rounds that create a tear gas cloud on impact.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "tags": "chemical payload",
       "variants": [
         {
@@ -4248,7 +4248,7 @@
     {
       "title": "Chlorine Mortar Shells",
       "use": "Carries eight rounds that create a chlorine cloud on impact.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "tags": "chemical payload",
       "variants": [
         {
@@ -4265,7 +4265,7 @@
     {
       "title": "Lewisite Mortar Shells",
       "use": "Carries eight rounds that create a lewisite cloud on impact.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "tags": "chemical payload",
       "variants": [
         {
@@ -4282,7 +4282,7 @@
     {
       "title": "Sarin Mortar Shells",
       "use": "Carries eight rounds that create a sarin cloud on impact.",
-      "guide": "injuries.html#cbrn",
+      "guide": "cbrn.html#cbrn",
       "tags": "chemical payload",
       "variants": [
         {

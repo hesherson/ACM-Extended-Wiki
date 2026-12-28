@@ -63,7 +63,7 @@
   const fromPage = href => directQuestions.find(t => t.href === href);
   const prompts = [...new Set([
     examples[0], fromPage('medications.html#d-fentanyl'), fromPage('access.html#iv-step-12'),
-    fromPage('monitors.html#records'), fromPage('iv-sets.html#cold-chain'), examples[1],
+    fromPage('monitors.html#records'), fromPage('blood.html#cold-chain'), examples[1],
     fromPage('monitors.html#tempus-pro'), examples[2], fromPage('ventilator.html#start-and-reassess'),
     examples[3], fromPage('medications.html#d-tranexamic-acid-txa'), examples[4], ...directQuestions,
     ...tasks.filter(t => t.ask.length < 16)

@@ -119,7 +119,7 @@ try {
 
   // Keep the English structure and each original control on the same step.
   // Checking the nodes also detects replacing multiple li elements with one.
-  for (const file of ['bleeding.html','airway.html']) {
+  for (const file of ['bleeding.html','airway.html','breathing.html','chest.html']) {
     await page.goto(new URL(file,base).href);
     await ready();
     const selector = 'main .fact-list > li,main ol.steps > li,main .procedure-facts > :is(dt,dd),main .game-action,main .mouse-key';
@@ -139,7 +139,7 @@ try {
         return '';
       },{structure,selector});
       assert.equal(issue,'',file + ' ' + code + ' ' + issue);
-      if (file === 'airway.html' && code === 'es') {
+      if (file === 'chest.html' && code === 'es') {
         const slider = page.locator('[data-seal-position]');
         await slider.evaluate(el => {
           el.value = '5';
@@ -148,8 +148,8 @@ try {
         assert.match(await slider.getAttribute('aria-valuetext'), /aire/);
         assert.match(await page.locator('[data-seal-caption]').textContent(), /aire/);
       }
-      if (file === 'airway.html' && ['pl','pt'].includes(code)) {
-        const heading = page.locator('main #chest-seal');
+      if (file === 'chest.html' && ['pl','pt'].includes(code)) {
+        const heading = page.locator('main #chest-seals-and-thoracostomy');
         assert.equal((await heading.textContent()).trim(),
           code === 'pl' ? 'Opatrunek okluzyjny na klatkę piersiową' : 'Selo torácico');
       }
@@ -176,7 +176,7 @@ try {
     assert.deepEqual(await rows.allTextContents(),originalRows);
     await structure.dispose();
   }
-  await page.goto(new URL('access.html',base).href);
+  await page.goto(new URL('infusions.html',base).href);
   await ready();
   for (const code of [...languages.filter(c => c !== 'en-US'),'en-US']) {
     await select(code);

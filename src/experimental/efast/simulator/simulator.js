@@ -66,7 +66,7 @@
       list.append(block);
     }
     if (!items.length) return () => {};
-    // A body-level popup escapes the scrolling patient panel and its container.
+    // Keep the options outside the patient panel so the entire list fits.
     document.body.append(list);
     select.after(button);
     label.htmlFor = button.id;
@@ -95,35 +95,24 @@
       const x = vv?.offsetLeft || 0, y = vv?.offsetTop || 0;
       const width = vv?.width || document.documentElement.clientWidth;
       const height = vv?.height || window.innerHeight;
-      const above = r.top - y - 14, below = height + y - r.bottom - 14;
-      const up = above > below;
-      const wide = width >= 760 && Math.max(above,below)<456;
-      list.classList.toggle('twoColumns',wide);
-      const w = Math.min(width - 16, wide ? 494 : Math.max(276, r.width));
-      list.style.width = w + 'px';
-      list.style.maxHeight = Math.min(520, Math.max(0, up ? above : below)) + 'px';
-      list.style.left = Math.max(x + 8, Math.min(wide?r.right-w:r.left, x + width - w - 8)) + 'px';
-      list.style.top = (up ? r.top - 6 - list.offsetHeight : r.bottom + 6) + 'px';
+      const w = list.offsetWidth, h = list.offsetHeight;
+      const top = r.top - y > h + 12 ? r.top - 5 - h : r.bottom + 5;
+      list.style.left = clamp(r.right - w, x + 4, x + width - w - 4) + 'px';
+      list.style.top = clamp(top, y + 4, y + height - h - 4) + 'px';
     }
-    function highlight(index, opening = false) {
+    function highlight(index) {
       items[active]?.classList.remove('isCurrent');
       active = Math.max(0, Math.min(items.length - 1, index));
       const item = items[active];
       item.classList.add('isCurrent');
       button.setAttribute('aria-activedescendant', item.id);
-      const group = item.parentElement;
-      const top = opening || item === group.children[1] ? group.offsetTop : item.offsetTop;
-      const bottom = item.offsetTop + item.offsetHeight + 8;
-      if (opening) list.scrollTop = bottom <= list.clientHeight ? 0 : Math.max(0, top - 8);
-      else if (top < list.scrollTop) list.scrollTop = Math.max(0, top - 8);
-      if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
     }
     function open() {
       button.focus({preventScroll:true});
       list.hidden = false;
       button.setAttribute('aria-expanded', 'true');
       place();
-      highlight(items.findIndex(i => i.dataset.value === select.value), true);
+      highlight(items.findIndex(i => i.dataset.value === select.value));
     }
     button.onclick = () => list.hidden ? open() : close();
     button.addEventListener('keydown', e => {
@@ -203,10 +192,7 @@
     setPsi(90);
   }
   $('rhythm').onchange = e => setRhythm(e.target.value);
-  $('showHeart').onclick = () => {
-    viewHeart();
-    if (matchMedia('(max-width:760px)').matches) document.querySelector('.reading').scrollIntoView({block:'start'});
-  };
+  $('showHeart').onclick = viewHeart;
   // Depth is measured from the carina in this model, not from the teeth.
   // The diagram retains the distal tip even when the neck slice only
   // intersects the shaft. Its distances come from the patient's tube model.
@@ -318,21 +304,13 @@
     if(probePick==='curved') document.querySelector('[data-p=auto]').click();
     jumpTo(...POINTS[5]);
     if(angle!==90)setPsi(angle);
-    if(matchMedia('(max-width:760px)').matches)(st.tubeOn?$('tubeBar'):document.querySelector('.reading')).scrollIntoView({block:'start'});
   }
   function openTubeExample(angle=90) {
     $('tube').checked=true;
     $('tipDepth').value=U.airway.defaultTip;
     readConds();
     showNeck(angle);
-    revealTube();
-  }
-  function revealTube() {
-    const panel=$('patient');
-    if(panel.scrollHeight>panel.clientHeight) {
-      const below=$('tubeSide').getBoundingClientRect().bottom-panel.getBoundingClientRect().bottom;
-      if(below>0) panel.scrollTop+=below+8;
-    }
+    document.querySelector('[data-tab=tubePanel]').click();
   }
   $('viewNeck').onclick=()=>showNeck();
   $('tipDepth').oninput=()=>readConds();
@@ -809,14 +787,6 @@
       if(input.id==='tube' && input.checked) {
         showNeck(0);
       }
-      // Reveal newly available settings inside the patient area only.
-      const row = {ptxR:'ptxRowR', ptxL:'ptxRowL', hemR:'hemRowR', hemL:'hemRowL',
-        tube:'tubeSide', blast:'blastRow', ovl:'ovlRow'}[input.id];
-      const panel = $('patient');
-      if (input.checked && row && panel.scrollHeight > panel.clientHeight) {
-        const below = $(row).getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
-        if (below > 0) panel.scrollTop += below + 8;
-      }
     });
   });
   ['ptxSR', 'ptxSL', 'hemSR', 'hemSL', 'blastS', 'ovlS'].forEach(function (id) { $(id).addEventListener('input', readConds); });
@@ -868,8 +838,6 @@
     document.querySelector('[data-p=auto]').click();
     document.querySelector('[data-m=b]').click();
     document.querySelector('.reading').open = true;
-    document.querySelector('aside').scrollTop = 0;
-    $('patient').scrollTop = 0;
     setPsi(0);
     resetPatient();
   };
@@ -1047,7 +1015,7 @@
 
   // ---------------------------------------------------------------- screen
   var scr = $('scr'), sc = scr.getContext('2d'), SW = scr.width, SH = scr.height, stage = $('stage');
-  function fit() { var s = Math.max(120, Math.floor(Math.min(stage.clientWidth, stage.clientHeight)) - 2); overlay.style.width = overlay.style.height = scr.style.width = scr.style.height = s + 'px'; }
+  function fit() { var s = Math.max(0, Math.floor(Math.min(stage.clientWidth, stage.clientHeight)) - 2); overlay.style.width = overlay.style.height = scr.style.width = scr.style.height = s + 'px'; }
   window.addEventListener('resize', fit);
   if (window.ResizeObserver) {
     new ResizeObserver(fit).observe(stage);

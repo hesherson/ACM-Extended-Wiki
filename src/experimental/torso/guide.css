@@ -1,6 +1,6 @@
 /* The front view always faces the reader, including in Arabic. */
 .tz-guide {container-type:inline-size;color:var(--text)}
-#experimental-zone .tz-guide .tz-intro {max-width:78ch;margin:0 0 1.35rem}
+#experimental-zone .tz-guide .tz-intro {max-width:78ch;margin:0 0 1.35rem;text-wrap:pretty}
 .tz-preview {
   display:grid;gap:clamp(1.25rem,3.6cqi,2.3rem);
   grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr);

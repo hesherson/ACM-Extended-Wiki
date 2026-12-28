@@ -35,7 +35,7 @@ from responsive_tables import responsive_tables
 from route_lists import stack_route_lists
 from print_reference import render_print_reference
 from med_cards import compact_med_cards
-from handbook import sidebar_outline, MEDICATIONS, connect_lessons, contents, library, medication_index
+from handbook import next_guide, sidebar_outline, MEDICATIONS, connect_lessons, contents, library, medication_index
 from stats import render_stats
 from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
@@ -47,7 +47,7 @@ OUT = os.path.join(ROOT, "docs")
 
 VERSION = "1.5.0.1 (B456)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
-REVIEWED = {"troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
+REVIEWED = {"breathing", "chest", "warming", "shock", "blood", "infusions", "drip", "cbrn", "troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
 # The directory in handbook.py determines reading order.
@@ -55,8 +55,8 @@ PAGES = [
     ("index", "index.html", "Home", "Quick reference"),
     ("medications", "medications.html", "Medications", "Quick reference"),
     ("quick-reference", "quick-reference.html", "Charts", "Quick reference"),
-    ("access", "access.html", "IV access & infusions", "Quick reference"),
-    ("iv-sets", "iv-sets.html", "IV sets & blood storage", "Quick reference"),
+    ("access", "access.html", "IV and IO access", "Quick reference"),
+    ("iv-sets", "iv-sets.html", "IV sets", "Quick reference"),
     ("fluids", "fluids.html", "IV fluids", "Quick reference"),
     ("descriptors", "descriptors.html", "Exam findings", "Quick reference"),
     ("glossary", "glossary.html", "Glossary", "Quick reference"),
@@ -66,9 +66,17 @@ PAGES = [
     ("monitors", "monitors.html", "Tempus & LifePak", "Systems"),
     ("injuries", "injuries.html", "Burns, infection & eye injuries", "Systems"),
     ("ventilator", "ventilator.html", "Ventway Sparrow", "Systems"),
-    ("airway", "airway.html", "Airway and chest", "Systems"),
+    ("airway", "airway.html", "Airway management", "Systems"),
+    ("breathing", "breathing.html", "Breathing assessment and support", "Systems"),
+    ("chest", "chest.html", "Chest injuries", "Systems"),
+    ("warming", "warming.html", "Warming and recovery", "Systems"),
+    ("shock", "shock.html", "Blood loss and shock", "Systems"),
+    ("blood", "blood.html", "Blood storage and transfusion", "Systems"),
+    ("infusions", "infusions.html", "Syringes and infusions", "Systems"),
+    ("drip", "drip.html", "Fluids and drip rates", "Systems"),
+    ("cbrn", "cbrn.html", "CBRN", "Systems"),
     ("oxygen", "oxygen.html", "Oxygen delivery", "Systems"),
-    ("bleeding", "bleeding.html", "Bleeding and shock", "Systems"),
+    ("bleeding", "bleeding.html", "Bleeding control", "Systems"),
     ("clotting", "clotting.html", "Clotting", "Systems"),
     ("circulation", "circulation.html", "Cardiac rhythms", "Systems"),
     ("tbi", "tbi.html", "Traumatic brain injury", "Systems"),
@@ -81,10 +89,10 @@ PAGES = [
     ("zeus", "zeus.html", "Zeus modules", "Reference"),
     ("debug", "debug.html", "Debug menu", "Reference"),
     ("ov_intro", "ov_intro.html", "How systems connect", "Further reference"),
-    ("ov_bleeding", "ov_bleeding.html", "Bleeding and resuscitation", "Further reference"),
+    ("ov_bleeding", "ov_bleeding.html", "CPR", "Further reference"),
     ("ov_oxygen", "ov_oxygen.html", "Check oxygen readings", "Further reference"),
     ("ov_circ", "ov_circ.html", "Rhythm treatment", "Further reference"),
-    ("ov_chest", "ov_chest.html", "Breathing support", "Further reference"),
+    ("ov_chest", "ov_chest.html", "Choosing ventilation support", "Further reference"),
     ("ov_tbi", "ov_tbi.html", "Head injury assessment", "Further reference"),
     ("ov_access", "ov_access.html", "Calculate flow", "Further reference"),
 ]
@@ -94,13 +102,13 @@ PREVIOUS_LABELS = {
     "descriptors": "Clinical descriptors",
     "monitors": "Tempus Pro, Tempus LS & LifePak",
     "injuries": "Burns, infection & eyes",
-    "airway": "Airway & Breathing",
+    "airway": "Airway assessment adjuncts suction",
     "oxygen": "Oxygen Delivery (DO2)",
-    "bleeding": "Hemorrhage & Shock",
+    "bleeding": "Hemorrhage bleeding control",
     "obtunded": "Obtunded states Confusion and obtundation",
     "menu": "Medical menu & controls",
     "settings": "Settings reference",
-    "ov_bleeding": "Bleeding & resuscitation",
+    "ov_bleeding": "Cardiopulmonary resuscitation",
     "ov_oxygen": "Oxygen readings",
     "ov_circ": "Rhythm treatment reference",
     "ov_access": "Flow calculation reference",
@@ -277,7 +285,7 @@ var QUESTIONS={questions};
     if(on){{
       lastFocus=document.activeElement;
       var first=side.querySelector('a,button,input');
-      if(first) first.focus();
+      if(first) first.focus({{preventScroll:true}});
     }}
     else if(lastFocus&&lastFocus.focus){{ lastFocus.focus(); }}
   }}
@@ -542,7 +550,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
@@ -712,13 +720,29 @@ def build():
         raise ValueError("Provide a search prompt and five linked examples for every translation")
     examples = json.dumps(localized, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     home_prompts = f'<script id="localized-prompts" type="application/json">{examples}</script>'
+    # Resolve old guide bookmarks before paint, including offline and translated URLs.
+    with open(os.path.join(SRC, "guide-redirects.json"), encoding="utf-8") as src:
+        redirects = json.load(src)
     outlines = {slug: sidebar_outline(body) for slug, body in bodies.items()}
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
-        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=page_entry, canonical=PUBLIC_URL + fname)
+        entry = page_entry
+        if slug in redirects:
+            targets = {}
+            for target, anchors in redirects[slug].items():
+                for anchor in anchors:
+                    if (f'id="{anchor}"' not in bodies[target] or f'id="{anchor}"' in bodies[slug]
+                            or anchor in targets):
+                        raise ValueError(f"Invalid bookmark move: {slug}#{anchor} to {target}")
+                    targets[anchor] = target + ".html"
+            entry = ("if(location.hash){const moved=" + json.dumps(targets, separators=(",", ":")) +
+                     ";const to=moved[location.hash.slice(1)];if(typeof to==='string')"
+                     "location.replace(to+location.search+location.hash);}\n" + page_entry)
+        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=entry, canonical=PUBLIC_URL + fname)
                 + masthead(slug, outlines) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
+                + next_guide(slug, PAGES)
                 + (home_prompts if slug == "index" else "")
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
         if slug == "index":
@@ -732,8 +756,8 @@ def build():
                 if demo == "efast":
                     page = page.replace("</body>", f'<script src="{folder}/guide.js"></script></body>')
             page = page.replace('<div class="home-guides">', zone + '<div class="home-guides">', 1)
-        if slug in {"index", "items", "iv-sets"}:
-            module = {"index": "home", "items": "items", "iv-sets": "blood-match"}[slug]
+        if slug in {"index", "items", "blood"}:
+            module = {"index": "home", "items": "items", "blood": "blood-match"}[slug]
             with open(os.path.join(SRC, module + ".css"), encoding="utf-8") as style:
                 page = page.replace("</head>", "<style>" + style.read() + "</style></head>", 1)
             with open(os.path.join(SRC, module + ".js"), encoding="utf-8") as script:

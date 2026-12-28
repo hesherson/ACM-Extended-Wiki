@@ -184,7 +184,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'no-preference' });
     const errors = [];
     page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
-    await page.goto(guide('bleeding'));
+    await page.goto(guide('shock'));
     await toggle(page, true, true);
     await checkStats(page, 'stats-blood-loss', 'hemorrhage-delivery');
     await checkStats(page, 'stats-pressure', 'pressure-bleeding');
@@ -214,7 +214,7 @@ try {
       await checkMaster(page, false);
       assert(await page.locator(selector).first().isVisible(), file + ' essential display hidden with stats off');
     }
-    await page.goto(guide('bleeding') + '#stats-pressure');
+    await page.goto(guide('shock') + '#stats-pressure');
     await page.locator('#stats-pressure figure[data-chart="pressure-bleeding"]').waitFor({ state: 'visible' });
     await checkMaster(page, true);
     await checkStats(page, 'stats-pressure', 'pressure-bleeding');

@@ -33,7 +33,7 @@
   html.zone-ready .side .zone-tools {
     display:flex;flex:none;min-width:0;align-items:stretch
   }
-  .side .zone-link,.zone-close {
+  .side .zone-link {
     background:#151612;border:1px solid var(--tape-yellow);color:var(--tape-yellow);
     font:800 1rem/1.08 var(--title-face);text-transform:uppercase;text-decoration:none;
     cursor:pointer;justify-content:center;align-items:center;min-height:2.45rem;
@@ -47,8 +47,7 @@
     content:"";align-self:stretch;flex:0 0 1.45rem;background:var(--tape)
   }
   .side .zone-link:is(:hover,:focus-visible) {background-color:#37301a}
-  .side .zone-link[aria-pressed=true],.zone-close:hover {background-color:var(--tape-yellow);color:#131410;text-decoration:none}
-  .zone-close {display:flex;flex:0 0 2.55rem;padding:0}
+  .side .zone-link[aria-pressed=true] {background-color:var(--tape-yellow);color:#131410;text-decoration:none}
   .side .zone-link[aria-pressed=true]:hover {background-color:#ffe497}
   .experimental #experimental-zone {
     display:block;position:relative;max-width:65rem;min-height:calc(100svh - 2rem);
@@ -75,7 +74,6 @@
      the condensed subtitle. The smaller phone sizes already align. */
   html:not(:lang(ar)) #experimental-zone .zone-mast h2 {text-indent:clamp(-2px,1px - .055em,0px)}
   .zone-warning {color:var(--tape-yellow);flex:none}
-  .zone-close {margin-inline-start:auto;border-color:var(--control-edge);background:var(--panel-bg);color:var(--text)}
   #experimental-zone .zone-tabs {
     display:flex;gap:.42rem;margin:clamp(1rem,3vh,1.8rem) 0 1.1rem;
   }
@@ -103,7 +101,7 @@
 }
 @media screen and (max-width:819px) {
   .side .zone-tools {order:1}
-  .side .zone-link,.zone-close {min-height:44px}
+  .side .zone-link {min-height:44px}
   .experimental #experimental-zone {scroll-margin-top:58px;min-height:calc(100svh - 58px)}
   #experimental-zone>.sec>.sec-head h2 {scroll-margin-top:58px}
   html.experimental::before,html.experimental::after {height:5px}
@@ -125,13 +123,12 @@
   .experimental #experimental-zone {padding-block-start:clamp(1rem,2.4vh,1.65rem)}
   #experimental-zone .zone-head {
     display:flex;align-items:center;gap:1rem;justify-content:space-between;
-    margin-block-end:1rem;padding-inline-end:3.65rem
+    margin-block-end:1rem
   }
   #experimental-zone .zone-mast {gap:.8rem}
   #experimental-zone .zone-mast h2 {font-size:clamp(1.75rem,2.55vw,2.6rem)}
   #experimental-zone .zone-mast p {font-size:.9rem}
   #experimental-zone .zone-warning {width:47px;height:46px}
-  #experimental-zone .zone-close {position:absolute;inset-inline-end:0;top:50%;transform:translateY(-50%);min-width:2.65rem;min-height:46px}
   #experimental-zone .zone-tabs {margin:0}
   #experimental-zone .zone-tabs a {min-width:7rem;white-space:nowrap}
 }
@@ -141,4 +138,86 @@
 }
 @media screen and (max-width:819px) {
   #experimental-zone .efast-stage {margin-inline:calc(-1 * clamp(1rem,4vw,1.75rem) + .6rem)}
+}
+
+/* The switch rides the lower edge of the shortcuts as they retract.
+   Keep the same space above the switch that Home occupied. */
+@media screen {
+  .side .shortcuts[hidden] {display:none}
+  .side .shortcuts {overflow:clip;grid-auto-rows:max-content}
+  .side .zone-link {isolation:isolate;position:relative;overflow:hidden}
+  .side .zone-link span::before {
+    content:"";position:absolute;inset:0;z-index:-1;background:var(--tape-yellow);
+    transform:scaleY(0);transform-origin:bottom
+  }
+  .side .zone-link[aria-pressed=true] {background:#151612;color:#151612}
+  .side .zone-link[aria-pressed=true] span::before {transform:scaleY(1)}
+  .side .zone-link[aria-pressed=true]:hover span::before {background:#ffe497}
+  .side .zone-link::before,.side .zone-link::after {z-index:1}
+  .side .experiment-bar {
+    min-height:3rem;padding-block:.95rem .42rem;gap:.5rem;margin-bottom:0
+  }
+  .experiment-bar strong {overflow-wrap:anywhere}
+  .side .experiment-list .nav-topic>summary {font-weight:650}
+  .side .experiment-list .nav-topic .guide-jumps {margin-inline-start:.3rem}
+  .side .experiment-list .nav-topic .guide-jumps a.on {font-weight:600}
+  .experimental .side:has(.shortcuts[hidden]) .zone-tools {margin-top:var(--zone-space,0px)}
+  .zone-view .main.page-index>:not(#experimental-zone),
+  .zone-view #mSearch,.zone-view .side .tb-wrap {display:none!important}
+  html.zone-view #experimental-zone {margin-bottom:0}
+  html.zone-view :is(#wound-locations,#why-the-side-matters,#efast-controls) {scroll-margin-top:calc(var(--bar) + 1.5rem)}
+  html.scan-view,html.scan-view body {height:100dvh;overflow:hidden;overscroll-behavior:none}
+  html.scan-view .shell {height:100%;min-height:0}
+  html.scan-view body .shell>.main.page-index {
+    min-height:0;margin-block:0;padding-block:0;
+    align-self:start;max-width:116rem;width:100%;
+  }
+  html.scan-view #experimental-zone {min-height:0;padding-bottom:0}
+  .experimental:not(.zone-view) #experimental-zone {display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .side .zone-link span::before {transition:transform .31s cubic-bezier(.24,.74,.23,1)}
+  .side .zone-link[aria-pressed=true]::before,.side .zone-link[aria-pressed=true]::after {
+    animation:tape-advance .54s ease-out both
+  }
+  @keyframes tape-advance {from {background-position-y:2.2rem} to {background-position-y:0}}
+  .experiment-bar strong {animation:zone-lettering .45s ease-out both}
+  @keyframes zone-lettering {from {letter-spacing:.1em;opacity:0} to {opacity:1}}
+}
+
+/* eFAST uses the viewport, including the space normally used by the masthead
+   on small screens. Share one row with the phone's navigation control. */
+@media screen and (max-width:1099px), screen and (max-height:650px) {
+  html.scan-view #experimental-zone .zone-mast {display:none}
+  html.scan-view #experimental-zone .zone-tabs {margin:0;justify-content:center}
+  html.scan-view #experimental-zone .zone-head {margin:0 0 .6rem;display:block}
+  html.scan-view #experimental-zone {padding-top:.85rem}
+}
+@media screen and (max-width:819px) {
+  html.scan-view #mbar {width:3.9rem;background:none;border:none;z-index:80}
+  html.scan-view .mbar-home {display:none}
+  html.scan-view #experimental-zone {padding-top:0}
+  html.scan-view #experimental-zone .zone-head {
+    position:fixed;top:7px;left:4.15rem;right:.65rem;margin:0;
+    display:flex;align-items:center;height:44px
+  }
+  html.scan-view #experimental-zone .zone-tabs {width:100%}
+  html.scan-view #experimental-zone .zone-tabs a {
+    font-size:1rem;line-height:1.05;padding:.22rem;overflow-wrap:anywhere;min-height:44px
+  }
+  html.scan-view #experimental-zone .zone-tabs a:first-child {flex:1.4}
+}
+@media screen and (max-width:440px) {
+  html.scan-view #experimental-zone .zone-tabs svg {display:none}
+  html.scan-view:not(:lang(en)) #experimental-zone .zone-tabs a {font-size:.87rem}
+}
+
+@media screen {
+  html.scan-view .side #statsToggle {display:none}
+}
+@media screen and (min-width:820px) and (max-height:550px) {
+  html.scan-view .side .experiment-bar {min-height:2.15rem;padding-block:.42rem .2rem}
+  html.scan-view .side .zone-link {font-size:.82rem}
+  html.scan-view .side .experiment-list .nav-topic>summary {min-height:2.15rem;padding-block:.4rem}
+  html.scan-view .side .experiment-list .nav-topic .guide-jumps {padding-bottom:0}
 }

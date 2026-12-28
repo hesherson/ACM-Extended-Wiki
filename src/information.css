@@ -196,8 +196,8 @@ body .main .item-actions>.game-action {
   .main .sgrid .s .sv small {display:inline;margin-inline-start:.35em;font:400 .94rem/1.4 Roboto,sans-serif;color:var(--label)}
 }
 @media screen and (max-width:620px) {
-  .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card {display:block}
-  .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card :is(p,.fact-list) {margin:.17rem 0 0 .75rem}
+  .main.page-infusions :is(.push-mode-grid,.push-state-grid) .quick-card {display:block}
+  .main.page-infusions :is(.push-mode-grid,.push-state-grid) .quick-card :is(p,.fact-list) {margin:.17rem 0 0 .75rem}
   .main [data-hardcore-setting] .quick-grid .quick-card {grid-template-columns:2rem minmax(0,1fr);column-gap:.4rem}
 }
 

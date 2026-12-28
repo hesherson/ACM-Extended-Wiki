@@ -41,7 +41,7 @@ try{
   }
   console.log(`Checked ${files.length} pages and expanded table rows at ${width}px`);
  }
- for(const file of ['access.html','medications.html','ventilator.html','quick-reference.html','debug.html','tbi.html','settings.html','accessibility.html','troubleshooting.html']){
+ for(const file of ['access.html','infusions.html','drip.html','medications.html','ventilator.html','quick-reference.html','debug.html','tbi.html','settings.html','accessibility.html','troubleshooting.html']){
   await page.setViewportSize({width:390,height:844});
   await checkExpandedPage(page,file,'must reflow with 200% root text sizing',true);
  }
@@ -70,10 +70,10 @@ try{
  assert.equal(await page.locator('.print-sheet:visible').count(),7);
  if(output){
   await mkdir(output,{recursive:true});
-  for(const file of ['access','medications','quick-reference','tbi']){
+  for(const file of ['access','infusions','medications','quick-reference','tbi']){
    await visit(page,file+'.html');
    if(file==='medications')await selectMedication(page,'d-ketamine');
-   if(file==='access')await page.locator('#full-infusion-list').evaluate(e=>e.scrollIntoView());
+   if(file==='infusions')await page.locator('#full-infusion-list').evaluate(e=>e.scrollIntoView());
    if(file==='medications')await page.locator('#d-ketamine').evaluate(e=>e.scrollIntoView());
    if(file==='tbi')await page.locator('#pressure-and-recovery-gates').evaluate(e=>e.scrollIntoView());
    if(file==='quick-reference')await page.locator('[data-sheet="M1 / 3"]').evaluate(e=>e.scrollIntoView());
@@ -84,8 +84,11 @@ try{
  }
  assert.deepEqual(errors,[],'No page script errors');
  const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:740}});
- await visit(plain,'access.html');assert.deepEqual(await plain.evaluate(overflow),[],'No-JS mobile tables fit');
- assert(await plain.locator('.mobile-column-label:visible').count()>0,'No-JS tables retain labels');
+ for (const file of ['access.html','drip.html','infusions.html']) {
+  await visit(plain,file);
+  assert.deepEqual(await plain.evaluate(overflow),[],file+' No-JS mobile tables fit');
+  if (file !== 'access.html') assert(await plain.locator('.mobile-column-label:visible').count()>0,file+' No-JS tables retain labels');
+ }
  await visit(plain,'quick-reference.html');assert.equal(await plain.locator('.print-sheet').count(),7);
  await plain.emulateMedia({media:'print'});assert.equal(await plain.locator('.print-sheet:visible').count(),7);
  await plain.close();

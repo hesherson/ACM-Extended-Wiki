@@ -1,0 +1,83 @@
+/* Keep the article in normal scroll order. A short section and its Next
+   link share a screen. Longer sections grow to fit their content. */
+@media screen {
+  .main .sec.lesson-step {
+    display:flex;
+    flex-direction:column;
+    min-block-size:calc(100svh - var(--bar) - 3.75rem);
+    margin-block-end:clamp(5rem,12svh,9rem);
+  }
+  /* A single gap between the heading, the instructions and the link.
+     An item with no title already has the section heading's spacing. */
+  .main .lesson-step > .sec-head + .info-body,
+  .main .lesson-step > .sec-head + .item-entry > .info-body:first-child {margin-block-start:0}
+  .main .lesson-step > .info-body:has(+ .lesson-tail) {margin-block-end:0}
+  .main .lesson-step > .item-entry:has(+ .lesson-tail) {padding-block-end:0}
+  .main .lesson-tail {
+    display:flex;
+    flex:1 0 auto;
+    align-items:flex-end;
+    justify-content:center;
+    margin-inline-start:calc(-1 * var(--info-inset));
+    padding-block-start:clamp(1rem,2.1svh,1.75rem);
+  }
+  .main .lesson-tail .lesson-nav:not([hidden]) {
+    max-inline-size:100%;
+    justify-content:center;
+    gap:.4rem 1.25rem;
+    padding:0;
+    margin:0;
+    background:transparent;
+    border:0;
+  }
+  .main .lesson-nav a.lesson-next[rel="next"]::after {content:none}
+  .main .lesson-tail a.lesson-next[href] {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    gap:.14rem .8rem;
+    align-items:center;
+    max-inline-size:min(100%,36rem);
+    min-block-size:44px;
+    margin:0;
+    padding:.64rem 1.1rem;
+    background:var(--panel-bg);
+    color:var(--heading);
+    text-decoration:none;
+    overflow-wrap:anywhere;
+  }
+  .main .lesson-next svg {grid-row:1 / 3;color:var(--accent)}
+  .main .lesson-next[data-next-section] svg {grid-row:1}
+  .main .lesson-tail a.lesson-next[data-next-section] {color:var(--link-ink)}
+  .main .lesson-tail a.lesson-next[href] span {
+    color:var(--link-ink);
+    font:650 .88rem/1.2 var(--label-face);
+    letter-spacing:.055em;
+    text-transform:uppercase;
+  }
+  .main .lesson-next strong {font:600 1.06rem/1.3 Roboto,sans-serif}
+  .main a.lesson-next[href]:is(:hover,:focus-visible) {
+    background-color:var(--active-bg);
+    text-decoration:none;
+  }
+  .main a.lesson-next[href]:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+}
+@media screen and (max-width:819px) {
+  body .shell > .main .lesson-step > .sec-head :is(h2,h3)[id] {
+    scroll-margin-block-start:calc(var(--bar) + .875rem);
+  }
+  html:not(.show-stats) .lesson-step > .info-body > p:has(+ [data-extra-stats]:last-child) {margin-block-end:0}
+  .main .lesson-tail {padding-block-start:.875rem}
+  .main .lesson-tail a.lesson-next[href]:not([data-next-section]) {
+    grid-template-columns:auto auto minmax(0,1fr);
+    column-gap:.6rem;
+    padding-inline:.85rem;
+  }
+  .main .lesson-next svg {grid-row:1}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .main .lesson-next svg {transition:transform .18s ease-out}
+  .main .lesson-next:is(:hover,:focus-visible) svg {transform:translateY(3px)}
+}
+@media print {
+  .lesson-tail {display:none!important}
+}

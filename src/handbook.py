@@ -10,14 +10,15 @@ DIRECTORY = {
     'Assessment': ['menu', 'descriptors', 'obtunded', 'ov_intro'],
     'Bleeding': ['bleeding', 'clotting'],
     'Airway': ['airway'],
-    'Breathing': ['airway#topic-breathing-support', 'airway#topic-chest-injuries', 'ov_chest'],
-    'Circulation': ['ov_bleeding', 'circulation', 'ov_circ'],
-    'Monitors & Ventway': ['monitors', 'ventilator'],
-    'Oxygen': ['oxygen', 'ov_oxygen'],
-    'IV access': ['access', 'ov_access'],
-    'Fluids': ['fluids', 'iv-sets'],
-    'Injuries': ['injuries', 'blast'],
-    'Head injuries': ['tbi', 'ov_tbi'],
+    'Breathing': ['breathing', 'chest', 'ov_chest', 'ventilator', 'ov_oxygen', 'oxygen'],
+    'Circulation': ['shock', 'ov_bleeding', 'circulation', 'ov_circ'],
+    'Hypothermia': ['warming'],
+    'Head injuries': ['ov_tbi', 'tbi'],
+    'Monitoring': ['monitors'],
+    'Vascular access': ['access'],
+    'Fluids and blood': ['fluids', 'blood', 'iv-sets', 'drip', 'ov_access'],
+    'Medication delivery': ['infusions'],
+    'Other injuries': ['injuries', 'blast', 'cbrn'],
     'Transport': ['transport', 'flight'],
     'Setup': ['settings', 'accessibility'],
     'Training': ['zeus', 'debug'],
@@ -52,8 +53,9 @@ def sidebar_outline(body):
 
 def library(current, pages, outlines):
     links = {slug: (file, title) for slug, file, title, _ in pages}
-    entries = {item.partition('#')[0] for items in DIRECTORY.values() for item in items}
-    assert set(links) == set(SHORTCUTS) | entries
+    entries = [slug for group in DIRECTORY.values() for slug in group]
+    assert len(entries) == len(set(entries)), 'Each guide must belong to exactly one topic'
+    assert set(links) == set(SHORTCUTS) | set(entries)
 
     def jumps(slug, marks):
         headings = []
@@ -85,26 +87,19 @@ def library(current, pages, outlines):
                 headings.append('</div>')
         return ''.join(headings)
 
-    def link(entry, label=None):
-        slug, _, chapter = entry.partition('#')
+    def link(slug, label=None):
         file, title = links[slug]
-        active = ' class="on" aria-current="page"' if entry == current else ''
+        active = ' class="on" aria-current="page"' if slug == current else ''
         if slug in SHORTCUTS:
             icon = (f'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" '
                     f'fill="none" stroke="currentColor" stroke-width="1.6"><path d="{ICONS[slug]}"/></svg>')
             return f'<a href="{file}"{active}>{icon}{escape(label)}</a>'
 
         marks = outlines[slug][0]
-        # Split this continuous guide at its actual chapter boundaries.
-        # Existing bookmarks and links from search still use the same file.
-        if slug == 'airway':
-            start = next(i for i, mark in enumerate(marks) if mark[2] == (chapter or 'topic-airway-management'))
-            end = next((i for i in range(start+1, len(marks)) if marks[i][1] == 'group'), len(marks))
-            if chapter:
-                title = 'BVM and EMMA' if chapter == 'topic-breathing-support' else marks[start][3]
-                file += '#' + marks[start+1][2]
-            marks = [(p, 'sec', a, n, e) for p, _, a, n, e in marks[start+1:end]]
-        key = chapter or slug
+        # A single chapter needs no repeated heading in the tree.
+        if marks and marks[0][1] == 'group' and sum(m[1] == 'group' for m in marks) == 1:
+            marks = [(p, 'sec', a, n, e) for p, _, a, n, e in marks[1:]]
+        key = slug
         expanded = 'true' if active else 'false'
         return (f'<div class="guide-branch"><div class="guide-row">'
                 f'<button type="button" aria-labelledby="page-{key}" aria-controls="sections-{key}" '
@@ -188,21 +183,43 @@ def contents(slug, body):
     return '\n'.join(out)
 
 
+def next_guide(slug, pages):
+    """Follow the same sequence as the topic tree, distinguishing group boundaries."""
+    order = [(section, guide) for section, group in DIRECTORY.items() for guide in group]
+    for (current, guide), (section, target) in zip(order, order[1:]):
+        if guide != slug:
+            continue
+        _, file, title, _ = next(page for page in pages if page[0] == target)
+        boundary = ''
+        if section != current:
+            boundary = f' data-next-section="{escape(section)}"'
+            title = 'Continue on to ' + section
+        return (f'<a id="next-guide" class="guide-forward" hidden href="{file}"'
+                f'{boundary}>{escape(title)}</a>')
+    return ''
+
+
 def connect_lessons(pages):
     """Use the home list as the single source of the reading order."""
     lessons = re.findall(r'<a href="([^"]+\.html\?learn=1#\S+?)" data-scene="[^"]+" class="task-link">'
                          r'<img [^>]+><strong>([^<]+)</strong>', pages['index'])
     if not lessons or len(lessons) != len({link for link, _ in lessons}) or pages['index'].count('?learn=1#') != 2 * len(lessons):
         raise ValueError("Start here needs a distinct destination for each lesson")
+    section_of = {slug: section for section, entries in DIRECTORY.items() for slug in entries}
     for i, (link, _) in enumerate(lessons):
         slug, anchor = link.split('.html?learn=1#')
         body = pages[slug]
         pos = body.index('</section>', body.index(f'id="{anchor}"'))
         href, label = (lessons[i + 1] if i + 1 < len(lessons) else
                        ('index.html#quick-reference', 'Procedures'))
+        section = section_of.get(href.partition('.html')[0])
+        boundary, prefix = '', '<span>Next</span> '
+        if section and section != section_of[slug]:
+            boundary = f' data-next-section="{escape(section)}"'
+            prefix, label = '', 'Continue on to ' + escape(section)
         links = (
             '<nav class="lesson-nav" hidden><a href="index.html#start-here"><span>Start here</span>'
             f' <bdi>{i + 1} / {len(lessons)}</bdi></a>'
-            f'<a href="{href}" rel="next"><span>Next</span> <strong>{label}</strong></a></nav>'
+            f'<a href="{href}" rel="next"{boundary}>{prefix}<strong>{label}</strong></a></nav>'
         )
         pages[slug] = body[:pos] + links + body[pos:]

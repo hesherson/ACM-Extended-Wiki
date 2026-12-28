@@ -57,7 +57,7 @@ def render_print_reference():
                   '<b>IN</b> intranasal · <b>INH</b> inhaled · <b>PO</b> oral · <b>BUC</b> buccal '
                   '<ul class="fact-list"><li><b>Game reference only. Check the selected dose and route.</b></li> '
                   '<li>Weight examples use 83 kg.</li> '
-                  '<li>Check <a href="access.html#slow-medication-pushes">Hardcore push timing</a>, breathing and pressure before repeating.</li></ul></div>')
+                  '<li>Check <a href="infusions.html#slow-medication-pushes">Hardcore push timing</a>, breathing and pressure before repeating.</li></ul></div>')
         content = legend + table(['Medication','Use','Route','Stock / concentration','Game reference / action','Key cautions'], rows, [12,15,7,14,26,26], 'medication-print-table')
         if group['id'] == 'adjuncts':
             content += ('<div class="print-note"><b>Dedicated osmotherapy pushes</b> '
@@ -65,7 +65,7 @@ def render_print_reference():
                         '<li>Mannitol 20%, 50 g push item: about 0.8 mmHg ICP reduction, no sodium rise.</li> '
                         '<li>Both complete in 6 s and share the sodium ceiling gate; 160 mEq/L by default, 155 with Hardcore TBI.</li></ul></div>')
         footer = ('Read the <a href="medications.html">full medication cards</a> and '
-                  '<a href="access.html#infusion-dose-ranges">infusion rate / accumulation limits</a>. '
+                  '<a href="infusions.html#infusion-dose-ranges">infusion rate / accumulation limits</a>. '
                   'HR = heart rate; BP = blood pressure; AT = atrial tachycardia; RVR = rapid ventricular response.')
         medication_sheets.append(sheet(group['title'], f'M{index} / 3', compact_units(content), footer))
     out.append(pack('medications','Medication chart','Select any of the 32 medication names to open its full card.', ''.join(medication_sheets)))

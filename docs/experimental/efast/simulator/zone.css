@@ -1,14 +1,14 @@
-/* Keep the native two column work area, probe geometry, tools and scan
-   in the same proportions as the standalone site. Only the chrome changes. */
+@import url("style.css?v=10") layer(standalone);
+
 :root {
   --bg:#171817;--surface:#20211f;--recess:#141513;--line:#41433c;
   --text:#f5f4ef;--ink:#dadad3;--dim:#b8b9b0;--amber:#ffd04c;
   scrollbar-color:#656658 var(--bg);
 }
 .top {border-bottom:0}
-.brand img {filter:hue-rotate(11deg) saturate(1.12)}
+
 #cap {color:var(--ink)}
-#probe, #patient {scrollbar-width:thin}
+
 #probe,#rhythmList,.mapArea,dialog {background:var(--recess)}
 #patient,.toolbar,.reading,.top {background:var(--surface)}
 #help,.rotate button,.actions button:not(#reset),#monitor,aside,#rhythmButton {border-color:var(--line)}
@@ -20,11 +20,247 @@
   --text:#e88372;--ink:#cf7065;--dim:#c3756d;--amber:#cd8b38;--live:#df8b4a
 }
 :root.night :is(#stage,.mapArea) {filter:brightness(.75) sepia(.3)}
-@media(min-width:681px) and (min-height:561px) {
-  main {height:calc(100dvh - var(--bar));padding-inline:0;padding-bottom:0}
-  #probe {min-height:0}
+
+/* The iframe is the viewport. Both the scan and the active controls
+   must fit in it, including when several injuries are enabled. */
+html,body {height:100%;overflow:clip;overscroll-behavior:none;scroll-padding:0}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,37vw,540px);
+  grid-template-rows:minmax(0,1fr);height:100%;max-width:1740px;
+  align-items:stretch;padding:0;gap:clamp(8px,1vw,16px)
 }
-@media(max-width:680px){
-  .top {padding-inline:var(--space)}
-  main {padding-inline:0}
+#monitor:not(.expanded) {display:flex;position:relative;top:auto;height:auto;min-height:0}
+#monitor {container:scan / inline-size}
+.display {position:static;height:auto;flex:1;min-height:0;border:0}
+.toolbar {min-height:48px;height:auto;padding:6px 10px;gap:6px}
+.top {height:auto;padding:0;flex:none}
+.actions {gap:6px}
+.toolbar button {min-height:36px;padding-inline:9px}
+.toolbar button.square {padding:0}
+.expanded .top {display:none}
+#where {font-size:1rem;margin-left:6px;padding-left:12px}
+#tubeBar {margin:0;gap:8px;padding:6px 10px}
+#tubeDiagram {width:clamp(90px,20cqi,150px)}
+.reading {max-height:none;overflow:visible;padding:12px 16px;margin:0;border:0;background:var(--surface)}
+.reading summary {font-size:1.08rem}
+#cap {font-size:1rem;margin:4px 12px 0 34px;line-height:1.35}
+@container scan (max-width:710px) {
+  .toolbar button span {display:none}
+  .toolbar button {width:36px;padding:0}
+}
+@container scan (max-width:475px) {
+  .toolbar {gap:3px;padding:3px 5px;min-height:41px}
+  .actions {gap:3px}
+  .toolbar button {min-height:32px;width:32px}
+  .toolbar svg {width:18px}
+  #where {font:550 .95rem/1.1 "Roboto Condensed",sans-serif;margin-left:0;padding:0;border:0}
+  #status {font-size:0;gap:0;margin-inline:3px}
+  .reading {padding:8px}
+  .reading summary {font:550 1rem/1.15 "Roboto Condensed",sans-serif;gap:7px}
+  #cap {font-size:.92rem;margin:4px 0 0;line-height:1.24}
+  #tubeBar {padding:2px 6px;gap:6px}
+  .tubeDescription {line-height:1.1}
+  .tubeDescription strong {font-size:.93rem}
+  .tubeDescription span {font-size:.85rem}
+  .tubeActions {flex-direction:column;gap:0;font-size:.86rem}
+  .tubeActions label,#viewTube {min-height:28px}
+}
+
+aside {
+  --pad:clamp(10px,1.4vw,21px);--row:clamp(30px,3.8vh,42px);
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto clamp(270px,39vh,350px);
+  overflow:visible;min-height:0;min-width:0
+}
+#probe {
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(115px,32%,166px);
+  gap:10px;min-width:0;min-height:0;max-height:none;overflow:visible;
+  padding:var(--pad);border:0
+}
+.mapBox {min-height:0;gap:4px}
+.mapArea {min-height:0}
+.mapKey,.hint {font-size:.85rem;gap:2px 8px;line-height:1.2}
+.controls {display:flex;flex-direction:column;gap:6px;justify-content:space-evenly}
+.controls > div {display:block}
+.controls h2,.controls h3,.controls .label {display:flex;font-size:1rem;margin:0 0 4px}
+.controls .label {flex-direction:row;align-items:center}
+.pseg {flex-direction:column}
+.segment button {min-height:var(--row);padding:0 5px}
+.segment button svg {display:block}
+.rotate {gap:5px}
+.rotate button.square {min-height:var(--row);width:29px}
+.patient-tools {display:grid;gap:8px;padding:var(--pad) var(--pad) 0}
+.patient-label {display:flex;align-items:center;justify-content:space-between}
+#clear svg {display:none}
+.tabs {display:flex;gap:3px;background:var(--recess);padding:3px}
+.tabs button {
+  flex:1;min-width:0;min-height:var(--row);padding:0 3px;
+  font:550 1rem/1.1 "Roboto Condensed",sans-serif
+}
+.tabs button[aria-pressed=true] {color:#211d0c;background:var(--amber)}
+aside:not(.compact) [data-tab=probe] {display:none}
+#patient {min-width:0;min-height:0;overflow:visible;padding:12px var(--pad)}
+#rhythmNote {margin:3px 0;line-height:1.2}
+.rhythmRow {grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:5px}
+.rhythmRow label {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.rhythmSelect,#showHeart {grid-area:auto}
+.sl {min-height:var(--row);gap:8px;grid-template-columns:4.65rem minmax(0,1fr) 3.7rem}
+input[type=range] {height:var(--row)}
+.line {display:flex;align-items:center;gap:8px;min-height:var(--row)}
+.laterality {grid-template-columns:minmax(0,1fr) 20% 20%}
+.laterality h3 {font-size:1rem}
+.pairSettings {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pairSettings .sl {grid-template-columns:1fr auto;gap:0 4px;line-height:1.15;min-width:0}
+.pairSettings input {grid-row:2;grid-column:1/-1}
+.pairSettings output {line-height:1.1}
+.pairSettings .sl:only-child,.pairSettings .sl:not(.off):has(+.off),
+.pairSettings .off + .sl {grid-column:1/-1}
+#tension {gap:3px 7px;flex-wrap:nowrap}
+#shiftText {line-height:1.1}
+#pressureHeart {flex:none}
+.tog {margin:0 0 4px;gap:6px}
+.tog label {gap:6px}
+#tubeSide {padding:8px;margin:4px 0}
+.tubeRow {flex-wrap:nowrap}
+.tubeChoices label {padding-inline:8px}
+#depthRow {grid-template-columns:3rem minmax(0,1fr) max-content;gap:4px}
+#tipDepth {grid-area:auto}
+#tubeNote {font-size:.92rem;line-height:1.2}
+.tubeRow.tubeInfo {gap:5px}
+
+/* Small screens use one controls pane. The same map and sliders stay
+   mounted when the user switches tabs. */
+aside.compact {
+  --pad:8px;--row:clamp(30px,4.7vh,39px);
+  grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)
+}
+.compact .patient-tools {grid-row:1;padding:0;gap:0;grid-template-columns:minmax(0,1fr) auto}
+.compact .tabs {grid-area:1/1;gap:2px}
+.compact .tabs button {padding:0 2px;font-size:.96rem}
+.compact .patient-label {grid-area:1/2;background:var(--recess)}
+.compact #clear {width:34px;padding:0;min-height:34px}
+.compact #clear svg {display:block}
+.compact #patientHeading,.compact #clear span,.compact #probeHeading,.compact .controls h3 {
+  position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden
+}
+.compact #probe,.compact #patient {grid-area:2/1;padding:var(--pad)}
+.compact #probe {gap:8px;grid-template-columns:minmax(0,1fr) 37%;background:var(--surface)}
+.compact .controls {gap:3px}
+.compact .controls .label {font:500 .92rem/1.1 "Roboto Condensed",sans-serif;margin:0}
+.compact .controls output {font-size:.95rem}
+.compact .mapKey {font-size:.8rem}
+.compact .segment button {font-size:.95rem;gap:6px}
+.compact .mapArea {background:transparent}
+@container panel (max-width:332px) {
+  .tabs button {font-size:.9rem}
+  .controls button svg {display:none}
+  .controls .rotate svg {display:block}
+  .controls .segment button {justify-content:center}
+  .laterality h3 {font:550 1rem/1.2 "Roboto Condensed",sans-serif}
+  #patient {font-size:.93rem}
+  #tipO {min-width:auto;font-size:.86rem}
+  #probe {grid-template-columns:minmax(0,1fr) 39%}
+  .tubeChoices label {padding-inline:6px}
+  .controls .rotate {gap:2px}
+  #tubeLabel {font-size:.9rem}
+  .mapKey {gap:2px 5px}
+}
+@media(max-width:659px) and (min-aspect-ratio:1/1) {
+  main {grid-template-columns:minmax(0,1fr) max(275px,46%);gap:4px}
+}
+@media(max-width:659px) and (max-aspect-ratio:1/1) {
+  main {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(262px,41dvh,350px);gap:6px}
+}
+@media(max-height:725px) {
+  aside {--pad:10px;--row:30px}
+  .controls h2,.controls h3 {font-size:.95rem;margin-bottom:1px}
+  .controls {gap:3px}
+  #probe .controls h3 {display:none}
+  .patient-tools {gap:3px;padding-top:4px}
+  .reading {padding-block:8px}
+}
+@media(max-height:560px) {
+  .compact .controls .label {font-size:.83rem}
+  .controls .segment {padding:2px}
+  .compact .mapKey {font-size:.76rem}
+  #tubeSide {margin:2px 0;padding:5px}
+  .tubeChoices label {height:30px}
+  #tubeNote {font-size:.86rem}
+  #depthRow,.tubeRow.tubeInfo {margin-block:2px}
+  .laterality:first-child,#tension {margin:0}
+  .pairSettings {gap:12px}
+  #pressureHeart,#shiftText {font-size:.86rem}
+  .reading #cap {
+    position:absolute;z-index:2;inset:auto 0 100%;margin:0;
+    background:var(--surface);padding:8px 10px;box-shadow:0 -2px 10px #0005
+  }
+  .reading {position:relative;padding:6px 8px}
+}
+@media(max-height:320px) {
+  aside.compact {--pad:5px;--row:28px}
+  .compact .controls .segment {padding:1px}
+  .compact .controls .label {display:flex}
+  .pairSettings input {height:24px}
+  .toolbar {padding-block:2px}
+  .compact .controls {gap:1px}
+  #probe .hint {display:none}
+  .reading summary {font-size:.9rem}
+  .toolbar button {min-height:30px}
+}
+@media(pointer:coarse),(hover:none) {
+  .hint .wheel {display:none}
+}
+@media(max-height:670px) {
+  aside.compact {--row:29px}
+  .compact #tension {margin-top:0}
+  .compact .pairSettings input {height:24px}
+}
+@media(max-width:659px) and (max-aspect-ratio:1/1) and (max-height:560px) {
+  main {grid-template-rows:minmax(0,1fr) 248px}
+}
+@container scan (max-width:330px) {
+  #tubeDiagram {width:70px}
+  .tubeDescription strong,.tubeDescription span {font-size:.84rem}
+}
+
+/* Both groups and all twelve rhythms stay in view, even on a phone. */
+#rhythmList {
+  display:grid;grid-template-columns:2fr 1.15fr;gap:12px;overflow:visible;
+  width:min(620px,100vw - 16px);padding:10px
+}
+#rhythmList [role=group] {display:grid;grid-auto-rows:min-content}
+#rhythmList [role=group]:first-child {grid-template-columns:repeat(2,minmax(0,1fr))}
+#rhythmList [role=group] + [role=group] {margin:0}
+#rhythmList .rhythmGroupTitle {
+  grid-column:1/-1;font:600 1rem/1.2 "Roboto Condensed",sans-serif;color:var(--amber)
+}
+#rhythmList [role=option] {min-height:38px;margin:0;padding:3px 17px 3px 7px;line-height:1.14}
+#rhythmList [aria-selected=true]::after {right:6px}
+@media(max-width:509px) and (min-height:425px) {
+  #rhythmList {grid-template-columns:1.1fr 1fr;gap:6px;padding:6px}
+  #rhythmList [role=group]:first-child {grid-template-columns:1fr}
+  #rhythmList [role=option] {padding-left:5px;min-height:40px}
+}
+@media(max-height:320px) {
+  #rhythmList {padding:6px;gap:6px;font-size:.9rem}
+  #rhythmList [role=option] {min-height:33px}
+}
+#guide {width:min(590px,100vw - 12px);max-width:none;max-height:none;padding:18px;overflow:visible}
+#guide footer {border:0;padding:0;margin:12px 0}
+.guide-pages {display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.guide-pages button {background:var(--surface);color:var(--amber)}
+.guide-pages button:disabled {color:var(--dim);opacity:.6;cursor:default}
+@media(max-height:570px),(max-width:420px) {
+  #guide {padding:10px;font-size:.95rem}
+  #guide h3 {margin:6px 0;font-size:1rem}
+  #guide dl {grid-template-columns:72px minmax(0,1fr);gap:6px 9px}
+  #guide dd,#guide dt {line-height:1.28}
+  #guide footer {margin:0}
+  #guideTitle {font-size:1.12rem}
+  .guide-pages {margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #patient > div:not([hidden]),.compact #probe:not([hidden]) {animation:fade-pane .13s ease}
+  @keyframes fade-pane {from {opacity:.45}}
 }

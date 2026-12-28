@@ -137,7 +137,7 @@ try{
  assert(await page.locator('.gl[data-t="vt"]').count()>0,'VT must retain its ventricular tachycardia definition');
  assert.equal(await page.locator('.gl[data-t="tidal-volume"]').filter({hasText:/^VT$/}).count(),0);
 
- await visit('airway');
+ await visit('breathing');
  const capno=page.locator('[data-capnography]');
  assert.equal(await capno.locator('#capno-pattern option').count(),4);
  await capno.locator('#capno-rate').fill('12');await capno.locator('#capno-peak').fill('40');
@@ -158,6 +158,14 @@ try{
  await svg.evaluate(el=>{const b=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:b.left+b.width*.5,clientY:b.top+b.height*.5}));el.dispatchEvent(new PointerEvent('pointerleave',{bubbles:true,pointerType:'touch'}));});
  assert(await capno.locator('[data-capno-cursor]').isVisible(),'Touch readout must remain visible after tapping');
  await capture(capno,'review-capnography-expanded.png');
+ for(const width of [390,1905,5120]){
+  await page.setViewportSize({width,height:1000});await svg.scrollIntoViewIfNeeded();
+  const fit=await svg.evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.clientWidth}));
+  assert(fit.width<=fit.parent+1,'Capnography time axis must fit at '+width);
+ }
+
+ await page.setViewportSize({width:1905,height:1050});
+ await visit('airway');
  const suction=await page.locator('.suction-path').evaluate(path=>{
   const length=path.getTotalLength(),start=path.getPointAtLength(0),end=path.getPointAtLength(length);
   const points=Array.from({length:101},(_,i)=>path.getPointAtLength(length*i/100));
@@ -165,12 +173,7 @@ try{
  });
  assert(suction.start>suction.end,'Suction sweep must travel bottom to top');assert(suction.width>100,'Suction needs horizontal sweeping room');
  await capture(page.locator('.suction-demo'),'review-suction-upward.png');
- for(const width of [390,1905,5120]){
-  await page.setViewportSize({width,height:1000});await svg.scrollIntoViewIfNeeded();
-  const fit=await svg.evaluate(el=>({width:el.getBoundingClientRect().width,parent:el.parentElement.clientWidth}));
-  assert(fit.width<=fit.parent+1,'Capnography time axis must fit at '+width);
- }
- await page.setViewportSize({width:1905,height:1050});await visit('zeus');
+ await visit('zeus');
  assert.equal(await page.locator('.zeus-screenshot').count(),2);
  await loadImages('.zeus-screenshot');
  assert(await page.locator('.zeus-screenshot').evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0)));

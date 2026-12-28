@@ -13,7 +13,7 @@ const visit = name => page.goto(pathToFileURL(resolve(root, 'docs', name + '.htm
 const capture = (locator, name) => process.env.WIKI_SCREENSHOT_DIR
   ? locator.screenshot({ path: resolve(process.env.WIKI_SCREENSHOT_DIR, name + '.png') }) : Promise.resolve();
 try {
-  await visit('access');
+  await visit('infusions');
   const guides = page.locator('.infusion-guide');
   assert.equal(await guides.count(), 18);
   assert.equal(await guides.locator('.infusion-band').count(), 54);
@@ -95,7 +95,7 @@ try {
   assert.match(await tips.locator('..').locator('..').textContent(), /not in cardiac arrest/);
   await capture(tips.locator('..').locator('..'), 'ventilator-ketamine-tips');
   const noJS = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } });
-  await noJS.goto(pathToFileURL(resolve(root, 'docs/access.html')).href);
+  await noJS.goto(pathToFileURL(resolve(root, 'docs/infusions.html')).href);
   assert.equal(await noJS.locator('.infusion-guide').count(), 18);
   assert(!(await noJS.locator('[data-infusion-controls]').isVisible()));
   await noJS.locator('#infusion-risk-calcium-chloride > summary').click();

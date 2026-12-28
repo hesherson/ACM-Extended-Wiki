@@ -1,0 +1,55 @@
+<h1>Blood storage and transfusion</h1>
+<section class="sec"><div class="sec-head"><h2 id="choose-blood">Match the blood type</h2></div>
+<p>Press <kbd>H</kbd>, select the head and use <span class="game-action" data-no-glossary>Check Dog Tag</span>. The transfusion menu shows <b>???</b> until you check the tag yourself.</p>
+<div class="blood-match" data-no-glossary>
+<div class="blood-reference">
+<b>Casualty and compatible whole blood bags</b>
+<dl>
+<div><dt>O+</dt><dd>O+, O-</dd></div>
+<div><dt>O-</dt><dd>O-</dd></div>
+<div><dt>A+</dt><dd>A+, A-, O+, O-</dd></div>
+<div><dt>A-</dt><dd>A-, O-</dd></div>
+<div><dt>B+</dt><dd>B+, B-, O+, O-</dd></div>
+<div><dt>B-</dt><dd>B-, O-</dd></div>
+<div><dt>AB+</dt><dd>AB+, AB-, A+, A-, B+, B-, O+, O-</dd></div>
+<div><dt>AB-</dt><dd>AB-, A-, B-, O-</dd></div>
+</dl></div>
+</div>
+<p><a href="fluids.html#blood-mismatch">Incompatible blood</a> triggers a reaction, lowers platelets and counts as saline.</p>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/main/script_macros.hpp#L389">Blood groups</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_isBloodTypeCompatible.sqf#L32">Compatibility check</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf#L509">Blood volume and platelets</a></p>
+<h3 id="blood-stock">Find a stored unit</h3>
+<ul>
+<li><b>Self interaction</b> &gt; <a href="menu.html#acme-functions">ACME Functions</a> &gt; <b>Blood and IV</b> &gt; <span class="game-action" data-no-glossary>Open Blood Cooler</span>. Each slot shows the type and remaining volume.</li>
+<li><b>Fridge</b> &gt; <span class="game-action" data-no-glossary>Take Blood Unit</span>. The number beside each type shows how many <a href="zeus.html#using-the-fridge">500 mL bags remain</a>.</li>
+</ul>
+<!-- photos: blood-iv cooler -->
+<h3 id="fresh-collection">Collect fresh blood</h3>
+<ol>
+<li>Open the IV site on a living donor and select the Field Blood Transfusion Kit (FBTK) &gt; <span class="game-action" data-no-glossary>Hang Bag</span>.</li>
+<li>The kit draws blood and platelets from the donor. Check the <a href="fluids.html#fresh-blood">filled bag</a> for the donor’s blood type before handing it off.</li>
+<li>Once the transfusion starts, the bag shows the casualty’s name, type and remaining volume. Reconnect it only to that casualty.</li>
+</ol>
+<!-- photos: bags -->
+</section>
+<section class="sec"><div class="sec-head"><h2 id="cold-chain">Check storage and expiry</h2></div>
+<p>With <b>Blood cold chain</b> and <b>Real time blood storage</b> on, the server uses these default limits.</p>
+<dl class="procedure-facts">
+<dt>1U and 2U coolers</dt><dd>24 hours of cooling.</dd>
+<dt>4U cooler</dt><dd>48 hours of cooling.</dd>
+<dt>Stored blood</dt><dd>4 hours outside refrigeration.</dd>
+<dt>Fresh blood</dt><dd>24 hours from collection, even when cold.</dd>
+<dt>Spiked blood</dt><dd>4 hours after you spike the bag.</dd>
+<dt>Fridge stock</dt><dd>21 days after restocking.</dd>
+</dl>
+<h3 id="storage-settings">Storage settings</h3>
+<ul class="fact-list"><li>Restart the mission after changing <b>ACME: Systems &gt; Persistence &gt; Real time blood storage</b>.</li> <li>With this setting off, the shorter limits apply.</li></ul>
+<dl class="procedure-facts">
+<dt>1U</dt><dd>2 hours of cooling.</dd>
+<dt>2U</dt><dd>90 minutes of cooling.</dd>
+<dt>4U</dt><dd>3 hours of cooling.</dd>
+<dt>Stored and fresh blood</dt><dd>30 minutes outside cold storage.</dd>
+<dt>Fridge stock and spiked bags</dt><dd>No separate expiry timer.</dd>
+</dl>
+<ul class="fact-list"><li>Under <b>ACME: IV &amp; Blood</b>, <b>Blood spoilage</b> controls whether expired units become Spoiled Blood.</li> <li><b>Cold blood causes hypothermia</b> controls whether transfusions lower body temperature.</li></ul>
+</section>
+<p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Field Manual</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Storage timers</a></p>

@@ -18,35 +18,6 @@
         "field-iv",
         "io-access"
       ]
-    },
-    {
-      "id": "fluid-delivery",
-      "title": "Fluids and drip rates",
-      "sections": [
-        "choose-fluids",
-        "pfc-and-tfc",
-        "drip-calculator",
-        "fluid-loss-at-a-compromised-site"
-      ]
-    },
-    {
-      "id": "medication-delivery",
-      "title": "Medication delivery",
-      "sections": [
-        "slow-and-incremental-medication-pushes",
-        "preparing-and-flushing-medication",
-        "medication-mixtures-and-preparation",
-        "infusion-rates"
-      ]
-    },
-    {
-      "id": "infusion-reference",
-      "title": "Infusions",
-      "sections": [
-        "infusion-dose-ranges",
-        "full-infusion-list",
-        "medications-without-infusion-support"
-      ]
     }
   ],
   "airway": [
@@ -56,25 +27,9 @@
       "sections": [
         "quick-assessment",
         "suction-controls-and-sweep",
-        "endotracheal-tube-checks"
-      ]
-    },
-    {
-      "id": "breathing-support",
-      "title": "Breathing support",
-      "sections": [
-        "positive-pressure-and-circulation",
-        "capnography-explorer"
-      ]
-    },
-    {
-      "id": "chest-injuries",
-      "title": "Chest injuries",
-      "sections": [
-        "chest-seals-and-thoracostomy",
-        "burping-a-chest-seal",
-        "needle-decompression",
-        "how-pneumothorax-improves"
+        "airway-adjuncts",
+        "endotracheal-tube-checks",
+        "surgical-airway"
       ]
     }
   ],
@@ -154,24 +109,9 @@
       "sections": [
         "hemorrhage-classes",
         "direct-pressure-over-a-fracture",
-        "junctional-haemorrhage-amp-aajt-s"
-      ]
-    },
-    {
-      "id": "shock-assessment",
-      "title": "Blood loss and shock",
-      "sections": [
-        "stroke-volume-and-resistance",
-        "permissive-hypotension-amp-map-targets",
-        "oxygen-delivery-during-resuscitation"
-      ]
-    },
-    {
-      "id": "warming-and-recovery",
-      "title": "Warming and recovery",
-      "sections": [
-        "hypothermia-amp-active-rewarming-hpmk",
-        "triad-legs-at-a-glance"
+        "junctional-haemorrhage-amp-aajt-s",
+        "triad-legs-at-a-glance",
+        "control-hemorrhage"
       ]
     }
   ],
@@ -345,6 +285,86 @@
       "sections": [
         "additional-blocks-that-appear-during-treatment",
         "use-the-overlay-to-troubleshoot"
+      ]
+    }
+  ],
+  "breathing": [
+    {
+      "id": "breathing-support",
+      "title": "Breathing support",
+      "sections": [
+        "breathing-assessment",
+        "positive-pressure-and-circulation",
+        "capnography-explorer"
+      ]
+    }
+  ],
+  "chest": [
+    {
+      "id": "chest-injuries",
+      "title": "Chest injuries",
+      "sections": [
+        "chest-seals-and-thoracostomy",
+        "burping-a-chest-seal",
+        "needle-decompression",
+        "thoracostomy",
+        "how-pneumothorax-improves"
+      ]
+    }
+  ],
+  "shock": [
+    {
+      "id": "shock-assessment",
+      "title": "Blood loss and shock",
+      "sections": [
+        "stroke-volume-and-resistance",
+        "permissive-hypotension-amp-map-targets",
+        "oxygen-delivery-during-resuscitation",
+        "restore-circulation"
+      ]
+    }
+  ],
+  "warming": [
+    {
+      "id": "warming-and-recovery",
+      "title": "Warming and recovery",
+      "sections": [
+        "hypothermia-amp-active-rewarming-hpmk",
+        "temperature-and-recovery"
+      ]
+    }
+  ],
+  "drip": [
+    {
+      "id": "fluid-delivery",
+      "title": "Fluids and drip rates",
+      "sections": [
+        "choose-fluids",
+        "pfc-and-tfc",
+        "drip-calculator",
+        "fluid-loss-at-a-compromised-site"
+      ]
+    }
+  ],
+  "infusions": [
+    {
+      "id": "medication-delivery",
+      "title": "Medication delivery",
+      "sections": [
+        "slow-and-incremental-medication-pushes",
+        "body-map",
+        "preparing-and-flushing-medication",
+        "medication-mixtures-and-preparation",
+        "infusion-rates"
+      ]
+    },
+    {
+      "id": "infusion-reference",
+      "title": "Infusions",
+      "sections": [
+        "infusion-dose-ranges",
+        "full-infusion-list",
+        "medications-without-infusion-support"
       ]
     }
   ]

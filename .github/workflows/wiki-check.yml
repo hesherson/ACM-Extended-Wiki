@@ -80,6 +80,7 @@ jobs:
           node scripts/check_code_view.mjs
           node scripts/check_compare.mjs
           node scripts/check_continuous.mjs
+          node scripts/check_lesson_flow.mjs
           node scripts/check_search.mjs
           node scripts/check_discovery.mjs
           node scripts/check_language_search.mjs

@@ -15,7 +15,7 @@ const overflow = () => [...document.querySelectorAll('.infusion-explorer,.mixtur
   const box = e.getBoundingClientRect();
   return box.width && box.height && e.scrollWidth > e.clientWidth + 2;
 }).map(e => `${e.className}: ${e.scrollWidth}/${e.clientWidth}`);
-const visit = p => p.goto(pathToFileURL(resolve(root, 'docs/access.html')).href);
+const visit = p => p.goto(pathToFileURL(resolve(root, 'docs/infusions.html')).href);
 try {
   await visit(page);
   const model = async (id, options) => page.evaluate(({ row, options }) => {

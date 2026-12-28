@@ -83,7 +83,8 @@
   });
   document.addEventListener("keydown", function (event) {
     var el = event.target;
-    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
+    if (document.documentElement.classList.contains('zone-view') ||
+        event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
         el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
     var q = document.getElementById("q"), button = document.getElementById("mSearch");
     if (!q) return;

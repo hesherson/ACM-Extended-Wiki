@@ -245,7 +245,7 @@ try {
     await checkOrder();
     const guideLinks = page.locator('.item-slot a.item-guide');
     assert(await guideLinks.evaluateAll(links => links.every(a => a.hash && a.innerText !== 'Open guide')));
-    assert.equal(await page.locator('#item-pocket-bvm a.item-guide').getAttribute('href'),'airway.html#bvm-controls');
+    assert.equal(await page.locator('#item-pocket-bvm a.item-guide').getAttribute('href'),'breathing.html#bvm-controls');
     for (const term of ['14G', 'XStat']) {
       await search.fill(term);
       assert((await cards.count()) < entries.length);
@@ -290,7 +290,7 @@ try {
     await blood.locator('.item-guide').scrollIntoViewIfNeeded();
     const start = await page.evaluate(() => scrollY);
     await blood.locator('.item-guide').click();
-    await page.waitForURL('**/iv-sets.html#choose-blood');
+    await page.waitForURL('**/blood.html#choose-blood');
     await page.goBack();
     await blood.locator('.item-inline').waitFor();
     assert.equal(await search.inputValue(),'Stored Whole Blood');

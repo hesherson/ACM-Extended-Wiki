@@ -20,10 +20,10 @@ const cases = [
   ['Dosis de fentanilo', 'medications.html#d-fentanyl'],
   ['Accès veineux', 'access.html'],
   ['Transfusão de sangue', 'iv-sets.html#y-set'],
-  ['Gruppo sanguigno', 'iv-sets.html#choose-blood'],
+  ['Gruppo sanguigno', 'blood.html#choose-blood'],
   ['Dostęp dożylny', 'access.html'],
   ['Внутрішньокістковий доступ', 'access.html#pressure-and-site-difficulty'],
-  ['Кровотечение', 'ov_bleeding.html'],
+  ['Кровотечение', 'bleeding.html'],
   ['Medicijnen', 'medications.html'],
   ['İLAÇLAR', 'medications.html'],
   ['心肺蘇生', 'ov_bleeding.html#start-cpr'],
@@ -39,7 +39,7 @@ const cpr = JSON.parse(await readFile(resolve(import.meta.dirname, '../src/local
 const labels = JSON.parse(await readFile(resolve(import.meta.dirname, '../src/locales/interface.json'), 'utf8'));
 const questions = [
   ['broken arm or leg', 'descriptors.html#fracture-inspection', labels['Broken arm or leg']],
-  ['not breathing', 'airway.html#quick-assessment', labels['Patient isn’t breathing']],
+  ['not breathing', 'breathing.html#breathing-assessment', labels['Patient isn’t breathing']],
   ['wont wake up', 'obtunded.html#assessment-and-treatment', labels['Patient won’t wake up']],
   ['iv not working', 'troubleshooting.html#iv-no-flow', labels['IV isn’t flowing']],
   ['ventilator alarm', 'troubleshooting.html#ventway-alarms', labels['Ventilator keeps alarming']],
@@ -55,7 +55,7 @@ const questions = [
   ['start cpr', 'ov_bleeding.html#start-cpr', cpr['Start CPR']],
   ['start cpr', 'ov_bleeding.html#start-cpr', cpr['Chest compressions']],
   ['CPR settings', 'settings.html#medication-options', cpr['CPR settings']],
-  ['not breathing', 'airway.html#quick-assessment', [
+  ['not breathing', 'breathing.html#breathing-assessment', [
     'Patient atmet nicht','no respira','le patient ne respire plus','não respira','non respira','pacjent nie oddycha','не дихає',
     'пациент не дышит','ademt niet','hasta nefes almıyor','息をしていない','호흡 없음','没有呼吸','المريض لا يتنفس'
   ]],
