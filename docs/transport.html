@@ -4396,7 +4396,7 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
   .side .zone-link[aria-pressed=true] {background-color:var(--tape-yellow);color:#131410;text-decoration:none}
   .side .zone-link[aria-pressed=true]:hover {background-color:#ffe497}
   .experimental #experimental-zone {
-    display:block;position:relative;max-width:65rem;min-height:calc(100svh - 2rem);
+    display:block;position:relative;max-width:65rem;
     margin:0 auto 3rem;padding:clamp(1.3rem,4vh,2.7rem) 0 2rem;
     scroll-margin:0;isolation:isolate;outline:none
   }
@@ -4448,7 +4448,6 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
 @media screen and (max-width:819px) {
   .side .zone-tools {order:1}
   .side .zone-link {min-height:44px}
-  .experimental #experimental-zone {scroll-margin-top:58px;min-height:calc(100svh - 58px)}
   #experimental-zone>.sec>.sec-head h2 {scroll-margin-top:58px}
   html.experimental::before,html.experimental::after {height:5px}
 }
@@ -4510,15 +4509,18 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
   .experimental .side:has(.shortcuts[hidden]) .zone-tools {margin-top:var(--zone-space,0px)}
   .zone-view .main.page-index>:not(#experimental-zone),
   .zone-view #mSearch,.zone-view .side .tb-wrap {display:none!important}
-  html.zone-view #experimental-zone {margin-bottom:0}
-  html.zone-view :is(#wound-locations,#why-the-side-matters,#efast-controls) {scroll-margin-top:calc(var(--bar) + 1.5rem)}
-  html.scan-view,html.scan-view body {height:100dvh;overflow:hidden;overscroll-behavior:none}
-  html.scan-view .shell {height:100%;min-height:0}
-  html.scan-view body .shell>.main.page-index {
-    min-height:0;margin-block:0;padding-block:0;
-    align-self:start;max-width:116rem;width:100%;
+  /* Give every preview exactly the area left by the navigation. Only
+     instructions taller than that area need an internal scrollbar. */
+  html.zone-view,html.zone-view body {height:100dvh;overflow:hidden;overscroll-behavior:none}
+  html.zone-view .shell {height:100%;min-height:0}
+  html.zone-view body .shell>.main.page-index {
+    min-height:0;height:100%;max-width:116rem;width:100%;
+    margin-block:0;padding-block:0;overflow:auto;overscroll-behavior:contain
   }
-  html.scan-view #experimental-zone {min-height:0;padding-bottom:0}
+  html.zone-view #experimental-zone {min-height:0;margin-block:0;padding-bottom:1rem;scroll-margin:0}
+  html.zone-view :is(#wound-locations,#why-the-side-matters,#efast-controls) {scroll-margin-top:1.5rem}
+  html.scan-view body .shell>.main.page-index {overflow:clip}
+  html.scan-view #experimental-zone {padding-bottom:0}
   .experimental:not(.zone-view) #experimental-zone {display:none}
 }
 @media screen and (prefers-reduced-motion:no-preference) {

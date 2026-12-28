@@ -57,7 +57,62 @@ async function switchMode(page, activate, on) {
   }
 }
 
+// Exercise the outer reader with a wheel. The ultrasound iframe handles its
+// own wheel events, so move over the tabs when testing the simulator shell.
+async function checkPreviewScroll() {
+  const p = await browser.newPage({reducedMotion:'reduce'});
+  p.setDefaultTimeout(6500);
+  p.on('pageerror', e => errors.push(e.message));
+  const previews = [
+    ['torso-zones','#why-the-side-matters + ul li:last-child'],
+    ['efast','.efast-stage iframe.ready'],
+    ['efast-controls','#efast-controls + dd li:last-child']
+  ];
+  for (const [width,height] of [[1920,1080],[1366,768],[1440,900],[390,844],[320,568]]) {
+    await p.setViewportSize({width,height});
+    for (const [anchor,last] of previews) {
+      const label = width+'x'+height+' #'+anchor;
+      await p.goto(new URL('#'+anchor,base).href);
+      await p.locator(last).waitFor();
+      await p.evaluate(async () => { await window.WikiLanguage.ready; await document.fonts.ready; });
+      const measure = () => p.locator(last).evaluate(async el => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const main = el.closest('.main');
+        const doc = document.scrollingElement;
+        return {
+          docRange:doc.scrollHeight-doc.clientHeight, y:scrollY,
+          range:main.scrollHeight-main.clientHeight, top:main.scrollTop,
+          end:el.getBoundingClientRect().bottom
+        };
+      });
+      const before = await measure();
+      assert.equal(before.docRange,0,label+' adds page height');
+      assert.equal(before.y,0,label+' scrolled the document on entry');
+      assert.equal(before.top,0,label+' should start at the top');
+      const overflows = width < 820 && anchor === 'torso-zones' && before.end > height;
+      if (overflows) assert(before.range > 0,label+' needs a scrollable reader');
+      else assert.equal(before.range,0,label+' adds empty space below the preview');
+
+      if (anchor === 'efast') await p.locator('.zone-tabs').hover();
+      else await p.mouse.move(width*.63,height/2);
+      await p.mouse.wheel(0,2*height);
+      if (overflows) await p.waitForFunction(() => {
+        const main = document.querySelector('.main');
+        return main.scrollTop === main.scrollHeight-main.clientHeight;
+      });
+      const after = await measure();
+      assert.equal(after.docRange,0,label+' adds page height after scrolling');
+      assert.equal(after.y,0,label+' wheel scrolled the document');
+      assert.equal(after.top,before.range,label+' wheel should move only oversized content');
+      assert(after.end <= height-5 && after.end > 0,label+' hides the end of the preview');
+    }
+  }
+  await p.close();
+  console.log('Experimental previews fit the desktop and scroll only oversized phone content.');
+}
+
 try {
+  await checkPreviewScroll();
   for (const width of [1440,390]) {
     const mobile = width < 820;
     const p = await browser.newPage({viewport:{width,height:844},hasTouch:mobile,reducedMotion:'no-preference'});
