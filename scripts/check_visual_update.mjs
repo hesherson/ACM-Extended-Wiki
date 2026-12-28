@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { selectMedication } from './reader.mjs';
+import { revealSection, selectMedication } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const htmlPages = readdirSync(root + '/docs').filter(file => file.endsWith('.html'));
@@ -44,6 +44,7 @@ async function checkInheritedTermColor(term) {
 }
 
 async function checkChartPointer(figure, { x = 0.5, y = 0.5 } = {}) {
+  await revealSection(figure);
   await figure.evaluate(element => {
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       if (parent.tagName === 'DETAILS') parent.open = true;
@@ -89,6 +90,7 @@ try {
             && document.fonts.check('700 36px Roboto');
         }), file + ': check the Barlow Extra Bold title and offline body font');
         for (const photo of await page.locator('a.shot-view').all()) {
+          await revealSection(photo);
           await photo.click();
           const size = await page.locator('.photo-dialog[open] img').evaluate(async img => {
             await img.decode();
@@ -100,10 +102,15 @@ try {
           screenshots.add(await photo.getAttribute('href'));
         }
       }
-      const size = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: innerWidth }));
-      if (size.page > size.viewport + 1) overflow.push({ file, width, scrollWidth: size.page });
+      const sections = await page.locator('main:has(.lesson-next) .sec').all();
+      for (const section of sections.length ? sections : [null]) {
+        if (section) await revealSection(section);
+        const size = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: innerWidth }));
+        if (size.page > size.viewport + 1) overflow.push({ file:page.url(), width, scrollWidth: size.page });
+      }
     }
     await visit(page, 'access.html');
+    await revealSection(page.locator('[data-slideshow]'));
     for (const sequence of ['1', '2']) {
       await page.locator('[data-slide-select]').selectOption(sequence);
       const clippedFrames = await page.locator('[data-slide].slide-active [data-motion-frame]').evaluateAll(elements => elements.flatMap(element => {
@@ -136,6 +143,7 @@ try {
   await checkInheritedTermColor(amiodarone.locator('.gl:visible').first());
 
   await visit(page, 'access.html');
+  await revealSection(page.locator('[data-slideshow]'));
   assert.equal(await page.locator('[data-slide]').count(), 6);
   assert.deepEqual(await page.locator('[data-motion-frame]').evaluateAll(elements => elements.map(element => element.dataset.motionFrame)), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11']);
   assert.equal(await page.locator('[data-slide]').filter({ has: page.locator('[data-motion-frame]') }).count(), 2);
@@ -187,6 +195,7 @@ try {
   assert.equal(await page.locator('.access-flow .flow-stage').count(), 3);
   assert.equal(await page.locator('.gauge-card').count(), 4);
   const capacity = page.locator('figure').filter({ has: page.locator('#gauge-title') });
+  await revealSection(capacity);
   await capacity.locator('.chart-inspector select').selectOption('0');
   assert.match(await capacity.locator('.chart-readout').textContent(), /375 mL\/min/);
   await checkChartPointer(capacity, { x: 0.55, y: 0.82 });
@@ -194,6 +203,7 @@ try {
 
   await visit(page, 'fluids.html');
   const conversion = page.locator('figure').filter({ has: page.locator('#fluid-graph-title') });
+  await revealSection(conversion);
   await conversion.locator('.chart-inspector input').fill('5');
   await conversion.locator('.chart-inspector input').dispatchEvent('input');
   assert.match(await conversion.locator('.chart-readout').textContent(), /Plasma: 900 mL/);
@@ -216,6 +226,7 @@ try {
   assert.equal(await page.locator('.sound-grid audio').count(), 3);
   assert.equal(await page.locator('.sound-grid audio source').count(), 3);
   for (const audio of await page.locator('.sound-grid audio').all()) {
+    await revealSection(audio);
     assert.equal(await audio.getAttribute('autoplay'), null, 'Sound playback must be user controlled');
     assert.equal(await audio.getAttribute('controls'), '');
     assert(await audio.getAttribute('aria-label'), 'Every sound needs a meaningful accessible name');
@@ -233,6 +244,8 @@ try {
   await motion.clock.install({ time: clockStart });
   await motion.clock.pauseAt(new Date(clockStart.getTime() + 1000));
   await visit(motion, 'access.html');
+  await revealSection(motion.locator('[data-slideshow]'));
+  await motion.clock.runFor(32); // Let fragment navigation finish before positioning the demo.
   await motion.locator('[data-slideshow]').scrollIntoViewIfNeeded();
   await motion.locator('[data-slideshow].slideshow-running').waitFor({ state: 'visible' });
   assert(await motion.locator('[data-slideshow]').evaluate(element => element.classList.contains('slideshow-running')));
@@ -308,6 +321,8 @@ try {
   await motion.clock.runFor(1800);
 
   // Leaving the guide or hiding its document must pause rather than reset time.
+  // A short screen allows the demo to leave the viewport within one section.
+  await motion.setViewportSize({width:1905,height:320});
   await motion.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await motion.locator('[data-slideshow].slideshow-running').waitFor({ state: 'detached' });
   assert(await motion.locator('[data-slideshow]').evaluate(element => !element.classList.contains('slideshow-running')));
@@ -317,6 +332,12 @@ try {
   assert.equal(await progress(), awayProgress, 'Offscreen guide must preserve elapsed time');
   assert.equal(await activeFrame(), awayFrame);
   assert.equal(await stage(motion), '2');
+  await revealSection(motion.locator('main .sec').last());
+  await motion.clock.runFor(1000);
+  assert.equal(await progress(), awayProgress, 'Visiting another section must keep the slideshow paused');
+  await motion.setViewportSize({width:1905,height:1000});
+  await revealSection(motion.locator('[data-slideshow]'));
+  await motion.clock.runFor(32); // Let fragment navigation finish before positioning the demo.
   await motion.locator('[data-slideshow]').scrollIntoViewIfNeeded();
   await motion.locator('[data-slideshow].slideshow-running').waitFor({ state: 'visible' });
   await motion.clock.runFor(300);

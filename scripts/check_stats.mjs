@@ -1,3 +1,4 @@
+import {revealSection} from './reader.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -119,6 +120,7 @@ async function checkChart(details, chart) {
 
 async function checkStats(page, id, chart) {
   const details = page.locator('details.nerd-stats#' + id);
+  await revealSection(details);
   assert(await details.isVisible(), id + ' missing with stats on');
   assert(await details.evaluate(el => el.open), id + ' should open automatically');
   assert.equal(await details.locator('img').count(), 0, id + ' duplicates the master image');
@@ -167,12 +169,16 @@ async function checkOptional(page, file, selector, enabled) {
   const charts = page.locator(selector);
   assert(await charts.count() > 0, file + ' missing chart');
   for (const chart of await charts.all()) {
+    if (file !== 'medications') await revealSection(chart);
     assert(await chart.evaluate(el => !!el.closest('[data-extra-stats]')), file + ' missing stats gate');
     await chart.waitFor({state:enabled?'visible':'hidden',timeout:3500});
     assert.equal(await chart.isVisible(), enabled, file + ' chart on navigation');
   }
   await toggle(page, !enabled);
-  for (const chart of await charts.all()) assert.equal(await chart.isVisible(), !enabled, file + ' chart after toggle');
+  for (const chart of await charts.all()) {
+    if (file !== 'medications') await revealSection(chart);
+    assert.equal(await chart.isVisible(), !enabled, file + ' chart after toggle');
+  }
 }
 
 try {
@@ -212,6 +218,7 @@ try {
     ]) {
       await page.goto(guide(file));
       await checkMaster(page, false);
+      await revealSection(page.locator(selector).first());
       assert(await page.locator(selector).first().isVisible(), file + ' essential display hidden with stats off');
     }
     await page.goto(guide('shock') + '#stats-pressure');

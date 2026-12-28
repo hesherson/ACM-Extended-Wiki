@@ -3,6 +3,7 @@ import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { checkGuideLayout } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const files = (await readdir(resolve(root, 'docs'))).filter(file => file.endsWith('.html')).sort();
@@ -15,6 +16,7 @@ async function checkTopicPositions() {
   page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
   await page.goto(new URL('ventilator.html', medications).href);
   await page.evaluate(() => document.fonts.ready);
+  await checkGuideLayout(page);
   // First measure with a short outline, then expand it to force a scrollbar.
   await page.locator('.side .library .nav-topic[open]').evaluateAll(groups => groups.forEach(g => g.open = false));
   await page.locator('#sbList .nav-topic:not(:first-of-type)').evaluateAll(groups => groups.forEach(g => g.open = false));
@@ -73,6 +75,9 @@ async function checkTopicPositions() {
     const title = await toggle.locator('.sb-lab').boundingBox();
     assert(arrow.x + arrow.width <= title.x, 'Compact contents arrow must stay to the left');
   }
+  // Changing the viewport or expanding the outline must keep the selected
+  // lesson isolated without removing links to the rest of the guide.
+  await checkGuideLayout(page);
   await page.close();
 }
 

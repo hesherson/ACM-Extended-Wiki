@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { revealSection } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -31,16 +32,18 @@ const rhythmNames = [
 async function checkTraceScale(page, selector, count, widths = [1920, 940, 390, 320, 1440]) {
   for (const width of widths) {
     await page.setViewportSize({ width, height: 1000 });
-    const plots = await page.locator(selector).evaluateAll(elements => elements.map(svg => {
-      const matrix = svg.getScreenCTM();
-      const view = svg.viewBox.baseVal;
-      const x = Math.hypot(matrix.a, matrix.b);
-      const y = Math.hypot(matrix.c, matrix.d);
-      return { x, y, width: svg.clientWidth, parent: svg.parentElement.clientWidth,
-        horizontalGap: svg.clientWidth - view.width * x, verticalGap: svg.clientHeight - view.height * y };
-    }));
+    const plots = await page.locator(selector).all();
     assert.equal(plots.length, count);
-    for (const [index, plot] of plots.entries()) {
+    for (const [index, element] of plots.entries()) {
+      await revealSection(element);
+      const plot = await element.evaluate(svg => {
+        const matrix = svg.getScreenCTM();
+        const view = svg.viewBox.baseVal;
+        const x = Math.hypot(matrix.a, matrix.b);
+        const y = Math.hypot(matrix.c, matrix.d);
+        return { x, y, width: svg.clientWidth, parent: svg.parentElement.clientWidth,
+          horizontalGap: svg.clientWidth - view.width * x, verticalGap: svg.clientHeight - view.height * y };
+      });
       const context = selector + ' #' + (index + 1) + ' at ' + width + 'px';
       assert(plot.x > 0 && Math.abs(plot.x - plot.y) < .00001, context + ' must scale both axes equally');
       assert(plot.width <= plot.parent + 1, context + ' must fit the available width');
@@ -56,6 +59,7 @@ async function checkStaticStrips(page) {
     'Every documented rhythm needs its own monitor example');
   for (const strip of await strips.all()) {
     const name = await strip.getAttribute('data-rhythm');
+    await revealSection(strip);
     const trace = strip.locator('.rhythm-trace');
     assert(await trace.isVisible(), name + ': trace must remain visible');
     assert.equal(await trace.evaluate(element => getComputedStyle(element).stroke), 'rgb(0, 255, 0)',
@@ -86,6 +90,8 @@ try {
   const replay = demo.locator('[data-seal-replay]');
   const slider = demo.locator('[data-seal-position]');
   const frame = () => demo.getAttribute('data-seal-frame').then(Number);
+  await revealSection(demo);
+  await motion.clock.runFor(32); // Let fragment navigation finish before positioning the demo.
   await demo.locator('[data-seal-stage]').scrollIntoViewIfNeeded();
   await checkSealVisibility(demo, true);
   assert.equal(await demo.locator('[data-seal-image]').count(), 11);
@@ -136,11 +142,16 @@ try {
   await toggle.click();
   await motion.clock.runFor(100);
   assert(await frame() >= 2 && await frame() < 2.6, 'Resume after seeking must account for easing');
+  // A short screen allows the demo to leave the viewport within one section.
+  await motion.setViewportSize({width:1905,height:320});
   await motion.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await checkSealVisibility(demo, false);
   const offscreen = await frame();
   await motion.clock.runFor(2000);
   assert.equal(await frame(), offscreen, 'An offscreen demonstration should pause');
+  await revealSection(motion.locator('main .sec').last());
+  await motion.clock.runFor(1000);
+  assert.equal(await frame(), offscreen, 'Visiting another section must keep the chest seal paused');
   console.log('Chest seal lift, return, pause/resume, full-lift cue, corner selection, seek and offscreen pause passed');
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
@@ -148,6 +159,7 @@ try {
   await visit(page, 'breathing.html');
   await checkTraceScale(page, '[data-capno-wave]', 1);
   await visit(page, 'chest.html');
+  await revealSection(page.locator('[data-chest-seal-demo]'));
   assert(await page.locator('[data-seal-toggle]').isDisabled(), 'Reduced motion must prevent automatic playback');
   assert(await page.locator('[data-seal-replay]').isDisabled());
   await page.locator('[data-seal-position]').fill('5');
@@ -161,6 +173,7 @@ try {
   await checkTraceScale(page, '.rhythm-ecg', rhythmNames.length);
   for (const strip of await page.locator('.rhythm-monitor[data-rhythm]').all()) {
     const name = await strip.getAttribute('data-rhythm');
+    await revealSection(strip);
     const control = strip.locator('[data-rhythm-time]');
     await control.fill('2.37');
     assert.match(await strip.locator('[data-rhythm-readout]').textContent(), /Time: 2\.37 s/);
@@ -175,6 +188,7 @@ try {
     assert(await strip.locator('.rhythm-cursor').isVisible(), name + ': missing inspection dot');
   }
   const first = page.locator('.rhythm-monitor').first();
+  await revealSection(first);
   const input = first.locator('[data-rhythm-time]');
   await input.press('Home'); assert.equal(Number(await input.inputValue()), 0);
   await input.press('ArrowRight'); assert.equal(Number(await input.inputValue()), .03);
@@ -204,6 +218,7 @@ try {
   await checkTraceScale(page, '.wavefig', 1);
   const mv = page.locator('.gl[data-t="minute-ventilation"]').filter({ hasText: /^MV$/ }).first();
   assert(await mv.count(), 'MV needs its glossary definition in ventilator settings');
+  await revealSection(mv);
   await mv.hover();
   await page.locator('#glpop.on').waitFor({ state: 'visible' });
   assert.match(await page.locator('#glpop').textContent(), /Minute ventilation \(MV\)/);

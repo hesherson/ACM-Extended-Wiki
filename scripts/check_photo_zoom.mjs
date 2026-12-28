@@ -1,3 +1,4 @@
+import {revealSection} from './reader.mjs';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -29,6 +30,7 @@ try {
     }
     async function check(selector,keyboard = false) {
       const trigger = page.locator(selector).first();
+      if (page.url().includes('/bleeding.html')) await revealSection(trigger);
       await trigger.waitFor();
       const source = await trigger.evaluate(async el => {
         el.scrollIntoView({block:'center',behavior:'instant'});

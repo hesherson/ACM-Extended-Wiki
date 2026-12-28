@@ -619,8 +619,7 @@
     return;
   }
 
-  // The guide is one document. Track real heading positions, including the
-  // nested settings and fluid references, without rewriting browser history.
+  // Keep the complete outline while showing one topic at a time.
   const jumps = new Map([...menu.querySelectorAll('[data-jump]')].map(a => [a.dataset.jump,a]));
   const stops = [...list.querySelectorAll('[data-a]')].map(link => ({
     link, heading:document.getElementById(link.dataset.a)
@@ -633,19 +632,100 @@
   // A step is a complete section. The smaller outline entries (e.g. individual
   // fluids and settings) remain together with their headings and controls.
   const sections = [...main.querySelectorAll(':scope > .sec, :scope > .topic-group > .sec')];
+  if (!sections.length) return;
   const forward = document.getElementById('next-guide');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const tails = new Map();
-  let arriving;
+  const groups = [...main.querySelectorAll(':scope > .topic-group')];
+  main.classList.add('lesson-active');
+  let selected, turnFrame, arrival, departure;
+  function displayLesson(section, outgoing) {
+    selected = section;
+    for (const step of sections) step.hidden = step !== section && step !== outgoing;
+    for (const group of groups) group.hidden = !group.contains(section) && !group.contains(outgoing);
+  }
+  function followLocation() {
+    cancelAnimationFrame(turnFrame);
+    turnFrame = 0;
+    arrival?.cancel();
+    departure?.cancel();
+    departure = null;
+    const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
+    const section = sections.find(step => step.contains(anchor)) ||
+      anchor?.closest('.topic-group')?.querySelector('.sec');
+    displayLesson(section || sections[0]);
+  }
+  // Unhide fragment destinations before other controls open and position them.
+  followLocation();
+  window.addEventListener('hashchange', followLocation, true);
+  window.addEventListener('beforeprint', () => {
+    followLocation();
+    for (const node of [...sections, ...groups]) node.hidden = false;
+  });
+  window.addEventListener('afterprint', () => { followLocation(); scheduleTracking(); });
+
+  function advance(link, next, destination) {
+    if (turnFrame) return;
+    history.pushState(null,'',link.hash);
+    revealSkill();
+    const previous = selected;
+    const start = scrollY;
+    displayLesson(next, previous);
+    const offset = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
+    const end = Math.min(scrollY + destination.getBoundingClientRect().top - offset,
+      document.scrollingElement.scrollHeight - innerHeight);
+    function finish() {
+      turnFrame = 0;
+      // Remove the outgoing topic and realign in the same frame.
+      displayLesson(next);
+      destination.scrollIntoView({block:'start',behavior:'instant'});
+      destination.tabIndex = -1;
+      destination.focus({preventScroll:true});
+      scheduleTracking();
+    }
+    if (!motion.matches || end <= start) return finish();
+    const duration = 480;
+    const began = performance.now();
+    arrival = next.animate?.([{opacity:0},{opacity:1}], {
+      duration, easing:'ease-out', id:'lesson-arrival'
+    });
+    function scroll(now) {
+      const t = Math.min(1,Math.max(0,(now - began) / duration));
+      if (t === 1) return finish();
+      const eased = t * t * (3 - 2 * t);
+      window.scrollTo({top:start + (end - start) * eased,behavior:'instant'});
+      turnFrame = requestAnimationFrame(scroll);
+    }
+    turnFrame = requestAnimationFrame(scroll);
+  }
+
+  // Let the destination load normally, including the offline language choice.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.altKey || event.ctrlKey ||
+        event.shiftKey || !motion.matches) return;
+    const link = event.target.closest('a.lesson-next');
+    if (!link || !selected.contains(link) || !selected.animate) return;
+    event.preventDefault();
+    const href = link.href;
+    if (turnFrame || departure) return;
+    departure = selected.animate([{transform:'none',opacity:1},
+      {transform:'translateY(-40svh)',opacity:0}], {duration:260,easing:'ease-in',fill:'forwards',id:'lesson-exit'});
+    departure.onfinish = () => location.assign(href);
+  });
+  window.addEventListener('pagehide', () => {
+    departure?.cancel();
+    departure = null;
+  });
   function lessonArrow(link) {
     const arrow = link.dataset.nextSection
       ? '<path d="M5 5l7 7 7-7"/><path d="M5 12l7 7 7-7"/>'
       : '<path d="M12 3v17M5 13l7 7 7-7"/>';
     link.classList.add('lesson-next');
-    link.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" ' +
+    link.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" ' +
       'stroke="currentColor" stroke-width="2" stroke-linecap="square">' + arrow + '</svg>');
   }
   for (const [index,section] of sections.entries()) {
+    section.classList.add('lesson-step');
     // Start here has its own sequence, which can jump between guides.
     const lesson = section.querySelector('.lesson-nav:not([hidden])');
     const next = sections[index + 1];
@@ -653,7 +733,6 @@
     if (!lesson && !destination) continue;
     const tail = create('div','lesson-tail');
     section.append(tail);
-    section.classList.add('lesson-step');
     tails.set(section,tail);
     if (lesson) {
       lessonArrow(lesson.querySelector('a[rel="next"]'));
@@ -663,7 +742,6 @@
     const link = create('a');
     link.href = next ? '#' + destination.id : destination.getAttribute('href');
     if (!next && destination.dataset.nextSection) link.dataset.nextSection = destination.dataset.nextSection;
-    else link.append(create('span','','Next'));
     link.append(create('strong','',destination.textContent.trim()));
     lessonArrow(link);
     tail.append(link);
@@ -671,18 +749,9 @@
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      // Native fragment navigation would jump before the smooth scroll starts.
-      // Keep real anchors and let Back and Forward use the usual hash handler.
-      if (location.hash !== link.hash) history.pushState(null,'',link.hash);
-      revealSkill();
-      destination.tabIndex = -1;
-      destination.focus({preventScroll:true});
-      arriving = motion.matches ? next : null;
-      destination.scrollIntoView({block:'start',behavior:motion.matches ? 'smooth' : 'instant'});
-      scheduleTracking();
+      advance(link, next, destination);
     });
   }
-  window.addEventListener('hashchange',() => { arriving = null; });
 
   // A fragment jump should never mark the intervening sections as viewed.
   // Keep the visit local to this guide and to this version of the wiki.
@@ -706,11 +775,12 @@
     let delay = Infinity, changed = false;
     for (const [i,item] of stops.entries()) {
       if (viewed.has(item.heading.id)) continue;
-      if (paused) { item.since = null; continue; }
+      if (paused || !selected.contains(item.heading)) { item.since = null; continue; }
       const top = item.heading.getBoundingClientRect().top;
       // The space before Next is outside the reading area.
       const end = tails.get(item.section)?.getBoundingClientRect().top ?? item.section.getBoundingClientRect().bottom;
-      const bottom = Math.min(end, stops[i+1]?.heading.getBoundingClientRect().top ?? end);
+      const following = stops[i+1]?.heading;
+      const bottom = selected.contains(following) ? Math.min(end,following.getBoundingClientRect().top) : end;
       // Count time on the section, not time with just its heading at the
       // bottom of the screen. A long section must also reach its last lines.
       const shown = Math.min(bottom,innerHeight) - Math.max(top,inset);
@@ -764,32 +834,27 @@
   function track() {
     frame = 0;
     const inset = wide.matches ? 0 : rail.getBoundingClientRect().bottom;
-    if (arriving && arriving.getBoundingClientRect().top < innerHeight) {
-      if (motion.matches) arriving.animate?.([{opacity:0},{opacity:1}], {
-        duration:360,easing:'ease-out',id:'lesson-arrival'
-      });
-      arriving = null;
-    }
-    // Use a short lead so adjacent parent and child headings are separate stops.
+    if (turnFrame) return;
+    const local = stops.filter(item => selected.contains(item.heading));
+    if (!local.length) return;
     const line = inset + 42;
     const total = document.documentElement.scrollHeight - innerHeight;
     const atEnd = total > 0 && scrollY >= total - 2;
-    let index = 0;
-    // Several brief sections can share the final viewport. Keep the requested
-    // heading selected when it is visible but cannot scroll any higher.
+    let here = local[0];
     if (atEnd) {
       const linked = target();
-      const requested = linked && linked.getBoundingClientRect().top >= inset - 1
-        ? stops.findIndex(item => item.heading === linked) : -1;
-      index = requested >= 0 ? requested : stops.length - 1;
+      const requested = local.find(item => item.heading === linked);
+      here = requested && linked.getBoundingClientRect().top >= inset - 1 ? requested : local.at(-1);
     } else {
-      for (let i = 1; i < stops.length; i++) {
-        if (stops[i].heading.getBoundingClientRect().top > line) break;
-        index = i;
+      for (const item of local) {
+        if (item.heading.getBoundingClientRect().top > line) break;
+        here = item;
       }
     }
-    if (current !== index || label.textContent !== stops[index].heading.textContent) mark(index);
-    const portion = total > 0 ? Math.max(0, Math.min(1,scrollY / total)) : 1;
+    const index = stops.indexOf(here);
+    if (current !== index || label.textContent !== here.heading.textContent) mark(index);
+    const progress = total > 0 ? Math.max(0, Math.min(1,scrollY / total)) : 1;
+    const portion = (sections.indexOf(selected) + progress) / sections.length;
     rail.style.setProperty('--guide-progress',portion.toFixed(4));
     if (viewed.size < stops.length) recordViews(inset,atEnd || total <= 0);
   }

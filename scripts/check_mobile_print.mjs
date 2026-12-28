@@ -3,7 +3,7 @@ import {readdir,mkdir,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
-import {selectMedication} from './reader.mjs';
+import {revealSection,selectMedication} from './reader.mjs';
 
 const root=resolve(import.meta.dirname,'..');
 const output=process.env.WIKI_PRINT_QA_DIR;
@@ -24,11 +24,15 @@ async function checkExpandedPage(page,file,description,zoom=false){
  if(zoom)await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});
  const ids=file==='medications.html'?await page.locator('.drug').evaluateAll(cards=>cards.map(card=>card.id)):[null];
  if(file==='medications.html')assert.equal(new Set(ids).size,32);
+ const sections=await page.locator('main:has(.lesson-next) .sec').all();
  for(const id of ids){
   if(id)await selectMedication(page,id);
-  await page.evaluate(()=>document.querySelectorAll('.main details').forEach(e=>e.open=true));
-  if(zoom)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  assert.deepEqual(await page.evaluate(overflow),[],file+(id?'#'+id:'')+' '+description);
+  for(const section of sections.length?sections:[null]){
+   if(section)await revealSection(section);
+   await page.evaluate(()=>document.querySelectorAll('.main details').forEach(e=>e.open=true));
+   if(zoom)await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.deepEqual(await page.evaluate(overflow),[],page.url()+' '+description);
+  }
  }
 }
 try{
@@ -73,8 +77,10 @@ try{
   for(const file of ['access','infusions','medications','quick-reference','tbi']){
    await visit(page,file+'.html');
    if(file==='medications')await selectMedication(page,'d-ketamine');
+   if(file==='infusions')await revealSection(page.locator('#full-infusion-list'));
    if(file==='infusions')await page.locator('#full-infusion-list').evaluate(e=>e.scrollIntoView());
    if(file==='medications')await page.locator('#d-ketamine').evaluate(e=>e.scrollIntoView());
+   if(file==='tbi')await revealSection(page.locator('#pressure-and-recovery-gates'));
    if(file==='tbi')await page.locator('#pressure-and-recovery-gates').evaluate(e=>e.scrollIntoView());
    if(file==='quick-reference')await page.locator('[data-sheet="M1 / 3"]').evaluate(e=>e.scrollIntoView());
    await page.screenshot({path:resolve(output,file+'-mobile.png')});

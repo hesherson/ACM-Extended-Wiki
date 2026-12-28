@@ -1,3 +1,4 @@
+import {revealSection} from './reader.mjs';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -41,32 +42,35 @@ try {
   // Check individual word boundaries, including the former "DEFAUL / T" split.
   for(const file of ['accessibility','settings','obtunded']){
     await visit(file+'.html');
-    for(const width of widths){
-      await page.setViewportSize({width,height:844});
-      await fits();
-      const split=await page.evaluate(()=>{
-        const broken=[];
-        for(const el of document.querySelectorAll('table.t thead th,table.t tbody th .table-value,.mobile-column-label,.dd-tag')){
-          if(!el.offsetWidth || el.closest('thead')?.offsetWidth<10)continue;
-          const text=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-          while(text.nextNode()){
-            for(const token of text.currentNode.data.matchAll(/[A-Za-z]{3,}/g)){
-              const range=new Range();
-              range.setStart(text.currentNode,token.index);
-              range.setEnd(text.currentNode,token.index+token[0].length);
-              if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)broken.push(token[0]);
+    for(const section of await page.locator('main .sec').all()){
+      await revealSection(section);
+      for(const width of widths){
+        await page.setViewportSize({width,height:844});
+        await fits();
+        const split=await page.evaluate(()=>{
+          const broken=[];
+          for(const el of document.querySelectorAll('table.t thead th,table.t tbody th .table-value,.mobile-column-label,.dd-tag')){
+            if(!el.offsetWidth || el.closest('thead')?.offsetWidth<10)continue;
+            const text=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+            while(text.nextNode()){
+              for(const token of text.currentNode.data.matchAll(/[A-Za-z]{3,}/g)){
+                const range=new Range();
+                range.setStart(text.currentNode,token.index);
+                range.setEnd(text.currentNode,token.index+token[0].length);
+                if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)broken.push(token[0]);
+              }
             }
           }
-        }
-        return broken;
-      });
-      assert.deepEqual(split,[],file+' at '+width);
-      if(file==='accessibility'){
-        const table=page.locator('.scroll table.t').first();
-        assert.equal(await table.locator('thead th').nth(1).textContent(),'Default');
-        if(width<=390){
-          assert(await table.locator('tbody td .mobile-column-label').first().isVisible());
-          assert(await table.locator('tbody tr').first().evaluate(el=>el.getBoundingClientRect().height<170));
+          return broken;
+        });
+        assert.deepEqual(split,[],file+' at '+width);
+        if(file==='accessibility' && await section.locator('#medical-menu-options').count()){
+          const table=page.locator('.scroll table.t').first();
+          assert.equal(await table.locator('thead th').nth(1).textContent(),'Default');
+          if(width<=390){
+            assert(await table.locator('tbody td .mobile-column-label').first().isVisible());
+            assert(await table.locator('tbody tr').first().evaluate(el=>el.getBoundingClientRect().height<170));
+          }
         }
       }
     }
@@ -87,7 +91,7 @@ try {
     });
     assert.deepEqual(await drug.locator('.peak-time').allTextContents(),['10s','30s']);
   }
-  await visit('tbi.html');
+  await visit('tbi.html#pupil-findings');
   assert.doesNotMatch(await page.locator('main').innerText(),/\b(?:PerfOK|Autoreg)\b/);
   for(const kind of ['normal','slow','unequal','one','both']){
     const image=page.locator('main img[src$="pupil_'+kind+'.png"]').first();

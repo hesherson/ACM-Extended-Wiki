@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import { revealSection } from './reader.mjs';
 const root=resolve(import.meta.dirname,'..');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
 const page=await browser.newPage({viewport:{width:1905,height:1050},reducedMotion:'reduce'});
@@ -39,6 +40,7 @@ const checkFooter=async ()=>{
 };
 const loadImages=async selector=>{
  for(const image of await page.locator(selector).all()){
+  await revealSection(image);
   await image.evaluate(img => {const panel=img.closest('details');if(panel)panel.open=true;});
   await image.scrollIntoViewIfNeeded();
   await image.evaluate(async image=>{await image.decode()});
@@ -47,6 +49,7 @@ const loadImages=async selector=>{
 try{
  await visit('oxygen');
  const fields=page.locator('[data-do2-calculator] .ref-fields');
+ await revealSection(fields);
  assert.equal(await fields.locator('label > .gl').count(),0,'Glossary terms must stay inside a grouped label caption');
  assert.equal(await fields.locator('label > .ref-label-text').count(),7);
  const positions=await fields.locator('input').evaluateAll(items=>Object.fromEntries(items.map(el=>[el.name,el.getBoundingClientRect().y])));
@@ -139,6 +142,7 @@ try{
 
  await visit('breathing');
  const capno=page.locator('[data-capnography]');
+ await revealSection(capno);
  assert.equal(await capno.locator('#capno-pattern option').count(),4);
  await capno.locator('#capno-rate').fill('12');await capno.locator('#capno-peak').fill('40');
  await capno.locator('#capno-time').fill('1.3');
@@ -166,6 +170,7 @@ try{
 
  await page.setViewportSize({width:1905,height:1050});
  await visit('airway');
+ await revealSection(page.locator('.suction-demo'));
  const suction=await page.locator('.suction-path').evaluate(path=>{
   const length=path.getTotalLength(),start=path.getPointAtLength(0),end=path.getPointAtLength(length);
   const points=Array.from({length:101},(_,i)=>path.getPointAtLength(length*i/100));
@@ -181,6 +186,7 @@ try{
  await visit('debug');assert.equal(await page.locator('.sec').count(),15);assert(await page.locator('tbody tr').count()>=195);
  await loadImages('img[src="img/debug/debug-menu.png"]');
  assert(await page.locator('img[src="img/debug/debug-menu.png"]').evaluate(image=>image.complete&&image.naturalWidth===1581));
+ await revealSection(page.locator('.sec').first());
  await capture(page.locator('.sec').first(),'review-debug-reference.png');
  assert.deepEqual(errors,[]);
  console.log('Passed calculator captions, English modes, 14 local translations, VTi/VTe/VT definitions, capnography, upward suction, Zeus screenshots and debug coverage.');

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { revealSection } from './reader.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -48,6 +49,7 @@ try {
   const chart = page.locator('[data-level-svg]');
   const legend = page.locator('.explorer-legend');
   const stats = page.locator('#statsToggle');
+  await revealSection(select);
   assert.equal(await stats.getAttribute('aria-pressed'), 'false');
   assert.equal(await chart.count(), 1);
   assert.equal(await legend.count(), 1);
@@ -116,6 +118,7 @@ try {
   assert.equal(await page.locator('[data-level-duration]').inputValue(), '15');
   assert.equal(await page.locator('[data-level-rate]').inputValue(), '6');
   const picker = page.locator('[data-mixture-picker]');
+  await revealSection(picker);
   assert.equal(await page.locator('.mixture-recipe').count(), 5);
   assert.equal(await page.locator('.mixture-step').count(), 20);
   await picker.selectOption('ketofol');
@@ -140,17 +143,23 @@ try {
   await page.evaluate(() => { location.hash = 'mixture-norepinephrine-bag'; });
   await page.waitForFunction(() => document.querySelector('[data-mixture-picker]').value === 'norepinephrine-bag');
   assert(await page.locator('#mixture-norepinephrine-bag').isVisible());
-  assert(await select.isVisible(), 'Following a recipe must leave the concentration explorer available');
+  assert(await select.isHidden(), 'Only the recipe section should be visible');
+  await revealSection(select);
+  assert(await select.isVisible(), 'The concentration explorer remains available after following a recipe');
+  assert.equal(await select.inputValue(), 'epinephrine');
+  assert.equal(await page.locator('[data-level-rate]').inputValue(), '6');
 
   for (const width of [320, 390, 768, 1905]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const size of ['100%', '200%']) {
       await page.evaluate(size => { document.documentElement.style.fontSize = size; }, size);
+      await revealSection(select);
       for (const row of data.rows) {
         await select.selectOption(row.id);
         assert.deepEqual(await page.evaluate(overflow), [], `${row.id} at ${width} ${size}`);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Page at ${width} ${size}: ` + JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => {const r=e.getBoundingClientRect();return r.width&&r.height&&r.right>innerWidth+1;}).slice(0,12).map(e => ({tag:e.tagName,cls:typeof e.className==='string'?e.className:'svg',right:e.getBoundingClientRect().right,text:e.textContent.slice(0,50)})))));
       }
+      await revealSection(picker);
       for (const id of ['ketofol', 'push-epinephrine', 'norepinephrine-bag', 'epinephrine-bag', 'shared-pressors']) {
         await picker.selectOption(id);
         assert.deepEqual(await page.evaluate(overflow), [], `${id} at ${width} ${size}`);
@@ -160,13 +169,17 @@ try {
   if (process.env.WIKI_SCREENSHOT_DIR) {
     await mkdir(process.env.WIKI_SCREENSHOT_DIR, { recursive: true });
     await page.evaluate(() => { document.documentElement.style.fontSize = '100%'; });
+    await revealSection(select);
     await select.selectOption('amiodarone');
     await page.locator('[data-level-duration]').selectOption('60');
+    await revealSection(picker);
     await picker.selectOption('ketofol');
     await page.addStyleTag({ content: '.secbar,.mbar,.skip-link{visibility:hidden!important}' });
     for (const width of [390, 1905]) {
       await page.setViewportSize({ width, height: 1100 });
+      await revealSection(select);
       await page.locator('[data-infusion-explorer]').screenshot({ path: resolve(process.env.WIKI_SCREENSHOT_DIR, `explorer-${width}.png`) });
+      await revealSection(picker);
       await page.locator('#mixture-ketofol').screenshot({ path: resolve(process.env.WIKI_SCREENSHOT_DIR, `ketofol-${width}.png`) });
     }
   }

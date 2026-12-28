@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { checkGuideLayout, selectMedication } from "./reader.mjs";
+import { checkGuideLayout, revealSection, selectMedication } from "./reader.mjs";
 import { chromium } from "playwright";
 
 const root = resolve(import.meta.dirname, "..");
@@ -39,6 +39,7 @@ try {
       const summaries = page.locator("details.dd > summary");
       for (let i = 0; i < await summaries.count(); i++) {
         const summary = summaries.nth(i);
+        await revealSection(summary);
         await summary.evaluate(el => {
           const stats = el.closest('.nerd-stats');
           if (stats) stats.open = true;
@@ -186,6 +187,7 @@ try {
     assert.equal(model.bvm.do2,model.ppv.do2);
     assert.equal(model.invalid,null);
     const input=page.locator('[data-do2-calculator] input[name="blood"]');
+    await revealSection(input);
     await input.fill("");
     assert(await page.locator('[data-do2-result="error"]').isVisible());
     assert.equal(await page.locator('[data-do2-result="delivery"]').textContent(),"Unavailable");
@@ -246,6 +248,7 @@ try {
     await page.goto(pathToFileURL(resolve(root,"docs/shock.html")).href);
     const definition=page.locator('.gl[data-t="afterload"]').first();
     assert(await definition.count()>0,"Afterload is missing its definition");
+    await revealSection(definition);
     await definition.focus();await definition.press("Enter");
     assert(await page.locator("#glpop").isVisible());
     assert((await page.locator(".glpop-d").textContent()).includes("pressure and resistance"));
@@ -259,6 +262,7 @@ try {
     await page.goto(pathToFileURL(resolve(root,"docs/bleeding.html")).href);
     const placement = page.locator("table.t").filter({hasText: "Apply AAJT-S (Zone 3 REBOA)"});
     assert.equal(await placement.count(),1,"AAJT-S site controls must be present");
+    await revealSection(placement);
     assert(await placement.locator("td,th").evaluateAll(cells=>cells.every(el=>el.scrollWidth<=el.clientWidth+1)), "Tourniquet and coverage labels must fit");
     await page.goto(pathToFileURL(resolve(root,"docs/warming.html")).href);
     assert.match(await page.locator("#hypothermia-amp-active-rewarming-hpmk").textContent(), /\bHPMK-I\b/);

@@ -213,13 +213,13 @@ def connect_lessons(pages):
         href, label = (lessons[i + 1] if i + 1 < len(lessons) else
                        ('index.html#quick-reference', 'Procedures'))
         section = section_of.get(href.partition('.html')[0])
-        boundary, prefix = '', '<span>Next</span> '
+        boundary = ''
         if section and section != section_of[slug]:
             boundary = f' data-next-section="{escape(section)}"'
-            prefix, label = '', 'Continue on to ' + escape(section)
+            label = 'Continue on to ' + escape(section)
         links = (
             '<nav class="lesson-nav" hidden><a href="index.html#start-here"><span>Start here</span>'
             f' <bdi>{i + 1} / {len(lessons)}</bdi></a>'
-            f'<a href="{href}" rel="next"{boundary}>{prefix}<strong>{label}</strong></a></nav>'
+            f'<a href="{href}" rel="next"{boundary}><strong>{label}</strong></a></nav>'
         )
         pages[slug] = body[:pos] + links + body[pos:]

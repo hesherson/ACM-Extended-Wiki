@@ -1,3 +1,4 @@
+import {revealSection} from './reader.mjs';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {readFileSync} from 'node:fs';
@@ -284,6 +285,7 @@ try {
     await shown();
     assert.equal(await el('setting').textContent(),'CPR fatigue');
     assert.equal(await el('page').inputValue(),'1');
+    await revealSection(page.locator('#cpr-endurance a'));
     await page.locator('#cpr-endurance a').click();
     await page.waitForSelector('#opt-targets [aria-pressed=true][aria-label="CPR endurance (seconds)"]');
     await shown();

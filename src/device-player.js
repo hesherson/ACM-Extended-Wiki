@@ -3,6 +3,7 @@
   'use strict';
   const box = document.querySelector('.tp-guide');
   if (!box) return;
+  const lesson = box.closest('.sec');
   const find = selector => box.querySelector(selector);
   const label = (element, text) => {
     const localized = window.WikiLanguage?.text(text) || text;
@@ -54,6 +55,7 @@
     item.audio.pause();
   }
   function play(src, {loop=false, gain=1, channel=loop ? 'loop' : 'effect'}={}) {
+    if (lesson?.hidden) return;
     stop(channel);
     const audio = new Audio(src);
     audio.loop = loop;
@@ -166,5 +168,12 @@
   for (const type of ['pointerdown','click','input','change']) box.addEventListener(type,manual,true);
   window.addEventListener('wiki-language-change', () => { adjust(); render(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  // A different topic can replace this tour without navigating away.
+  if (lesson) new MutationObserver(() => {
+    if (!lesson.hidden) return;
+    pause();
+    stop();
+    if (box.classList.contains('tp-full')) find('.tp-zoom').click();
+  }).observe(lesson,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('pagehide', () => {pause();stop();});
 })();

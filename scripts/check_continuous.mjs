@@ -38,12 +38,21 @@ async function checkCurrent(page, id) {
     id + ': current topic must stay in view as the article scrolls');
 }
 
-async function scrollToTopic(page, id) {
-  // Scroll the document without changing its fragment or activating a link.
-  await page.locator('#' + id).evaluate(title => {
-    scrollTo({ top: scrollY + title.getBoundingClientRect().top + 12, behavior: 'instant' });
-  });
-  await checkCurrent(page, id);
+async function checkBoundaries(page, id) {
+  // A wheel gesture beyond either end must not advance or rewind the lesson.
+  const url = page.url();
+  const { width, height } = page.viewportSize();
+  await page.mouse.move(width / 2, height / 2);
+  for (const direction of [1, -1]) {
+    await page.evaluate(d => {
+      scrollTo({top:d > 0 ? document.scrollingElement.scrollHeight : 0, behavior:'instant'});
+    }, direction);
+    await page.mouse.wheel(0, direction * height);
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.equal(page.url(), url, id + ': scrolling must stay on the same lesson');
+    await checkCurrent(page, id);
+    await checkGuideLayout(page);
+  }
 }
 
 async function checkLanding(page, selector) {
@@ -61,7 +70,7 @@ async function checkLanding(page, selector) {
 async function followContents(page, id) {
   const toggle = page.locator('#sbNow');
   const compact = await toggle.isVisible();
-  if (compact) await toggle.click();
+  if (compact && await page.locator('#sbList').isHidden()) await toggle.click();
   const link = page.locator('#sbList [data-a="' + id + '"]');
   if (!await link.isVisible()) await link.locator('xpath=ancestor::details[1]/summary').click();
   await link.click();
@@ -197,9 +206,15 @@ try {
     await checkSkillLink(page, 'breathing', 'bvm-controls', 'positive-pressure-and-circulation');
     await checkSkillLink(page, 'chest', 'chest-tube', 'thoracostomy');
     await checkSkillLink(page, 'airway', 'tube-depth', skill);
+    await page.goto(new URL('airway.html?learn=1', docs).href);
+    await checkGuideLayout(page);
+    assert(await page.locator('.lesson-nav .lesson-next').isVisible(), 'Start here opens its own step');
+    await page.goto(new URL('troubleshooting.html#ventway-alarms', docs).href);
+    await checkLanding(page, '#ventway-alarms');
+    await checkBoundaries(page, 'ventway-alarms');
     await checkIVLessons(page, 'access');
-    await scrollToTopic(page, 'gauge-selection');
-    await scrollToTopic(page, 'iv-catheter-slideshow');
+    await checkCurrent(page, 'gauge-selection');
+    await followContents(page, 'iv-catheter-slideshow');
     if (width < 820) await drawer.click();
     const lastBranch = page.locator('#sections-access .skill-branch').last();
     const lastToggle = lastBranch.locator('button');
@@ -215,20 +230,32 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await checkGuideLayout(page);
     await checkCurrent(page, 'spo2-and-poor-perfusion');
-    await scrollToTopic(page, 'delivery-calculator');
-    // Check the actual contents anchors as well as free scrolling.
-    await followContents(page, 'positive-pressure-and-preload');
+    await checkBoundaries(page, 'spo2-and-poor-perfusion');
     await followContents(page, 'delivery-calculator');
-    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    await checkCurrent(page, 'tissue-delivery-and-brain-injury');
-    await scrollToTopic(page, 'pulse-oximeter-game-behavior');
-    await followContents(page, 'delivery-calculator');
-    await scrollToTopic(page, 'pulse-oximeter-game-behavior');
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await checkCurrent(page, 'spo2-and-poor-perfusion');
+    await checkBoundaries(page, 'delivery-calculator');
+    await page.locator('main .lesson-next[href="#positive-pressure-and-preload"]').click();
+    await checkLanding(page, '#positive-pressure-and-preload');
+    await checkCurrent(page, 'positive-pressure-and-preload');
+    await page.goBack();
+    await checkCurrent(page, 'delivery-calculator');
+    await checkGuideLayout(page);
+    await page.goForward();
+    await checkCurrent(page, 'positive-pressure-and-preload');
+    await checkGuideLayout(page);
+    await followContents(page, 'tissue-delivery-and-brain-injury');
+    await checkBoundaries(page, 'tissue-delivery-and-brain-injury');
+    await followContents(page, 'pulse-oximeter-game-behavior');
+    // Media emulation only changes CSS, so dispatch the browser's print events too.
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    await page.emulateMedia({media:'print'});
+    await checkGuideLayout(page);
+    await page.emulateMedia({media:'screen'});
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await checkGuideLayout(page);
+    await followContents(page, 'spo2-and-poor-perfusion');
 
     await checkIVLessons(page, 'drip');
-    await scrollToTopic(page, 'drip-calculator');
+    await followContents(page, 'drip-calculator');
     const calc = page.locator('[data-drip-calculator]');
     assert.equal(await calc.locator('[data-result="hourly"]').innerText(),'90 mL/h');
     await calc.locator('select[name="dropSet"]').selectOption('60');
@@ -240,8 +267,8 @@ try {
     await checkIVLessons(page, 'infusions', '#infusion-risk-magnesium');
     await checkLanding(page, '#infusion-risk-magnesium[open] > summary');
     await checkCurrent(page, 'infusion-dose-ranges');
-    await scrollToTopic(page, 'slow-and-incremental-medication-pushes');
-    await scrollToTopic(page, 'full-infusion-list');
+    await followContents(page, 'slow-and-incremental-medication-pushes');
+    await followContents(page, 'full-infusion-list');
     // Existing bookmarks must keep the selected lesson and any reading options.
     for (const [file, anchor] of [['shock','stroke-volume-and-resistance'], ['warming','hypothermia-amp-active-rewarming-hpmk']]) {
       const suffix = '?learn=1#' + anchor;
@@ -254,6 +281,24 @@ try {
     // reader skipped. Completion must survive reload without moving the links.
     await page.goto(new URL('bleeding.html', docs).href);
     await page.evaluate(() => document.fonts.ready);
+    const first = page.locator('[data-a="hemorrhage-classes"]');
+    const skipped = page.locator('[data-a="direct-pressure-over-a-fracture"]');
+    const third = page.locator('[data-a="junctional-haemorrhage-amp-aajt-s"]');
+    const checks = page.locator('#sbList a.viewed');
+    const widthBefore = await first.evaluate(link => link.clientWidth);
+    await finishSection(page, 'hemorrhage-classes');
+    assert.equal(await first.evaluate(link => link.clientWidth),widthBefore);
+    assert.equal(await checks.count(),1,'Unopened topics must not be marked as read');
+    await followContents(page, 'junctional-haemorrhage-amp-aajt-s');
+    await finishSection(page, 'junctional-haemorrhage-amp-aajt-s');
+    assert.equal(await skipped.and(checks).count(),0,'A skipped heading must not be checked');
+    await page.reload();
+    await first.and(checks).waitFor({state:'attached'});
+    if (await page.locator('#sbNow').isVisible()) await page.locator('#sbNow').click();
+    assert.equal(await third.getAttribute('aria-description'),'Viewed');
+    assert.equal(await skipped.and(checks).count(),0);
+    assert.equal(await first.evaluate(link => getComputedStyle(link,'::before').borderBottomWidth),'2px');
+    await followContents(page, 'direct-pressure-over-a-fracture');
     assert(await page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().evaluate(list => {
       const labels = [...list.querySelectorAll('dt')];
       const values = [...list.querySelectorAll('dd')].map(el => el.getBoundingClientRect());
@@ -268,31 +313,14 @@ try {
     }), 'Give Limit, Release and Hardcore separate labels and aligned instructions');
     const limits = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().locator('dd').nth(1);
     await checkBranch(limits.locator('ul.fact-list > li'));
-    const first = page.locator('[data-a="hemorrhage-classes"]');
-    const skipped = page.locator('[data-a="direct-pressure-over-a-fracture"]');
-    const third = page.locator('[data-a="junctional-haemorrhage-amp-aajt-s"]');
-    const checks = page.locator('#sbList a.viewed');
-    const widthBefore = await first.evaluate(link => link.clientWidth);
-    await finishSection(page, 'hemorrhage-classes');
-    assert.equal(await first.evaluate(link => link.clientWidth),widthBefore);
-    assert.equal(await checks.count(),1,'Visible headings below the reading position should not be checked');
-    await followContents(page, 'junctional-haemorrhage-amp-aajt-s');
-    await finishSection(page, 'junctional-haemorrhage-amp-aajt-s');
-    assert.equal(await skipped.and(checks).count(),0,'A skipped heading must not be checked');
-    await page.reload();
-    await first.and(checks).waitFor({state:'attached'});
-    if (await page.locator('#sbNow').isVisible()) await page.locator('#sbNow').click();
-    assert.equal(await third.getAttribute('aria-description'),'Viewed');
-    assert.equal(await skipped.and(checks).count(),0);
-    assert.equal(await first.evaluate(link => getComputedStyle(link,'::before').borderBottomWidth),'2px');
     if (width === 390) {
-      await page.goto(new URL('bleeding.html?wiki-language=de', docs).href);
+      await page.goto(new URL('bleeding.html?wiki-language=de#direct-pressure-over-a-fracture', docs).href);
       const facts = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();
       await facts.getByText('Loslassen', {exact:true}).waitFor();
       assert.match(await facts.locator('dd').nth(2).textContent(), /Wähle .*Stop Direct Pressure.* oder drücke .*RMB.* oder .*MMB/);
     }
     await page.close();
-    console.log('Passed continuous scrolling, contents links, saved checks and nested anchors at ' + width + 'px');
+    console.log('Passed section boundaries, navigation, print, saved checks and nested anchors at ' + width + 'px');
   }
   assert.deepEqual(errors, [], 'Browser errors while navigating guide sections');
 } finally {

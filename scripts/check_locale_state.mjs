@@ -1,3 +1,4 @@
+import {revealSection} from './reader.mjs';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {chromium} from 'playwright';
@@ -141,6 +142,7 @@ try {
       assert.equal(issue,'',file + ' ' + code + ' ' + issue);
       if (file === 'chest.html' && code === 'es') {
         const slider = page.locator('[data-seal-position]');
+        await revealSection(slider);
         await slider.evaluate(el => {
           el.value = '5';
           el.dispatchEvent(new Event('input', {bubbles:true}));
@@ -176,7 +178,7 @@ try {
     assert.deepEqual(await rows.allTextContents(),originalRows);
     await structure.dispose();
   }
-  await page.goto(new URL('infusions.html',base).href);
+  await page.goto(new URL('infusions.html#medication-mixtures-and-preparation',base).href);
   await ready();
   for (const code of [...languages.filter(c => c !== 'en-US'),'en-US']) {
     await select(code);

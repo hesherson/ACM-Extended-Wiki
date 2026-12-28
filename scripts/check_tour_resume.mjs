@@ -22,6 +22,15 @@ try {
     count:box.querySelector('.tp-count').textContent
   }));
 
+  async function leaveTour(saved) {
+    await page.locator('.lesson-next:visible').click();
+    await guide.waitFor({state:'hidden'});
+    assert.equal(await guide.getAttribute('data-playing'),'false');
+    await page.goBack();
+    await guide.waitFor();
+    assert.deepEqual(await lesson(),saved);
+    assert.equal(await guide.getAttribute('data-playing'),'false');
+  }
   async function begin(title) {
     await page.mouse.move(0,0);
     await picker.selectOption({label:title});
@@ -73,6 +82,7 @@ try {
   await paused();
   await frame.locator('.ls-menu-row').nth(3).locator('button').first().tap();
   await resume(ls,frame.locator('.ls-energy-rocker'));
+  await leaveTour(ls);
 
   await page.setViewportSize({width:1440,height:970});
   await page.goto(new URL('ventilator.html',docs).href);
@@ -109,6 +119,7 @@ try {
   await play.click();
   await ready();
   assert.deepEqual(await lesson(),step);
+  await leaveTour(step);
   assert.deepEqual(errors,[]);
   console.log('Tempus Pro, Tempus LS and Ventway resumed the paused step after manual exploration.');
 } finally {

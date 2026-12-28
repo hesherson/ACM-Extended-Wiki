@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { selectMedication } from './reader.mjs';
+import { revealSection, selectMedication } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -19,6 +19,7 @@ try {
   assert.equal(await guides.locator('.infusion-band').count(), 54);
   assert.equal(await page.locator('#full-infusion-list').evaluate(h => h.closest('section').querySelectorAll('tbody a[href^="#infusion-risk-"]').length), 19);
   const input = page.locator('[data-infusion-filter]');
+  await revealSection(input);
   await input.fill('calcium');
   assert(await page.locator('.infusion-guide:visible').count() >= 2);
   await input.fill('esmolol premix');
@@ -92,6 +93,7 @@ try {
   assert.equal(await page.locator('.nav a[href="ventilator.html"]:visible').innerText(), 'Ventway Sparrow');
   const tips = page.locator('#ketamine-sedation-and-nystagmus');
   assert.equal(await tips.count(), 1);
+  await revealSection(tips);
   assert.match(await tips.locator('..').locator('..').textContent(), /not in cardiac arrest/);
   await capture(tips.locator('..').locator('..'), 'ventilator-ketamine-tips');
   const noJS = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1440, height: 1000 } });

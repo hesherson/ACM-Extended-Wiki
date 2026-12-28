@@ -20,21 +20,52 @@ try {
       await page.waitForSelector('html:not([data-preparing])');
     };
     const activate = link => phone ? link.tap() : link.click();
-    const current = id => page.locator('#sbList [data-a="'+id+'"].on').waitFor({state:'attached'});
+    async function current(id) {
+      await page.locator('#sbList [data-a="'+id+'"].on').waitFor({state:'attached'});
+      await page.waitForFunction(id => {
+        const visible = [...document.querySelectorAll('main.lesson-active .sec')].filter(s => s.getClientRects().length);
+        return visible.length === 1 && visible[0].contains(document.getElementById(id));
+      },id);
+      assert.equal(await page.locator('main .sec:visible').count(),1,'Only the selected topic is visible at rest');
+      assert.equal(await page.locator('#sbList [data-a].on').count(),1);
+    }
+    async function checkLink(link,arrows) {
+      assert.equal(await link.locator('svg path').count(),arrows);
+      const layout = await link.evaluate(a => {
+        const title = a.querySelector('strong'), label = title.getBoundingClientRect();
+        const icon = a.querySelector('svg').getBoundingClientRect();
+        const tail = a.closest('.lesson-tail');
+        const center = rect => rect.left+rect.width/2;
+        return {
+          centered: Math.abs(center(label)-center(icon)) < 1 && Math.abs(center(icon)-center(tail.getBoundingClientRect())) < 1,
+          stacked:label.bottom <= icon.top && a.offsetHeight >= 44,
+          titleOnly:a.textContent.trim() === title.textContent.trim(),
+          gradient:getComputedStyle(tail,'::before').backgroundImage,
+          plain:getComputedStyle(a).backgroundColor === 'rgba(0, 0, 0, 0)' && !a.clientTop
+        };
+      });
+      assert(layout.centered && layout.stacked,'Center the destination above its arrow');
+      assert(layout.titleOnly && layout.plain,'Show only the title and arrow without a separate box');
+      assert.match(layout.gradient,/gradient/);
+    }
     async function advance(id,keyboard = false) {
       const link = page.locator('.lesson-next[href="#'+id+'"]');
       const heading = page.locator('#'+id);
       assert.equal(await link.locator('strong').textContent(),(await heading.textContent()).trim());
-      assert.equal(await link.locator('svg path').count(),1);
-      assert.equal(await link.locator('span').textContent(),await page.evaluate(() => WikiLanguage.text('Next')));
-      await link.evaluate(el => el.scrollIntoView({block:'end',behavior:'instant'}));
-      const start = await page.evaluate(() => scrollY);
-      assert((await heading.boundingBox()).y > page.viewportSize().height + 30,'Leave space before the next heading');
-      await page.evaluate(() => {
-        window.movement = {positions:new Set(),fade:false};
+      await checkLink(link,1);
+      // Even at the bottom of the document, the following section stays
+      // out of the reading area and the tab order until explicitly selected.
+      await page.evaluate(() => scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert(await heading.isHidden(),'Scrolling alone must not open a new topic');
+      assert.equal(await page.locator('main .sec:visible').count(),1);
+      await link.evaluate(el => {
+        const outgoing = el.closest('.sec');
+        window.movement = {positions:new Set(),top:outgoing.getBoundingClientRect().top,fade:false};
         const observe = () => {
-          movement.positions.add(scrollY);
-          if (document.getAnimations().some(a => a.id === 'lesson-arrival')) movement.fade = true;
+          if (outgoing.getClientRects().length) movement.positions.add(outgoing.getBoundingClientRect().top);
+          const fade = document.getAnimations().find(a => a.id === 'lesson-arrival');
+          if (fade?.effect.getKeyframes().some(key => Number(key.opacity) < 1)) movement.fade = true;
           movement.frame = requestAnimationFrame(observe);
         };
         observe();
@@ -43,22 +74,20 @@ try {
       else await activate(link);
       await page.waitForURL(url => url.hash === '#'+id);
       await current(id);
-      await page.waitForFunction(id => {
-        const target = document.getElementById(id);
-        return Math.abs(target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop)) < 2;
-      },id);
+      await page.waitForFunction(id => document.activeElement.id === id,id);
       const result = await page.evaluate(() => {
         cancelAnimationFrame(movement.frame);
         const h = document.activeElement;
         const r = h.getBoundingClientRect();
-        return {id:h.id,y:scrollY,visible:h.contains(document.elementFromPoint(r.left+5,r.top+3)),
+        return {id:h.id,distance:movement.top-Math.min(...movement.positions),
+          visible:h.contains(document.elementFromPoint(r.left+5,r.top+3)),
           frames:movement.positions.size,fade:movement.fade,overflow:document.documentElement.scrollWidth-innerWidth};
       });
       assert.equal(result.id,id,'Keyboard focus follows the new heading');
-      assert(result.visible && result.y-start > 500,'Scroll the document below the sticky controls');
+      assert(result.visible,'Keep the destination heading below the sticky controls');
       assert(result.overflow <= 1);
       assert.equal(result.fade,motion,'Respect the motion preference');
-      if (motion) assert(result.frames > 2,'Normal motion must physically scroll through intermediate positions');
+      if (motion) assert(result.frames > 2 && result.distance > 100,'The outgoing topic should move up smoothly');
     }
 
     await visit('menu.html#choose-colors-and-alignment');
@@ -74,13 +103,23 @@ try {
     await page.goForward();
     await current('gloves');
     await advance('diagnostic-display',true);
-    const last = page.locator('.lesson-next').last();
+    const last = page.locator('.lesson-next:visible');
     const source = page.locator('#next-guide');
     assert.equal(await last.getAttribute('href'),await source.getAttribute('href'));
-    assert.equal(await last.locator('svg path').count(),1,'Another guide in the same section uses one arrow');
+    await checkLink(last,1);
+    await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('.lesson-next:visible').count(),0);
+    assert.equal(await page.locator('main .sec:visible').count(),await page.locator('main .sec').count());
     await page.emulateMedia({media:'screen'});
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+    await current('diagnostic-display');
+    if (await page.locator('#sbNow').isVisible()) await page.locator('#sbNow').click();
+    await page.locator('#sbList [data-a="examine"]').click();
+    await current('examine');
+    await visit('menu.html#menu-keys');
+    await current('acme-functions');
+    await page.locator('#menu-keys').waitFor();
     await visit('monitors.html#tempus-tour');
     await page.locator('.tp-guide .tour-play').waitFor();
     await advance('connect');
@@ -90,7 +129,7 @@ try {
     assert(transition.y > 0 && transition.y + transition.height <= 828,
       'Keep the complete Breathing link in view under Surgical airway');
     assert.equal(await last.getAttribute('data-next-section'),'Breathing');
-    assert.equal(await last.locator('svg path').count(),2,'Crossing a section boundary needs two arrows');
+    await checkLink(last,2);
     assert.equal(await last.textContent(),'Continue on to Breathing');
     const destination = await source.evaluate(link => link.href);
     await activate(last);
@@ -106,7 +145,7 @@ try {
     assert.equal(await page.locator('.sec:has(.lesson-nav:visible) .lesson-next').count(),1);
     assert.equal(await lesson.locator('bdi').textContent(),'3 / 7');
     assert.equal(await forward.getAttribute('data-next-section'),'Breathing');
-    assert.equal(await forward.locator('svg path').count(),2);
+    await checkLink(forward,2);
     assert.equal(await forward.locator('strong').textContent(),'Continue on to Breathing');
     await activate(forward);
     await page.waitForURL(url => url.pathname.endsWith('breathing.html') && url.searchParams.get('learn') === '1'
@@ -114,13 +153,14 @@ try {
     await current('breathing-assessment');
     assert.equal(await lesson.locator('bdi').textContent(),'4 / 7');
 
-    await visit('airway.html?wiki-language=de');
+    await visit('airway.html?wiki-language=de#surgical-airway');
+    await current('surgical-airway');
     const translated = await page.evaluate(() => WikiLanguage.text('Continue on to Breathing'));
     assert.notEqual(translated,'Continue on to Breathing');
     assert.equal(await last.textContent(),translated);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await page.close();
-    console.log('Checked Next, section transitions, focus, scrolling, progress and print at '+width+'px.');
+    console.log('Checked single topics, section transitions, focus, scrolling, progress and print at '+width+'px.');
   }
   // Old links in saved games, chat and bookmarks should keep the language
   // and open the same skill in its new guide without a history detour.
