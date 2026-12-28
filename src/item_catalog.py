@@ -7,6 +7,38 @@ import re
 SRC = Path(__file__).parent
 
 
+# Give each category a recognizable mix of shapes without changing its reading order.
+FAN_ITEMS = {
+    "Airway": ("OPA", "iGel", "ACCUVAC", "Endotracheal Tube"),
+    "Assessment & monitors": ("Pressure Cuff", "Pulse Oximeter", "Tempus Pro", "SureTemp Plus 690"),
+    "Bleeding & dressings": ("CAT Tourniquet", "Combat Gauze", "Elastic Wrap", "XStat 30"),
+    "Blood & storage": ("Stored Whole Blood", "4U Blood Cooler", "Fresh Whole Blood", "Field Blood Transfusion Kit"),
+    "Breathing & oxygen": ("Bag Valve Mask", "Oxygen Tank", "Ventway Sparrow", "Nonrebreather Mask"),
+    "Burns, eyes & gloves": ("Silver Nylon Dressing", "Eye Shield", "Eye Washer", "Nitrile Gloves"),
+    "CBRN": ("CBRN Suit", "Chemical Detector", "Air Purifying Respirator", "CS Grenade"),
+    "Chest injuries": ("NCD Kit", "Chest Seal", "Thoracostomy Kit", "Chest Tube Kit"),
+    "Fluids": ("Normal Saline", "Plasma", "PlasmaLyte-A", "Mannitol 20% Bag"),
+    "IV & IO access": ("18G IV Catheter", "BOA Band", "EZ IO", "FAST1 IO"),
+    "IV lines & equipment": ("IV Line", "Pressure Infuser", "LifeWarmer Quantum", "Y Blood Tubing"),
+    "Medical chests & crates": ("Medical Chest (Full Stock)", "Basic Medical Supply Crate",
+                                "Medical Chest 08 (BLOOD)", "CBRN Supply Crate"),
+    "Medication": ("Epinephrine Autoinjector", "Acetaminophen", "Amiodarone Vial", "Naloxone Nasal Spray"),
+    "Other chest supplies": ("Elastic Bandage", "Personal Aid Kit", "QuikClot Bandage", "First Aid Kit"),
+    "Syringes": ("1 mL Drawn Syringe", "3 mL Drawn Syringe", "5 mL Drawn Syringe", "10 mL Drawn Syringe"),
+    "Transport": ("Drag Straps", "SKED Rescue Stretcher", "Talon II Carry Bag", "Body Bag"),
+}
+
+
+def item_fan(group, items):
+    artwork = {item["title"]: item["variants"][0]["image"] for item in items}
+    icons = ''.join(
+        f'<span><img src="{escape(artwork[title])}" title="{escape(title)}" '
+        f'width="48" height="48" loading="lazy" alt=""></span>'
+        for title in FAN_ITEMS[group]
+    )
+    return f'<span class="item-fan" aria-hidden="true" translate="no">{icons}</span>'
+
+
 def name_key(label):
     """Ignore case and sort sizes numerically, so 5 mL precedes 10 mL."""
     return re.sub(r"\d+", lambda number: number[0].zfill(12), label.casefold())
@@ -165,7 +197,7 @@ def build_catalog():
         entries = "".join(row for _, row in sorted(rows))
         sections[group] = (
             f'<details class="item-group wiki-disclosure" data-group="{escape(group)}">'
-            f'<summary class="item-section-head"><h2>{escape(group)}</h2>'
+            f'<summary class="item-section-head">{item_fan(group, items)}<h2>{escape(group)}</h2>'
             f'<span class="item-group-count">{len(items)}</span></summary>'
             f'<div class="item-group-source" translate="no">{common}</div>'
             f'<ul class="item-list">{entries}</ul></details>'

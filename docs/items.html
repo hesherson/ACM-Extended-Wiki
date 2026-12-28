@@ -4096,14 +4096,46 @@ window.WikiPacks.load(window.WikiPacks.initial);
 #item-results {margin-top:.38rem}
 .page-items .item-group {margin:0;padding:0;border:0;background:transparent}
 .page-items .item-group>.item-section-head {
-  display:grid;grid-template-columns:.88rem minmax(0,max-content) auto;align-items:center;
-  column-gap:.78rem;min-height:2.52rem;padding:.44rem .78rem;cursor:pointer;
+  display:grid;grid-template-columns:.88rem auto minmax(0,max-content) 1fr;align-items:center;
+  column-gap:.78rem;min-height:3.35rem;padding:.32rem .78rem;cursor:pointer;
   list-style:none;scroll-margin-top:8rem
 }
 .page-items .item-section-head:is(:hover,:focus-visible),
 .page-items .item-group[open]>.item-section-head {background:var(--active-bg)}
+/* The preview occupies one fixed column. Opening a group, filtering and
+   spreading the icons never move the label or its count. */
+.item-fan {
+  --size:2.38rem;--overlap:-.96rem;--tilt:14deg;
+  display:flex;align-items:center;justify-content:center;isolation:isolate;
+  width:9.2rem;height:2.65rem;direction:ltr
+}
+.item-fan>span {
+  --offset:0;position:relative;flex:none;width:var(--size);height:var(--size);
+  transform:rotate(calc(var(--offset)*var(--tilt)));transform-origin:50% 88%;
+  filter:brightness(var(--fan-light,1)) drop-shadow(0 1px 2px rgb(0 0 0/.56))
+}
+.item-fan>span+span {margin-left:var(--overlap)}
+.item-fan>span:first-child:not(:only-child) {--offset:-1}
+.item-fan>span:last-child:not(:only-child) {--offset:1}
+.item-fan>span:first-child:nth-last-child(4) {--offset:-1.5}
+.item-fan>span:nth-child(2):nth-last-child(3) {--offset:-.5}
+.item-fan>span:nth-child(3):nth-last-child(2) {--offset:.5}
+.item-fan>span:last-child:nth-child(4) {--offset:1.5}
+.item-fan img {display:block;width:100%;height:100%;object-fit:contain;max-width:none;margin:0;padding:0;border:0}
+.item-fan img:is([src*="/syringe_"],[src*="/iv_18g_"]) {transform:rotate(42deg) scale(.84)}
+.item-fan>span:has([src^="img/gear/"]) {overflow:hidden;box-shadow:0 0 0 1px var(--rule-2)}
+.item-fan img[src^="img/gear/"] {object-fit:cover;transform:scale(1.7)}
+.item-group[data-group="CBRN"] .item-fan,.item-fan>span:has([src$="/tourniquet_ca.png"]) {--fan-light:1.4}
+@media (hover:hover) {
+  .item-section-head:hover .item-fan {--overlap:-.28rem;--tilt:4deg}
+  .item-fan>span:hover {z-index:1;transform:translateY(-.2rem) scale(1.15)}
+}
+.item-section-head:focus-visible .item-fan {--overlap:-.28rem;--tilt:4deg}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .item-fan>span {transition:transform .24s ease-out,margin-left .24s ease-out}
+}
 .page-items .item-section-head .item-group-count {
-  font:500 .95rem/1.2 var(--label-face);color:var(--muted);font-variant-numeric:tabular-nums
+  font:500 .95rem/1.2 var(--label-face);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
 }
 .page-items .item-group-source {margin:.68rem 0 .25rem 2.44rem;font:550 .94rem/1.3 var(--label-face);color:var(--muted)}
 .page-items .item-group-source:empty {display:none}
@@ -4217,8 +4249,13 @@ html:has(#item-detail[open]) {overflow:hidden}
   .page-items .item-inline {grid-template-columns:6.5rem minmax(0,1fr);gap:.92rem;padding:1rem 1rem 1rem 2.22rem}
 }
 @media screen and (max-width:600px) {
-  .page-items .item-group>.item-section-head {min-height:2.85rem;column-gap:.58rem;padding:.5rem .4rem;scroll-margin-top:14rem}
-  .page-items .item-section-head h2 {font-size:1.1rem}
+  .page-items .item-group>.item-section-head {
+    grid-template-columns:.88rem auto minmax(0,1fr) max-content;
+    min-height:3rem;column-gap:.46rem;padding:.28rem .2rem;scroll-margin-top:14rem
+  }
+  .item-fan {width:5.65rem;height:2.3rem;--size:1.8rem;--overlap:-.81rem}
+  .item-section-head:is(:hover,:focus-visible) .item-fan {--overlap:-.64rem}
+  .page-items .item-section-head h2 {font-size:1.04rem;text-wrap:balance}
   .page-items ul.item-list {margin-left:.78rem}
   .page-items .item-group-source {margin-left:1.88rem}
   .item-feedback {gap:.67rem}
@@ -4248,9 +4285,23 @@ html:has(#item-detail[open]) {overflow:hidden}
   .page-items .is-pair .item-panel ul {padding-left:.83rem}
   .page-items .is-pair .item-panel .item-alternate {padding-left:.45rem}
 }
+@media screen and (max-width:360px) {
+  .item-fan {width:4.88rem;--size:1.55rem;--overlap:-.68rem}
+  .item-section-head:is(:hover,:focus-visible) .item-fan {--overlap:-.56rem}
+  .page-items .item-section-head h2 {font-size:1rem}
+}
+/* Give long compound words room without splitting them between lines. */
+@media screen and (max-width:425px) {
+  .page-items .item-section-head h2:is(:lang(de),:lang(nl),:lang(ru),:lang(uk)) {
+    font:700 1rem/1.28 var(--label-face);letter-spacing:0
+  }
+}
+@media screen and (max-width:375px) {
+  .page-items .item-section-head h2:is(:lang(de),:lang(uk)) {text-transform:none}
+}
 @media screen and (max-height:520px) { .item-tools {position:static} }
 @media print {
-  .page-items .item-tools,.page-items .item-card::before,.item-inline .item-preview,
+  .page-items .item-tools,.page-items .item-fan,.page-items .item-card::before,.item-inline .item-preview,
   .item-inline-compare,.item-inline-close,.item-stock {display:none!important}
   .item-slot {break-inside:avoid}
   .page-items .item-disclosure > .item-card {grid-template-columns:2.7rem minmax(0,1fr) auto}
@@ -4359,7 +4410,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 <p id="item-empty" hidden>No items match. Try a shorter name or clear the filters.</p>
 <p id="item-origin" hidden></p>
-<div id="item-results"><details class="item-group wiki-disclosure" data-group="Airway"><summary class="item-section-head"><h2>Airway</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-accuvac" data-priority="16" data-alternate="item-disposable-suction-bag" data-difference="Clears the mouth once. It cannot provide continuous suction.">
+<div id="item-results"><details class="item-group wiki-disclosure" data-group="Airway"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/opa_ca.png" title="OPA" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/igel_ca.png" title="iGel" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/icon_accuvac_ca.png" title="ACCUVAC" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/et_tube_ca.png" title="Endotracheal Tube" width="48" height="48" loading="lazy" alt=""></span></span><h2>Airway</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-accuvac" data-priority="16" data-alternate="item-disposable-suction-bag" data-difference="Clears the mouth once. It cannot provide continuous suction.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="electric suction">
 <span class="item-art"><img src="img/items/icon_accuvac_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -4567,7 +4618,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Assessment &amp; monitors"><summary class="item-section-head"><h2>Assessment &amp; monitors</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-aed" data-priority="38" data-alternate="item-tempus-ls" data-difference="Provides AED analysis plus manual shock and pacing controls.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Assessment &amp; monitors"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/pressurecuff_ca.png" title="Pressure Cuff" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/pulseoximeter_ca.png" title="Pulse Oximeter" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/tempus_icon_ca.png" title="Tempus Pro" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/suretemp690_thermometer_ca.png" title="SureTemp Plus 690" width="48" height="48" loading="lazy" alt=""></span></span><h2>Assessment &amp; monitors</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-aed" data-priority="38" data-alternate="item-tempus-ls" data-difference="Provides AED analysis plus manual shock and pacing controls.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="automated external defibrillator">
 <span class="item-art"><img src="img/items/aed_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -4827,7 +4878,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Bleeding &amp; dressings"><summary class="item-section-head"><h2>Bleeding &amp; dressings</h2><span class="item-group-count">11</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-aajt-s" data-priority="7" data-alternate="item-combat-gauze" data-difference="Packs one groin or armpit wound and needs a dressing.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Bleeding &amp; dressings"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/tourniquet_ca.png" title="CAT Tourniquet" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/combat_gauze_ca.png" title="Combat Gauze" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/elasticbandage_ca.png" title="Elastic Wrap" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/xstat_ca.png" title="XStat 30" width="48" height="48" loading="lazy" alt=""></span></span><h2>Bleeding &amp; dressings</h2><span class="item-group-count">11</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-aajt-s" data-priority="7" data-alternate="item-combat-gauze" data-difference="Packs one groin or armpit wound and needs a dressing.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="abdominal aortic junctional tourniquet">
 <span class="item-art"><img src="img/items/aajt-s_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5113,7 +5164,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Blood &amp; storage"><summary class="item-section-head"><h2>Blood &amp; storage</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-1u-blood-cooler" data-priority="75" data-alternate="item-2u-blood-cooler" data-difference="Doubles capacity to 1000 mL.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Blood &amp; storage"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/bloodiv_ca.png" title="Stored Whole Blood" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/icon_bloodcooler4u_ca.png" title="4U Blood Cooler" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/fieldbloodtransfusionkit_full_ca.png" title="Fresh Whole Blood" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/fieldbloodtransfusionkit_ca.png" title="Field Blood Transfusion Kit" width="48" height="48" loading="lazy" alt=""></span></span><h2>Blood &amp; storage</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-1u-blood-cooler" data-priority="75" data-alternate="item-2u-blood-cooler" data-difference="Doubles capacity to 1000 mL.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/icon_bloodcooler1u_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5321,7 +5372,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Breathing &amp; oxygen"><summary class="item-section-head"><h2>Breathing &amp; oxygen</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-bag-valve-mask" data-priority="21" data-alternate="item-pocket-bvm" data-difference="Opens from its case before the first breath.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Breathing &amp; oxygen"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/bvm_ca.png" title="Bag Valve Mask" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/oxygentank_m9_ca.png" title="Oxygen Tank" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/icon_ventway_ca.png" title="Ventway Sparrow" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/nrbmask_ca.png" title="Nonrebreather Mask" width="48" height="48" loading="lazy" alt=""></span></span><h2>Breathing &amp; oxygen</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-bag-valve-mask" data-priority="21" data-alternate="item-pocket-bvm" data-difference="Opens from its case before the first breath.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="BVM">
 <span class="item-art"><img src="img/items/bvm_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5529,7 +5580,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Burns, eyes &amp; gloves"><summary class="item-section-head"><h2>Burns, eyes &amp; gloves</h2><span class="item-group-count">6</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-canteen" data-priority="129" data-alternate="item-eye-washer" data-difference="Rinses the eyes without using drinking water.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Burns, eyes &amp; gloves"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/silverdressing.png" title="Silver Nylon Dressing" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/icon_eyeshield.png" title="Eye Shield" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/icon_eyewasher.png" title="Eye Washer" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/exam_gloves_blue_ca.png" title="Nitrile Gloves" width="48" height="48" loading="lazy" alt=""></span></span><h2>Burns, eyes &amp; gloves</h2><span class="item-group-count">6</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-canteen" data-priority="129" data-alternate="item-eye-washer" data-difference="Rinses the eyes without using drinking water.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/item_canteen_co.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5685,7 +5736,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="CBRN"><summary class="item-section-head"><h2>CBRN</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-air-purifying-respirator" data-priority="142">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="CBRN"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/icon_u_c_cbrn_suit_01_blue_f_ca.png" title="CBRN Suit" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/gear_chemicaldetector_01_ca.png" title="Chemical Detector" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/icon_g_airpurifyingrespirator_02_black_f_ca.png" title="Air Purifying Respirator" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/grenade_cs_ca.png" title="CS Grenade" width="48" height="48" loading="lazy" alt=""></span></span><h2>CBRN</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-air-purifying-respirator" data-priority="142">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="gas mask">
 <span class="item-art"><img src="img/items/icon_g_airpurifyingrespirator_02_black_f_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -5945,7 +5996,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Chest injuries"><summary class="item-section-head"><h2>Chest injuries</h2><span class="item-group-count">5</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-chest-seal" data-priority="28">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Chest injuries"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/ncdkit_ca.png" title="NCD Kit" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/chestseal_ca.png" title="Chest Seal" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/thoracostomykit_ca.png" title="Thoracostomy Kit" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/chesttubekit_ca.png" title="Chest Tube Kit" width="48" height="48" loading="lazy" alt=""></span></span><h2>Chest injuries</h2><span class="item-group-count">5</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-chest-seal" data-priority="28">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/chestseal_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6075,7 +6126,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Fluids"><summary class="item-section-head"><h2>Fluids</h2><span class="item-group-count">7</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-esmolol-bag" data-priority="70">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Fluids"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/salineiv_50ml_ca.png" title="Normal Saline" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/plasmaiv_ca.png" title="Plasma" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/plasmalyte-a_ca.png" title="PlasmaLyte-A" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/mannitolbag_iv_ca.png" title="Mannitol 20% Bag" width="48" height="48" loading="lazy" alt=""></span></span><h2>Fluids</h2><span class="item-group-count">7</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-esmolol-bag" data-priority="70">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="AFib premix">
 <span class="item-art"><img src="img/items/esmololbagiv_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6257,7 +6308,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="IV &amp; IO access"><summary class="item-section-head"><h2>IV &amp; IO access</h2><span class="item-group-count">13</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-14g-iv-catheter" data-priority="44" data-alternate="item-16g-iv-catheter" data-difference="Easier to place, with a lower maximum flow.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="IV &amp; IO access"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/iv_18g_ca.png" title="18G IV Catheter" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/nar_boa_ca.png" title="BOA Band" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/io_ez_ca.png" title="EZ IO" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/io_fast1_ca.png" title="FAST1 IO" width="48" height="48" loading="lazy" alt=""></span></span><h2>IV &amp; IO access</h2><span class="item-group-count">13</span></summary><div class="item-group-source" translate="no">ACE Arsenal &gt; Medical Items</div><ul class="item-list"><li class="item-slot" id="item-14g-iv-catheter" data-priority="44" data-alternate="item-16g-iv-catheter" data-difference="Easier to place, with a lower maximum flow.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="cannula gauge">
 <span class="item-art"><img src="img/items/iv_14g_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6595,7 +6646,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="IV lines &amp; equipment"><summary class="item-section-head"><h2>IV lines &amp; equipment</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-iv-line" data-priority="56" data-alternate="item-y-blood-tubing" data-difference="Use for blood with a separate saline reserve.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="IV lines &amp; equipment"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/iv_line_qtts_ca.png" title="IV Line" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/pressure_infuser_ca.png" title="Pressure Infuser" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/quantum_bloodwarmer_ca.png" title="LifeWarmer Quantum" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/y_tubing_qtts_ca.png" title="Y Blood Tubing" width="48" height="48" loading="lazy" alt=""></span></span><h2>IV lines &amp; equipment</h2><span class="item-group-count">8</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-iv-line" data-priority="56" data-alternate="item-y-blood-tubing" data-difference="Use for blood with a separate saline reserve.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="tubing qtts administration set drip set">
 <span class="item-art"><img src="img/items/iv_line_qtts_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -6803,7 +6854,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Medical chests &amp; crates"><summary class="item-section-head"><h2>Medical chests &amp; crates</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no">Eden &gt; Supplies &gt; ACME Equipment</div><ul class="item-list"><li class="item-slot" id="item-advanced-medical-supply-crate" data-priority="158" data-alternate="item-basic-medical-supply-crate" data-difference="Includes first aid supplies but lacks advanced chest kits.">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Medical chests &amp; crates"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/gear/medicalchest.png" title="Medical Chest (Full Stock)" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/gear/medicalsupplycrate_basic.png" title="Basic Medical Supply Crate" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/gear/medicalchest_08.png" title="Medical Chest 08 (BLOOD)" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/gear/cbrn_supplycrate.png" title="CBRN Supply Crate" width="48" height="48" loading="lazy" alt=""></span></span><h2>Medical chests &amp; crates</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no">Eden &gt; Supplies &gt; ACME Equipment</div><ul class="item-list"><li class="item-slot" id="item-advanced-medical-supply-crate" data-priority="158" data-alternate="item-basic-medical-supply-crate" data-difference="Includes first aid supplies but lacks advanced chest kits.">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art is-photo"><img src="img/gear/medicalsupplycrate_advanced.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -7063,7 +7114,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Medication"><summary class="item-section-head"><h2>Medication</h2><span class="item-group-count">40</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-acetaminophen" data-priority="86">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Medication"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/epinephrine_ca.png" title="Epinephrine Autoinjector" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/paracetamol_ca.png" title="Acetaminophen" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/vial_amiodarone_ca.png" title="Amiodarone Vial" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/spray_naloxone_ca.png" title="Naloxone Nasal Spray" width="48" height="48" loading="lazy" alt=""></span></span><h2>Medication</h2><span class="item-group-count">40</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-acetaminophen" data-priority="86">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/paracetamol_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -8103,7 +8154,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Other chest supplies"><summary class="item-section-head"><h2>Other chest supplies</h2><span class="item-group-count">7</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-basic-bandage" data-priority="161">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Other chest supplies"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/elasticbandage_ca.png" title="Elastic Bandage" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/personal_aid_kit_ca.png" title="Personal Aid Kit" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/quickclot_ca.png" title="QuikClot Bandage" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/gear_firstaidkit_ca.png" title="First Aid Kit" width="48" height="48" loading="lazy" alt=""></span></span><h2>Other chest supplies</h2><span class="item-group-count">7</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-basic-bandage" data-priority="161">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/fielddressing_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -8285,7 +8336,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Syringes"><summary class="item-section-head"><h2>Syringes</h2><span class="item-group-count">6</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-1-ml-drawn-syringe" data-priority="81">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Syringes"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/syringe_1_ca.png" title="1 mL Drawn Syringe" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/syringe_3_ca.png" title="3 mL Drawn Syringe" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/syringe_5_ca.png" title="5 mL Drawn Syringe" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/syringe_10_ca.png" title="10 mL Drawn Syringe" width="48" height="48" loading="lazy" alt=""></span></span><h2>Syringes</h2><span class="item-group-count">6</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-1-ml-drawn-syringe" data-priority="81">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="narc box filled">
 <span class="item-art"><img src="img/items/syringe_1_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -8441,7 +8492,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 </div>
 </div>
 </details>
-</li></ul></details><details class="item-group wiki-disclosure" data-group="Transport"><summary class="item-section-head"><h2>Transport</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-body-bag" data-priority="140">
+</li></ul></details><details class="item-group wiki-disclosure" data-group="Transport"><summary class="item-section-head"><span class="item-fan" aria-hidden="true" translate="no"><span><img src="img/items/drag_straps_ca.png" title="Drag Straps" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/sked_packed_ca.png" title="SKED Rescue Stretcher" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/talon_carry_bag_x_ca.png" title="Talon II Carry Bag" width="48" height="48" loading="lazy" alt=""></span><span><img src="img/items/bodybag_ca.png" title="Body Bag" width="48" height="48" loading="lazy" alt=""></span></span><h2>Transport</h2><span class="item-group-count">10</span></summary><div class="item-group-source" translate="no"></div><ul class="item-list"><li class="item-slot" id="item-body-bag" data-priority="140">
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="">
 <span class="item-art"><img src="img/items/bodybag_ca.png" width="64" height="64" loading="lazy" alt=""></span>
@@ -12770,6 +12821,9 @@ window.WikiMatch = (() => {
       enhance(entry);
       return entry;
     });
+    group.fan = section.querySelector('.item-fan');
+    group.slots = [...group.fan.children];
+    group.examples = group.slots.map(slot => group.entries.find(entry => entry.title === slot.firstElementChild.title));
     return group;
   });
 
@@ -12789,6 +12843,26 @@ window.WikiMatch = (() => {
       if (row !== next) parent.insertBefore(row, next);
       else next = next.nextElementSibling;
     }
+  }
+
+  // Keep the same four slots while filtering. A match with several variants
+  // uses the current thumbnail, and shared artwork is shown only once.
+  function showFan(g, rows, ranked) {
+    const pictures = new Set();
+    const candidates = ranked ? rows : [...g.examples, ...rows];
+    for (const entry of candidates) {
+      if (entry.row.hidden) continue;
+      const src = entry.thumb.getAttribute('src');
+      if (pictures.has(src)) continue;
+      const slot = g.slots[pictures.size];
+      const image = slot.firstElementChild;
+      if (image.getAttribute('src') !== src) image.src = src;
+      if (image.title !== entry.title) image.title = entry.title;
+      if (!slot.isConnected) g.fan.append(slot);
+      pictures.add(src);
+      if (pictures.size === g.slots.length) break;
+    }
+    for (const slot of g.slots.slice(pictures.size)) slot.remove();
   }
 
   const byRelevance = (a,b) => b.rank - a.rank || a.priority - b.priority;
@@ -12830,6 +12904,7 @@ window.WikiMatch = (() => {
       if (query) rows.sort(byRelevance);
       order(g.list, (query ? rows : g.entries).map(entry => entry.row));
       g.count.textContent = rows.length;
+      showFan(g, rows, !!query);
       matching.push({group:g, rows});
     }
     if (query) matching.sort((a,b) => byRelevance(a.rows[0], b.rows[0]));
@@ -12954,6 +13029,7 @@ window.WikiMatch = (() => {
     picker.addEventListener('change', () => {
       entry.choice = picker.value;
       displayVariant(entry);
+      showFan(entry.group, visible.filter(e => e.group === entry.group), !!search.value.trim());
       saveList();
     });
     const launch = row.querySelector('.item-inline-compare');

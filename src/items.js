@@ -56,6 +56,9 @@
       enhance(entry);
       return entry;
     });
+    group.fan = section.querySelector('.item-fan');
+    group.slots = [...group.fan.children];
+    group.examples = group.slots.map(slot => group.entries.find(entry => entry.title === slot.firstElementChild.title));
     return group;
   });
 
@@ -75,6 +78,26 @@
       if (row !== next) parent.insertBefore(row, next);
       else next = next.nextElementSibling;
     }
+  }
+
+  // Keep the same four slots while filtering. A match with several variants
+  // uses the current thumbnail, and shared artwork is shown only once.
+  function showFan(g, rows, ranked) {
+    const pictures = new Set();
+    const candidates = ranked ? rows : [...g.examples, ...rows];
+    for (const entry of candidates) {
+      if (entry.row.hidden) continue;
+      const src = entry.thumb.getAttribute('src');
+      if (pictures.has(src)) continue;
+      const slot = g.slots[pictures.size];
+      const image = slot.firstElementChild;
+      if (image.getAttribute('src') !== src) image.src = src;
+      if (image.title !== entry.title) image.title = entry.title;
+      if (!slot.isConnected) g.fan.append(slot);
+      pictures.add(src);
+      if (pictures.size === g.slots.length) break;
+    }
+    for (const slot of g.slots.slice(pictures.size)) slot.remove();
   }
 
   const byRelevance = (a,b) => b.rank - a.rank || a.priority - b.priority;
@@ -116,6 +139,7 @@
       if (query) rows.sort(byRelevance);
       order(g.list, (query ? rows : g.entries).map(entry => entry.row));
       g.count.textContent = rows.length;
+      showFan(g, rows, !!query);
       matching.push({group:g, rows});
     }
     if (query) matching.sort((a,b) => byRelevance(a.rows[0], b.rows[0]));
@@ -240,6 +264,7 @@
     picker.addEventListener('change', () => {
       entry.choice = picker.value;
       displayVariant(entry);
+      showFan(entry.group, visible.filter(e => e.group === entry.group), !!search.value.trim());
       saveList();
     });
     const launch = row.querySelector('.item-inline-compare');

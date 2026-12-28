@@ -62,6 +62,47 @@ for (const type of ['A', 'AN', 'AB', 'ABN', 'B', 'BN', 'O', 'ON']) {
 assert.equal(required.size, 179);
 assert.deepEqual([...required].filter(k => !keys.has(k)), [], 'Missing public or stocked items');
 
+async function checkFans(page, initial = false) {
+  const rows = await page.locator('details.item-group:visible').evaluateAll(async (groups,initial) => {
+    const selector = 'summary.item-section-head .item-fan[aria-hidden="true"] img';
+    if (initial) await Promise.all(groups.flatMap(g => [...g.querySelectorAll(selector)].map(img => {
+      img.loading = 'eager';
+      return img.decode();
+    })));
+    return groups.map(g => {
+      const fan = [...g.querySelectorAll(selector)];
+      const count = g.querySelector('.item-group-count');
+      return {
+        name:g.dataset.group, left:g.querySelector('.item-section-head h2').offsetLeft,
+        images:fan.map(img => img.getAttribute('src')),
+        countLines:Math.round(count.offsetHeight/parseFloat(getComputedStyle(count).lineHeight)),
+        shown:fan.every(img => img.offsetWidth && img.offsetHeight),
+        matches:[...g.querySelectorAll('.item-slot:not([hidden]) .item-card img')].map(img => img.getAttribute('src'))
+      };
+    });
+  },initial);
+  if (initial) assert.equal(rows.length,16);
+  assert(rows.every(row => Math.abs(row.left-rows[0].left) <= 1),'Align all category titles');
+  for (const {name,images,shown,matches,countLines} of rows) {
+    assert.equal(countLines,1,name+' count should fit on one line');
+    const available = new Set(matches);
+    assert.equal(images.length,initial ? 4 : Math.min(4,available.size),name);
+    assert.equal(new Set(images).size,images.length,'Duplicate category image in '+name);
+    assert(images.every(src => src && available.has(src)),name+' must show only matching items');
+    assert(shown && images.length>0,name);
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),'Category overflow');
+}
+
+// Click where the pictures are, including when they pass pointer events through to the summary.
+async function openFromFan(group) {
+  const fan = group.locator('summary.item-section-head .item-fan');
+  await fan.evaluate(el => el.scrollIntoView({block:'center'}));
+  const box = await fan.boundingBox();
+  await group.page().mouse.click(box.x+box.width/2,box.y+box.height/2);
+  assert(await group.evaluate(el => el.open),'The pictures activate the native disclosure');
+}
+
 const url = process.argv[2] || pathToFileURL(resolve(root, 'docs/items.html')).href;
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 try {
@@ -94,6 +135,7 @@ try {
       }
     };
     const checkMatches = async () => {
+      await checkFans(page);
       const rows = await groups.evaluateAll(list => list.map(g => ({
         name:g.dataset.group, open:g.open,
         count:Number(g.querySelector('.item-group-count').textContent),
@@ -109,6 +151,7 @@ try {
       assert.equal(parseInt(await page.locator('#item-count').textContent(),10),total);
     };
     await search.waitFor();
+    await checkFans(page,true);
     assert.equal(await heads.count(),Object.keys(catalog).length);
     assert.deepEqual(await expanded(),[]);
     assert.equal(await cards.count(),0);
@@ -143,6 +186,9 @@ try {
     };
     await filter('#item-group', 'Blood & storage');
     await filter('#item-source', '05 (PAD)');
+    await openFromFan(groups.first());
+    await heads.first().press('Enter');
+    assert.deepEqual(await expanded(),[]);
     assert(await page.locator('#item-source optgroup').count() >= 5);
     const bleedingHead = page.locator('.item-group[data-group="Bleeding & dressings"] > summary');
     const airwayHead = page.locator('.item-group[data-group="Airway"] > summary');
@@ -325,11 +371,12 @@ try {
   }
   const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:700}});
   await plain.goto(url);
+  await checkFans(plain,true);
   assert(await plain.locator('.item-tools').isHidden());
   const blood = plain.locator('#item-stored-whole-blood');
   assert(await blood.locator('summary').isHidden());
   const bloodGroup = plain.locator('.item-group:has(#item-stored-whole-blood)');
-  await bloodGroup.locator('> summary').click();
+  await openFromFan(bloodGroup);
   // The last row is laid out before the native opening animation reveals it.
   await bloodGroup.evaluate(group => Promise.all(group.getAnimations({subtree:true}).map(a => a.finished)));
   await blood.locator('summary').click();

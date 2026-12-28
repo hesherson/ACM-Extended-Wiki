@@ -27,14 +27,46 @@
 #item-results {margin-top:.38rem}
 .page-items .item-group {margin:0;padding:0;border:0;background:transparent}
 .page-items .item-group>.item-section-head {
-  display:grid;grid-template-columns:.88rem minmax(0,max-content) auto;align-items:center;
-  column-gap:.78rem;min-height:2.52rem;padding:.44rem .78rem;cursor:pointer;
+  display:grid;grid-template-columns:.88rem auto minmax(0,max-content) 1fr;align-items:center;
+  column-gap:.78rem;min-height:3.35rem;padding:.32rem .78rem;cursor:pointer;
   list-style:none;scroll-margin-top:8rem
 }
 .page-items .item-section-head:is(:hover,:focus-visible),
 .page-items .item-group[open]>.item-section-head {background:var(--active-bg)}
+/* The preview occupies one fixed column. Opening a group, filtering and
+   spreading the icons never move the label or its count. */
+.item-fan {
+  --size:2.38rem;--overlap:-.96rem;--tilt:14deg;
+  display:flex;align-items:center;justify-content:center;isolation:isolate;
+  width:9.2rem;height:2.65rem;direction:ltr
+}
+.item-fan>span {
+  --offset:0;position:relative;flex:none;width:var(--size);height:var(--size);
+  transform:rotate(calc(var(--offset)*var(--tilt)));transform-origin:50% 88%;
+  filter:brightness(var(--fan-light,1)) drop-shadow(0 1px 2px rgb(0 0 0/.56))
+}
+.item-fan>span+span {margin-left:var(--overlap)}
+.item-fan>span:first-child:not(:only-child) {--offset:-1}
+.item-fan>span:last-child:not(:only-child) {--offset:1}
+.item-fan>span:first-child:nth-last-child(4) {--offset:-1.5}
+.item-fan>span:nth-child(2):nth-last-child(3) {--offset:-.5}
+.item-fan>span:nth-child(3):nth-last-child(2) {--offset:.5}
+.item-fan>span:last-child:nth-child(4) {--offset:1.5}
+.item-fan img {display:block;width:100%;height:100%;object-fit:contain;max-width:none;margin:0;padding:0;border:0}
+.item-fan img:is([src*="/syringe_"],[src*="/iv_18g_"]) {transform:rotate(42deg) scale(.84)}
+.item-fan>span:has([src^="img/gear/"]) {overflow:hidden;box-shadow:0 0 0 1px var(--rule-2)}
+.item-fan img[src^="img/gear/"] {object-fit:cover;transform:scale(1.7)}
+.item-group[data-group="CBRN"] .item-fan,.item-fan>span:has([src$="/tourniquet_ca.png"]) {--fan-light:1.4}
+@media (hover:hover) {
+  .item-section-head:hover .item-fan {--overlap:-.28rem;--tilt:4deg}
+  .item-fan>span:hover {z-index:1;transform:translateY(-.2rem) scale(1.15)}
+}
+.item-section-head:focus-visible .item-fan {--overlap:-.28rem;--tilt:4deg}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .item-fan>span {transition:transform .24s ease-out,margin-left .24s ease-out}
+}
 .page-items .item-section-head .item-group-count {
-  font:500 .95rem/1.2 var(--label-face);color:var(--muted);font-variant-numeric:tabular-nums
+  font:500 .95rem/1.2 var(--label-face);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap
 }
 .page-items .item-group-source {margin:.68rem 0 .25rem 2.44rem;font:550 .94rem/1.3 var(--label-face);color:var(--muted)}
 .page-items .item-group-source:empty {display:none}
@@ -148,8 +180,13 @@ html:has(#item-detail[open]) {overflow:hidden}
   .page-items .item-inline {grid-template-columns:6.5rem minmax(0,1fr);gap:.92rem;padding:1rem 1rem 1rem 2.22rem}
 }
 @media screen and (max-width:600px) {
-  .page-items .item-group>.item-section-head {min-height:2.85rem;column-gap:.58rem;padding:.5rem .4rem;scroll-margin-top:14rem}
-  .page-items .item-section-head h2 {font-size:1.1rem}
+  .page-items .item-group>.item-section-head {
+    grid-template-columns:.88rem auto minmax(0,1fr) max-content;
+    min-height:3rem;column-gap:.46rem;padding:.28rem .2rem;scroll-margin-top:14rem
+  }
+  .item-fan {width:5.65rem;height:2.3rem;--size:1.8rem;--overlap:-.81rem}
+  .item-section-head:is(:hover,:focus-visible) .item-fan {--overlap:-.64rem}
+  .page-items .item-section-head h2 {font-size:1.04rem;text-wrap:balance}
   .page-items ul.item-list {margin-left:.78rem}
   .page-items .item-group-source {margin-left:1.88rem}
   .item-feedback {gap:.67rem}
@@ -179,9 +216,23 @@ html:has(#item-detail[open]) {overflow:hidden}
   .page-items .is-pair .item-panel ul {padding-left:.83rem}
   .page-items .is-pair .item-panel .item-alternate {padding-left:.45rem}
 }
+@media screen and (max-width:360px) {
+  .item-fan {width:4.88rem;--size:1.55rem;--overlap:-.68rem}
+  .item-section-head:is(:hover,:focus-visible) .item-fan {--overlap:-.56rem}
+  .page-items .item-section-head h2 {font-size:1rem}
+}
+/* Give long compound words room without splitting them between lines. */
+@media screen and (max-width:425px) {
+  .page-items .item-section-head h2:is(:lang(de),:lang(nl),:lang(ru),:lang(uk)) {
+    font:700 1rem/1.28 var(--label-face);letter-spacing:0
+  }
+}
+@media screen and (max-width:375px) {
+  .page-items .item-section-head h2:is(:lang(de),:lang(uk)) {text-transform:none}
+}
 @media screen and (max-height:520px) { .item-tools {position:static} }
 @media print {
-  .page-items .item-tools,.page-items .item-card::before,.item-inline .item-preview,
+  .page-items .item-tools,.page-items .item-fan,.page-items .item-card::before,.item-inline .item-preview,
   .item-inline-compare,.item-inline-close,.item-stock {display:none!important}
   .item-slot {break-inside:avoid}
   .page-items .item-disclosure > .item-card {grid-template-columns:2.7rem minmax(0,1fr) auto}
