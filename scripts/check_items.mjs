@@ -152,6 +152,14 @@ try {
         assert(open && count > 0 && count === items.length, 'Expand only matching categories and count their matches');
         assert(items.every(title => catalog[name].some(item => item.title === title)), name);
       }
+      assert(await groups.evaluateAll(list => list.every(group => {
+        const visible = [...group.querySelectorAll('.item-slot:not([hidden])')];
+        return visible.every((slot, i) => {
+          const rail = getComputedStyle(slot, '::after');
+          const branch = getComputedStyle(slot.querySelector('.item-card'), '::after');
+          return branch.borderBottomWidth === '1px' && (rail.content !== 'none') === (i < visible.length - 1);
+        });
+      })), 'Each filtered category must end at the last visible item');
       const total = rows.reduce((sum,group) => sum + group.count,0);
       assert.equal(await cards.count(),total);
       assert.equal(parseInt(await page.locator('#item-count').textContent(),10),total);

@@ -36,9 +36,22 @@ def library(current, pages, body):
     # Use the same anchors as the full outline where that column folds.
     jumps = ''
     if current not in {'index', 'items', 'quick-reference', 'medications', 'glossary'}:
-        headings = [f'<a href="#{anchor}" data-jump="{anchor}">{escape(name)}</a>'
-                    for _, level, anchor, name, _ in heading_marks(body)
-                    if level != 'group']
+        marks = heading_marks(body)
+        headings = []
+        for i, (_, level, anchor, name, _) in enumerate(marks):
+            # Keep a chapter label distinct from a real destination. Both
+            # can have children, which share a labeled group in the drawer.
+            next_is_child = i + 1 < len(marks) and marks[i + 1][1] == 'sub'
+            is_parent = level != 'sub' and next_is_child
+            label = f' id="jump-{anchor}"' if is_parent else ''
+            if level == 'group':
+                headings.append(f'<span class="jump-label"{label}>{escape(name)}</span>')
+            else:
+                headings.append(f'<a href="#{anchor}" data-jump="{anchor}"{label}>{escape(name)}</a>')
+            if is_parent:
+                headings.append(f'<div class="jump-children" role="group" aria-labelledby="jump-{anchor}">')
+            elif level == 'sub' and not next_is_child:
+                headings.append('</div>')
         if headings:
             jumps = '<div class="guide-jumps">' + ''.join(headings) + '</div>'
 

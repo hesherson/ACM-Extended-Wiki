@@ -243,3 +243,26 @@ html:has(#item-detail[open]) {overflow:hidden}
   .page-items .item-facts {gap:.24rem}
   .page-items .item-facts li button {text-decoration:none;padding:0}
 }
+
+/* Continue past an open item only when another search result follows.
+   The elbow belongs to the summary, so opening the item cannot move it. */
+@media screen {
+  .page-items ul.item-list {border-left-color:transparent}
+  .page-items .item-slot,.page-items .item-disclosure>.item-card {position:relative}
+  .page-items .item-slot:has(~.item-slot:not([hidden]))::after,
+  .page-items .item-disclosure>.item-card::after {
+    content:"";position:absolute;top:0;left:-2px;pointer-events:none;
+    border-left:1px solid var(--tree-ink)
+  }
+  .page-items .item-slot:has(~.item-slot:not([hidden]))::after {bottom:0}
+  .page-items .item-disclosure>.item-card::after {
+    width:.7rem;height:50%;border-bottom:1px solid var(--tree-ink)
+  }
+  .page-items .item-disclosure[open]>.item-card,
+  .page-items .item-disclosure>.item-card:is(:hover,:focus-visible) {box-shadow:none}
+  .page-items .item-disclosure[open]>.item-card::after,
+  .page-items .item-disclosure>.item-card:is(:hover,:focus-visible)::after {border-color:var(--accent)}
+}
+@media screen and (max-width:600px) {
+  .page-items .item-disclosure>.item-card::after {width:.52rem}
+}

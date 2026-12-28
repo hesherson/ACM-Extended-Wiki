@@ -3743,6 +3743,111 @@ body .main .item-actions>.game-action {
   html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+/* Connect children inside their existing marker gutters. Each row owns its
+   part of the rail, so a wrapped line stays attached to the first line. */
+@media screen {
+  :root {--tree-ink:color-mix(in srgb,var(--rule-2) 80%,var(--accent))}
+  :where(.library .nav-topic>div,.guide-jumps,.jump-children,.guide-column,.guide-rail .nav-topic)>a,.jump-label,
+  .guide-rail .sb-list>a.subentry,
+  .main :is(li,dd)>ul.fact-list>li,
+  .main .item-places>li {
+    position:relative;
+    --branch-x:-1px;
+    --branch-width:.7rem;
+    --branch-y:calc(.52rem + .5lh);
+    --branch-gap:0px
+  }
+  :where(.library .nav-topic>div,.guide-jumps,.jump-children,.guide-column,.guide-rail .nav-topic)>a::after,.jump-label::after,
+  .guide-rail .sb-list>a.subentry::after,
+  .main :is(li,dd)>ul.fact-list>li::after,
+  .main .item-places>li::after {
+    content:"";position:absolute;inset-inline-start:var(--branch-x);inset-block:0 calc(-1 * var(--branch-gap));
+    width:var(--branch-width);pointer-events:none;color:var(--tree-ink);
+    border-inline-start:1px solid;
+    background:linear-gradient(currentColor,currentColor) 0 var(--branch-y) / 100% 1px no-repeat
+  }
+  :where(.library .nav-topic>div,.jump-children,.guide-column,.guide-rail .nav-topic)>a:last-of-type::after,
+  .guide-jumps>:is(a,.jump-label):not(:has(~:is(a,.jump-label)))::after,
+  .guide-rail .sb-list>a.subentry:not(:has(+.subentry))::after,
+  .main :is(li,dd)>ul.fact-list>li:last-child::after,
+  .main .item-places>li:last-child::after {
+    inset-block-end:auto;height:calc(var(--branch-y) + 1px)
+  }
+
+  /* Topics, the guide directory and the two levels of the compact sidebar. */
+  .side .nav.library .nav-topic>div>a,
+  .side .nav.library .guide-jumps a[data-jump],
+  .guide-index .guide-grid .guide-column a {border-inline-start-color:transparent}
+  .guide-index .guide-column {border-top:0}
+  .guide-index .guide-column>a {--branch-y:calc(clamp(.21rem,.72vh,.44rem) + .5lh)}
+  .side .nav.library .guide-jumps a {--branch-y:calc(.5rem + .5lh)}
+  .guide-jumps {overflow-wrap:anywhere}
+  .guide-jumps .jump-children {padding-inline-start:1.08rem}
+  .guide-jumps .jump-label,.side .nav.library .guide-jumps a:has(+.jump-children) {
+    font-weight:650;color:var(--heading)
+  }
+  .guide-jumps .jump-label {
+    display:block;margin-left:.86rem;padding:.5rem .38rem .28rem calc(1px + var(--subentry) + var(--hanging));
+    text-indent:calc(-1 * var(--hanging));font:700 1.05rem/1.36 var(--label-face);
+    --branch-x:0px;--branch-y:calc(.5rem + .5lh)
+  }
+  .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
+  .guide-jumps .jump-children:has(~:is(a,.jump-label)),
+  .library .nav-topic>div>.guide-jumps:has(~a) {position:relative}
+  .guide-jumps .jump-children:has(~:is(a,.jump-label))::before,
+  .library .nav-topic>div>.guide-jumps:has(~a)::before {
+    content:"";position:absolute;inset-block:0;left:.86rem;border-left:1px solid var(--tree-ink);pointer-events:none
+  }
+
+  /* The check column stays clear, even for a completed two line title. */
+  .guide-rail .nav-topic>a {--branch-x:.86rem;--branch-width:1.5rem}
+  .guide-rail .sb-list>a.subentry {--branch-x:-.05rem;--branch-width:1.5rem;--branch-y:calc(.55rem + .5lh)}
+  .guide-rail .sb-list :is(.nav-topic>a,a.subentry).viewed {--branch-width:.39rem}
+  .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
+  .shell .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].on {box-shadow:none}
+  .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].viewed::before {top:var(--branch-y)}
+
+  /* Children of steps and labels use the bullet gutter. Keep ordered
+     instructions and independent bullet lists unchanged. */
+  .main :is(li,dd)>ul.fact-list>li,.main .item-places>li {
+    --branch-x:-.93em;--branch-width:.6em;--branch-y:.5lh
+  }
+  .main .item-places>li {--branch-x:-1.06em}
+  .main :is(li,dd)>ul.fact-list>li {--branch-gap:.35em}
+  .main .option-guide :is(li,dd)>ul.fact-list>li {--branch-gap:.12em}
+  .main :is(li,dd)>ul.fact-list>li::marker,.main .item-places>li::marker {content:""}
+  @container procedure (width > 34rem) {
+    .main .procedure-facts>dd>ul.fact-list>li:first-child::after {
+      inset-block-start:.5lh;--branch-y:0px
+    }
+  }
+
+  .shell :is(.library,.guide-rail) a:is(.on,:focus-visible)::after,
+  .guide-index .guide-column a:is(.on,:focus-visible)::after,
+  .main :is(li,dd)>ul.fact-list>li:focus-within::after,
+  .main .item-places>li:focus-within::after {color:var(--accent)}
+}
+@media screen and (max-width:1199px) {
+  .guide-rail .sb-list>a.subentry {--branch-y:calc(.88rem + .5lh)}
+}
+@media screen and (max-width:819px) {
+  .side .nav.library .nav-topic>div>a,.guide-rail .nav-topic>a {--branch-y:calc(.68rem + .5lh)}
+  .side .nav.library .guide-jumps a {--branch-y:calc(.66rem + .5lh)}
+  .guide-index .guide-column>a {--branch-y:calc(.64rem + .5lh)}
+}
+@media screen and (max-width:359px) {
+  .side .nav.library .guide-jumps a[data-jump] {--hanging:.5rem;font-size:.94rem}
+  .guide-jumps .jump-label {--hanging:.5rem;font-size:1rem}
+}
+@media screen and (hover:hover) {
+  .shell :is(.library,.guide-rail) a:hover::after,.guide-index .guide-column a:hover::after,
+  .main :is(li,dd)>ul.fact-list>li:hover::after,.main .item-places>li:hover::after {color:var(--accent)}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .library a::after,.guide-rail a::after,.guide-index .guide-column a::after,
+  .main :is(li,dd)>ul.fact-list>li::after,.main .item-places>li::after {transition:color .16s}
+}
+
 /* Optional game math sits with the action it explains. */
 @media screen {
   .main .nerd-stats {
@@ -4279,7 +4384,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <input id="q" class="tb-q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" spellcheck="false">
     <div id="qr" class="tb-res" hidden></div>
   </div>
-<nav class="shortcuts" aria-label="Reference"><a href="index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</a><a href="medications.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM8.5 8.5l7 7"/></svg>Medications</a><a href="quick-reference.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3h16v18H4ZM4 9h16M4 15h16M10 9v12"/></svg>Charts</a><a href="glossary.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Glossary</a><a href="items.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5ZM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5"/></svg>Items</a><a href="troubleshooting.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5v5a5 5 0 0 0 10 0V5M3 5h3m6 0h3M9 15v1a5 5 0 0 0 10 0v-4m0 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg>Troubleshooting</a></nav><nav class="nav library" aria-label="All guides"><details class="nav-topic"><summary><span class="topic-label">Assessment</span></summary><div><a href="menu.html">Medical menu</a><a href="descriptors.html">Exam findings</a><a href="obtunded.html">Confusion and response</a><a href="ov_intro.html">How systems connect</a></div></details><details class="nav-topic" open><summary><span class="topic-label">Monitors &amp; Ventway</span></summary><div><a href="monitors.html">Tempus &amp; LifePak</a><a href="ventilator.html" class="on" aria-current="page">Ventway Sparrow</a><div class="guide-jumps"><a href="#ventway-tour" data-jump="ventway-tour">Ventway tour</a><a href="#start-and-reassess" data-jump="start-and-reassess">Connect the Ventway</a><a href="#battery-and-vehicle-power" data-jump="battery-and-vehicle-power">Check oxygen and power</a><a href="#ventilation-modes" data-jump="ventilation-modes">Choose a mode</a><a href="#controls-and-measurements" data-jump="controls-and-measurements">Read values and alarms</a><a href="#panel-icons" data-jump="panel-icons">Panel icons</a><a href="#screen-brightness-amp-night-mode" data-jump="screen-brightness-amp-night-mode">Set brightness and night mode</a><a href="#waveform-reference" data-jump="waveform-reference">Read pressure and flow</a><a href="#lung-mechanics-and-pressure" data-jump="lung-mechanics-and-pressure">Estimate pressure and volume</a><a href="#choosing-support-for-the-injury" data-jump="choosing-support-for-the-injury">Compare settings by injury</a><a href="#oxygenation-and-shunt" data-jump="oxygenation-and-shunt">If SpO₂ stops rising</a><a href="#gas-trapping" data-jump="gas-trapping">Check gas trapping</a><a href="#barotrauma-and-volume-related-injury" data-jump="barotrauma-and-volume-related-injury">Recognize pressure and volume injury</a><a href="#ketamine-sedation-and-nystagmus" data-jump="ketamine-sedation-and-nystagmus">Check for ketamine nystagmus</a></div></div></details><details class="nav-topic"><summary><span class="topic-label">Airway &amp; Breathing</span></summary><div><a href="airway.html">Airway and chest</a><a href="ov_chest.html">Breathing support</a><a href="oxygen.html">Oxygen delivery</a><a href="ov_oxygen.html">Check oxygen readings</a></div></details><details class="nav-topic"><summary><span class="topic-label">Bleeding &amp; Rhythms</span></summary><div><a href="bleeding.html">Bleeding and shock</a><a href="clotting.html">Clotting</a><a href="ov_bleeding.html">Bleeding and resuscitation</a><a href="circulation.html">Cardiac rhythms</a><a href="ov_circ.html">Rhythm treatment</a></div></details><details class="nav-topic"><summary><span class="topic-label">IV Access &amp; Fluids</span></summary><div><a href="access.html">IV access &amp; infusions</a><a href="fluids.html">IV fluids</a><a href="iv-sets.html">IV sets &amp; blood storage</a><a href="ov_access.html">Calculate flow</a></div></details><details class="nav-topic"><summary><span class="topic-label">Injuries</span></summary><div><a href="injuries.html">Burns, infection &amp; eye injuries</a><a href="blast.html">Blast overpressure</a><a href="tbi.html">Traumatic brain injury</a><a href="ov_tbi.html">Head injury assessment</a></div></details><details class="nav-topic"><summary><span class="topic-label">Transport</span></summary><div><a href="transport.html">SKED &amp; Talon II</a><a href="flight.html">Flight physiology</a></div></details><details class="nav-topic"><summary><span class="topic-label">Setup &amp; Training</span></summary><div><a href="settings.html">Addon options</a><a href="accessibility.html">Accessibility</a><a href="zeus.html">Zeus modules</a><a href="debug.html">Debug menu</a></div></details></nav>
+<nav class="shortcuts" aria-label="Reference"><a href="index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</a><a href="medications.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM8.5 8.5l7 7"/></svg>Medications</a><a href="quick-reference.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3h16v18H4ZM4 9h16M4 15h16M10 9v12"/></svg>Charts</a><a href="glossary.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Glossary</a><a href="items.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5ZM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5"/></svg>Items</a><a href="troubleshooting.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5v5a5 5 0 0 0 10 0V5M3 5h3m6 0h3M9 15v1a5 5 0 0 0 10 0v-4m0 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg>Troubleshooting</a></nav><nav class="nav library" aria-label="All guides"><details class="nav-topic"><summary><span class="topic-label">Assessment</span></summary><div><a href="menu.html">Medical menu</a><a href="descriptors.html">Exam findings</a><a href="obtunded.html">Confusion and response</a><a href="ov_intro.html">How systems connect</a></div></details><details class="nav-topic" open><summary><span class="topic-label">Monitors &amp; Ventway</span></summary><div><a href="monitors.html">Tempus &amp; LifePak</a><a href="ventilator.html" class="on" aria-current="page">Ventway Sparrow</a><div class="guide-jumps"><a href="#ventway-tour" data-jump="ventway-tour">Ventway tour</a><span class="jump-label" id="jump-topic-ventilator-setup">Setup</span><div class="jump-children" role="group" aria-labelledby="jump-topic-ventilator-setup"><a href="#start-and-reassess" data-jump="start-and-reassess">Connect the Ventway</a><a href="#battery-and-vehicle-power" data-jump="battery-and-vehicle-power">Check oxygen and power</a><a href="#ventilation-modes" data-jump="ventilation-modes">Choose a mode</a></div><span class="jump-label" id="jump-topic-ventilator-device">Controls and practice</span><div class="jump-children" role="group" aria-labelledby="jump-topic-ventilator-device"><a href="#controls-and-measurements" data-jump="controls-and-measurements">Read values and alarms</a><a href="#panel-icons" data-jump="panel-icons">Panel icons</a><a href="#screen-brightness-amp-night-mode" data-jump="screen-brightness-amp-night-mode">Set brightness and night mode</a></div><span class="jump-label" id="jump-topic-ventilator-assessment">Readings and examples</span><div class="jump-children" role="group" aria-labelledby="jump-topic-ventilator-assessment"><a href="#waveform-reference" data-jump="waveform-reference">Read pressure and flow</a><a href="#lung-mechanics-and-pressure" data-jump="lung-mechanics-and-pressure">Estimate pressure and volume</a><a href="#choosing-support-for-the-injury" data-jump="choosing-support-for-the-injury">Compare settings by injury</a></div><span class="jump-label" id="jump-topic-ventilator-complications">Troubleshooting</span><div class="jump-children" role="group" aria-labelledby="jump-topic-ventilator-complications"><a href="#oxygenation-and-shunt" data-jump="oxygenation-and-shunt">If SpO₂ stops rising</a><a href="#gas-trapping" data-jump="gas-trapping">Check gas trapping</a><a href="#barotrauma-and-volume-related-injury" data-jump="barotrauma-and-volume-related-injury">Recognize pressure and volume injury</a><a href="#ketamine-sedation-and-nystagmus" data-jump="ketamine-sedation-and-nystagmus">Check for ketamine nystagmus</a></div></div></div></details><details class="nav-topic"><summary><span class="topic-label">Airway &amp; Breathing</span></summary><div><a href="airway.html">Airway and chest</a><a href="ov_chest.html">Breathing support</a><a href="oxygen.html">Oxygen delivery</a><a href="ov_oxygen.html">Check oxygen readings</a></div></details><details class="nav-topic"><summary><span class="topic-label">Bleeding &amp; Rhythms</span></summary><div><a href="bleeding.html">Bleeding and shock</a><a href="clotting.html">Clotting</a><a href="ov_bleeding.html">Bleeding and resuscitation</a><a href="circulation.html">Cardiac rhythms</a><a href="ov_circ.html">Rhythm treatment</a></div></details><details class="nav-topic"><summary><span class="topic-label">IV Access &amp; Fluids</span></summary><div><a href="access.html">IV access &amp; infusions</a><a href="fluids.html">IV fluids</a><a href="iv-sets.html">IV sets &amp; blood storage</a><a href="ov_access.html">Calculate flow</a></div></details><details class="nav-topic"><summary><span class="topic-label">Injuries</span></summary><div><a href="injuries.html">Burns, infection &amp; eye injuries</a><a href="blast.html">Blast overpressure</a><a href="tbi.html">Traumatic brain injury</a><a href="ov_tbi.html">Head injury assessment</a></div></details><details class="nav-topic"><summary><span class="topic-label">Transport</span></summary><div><a href="transport.html">SKED &amp; Talon II</a><a href="flight.html">Flight physiology</a></div></details><details class="nav-topic"><summary><span class="topic-label">Setup &amp; Training</span></summary><div><a href="settings.html">Addon options</a><a href="accessibility.html">Accessibility</a><a href="zeus.html">Zeus modules</a><a href="debug.html">Debug menu</a></div></details></nav>
   <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" title="St. Miner" aria-hidden="true" width="36" height="36" alt=""><span>Stats for Nerds</span><span class="nerd-speech" aria-hidden="true">well ackchyually...</span></button>
   <div class="sidebar-tools">
     <details class="preferences notranslate" data-language-picker translate="no">

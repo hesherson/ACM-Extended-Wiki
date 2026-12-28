@@ -53,6 +53,21 @@ async function followContents(page, id) {
   await checkLanding(page, '#' + id);
 }
 
+// A branch spans the gap to the next item. Its last connection stops
+// alongside the first line, even when the label or value wraps.
+async function checkBranch(rows) {
+  const sizes = await rows.evaluateAll(items => items.map(row => {
+    const joint = getComputedStyle(row, '::after');
+    return {height:row.getBoundingClientRect().height, line:parseFloat(getComputedStyle(row).lineHeight),
+      top:parseFloat(joint.top), stem:parseFloat(joint.height), width:joint.borderInlineStartWidth,
+      pointer:joint.pointerEvents};
+  }));
+  assert(sizes.length >= 2 && sizes.every(s => s.width === '1px' && s.pointer === 'none'));
+  const last = sizes.pop();
+  assert(sizes.every(s => s.top + s.stem >= s.height - 1), 'Continue the rail on wrapped entries');
+  assert(last.top + last.stem < last.height - last.line / 3, 'Stop the rail at its last entry');
+}
+
 try {
   for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
@@ -104,6 +119,11 @@ try {
     const contents = page.locator('#sbList [data-a="' + skill + '"]');
     if (width < 820) await drawer.click();
     const shortcut = width < 1200 ? sidebar : contents;
+    const branches = page.locator('.guide-jumps .jump-children');
+    assert.equal(await branches.count(),await page.locator('#sbList .nav-topic').count());
+    assert(await branches.evaluateAll(nodes => nodes.every(node =>
+      document.getElementById(node.getAttribute('aria-labelledby')) === node.previousElementSibling)));
+    await checkBranch(width < 1200 ? branches.first().locator('a') : page.locator('#sbList .nav-topic').first().locator('a'));
     assert(await shortcut.isVisible(), 'ETT should be directly accessible from the visible column');
     assert.equal(await shortcut.textContent(), await page.locator('#' + skill).textContent());
     await shortcut.click();
@@ -163,6 +183,8 @@ try {
             text.left > name.right + 10 && Math.abs(name.top - text.top) < 6);
       });
     }), 'Give Limit, Release and Hardcore separate labels and aligned instructions');
+    const limits = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().locator('dd').nth(1);
+    await checkBranch(limits.locator('ul.fact-list > li'));
     const first = page.locator('[data-a="hemorrhage-classes"]');
     const skipped = page.locator('[data-a="stroke-volume-and-resistance"]');
     const third = page.locator('[data-a="permissive-hypotension-amp-map-targets"]');
