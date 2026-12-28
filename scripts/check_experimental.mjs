@@ -329,9 +329,11 @@ try {
     await expectMode(false);
     assert(await p.evaluate(() => document.documentElement.classList.contains('night')));
     assert.equal(new URL(p.url()).hash,'#tube-depth');
-    await visit('index.html');
+    await visit('index.html#home');
     await expectMode(false);
     assert(await search.isVisible() && await p.locator('.home-guides').isVisible());
+    // Open a standalone preview link without an in-page #home return point.
+    await p.goto('about:blank');
     await visit('index.html#efast');
     await preview('efast');
     await openNav();

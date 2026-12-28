@@ -10,7 +10,12 @@ const htmlPages = readdirSync(root + '/docs').filter(file => file.endsWith('.htm
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 const errors = [];
 const monitor = page => page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
-const visit = (page, file) => page.goto(pathToFileURL(root + '/docs/' + file).href);
+async function visit(page, file) {
+  const url = pathToFileURL(root + '/docs/' + file);
+  if (file === 'index.html') url.hash = 'home';
+  await page.goto(url.href);
+  if (file === 'index.html') assert(await page.locator('main.page-index .question-box').isVisible());
+}
 const stage = page => page.locator('[data-slide-select]').inputValue();
 const visibleStages = page => page.locator('[data-slide]:visible').count();
 

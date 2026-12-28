@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=2f4ecc62e2d9" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=b7d6ed098856" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
@@ -58,15 +58,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
 // With scripts disabled the attribute is absent and the entire guide stays readable.
 (() => {
   const root = document.documentElement;
-  // Reloading an offline guide must also work without an existing reader.
-  const url = new URL(location.href);
-  const file = url.searchParams.get('guide');
-  if (url.protocol === 'file:' && file && /^[\w-]+\.html$/.test(file)) {
-    url.searchParams.delete('guide');
-    url.pathname = new URL(file,url).pathname;
-    location.replace(url);
-    return;
-  }
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   // Set the palette before the first paint, including shared preview links.
   const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast|#wound-locations|#why-the-side-matters|#efast-controls)$/.test(location.hash);
@@ -83,16 +74,18 @@ window.WikiPacks.load(window.WikiPacks.initial);
   }
   function ready() {
     if (!root.hasAttribute('data-preparing')) return;
+    window.WikiReadingReady?.();
     root.removeAttribute('data-preparing');
-    reveal(document.querySelector(zoneLink ? '#previewContent' : 'main'));
+    reveal(document.querySelector(root.classList.contains('zone-view') ? '#previewContent' : 'main'));
   }
   document.addEventListener('DOMContentLoaded', () => {
-    // All page scripts finish before DOMContentLoaded. Wait for the chosen
-    // dictionary and only the three text faces, never hidden media or devices.
-    const fallback = setTimeout(ready, window.WikiPacks?.initial.startsWith('en-') ? 450 : 3000);
+    // Never paint Home while the saved article is still being mounted.
+    // Do not wait for hidden media, simulations or unrelated language packs.
+    const fallback = setTimeout(ready, window.WikiReaderReady ? 5000 :
+      window.WikiPacks?.initial.startsWith('en-') ? 450 : 3000);
     const faces = document.fonts ? ['800 1em Barlow','1em Roboto','1em "Roboto Condensed"']
       .map(face => document.fonts.load(face)) : [];
-    Promise.allSettled([window.WikiLanguage?.ready, ...faces]).then(() => {
+    Promise.allSettled([window.WikiLanguage?.ready, window.WikiReaderReady, ...faces]).then(() => {
       clearTimeout(fallback);
       ready();
     });
@@ -115,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=0122e2345471">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=6f64a534931a" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=33d51a0617e8">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=f68b2e5b3a3a" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -232,14 +225,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </ol></dd>
 </dl>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/circulation/functions/fnc_beginCPR.sqf" aria-haspopup="dialog">CPR controls</button> · <button type="button" data-code-path="addons/breathing/functions/fnc_useBVM.sqf" aria-haspopup="dialog">BVM controls</button></p></details>
-</div><nav class="lesson-nav" hidden><a href="index.html#start-here"><span>Start here</span> <bdi>6 / 7</bdi></a><a href="ov_intro.html?learn=1#follow-delivery-and-response" rel="next" data-next-section="Assessment"><strong>Continue on to Assessment</strong></a></nav></section>
+</div><nav class="lesson-nav" data-previous="monitors.html?learn=1#spot-checks" data-back-label="Check vital signs" hidden><a href="index.html#start-here"><span>Start here</span> <bdi>6 / 7</bdi></a><a href="ov_intro.html?learn=1#follow-delivery-and-response" rel="next" data-next-section="Assessment"><strong>Continue on to Assessment</strong></a></nav></section>
 <section class="sec"><div class="sec-head"><h2 id="cpr-fatigue">CPR fatigue</h2></div>
 <div class="info-body"><p data-no-glossary>As you tire, EtCO₂ falls and compressions are less likely to restore circulation.</p>
 <p>At 65% effectiveness, the game warns you to switch providers.</p>
 <p><a href="#hand-over-cpr">Hand over CPR</a> · <a href="settings.html#opt-cpr-fatigue">CPR settings</a></p>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/circulation/functions/fnc_cprEffort.sqf" aria-haspopup="dialog">CPR fatigue</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_cprStamina.sqf" aria-haspopup="dialog">Stamina drain</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_handleCPR.sqf" aria-haspopup="dialog">CPR</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_cprQuality.sqf" aria-haspopup="dialog">Compression quality</button></p></details>
 </div></section>
-<a id="next-guide" class="guide-forward" hidden href="circulation.html">Cardiac rhythms</a>
+<a id="previous-guide" hidden href="shock.html#restore-circulation">Restore circulation</a><a id="next-guide" class="guide-forward" hidden href="circulation.html">Cardiac rhythms</a>
 <footer>
   ACM Extended v1.5.0.1 (B456) · 28 Dec 2026
 </footer>
@@ -322,6 +315,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=2f4ecc62e2d9"></script>
+<script src="wiki.js?v=b7d6ed098856"></script>
 </body>
 </html>

@@ -72,7 +72,8 @@ async function checkTopicPositions() {
   for (const expanded of [false, true]) {
     if (expanded) await toggle.click();
     const arrow = await toggle.locator('.sb-caret').boundingBox();
-    const title = await toggle.locator('.sb-lab').boundingBox();
+    const title = await toggle.locator('.sb-cur').boundingBox();
+    assert(title.width > 0 && await toggle.locator('.sb-lab').textContent(), 'Keep the title and accessible Contents label');
     assert(arrow.x + arrow.width <= title.x, 'Compact contents arrow must stay to the left');
   }
   // Changing the viewport or expanding the outline must keep the selected

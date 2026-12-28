@@ -155,6 +155,47 @@ try {
     await current('breathing-assessment');
     assert.equal(await lesson.locator('bdi').textContent(),'4 / 7');
 
+    // The compact buttons and the desktop outline follow the same order.
+    const prev = page.locator('.lesson-controls .topic-prev');
+    const nextButton = page.locator('.lesson-controls .topic-next');
+    await activate(prev);
+    await waitForGuide(page,'airway.html?learn=1#quick-assessment');
+    await current('quick-assessment');
+    assert.equal(await lesson.locator('bdi').textContent(),'3 / 7');
+    await visit('breathing.html#breathing-assessment');
+    assert.match(await prev.getAttribute('aria-label'),/Surgical airway/);
+    await activate(prev);
+    await waitForGuide(page,'airway.html#surgical-airway');
+    await current('surgical-airway');
+    await activate(nextButton);
+    await waitForGuide(page,'breathing.html');
+    await current('breathing-assessment');
+    await visit('airway.html#quick-assessment');
+    await activate(nextButton);
+    await current('suction-controls-and-sweep');
+    await activate(prev);
+    await current('quick-assessment');
+    if (width === 1440) {
+      const savedY = await page.evaluate(() => {
+        window.scrollTo({top:310,behavior:'instant'});
+        return scrollY;
+      });
+      assert(savedY > 150);
+      await page.keyboard.press('ArrowRight');
+      await current('suction-controls-and-sweep');
+      await page.goBack();
+      await current('quick-assessment');
+      await page.waitForFunction(y=>Math.abs(scrollY-y)<2,savedY);
+      await page.goForward();
+      await current('suction-controls-and-sweep');
+      await page.keyboard.press('ArrowLeft');
+      await current('quick-assessment');
+      await page.locator('#q').focus();
+      await page.keyboard.press('ArrowRight');
+      await current('quick-assessment');
+      await page.keyboard.press('Escape');
+    }
+
     await visit('airway.html?wiki-language=de#surgical-airway');
     await current('surgical-airway');
     const translated = await page.evaluate(() => WikiLanguage.text('Continue on to Breathing'));

@@ -48,6 +48,13 @@
     update();
   }
   function revealAnchor(event) {
+    if (event && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
+      const url = location.href, y = history.state.guideY;
+      requestAnimationFrame(() => {
+        if (location.href === url) window.scrollTo({top:y,behavior:'instant'});
+      });
+      return;
+    }
     var id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
     if (!id) return;
@@ -62,7 +69,7 @@
       if (parent.tagName === "DETAILS") parent.open = true;
     }
     requestAnimationFrame(function () {
-      if (location.hash !== requested) return;
+      if (location.hash !== requested || (!event && view.resuming)) return;
       if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {

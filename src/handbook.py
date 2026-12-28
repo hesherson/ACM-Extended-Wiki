@@ -195,10 +195,16 @@ def contents(slug, body):
     return '\n'.join(out)
 
 
-def next_guide(slug, pages):
+def next_guide(slug, pages, bodies):
     """Follow the same sequence as the topic tree, distinguishing group boundaries."""
     order = [(section, guide) for section, group in DIRECTORY.items() for guide in group]
+    previous = ''
     for (current, guide), (section, target) in zip(order, order[1:]):
+        if target == slug:
+            _, file, _, _ = next(page for page in pages if page[0] == guide)
+            _, _, anchor, label, _ = heading_marks(bodies[guide].rsplit('class="sec-head"', 1)[-1])[0]
+            previous = (f'<a id="previous-guide" hidden href="{file}#{anchor}">'
+                        f'{escape(label)}</a>')
         if guide != slug:
             continue
         _, file, title, _ = next(page for page in pages if page[0] == target)
@@ -206,9 +212,9 @@ def next_guide(slug, pages):
         if section != current:
             boundary = f' data-next-section="{escape(section)}"'
             title = 'Continue on to ' + section
-        return (f'<a id="next-guide" class="guide-forward" hidden href="{file}"'
+        return (previous + f'<a id="next-guide" class="guide-forward" hidden href="{file}"'
                 f'{boundary}>{escape(title)}</a>')
-    return ''
+    return previous
 
 
 def connect_lessons(pages):
@@ -229,8 +235,9 @@ def connect_lessons(pages):
         if section and section != section_of[slug]:
             boundary = f' data-next-section="{escape(section)}"'
             label = 'Continue on to ' + escape(section)
+        back, back_label = lessons[i-1] if i else ('index.html#start-here', 'Start here')
         links = (
-            '<nav class="lesson-nav" hidden><a href="index.html#start-here"><span>Start here</span>'
+            f'<nav class="lesson-nav" data-previous="{back}" data-back-label="{escape(back_label)}" hidden><a href="index.html#start-here"><span>Start here</span>'
             f' <bdi>{i + 1} / {len(lessons)}</bdi></a>'
             f'<a href="{href}" rel="next"{boundary}><strong>{label}</strong></a></nav>'
         )

@@ -9,7 +9,12 @@ const root=resolve(import.meta.dirname,'..');
 const output=process.env.WIKI_PRINT_QA_DIR;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined});
 const files=(await readdir(resolve(root,'docs'))).filter(f=>f.endsWith('.html'));
-const visit=(page,file)=>page.goto(pathToFileURL(resolve(root,'docs',file)).href);
+async function visit(page,file) {
+ const url=pathToFileURL(resolve(root,'docs',file));
+ if(file==='index.html')url.hash='home';
+ await page.goto(url.href);
+ if(file==='index.html')assert(await page.locator('main.page-index .question-box').isVisible());
+}
 const overflow=()=>{
  const bad=[];
  if(document.documentElement.scrollWidth>innerWidth+1)bad.push(`document: ${document.documentElement.scrollWidth}/${innerWidth}`);

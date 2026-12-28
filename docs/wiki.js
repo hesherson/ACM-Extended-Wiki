@@ -973,6 +973,339 @@ window.WikiMatch = (() => {
   });
 })();
 
+// Only the last reading position is shared between visits. A tab's own
+// history entry takes precedence on reload, even if a second tab was used.
+function readingPlace({side,library,pages,fileOf}) {
+  const key = 'acm.reader.1:' + new URL('.',location.href).pathname;
+  const root = document.documentElement;
+  const url = new URL(location.href);
+  const physical = url.pathname.split('/').pop() || 'index.html';
+  const requested = fileOf(url);
+  const type = performance.getEntriesByType('navigation')[0]?.type;
+  const returning = type === 'reload' || type === 'back_forward';
+  const home = requested === 'index.html' && !url.hash && !url.search;
+  const get = () => {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  };
+  const last = (returning && history.state?.readingPlace) || get();
+  const learn = url.searchParams.get('learn') === '1';
+  const matches = last?.file === requested && last.hash === url.hash && last.learn === learn;
+  // Explicit bookmarks always win. Only an unaddressed visit to Home resumes
+  // a different file. Clicking Home inside the reader never runs this code.
+  const resume = last && pages.has(last.file) && typeof last.hash === 'string' &&
+    (home || (matches && (returning || !url.hash && !url.search))) ? last : null;
+  const file = resume?.file || (pages.has(requested) ? requested : physical);
+  const boot = new URL(location.href);
+  if (resume) {
+    boot.hash = resume.hash;
+    if (resume.learn) boot.searchParams.set('learn','1');
+  }
+  if (file !== physical) {
+    if (boot.protocol === 'file:') boot.searchParams.set('guide',file);
+    else boot.pathname = new URL(file,boot).pathname;
+  }
+  const topics = [...library.querySelectorAll('details.nav-topic')];
+  const branches = [...library.querySelectorAll('button[aria-controls]')];
+  const id = el => el.querySelector('.guide-row a')?.id || el.querySelector('[data-a]')?.dataset.a;
+  const opened = nodes => nodes.filter(el=>el.open).map(id);
+  const outline = () => [...document.querySelectorAll('#sbList details.nav-topic')];
+  const details = () => [...document.querySelectorAll('main .sec details:not([data-extra-stats])')];
+  let active = false, delayed, restoring = false;
+  function snapshot() {
+    const current = new URL(location.href);
+    const experiment = root.classList.contains('zone-view');
+    const origin = experiment ? history.state?.acmeReader : null;
+    const list = document.getElementById('sbList');
+    const state = {
+      file: fileOf(current), hash: current.hash, learn: current.searchParams.get('learn') === '1',
+      y:window.scrollY, side:side.scrollTop, top:library.scrollTop,
+      topics:opened(topics),
+      expanded:branches.filter(el=>el.getAttribute('aria-expanded')==='true').map(el=>el.getAttribute('aria-controls')),
+      outline:opened(outline()), rail:list?.scrollTop || 0,
+      disclosures:details().map(el=>el.open),
+      medication:list?.querySelector('.med-index')?.scrollTop || 0
+    };
+    if (experiment) {
+      state.preview = {
+        origin, y:document.getElementById('previewContent').scrollTop,
+        top:side.querySelector('.experiment-list')?.scrollTop || 0,
+        groups:[...side.querySelectorAll('.experiment-list details')].map(el=>el.open)
+      };
+    }
+    return state;
+  }
+  function save(entry = false) {
+    if (!active || restoring || root.hasAttribute('data-preparing')) return;
+    clearTimeout(delayed);
+    const value = snapshot();
+    try { localStorage.setItem(key,JSON.stringify(value)); } catch { /* Storage can be disabled. */ }
+    if (entry) {
+      try { history.replaceState({...history.state,readingPlace:value},''); } catch {}
+    }
+  }
+  // Retain a position per entry as well as the most recent place. The Back
+  // button should restore the paragraph, even across two topics in one file.
+  window.addEventListener('click',event => {
+    if (event.button || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link?.hash || link.hash === location.hash || !document.querySelector('main.lesson-active:not([hidden])')) return;
+    history.replaceState({...history.state,guideY:scrollY},'');
+  },true);
+  function schedule() {
+    if (!active || restoring || document.hidden) return;
+    clearTimeout(delayed);
+    delayed = setTimeout(save,130);
+  }
+  function prepare() {
+    const state = {...history.state};
+    if (resume?.preview?.origin) state.acmeReader = resume.preview.origin;
+    if (boot.href !== location.href || state.acmeReader) history.replaceState(state,'',boot);
+    if (!resume) return;
+    restoring = true;
+    root.setAttribute('data-resuming','');
+    library.setAttribute('data-restoring','');
+    if (Array.isArray(resume.topics)) {
+      for (const el of topics) el.open = resume.topics.includes(id(el));
+    }
+    if (Array.isArray(resume.expanded)) {
+      for (const button of branches) {
+        button.setAttribute('aria-expanded',String(resume.expanded.includes(button.getAttribute('aria-controls'))));
+      }
+    }
+    document.getElementById('sbList')?.setAttribute('data-restoring','');
+  }
+  function ready(view) {
+    active = true;
+    if (!resume || view.signal.aborted) { schedule(); return; }
+    const list = document.getElementById('sbList');
+    const preview = resume.preview;
+    if (Array.isArray(resume.disclosures)) {
+      const entries = details();
+      if (entries.length === resume.disclosures.length) {
+        entries.forEach((el,i) => { el.open = !!resume.disclosures[i]; });
+      }
+    }
+    if (Array.isArray(resume.outline)) {
+      for (const el of outline()) el.open = resume.outline.includes(id(el));
+    }
+    if (Array.isArray(preview?.groups)) {
+      side.querySelectorAll('.experiment-list details').forEach((el,i) => {el.open = preview.groups[i] ?? true;});
+    }
+    function position() {
+      if (!restoring || view.signal.aborted) return;
+      library.scrollTop = resume.top || 0;
+      side.scrollTop = resume.side || 0;
+      if (list) {
+        list.scrollTop = resume.rail || 0;
+        const med = list.querySelector('.med-index');
+        if (med) med.scrollTop = resume.medication || 0;
+      }
+      if (preview) {
+        document.getElementById('previewContent').scrollTop = preview.y || 0;
+        const tree = side.querySelector('.experiment-list');
+        if (tree) tree.scrollTop = preview.top || 0;
+      } else {
+        window.scrollTo({top:resume.y || 0,behavior:'instant'});
+      }
+    }
+    function release() {
+      if (!restoring) return;
+      restoring = false;
+      root.removeAttribute('data-resuming');
+      library.removeAttribute('data-restoring');
+      list?.removeAttribute('data-restoring');
+      schedule();
+    }
+    // Allow the initial fragment, translated fonts and two layout frames to
+    // settle. Reader input always has priority over a pending restoration.
+    position();
+    for (const type of ['pointerdown','touchstart','keydown','wheel']) {
+      view.listen(window,type,release,{once:true,capture:true,passive:true});
+    }
+    view.cleanup(release);
+    requestAnimationFrame(() => {
+      position();
+      requestAnimationFrame(() => { position(); release(); });
+    });
+  }
+  for (const event of ['scroll','toggle','click','hashchange','popstate','wiki-language-change']) {
+    window.addEventListener(event,schedule,{capture:true,passive:true});
+  }
+  document.addEventListener('visibilitychange',() => { if (document.hidden) save(true); });
+  window.addEventListener('pagehide',()=>save(true));
+  return {file,boot,resume,prepare,ready,schedule};
+}
+
+// A fresh pull beyond a resting edge turns one topic. Never convert the
+// gesture that got the reader to the edge into a second action.
+let lastSweep = -Infinity;
+function enableLessonPull(view, main, adjacent) {
+  const compact = matchMedia('(max-width:1199px)');
+  const root = document.documentElement;
+  const indicator = document.createElement('div');
+  indicator.className = 'lesson-pull';
+  indicator.setAttribute('aria-hidden','true');
+  indicator.translate = false;
+  indicator.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="square"><path d="M12 3v17M5 13l7 7 7-7"/></svg><bdi></bdi>';
+  const label = indicator.lastElementChild;
+  document.body.append(indicator);
+  root.classList.add('lesson-pulls');
+  view.cleanup(() => {
+    indicator.remove();
+    root.classList.remove('lesson-pulls');
+  });
+
+  let gesture;
+  let settled = performance.now();
+  function cancel() {
+    if (!gesture) return;
+    gesture = null;
+    indicator.removeAttribute('data-active');
+    indicator.removeAttribute('data-ready');
+    indicator.style.removeProperty('--pull');
+  }
+  function moving() {
+    settled = performance.now();
+    cancel();
+  }
+  function blocked() {
+    return main.inert || main.hidden || document.hidden ||
+      window.visualViewport?.scale > 1.01 || document.getSelection()?.isCollapsed === false ||
+      document.querySelector('dialog[open],.nav-open') || (compact.matches && document.querySelector('#secbar.open'));
+  }
+  function interactive(target) {
+    if (target.closest('a,button,input,select,textarea,label,summary,iframe,video,audio,[contenteditable],' +
+        '[role=button],[role=slider],[role=tab],[role=link],[role=application],img,canvas,figure,.scroll,' +
+        '.tp-guide,.vw-guide,.opt-viewport,.chart-interactive,.photo-trigger,.slideshow')) return true;
+    for (let el = target; el && el !== main; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
+      if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    return false;
+  }
+  function hint(direction) {
+    const destination = adjacent(direction);
+    if (!destination) return false;
+    gesture.direction = direction;
+    gesture.destination = destination;
+    label.textContent = destination.label;
+    indicator.dataset.direction = direction > 0 ? 'next' : 'previous';
+    indicator.dataset.axis = gesture.horizontal ? 'horizontal' : 'vertical';
+    const rect = main.getBoundingClientRect();
+    indicator.style.setProperty('--pull-left',rect.left+'px');
+    indicator.style.setProperty('--pull-width',rect.width+'px');
+    if (!gesture.horizontal && direction < 0) {
+      const bar = document.getElementById('secbar') || document.getElementById('mbar');
+      const top = innerWidth < 1200 ? bar?.getBoundingClientRect().bottom || 0 : 0;
+      indicator.style.setProperty('--pull-top',top+'px');
+    }
+    indicator.setAttribute('data-active','');
+    return true;
+  }
+  function draw(fraction) {
+    const progress = Math.min(1,fraction);
+    indicator.style.setProperty('--pull',progress.toFixed(3));
+    indicator.toggleAttribute('data-ready',progress === 1);
+    gesture.ready = progress === 1;
+  }
+  function start(event) {
+    cancel();
+    if (event.touches.length !== 1 || blocked() || interactive(event.target)) return;
+    const {clientX:x, clientY:y, identifier} = event.touches[0];
+    // A sideways gesture can start anywhere in the article except the
+    // browser's edge gutters. Vertical pulls need a previously resting edge.
+    const sideways = x >= 36 && x <= innerWidth - 36;
+    const rested = compact.matches && performance.now() - settled >= 180;
+    const top = rested && scrollY <= 1;
+    const bottom = rested && scrollY + root.clientHeight >= root.scrollHeight - 1;
+    if (!sideways && !top && !bottom) return;
+    gesture = {x, y, identifier, top, bottom, sideways};
+  }
+  function move(event) {
+    if (!gesture) return;
+    const touch = event.touches[0];
+    if (!event.cancelable || event.touches.length !== 1 || touch.identifier !== gesture.identifier) return cancel();
+    const dx = gesture.x - touch.clientX;
+    const dy = gesture.y - touch.clientY;
+    if (!gesture.destination) {
+      if (Math.max(Math.abs(dx),Math.abs(dy)) < 6) return;
+      gesture.horizontal = Math.abs(dx) > Math.abs(dy) * 1.8;
+      if (gesture.horizontal ? !gesture.sideways : !(dy > 0 ? gesture.bottom : gesture.top)) return cancel();
+      gesture.threshold = gesture.horizontal
+        ? Math.max(78, Math.min(120, innerWidth * .26))
+        : Math.max(100, Math.min(128, innerHeight * .14));
+    }
+    const distance = gesture.horizontal ? dx : dy;
+    const drift = gesture.horizontal ? dy : dx;
+    const direction = Math.sign(distance);
+    if (!direction || Math.abs(drift) > Math.abs(distance) * .6 ||
+        (gesture.direction && direction !== gesture.direction)) return cancel();
+    if (!gesture.destination && !hint(direction)) return cancel();
+    // Native scrolling, pinch zoom and browser navigation keep priority
+    // until a single finger clearly requests an available destination.
+    event.preventDefault();
+    draw(Math.abs(distance) / gesture.threshold);
+  }
+  function release(event) {
+    const pull = gesture;
+    cancel();
+    if (!pull?.ready || event.touches.length || blocked()) return;
+    const finger = event.changedTouches[0];
+    const distance = pull.horizontal ? pull.x - finger.clientX : pull.y - finger.clientY;
+    if (finger.identifier !== pull.identifier || distance * pull.direction < pull.threshold) return;
+    settled = performance.now();
+    pull.destination.go(pull.horizontal);
+  }
+
+  // Browsers expose a two finger horizontal sweep as a stream of pixel
+  // deltas. Leave vertical and modified wheel events to the browser. One
+  // burst can turn at most one page, including across a guide boundary.
+  let idle;
+  function sweep(event) {
+    if (!event.deltaX || event.deltaMode !== 0 || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey || !event.cancelable ||
+        Math.abs(event.deltaY) * 2 > Math.abs(event.deltaX)) {
+      if (gesture?.wheel) cancel();
+      return;
+    }
+    if ((gesture && !gesture.wheel) || blocked() || event.clientX < 36 ||
+        event.clientX > innerWidth - 36 || interactive(event.target)) return;
+    const now = performance.now();
+    const direction = Math.sign(event.deltaX);
+    if (now - lastSweep < 285) {
+      lastSweep = now;
+      event.preventDefault();
+      return;
+    }
+    if (!gesture) {
+      gesture = {horizontal:true,wheel:true,distance:0,events:0};
+      if (!hint(direction)) return cancel();
+    }
+    if (gesture.direction !== direction) return cancel();
+    event.preventDefault();
+    view.clearTimeout(idle);
+    idle = view.setTimeout(() => { if (gesture?.wheel) cancel(); },165);
+    gesture.distance += Math.abs(event.deltaX);
+    gesture.events++;
+    draw(Math.min(gesture.distance / 215,gesture.events / 3));
+    if (!gesture.ready) return;
+    const destination = gesture.destination;
+    lastSweep = now;
+    cancel();
+    destination.go(true);
+  }
+  view.listen(main,'wheel',sweep,{passive:false});
+  view.listen(main,'touchstart',start,{passive:true});
+  view.listen(main,'touchmove',move,{passive:false});
+  view.listen(main,'touchend',release,{passive:true});
+  view.listen(main,'touchcancel',cancel,{passive:true});
+  for (const type of ['scroll','resize','blur','hashchange','pagehide','wiki-language-change']) {
+    view.listen(window,type,moving,{passive:true});
+  }
+  view.listen(document,'visibilitychange',moving);
+}
+
 // Articles have a shorter lifetime than the library, language controls and
 // preview. Tie their global listeners and asynchronous work to one visit.
 function guideLifetime(file, initial, fromHistory) {
@@ -1026,7 +1359,7 @@ function guideLifetime(file, initial, fromHistory) {
   };
 }
 
-function startReader(mountGuide) {
+function startReader(mountGuide, startShell) {
   const side = document.getElementById('sideNav');
   const library = side.querySelector('.library');
   const base = new URL('.',location.href);
@@ -1036,6 +1369,7 @@ function startReader(mountGuide) {
   const pages = new Set([...side.querySelectorAll('.shortcuts a,.guide-row a')].map(a=>a.getAttribute('href')));
   const data = document.getElementById('guide-data');
   let file = location.pathname.slice(base.pathname.length) || 'index.html';
+  const place = readingPlace({side,library,pages,fileOf});
   let view, pending = 0;
   const footer = document.querySelector('main > footer');
   const canonical = document.querySelector('link[rel=canonical]');
@@ -1065,19 +1399,32 @@ function startReader(mountGuide) {
     }
   }
 
-  function mount(initial, fromHistory) {
+  function mount(initial, fromHistory, virtual = false) {
     view = guideLifetime(file,initial,fromHistory);
+    view.virtual = virtual;
+    view.resuming = initial && !!place.resume;
     mountGuide(view);
-    if (!initial) WikiLanguage.mount(window.WikiGuides[file].title);
+    if (!initial || view.virtual) WikiLanguage.mount(window.WikiGuides[file].title);
     view.finish();
+  }
+
+  function installArticle(record,name) {
+    const template = document.createElement('template');
+    template.innerHTML = record.html;
+    const main = template.content.querySelector('main');
+    document.getElementById('secbar')?.remove();
+    main.append(footer);
+    document.getElementById('mainContent').replaceWith(template.content);
+    branch(file,false);
+    file = name;
+    branch(file,true);
+    canonical.href = new URL(file,canonical.href).href;
+    return main;
   }
 
   function display(url, name, fromHistory) {
     const record = window.WikiGuides?.[name];
     if (!record) { location.assign(url.href); return; }
-    const template = document.createElement('template');
-    template.innerHTML = record.html;
-    const main = template.content.querySelector('main');
     if (!document.getElementById('previewContent').hidden) {
       window.dispatchEvent(new Event('wiki:leave-preview'));
     }
@@ -1108,15 +1455,10 @@ function startReader(mountGuide) {
     q.placeholder = defaultSearch;
     q.setAttribute('aria-label',defaultSearch);
     document.getElementById('qr').hidden = true;
-    document.getElementById('secbar')?.remove();
-    main.append(footer);
-    previous.replaceWith(template.content);
-    branch(file,false);
-    file = name;
-    branch(file,true);
-    canonical.href = new URL(file,canonical.href).href;
+    const main = installArticle(record,name);
     scrollTo({top:0,behavior:'instant'});
     mount(false,fromHistory);
+    place.schedule();
     if (!keepFocus && !history.state?.wikiSearch && !document.querySelector('dialog[open]')) {
       main.focus({preventScroll:true});
     }
@@ -1165,10 +1507,36 @@ function startReader(mountGuide) {
     if (offline) WikiLanguage.carryLanguage(url);
     navigate(url,name,false);
   });
-  mount(true,false);
+  function begin() {
+    const virtual = place.file !== file;
+    if (virtual) {
+      const record = window.WikiGuides?.[place.file];
+      if (!record) {
+        // A missing catalog still leaves every standalone article usable.
+        const fallback = new URL(place.file,base);
+        fallback.hash = place.boot.hash;
+        if (place.boot.searchParams.has('learn')) fallback.searchParams.set('learn','1');
+        location.replace(fallback);
+        return;
+      }
+      installArticle(record,place.file);
+    }
+    place.prepare();
+    mount(true,false,virtual);
+    startShell();
+    const initial = view;
+    window.WikiReadingReady = () => place.ready(initial);
+    if (!document.documentElement.hasAttribute('data-preparing')) window.WikiReadingReady();
+  }
+  if (place.file !== file && !window.WikiGuides) {
+    // This request is now the first article, not a speculative download.
+    if (data) data.fetchPriority = 'high';
+    return catalog.then(begin);
+  }
+  begin();
 }
 
-startReader(function mountGuide(view) {
+window.WikiReaderReady = startReader(function mountGuide(view) {
 const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;
 
 /* Offline reference controls. No requests, analytics or stored patient data. */
@@ -1220,6 +1588,13 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
     update();
   }
   function revealAnchor(event) {
+    if (event && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
+      const url = location.href, y = history.state.guideY;
+      requestAnimationFrame(() => {
+        if (location.href === url) window.scrollTo({top:y,behavior:'instant'});
+      });
+      return;
+    }
     var id;
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
     if (!id) return;
@@ -1234,7 +1609,7 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
       if (parent.tagName === "DETAILS") parent.open = true;
     }
     requestAnimationFrame(function () {
-      if (location.hash !== requested) return;
+      if (location.hash !== requested || (!event && view.resuming)) return;
       if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
@@ -3377,7 +3752,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     if (!selected) return;
     selected.classList.add('on');
     // Only a fresh bookmark should choose which branches the reader sees.
-    if (view.initial && !view.ready) {
+    if (view.initial && !view.resuming && !view.ready) {
       revealTopic(selected);
       expandBranch(selected.closest('.guide-branch'), true);
       expandBranch(selected.closest('.skill-branch'), true);
@@ -3443,7 +3818,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   function layout() {
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
-    if (view.initial && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
+    if (view.initial && !view.resuming && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
     preferences.open = false;
     openList(false);
   }
@@ -3967,27 +4342,42 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   });
   listen(window, 'afterprint', () => { followLocation(); scheduleTracking(); });
 
-  function advance(link, next, destination) {
+  function advance(link, next, destination, sideways = false) {
     if (turnFrame) return;
+    history.replaceState({...history.state,guideY:scrollY},'');
     history.pushState(null,'',link.hash);
     revealSkill();
     const previous = selected;
-    const start = scrollY;
+    const reverse = sections.indexOf(next) < sections.indexOf(previous);
+    const origin = previous.getBoundingClientRect().top;
     displayLesson(next, previous);
+    // Prepending the prior topic changes the old topic's document position.
+    // Hold the old frame steady before moving the viewport back up.
+    const start = scrollY + previous.getBoundingClientRect().top - origin;
     const offset = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
-    const end = Math.min(scrollY + destination.getBoundingClientRect().top - offset,
-      document.scrollingElement.scrollHeight - innerHeight);
+    const end = Math.max(0,Math.min(scrollY + destination.getBoundingClientRect().top - offset,
+      document.scrollingElement.scrollHeight - innerHeight));
     function finish() {
       turnFrame = 0;
-      // Remove the outgoing topic and realign in the same frame.
       displayLesson(next);
       destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
       destination.focus({preventScroll:true});
+      updateControls();
       scheduleTracking();
     }
-    if (!motion.matches || end <= start) return finish();
-    const duration = 480;
+    if (!motion.matches || Math.abs(end-start) < 2) return finish();
+    // Avoid sweeping through many screens of instructions in one animation.
+    if (sideways || Math.abs(end-start) > innerHeight * 1.6) {
+      finish();
+      const axis = sideways ? 'X' : 'Y';
+      const distance = (reverse ? -1 : 1) * (sideways ? 22 : 32);
+      arrival = next.animate([{opacity:.45,transform:'translate'+axis+'('+distance+'px)'},
+        {opacity:1,transform:'none'}],{duration:310,easing:'ease-out',id:'lesson-arrival'});
+      return;
+    }
+    window.scrollTo({top:start,behavior:'instant'});
+    const duration = 440;
     const began = performance.now();
     arrival = next.animate?.([{opacity:0},{opacity:1}], {
       duration, easing:'ease-out', id:'lesson-arrival'
@@ -4039,6 +4429,78 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       advance(link, next, destination);
     });
   }
+
+  // Navigation follows the same order as the outgoing link, including
+  // the shorter Start here sequence and the ends of neighboring guides.
+  function adjacent(direction) {
+    if (!selected || turnFrame) return null;
+    const back = direction < 0;
+    const lesson = selected.querySelector('.lesson-nav:not([hidden])');
+    if (lesson && back) {
+      const link = document.createElement('a');
+      link.href = lesson.dataset.previous;
+      link.hidden = true;
+      link.dataset.direction = 'previous';
+      return {label:WikiLanguage.text(lesson.dataset.backLabel),go() {
+        lesson.append(link);
+        link.click();
+        link.remove();
+      }};
+    }
+    const other = !lesson && sections[sections.indexOf(selected) + direction];
+    if (other) {
+      const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
+      return {label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+    }
+    const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
+    if (!link) return null;
+    return {label:link.textContent.trim(),go:() => link.click()};
+  }
+  const controls = create('div','lesson-controls');
+  const header = list.querySelector('.outline-head');
+  const buttons = [-1,1].map(direction => {
+    const button = create('button',direction === -1 ? 'topic-prev' : 'topic-next');
+    button.type = 'button';
+    button.setAttribute('aria-keyshortcuts',direction === -1 ? 'ArrowLeft' : 'ArrowRight');
+    button.innerHTML = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="2"><path d="M5 9l7 7 7-7"/></svg>';
+    button.addEventListener('click',() => {
+      if (!wide.matches) openList(false);
+      adjacent(direction)?.go();
+    });
+    controls.append(button);
+    return button;
+  });
+  function placeControls() {
+    if (wide.matches) header.append(controls);
+    else picker.after(controls);
+  }
+  function updateControls() {
+    buttons.forEach((button,index) => {
+      const destination = adjacent(index ? 1 : -1);
+      const name = WikiLanguage.text(index ? 'Next' : 'Previous');
+      button.disabled = !destination;
+      button.title = destination ? name + ' · ' + destination.label : name;
+      button.setAttribute('aria-label',button.title);
+    });
+  }
+  placeControls();
+  updateControls();
+  listen(wide,'change',placeControls);
+  listen(window,'wiki-language-change',updateControls);
+  listen(window,'hashchange',updateControls);
+  listen(document,'keydown',event => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    if (main.hidden || main.inert || !list.hidden && !wide.matches || document.querySelector('dialog[open]') ||
+        event.target.isContentEditable || event.target.closest('button,input,textarea,select,summary,audio,video,' +
+        'a,[role=slider],[role=tab],[role=application],.tp-guide,.vw-guide,.side,.sb-list,.opt-viewport,[contenteditable]')) return;
+    const destination = adjacent(event.key === 'ArrowLeft' ? -1 : 1);
+    if (destination) {
+      event.preventDefault();
+      destination.go();
+    }
+  });
+  enableLessonPull(view,main,adjacent);
 
   // A fragment jump should never mark the intervening sections as viewed.
   // Keep the visit local to this guide and to this version of the wiki.
@@ -4109,7 +4571,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
-    if (wide.matches) {
+    if (wide.matches && !list.hasAttribute('data-restoring')) {
       revealTopic(link);
       position(link, list);
     }
@@ -8206,7 +8668,7 @@ if (view.slug === 'ventilator') {
 
 }
 
-});
+}, function startShell() {
 // The preview has its own tree. Keep the original nodes, open branches,
 // listeners and reading position intact while the other tree is in use.
 (() => {
@@ -8580,3 +9042,5 @@ if (view.slug === 'ventilator') {
   window.addEventListener('wiki-language-change',monitors);
   monitors();
 })();
+
+});

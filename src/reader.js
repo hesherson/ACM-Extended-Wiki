@@ -51,7 +51,7 @@ function guideLifetime(file, initial, fromHistory) {
   };
 }
 
-function startReader(mountGuide) {
+function startReader(mountGuide, startShell) {
   const side = document.getElementById('sideNav');
   const library = side.querySelector('.library');
   const base = new URL('.',location.href);
@@ -61,6 +61,7 @@ function startReader(mountGuide) {
   const pages = new Set([...side.querySelectorAll('.shortcuts a,.guide-row a')].map(a=>a.getAttribute('href')));
   const data = document.getElementById('guide-data');
   let file = location.pathname.slice(base.pathname.length) || 'index.html';
+  const place = readingPlace({side,library,pages,fileOf});
   let view, pending = 0;
   const footer = document.querySelector('main > footer');
   const canonical = document.querySelector('link[rel=canonical]');
@@ -90,19 +91,32 @@ function startReader(mountGuide) {
     }
   }
 
-  function mount(initial, fromHistory) {
+  function mount(initial, fromHistory, virtual = false) {
     view = guideLifetime(file,initial,fromHistory);
+    view.virtual = virtual;
+    view.resuming = initial && !!place.resume;
     mountGuide(view);
-    if (!initial) WikiLanguage.mount(window.WikiGuides[file].title);
+    if (!initial || view.virtual) WikiLanguage.mount(window.WikiGuides[file].title);
     view.finish();
+  }
+
+  function installArticle(record,name) {
+    const template = document.createElement('template');
+    template.innerHTML = record.html;
+    const main = template.content.querySelector('main');
+    document.getElementById('secbar')?.remove();
+    main.append(footer);
+    document.getElementById('mainContent').replaceWith(template.content);
+    branch(file,false);
+    file = name;
+    branch(file,true);
+    canonical.href = new URL(file,canonical.href).href;
+    return main;
   }
 
   function display(url, name, fromHistory) {
     const record = window.WikiGuides?.[name];
     if (!record) { location.assign(url.href); return; }
-    const template = document.createElement('template');
-    template.innerHTML = record.html;
-    const main = template.content.querySelector('main');
     if (!document.getElementById('previewContent').hidden) {
       window.dispatchEvent(new Event('wiki:leave-preview'));
     }
@@ -133,15 +147,10 @@ function startReader(mountGuide) {
     q.placeholder = defaultSearch;
     q.setAttribute('aria-label',defaultSearch);
     document.getElementById('qr').hidden = true;
-    document.getElementById('secbar')?.remove();
-    main.append(footer);
-    previous.replaceWith(template.content);
-    branch(file,false);
-    file = name;
-    branch(file,true);
-    canonical.href = new URL(file,canonical.href).href;
+    const main = installArticle(record,name);
     scrollTo({top:0,behavior:'instant'});
     mount(false,fromHistory);
+    place.schedule();
     if (!keepFocus && !history.state?.wikiSearch && !document.querySelector('dialog[open]')) {
       main.focus({preventScroll:true});
     }
@@ -190,5 +199,31 @@ function startReader(mountGuide) {
     if (offline) WikiLanguage.carryLanguage(url);
     navigate(url,name,false);
   });
-  mount(true,false);
+  function begin() {
+    const virtual = place.file !== file;
+    if (virtual) {
+      const record = window.WikiGuides?.[place.file];
+      if (!record) {
+        // A missing catalog still leaves every standalone article usable.
+        const fallback = new URL(place.file,base);
+        fallback.hash = place.boot.hash;
+        if (place.boot.searchParams.has('learn')) fallback.searchParams.set('learn','1');
+        location.replace(fallback);
+        return;
+      }
+      installArticle(record,place.file);
+    }
+    place.prepare();
+    mount(true,false,virtual);
+    startShell();
+    const initial = view;
+    window.WikiReadingReady = () => place.ready(initial);
+    if (!document.documentElement.hasAttribute('data-preparing')) window.WikiReadingReady();
+  }
+  if (place.file !== file && !window.WikiGuides) {
+    // This request is now the first article, not a speculative download.
+    if (data) data.fetchPriority = 'high';
+    return catalog.then(begin);
+  }
+  begin();
 }

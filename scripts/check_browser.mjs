@@ -17,7 +17,10 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     for (const file of files) {
-      await page.goto(pathToFileURL(resolve(root, "docs", file)).href);
+      const url = pathToFileURL(resolve(root, "docs", file));
+      if (file === "index.html") url.hash = "home";
+      await page.goto(url.href);
+      if (file === "index.html") assert(await page.locator("main.page-index .question-box").isVisible());
       await checkGuideLayout(page);
       if (file === 'medications.html' && width < 1200) {
         assert(await page.locator('.med-index').isVisible(), 'Show the medication list on entry');

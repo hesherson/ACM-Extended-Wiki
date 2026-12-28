@@ -101,7 +101,8 @@ try {
   assert.equal(await pair.locator('ol > li').count(),3);
   assert.equal(await page.locator('.procedure-pair + ol').getAttribute('start'),'4');
   assert(await pair.locator('.scope-shot img').isVisible());
-  await visit('index.html');
+  await visit('index.html#home');
+  assert(await page.locator('main.page-index .guide-tabs').isVisible());
   await page.setViewportSize({width:320,height:568});
   const codes = await page.locator('button[data-language]').evaluateAll(buttons => buttons.map(b => b.dataset.language));
   for (const code of codes.filter(c => !c.startsWith('en-'))) {

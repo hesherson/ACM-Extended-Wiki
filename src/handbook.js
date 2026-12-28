@@ -112,7 +112,7 @@
     if (!selected) return;
     selected.classList.add('on');
     // Only a fresh bookmark should choose which branches the reader sees.
-    if (view.initial && !view.ready) {
+    if (view.initial && !view.resuming && !view.ready) {
       revealTopic(selected);
       expandBranch(selected.closest('.guide-branch'), true);
       expandBranch(selected.closest('.skill-branch'), true);
@@ -178,7 +178,7 @@
   function layout() {
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
-    if (view.initial && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
+    if (view.initial && !view.resuming && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
     preferences.open = false;
     openList(false);
   }
@@ -702,27 +702,42 @@
   });
   listen(window, 'afterprint', () => { followLocation(); scheduleTracking(); });
 
-  function advance(link, next, destination) {
+  function advance(link, next, destination, sideways = false) {
     if (turnFrame) return;
+    history.replaceState({...history.state,guideY:scrollY},'');
     history.pushState(null,'',link.hash);
     revealSkill();
     const previous = selected;
-    const start = scrollY;
+    const reverse = sections.indexOf(next) < sections.indexOf(previous);
+    const origin = previous.getBoundingClientRect().top;
     displayLesson(next, previous);
+    // Prepending the prior topic changes the old topic's document position.
+    // Hold the old frame steady before moving the viewport back up.
+    const start = scrollY + previous.getBoundingClientRect().top - origin;
     const offset = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
-    const end = Math.min(scrollY + destination.getBoundingClientRect().top - offset,
-      document.scrollingElement.scrollHeight - innerHeight);
+    const end = Math.max(0,Math.min(scrollY + destination.getBoundingClientRect().top - offset,
+      document.scrollingElement.scrollHeight - innerHeight));
     function finish() {
       turnFrame = 0;
-      // Remove the outgoing topic and realign in the same frame.
       displayLesson(next);
       destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
       destination.focus({preventScroll:true});
+      updateControls();
       scheduleTracking();
     }
-    if (!motion.matches || end <= start) return finish();
-    const duration = 480;
+    if (!motion.matches || Math.abs(end-start) < 2) return finish();
+    // Avoid sweeping through many screens of instructions in one animation.
+    if (sideways || Math.abs(end-start) > innerHeight * 1.6) {
+      finish();
+      const axis = sideways ? 'X' : 'Y';
+      const distance = (reverse ? -1 : 1) * (sideways ? 22 : 32);
+      arrival = next.animate([{opacity:.45,transform:'translate'+axis+'('+distance+'px)'},
+        {opacity:1,transform:'none'}],{duration:310,easing:'ease-out',id:'lesson-arrival'});
+      return;
+    }
+    window.scrollTo({top:start,behavior:'instant'});
+    const duration = 440;
     const began = performance.now();
     arrival = next.animate?.([{opacity:0},{opacity:1}], {
       duration, easing:'ease-out', id:'lesson-arrival'
@@ -774,6 +789,78 @@
       advance(link, next, destination);
     });
   }
+
+  // Navigation follows the same order as the outgoing link, including
+  // the shorter Start here sequence and the ends of neighboring guides.
+  function adjacent(direction) {
+    if (!selected || turnFrame) return null;
+    const back = direction < 0;
+    const lesson = selected.querySelector('.lesson-nav:not([hidden])');
+    if (lesson && back) {
+      const link = document.createElement('a');
+      link.href = lesson.dataset.previous;
+      link.hidden = true;
+      link.dataset.direction = 'previous';
+      return {label:WikiLanguage.text(lesson.dataset.backLabel),go() {
+        lesson.append(link);
+        link.click();
+        link.remove();
+      }};
+    }
+    const other = !lesson && sections[sections.indexOf(selected) + direction];
+    if (other) {
+      const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
+      return {label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+    }
+    const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
+    if (!link) return null;
+    return {label:link.textContent.trim(),go:() => link.click()};
+  }
+  const controls = create('div','lesson-controls');
+  const header = list.querySelector('.outline-head');
+  const buttons = [-1,1].map(direction => {
+    const button = create('button',direction === -1 ? 'topic-prev' : 'topic-next');
+    button.type = 'button';
+    button.setAttribute('aria-keyshortcuts',direction === -1 ? 'ArrowLeft' : 'ArrowRight');
+    button.innerHTML = '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="square" stroke-width="2"><path d="M5 9l7 7 7-7"/></svg>';
+    button.addEventListener('click',() => {
+      if (!wide.matches) openList(false);
+      adjacent(direction)?.go();
+    });
+    controls.append(button);
+    return button;
+  });
+  function placeControls() {
+    if (wide.matches) header.append(controls);
+    else picker.after(controls);
+  }
+  function updateControls() {
+    buttons.forEach((button,index) => {
+      const destination = adjacent(index ? 1 : -1);
+      const name = WikiLanguage.text(index ? 'Next' : 'Previous');
+      button.disabled = !destination;
+      button.title = destination ? name + ' · ' + destination.label : name;
+      button.setAttribute('aria-label',button.title);
+    });
+  }
+  placeControls();
+  updateControls();
+  listen(wide,'change',placeControls);
+  listen(window,'wiki-language-change',updateControls);
+  listen(window,'hashchange',updateControls);
+  listen(document,'keydown',event => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    if (main.hidden || main.inert || !list.hidden && !wide.matches || document.querySelector('dialog[open]') ||
+        event.target.isContentEditable || event.target.closest('button,input,textarea,select,summary,audio,video,' +
+        'a,[role=slider],[role=tab],[role=application],.tp-guide,.vw-guide,.side,.sb-list,.opt-viewport,[contenteditable]')) return;
+    const destination = adjacent(event.key === 'ArrowLeft' ? -1 : 1);
+    if (destination) {
+      event.preventDefault();
+      destination.go();
+    }
+  });
+  enableLessonPull(view,main,adjacent);
 
   // A fragment jump should never mark the intervening sections as viewed.
   // Keep the visit local to this guide and to this version of the wiki.
@@ -844,7 +931,7 @@
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
-    if (wide.matches) {
+    if (wide.matches && !list.hasAttribute('data-restoring')) {
       revealTopic(link);
       position(link, list);
     }

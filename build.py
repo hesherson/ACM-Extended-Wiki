@@ -562,7 +562,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -590,7 +590,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("languages", "language-search", "matching", "code-view", "reader")
+    permanent = scripts("languages", "language-search", "matching", "code-view", "reading-place", "lesson-pull", "reader")
     article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "handbook",
@@ -604,10 +604,10 @@ def build():
         "device-player", "tempus/callout") + "\n}\n"
     for slug, names in features.items():
         article += f"if (view.slug === '{slug}') {{\n" + scripts(*names) + "\n}\n"
-    reference_js = (permanent + "\nstartReader(function mountGuide(view) {\n"
+    reference_js = (permanent + "\nwindow.WikiReaderReady = startReader(function mountGuide(view) {\n"
                     "const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, "
                     "setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;\n"
-                    + article + "\n});\n" + scripts("experimental", "experimental/efast/guide", "navigation"))
+                    + article + "\n}, function startShell() {\n" + scripts("experimental", "experimental/efast/guide", "navigation") + "\n});\n")
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
 
@@ -796,7 +796,7 @@ def build():
             continue
         article = (contents(slug, bodies[slug]) +
                    f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' +
-                   bodies[slug] + next_guide(slug, PAGES) +
+                   bodies[slug] + next_guide(slug, PAGES, bodies) +
                    (home_prompts if slug == "index" else ""))
         if slug == "settings":
             article, option_images = render_options(article)

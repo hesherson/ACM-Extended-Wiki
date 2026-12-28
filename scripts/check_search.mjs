@@ -7,6 +7,7 @@ import { waitForGuide } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const home = pathToFileURL(resolve(root, 'docs/index.html')).href;
+const explicitHome = home + '#home';
 const tasks = JSON.parse(await readFile(resolve(root, 'src/search_questions.json'), 'utf8'));
 assert(tasks.length, 'Missing curated search questions');
 const queries = tasks.flatMap(({ ask, href, aliases }) => {
@@ -46,7 +47,7 @@ async function checkRankings(page) {
 }
 
 async function search(page, query, href) {
-  await page.goto(home);
+  await page.goto(explicitHome);
   const input = page.locator('.question-box #q');
   await input.fill(query);
   const first = page.locator('#qr a[href]').first();
@@ -124,15 +125,17 @@ async function checkRecovery(page, touch) {
   // Exercise a home search, the guide drawer and a link within the same document.
   for (const file of ['index.html','access.html','bleeding.html']) {
     const samePage = file === 'bleeding.html';
-    const start = new URL(file, home).href;
+    const atHome = file === 'index.html';
+    const start = atHome ? explicitHome : new URL(file, home).href;
     await page.goto(start);
+    if (atHome) assert(await page.locator('.question-box #q').isVisible());
     await page.evaluate(() => {
       history.replaceState({...history.state, otherState:17}, '');
       return document.fonts.ready;
     });
     assert.equal(await input.inputValue(), '', 'New visit kept the old search');
     await closed();
-    if (touch && start !== home) {
+    if (touch && !atHome) {
       await page.locator('#mSearch').tap();
       await page.waitForFunction(() => document.querySelector('#q:focus'));
     }
@@ -212,8 +215,8 @@ try {
     await checkPair(page, 'Morphine vs fentanyl', 'd-morphine', 'd-fentanyl');
     await checkRecovery(page, width < 820);
     if (width < 820) {
-      await page.goto(home);
-      await page.locator('#q').fill('Fentanyl');
+      await page.goto(explicitHome);
+      await page.locator('.question-box #q').fill('Fentanyl');
       await page.locator('#q').press('Enter');
       await page.locator('main.page-medications').waitFor();
       await page.locator('#mSearch').tap();

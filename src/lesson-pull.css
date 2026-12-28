@@ -1,0 +1,50 @@
+/* The pull cue stays within the article and below the sticky navigation. */
+.lesson-pull {display:none}
+@media screen and (max-width:1199px) {
+  html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
+}
+@media screen {
+  body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next {opacity:0}
+  html.lesson-pulls:not(.zone-view) .lesson-pull {
+    --pull:0;--fade:to top;--offset:14px;
+    position:fixed;z-index:39;left:var(--pull-left);width:var(--pull-width);bottom:0;
+    display:flex;justify-content:center;align-items:center;gap:.55rem;
+    padding:2.5rem 1rem calc(2.25rem + env(safe-area-inset-bottom));
+    pointer-events:none;user-select:none;visibility:hidden;opacity:0;
+    color:var(--link-ink);font:800 1.13rem/1.2 var(--title-face);
+    background:linear-gradient(var(--fade),var(--page-bg) 72%,transparent);
+  }
+  html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=vertical][data-direction=previous] {
+    --fade:to bottom;--offset:-14px;
+    top:var(--pull-top);bottom:auto;padding:1.2rem 1rem 3rem;
+  }
+  .lesson-pull bdi {max-width:78vw;text-wrap:balance;overflow-wrap:anywhere}
+  .lesson-pull svg {flex:none;color:var(--accent)}
+  .lesson-pull[data-axis=vertical][data-direction=previous] svg {transform:rotate(180deg)}
+  .lesson-pull[data-axis=horizontal][data-direction=previous] svg {transform:rotate(90deg)}
+  .lesson-pull[data-axis=horizontal][data-direction=next] svg {transform:rotate(-90deg);order:1}
+  .lesson-pull::after {
+    content:"";position:absolute;bottom:calc(1.4rem + env(safe-area-inset-bottom));
+    width:min(68vw,16rem);height:2px;background:var(--accent);
+    transform:scaleX(var(--pull));
+  }
+  .lesson-pull[data-axis=vertical][data-direction=previous]::after {bottom:auto;top:.42rem}
+  html.lesson-pulls:not(.zone-view) .lesson-pull[data-active] {
+    visibility:visible;opacity:1;
+  }
+  .lesson-pull :is(svg,bdi) {opacity:calc(.52 + .48 * var(--pull))}
+  .lesson-pull[data-ready] :is(svg,bdi) {color:var(--heading)}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .lesson-pull {
+    transform:translateY(calc(var(--offset) * (1 - var(--pull))));
+    transition:opacity .12s,transform .12s ease-out,visibility .12s;
+  }
+  .lesson-pull[data-axis=horizontal] {transform:none;overflow:clip}
+  .lesson-pull[data-axis=horizontal] bdi {transform:translateX(calc(.7rem * (1 - var(--pull))));transition:transform 55ms ease-out}
+  .lesson-pull[data-axis=horizontal][data-direction=previous] bdi {transform:translateX(calc(-.7rem * (1 - var(--pull))))}
+  .lesson-pull[data-active] {transition-duration:55ms}
+  .lesson-pull[data-axis=horizontal][data-direction=previous] svg {transform:rotate(90deg)}
+  .lesson-pull[data-axis=horizontal][data-direction=next] svg {transform:rotate(-90deg);order:1}
+  .lesson-pull::after {transition:transform 55ms linear}
+}
