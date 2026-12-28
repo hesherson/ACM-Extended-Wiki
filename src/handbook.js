@@ -224,7 +224,11 @@
       const name = identity.querySelector('.dn');
       name.setAttribute('role', 'heading');
       name.setAttribute('aria-level', '2');
-      name.after(create('em', 'drug-class', data.class));
+      name.after(create('span', 'drug-class', data.class));
+      const stock = identity.querySelector('.dc');
+      const supply = create('div','med-supply');
+      stock.before(supply);
+      supply.append(create('span','supply-label','Supplied as'), stock);
       const names = WikiMatch.normalize([name.textContent, data.aliases].join(' ')).split(' ');
       const descriptions = WikiMatch.normalize([data.class, data.category,
         ...indications(card)].join(' ')).split(' ');

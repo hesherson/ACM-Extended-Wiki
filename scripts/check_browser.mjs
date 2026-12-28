@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkGuideLayout, selectMedication } from "./reader.mjs";
@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 
 const root = resolve(import.meta.dirname, "..");
 const files = (await readdir(resolve(root, "docs"))).filter(f => f.endsWith(".html"));
+const medicationData = JSON.parse(await readFile(resolve(root,'src/medication_cards.json'),'utf8'));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 let disclosures = 0;
 try {
@@ -73,15 +74,34 @@ try {
     }
     await page.goto(pathToFileURL(resolve(root, "docs/medications.html")).href);
     assert.equal(await page.locator(".drug").count(), 32);
-    const required = ["Indication", "Dose", "Peak"];
+    const required = ["Route", "Dose", "Peak"];
     assert.equal(await page.locator('.med-timing:not([open])').count(),28);
     for (const card of await page.locator(".drug").all()) {
-      assert.deepEqual(await card.locator('.med-columns > span').allTextContents(),required);
+      for (const group of await card.locator('.med-indication').all()) {
+        assert.deepEqual(await group.locator('.med-columns > span').allTextContents(),required);
+        assert.equal(await group.locator('[role=table]').getAttribute('aria-labelledby'),
+          await group.locator('.med-caption').getAttribute('id'));
+      }
       assert.deepEqual(await card.locator('.med-label').allTextContents(),['Effect','Caution']);
       assert.equal(await card.locator('.game-action, .menu-close').count(),0);
-      assert(await card.locator('.med-indication').evaluateAll(groups => groups.length && groups.every(group =>
-        group.querySelector('.med-use').textContent.trim() && group.querySelector('.med-dose-row') &&
-        [...group.querySelectorAll('.med-route,.med-amount,.peak-time')].every(node => node.textContent.trim()))));
+      // Expand shared lists again so every indication is verified against the source.
+      const id = await card.getAttribute('id');
+      const actual = await card.locator('.med-indication').evaluateAll(groups => groups.flatMap(group => {
+        const routes = [...group.querySelectorAll('.med-dose-row')].map(row => {
+          const result = {
+            route: row.querySelector('.med-route').textContent,
+            dose: row.querySelector('.med-amount').textContent,
+            peak: row.querySelector('.peak-time').textContent
+          };
+          const volume = row.querySelector('.med-volume');
+          const guide = row.querySelector('.med-route a');
+          if (volume) result.volume = volume.textContent;
+          if (guide) result.guide = guide.hash.replace('#infusion-risk-', '');
+          return result;
+        });
+        return [...group.querySelectorAll('.med-use')].map(use => ({use:use.textContent, routes}));
+      }));
+      assert.deepEqual(actual, medicationData[id].indications, id + ': preserve every route and amount');
     }
     assert.equal(await page.locator(".med-curve svg").count(), 38);
     for (const graph of await page.locator(".med-curve svg").all()) {
@@ -215,6 +235,7 @@ try {
     await selectMedication(page,"d-atropine");
     const groups=page.locator("#d-atropine .med-indication");
     assert.deepEqual(await groups.locator(".med-use").allTextContents(),["Low heart rate","Sarin exposure"]);
+    assert.equal(await groups.count(),1, "Identical doses share a single route list");
     for(const group of await groups.all()){
       assert.deepEqual(await group.locator(".med-route").allTextContents(),["IV / IO","IM"]);
       assert.deepEqual(await group.locator(".med-amount").allTextContents(),["1mg","2mg"]);

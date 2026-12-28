@@ -126,7 +126,7 @@ data = json.loads(read(SRC / "medication_cards.json"))
 require(len(meds) == len(data) and set(dict(meds)) == set(data), "Missing medication grid")
 for key, med in meds:
     groups = data[key]['indications']
-    require(groups and len(groups) == med.count('class="med-indication"'), f"{key}: missing indications")
+    require(groups and len(groups) == med.count('class="med-use"'), f"{key}: missing indications")
     require('class="game-action"' not in med, f"{key}: move controls to a procedure guide")
     require(not re.search(r'\d\s+(?:mL|mcg|mg|kg|g|s|min|mins)\b', plain(med)), f"{key}: attach units to quantities")
     for group in groups:

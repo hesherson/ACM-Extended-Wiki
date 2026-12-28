@@ -30,17 +30,29 @@ def compact_units(text):
 
 def render_card(key):
     card = CARDS[key]
-    out = ['<div class="med-indications" role="table" data-no-glossary>',
-           '<div class="med-columns" role="row"><span role="columnheader">Indication</span>'
-           '<span role="columnheader">Dose</span><span role="columnheader">Peak</span></div>']
-    for index, indication in enumerate(card["indications"]):
+    # Only combine uses when every route, amount, volume, peak and linked
+    # infusion guide is identical. Distinct regimens must remain separate.
+    regimens = []
+    for indication in card["indications"]:
+        routes = indication["routes"]
+        if not routes:
+            raise ValueError(f'Missing route for {key}')
+        if regimens and regimens[-1][1] == routes:
+            regimens[-1][0].append(indication["use"])
+        else:
+            regimens.append(([indication["use"]], routes))
+
+    out = ['<div class="med-indications" data-no-glossary>']
+    for index, (uses, routes) in enumerate(regimens):
         label = f'{key}-use-{index}'
-        out.append(f'<div class="med-indication" role="rowgroup" aria-labelledby="{label}">'
-                   f'<div role="row" class="med-caption"><span class="med-use" role="rowheader" '
-                   f'aria-colspan="3" id="{label}">{escape(indication["use"])}</span></div>')
-        if not indication["routes"]:
-            raise ValueError(f'Missing route for {label}')
-        for row in indication["routes"]:
+        title = ' <span class="med-or">or</span> '.join(
+            f'<span class="med-use">{escape(use)}</span>' for use in uses)
+        out.append(f'<div class="med-indication">'
+                   f'<div class="med-caption" role="heading" aria-level="3" id="{label}">{title}</div>'
+                   f'<div role="table" aria-labelledby="{label}" class="med-routes">'
+                   '<div class="med-columns" role="row"><span role="columnheader">Route</span>'
+                   '<span role="columnheader">Dose</span><span role="columnheader">Peak</span></div>')
+        for row in routes:
             route, dose, peak = (escape(row[k]) for k in ("route", "dose", "peak"))
             if 'guide' in row:
                 route = f'<a href="access.html#infusion-risk-{escape(row["guide"])}">{route}</a>'
@@ -50,9 +62,9 @@ def render_card(key):
             fixed = ' translate="no"' if re.fullmatch(r'[\d.]+(?:s|mins?)', peak) else ''
             out.append(f'<div class="med-dose-row" role="row">'
                        f'<span class="med-route" role="rowheader">{route}</span>'
-                       f'<span class="med-dose" role="cell"><strong class="med-amount"{locked}>{dose}</strong>{volume}</span>'
-                       f'<span class="med-peak" role="cell"><span class="peak-caption">Peak</span><span class="peak-time"{fixed}>{peak}</span></span></div>')
-        out.append('</div>')
+                       f'<span class="med-dose" role="cell"><span class="dose-caption" aria-hidden="true">Dose</span><strong class="med-amount"{locked}>{dose}</strong>{volume}</span>'
+                       f'<span class="med-peak" role="cell"><span class="peak-caption" aria-hidden="true">Peak</span><span class="peak-time"{fixed}>{peak}</span></span></div>')
+        out.append('</div></div>')
     out.append('</div><div class="med-briefs">')
     for field in ("effect", "caution"):
         out.append(f'<div class="med-brief"><span class="med-label" role="heading" aria-level="3">'

@@ -198,10 +198,10 @@ async function checkCards(page, left, right) {
   assert.equal(headers[0].height,headers[1].height,context + ': equal selector heights');
 
   // The pair can have different numbers of indications and routes. Compare
-  // the starts of both sections in display order, regardless of source order.
+  // the starts of each section and both facts in display order, regardless of source order.
   const [a, b] = await page.evaluate(ids => ids.map(id => {
     const card = document.getElementById(id);
-    return ['.med-indications', '.med-briefs'].map(selector => {
+    return ['.med-indications', '.med-briefs', '.med-brief:first-child', '.med-brief:last-child'].map(selector => {
       const el = card.querySelector(selector);
       const rect = el.getBoundingClientRect();
       return { selector, left:rect.left, top:rect.top, right:rect.right,
@@ -277,6 +277,19 @@ try {
     await checkCards(page, 'd-morphine');
     await page.goto(medications + '#d-esketamine+d-calcium-chloride');
     await checkCards(page, 'd-esketamine', 'd-calcium-chloride');
+    await page.goto(medications + '#d-paracetamol+d-norepinephrine');
+    await checkCards(page, 'd-paracetamol', 'd-norepinephrine');
+    for (const name of await page.locator('.drug:not([hidden]) .dn').all()) {
+      assert(await name.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))),
+        'Keep the longest drug names intact at ' + width + 'px');
+    }
+    await page.emulateMedia({media:'print'});
+    const printRow = page.locator('#d-norepinephrine .med-dose-row').first();
+    assert(await printRow.evaluate(el => {
+      const [route, dose, peak] = [...el.children].map(node => node.getBoundingClientRect());
+      return route.width > 0 && route.right < dose.left && dose.right < peak.left;
+    }), 'Print route, dose and peak in separate columns');
+    await page.emulateMedia({media:'screen'});
     await page.goto(medications + '#d-paracetamol');
     await checkCards(page, 'd-paracetamol');
     assert.equal(await page.locator('#d-paracetamol .dn').textContent(), 'Acetaminophen');

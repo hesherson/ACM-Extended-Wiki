@@ -157,6 +157,9 @@ async function checkOptional(page, file, selector, enabled) {
   await page.goto(guide(file));
   await checkMaster(page, enabled);
   if (file === 'medications') {
+    // On phones the medication directory covers the card until a drug is selected.
+    await page.locator('.med-index a[href="#d-paracetamol"]').click();
+    if (page.viewportSize().width < 1200) await page.locator('.med-index').waitFor({state:'hidden'});
     // Open the normal timing disclosure so it cannot mask a broken stats switch.
     const timing = page.locator('#d-paracetamol details.med-timing');
     if (await timing.count() && !await timing.evaluate(el => el.open)) await timing.locator('summary').click();

@@ -85,6 +85,8 @@ try {
   await page.goto(new URL('medications.html#d-fentanyl',base).href);
   await ready();
   assert.equal(await page.locator('html').getAttribute('lang'),'de');
+  assert.equal(await page.locator('#d-fentanyl .supply-label').textContent(),'Packung');
+  assert.equal(await page.locator('#d-atropine .med-or').textContent(),'oder');
   const use = page.locator('#d-fentanyl .med-use').first();
   const translated = await page.evaluate(() => WikiLanguage.text('Pain relief'));
   assert.notEqual(translated,'Pain relief');
