@@ -1,4 +1,4 @@
-// Local fixtures for the B455 screen. This frame never connects to a game.
+// Local fixtures for the B456 screen. This frame never connects to a game.
 (() => {
   const text = value => Array.from(value, x => x.codePointAt(0));
   const now = [2035, 6, 12, 14, 30, 0];
@@ -9,7 +9,7 @@
   window.practiceFill = () => tp.fill(patient);
   function boot() {
     tp.mode('dialog');
-    tp.power(true, 12000, true);
+    tp.power(false, 0, false);
     tp.clock(...now);
     tp.casualty('Sample 01');
     const time = Date.UTC(2035, 5, 12, 13, 0);

@@ -7,13 +7,22 @@ window.createTourCallout = function (grid) {
   const device = grid.querySelector('.tp-device'), label = grid.querySelector('.tp-stop');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let current, destination, surface, pending;
+  // Keep the full contrast box. Only soften the part of the leader that
+  // crosses a device reading or key. The remaining run stays easy to trace.
+  const crossing = document.createElementNS(line.namespaceURI, 'g');
+  crossing.setAttribute('opacity','.31');
+  const segments = Array.from(paths, path => crossing.appendChild(path.cloneNode(false)));
+  line.insertBefore(crossing, dot);
+  let deviceRight = 0;
 
   function paint(values) {
     current = values;
     const [x,y,w,h,bendX,bendY,tx,ty,opacity] = values;
     const sx = x + w, sy = y + h / 2;
     Object.assign(edge.style, {left:x+'px', top:y+'px', width:w+'px', height:h+'px'});
-    const d = 'M'+sx+' '+sy+' H'+bendX+' V'+bendY+' H'+tx+' V'+ty;
+    const split = Math.max(sx, Math.min(deviceRight, bendX));
+    for (const path of segments) path.setAttribute('d','M'+sx+' '+sy+' H'+split);
+    const d = 'M'+split+' '+sy+' H'+bendX+' V'+bendY+' H'+tx+' V'+ty;
     for (const p of paths) p.setAttribute('d',d);
     dot.setAttribute('cx',sx);
     dot.setAttribute('cy',sy);
@@ -34,6 +43,7 @@ window.createTourCallout = function (grid) {
     let next = null;
     if (target?.width && target.height) {
       const g = grid.getBoundingClientRect(), panel = device.getBoundingClientRect();
+      deviceRight = panel.right - g.left;
       const note = label.getBoundingClientRect();
       const side = note.left > panel.right;
       const tx = note.left - g.left + 1, ty = note.top - g.top + (side ? 19 : 0);

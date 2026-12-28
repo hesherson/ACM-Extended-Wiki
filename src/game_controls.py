@@ -61,9 +61,9 @@ def preview(match):
         return match[0]
     x, y, w, h = photo["box"]
     props = f' data-menu-src="{photo["path"]}" data-menu-box="{x} {y} {w} {h}"'
-    return f'{match[1]}{props}>[{match[2]}]</span>'
+    return f'{match[1]}{props}>{match[2]}</span>'
 
 
 def show_menus(body):
     body = re.sub(r'<!-- photos: ([\w -]+) -->', menu_group, body)
-    return re.sub(r'(<span class="game-action"[^>]*)>\[([^<]+?)\]</span>', preview, body)
+    return re.sub(r'(<span class="game-action"[^>]*)>([^<]+?)</span>', preview, body)

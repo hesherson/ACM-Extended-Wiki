@@ -24,7 +24,7 @@
 
   /* The vertical rule covers the content only. Every title resets its length. */
   .main .info-body {
-    min-width:0;position:relative;display:flow-root;margin-block:.72rem 1rem
+    min-width:0;position:relative;display:flow-root;margin-block:.82rem 1.55rem
   }
   .main .info-body::before,.main.page-glossary .gitem>.gd::before {
     content:"";position:absolute;inset-block:0;inset-inline-start:calc(1px - var(--info-inset));
@@ -55,7 +55,7 @@
 
 /* Keep illustrated inventory headings separate from procedure labels. */
 .main .item-entry {
-  display:flow-root;min-width:0;max-width:54rem;padding:1.05rem 0 1.2rem;
+  display:flow-root;min-width:0;max-width:54rem;padding:1.32rem 0 1.45rem;
   margin:0;break-inside:avoid;
 }
 .main .item-entry:has(> :is(h3,h4,h5)) {margin-inline-start:calc(-1 * var(--info-inset))}
@@ -74,7 +74,7 @@
 .main .item-entry>.info-body>p:not(:first-child) {margin-top:.62rem}
 /* Conditions and actions share one line inside the instructions. */
 .main .item-entry:has(.item-line,.procedure-facts) {
-  padding-block:.85rem
+  padding-block:1.13rem
 }
 .main .sec-head+.item-entry:has(.item-line,.procedure-facts) {padding-block-start:0}
 .main .item-entry>.info-body:has(>.item-line,>.procedure-facts) {margin-block:0}
@@ -92,7 +92,7 @@
 }
 .main .procedure-facts {
   display:grid;grid-template-columns:minmax(7.5rem,var(--fact-label,20%)) minmax(0,1fr);
-  align-items:baseline;gap:1rem 1.2rem;max-width:78ch;margin:1.1rem 0;
+  align-items:baseline;gap:1.2rem 1.2rem;max-width:78ch;margin:1.3rem 0;
   line-height:1.5;text-wrap:pretty
 }
 .main .procedure-facts>dt {
@@ -108,15 +108,15 @@
   .main .item-line>:is(h3,h4,h5) {flex-basis:100%}
   .main .procedure-facts {grid-template-columns:minmax(0,1fr);row-gap:.25rem}
   .main .procedure-facts>dd {margin-inline-start:.8rem}
-  .main .procedure-facts>dd+dt {margin-top:.65rem}
+  .main .procedure-facts>dd+dt {margin-top:.92rem}
 }
 .main .item-actions {display:flex;flex-wrap:wrap;gap:.34rem .48rem}
 .main .item-entry>.info-body>.item-actions {margin-block:.53rem .65rem}
 /* Match the control text in the game wherever an action is named. */
 body .main .game-action,body .main a .game-action {
   font-family:"Roboto Condensed",Roboto,sans-serif;font-weight:700;
-  font-size:1em;line-height:1.28;letter-spacing:0;text-transform:none;
-  background-color:#000;color:#fff;padding:.055em .22em;
+  font-size:1.085em;line-height:1.22;letter-spacing:0;text-transform:none;
+  background-color:#000;color:#fff;padding:.075em .31em;
   display:inline-block;vertical-align:baseline;box-sizing:border-box;max-width:100%;white-space:normal;
   overflow-wrap:anywhere;hyphens:none;
 }
@@ -248,4 +248,20 @@ body .main .item-actions>.game-action {
     display:inline;margin:0;padding:0;list-style:none;font:inherit;line-height:inherit
   }
   .main .print-sheet .fact-list>li::marker {content:none}
+}
+
+/* Keep ordered list semantics while marking each separate step. */
+.main :is(.sec,.info-body) ol:is(.fact-list,.steps,.procedure-steps,.calc-steps,:not([class]))>li {
+  list-style:none;position:relative
+}
+.main :is(.sec,.info-body) ol:is(.fact-list,.steps,.procedure-steps,.calc-steps,:not([class]))>li::before {
+  content:"";position:absolute;inset-inline-start:-1.15em;inset-block-start:calc(.5lh - .28em);
+  width:0;height:0;border-block:.28em solid transparent;border-inline-start:.4em solid var(--accent);
+  padding:0;background:none;font-size:inherit;margin:0
+}
+.main .sec ol.calc-steps>li {padding-inline-start:2rem}
+.main .sec ol.calc-steps>li::before {inset-inline-start:.85rem;inset-block-start:calc(1rem + .5lh - .28em)}
+.main .sec .mixture-step :is(h4,h5)>span {
+  display:inline-block;vertical-align:.07em;margin-inline-end:.25rem;overflow:hidden;
+  width:0;height:0;padding:0;border-block:.32em solid transparent;border-inline-start:.48em solid var(--accent)
 }

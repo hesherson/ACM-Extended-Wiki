@@ -47,7 +47,12 @@
     if (group.closest('#sbList') && !group.querySelector('a.on') && !group.contains(document.activeElement)) return;
     const panel = menu.contains(group) ? (desktop.matches ? menu : side) : list;
     if (!panel?.clientHeight || panel.inert) return;
-    const box = panel.getBoundingClientRect(), item = group.getBoundingClientRect();
+    // In a long outline keep the branch being opened in view. Scrolling to
+    // its outer topic here would move the button away from the reader.
+    const focus = document.activeElement;
+    const branch = group.contains(focus) && focus.closest('.skill-branch,.guide-branch');
+    if (branch && focus.getAttribute('aria-expanded') === 'false') return;
+    const box = panel.getBoundingClientRect(), item = (branch || group).getBoundingClientRect();
     const bottom = panel === side ? Math.min(box.bottom, footer.getBoundingClientRect().top) : box.bottom;
     const excess = item.bottom - bottom;
     const offset = item.top - panelTop(panel, box);
@@ -60,6 +65,34 @@
     resizing.observe(group);
     group.addEventListener('toggle', () => fitGroup(group));
   }
+
+  // The arrow expands a guide independently. Its name remains a direct link.
+  function expandBranch(branch, open) {
+    const button = branch.querySelector('button');
+    button.setAttribute('aria-expanded', String(open));
+    document.getElementById(button.getAttribute('aria-controls')).inert = !open;
+  }
+  for (const branch of menu.querySelectorAll('.guide-branch,.skill-branch')) {
+    const button = branch.querySelector('button');
+    expandBranch(branch, button.getAttribute('aria-expanded') === 'true');
+    button.addEventListener('click', () => {
+      button.focus({preventScroll:true});
+      expandBranch(branch, button.getAttribute('aria-expanded') !== 'true');
+    });
+  }
+
+  function revealSkill() {
+    const selected = [...menu.querySelectorAll('.skill-links a[href^="#"]')].find(link => link.hash === location.hash);
+    for (const link of menu.querySelectorAll('.skill-links a.on')) link.classList.remove('on');
+    if (!selected) return;
+    selected.classList.add('on');
+    revealTopic(selected);
+    expandBranch(selected.closest('.guide-branch'), true);
+    expandBranch(selected.closest('.skill-branch'), true);
+    if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
+  }
+  window.addEventListener('hashchange', revealSkill);
+  revealSkill();
 
   const topicBar = create('div','topic-bar');
   const showDirectory = create('button','view-topics','View all');
@@ -84,7 +117,7 @@
       const group = create('div','guide-column');
       group.style.setProperty('--order',grid.childElementCount);
       group.append(create('h3','',label));
-      for (const link of source.querySelectorAll('a:not([data-jump])')) {
+      for (const link of source.querySelectorAll('.shortcuts a,.guide-row a')) {
         const item = link.cloneNode(true);
         item.querySelector('svg')?.remove();
         group.append(item);
@@ -665,8 +698,21 @@
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
     const jump = jumps.get(heading.id);
-    if (jump && desktop.matches && !wide.matches && jump.offsetHeight &&
-        !menu.matches(':hover,:focus-within')) position(jump,menu);
+    const branch = jump?.closest('.guide-branch');
+    const page = branch?.querySelector('.guide-row a');
+    // A continuous article can cross from Airway to Breathing.
+    if (page && !page.hasAttribute('aria-current')) {
+      const previous = menu.querySelector('[aria-current="page"]');
+      previous?.removeAttribute('aria-current');
+      previous?.classList.remove('on');
+      page.setAttribute('aria-current', 'page');
+      page.classList.add('on');
+      revealTopic(page);
+      expandBranch(branch, true);
+    }
+    const selected = jump?.closest('.skill-branch')?.querySelector('.skill-links a.on') || jump;
+    if (selected && desktop.matches && selected.offsetHeight &&
+        !menu.matches(':hover,:focus-within')) position(selected,menu);
     if (wide.matches) {
       revealTopic(link);
       position(link, list);

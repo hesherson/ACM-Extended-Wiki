@@ -173,7 +173,11 @@
         "sedation",
         "components"
       ],
-      "modeNote": "The syringe suggests 30 s. A blank timer gives 3 s. Earlier doses still contribute to sedation.",
+      "modeNote": [
+        "The syringe suggests 30 s.",
+        "A blank timer gives 3 s.",
+        "Earlier doses still contribute to sedation."
+      ],
       "modeHref": "access.html#slow-push-ketamine",
       "hardcorePushDefaultSeconds": 30
     },

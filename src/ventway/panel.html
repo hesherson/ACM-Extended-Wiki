@@ -1,5 +1,5 @@
 <section class="sec"><div class="sec-head"><h2 id="ventway-tour">Ventway tour</h2></div>
-<div class="tp-guide vw-guide" aria-label="Interactive Ventway Sparrow" role="region" data-view="screen">
+<div class="tp-guide vw-guide" aria-label="Interactive Ventway Sparrow" role="region" data-view="rear" data-power="off" data-pending="false">
  <div class="tp-bar">
   <div class="tp-tabs" role="group" aria-label="Device view">
    <button type="button" data-view-btn="screen">Screen</button>
@@ -12,17 +12,18 @@
   <div class="tp-device">
    <div class="vw-stage" tabindex="0" role="group" aria-label="Scroll or use up and down. Middle click or press Enter to select. Press F to flip.">
     <div class="vw-photo">
-     <img width="2048" height="2048" src="ventway/art/front.webp" class="vw-shell" alt="Ventway Sparrow">
+     <img width="2048" height="2048" src="ventway/art/back.webp" class="vw-shell" alt="Ventway Sparrow">
      <img width="2048" height="2048" src="ventway/art/knob-left.webp" class="vw-turn" hidden alt="">
      <button type="button" class="vw-physical vw-knob" data-vw="knob" aria-label="Dial" data-help="Scroll to move or adjust. Middle click to select. Hold for four seconds to switch off."></button>
      <button type="button" class="vw-physical vw-power" data-vw="power" aria-label="Power" data-help="Press to switch power. The self test runs on startup."></button>
      <button type="button" class="vw-physical vw-swap" data-vw="swap" aria-label="Battery hatch" data-help="A swap needs a spare battery and stops ventilation. Switch on again after the swap."></button>
     </div>
-    <div class="vw-lcd">
+    <div class="vw-lcd" translate="no" lang="en">
      <div class="vw-head"></div>
      <div class="vw-body"></div>
      <div class="vw-bottom"></div>
      <div class="vw-modal" hidden></div>
+     <div class="vw-hold" hidden>POWERING OFF<div></div><small>release to cancel</small></div>
     </div>
     <div class="vw-toast" role="status" hidden></div>
    </div>

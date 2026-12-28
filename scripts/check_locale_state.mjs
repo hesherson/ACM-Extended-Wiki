@@ -44,6 +44,8 @@ try {
   const rows = page.locator('summary.item-card:visible');
   await rows.first().click();
   await rows.nth(1).click();
+  // The native details toggle commits the deep link on a later task.
+  await page.waitForURL(url => new URLSearchParams(url.hash.split('?')[1]).getAll('open').length === 2);
   const open = page.locator('.item-disclosure[open]');
   const purpose = open.first().locator('.item-use');
   const intro = page.locator('.item-intro');

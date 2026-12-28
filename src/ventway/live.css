@@ -1,10 +1,10 @@
 /* fn_ventPanelInit places the rows at 15% to 85.5% of the full LCD. */
 .vw-body .vw-live {
   position: absolute;
-  inset: 2.055% 0 1.37%;
+  inset: 2.43% 0;
   color: white;
-  background: black;
-  font: 400 10cqw/1 "Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif;
+  background: transparent;
+  font: 400 10.1cqw/1 "Roboto Condensed", "Arial Narrow", Roboto, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
 }
@@ -38,7 +38,7 @@
   width: 37.143%;
   flex-shrink: 0;
   transform-origin: left;
-  transform: scaleX(.93);
+  transform: scaleX(.97);
 }
 .vw-body .vw-live [data-vw="pinsp"] .vw-read-name { transform: scaleX(.82); }
 .vw-body .vw-live .vw-read-value {
@@ -59,7 +59,7 @@
 .vw-body .vw-live :is(.vw-read-peep, .vw-read-ie) {
   top: 78.723%;
   height: 21.277%;
-  font-size: 6.3cqw;
+  font-size: 6.4cqw;
   color: #ccc;
 }
 .vw-body .vw-live .vw-read-peep { left: 4%; width: 45.5%; }
@@ -73,7 +73,7 @@
   left: 28.5cqw;
   font-size: 4.6cqw;
 }
-.vw-body .vw-live .vw-read-ie { left: 49.5%; width: 26.5%; }
+.vw-body .vw-live .vw-read-ie { left: 49.5%; width: 29%; }
 .vw-body .vw-live .vw-read-gauge {
   left: 76%;
   top: 0;

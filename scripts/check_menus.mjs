@@ -53,6 +53,7 @@ try {
     const control=entry.locator('[data-menu-src="img/menus/airway-view.png"]').first();
     await control.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
     const popup=page.locator('#action-picture');
+    assert.equal(await control.getAttribute('aria-label'),'Show menu for '+(await control.textContent()).trim());
     const before=await control.boundingBox();
     if(width===390) await control.tap();
     else await control.hover();
@@ -60,6 +61,8 @@ try {
     await popup.locator('img').evaluate(img=>img.decode());
     const bounds=await popup.boundingBox();
     assert(bounds.x>=0 && bounds.x+bounds.width<=width && bounds.y>=0 && bounds.y+bounds.height<=861);
+    await page.locator('.library').evaluate(el=>el.dispatchEvent(new Event('scroll')));
+    assert(await popup.isVisible(), 'Independent sidebar scrolling keeps the preview open');
     assert.deepEqual(await control.boundingBox(),before);
     await page.keyboard.press('Escape');
     assert(await popup.isHidden());

@@ -263,7 +263,7 @@
         action.setAttribute('role','button');
         action.setAttribute('aria-controls','action-picture');
         action.setAttribute('aria-expanded','false');
-        action.setAttribute('aria-label','Show menu for ' + action.textContent.slice(1,-1));
+        action.setAttribute('aria-label','Show menu for ' + action.textContent.trim());
       }
     } else text.textContent = row.info;
     const meta = get('meta');

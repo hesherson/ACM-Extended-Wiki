@@ -1,6 +1,13 @@
-/* B455 display in the mod's native 2048 by 2048 texture coordinates. */
+/* B456 display in the mod's native 2048 by 2048 texture coordinates. */
+.vw-guide .tp-bar .tp-tabs button {flex:1 1 auto;padding-inline:clamp(.38rem,1.5cqi,.8rem)}
+.vw-guide .tp-device {container:vent-face / inline-size}
+.vw-guide .tp-bar .tp-tabs,.vw-guide .tp-panel .tp-tabs {flex-wrap:wrap;min-width:0}
+.vw-guide .tp-tabs button {min-width:min-content;overflow-wrap:normal}
+.vw-guide .tp-panel .tp-tabs button {flex:1 1 auto}
 .vw-guide .tp-grid {grid-template-columns:minmax(0,1fr) minmax(252px,32%)}
-.vw-stage {position:relative;isolation:isolate;aspect-ratio:1.23;background:#0b1319;overflow:hidden;touch-action:pan-y;outline-offset:3px}
+/* A leader through the face would obscure readings to the right of the outlined control. */
+.vw-guide:not([data-view=rear]) .tp-line {visibility:hidden}
+.vw-stage {position:relative;isolation:isolate;aspect-ratio:2090/1694;background:#0b1319;overflow:hidden;touch-action:pan-y;outline-offset:3px}
 .vw-stage:focus-visible {outline:2px solid var(--accent)}
 .vw-photo {position:absolute;inset:0 0 auto;aspect-ratio:1;transform:translateY(-21.875%)}
 .vw-stage .vw-photo>img {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;max-width:none;object-fit:contain;display:block;margin:0}
@@ -13,70 +20,147 @@
   font:inherit;box-shadow:none;letter-spacing:inherit;touch-action:manipulation
 }
 .vw-guide .vw-physical {position:absolute}
+.vw-physical::after {content:"";position:absolute;min-width:38px;min-height:38px;width:100%;height:100%}
 .vw-physical.vw-knob {left:12.6%;top:44%;width:14.45%;height:14.45%}
 .vw-physical.vw-power {left:75.88%;top:40.23%;width:8.2%;height:8.21%}
 .vw-physical.vw-swap {left:46.97%;top:51.27%;width:42.78%;height:11.82%}
 .vw-lcd {
   container-type:inline-size;width:100%;height:100%;position:absolute;inset:0;overflow:hidden;isolation:isolate;
-  font:500 1rem/1.02 "Roboto Condensed","Arial Narrow",Roboto,sans-serif;background:black;color:#fff;
+  font:400 1rem/1 "Roboto Condensed","Arial Narrow",Roboto,sans-serif;background:black;color:#fff;
   font-variant-numeric:tabular-nums;user-select:none;filter:brightness(var(--lcd-light,1))
 }
 .vw-guide[data-view=front] .vw-lcd {inset:35.51% auto auto 33.4%;width:20.9%;height:30.11556%}
+/* Coordinates from fn_ventPanelInit. Each inlay and battery icon occupies a full source canvas. */
+.vw-lcd::before {
+  content:"";position:absolute;pointer-events:none;top:-247.05%;left:-159.81%;width:478.469%;height:590.319%;
+  background:url("art/battery.webp") center/100% 100% no-repeat,var(--inlay,url("art/screen-menu.webp")) center/100% 100% no-repeat
+}
+.vw-lcd[data-page=live] {--inlay:url("art/screen-live.webp")}
+.vw-lcd[data-page=off]::before {background-image:url("art/screen-off.webp")}
+.vw-lcd[data-page=blackout]::before {display:none}
+.vw-lcd:is([data-page=startup],[data-page=shutdown])::before {background-image:url("art/screen-start.webp")}
 .vw-head,.vw-body,.vw-bottom {position:absolute;left:0;right:0}
-.vw-body {top:13.5%;height:73%;color:white;overflow:hidden;background:#020202}
-.vw-head {top:0;height:13.5%;display:flex;align-items:center;background:linear-gradient(90deg,#010101 32%,#f8f8f8 32%);justify-content:flex-end}
-.vw-guide .vw-head strong {font:700 5.45cqw/1 Roboto,sans-serif;color:#050505;letter-spacing:-.035em;margin:0 3%;text-align:center;flex:1;white-space:nowrap}
-.vw-lcd[data-page=live] .vw-head strong {margin-left:1%;font-size:5.3cqw}
-.vw-guide .vw-head .vw-batt {margin-right:auto;width:32%;height:100%;justify-content:start;padding:0 2%}
-.vw-cell {position:relative;display:block;width:51%;height:53%;border:.47cqw solid #00fcfd;padding:.36cqw}
-.vw-cell::after {content:"";position:absolute;height:55%;width:8%;background:#00fcfd;left:101%;top:22%}
+.vw-body {top:13.2%;height:74.1%;color:#ebebeb;overflow:hidden;background:#05080a}
+.vw-lcd:is([data-page=blackout],[data-page=off]) .vw-body {background:transparent}
+.vw-lcd:is([data-page=startup],[data-page=shutdown]) .vw-body {background:#fff;inset:12.9% 0 auto;height:75%}
+.vw-head {top:0;height:13.3%}
+.vw-guide .vw-head strong {
+  position:absolute;inset:0 .5% 0 34.5%;display:grid;place-items:center;font:inherit;font-size:7.42cqw;
+  color:#0d0d0d;letter-spacing:normal;text-align:center;white-space:nowrap
+}
+.vw-lcd[data-page=live] .vw-head strong {left:45%;word-spacing:.45em}
+.vw-guide .vw-head .vw-batt {position:relative;width:32%;height:100%}
+.vw-cell {position:absolute;top:32.3%;left:6.55%;width:42.34%;height:32.5%}
 .vw-cell i {background:#00fcfd;display:block;height:100%}
-.vw-guide .vw-head .vw-trigger {height:81%;aspect-ratio:1;background:black;margin-left:1.5%}
-.vw-bottom {bottom:0;height:13.5%;display:flex;align-items:center;background:#f5f5f5;color:#111;font-size:4.4cqw}
+.vw-guide .vw-head .vw-trigger {position:absolute;top:10.5%;left:33.6%;height:80%;width:8.3%}
+.vw-guide .vw-head .vw-warning {color:#fff;background:#db1414;font-size:5.2cqw;font-weight:650}
+.vw-bottom {bottom:0;height:12.7%;display:flex;align-items:center;color:#111;font-size:4.4cqw}
 .vw-bottom .vw-icon {height:100%;width:19%;position:absolute;top:0}
-.vw-guide .vw-bottom .vw-icon img {height:66%;width:auto;display:block;object-fit:contain;padding:0;margin:0;pointer-events:none}
-.vw-guide .vw-bottom .vw-breath img {height:82%}
+.vw-guide .vw-bottom .vw-icon img {height:57%;width:auto;display:block;object-fit:contain;padding:0;margin:0;pointer-events:none}
+.vw-guide [data-page=live] .vw-bottom .vw-icon img {height:69%}
+.vw-guide [data-page=live] .vw-bottom .vw-breath img {height:85%}
 .vw-bottom :is(.vw-next,.vw-ok,.vw-bell) {left:3.5%}
 .vw-bottom .vw-home {left:37.5%}
-.vw-bottom .vw-back {right:0}
+.vw-guide .vw-bottom .vw-bell small {position:absolute;left:69%;font-size:4.6cqw}
+.vw-guide .vw-bottom .vw-alarming small {color:#d91f1f}
+.vw-guide .vw-bottom .vw-alarming img {filter:brightness(0) saturate(100%) invert(20%) sepia(78%) saturate(3031%) hue-rotate(349deg)}
+.vw-guide .vw-bottom .vw-back {right:0;width:14%}
 .vw-bottom .vw-graphs {left:27%}
 .vw-bottom .vw-breath {left:50.5%}
 .vw-bottom .vw-menu {left:74%}
 .vw-guide .vw-bottom .vw-graph-btn {height:100%;padding:0 4%}
+.vw-guide .vw-bottom .vw-icon.vw-active::before {content:"";position:absolute;z-index:-1;width:10.7cqw;height:90%;background:#00fcfd}
 .vw-plot {position:absolute;inset:0}
-.vw-list,.vw-log {display:grid;grid-template-rows:repeat(var(--rows,5),minmax(0,1fr));height:100%;font-size:5.7cqw;letter-spacing:-.018em}
-.vw-guide .vw-list .vw-row {justify-content:space-between;gap:1%;padding:0 3.5%;white-space:nowrap;border-bottom:1px solid #ffffff1c}
-.vw-guide .vw-list .vw-row b {font:600 5.3cqw/1 Roboto,sans-serif;color:#fff}
-.vw-guide .vw-list .vw-row:has(b) {font-size:4.95cqw}
-.vw-guide .vw-stage .vw-locked {color:#a4a5a5}
-.vw-guide .vw-stage :is([data-vw=calibrate],[data-vw=update]) {color:#ff8180}
-.vw-guide .vw-lcd .vw-active:not(.vw-reading),.vw-guide .vw-stage :is(.vw-list,.vw-log,.vw-weight) button:hover {
-  background:#ffe200;color:#050505
+.vw-list,.vw-log {
+  position:absolute;inset:2.43% 0 2.43% 6%;display:grid;
+  grid-template-rows:repeat(var(--rows,5),minmax(0,1fr));font-size:7.4cqw;align-items:center
 }
-.vw-guide .vw-lcd .vw-active b,.vw-guide .vw-list .vw-row:hover b {color:inherit}
-.vw-guide .vw-body .vw-list .vw-editing {background:#29dae0;color:black}
-.vw-guide .vw-stage button:focus-visible {outline:.5cqw solid #08f0f5;outline-offset:-.5cqw}
-.vw-guide .vw-body .vw-oxygen {display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch}
-.vw-oxygen .vw-row,.vw-oxygen .vw-source {height:25%;font-size:5cqw}
-.vw-source img {height:77%;width:auto;margin:0 1.5cqw 0 0}
-.vw-weight {display:grid;grid-template-columns:repeat(4,1fr);gap:1.7cqw;font-size:6cqw;margin:5cqw;height:53%}
-.vw-guide .vw-weight .vw-row {border:.4cqw solid #808080}
-.vw-kg {display:block;font-size:6cqw;text-align:center}
+.vw-guide .vw-stage .vw-row {justify-content:flex-start;width:85%;height:92%;white-space:nowrap}
+.vw-guide .vw-stage .vw-list>.vw-row {padding-inline:1cqw;margin-left:-1cqw}
+.vw-guide .vw-stage .vw-row:has(b) {width:84%}
+.vw-guide .vw-stage .vw-row b {
+  display:flex;align-items:center;justify-content:center;font:inherit;color:inherit;
+  margin-left:auto;padding-inline:1cqw;min-width:13.7cqw;height:100%
+}
+.vw-guide .vw-stage .vw-row small {font-size:70%;color:#d6dee8;margin-left:.8cqw;padding-top:1.2cqw}
+.vw-guide .vw-stage .vw-locked {color:#8c949e}
+.vw-guide .vw-weight .vw-locked {color:#c0c6cd}
+.vw-guide .vw-lcd .vw-active:not(.vw-reading,.vw-icon,.vw-locked,:has(b)),
+.vw-guide .vw-stage .vw-row.vw-active:not(.vw-locked) b {background:#00fcfd;color:#0000fe}
+.vw-guide .vw-stage .vw-row.vw-editing b {background:#0000fe;color:#b3e0ff}
+.vw-guide .vw-stage button:focus-visible {outline:max(1px,.48cqw) solid #08f0f5;outline-offset:min(-1px,-.48cqw)}
+.vw-guide .vw-list .vw-range {width:82%;display:flex;align-items:center;justify-content:flex-end;gap:1.5cqw;height:100%}
+.vw-guide .vw-stage .vw-range .vw-row:has(b) {width:auto;padding-inline:1cqw}
+.vw-guide .vw-stage .vw-list :is([data-vw=pLimit],[data-vw=pAlert]) {padding-left:8cqw}
+.vw-guide .vw-stage [data-vw=trigger] b {min-width:24cqw}
+.vw-guide .vw-stage [data-vw=ie] b {min-width:34cqw}
+.vw-guide .vw-stage [data-vw=fio2] b {min-width:19.7cqw}
+.vw-guide .vw-stage [data-page=params2] .vw-row {font-size:6.9cqw}
+.vw-guide .vw-stage [data-page=advset] .vw-row b {min-width:7.8cqw}
+.vw-guide .vw-stage .vw-oxygen button {position:absolute;left:6%;width:87%;height:17.55%;justify-content:flex-start}
+.vw-guide .vw-stage .vw-oxygen .vw-source {top:7.83%;font-size:4.55cqw;color:#b8c2cc}
+.vw-guide .vw-stage .vw-oxygen .vw-attach {top:31.45%;height:20.25%;font-size:5.1cqw;justify-content:center}
+.vw-guide .vw-stage .vw-attach img {position:absolute;left:1.8%;height:80%;width:auto;margin:0}
+.vw-guide .vw-stage .vw-oxygen .vw-row {top:65.18%;font-size:5.8cqw;width:66%}
+.vw-guide .vw-stage .vw-oxygen .vw-row b {width:28cqw}
+.vw-weight {
+  position:absolute;inset:4.45% 0 14.57% 42.3%;display:grid;grid-template-columns:28cqw 28cqw;
+  grid-template-rows:repeat(4,1fr);grid-auto-flow:column;align-items:center;font-size:7.7cqw
+}
+.vw-weight>div {position:absolute;top:25%;left:-36.3cqw;font-size:6.3cqw;color:#9ebfe0;line-height:12.16cqw}
+.vw-guide .vw-stage .vw-weight .vw-row {height:86.67%}
+.vw-guide .vw-stage .vw-weight .vw-row b {margin-left:0}
 .vw-guide .vw-body .vw-connect {width:100%;height:100%;font-size:7cqw;text-align:center;line-height:1.2}
-.vw-log {--rows:6;font-size:4.15cqw}
-.vw-guide .vw-body .vw-log button {padding:0 3%;gap:3%;justify-content:flex-start}
+.vw-log {--rows:6;font-size:4.35cqw}
+.vw-guide .vw-body .vw-log button {padding-right:4%;gap:4%;height:100%;justify-content:flex-start}
 .vw-log time {color:#64ceff}
 .vw-log span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vw-test,.vw-modal {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;font-size:6cqw;height:100%}
-.vw-test progress {width:80%;height:5cqw;accent-color:#0df2f5}
-.vw-guide .vw-body .vw-splash {position:absolute;height:76%;width:auto;top:9%;left:50%;transform:translateX(-50%);margin:0}
-.vw-modal {position:absolute;top:15%;left:6%;width:88%;height:70%;border:.55cqw solid #fafafa;color:white;background:#090b0d;box-shadow:0 0 0 45cqw #000a;font-size:5cqw;text-align:center}
-.vw-guide .vw-modal strong {color:white}
+.vw-test {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:87.72%;aspect-ratio:1;display:grid;place-items:center}
+.vw-test svg {width:100%;height:100%;fill:#242e3d}
+.vw-test svg .lit {fill:#59bff2}
+.vw-test span {position:absolute;color:#e6f2ff;font-size:10.2cqw}
+.vw-guide .vw-body .vw-splash {position:absolute;height:73.33%;width:auto;top:6.8%;left:50%;transform:translateX(-50%);margin:0}
+.vw-powering {position:absolute;left:1%;top:2%;font-size:5.25cqw;color:#0f0f0f}
+.vw-hold {position:absolute;inset:40% 10% auto;background:#0a0a0af5;color:#ff594c;font-size:4.6cqw;padding:1.6cqw 3cqw}
+.vw-hold div {height:4.46cqw;background:#333;margin:1.1cqw 0 .4cqw}
+.vw-hold div::after {content:"";display:block;width:100%;height:100%;background:#db1a1a;transform-origin:left;animation:vw-hold 4s linear -.45s}
+.vw-hold small {display:block;font-size:2.95cqw;color:#b3b8bf}
+@keyframes vw-hold {from {transform:scaleX(0)}}
+.vw-modal {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw;position:absolute;top:15%;left:6%;width:88%;height:70%;border:.55cqw solid #fafafa;color:white;background:#090b0d;box-shadow:0 0 0 45cqw #000a;font-size:5cqw;text-align:center}
+.vw-guide .vw-modal strong {color:white;font:inherit}
 .vw-guide .vw-modal>div {display:flex;gap:2cqw}
-.vw-guide .vw-modal button,.vw-guide .vw-modal input {background:#eee;color:black;border:0;padding:1.6cqw 3cqw;font:600 5cqw/1.05 Roboto,sans-serif;text-align:center}
+.vw-guide .vw-modal button,.vw-guide .vw-modal input {background:#eee;color:black;border:0;padding:1.6cqw 3cqw;font:inherit;text-align:center}
 .vw-guide .vw-modal input {width:56%;height:10cqw;min-height:0;user-select:text}
-.vw-guide .vw-modal .lit {background:#00e3fd}
-.vw-guide .vw-modal button:hover {color:black;background:#ffdf00}
+.vw-guide .vw-level-panel {left:2%;width:96%;border:0;box-shadow:none;background:#000;display:block}
+.vw-guide .vw-level-panel strong {height:16.43%;display:grid;place-items:center;background:white;color:#0d0d0d;font-size:5.6cqw}
+.vw-guide .vw-level {position:absolute;inset:20.71% 9% auto;height:47.14%;justify-content:space-around}
+.vw-guide .vw-level-panel .vw-level button {padding:0;width:18%;height:100%;position:relative;background:none;align-items:flex-end}
+.vw-guide .vw-level button::after {content:"";position:absolute;top:103.64%;height:2.43%;width:100%;background:white}
+.vw-guide .vw-level button i {width:100%;background:#00fcfd47}
+.vw-guide .vw-level button.lit i {background:#00fcfd}
+.vw-guide .vw-lcd .vw-level-panel [data-vw=apply] {position:absolute;inset:75.71% 37% auto;height:16.43%;background:#00fcfd;color:#0d0d0d}
+.vw-guide[data-popup=alarms] .vw-modal {
+  left:3%;width:94%;height:70.5%;display:block;background:white;border:0;box-shadow:none;color:#0d0d0d
+}
+.vw-guide[data-popup=alarms] .vw-modal strong {
+  display:block;padding-left:2.5cqw;text-align:left;color:inherit;font-size:7cqw;line-height:8.5cqw
+}
+.vw-guide .vw-modal .vw-alarm-name {
+  position:absolute;inset:14.89% 2.66% auto;height:65.96%;display:grid;place-items:center;
+  background:#edc71a;color:#0d0d0d;font:700 9.45cqw/1.17 "Roboto Condensed",sans-serif
+}
+.vw-guide .vw-modal .vw-alarm-name.high {background:#db1414;color:#fff}
+.vw-guide[data-popup=alarms] .vw-modal small {position:absolute;left:2.66%;top:85.82%;color:#404040;font-size:3.7cqw}
+.vw-guide[data-popup=alarms] .vw-modal button {position:absolute;left:39.36%;top:85.39%;height:13.48%;width:14.5cqw;padding:0}
+.vw-guide[data-popup=alarms] .vw-modal button:only-of-type {left:43.08%}
+.vw-guide[data-popup=alarms] .vw-modal [data-vw=more] {left:71.28%}
+.vw-guide[data-popup=alarms] .vw-modal button:not(.vw-active) {background:#eafaff}
+.vw-guide[data-popup=alarms] .vw-modal img {height:82%;width:auto;margin:0}
+.vw-guide[data-popup=access] .vw-modal {background:#111214fa;border:0;padding:0 4cqw;color:#f3f1ed;align-items:stretch;text-align:left;gap:2.2cqw}
+.vw-guide[data-popup=access] .vw-modal>div {justify-content:space-between}
+.vw-guide[data-popup=access] .vw-modal input {background:#18191c;color:inherit;text-align:left;width:100%;padding:0 1cqw}
+.vw-guide[data-popup=access] .vw-modal button {width:46.67%;background:#18191c;color:inherit}
+.vw-guide[data-popup=access] .vw-modal button:is(.vw-active,:hover) {background:#303239;color:#fff}
 .vw-toast {position:absolute;z-index:5;left:4%;right:4%;bottom:17%;background:#182630ef;color:white;padding:10px 7px;text-align:center;font-size:.94rem;pointer-events:none}
 .vw-dial {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
 .vw-guide .vw-dial button {padding-inline:2px}
@@ -84,9 +168,16 @@
 .vw-fixture {display:flex;align-items:center;gap:.6rem;margin-top:10px;color:var(--muted);font-size:.88rem}
 .vw-fixture select {max-width:62%;padding-inline:.5rem}
 .vw-status {margin-left:auto}
+.vw-guide .vw-fixture :is(label,.vw-status) {overflow-wrap:normal}
+@container vent-face (max-width:400px) {
+ html:not(:lang(en)) .vw-guide .vw-fixture {display:grid;grid-template-columns:1fr auto}
+ html:not(:lang(en)) .vw-guide .vw-fixture select {grid-row:2;grid-column:1/-1;max-width:none;width:100%}
+ html:not(:lang(en)) .vw-guide .vw-dial button {font-family:"Roboto Condensed",Roboto,sans-serif}
+}
 .vw-guide.tp-full .tp-grid {max-width:min(1240px,calc(95dvh + 140px))}
 @container lesson (max-width:740px) {
  .vw-guide .tp-grid {grid-template-columns:1fr;gap:16px}
  .vw-guide .vw-fixture {font-size:.8rem;gap:.4rem}
  .vw-guide .vw-fixture select,.vw-guide .vw-dial button {font-size:.83rem}
+ .vw-guide .tp-bar .tp-tabs button {padding-inline:.33rem}
 }

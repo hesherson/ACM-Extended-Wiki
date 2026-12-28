@@ -243,25 +243,102 @@
   }
   .shell:has(.guide-rail)>.main {--bar:calc(58px + 3.38rem)}
   .shell>.guide-rail .sb-list {max-height:calc(100dvh - 7.5rem)}
-  .main>.topic-group>.sec+.sec,.main>.topic-group+.topic-group,.main>.sec+.sec {margin-top:2.5rem}
+  .main>.topic-group>.sec+.sec,.main>.topic-group+.topic-group,.main>.sec+.sec {margin-top:3rem}
 }
 
-/* Use the open guide in the left column when the full outline is folded. */
-.guide-jumps {display:none}
-@media screen and (max-width:1199px) {
-  .side .library .guide-jumps {display:block;padding:.2rem 0 .5rem 1.08rem}
+/* All sections are reachable directly from any guide or from Home. */
+@media screen {
+  .side .library .guide-row {display:grid;grid-template-columns:2.22rem minmax(0,1fr);align-items:stretch}
+  .side .library :is(.guide-row,.skill-branch)>button {
+    position:relative;display:grid;place-items:center;cursor:pointer;color:var(--muted);min-height:2.35rem;
+    padding:0;background:none;border:0
+  }
+  .side .library :is(.guide-row,.skill-branch)>button::before {
+    content:"";width:.85rem;height:.85rem;background:currentColor;
+    clip-path:polygon(11% 27%,89% 27%,50% 74%);transform:rotate(-90deg)
+  }
+  .side .library :is(.guide-row,.skill-branch)>button[aria-expanded=true]::before {transform:none;color:var(--accent)}
+  .side .library :is(.guide-row,.skill-branch)>button:is(:hover,:focus-visible) {color:var(--accent);background:var(--active-bg);outline-offset:-2px}
+  .side .nav.library .guide-row a {
+    margin:0;border:0;display:block;padding-left:calc(.18rem + var(--hanging));
+    overflow-wrap:break-word;font-weight:550
+  }
+  .side .library .skill-branch {
+    display:grid;grid-template-columns:minmax(0,1fr);position:relative;margin-left:.86rem
+  }
+  .side .library .skill-branch>button {
+    grid-area:1/1;align-self:start;justify-self:start;z-index:1;width:2rem;min-height:2.2rem;
+    margin-inline-start:-.35rem
+  }
+  .side .library .skill-branch>button::before {height:.75rem;width:.75rem}
+  .side .nav.library .nav-topic .skill-branch>a {
+    grid-area:1/1;display:block;min-width:0;margin-left:0;padding-left:calc(1.53rem + var(--hanging));
+    border:0
+  }
+  .side .library .skill-links {margin-left:.48rem;overflow:clip}
+  .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links {display:none}
+  .side .nav.library .skill-links a {color:var(--label)}
+  .side .library .guide-branch {margin-inline-start:.5rem;position:relative}
+  .side .library .guide-branch:not(:last-child):has([aria-expanded=true])::after {
+    content:"";pointer-events:none;position:absolute;left:1.1rem;top:2rem;bottom:0;border-left:1px solid var(--tree-ink)
+  }
+  .side .library .guide-jumps {display:block;padding:0 0 .48rem .25rem;overflow:clip}
+  .side .library .guide-branch:not(:last-child) .guide-jumps {padding-bottom:0}
+  .side .library .guide-row:has([aria-expanded=false])+.guide-jumps {display:none}
   .side .library>.guide-jumps a {
     text-indent:calc(-1 * var(--hanging));border-left:1px solid var(--rule-2);
     padding-left:calc(var(--subentry) + var(--hanging))
   }
-  .side .nav.library .guide-jumps a[data-jump] {
+  .side .nav.library .nav-topic .guide-jumps a,.side .nav.library>.guide-jumps a {
     display:block;min-height:2.18rem;line-height:1.36;font-size:.92rem;
-    padding-block:.5rem;padding-inline-end:.38rem;color:var(--text)
+    padding-block:.5rem;padding-inline-end:.38rem;color:var(--text);border-left-color:transparent
   }
-  .side .nav.library .guide-jumps a[data-jump]:is(:hover,:focus-visible,.on) {
-    color:var(--link-ink);background:var(--active-bg);border-inline-start-color:var(--accent)
+  .side .nav.library .nav-topic .guide-jumps a:is(:hover,:focus-visible,.on),
+  .side .nav.library>.guide-jumps a:is(:hover,:focus-visible,.on) {
+    color:var(--link-ink);background:var(--active-bg)
   }
+  .side .library .guide-jumps .jump-label {color:var(--link-ink)}
+  .side .nav.library .guide-branch:has(.guide-jumps .on) .guide-row a.on,
+  .side .nav.library .nav-topic .skill-branch:has(.skill-links .on)>a.on {background:transparent}
+  .side .nav.library .skill-links a.on {box-shadow:inset 2px 0 var(--accent)}
+}
+@media screen and (min-width:1010px) {
+  .guide-index {width:min(77rem,calc(100vw - 2.5rem))}
+  .guide-index .guide-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library .guide-jumps a[data-jump] {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
+  .side .nav.library .nav-topic .guide-jumps a,.side .nav.library>.guide-jumps a {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
+  .side .library .guide-row {grid-template-columns:2.75rem minmax(0,1fr)}
+  .side .library .skill-branch>button {min-height:2.65rem;width:2.35rem;margin-inline-start:-.53rem}
+  .side .library .guide-branch {margin-inline-start:.2rem}
+  .side .library .guide-branch:not(:last-child):has([aria-expanded=true])::after {left:1.37rem}
+  .side .library .guide-jumps {padding-inline-start:.52rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  :is(.guide-row,.skill-branch)>button::before {transition:transform .22s ease-out}
+  .guide-branch:nth-child(2) {--order:1}
+  .guide-branch:nth-child(3) {--order:2}
+  .guide-branch:nth-child(4) {--order:3}
+  @supports (interpolate-size:allow-keywords) {
+    .side .library .guide-jumps {
+      height:auto;transition:height .27s ease-out,display .27s allow-discrete,opacity .22s ease-out
+    }
+    .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links,
+    .side .library .guide-row:has([aria-expanded=false])+.guide-jumps {height:0;opacity:0}
+    @starting-style {.side .library :is(.guide-row+.guide-jumps,.skill-links) {height:0;opacity:0}}
+  }
+}
+/* Leave room for skill names in the narrow desktop directory. */
+@media screen and (min-width:820px) and (max-width:1400px) {
+  .side .nav.library .guide-jumps {--hanging:.5rem;--subentry:1rem}
+  .side .library .guide-jumps .jump-children {padding-inline-start:.72rem}
+  .side .library .guide-jumps .skill-links {margin-inline-start:.06rem}
+  .side .nav.library .nav-topic .guide-jumps a {padding-inline-end:.12rem}
+}
+@media screen and (min-width:820px) and (min-height:581px) and (max-height:870px) {
+  .side .side-head {padding-block:.75rem}
+  .side .shortcuts a {padding-block:.36rem}
+}
+@media screen and (min-width:820px) and (max-width:1199px) {
+  :root {--directory:clamp(14.4rem,26vw,16.5rem)}
 }

@@ -9,14 +9,15 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXE
 const errors = [];
 
 async function checkTopicPositions() {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1060 }, reducedMotion: 'no-preference' });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1300 }, reducedMotion: 'no-preference' });
   page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
   await page.goto(new URL('access.html', medications).href);
   await page.evaluate(() => document.fonts.ready);
   // First measure with a short outline, then expand it to force a scrollbar.
+  await page.locator('.side .library .nav-topic[open]').evaluateAll(groups => groups.forEach(g => g.open = false));
   await page.locator('#sbList .nav-topic:not(:first-of-type)').evaluateAll(groups => groups.forEach(g => g.open = false));
-  await page.locator('#sbList').evaluate(async el => {
-    await Promise.all(el.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
+  await page.locator('.shell').evaluate(async el => {
+    await Promise.all(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
   });
   const positions = [];
   for (const selector of ['.side .library', '#sbList']) {
@@ -77,7 +78,7 @@ async function checkNavigation(page, width) {
   const mobile = width < 820;
   const side = page.locator('.side');
   const toggle = page.locator('#navBtn');
-  const links = side.locator('.nav a');
+  const links = side.locator('.nav .guide-row a');
   assert.equal(await toggle.isVisible(), mobile, 'Navigation breakpoint at ' + width);
   if (mobile) {
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -86,15 +87,15 @@ async function checkNavigation(page, width) {
   }
   assert(await side.locator('#q').isVisible(), 'Search belongs in the sidebar');
   assert(await side.locator('.shortcuts a[href="medications.html"]').isVisible());
-  assert.equal(await links.count(), 29);
+  assert.equal(await links.count(), 31);
   const groups = side.locator('.nav .nav-topic');
-  assert.equal(await groups.count(), 8);
+  assert.equal(await groups.count(), 14);
   assert.equal(await side.locator('.nav a:visible').count(), 0, 'Only shortcuts are expanded on the medication page');
   await side.locator('.view-topics').click();
   const guideIndex = page.locator('dialog.guide-index[open]');
-  assert.equal(await guideIndex.locator('.guide-column').count(), 9);
+  assert.equal(await guideIndex.locator('.guide-column').count(), 15);
   const destinations = await guideIndex.locator('a').evaluateAll(items => items.map(el => el.href));
-  assert.equal(new Set(destinations).size, 35);
+  assert.equal(new Set(destinations).size, 37);
   assert(await guideIndex.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   await page.keyboard.press('Escape');
   await guideIndex.waitFor({ state:'hidden' });
@@ -107,9 +108,9 @@ async function checkNavigation(page, width) {
     const visible = group.locator('a:visible');
     const count = await visible.count();
     if (await group.locator('a[href="clotting.html"]').count()) {
-      assert.equal(count, 5, 'Bleeding and Rhythms includes Clotting');
+      assert.equal(count, 2, 'Bleeding includes Clotting');
     } else {
-      assert(count >= 2 && count <= 4, 'Topics use small groups of related guides');
+      assert(count >= 1 && count <= 4, 'Topics use small groups of related guides');
     }
     assert(await visible.evaluateAll(items => items.every(el => {
       const style = getComputedStyle(el);
@@ -121,8 +122,14 @@ async function checkNavigation(page, width) {
     const box = await link.boundingBox();
     assert(box.y >= -1 && box.y + box.height <= page.viewportSize().height + 1, 'Guide must scroll into view');
   }
+  const airway = side.locator('.guide-branch:has(a[href="airway.html"])');
+  const adjacent = side.locator('.guide-branch:has(a[href="bleeding.html"])');
+  await airway.locator('.guide-row button').click();
+  await adjacent.locator('.guide-row button').click();
+  assert(await airway.locator('a[href="airway.html#endotracheal-tube-checks"]').isVisible());
+  assert(await adjacent.locator('a[href="bleeding.html#direct-pressure-over-a-fracture"]').isVisible());
   await groups.nth(1).locator('summary').click();
-  assert.equal(await openGroups.count(), 7, 'Close only the chosen topic');
+  assert.equal(await openGroups.count(), 13, 'Close only the chosen topic');
   assert.equal(await groups.nth(1).evaluate(el => el.open), false);
   if (mobile) {
     await page.keyboard.press('Escape');

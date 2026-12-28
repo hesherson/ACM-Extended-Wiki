@@ -66,7 +66,7 @@ for page in sorted(DOCS.glob("*.html")):
         require("?" not in plain(heading), f"{page.name}: use a descriptive heading")
     for action in re.findall(r'<span class="game-action"[^>]*>(.*?)</span>', article, re.S):
         actions += 1
-        require(re.fullmatch(r"\[[^\[\]]+\]", plain(action)), f"{page.name}: check brackets on {action}")
+        require(re.fullmatch(r"[^\[\]]+", plain(action)), f"{page.name}: remove brackets from {action}")
     for tag in re.findall(r'<img\b[^>]*\bsrc="[^"]+"[^>]*>', article):
         for attr in ("width", "height"):
             require(re.search(rf'\s{attr}="[1-9]\d*"', tag), f"{page.name}: reserve {attr} for {tag[:100]}")

@@ -2,7 +2,7 @@
    part of the rail, so a wrapped line stays attached to the first line. */
 @media screen {
   :root {--tree-ink:color-mix(in srgb,var(--rule-2) 80%,var(--accent))}
-  :where(.library .nav-topic>div,.guide-jumps,.jump-children,.guide-column,.guide-rail .nav-topic)>a,.jump-label,
+  :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-rail .nav-topic)>a,.jump-label,
   .guide-rail .sb-list>a.subentry,
   .main :is(li,dd)>ul.fact-list>li,
   .main .item-places>li {
@@ -12,7 +12,7 @@
     --branch-y:calc(.52rem + .5lh);
     --branch-gap:0px
   }
-  :where(.library .nav-topic>div,.guide-jumps,.jump-children,.guide-column,.guide-rail .nav-topic)>a::after,.jump-label::after,
+  :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-rail .nav-topic)>a::after,.jump-label::after,
   .guide-rail .sb-list>a.subentry::after,
   .main :is(li,dd)>ul.fact-list>li::after,
   .main .item-places>li::after {
@@ -21,8 +21,8 @@
     border-inline-start:1px solid;
     background:linear-gradient(currentColor,currentColor) 0 var(--branch-y) / 100% 1px no-repeat
   }
-  :where(.library .nav-topic>div,.jump-children,.guide-column,.guide-rail .nav-topic)>a:last-of-type::after,
-  .guide-jumps>:is(a,.jump-label):not(:has(~:is(a,.jump-label)))::after,
+  :where(.skill-links,.guide-column,.guide-rail .nav-topic)>a:last-of-type::after,
+  :is(.guide-jumps,.jump-children)>:is(a,.jump-label):not(:has(~:is(a,.jump-label,.skill-branch)))::after,
   .guide-rail .sb-list>a.subentry:not(:has(+.subentry))::after,
   .main :is(li,dd)>ul.fact-list>li:last-child::after,
   .main .item-places>li:last-child::after {
@@ -30,8 +30,7 @@
   }
 
   /* Topics, the guide directory and the two levels of the compact sidebar. */
-  .side .nav.library .nav-topic>div>a,
-  .side .nav.library .guide-jumps a[data-jump],
+  .side .nav.library .guide-jumps a,
   .guide-index .guide-grid .guide-column a {border-inline-start-color:transparent}
   .guide-index .guide-column {border-top:0}
   .guide-index .guide-column>a {--branch-y:calc(clamp(.21rem,.72vh,.44rem) + .5lh)}
@@ -47,10 +46,8 @@
     --branch-x:0px;--branch-y:calc(.5rem + .5lh)
   }
   .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
-  .guide-jumps .jump-children:has(~:is(a,.jump-label)),
-  .library .nav-topic>div>.guide-jumps:has(~a) {position:relative}
-  .guide-jumps .jump-children:has(~:is(a,.jump-label))::before,
-  .library .nav-topic>div>.guide-jumps:has(~a)::before {
+  .guide-jumps .jump-children:has(~:is(a,.jump-label,.skill-branch)) {position:relative}
+  .guide-jumps .jump-children:has(~:is(a,.jump-label,.skill-branch))::before {
     content:"";position:absolute;inset-block:0;left:.86rem;border-left:1px solid var(--tree-ink);pointer-events:none
   }
 
@@ -86,12 +83,12 @@
   .guide-rail .sb-list>a.subentry {--branch-y:calc(.88rem + .5lh)}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library .nav-topic>div>a,.guide-rail .nav-topic>a {--branch-y:calc(.68rem + .5lh)}
+  .guide-rail .nav-topic>a {--branch-y:calc(.68rem + .5lh)}
   .side .nav.library .guide-jumps a {--branch-y:calc(.66rem + .5lh)}
   .guide-index .guide-column>a {--branch-y:calc(.64rem + .5lh)}
 }
 @media screen and (max-width:359px) {
-  .side .nav.library .guide-jumps a[data-jump] {--hanging:.5rem;font-size:.94rem}
+  .side .nav.library .guide-jumps a {--hanging:.5rem;font-size:.94rem}
   .guide-jumps .jump-label {--hanging:.5rem;font-size:1rem}
 }
 @media screen and (hover:hover) {

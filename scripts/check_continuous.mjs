@@ -120,10 +120,15 @@ try {
     if (width < 820) await drawer.click();
     const shortcut = width < 1200 ? sidebar : contents;
     const branches = page.locator('.guide-jumps .jump-children');
-    assert.equal(await branches.count(),await page.locator('#sbList .nav-topic').count());
+    assert.equal(await page.locator('.guide-jumps [data-jump]').count(),await page.locator('#sbList [data-a]').count());
+    assert(await page.locator('.guide-jumps:has([data-jump])').count() === 3, 'Keep distinct airway, breathing and chest branches');
     assert(await branches.evaluateAll(nodes => nodes.every(node =>
       document.getElementById(node.getAttribute('aria-labelledby')) === node.previousElementSibling)));
-    await checkBranch(width < 1200 ? branches.first().locator('a') : page.locator('#sbList .nav-topic').first().locator('a'));
+    const branch = page.locator('#sections-airway .skill-branch:has([data-jump="endotracheal-tube-checks"])');
+    await branch.locator('button').click();
+    await checkBranch(branch.locator('.skill-links a'));
+    assert(await branch.locator('a[href="#tube-depth"]').isVisible());
+    if (width >= 1200) await checkBranch(page.locator('#sbList .nav-topic').first().locator('a'));
     assert(await shortcut.isVisible(), 'ETT should be directly accessible from the visible column');
     assert.equal(await shortcut.textContent(), await page.locator('#' + skill).textContent());
     await shortcut.click();
@@ -131,6 +136,18 @@ try {
     await checkCurrent(page, skill);
     assert.equal(await sidebar.getAttribute('aria-current'), 'location');
     if (width < 820) assert.equal(await drawer.getAttribute('aria-expanded'), 'false');
+    await page.goto(new URL('access.html', docs).href);
+    if (width < 820) await drawer.click();
+    const lastBranch = page.locator('#sections-access .skill-branch').last();
+    const lastToggle = lastBranch.locator('button');
+    await lastToggle.click();
+    await page.waitForFunction(() => {
+      const branch = [...document.querySelectorAll('#sections-access .skill-branch')].at(-1);
+      const last = branch.querySelector('.skill-links a:last-child').getBoundingClientRect();
+      const button = branch.querySelector('button').getBoundingClientRect();
+      const visible = rect => rect.width > 0 && branch.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+      return visible(button) && visible(last);
+    });
     await page.goto(new URL('oxygen.html', docs).href);
     await page.evaluate(() => document.fonts.ready);
     await checkGuideLayout(page);

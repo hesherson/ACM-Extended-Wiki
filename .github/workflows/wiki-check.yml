@@ -24,6 +24,7 @@ jobs:
           node --check src/items.js
           node --check src/reference.js
           node --check src/screens.js
+          node --check src/device-player.js
           node --check src/tempus/callout.js
           node --check src/tempus/hover.js
           node --check src/tempus/bridge.js
@@ -81,6 +82,7 @@ jobs:
           node scripts/check_stats.mjs
           node scripts/check_tempus.mjs
           node scripts/check_ventway.mjs
+          node scripts/check_device_player.mjs
           node scripts/check_visual_update.mjs
           node scripts/check_reference_expansion.mjs
           node scripts/check_chest_rhythms.mjs

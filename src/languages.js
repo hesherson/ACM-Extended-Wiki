@@ -73,6 +73,8 @@
     const key=clean(input);
     if(!key || /^(?:Tempus Pro, Tempus LS & LifePak$|Ventway Sparrow$|LifeWarmer Quantum$|Medical Chest |ACE Arsenal > |ACME: |(?:Basic|Advanced) Medical Supply Crate$)/.test(key))return input;
     // Use the same wording at every step and every slider position.
+    const tour = key.match(/^(.+?)(\s*·\s*\d+\s*\/\s*\d+)$/);
+    if(tour) return (read(tour[1]) || tour[1]) + tour[2];
     const step = key.match(/^Step (\d+) of (\d+)$/);
     const amount = key.match(/^In ([\d.,]+) mL of the prepared syringe$/);
     if(step || amount){

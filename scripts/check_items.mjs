@@ -120,7 +120,7 @@ try {
       document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow at ' + width);
     await page.goto(url);
     assert.equal(await page.locator('.shortcuts a[href="glossary.html"] + a[href="items.html"]').count(), 1);
-    const clotting = page.locator('.nav-topic a[href="bleeding.html"] + a[href="clotting.html"]');
+    const clotting = page.locator('.nav-topic:has(a[href="bleeding.html"]) a[href="clotting.html"]');
     assert.equal(await clotting.count(), 1);
     const cards = page.locator('summary.item-card:visible');
     const search = page.locator('#item-search');

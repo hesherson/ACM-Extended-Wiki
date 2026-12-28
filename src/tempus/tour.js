@@ -71,7 +71,7 @@
   add('Tactical', 'Reduce volume and turn off the lamps. Press again to restore the normal display.', '', soft(4));
   chapter(ls, 'Settings');
   add('Manual menu', 'Select a row with Up or Down. Use Set to change its value or open a submenu and Back to return.', 'k5', '.ls-menu-row');
-  add('Metronome', 'Turn on the metronome and choose 30:2, 15:2 or continuous beats in the next row.', 'k5', row(2));
+  add('Metronome', 'Turn on the metronome and choose 30:2, 15:2 or continuous beats in the next row.', 'k5', row(1));
   add('Sync mode', 'Toggle synchronization from the Manual menu or the Sync key.', 'k5', row(3));
   add('ECG settings', 'Choose pads or lead I, II or III. Adjust trace height with Amplitude and the time scale with Sweep speed.', 'k5|r4', row(1));
   add('Volume', 'Choose Low, Mid or High. Tactical mode reduces the selected volume.', 'k5', row(5));
@@ -95,6 +95,12 @@
   const menu = { pro, ls };
   let device = 'pro', list = [], pos = 0, guided = true, ready = false, serial = 0;
   let anchor = null, hardware = '', lastFocus;
+  let phase = 'off', lsPower, lsLCD, admission, hold, autoHold, autoAdmit, admitTimer;
+  const powerButton = $('[data-key=power]');
+  const powerTip = 'Hold the green power key for 2.5s to turn the monitor on or off.';
+  const unitName = () => 'Tempus ' + (device === 'ls' ? 'LS' : 'Pro');
+  const isStarting = () => ['boot','admit','previous'].includes(phase);
+  const powerAnchor = () => device === 'ls' ? lsPower : null;
   function send(data) {
     frame.contentWindow.postMessage({source:'wikiLesson', ...data}, '*');
   }
@@ -125,23 +131,156 @@
     note.textContent = text;
     $('.tp-count').textContent = count;
   };
+  // The membrane command toggles only after a continuous 2.5s press.
+  // Starting playback simulates the same press for keyboard and touch users.
+  function endHold() {
+    if (!hold) return;
+    clearTimeout(hold);
+    hold = null;
+    autoHold = false;
+    box.dataset.holding = 'false';
+    if (device === 'ls') send({type:'holding',held:false});
+    if (!isStarting()) box.dataset.power = phase;
+    if (phase === 'off' && !guided) { anchor = null; hardware = ''; draw(); }
+  }
+  function cancelStart() {
+    if (autoHold) endHold();
+    clearTimeout(admitTimer);
+    autoAdmit = false;
+  }
+  function startHold(automatic = false, admit = false) {
+    if (hold || !ready) return;
+    autoHold = automatic;
+    box.dataset.holding = 'true';
+    if (device === 'ls') send({type:'holding',held:true});
+    if (phase === 'off') {
+      box.dataset.power = 'starting';
+      anchor = powerAnchor();
+      hardware = device === 'pro' ? 'power' : '';
+      draw();
+    }
+    hold = setTimeout(() => {
+      const on = phase === 'off';
+      endHold();
+      cancelStart();
+      stopAudio();
+      autoAdmit = admit && on;
+      phase = on ? 'boot' : 'off';
+      pos = 0;
+      ++serial;
+      send({type:'power',on});
+      lesson();
+    },2500);
+  }
+  function release() {
+    if (!autoHold) endHold();
+  }
+  function choosePatient() {
+    clearTimeout(admitTimer);
+    if (autoAdmit && phase === 'admit') {
+      admitTimer = setTimeout(() => send({type:'admit'}),2200);
+    }
+  }
+  powerButton.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    powerButton.setPointerCapture(event.pointerId);
+    startHold();
+  });
+  powerButton.addEventListener('pointermove', event => {
+    if (!powerButton.hasPointerCapture(event.pointerId)) return;
+    const r = powerButton.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) release();
+  });
+  powerButton.addEventListener('keydown',event => {
+    if (['Enter',' '].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) startHold();
+    }
+  });
+  for (const event of ['keyup','blur','pointerup','pointercancel','lostpointercapture']) {
+    powerButton.addEventListener(event,release);
+  }
+  powerButton.addEventListener('contextmenu',event=>event.preventDefault());
+  window.addEventListener('blur',release);
+  document.addEventListener('visibilitychange',() => {
+    if (document.hidden) { endHold(); stopAudio(); }
+  });
+
+  // The frame reports the same charge, analysis and metronome events as
+  // fn_tempusLsSound. Only these local clips can be played by the guide.
+  const clips = { charge:'aed_charging', ready:'aed_alarm', drop:null, disarm:'aed_3beep',
+    analyse:'aed_analyzingnow', advised:'aed_shockadvised', noShock:'aed_noshockadvised',
+    cpr:'aed_startcpr', clear:'aed_standclear_pushtoshock', shock:'shock_jolt1', tick:'aed_cprtick' };
+  let soundTimer;
+  function stopAudio() {
+    clearTimeout(soundTimer);
+    window.WikiDeviceAudio?.stop();
+  }
+  function cue(name,gain) {
+    if (!Object.hasOwn(clips,name) || document.hidden || device !== 'ls' || phase !== 'on') return;
+    gain = Math.min(1.6, Math.max(.1, Number(gain) || 1));
+    if (name === 'tick') {
+      window.WikiDeviceAudio?.play('tempus/audio/' + clips.tick + '.wav',{gain,channel:'tick'});
+      return;
+    }
+    stopAudio();
+    if (name === 'drop') return;
+    const play = sound => window.WikiDeviceAudio?.play('tempus/audio/' + clips[sound] + '.wav',
+      {gain,loop:sound === 'ready'});
+    if (name !== 'ready') play(name);
+    if (name === 'ready' || name === 'clear') soundTimer = setTimeout(() => play('ready'),530);
+    if (name === 'noShock') soundTimer = setTimeout(() => play('cpr'),2200);
+  }
+  function startup() {
+    const off = phase === 'off', picking = phase === 'admit' || phase === 'previous';
+    index.selectedIndex = -1;
+    $('[data-step="-1"]').disabled = true;
+    $('[data-step="1"]').textContent = off ? 'Turn on' : picking ? 'Next' : 'Skip startup';
+    box.dataset.pending = String(!ready);
+    if (off) {
+      show('Power', powerTip, unitName());
+      if (guided && ready) {
+        anchor = powerAnchor();
+        hardware = device === 'pro' ? 'power' : '';
+      }
+    } else if (picking) {
+      const earlier = phase === 'previous';
+      show(earlier ? 'Earlier patients' : 'New patient', earlier ?
+        list.find(step => step.title === 'Earlier patients').note :
+        'Select Enter details later to start monitoring, or Enter details now to open the patient record.', unitName());
+      if (guided) anchor = admission;
+    } else {
+      show(device === 'ls' ? 'Tempus LS self test' : 'Startup', 'Wait for the self test to finish.', unitName());
+      if (guided) anchor = device === 'ls' ? lsLCD : [0,0,1,1];
+    }
+    fit();
+  }
   function lesson() {
     clearKeys();
     saved = null;
     anchor = hardware = null;
     const step = list[pos];
-    index.value = pos;
+    box.dataset.power = isStarting() || hold ? 'starting' : phase;
+    powerButton.disabled = !ready;
+    powerButton.setAttribute('aria-pressed',phase !== 'off');
+    for (const control of $$('.tp-keys button,[data-field]')) control.disabled = phase !== 'on';
+    for (const control of $$('[data-step]')) control.disabled = !ready;
+    index.disabled = !ready;
     box.dataset.guided = String(guided);
     for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', (b.dataset.mode === 'tour') === guided);
+    $('.tp-next').hidden = !guided;
+    if (phase !== 'on') return startup();
+    index.value = pos;
     $('[data-step="-1"]').disabled = !pos;
     $('[data-step="1"]').textContent = pos === list.length-1 ? 'Finish' : 'Next';
-    $('.tp-next').hidden = !guided;
     draw();
     if (guided) {
       show(step.title, step.note, step.group + '  ·  ' + (pos+1) + ' / ' + list.length);
       box.dataset.pending = 'true';
       if (ready) {
-        if (device === 'ls') resetSample();
+        if (device === 'ls') { stopAudio(); resetSample(); }
         send({type:'open', path:step.path, target:step.target, key:++serial});
       }
     } else {
@@ -156,12 +295,17 @@
     for (const input of $$('input[data-field]')) input.checked = input.dataset.field !== 'cpr';
   }
   function select(name, reload = true) {
+    endHold();
+    cancelStart();
+    stopAudio();
+    ++serial;
+    phase = 'off'; lsPower = lsLCD = admission = null;
     box.dataset.device = device = name;
     list = []; pos = 0; ready = false;
     for (const b of $$('[data-unit]')) b.setAttribute('aria-pressed', b.dataset.unit === name);
-    $('.tp-keys').hidden = $('[data-key="boot"]').hidden = name !== 'pro';
+    $('.tp-keys').hidden = name !== 'pro';
     $('.tp-samples').hidden = name !== 'ls';
-    frame.title = 'Tempus ' + (name === 'ls' ? 'LS' : 'Pro') + ' with sample readings';
+    frame.title = unitName() + ' with sample readings';
     index.replaceChildren();
     for (const section of menu[name]) {
       const opt = document.createElement('optgroup'); opt.label = section.name;
@@ -205,15 +349,15 @@
     let message = desc?.note || 'Choose another setting or use Back to return.';
     if (/^back|save & back|^cancel|^close/i.test(label)) {
       heading = label; message = /^save/i.test(label) ? 'Save changes and return to the previous screen.' : 'Return to the previous screen.';
-    } else if (m.hw === 'boot') {
-      heading = 'Startup'; message = 'After the self test, admit a new patient or continue a saved record.';
+    } else if (m.hw === 'power') {
+      heading = 'Power'; message = powerTip;
     } else if (/lower limit|upper limit|limit \d|increase lower|decrease lower/i.test(label)) {
       heading = 'Edit limits'; message = 'Enter a value within the range shown and select Save & Back.';
     } else if (!matched && m.context && !m.hw && label.length < 24) {
       heading = label || heading; message = m.context.replace(/\s+-\s+/g,' ');
     }
     const tips = [
-      [/^hold to power/i,'Power','Hold the green key to turn the LS on or off.'],
+      [/^hold to power/i,'Power',powerTip],
       [/^unused/i,'Inactive key','This mode has no action on this key.'],
       [/^up$|^down$/i,'Select a row','Move the highlight one row. Set opens or changes the selected item.'],
       [/^set$/i,'Set','Change the highlighted value or enter its submenu.'],
@@ -276,7 +420,7 @@
   function restore(source) {
     if (!saved || source!==saved.source) return;
     show(saved.title, saved.note, saved.count);
-    anchor=null; hardware=''; saved=null;
+    ({anchor,hardware} = saved); saved=null;
     draw();
   }
   let lastOutside = 0;
@@ -300,13 +444,13 @@
   window.addEventListener('resize',outside);
   function preview(m) {
     if (m.pointer && !m.hw && lastOutside > m.entered) return;
-    if (box.dataset.pending === 'true') return;
-    if (!saved) saved = {title:head.textContent, note:note.textContent, count:$('.tp-count').textContent};
+    if (box.dataset.pending === 'true' || phase !== 'on' || hold) return;
+    if (!saved) saved = {anchor,hardware,title:head.textContent, note:note.textContent, count:$('.tp-count').textContent};
     saved.source = m.hw ? 'keys' : 'screen';
     saved.pointer = m.pointer;
     explain(m);
   }
-  const clearKeys = window.tempusHover(box,'[data-key]',()=>box.dataset.pending!=='true', (key,pointer)=>{
+  const clearKeys = window.tempusHover(box,'[data-key]:not(:disabled)',()=>box.dataset.pending!=='true', (key,pointer)=>{
     preview({type:'preview',pointer,label:key.textContent,hw:key.dataset.key,current:'',context:''});
   },()=>restore('keys'));
   frame.addEventListener('pointerenter',clearKeys);
@@ -314,30 +458,88 @@
   window.addEventListener('message', e => {
     const m = e.data;
     if (e.source !== frame.contentWindow || m?.source !== 'tempusLesson') return;
-    if (m.type === 'ready') { ready = true; lesson(); }
+    if (m.type === 'ready' && !ready && m.device === device) {
+      ready = true; lsPower = m.keyBounds; lsLCD = m.lcdBounds; lesson();
+    }
+    if (m.type === 'position') {
+      lsPower = m.keyBounds; lsLCD = m.lcdBounds;
+      if (phase === 'admit' || phase === 'previous') admission = m.anchor;
+      if (guided && !saved && box.dataset.pending === 'false') {
+        if (phase === 'off') anchor = powerAnchor();
+        else if (device === 'ls' && phase === 'boot') anchor = lsLCD;
+        else if (m.anchor && !hardware) anchor = m.anchor;
+        draw();
+      }
+    }
+    if (m.type === 'manual' && box.dataset.playing === 'true') $('.tour-play').click();
+    if (m.type === 'powerKey' && device === 'ls') m.pressed ? startHold() : release();
+    if (m.type === 'sound') cue(m.name,m.gain);
+    if (m.type === 'admit' && isStarting()) {
+      phase = m.previous ? 'previous' : 'admit';
+      admission = m.anchor;
+      lesson();
+      choosePatient();
+    }
+    if (m.type === 'powered' && m.on && isStarting()) {
+      cancelStart();
+      phase = 'on';
+      if (m.patientForm) guided = false;
+      lesson();
+    }
     if (m.type === 'stop' && m.key === serial && guided) {
       saved = null;
       box.dataset.pending = 'false';
       box.dataset.missing = m.missing || '';
-      anchor = null; hardware = '';
+      anchor = m.anchor;
+      hardware = list[pos].target.startsWith('#') ? list[pos].target.slice(1) : '';
       if (m.missing) note.textContent = 'Reset the monitor to open this menu again.';
       draw();
     }
     if (m.type === 'preview') preview(m);
     if (m.type === 'leave') restore('screen');
-    if (m.type === 'click' && !saved && box.dataset.pending !== 'true') explain(m);
+    if (m.type === 'click' && phase === 'on' && box.dataset.pending !== 'true') {
+      if (guided) { guided = false; lesson(); }
+      if (!saved) explain(m);
+    }
     if (m.type === 'escape' && box.classList.contains('tp-full')) expand(false);
   });
-  for (const button of $$('[data-key]')) button.onclick = () => send({type:'key',key:button.dataset.key,name:button.textContent});
+  for (const button of $$('.tp-keys [data-key]')) button.onclick = () => send({type:'key',key:button.dataset.key,name:button.textContent});
   for (const b of $$('[data-unit]')) b.onclick = () => { if (device !== b.dataset.unit) select(b.dataset.unit); };
-  for (const b of $$('[data-mode]')) b.onclick = () => { guided = b.dataset.mode === 'tour'; lesson(); };
-  for (const b of $$('[data-step]')) b.onclick = () => {
-    pos += Number(b.dataset.step);
-    if (pos >= list.length) { pos = 0; guided = false; }
+  for (const b of $$('[data-mode]')) b.onclick = () => {
+    cancelStart();
+    guided = b.dataset.mode === 'tour';
     lesson();
   };
+  function jump(next) {
+    endHold();
+    cancelStart();
+    phase = 'on';
+    guided = true;
+    pos = next;
+    lesson();
+  }
+  box.wikiTour = {
+    advance() {
+      if (!ready || box.dataset.pending === 'true') return true;
+      if (phase === 'off') startHold(true, true);
+      else if (isStarting()) {
+        autoAdmit = true;
+        choosePatient();
+      } else if (pos === list.length - 1) return false;
+      else jump(pos+1);
+      return true;
+    },
+    cancelStart
+  };
+  for (const b of $$('[data-step]')) b.onclick = () => {
+    if (phase === 'off') startHold(true);
+    else if (phase === 'admit') send({type:'admit'});
+    else if (isStarting()) jump(0);
+    else if (pos + Number(b.dataset.step) >= list.length) { pos = 0; guided = false; lesson(); }
+    else jump(pos + Number(b.dataset.step));
+  };
   for (const el of $$('[data-field]')) el.onchange = () => send({type:'sample',field:el.dataset.field,value:el.tagName === 'INPUT' ? el.checked : el.value});
-  index.onchange = () => { pos = Number(index.value); guided = true; lesson(); };
+  index.onchange = () => jump(Number(index.value));
   $('.tp-reset').onclick = () => select(device);
   const zoom = $('.tp-zoom');
   function expand(reveal) {

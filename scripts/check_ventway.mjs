@@ -7,6 +7,15 @@ const folder = process.argv[2] || resolve(import.meta.dirname, '..', 'docs');
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 const page = await browser.newPage({viewport:{width:1440,height:1050},reducedMotion:'reduce'});
 const errors = [];
+await page.addInitScript(()=>{
+  window.deviceSounds=[];
+  const play=HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play=function(...args){
+    const clip={name:this.src.split('/').at(-1),time:performance.now(),el:this};
+    window.deviceSounds.push(clip);
+    return play.apply(this,args);
+  };
+});
 page.on('pageerror', e => errors.push(e.message));
 page.on('request', req => { if (/^https?:/.test(req.url())) errors.push(req.url()); });
 page.on('requestfailed', req => { if (req.resourceType()==='image' && req.failure()?.errorText!=='net::ERR_ABORTED') errors.push(req.url()); });
@@ -41,13 +50,13 @@ async function checkPin(name) {
 }
 // Select by index because PEEP appears in both parameters and alerts.
 const stops = [
+  ['off','power'],['weight','kg70'],['mode','vc'],['interface','invasive'],['connect','ok'],
   ['live','bpm vt liveMv liveGauge breath bell mute'],['graph','pressure flow'],
-  ['menu','start new'],['weight','kg70'],['mode','vc'],['live','pinsp'],
-  ['interface','invasive'],['mode','cpap'],['interface','neb'],['connect','ok'],
+  ['menu','start new'],['live','pinsp'],['mode','cpap'],['interface','neb'],
   ['params','fio2 fio2'],['o2','oxygen fio2'],['params','ie peep psup trigger'],['params2','mode'],
   ['alerts','rrLow rrHigh pLimit pAlert invIE'],['alerts2','lowTVe leak apnea mvLow mvHigh peepAlert'],
   ['advset','brightness level1 level3'],['ventdisp','VTE'],['tech','test code'],
-  ['logbook','next'],['tech2','altitude'],['live','knob power swap']
+  ['logbook','next'],['tech2','altitude'],['live','knob swap']
 ].flatMap(([screen,keys])=>keys.split(' ').map(key=>[screen,key]));
 async function stop(i, name) {
   await menu.selectOption({index:i});
@@ -58,12 +67,83 @@ async function stop(i, name) {
   assert.equal(await attr('target'),target,name+' control');
   assert((await guide.locator('.tp-note').innerText()).trim(),name+' explanation');
 }
+async function checkBoot() {
+  const slider=guide.locator('.device-volume input'), mute=guide.locator('.device-mute');
+  const play=guide.locator('.tour-play'), reset=guide.locator('.tp-reset');
+  const waitScreen=name=>page.waitForSelector('.vw-guide[data-screen="'+name+'"]',{timeout:9000});
+  await screen('off');
+  assert.equal(await attr('view'),'rear');
+  await checkPin('Power');
+  assert.equal(await attr('target'),'power');
+  assert.equal(await slider.inputValue(),'15');
+  await guide.locator('[data-mode="explore"]').click();
+  assert(!await guide.locator('.tp-next').isVisible());
+  await step('power');
+  await screen('blackout');
+  assert.equal(await attr('view'),'rear','Explore requires manual flip');
+  await stage.focus();
+  await page.keyboard.press('f');
+  assert.equal(await attr('view'),'screen');
+  await waitScreen('startup');
+  await page.keyboard.press('f');
+  await step('power');
+  await screen('off');
+  await reset.click();
+  assert(await guide.locator('.tp-next').isVisible());
+  await page.evaluate(()=>window.deviceSounds=[]);
+  await play.click();
+  assert.equal(await attr('playing'),'true');
+  assert.equal(await attr('pending'),'true');
+  await screen('blackout');
+  await waitScreen('startup');
+  assert.equal(await attr('view'),'screen');
+  assert(await guide.locator('.vw-splash').isVisible());
+  await waitScreen('selftest');
+  assert.equal(await guide.locator('.vw-test rect').count(),64);
+  await page.waitForSelector('.vw-test rect.lit');
+  assert.equal(await guide.locator('.vw-test span').innerText(),'12%');
+  await mute.click();
+  assert.equal(await slider.inputValue(),'0');
+  assert.equal(await page.evaluate(()=>window.deviceSounds.at(-1).el.volume),0);
+  await mute.click();
+  assert.equal(await page.evaluate(()=>window.deviceSounds.at(-1).el.volume),.15);
+  await page.waitForSelector('.vw-test[aria-valuenow="8"]',{timeout:8500});
+  assert.equal(await guide.locator('.vw-test span').innerText(),'100%');
+  await waitScreen('weight');
+  assert.equal(await attr('power'),'on');
+  assert.equal(await attr('pending'),'false');
+  assert.equal(await attr('playing'),'true');
+  assert.equal(await menu.inputValue(),'1');
+  await checkPin('Weight after startup');
+  await play.click();
+  assert.equal(await attr('playing'),'false');
+  const clips=await page.evaluate(()=>window.deviceSounds.map(({name,time,el})=>
+    [name,Math.round(time-window.deviceSounds[0].time),el.error?.message||'',el.readyState]));
+  assert.deepEqual(clips.map(([name])=>name),['vent_power_btn.ogg','vent_jingle.ogg',
+    'ventilator_startup.ogg','ventilator_running.ogg','ventilator_shutdown.ogg']);
+  for(const [i,[name,time,error,ready]] of clips.entries()) {
+    assert(!error&&ready>0,name+' missing audio '+error);
+    assert(Math.abs([0,1950,3875,6089,11700][i]-time)<550,name+' incorrect timing '+time);
+  }
+  await step('kg70','vc','invasive','ok');
+  await screen('live');
+  await stage.focus();
+  await page.keyboard.press('f');
+  await step('power');
+  await screen('off');
+  await step('power');
+  await reset.click();
+  await page.waitForTimeout(1600);
+  await screen('off');
+  assert.equal(await attr('pending'),'false','Reset cancels the previous sequence');
+  console.log('Ventway rear power, flip, Play, Pause, volume, 64 segment self test, five audio cues and startup cancellation passed');
+}
 async function checkTour() {
   await page.mouse.move(5,5);
   const topics = await menu.locator('option').allTextContents();
   assert.equal(topics.length,stops.length,'Ventway guide topics');
   for (const [i,title] of topics.entries()) await stop(i,title);
-  await stop(0,topics[0]);
+  await stop(5,topics[5]);
   for (const width of [1440,980,720,390,320,1440]) {
     await page.setViewportSize({width,height:1050});
     await page.waitForTimeout(220);
@@ -80,7 +160,7 @@ async function checkMotion() {
   const initial = await guide.evaluate(el => {
     const index = el.querySelector('#vw-index');
     const box = el.querySelector('.tp-target'), line = el.querySelector('.tp-line');
-    index.value = '9';
+    index.value = '14';
     index.dispatchEvent(new Event('change'));
     const opacity = Number(getComputedStyle(box).opacity);
     const synced = opacity === Number(getComputedStyle(line).opacity);
@@ -94,16 +174,18 @@ async function checkMotion() {
   assert.equal(await attr('target'),'new');
   await checkPin('Ventway interrupted motion');
   await page.emulateMedia({reducedMotion:'reduce'});
-  await stop(0,'Return to live without motion');
+  await stop(5,'Return to live without motion');
 }
 async function checkDial() {
-  await guide.locator('.tp-reset').click();
   await guide.locator('[data-mode="explore"]').click();
   await screen('live');
   await key('liveMv').hover();
   await settle();
   assert.equal(await guide.locator('.tp-note').innerText(),await key('liveMv').getAttribute('data-help'));
   await screen('live');
+  await page.mouse.move(0,0);
+  await settle();
+  assert.equal(await attr('target'),'','Explore clears outlines on pointer exit');
   await step('bpm');
   assert.equal(await attr('editing'),'bpm');
   await dial(1);
@@ -145,13 +227,16 @@ async function checkAlarms() {
   await step('rrLow');
   for(let i=0;i<7;i++) await dial(1);
   await dial(0);
-  assert.match(await key('rrLow').innerText(),/13 BPM/);
+  assert.equal(await key('rrLow').innerText(),'13');
+  assert.match(await key('rrHigh').innerText(),/BPM/);
   await step('next');
   await screen('alerts2');
-  assert.match(await key('mvLow').innerText(),/3\.0 L\/min/);
+  assert.equal(await key('mvLow').innerText(),'3.0');
+  assert.match(await key('mvHigh').innerText(),/L\/min/);
   await step('home','bell');
   await screen('live','alarms');
-  assert.match(await guide.locator('.vw-modal').innerText(),/LOW RR/);
+  assert.match(await guide.locator('.vw-modal').innerText(),/LOW RESP\s+RATE/);
+  assert.equal(await key('triggerInfo').textContent(),'lR');
   await step('mute');
   await screen('live');
   assert.match(await key('bell').locator('img').getAttribute('src'),/silenced/);
@@ -254,11 +339,26 @@ async function checkDevice() {
   assert(await guide.evaluate(el => el.classList.contains('tp-full')));
   await page.keyboard.press('Escape');
   assert(!await guide.evaluate(el => el.classList.contains('tp-full')));
+  await guide.locator('[data-view-btn="screen"]').click();
+  await stage.hover();
+  await page.mouse.down({button:'middle'});
+  await guide.locator('.vw-hold').waitFor({state:'visible'});
+  await guide.locator('.vw-lcd[data-page="shutdown"]').waitFor();
+  await page.mouse.up({button:'middle'});
+  await guide.locator('.vw-lcd[data-page="off"]').waitFor();
+  assert.equal(await attr('power'),'off','Hold MMB for 4s to turn off');
+  await page.keyboard.press('f');
+  await step('swap');
+  assert.equal(await attr('pending'),'true');
+  await page.waitForSelector('.vw-guide[data-pending="false"]');
+  await screen('off');
+  assert.equal(await attr('view'),'rear','Battery swap leaves device off on the rear face');
 }
 
 try {
   await page.goto(pathToFileURL(resolve(folder,'ventilator.html')).href+'#ventway-tour');
   await page.waitForSelector('.vw-guide[data-screen]');
+  await checkBoot();
   await checkTour();
   await checkMotion();
   await checkDial();

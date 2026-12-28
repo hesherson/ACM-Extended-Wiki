@@ -15,7 +15,7 @@ def write_languages(output, languages):
         return json.loads(p.read_text(encoding='utf-8'))
 
     ui = {}
-    for name in ('navigation', 'interface', 'medication-cards', 'cpr', 'pressure', 'procedure-facts'):
+    for name in ('navigation', 'interface', 'medication-cards', 'cpr', 'pressure', 'procedure-facts', 'device-player', 'step-lists'):
         for key, translations in read(here / (name + '.json')).items():
             if len(translations) != len(codes) or not all(isinstance(v, str) and v.strip() for v in translations):
                 raise ValueError(f"{name}: missing language for {key}")

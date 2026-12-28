@@ -54,8 +54,12 @@
 <ul class="fact-list"><li>The <b>IV Start Kit</b> opens automatically when you use the first item from it.</li> <li>Each kit holds two catheters of the marked gauge, a BOA band, alcohol pad, Tegaderm, saline lock, extension set and 10 mL flush.</li></ul>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Establish IV</b></div>
-<p>Select an arm or leg in the medical menu (<kbd>H</kbd> by default). If using a NAR BOA band, place it at or above the site.</p>
-<p>With an empty hand, hold <kbd>LMB</kbd> to feel for the vein. Pick up an alcohol pad and hold <kbd>LMB</kbd> to wipe at least three times.</p>
+<ol class="fact-list">
+<li>Select an arm or leg in the medical menu (<kbd>H</kbd> by default).</li>
+<li>If using a NAR BOA band, place it at or above the IV site.</li>
+<li>With an empty hand, hold <kbd>LMB</kbd> to feel for the vein.</li>
+<li>Pick up an alcohol pad and hold <kbd>LMB</kbd> to wipe the site at least three times.</li>
+</ol>
 <dl class="procedure-facts">
 <dt>Band effect</dt><dd><ul class="fact-list">
 <li>Veins are easiest to feel at the band and less so below it.</li>
@@ -182,11 +186,14 @@
 <section class="sec"><div class="sec-head"><h2>Drip calculator</h2></div><ul class="fact-list"><li>At 50% clamp, the default 20 drops/mL set delivers <b>30 drops/min</b> or <b>90 mL/h</b>.</li> <li>Switch to 60 drops/mL and watch the hourly volume fall to <b>30 mL/h</b> at the same drip rate.</li></ul><form class="ref-calculator" data-drip-calculator=""><div class="ref-fields"><label>Clamp position (%)<input max="100" min="0" name="position" required="" step="1" type="number" value="50"/></label><label>Drop set (gtt/mL)<select name="dropSet"><option>10</option><option>15</option><option selected="">20</option><option>60</option></select></label><label>Maximum drip rate (gtt/min)<input max="300" min="60" name="maximum" required="" step="1" type="number" value="120"/></label><label>Clamp curve exponent<input max="4" min="1" name="curve" required="" step="0.1" type="number" value="2"/></label><label>Remaining bag volume (mL)<input max="10000" min="0" name="volume" required="" step="0.1" type="number" value="250"/></label><label>Medication concentration (mg/mL)<input max="10000" min="0" name="concentration" required="" step="any" type="number" value="0"/></label></div><output aria-live="polite" class="ref-results"><span>Requested drip<strong data-result="drops">30 gtt/min</strong></span><span>Volume rate<strong data-result="rate">1.5 mL/min</strong></span><span>Hourly volume<strong data-result="hourly">90 mL/h</strong></span><span>Medication rate<strong data-result="dose">0 mg/min</strong></span><span>Time remaining<strong data-result="duration">166.67 min</strong></span></output><p class="ref-error" data-result="error" hidden=""></p><noscript><p>Interactive calculation requires JavaScript. Use the formulas and table below.</p></noscript></form><div aria-label="Calculation, Formula" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Calculation</th><th scope="col">Formula</th></tr></thead><tbody><tr><td>Clamp to drip rate</td><td>5 × round(maximum drops × (position / 100)<sup>curve</sup> / 5). At or below 1%, flow stops.</td></tr><tr><td>Volume rate</td><td>mL/min = gtt/min ÷ gtt/mL</td></tr><tr><td>Medication rate</td><td>mg/min = concentration in mg/mL × mL/min</td></tr><tr><td>Bag duration</td><td>Minutes = remaining mL ÷ mL/min. Closed clamp means no completion time.</td></tr></tbody></table></div><div class="reference-note note-game"><p class="reading-label"><span class="note-kind">In game</span>Default clamp and drop set</p><ul class="fact-list"><li>The default curve uses an exponent of 2 and a maximum of 120 gtt/min.</li> <li>The default 20 gtt/mL set can be changed to 10, 15 or 60 gtt/mL.</li></ul></div><div aria-label="Drip rate, 10 gtt/mL, 15 gtt/mL, 20 gtt/mL, 60 gtt/mL" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Drip rate</th><th scope="col">10 gtt/mL</th><th scope="col">15 gtt/mL</th><th scope="col">20 gtt/mL</th><th scope="col">60 gtt/mL</th></tr></thead><tbody><tr><td>20 gtt/min</td><td>2 mL/min</td><td>1.33 mL/min</td><td>1 mL/min</td><td>0.33 mL/min</td></tr><tr><td>60 gtt/min</td><td>6 mL/min</td><td>4 mL/min</td><td>3 mL/min</td><td>1 mL/min</td></tr><tr><td>120 gtt/min</td><td>12 mL/min</td><td>8 mL/min</td><td>6 mL/min</td><td>2 mL/min</td></tr></tbody></table></div></section>
 <section class="sec"><div class="sec-head"><h2 id="fluid-loss-at-a-compromised-site">Check a leaking site</h2></div>
 <ul class="fact-list"><li>If the <a href="troubleshooting.html#iv-volume-flat">bag drains but blood volume stays flat</a>, fluid may be leaking into tissue.</li> <li>A leaking IV also delivers less of each medication.</li></ul>
-<p>Stop the leak and use a <a href="#verify-iv">site with blood return</a>. For a drug leak, select the affected body part in the <a href="iv-sets.html#body-map">Narc Box</a> and choose <span class="game-action" data-no-glossary>IM</span>.</p>
-<ul>
+<ol class="fact-list">
+<li>Stop the leak and use a <a href="#verify-iv">site with blood return</a>.</li>
+<li>If medication leaked into the tissue, select the affected body part in the <a href="iv-sets.html#body-map">Narc Box</a> and choose <span class="game-action" data-no-glossary>IM</span>.
+<ul class="fact-list">
 <li>For a <b>pressor leak</b>, select <a href="medications.html#d-phentolamine">phentolamine</a>.</li>
 <li>For <b>other irritants</b>, select <a href="medications.html#d-hyaluronidase">hyaluronidase</a>.</li>
-</ul>
+</ul></li>
+</ol>
 <div data-extra-stats>
 <div class="scroll" tabindex="0" role="region" aria-label="Site, Reaches circulation per 100 mL drained"><table class="t"><thead><tr><th scope="col">Site</th><th scope="col">Reaches circulation per 100 mL drained</th></tr></thead><tbody>
 <tr><th scope="row">Intact IV or IO</th><td>100 mL</td></tr>

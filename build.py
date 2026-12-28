@@ -35,7 +35,7 @@ from responsive_tables import responsive_tables
 from route_lists import stack_route_lists
 from print_reference import render_print_reference
 from med_cards import compact_med_cards
-from handbook import MEDICATIONS, connect_lessons, contents, library, medication_index
+from handbook import sidebar_outline, MEDICATIONS, connect_lessons, contents, library, medication_index
 from stats import render_stats
 from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
@@ -352,12 +352,12 @@ def apply_terms(body):
 
 
 def format_actions(body):
-    """Use the same readable, selectable brackets for inline and grouped controls."""
+    """Normalize older bracketed labels and grouped controls to plain action names."""
     def group(m):
         controls = re.sub(r'<b>\[?(.*?)\]?</b>', r'<span class="game-action" data-no-glossary>\1</span>', m[2])
         return m[1] + controls + '</div>'
     body = re.sub(r'(<div class="item-actions"[^>]*>)(.*?)</div>', group, body, flags=re.S)
-    return re.sub(r'(<span class="game-action"[^>]*>)(?!\[)([^<]+)</span>', r'\1[\2]</span>', body)
+    return re.sub(r'(<span class="game-action"[^>]*>)\[([^<]+)\]</span>', r'\1\2</span>', body)
 
 
 def add_anchors(body):
@@ -489,7 +489,7 @@ LANGUAGES = [
 ]
 
 
-def masthead(current, body):
+def masthead(current, outlines):
     """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
            '  <div class="side-head">',
@@ -500,7 +500,7 @@ def masthead(current, body):
            '    <input id="q" class="tb-q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" spellcheck="false">',
            '    <div id="qr" class="tb-res" hidden></div>',
            '  </div>',
-           library(current, PAGES, body),
+           library(current, PAGES, outlines),
            '  <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" title="St. Miner" aria-hidden="true" width="36" height="36" alt=""><span>Stats for Nerds</span>'
            '<span class="nerd-speech" aria-hidden="true">well ackchyually...</span></button>',
            '  <div class="sidebar-tools">',
@@ -569,6 +569,12 @@ def build():
     # Opaque local frames cannot fetch sibling scripts in Chrome. Inline them here.
     instrument_src, instrument_out = os.path.join(SRC, "tempus"), os.path.join(OUT, "tempus")
     os.makedirs(instrument_out, exist_ok=True)
+    for name in ("device-player.js", "device-player.css"):
+        shutil.copyfile(os.path.join(SRC, name), os.path.join(OUT, name))
+    for folder in ("audio", "art"):
+        assets = os.path.join(instrument_src, folder)
+        if os.path.isdir(assets):
+            shutil.copytree(assets, os.path.join(instrument_out, folder), dirs_exist_ok=True)
     for name in ("tour.css", "callout.js", "hover.js", "tour.js"):
         shutil.copyfile(os.path.join(instrument_src, name), os.path.join(instrument_out, name))
     for name in ("pro.html", "ls.html"):
@@ -688,11 +694,12 @@ def build():
         raise ValueError("Provide a search prompt and five linked examples for every translation")
     examples = json.dumps(localized, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     home_prompts = f'<script id="localized-prompts" type="application/json">{examples}</script>'
+    outlines = {slug: sidebar_outline(body) for slug, body in bodies.items()}
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
         page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=page_entry, canonical=PUBLIC_URL + fname)
-                + masthead(slug, bodies[slug]) + "\n" + contents(slug, bodies[slug])
+                + masthead(slug, outlines) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + (home_prompts if slug == "index" else "")
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
@@ -706,12 +713,14 @@ def build():
             page, option_images = render_options(page)
         if slug in ("monitors", "ventilator"):
             page = page.replace("</head>", '<link rel="stylesheet" href="tempus/tour.css"></head>', 1)
-            page = page.replace("</body>", '<script src="tempus/callout.js"></script></body>')
+            page = page.replace("</body>", '<script src="device-player.js"></script><script src="tempus/callout.js"></script></body>')
         if slug == "ventilator":
             page = page.replace("</head>", '<link rel="stylesheet" href="ventway/guide.css">'
                                 '<link rel="stylesheet" href="ventway/live.css"></head>', 1)
             device_js = "".join(f'<script src="ventway/{f}.js"></script>' for f in ("fields", "live", "graph", "guide"))
             page = page.replace("</body>", device_js + "</body>")
+        if slug in ("monitors", "ventilator"):
+            page = page.replace("</head>", '<link rel="stylesheet" href="device-player.css"></head>', 1)
         if slug == "monitors":
             page = page.replace("</body>", '<script src="tempus/hover.js"></script><script src="tempus/tour.js"></script></body>')
         open(os.path.join(OUT, fname), "w", encoding="utf-8").write(page)

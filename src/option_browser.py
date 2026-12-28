@@ -63,7 +63,7 @@ def render_options(page):
             description = escape(row['info'])
             if '[' in description:
                 description = show_menus(re.sub(
-                    r'\[[^\]]+\]', r'<span class="game-action" data-no-glossary>\g<0></span>',
+                    r'\[([^\]]+)\]', r'<span class="game-action" data-no-glossary>\1</span>',
                     description))
             # Line breaks in the authored copy separate independent facts.
             if '\n' in description:

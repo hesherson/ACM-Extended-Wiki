@@ -41,7 +41,7 @@
   document.querySelectorAll(selector).forEach(el => {
     if (el.closest('a,button')) return;
     el.setAttribute('role','button');
-    el.setAttribute('aria-label','Show menu for '+el.textContent.slice(1,-1));
+    el.setAttribute('aria-label','Show menu for '+el.textContent.trim());
     el.setAttribute('aria-controls',box.id);
     el.setAttribute('aria-expanded','false');
     el.setAttribute('tabindex','0');
@@ -67,7 +67,9 @@
   });
   document.addEventListener('focusout', e => {if (current === e.target) close()});
   window.addEventListener('resize',close);
-  window.addEventListener('scroll',close,{passive:true,capture:true});
+  window.addEventListener('scroll', event => {
+    if (current && (event.target === document || event.target.contains?.(current))) close();
+  },{passive:true,capture:true});
   window.addEventListener('pagehide',close);
   img.addEventListener('error',close);
 })();

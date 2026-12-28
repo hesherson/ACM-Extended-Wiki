@@ -414,7 +414,7 @@ window.addEventListener("DOMContentLoaded", () => {
         for (const packet of packets) send({...packet,startTime});
     };
 }, {once:true});
-</script><script>// Local fixtures for the B455 screen. This frame never connects to a game.
+</script><script>// Local fixtures for the B456 screen. This frame never connects to a game.
 (() => {
   const text = value => Array.from(value, x => x.codePointAt(0));
   const now = [2035, 6, 12, 14, 30, 0];
@@ -425,7 +425,7 @@ window.addEventListener("DOMContentLoaded", () => {
   window.practiceFill = () => tp.fill(patient);
   function boot() {
     tp.mode('dialog');
-    tp.power(true, 12000, true);
+    tp.power(false, 0, false);
     tp.clock(...now);
     tp.casualty('Sample 01');
     const time = Date.UTC(2035, 5, 12, 13, 0);
@@ -515,7 +515,7 @@ window.addEventListener("DOMContentLoaded", () => {
     return clear;
   };
 })();
-</script><script>// The opaque frame exchanges only coordinates, button labels and lesson commands.
+</script><script>// This opaque frame only accepts lesson commands from its own guide.
 (() => {
   'use strict';
   const isLS = !!window.lsDemo;
@@ -535,11 +535,95 @@ window.addEventListener("DOMContentLoaded", () => {
     if (r.width < 1 || r.height < 1) return null;
     return [r.left / innerWidth, r.top / innerHeight, r.width / innerWidth, r.height / innerHeight];
   }
-  let token = 0, busy = false;
+  let token = 0, busy = false, tracked;
+  const panel = () => isLS ? {
+    keyBounds:bounds(find('.ls-power')), lcdBounds:bounds(find('.ls-display-mount'))
+  } : {};
+  const ready = () => tell({type:'ready', device:isLS ? 'ls' : 'pro', ...panel()});
+  // Keep the outline on the same control when the game rounds its new viewport.
+  window.addEventListener('resize', () => requestAnimationFrame(() => {
+    tell({type:'position', ...panel(), anchor:bounds(tracked)});
+  }));
+
+  const controls = 'button,[role=button],.ls-soft-label,.ls-capsule,.tc3-body-maps svg,.tc3-dialog input,.tc3-dialog textarea,.tc3-dialog select';
+  // A pointer or key press inside an opaque frame cannot bubble up to
+  // the shared player's pause handler. Programmatic tour clicks stay silent.
+  for (const type of ['pointerdown','keydown']) document.addEventListener(type,event => {
+    if (event.isTrusted && event.target.closest?.(controls)) tell({type:'manual'});
+  },true);
+
+  // In game the LS membrane key is handled by fn_tempusPowerKey, not the
+  // shorter interval of the standalone React preview. Both units use 2.5s.
+  if (isLS) {
+    const press = event => {
+      const key = event.target.closest('.ls-power');
+      if (!key || (event.type === 'keydown' ? ![' ', 'Enter'].includes(event.key) : event.button !== 0)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.repeat) return;
+      if (event.type === 'pointerdown') key.setPointerCapture(event.pointerId);
+      tell({type:'powerKey', pressed:true});
+    };
+    const release = () => tell({type:'powerKey', pressed:false});
+    document.addEventListener('pointerdown',press,true);
+    document.addEventListener('keydown',press,true);
+    for (const type of ['pointerup','pointercancel','lostpointercapture','keyup','focusout']) {
+      document.addEventListener(type,event => {
+        if (event.target.closest?.('.ls-power')) release();
+      },true);
+    }
+    window.addEventListener('blur',release);
+    document.addEventListener('pointermove',event => {
+      const key = event.target.closest?.('.ls-power');
+      if (key?.hasPointerCapture(event.pointerId)) {
+        const r = key.getBoundingClientRect();
+        const edge = event.pointerType === 'touch' ? 10 : 0;
+        if (event.clientX < r.left-edge || event.clientX > r.right+edge ||
+            event.clientY < r.top-edge || event.clientY > r.bottom+edge) key.releasePointerCapture(event.pointerId);
+      }
+    },true);
+  }
+
+  async function power(on) {
+    const id = ++token;
+    leave();
+    busy = true;
+    tracked = null;
+    if (isLS) {
+      tls.power(on);
+      if (!on) lsDemo.setLink(false);
+      // fn_tempusLsPower displays the self test message for 1.5s.
+      if (on) await wait(1500);
+    } else {
+      tp.power(on, 0, false);
+      if (on) {
+        // Follow the actual backlight, logo, self test and patient choice.
+        // The monitor itself handles its 60s default admission timeout.
+        let sent;
+        while (id === token) {
+          await wait(40);
+          if (id !== token) return;
+          const choice = find('.startup-selection:not([inert])');
+          if (choice) {
+            const key = find('.startup-new-later,.startup-previous-list') || choice;
+            if (sent !== key) {
+              sent = tracked = key;
+              tell({type:'admit', anchor:bounds(key), previous:key.matches('.startup-previous-list')});
+            }
+          } else if (!find('.startup-backlight,.startup-splash,.startup-selftest,.startup-selection,.startup-powered-off') &&
+                     find('.monitor-home,.tc3-side-one')) break;
+        }
+      }
+    }
+    if (id !== token) return;
+    tracked = null;
+    busy = false;
+    tell({type:'powered', on, patientForm:!!find('.tc3-dialog')});
+  }
   async function locate(sel, id) {
     for (let n = 0; n < 40 && token === id; n++) {
       const el = find(sel);
-      if (bounds(el) && !el.closest('[inert]')) return el;
+      if (bounds(el) && !el.closest('[inert]') && !find('.startup-patient-transition')) return el;
       await wait(30);
     }
     return null;
@@ -548,12 +632,13 @@ window.addEventListener("DOMContentLoaded", () => {
     leave();
     const id = ++token;
     busy = true;
+    tracked = null;
     const steps = item.path ? item.path.split('|') : [];
     if (isLS) {
       lsDemo.reset();
       await wait(100);
     } else {
-      if (document.querySelector('.startup-selection,.startup-patient-transition,.startup-selftest,.startup-splash,.startup-backlight')) {
+      if (document.querySelector('.startup-powered-off,.startup-selection,.startup-patient-transition,.startup-selftest,.startup-splash,.startup-backlight')) {
         tp.power(true, 12000, true);
         await wait(80);
       }
@@ -577,7 +662,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const el = hw || missing ? null : await locate(item.target, id);
     if (id !== token) return;
     busy = false;
-    tell({type:'stop', key:item.key,
+    tracked = el;
+    tell({type:'stop', key:item.key, anchor:bounds(el),
       missing: missing || (!el && !hw ? item.target : '')});
   }
   const activeMenu = () => {
@@ -598,7 +684,6 @@ window.addEventListener("DOMContentLoaded", () => {
     return '';
   };
   // Hover and focus never activate a control or change patient state.
-  const controls = 'button,[role=button],.ls-soft-label,.ls-capsule,.tc3-body-maps svg,.tc3-dialog input,.tc3-dialog textarea,.tc3-dialog select';
   const leave = window.tempusHover(document.documentElement, controls, () => !busy, (el, pointer, entered) => {
     const row = el.closest('.setting-row,.ls-menu-row,.d-row,.tc3-mechanisms');
     const label = el.matches('input,textarea,select') ? clean(el.labels?.[0]?.textContent || el.getAttribute('aria-label') || 'Patient details') :
@@ -625,7 +710,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.addEventListener('click', event => {
     if (busy || !event.isTrusted) return;
     const el = event.target.closest('button,[role=button],.ls-soft-label,.ls-capsule,.tc3-body-maps svg');
-    if (!el) return;
+    if (!el || el.matches('.ls-power')) return;
     const name = text(el).replace(/^Hardware /,'').slice(0,90);
     report(name, el);
   }, true);
@@ -633,14 +718,14 @@ window.addEventListener("DOMContentLoaded", () => {
     const m = event.data;
     if (event.source !== parent || m?.source !== 'wikiLesson') return;
     if (m.type === 'outside') { leave(); return; }
-    if (m.type === 'ping' && readySent) tell({type:'ready'});
+    if (m.type === 'ping' && readySent) ready();
+    if (m.type === 'power') power(m.on);
+    if (m.type === 'holding' && isLS) find('.ls-power')?.classList.toggle('wiki-held',m.held);
+    if (m.type === 'admit' && !isLS) find('.startup-new-later')?.click();
     if (m.type === 'open') open(m);
-    if (m.type === 'explore') { token++; busy = false; leave(); }
+    if (m.type === 'explore') { tracked = null; token++; busy = false; leave(); }
     if (m.type === 'key' && !isLS && !busy) {
-      if (m.key === 'boot') {
-        tp.power(false, 0, false);
-        setTimeout(() => tp.power(true, 0, false), 100);
-      } else tp.key(m.key);
+      tp.key(m.key);
       report(m.name, null, m.key);
     }
     if (m.type === 'sample' && isLS) {
@@ -649,11 +734,11 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
   let readySent = false;
-  const ready = setInterval(() => {
-    if (isLS ? window.TLS_VIEW?.s?.powered && document.querySelector('.ls-soft-label') : window.proReady && document.querySelector('.wave-settings-target')) {
-      clearInterval(ready);
+  const initial = setInterval(() => {
+    if (isLS ? window.TLS_VIEW && find('.ls-power') : window.proReady && find('.startup-powered-off')) {
+      clearInterval(initial);
       readySent = true;
-      tell({type:'ready'});
+      ready();
     }
   }, 60);
 })();

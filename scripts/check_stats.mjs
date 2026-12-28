@@ -208,7 +208,7 @@ try {
     for (const [file, selector] of [
       ['circulation', '.rhythm-monitor .rhythm-trace'],
       ['monitors', '.tp-screen iframe'],
-      ['ventilator', '.vw-guide .vw-lcd']
+      ['ventilator', '.vw-guide .vw-stage']
     ]) {
       await page.goto(guide(file));
       await checkMaster(page, false);

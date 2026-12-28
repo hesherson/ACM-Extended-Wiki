@@ -55,7 +55,12 @@ async function checkMotion() {
     return {opacity,synced,drift:Math.abs(mark.getBoundingClientRect().left - key('home').getBoundingClientRect().left)};
   });
   assert(first.opacity < 1 && first.synced && first.drift < 1, 'Fade and retarget the Tempus outline and leader together');
-  await page.waitForFunction(()=>document.querySelector('.tp-target').style.opacity === '1');
+  await page.waitForFunction(() => {
+    const outline = document.querySelector('.tp-target');
+    const button = document.querySelector('.tp-guide [data-key=main]');
+    return outline.style.opacity === '1' &&
+      Math.abs(outline.getBoundingClientRect().left-button.getBoundingClientRect().left) < 1;
+  });
   await aligned(box.locator('[data-key=main]'),'Tempus animated key');
   await box.dispatchEvent('pointerleave');
   await target.waitFor({state:'hidden'});
@@ -70,7 +75,13 @@ async function stop(name) {
   await menu.selectOption({label:name});
   await ready();
   assert.equal(await box.getAttribute('data-missing'),'',name);
-  await unmarked('Guide stop '+name);
+  await Promise.all([target.waitFor(),line.waitFor()]);
+  const point = await target.boundingBox();
+  const panel = await box.locator('.tp-device').boundingBox();
+  assert(point && point.width > 1 && point.height > 1 &&
+      point.x >= panel.x-1 && point.y >= panel.y-1 &&
+      point.x+point.width <= panel.x+panel.width+1 && point.y+point.height <= panel.y+panel.height+1,
+      name + ': the guide should outline its target inside the monitor');
 }
 async function blank(name) {
   const frame = await page.locator('.tp-screen iframe').boundingBox();
@@ -90,6 +101,16 @@ async function checkDevice(name, count, ratio) {
     assert(!/[\u2190-\u21ff\u27f0-\u27ff]|\w[-\u2010-\u2014]\w/.test(copy), title+' '+copy.match(/.{0,18}[\w][-\u2010-\u2014]\w.{0,18}/)?.[0]);
   }
   await stop(topics[0]);
+  const first = current().locator(name === 'LS' ? '.ls-soft-label:nth-child(5)' : '.wave-settings-target').first();
+  await aligned(first,name+' first stop');
+  const other = current().locator(name === 'LS' ? '.ls-soft-label:nth-child(3)' : '.cuff-button').first();
+  await other.hover();
+  await page.waitForTimeout(90);
+  await aligned(other,name+' temporary preview');
+  await page.mouse.move(5,5);
+  await page.waitForTimeout(90);
+  await aligned(first,name+' restored after hover');
+  await box.locator('[data-mode=explore]').click();
   for (const width of [1440,980,720,390,320,1440]) {
     await page.setViewportSize({width,height:1050});
     await page.waitForTimeout(240);
@@ -111,17 +132,94 @@ async function checkDevice(name, count, ratio) {
   await blank(name);
   console.log(name,topics.length,'stops and six viewport checks passed');
 }
+async function checkDeviceAudio() {
+  await page.evaluate(() => {
+    window.testSounds = [];
+    const play = WikiDeviceAudio.play;
+    WikiDeviceAudio.play = (src, options) => {
+      const audio = play(src, options);
+      window.testSounds.push(audio);
+      return audio;
+    };
+  });
+  await stop('Charge and shock');
+  await current().locator('.ls-charge').click();
+  await page.waitForFunction(() => testSounds.some(a => a.src.endsWith('aed_charging.wav') && a.currentTime > 0));
+  assert.equal(await page.evaluate(()=>testSounds.at(-1).volume),.15);
+  await box.locator('.device-mute').click();
+  assert.equal(await page.evaluate(()=>testSounds.at(-1).volume),0);
+  await box.locator('.device-mute').click();
+  assert.equal(await page.evaluate(()=>testSounds.at(-1).volume),.15);
+  await page.waitForFunction(()=>testSounds.some(a=>a.loop && a.src.endsWith('aed_alarm.wav') && !a.paused));
+  await stop('Metronome');
+  assert(await page.evaluate(()=>testSounds.every(a=>a.paused)), 'The previous alarm must stop on a new stop');
+  await current().locator('.ls-menu-row').first().locator('button').first().click();
+  await page.waitForFunction(()=>testSounds.filter(a => a.src.endsWith('aed_cprtick.wav')).length >= 2);
+  await stop('LS controls');
+}
+async function checkPower(name) {
+  await ready();
+  const pro = name === 'Pro';
+  const frame = current();
+  const power = pro ? box.locator('[data-key=power]') : frame.locator('.ls-power');
+  await until('Power');
+  await aligned(power,name+' power');
+  assert.equal(await box.getAttribute('data-power'),'off');
+  assert.equal(await box.locator('.device-volume input').inputValue(),'15');
+  const play = box.locator('.tour-play');
+  await play.click();
+  await box.locator('[data-step="1"]').waitFor();
+  await page.waitForSelector('.tp-guide[data-holding=true]');
+  await play.click();
+  await page.waitForSelector('.tp-guide[data-power=off][data-holding=false]');
+  await power.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  await page.mouse.up();
+  await page.waitForSelector('.tp-guide[data-power=off][data-holding=false]');
+  if (pro) {
+    await power.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(2150);
+    await frame.locator('.startup-powered-off').waitFor();
+    await frame.locator('.startup-backlight').waitFor();
+    await page.mouse.up();
+    await frame.locator('.startup-splash').waitFor();
+    await frame.locator('.startup-selftest').waitFor();
+    await frame.locator('.startup-new-later').waitFor({timeout:8000});
+    await until('New patient');
+    await aligned(frame.locator('.startup-new-later'),'Pro admission');
+    await frame.locator('.startup-new-later').click();
+  } else {
+    await play.click();
+    await until('Tempus LS self test');
+    await aligned(frame.locator('.ls-display-mount'),'LS boot');
+  }
+  await page.waitForSelector('.tp-guide[data-power=on][data-pending=false]');
+  await until(pro ? 'Live readings' : 'LS controls');
+  if (!pro) {
+    await page.waitForFunction(()=>document.querySelector('#tp-index').selectedIndex === 1,null,{timeout:14000});
+    await until('Energy');
+    await play.click();
+    await power.focus();
+    await page.keyboard.down('Enter');
+    await page.waitForSelector('.tp-guide[data-power=off]');
+    await page.keyboard.up('Enter');
+    await until('Power');
+  }
+}
 try {
   await page.goto(pathToFileURL(resolve(folder,'monitors.html')).href+'#tempus-tour');
+  await checkPower('Pro');
   await checkDevice('Pro',47,4/3);
   await checkMotion();
   let frame = current();
   const spo2 = frame.locator('[aria-label="SpO2 settings"]');
   await spo2.hover(); await until('Pulse oximeter');
   await aligned(spo2,'Pro SpO2');
-  await blank('Pro'); await until('Live readings');
+  await blank('Pro'); await until('Choose a control');
   assert(await frame.locator('.cuff-button').isVisible(), 'Hover opened settings');
-  await leave('Pro SpO2'); await until('Live readings');
+  await leave('Pro SpO2'); await until('Choose a control');
   await spo2.click(); await frame.locator('[aria-label="Large pleth waveform"]').waitFor();
   await afterClick('Pro SpO2');
   await leave('Pro settings');
@@ -159,10 +257,12 @@ try {
   assert(await page.locator('.tp-full').isVisible());
   await page.keyboard.press('Escape');
   await page.locator('.tp-full').waitFor({state:'detached'});
+  await box.locator('[data-mode=tour]').click();
   const lsTab = page.locator('[data-unit=ls]');
   await lsTab.scrollIntoViewIfNeeded();
   await lsTab.click();
   await page.waitForSelector('.tp-guide[data-device=ls]');
+  await checkPower('LS');
   await checkDevice('LS',20,978/866);
   frame = current();
   const capsule = frame.locator('.ls-capsule').nth(4);
@@ -175,7 +275,7 @@ try {
   await page.mouse.move(rect.x+rect.width+24,y);
   await page.waitForTimeout(275);
   await unmarked('LS outside hover margin');
-  await until('LS controls');
+  await until('Choose a control');
   const button = frame.locator('.ls-soft-label').nth(4);
   await frame.locator('.ls-soft-label').nth(3).focus();
   await page.keyboard.press('Tab');
@@ -193,6 +293,7 @@ try {
   assert.equal(await frame.evaluate(()=>TLS_VIEW.ui.screen),'ecg');
   await page.locator('[data-field=rhythm]').selectOption('brady');
   await frame.waitForFunction(()=>TLS_VIEW.s.hr === 42);
+  await checkDeviceAudio();
   assert.deepEqual(errors,[]);
   console.log('Local frames, hover, navigation, patient import, recording and sample changes passed');
 } finally { await browser.close(); }

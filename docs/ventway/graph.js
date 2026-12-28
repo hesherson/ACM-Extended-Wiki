@@ -65,7 +65,7 @@
     }).join("");
     element.innerHTML =
       '<svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid meet" role="img" width="100%" height="100%" ' +
-      'style="display:block;font:500 28px Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums" fill="#f2f7ff">' +
+      'style="display:block;font:400 28px &quot;Roboto Condensed&quot;,Arial,sans-serif;font-variant-numeric:tabular-nums" fill="#f2f7ff">' +
       '<g transform="translate(68 18)"><rect width="420" height="230" fill="#111214"/>' + grid +
       '<path data-hatch fill="none" stroke="#8cb3e0" stroke-opacity=".85" stroke-width="1.25" vector-effect="non-scaling-stroke"/>' +
       '<path data-fill fill="#0000fe"/><path data-wave fill="none" stroke="#f2f7ff" stroke-width="1.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
