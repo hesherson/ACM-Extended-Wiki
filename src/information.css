@@ -72,7 +72,7 @@
   margin-block:.48rem 0;max-width:70ch;line-height:1.5;text-wrap:pretty;
 }
 .main .item-entry>.info-body>p:not(:first-child) {margin-top:.62rem}
-/* Conditions and actions share one line inside the instructions. */
+/* Procedure headings and their supporting facts. */
 .main .item-entry:has(.item-line,.procedure-facts) {
   padding-block:1.13rem
 }
@@ -86,7 +86,6 @@
   color:var(--heading);letter-spacing:0;text-transform:none;min-width:0
 }
 .main .item-line .clinical-icon {width:1.6rem;height:1.6rem;margin:0}
-.main .item-line>.item-actions {display:contents}
 .main :where(div,section,article,aside,details):has(>.procedure-facts),.main .item-entry:has(.item-line) {
   container:procedure / inline-size
 }
@@ -105,7 +104,6 @@
 .main:is(.page-ventilator,.page-troubleshooting,.page-ov_intro,.page-ov_bleeding) .procedure-facts {--fact-label:30%}
 .main .item-entry .procedure-facts {--fact-label:20%}
 @container procedure (max-width:34rem) {
-  .main .item-line>:is(h3,h4,h5) {flex-basis:100%}
   .main .procedure-facts {grid-template-columns:minmax(0,1fr);row-gap:.25rem}
   .main .procedure-facts>dd {margin-inline-start:.8rem}
   .main .procedure-facts>dd+dt {margin-top:.92rem}
@@ -265,3 +263,124 @@ body .main .item-actions>.game-action {
   display:inline-block;vertical-align:.07em;margin-inline-end:.25rem;overflow:hidden;
   width:0;height:0;padding:0;border-block:.32em solid transparent;border-inline-start:.48em solid var(--accent)
 }
+
+/* The item and the action have different roles. Give the icon a fixed track
+   and keep the name, controls and reading column on a common start line. */
+.main .item-line {
+  flex-direction:column;
+  align-items:flex-start;
+  gap:.48rem;
+}
+.main .item-actions,
+.main .item-line>.item-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.37rem .48rem;
+  align-items:baseline;
+}
+.main .action-label,
+.main .gear-weight>span {
+  font:700 1rem/1.3 var(--label-face);
+  color:var(--muted);
+}
+.main .gear-weight {
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:.25rem .5rem;
+  font:500 .98rem/1.3 var(--label-face);
+  color:var(--cream);
+  text-transform:none;
+  letter-spacing:0;
+}
+.main .gear-weight bdi {white-space:nowrap}
+.main .item-entry[data-gear],
+.main .gear-set {
+  --art-size:3.45rem;
+  --art-gap:.9rem;
+  --gear-offset:calc(var(--art-size) + var(--art-gap));
+  max-width:52rem;
+}
+.main .item-entry[data-gear] {padding-block:1.38rem}
+.main .sec-head+.item-entry[data-gear] {padding-block-start:.18rem}
+.main .gear-icon {
+  width:var(--art-size);
+  height:var(--art-size);
+  object-fit:contain;
+  flex:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.main .item-entry[data-gear] .item-line:has(>.gear-icon),
+.main .gear-row {
+  display:grid;
+  grid-template-columns:var(--art-size) minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:var(--art-gap);
+  row-gap:.26rem;
+  width:100%;
+  max-width:100%;
+}
+.main .item-entry[data-gear] .item-line>:is(h3,h4,h5),
+.main .gear-row>strong {
+  font:800 1.35rem/1.16 var(--title-face);
+  color:var(--heading);
+  letter-spacing:0;
+  text-transform:none;
+  text-wrap:pretty;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+.main .item-line>.gear-icon {grid-column:1;grid-row:1/3;align-self:start}
+.main .item-line:has(>.gear-icon)>.item-actions {grid-column:2/-1}
+.main .item-line>.gear-weight,.main .gear-row>.gear-weight {justify-self:end}
+.main .item-entry[data-gear] .info-body>.item-line {margin-bottom:.78rem}
+.main .item-entry[data-gear] .info-body>:is(ul,ol,p,dl) {margin-inline-start:var(--gear-offset)}
+.main .item-entry[data-gear] .procedure-facts {gap:.68rem 1rem;margin-block:.85rem 0;line-height:1.47}
+.main .item-entry[data-gear] .procedure-facts>dt {font-size:1.025rem}
+.main .gear-set {display:grid;gap:.55rem;margin:.75rem 0 1rem;break-inside:avoid}
+.main .gear-row {--art-size:2.8rem}
+.main .gear-row>strong {font-size:1.18rem}
+.main .gear-set .item-actions {margin-inline-start:calc(2.8rem + var(--art-gap))}
+.main .item-line>.gear-set {margin:0;width:100%}
+.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:calc(2.8rem + var(--art-gap))}
+.main .info-body:has(>.gear-set) {container:procedure / inline-size}
+@container procedure (max-width:39rem) {
+  .main .item-entry[data-gear] .item-line:has(>.gear-icon),.main .gear-row {
+    grid-template-columns:var(--art-size) minmax(0,1fr);
+    --art-size:2.9rem;
+    --art-gap:.68rem;
+  }
+  .main .gear-row>.gear-icon {grid-row:1/3}
+  .main .item-line>.gear-weight,.main .gear-row>.gear-weight {grid-column:2;justify-self:start}
+  .main .item-entry[data-gear] .info-body>:is(ul,ol,p,dl) {margin-inline-start:0}
+  .main .item-entry[data-gear] .item-line>:is(h3,h4,h5) {font-size:1.24rem}
+  .main .item-entry[data-gear] .procedure-facts {row-gap:.18rem}
+  .main .item-entry[data-gear] .procedure-facts>dd+dt {margin-top:.58rem}
+  .main .item-line:has(>.gear-icon)>.item-actions {grid-column:1/-1;margin-block-start:.42rem}
+  .main .gear-set .item-actions,.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:0}
+}
+
+.main .gear-weight[hidden] {display:none}
+.main .gear-row select.gear-variant {
+  min-width:0;max-width:100%;width:fit-content;height:2.75rem;
+  font:700 1.06rem/1.25 var(--label-face);
+  padding:.25rem .5rem;border:1px solid var(--rule);border-radius:0;
+  background:var(--panel-bg);color:var(--heading);text-transform:none;cursor:pointer;
+}
+.main .gauge-card .gear-set {margin:0 0 .2rem}
+.main .gauge-card .gear-row {grid-template-columns:2.25rem 1fr;--art-size:2.25rem;--art-gap:.45rem}
+.main .gauge-card .gear-row>.gear-weight {grid-column:1/-1;justify-self:start;font-size:.88rem}
+.main .gauge-card .gear-weight>span {display:none}
+.main .gauge-card .gear-icon {grid-row:1}
+.main .gauge-card .gear-row>strong {color:var(--link-ink);font-size:1.28rem}
+.main .gear-set:has(+ .procedure-facts) {margin-bottom:0}
+.main .item-facts .gear-weight,.main .item-panel .gear-weight {margin-block:.28rem}
+
+.main .item-line:has(>.gear-set)>:is(h3,h4,h5) {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+.main td .item-actions .action-label {display:none}
+.main .item-line>.gear-icon:only-child {grid-row:1}

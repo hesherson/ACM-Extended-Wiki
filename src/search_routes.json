@@ -1,5 +1,6 @@
 {
   "index.html#start-here": ["start here", "beginner", "new player", "first steps", "getting started", "start playing", "learn the basics", "where do I start", "how do I get started", "how to play", "new to acme", "first time", "beginner guide"],
+  "bleeding.html#hemorrhage-classes": ["tourniquet", "apply tourniquet", "remove tourniquet", "pressure bandage", "emergency trauma dressing", "etd"],
   "index.html#symptoms": ["symptoms", "find symptoms"],
   "index.html#quick-reference": ["procedures"],
   "ov_bleeding.html#start-cpr": ["cpr", "start cpr", "begin cpr", "do cpr", "perform cpr", "give cpr", "stop cpr", "pause cpr", "resume cpr", "switch cpr", "hand over cpr", "swap cpr", "cpr handoff", "cpr controls", "cpr steps", "cpr keybind", "chest compressions", "compressions", "resuscitation", "cardiopulmonary resuscitation", "no pulse", "heart stopped", "how to do compressions", "start chest compressions", "continue cpr", "cpr guide", "doing cpr", "cpr button", "cpr instructions", "cpr key", "cpr switch", "cardiac arrest", "cpr how to", "no heartbeat", "pulse stopped"],

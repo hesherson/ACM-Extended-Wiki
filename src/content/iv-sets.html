@@ -1,5 +1,6 @@
 <h1>IV sets</h1>
-<section class="sec"><div class="sec-head"><h2 id="y-set">Build and hang a Y set</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="y-set">Blood tubing</h2></div>
+<div data-equipment="ACME_YTubing" data-actions="Spike Y tubing"></div>
 <ol><li>At the <a href="access.html#gauge-selection">access site</a>, open <span class="game-action" data-no-glossary>Transfuse Fluids</span> and select the blood bag.</li>
 <li>Choose <span class="game-action" data-no-glossary>Spike Y tubing</span> and select saline for the flush reserve. Esc cancels setup.</li>
 <li>Open <span class="game-action" data-no-glossary>Prepared IV sets</span> and choose <span class="game-action" data-no-glossary>Hang Set</span>. The newest set is highlighted.</li>
@@ -9,6 +10,7 @@
 <a href="img/game/y-set.webp" class="shot-view" aria-label="Enlarge screenshot. Transfusion menu showing blood and saline on a Y set and the left arm selected."><img src="img/game/y-set.webp" width="1920" height="1080" alt="Transfusion menu showing blood and saline on a Y set and the left arm selected." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>The expanded blood bag shows the saline reserve below it and the Y line status at bottom left.</figcaption></figure>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd>Connects blood and a saline reserve so you can flush between units.</dd>
 <dt>Next unit</dt><dd><ul class="fact-list">
 <li>When the blood bag empties, select another unit and choose <span class="game-action" data-no-glossary>Add to Y tubing</span>.</li>
 <li>If the reserve is empty, select saline and choose <span class="game-action" data-no-glossary>Add Bag</span>.</li>
@@ -25,13 +27,19 @@
 
 <ul class="fact-list"><li>To recover an unused set, select <span class="game-action" data-no-glossary>Prepared IV sets</span> &gt; <span class="game-action" data-no-glossary>Dismantle Set</span> and confirm.</li> <li>This returns every component, including the warmer.</li> <li>Expired blood stays expired.</li></ul>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="hang-bag">Adjust flow and check warming</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="hang-bag">IV flow and warming</h2></div>
 <dl class="procedure-facts">
 <dt><span class="game-action" data-no-glossary>Hang Bag</span></dt><dd><ul class="fact-list"><li>Raises a running bag by hand.</li> <li>Hold up to two bags for one casualty.</li> <li>Press <kbd>RMB</kbd> or <kbd>Esc</kbd> to lower a bag.</li> <li>Starting treatment lowers the second bag.</li></ul></dd>
 <dt><span class="game-action" data-no-glossary>Hang IV Bag</span></dt><dd><ul class="fact-list"><li>Transfers a raised bag to the IV pole or 550 cord you aim at.</li> <li>A <a href="transport.html#carrier">Talon II</a> can carry its own pole.</li> <li>Keep cord anchors within 11.7 m of each other.</li></ul></dd>
 <dt><span class="game-action" data-no-glossary>Stage IV Bag</span></dt><dd><ul class="fact-list"><li>Leaves a spiked bag on a pole or cord.</li> <li>Fluid starts flowing when you connect the line.</li></ul></dd>
-<dt id="pressure-infuser"><span class="game-action" data-no-glossary>Pressure Infuse</span></dt><dd><ul class="fact-list"><li>Lets you pump the cuff around the bag to <a href="access.html#what-changes-actual-flow">increase flow</a> without raising it.</li> <li>Pump again as the bag empties.</li></ul></dd>
 </dl>
+<article class="item-entry" data-gear="ACME_PressureInfuser"><div class="item-line"><h3 id="pressure-infuser">Pressure Infuser Bag</h3>
+<div class="item-actions" data-no-glossary><b>Pressure Infuse</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Lets you pump the cuff around the bag to <a href="access.html#what-changes-actual-flow">increase flow</a> without raising it.</dd>
+<dt>Disadvantage</dt><dd>Pump again as the bag empties.</dd>
+<dt>Limit</dt><dd>Blood has a separate limit of 300 mL/min before site losses.</dd>
+</dl></article>
 <figure class="game-shot" data-build="B456" id="field-hospital">
 <a href="img/game/field-hospital-550-cord.png" class="shot-view" aria-label="Enlarge screenshot"><img src="img/game/field-hospital-550-cord.png" width="1920" height="1080" alt="Three IV lines connect a patient in the field hospital tent to bags on 550 cord." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Saline, blood and plasma hang from 550 cord above a patient on a Talon II.</figcaption></figure>
@@ -46,8 +54,13 @@
 <dt>Prepared set</dt><dd><span class="game-action" data-no-glossary>Add to Piggyback</span> uses the attached line.</dd>
 </dl>
 <p>The primary bag pauses until the secondary bag empties.</p>
-<h3 id="lifewarmer">LifeWarmer Quantum</h3>
-<ul class="fact-list"><li>On the bag, choose <span class="game-action" data-no-glossary>Add Fluid Warmer</span>.</li> <li>Green lights on the battery and controller confirm that the warmer is running.</li> <li>The warmer limits normal saline to 200 mL/min and plasma to 100 mL/min.</li></ul>
+<article class="item-entry" data-gear="ACME_BloodWarmer"><div class="item-line"><h3 id="lifewarmer">LifeWarmer Quantum</h3>
+<div class="item-actions" data-no-glossary><b>Add Fluid Warmer</b></div></div>
+<p>Green lights on the battery and controller confirm that the warmer is running.</p>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Warms fluid in the line to limit cooling during a transfusion.</dd>
+<dt>Limit</dt><dd>The warmer limits normal saline to 200 mL/min and plasma to 100 mL/min.</dd>
+</dl></article>
 <div class="shot-pair">
 <figure class="game-shot warmer-shot" data-build="B455">
 <a href="img/game/warmer-off.webp" class="shot-view" aria-label="Enlarge screenshot. LifeWarmer controller with both top lights dark."><img src="img/game/warmer-off.webp" width="1920" height="1080" alt="LifeWarmer controller with both top lights dark." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -59,7 +72,7 @@
 <a href="img/game/warmer-battery.webp" class="shot-view" aria-label="Enlarge screenshot. Battery clipped beside the IV bag on a pole."><img src="img/game/warmer-battery.webp" width="1920" height="1080" alt="Battery clipped beside the IV bag on a pole." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>LifeWarmer battery lights beside the bag.</figcaption></figure></div>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="line-snag">Move without pulling the line</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="line-snag">Line tension</h2></div>
 <ul class="fact-list"><li>If a stand warning appears, collect the bag before moving.</li> <li>Loading the casualty into a vehicle lowers the bag and leaves the IV in place.</li> <li>If the line snags, check what remains attached.</li></ul>
 <dl class="procedure-facts">
 <dt>Field IV</dt><dd>The outer set pulls free. The <a href="access.html#field-iv">secured catheter and saline lock</a> stay in place.</dd>

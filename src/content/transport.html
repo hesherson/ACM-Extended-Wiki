@@ -1,59 +1,124 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>SKED &amp; Talon II</h1><p class="lede">Load a casualty, lift together and choose a destination.</p><div class="rule"></div>
-<section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="load-casualty">Deploy and load a litter</h2></div>
-<ol class="fact-list"><li>Open <b>ACE self interaction &gt; ACME Functions &gt; Litters and Transport</b>.</li> <li>Choose <span class="game-action" data-no-glossary>Sling SKED Over Shoulder</span> or <span class="game-action" data-no-glossary>Unpack Talon II from Carry Bag</span>.</li></ol>
+<section class="sec"><div class="sec-head"><h2 id="load-casualty">Litters</h2></div>
+<p>Open <b>ACE self interaction &gt; ACME Functions &gt; Litters and Transport</b>.</p>
+<article class="item-entry" data-gear="ACME_SKED_Item"><div class="item-line"><h3 id="item-sked">SKED Rescue Stretcher</h3>
+<div class="item-actions" data-no-glossary><b>Lay Out SKED</b><b>Load Casualty</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Can be towed by one player without wheels.</dd>
+<dt>Disadvantage</dt><dd>The SKED does not fit the wheeled carrier.</dd>
+<dt>Limit</dt><dd>Wraps around one casualty for dragging or lifting.</dd>
+</dl></article>
+<article class="item-entry" data-gear="ACME_TestZone_Talon"><div class="item-line"><h3 id="item-talon">Talon II (folded)</h3>
+<div class="item-actions" data-no-glossary><b>Place Folded Talon II</b><b>Deploy Talon II</b><b>Load Casualty</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Supports a wheeled carrier and an IV pole.</dd>
+<dt>Disadvantage</dt><dd>The folded Talon II weighs more than the packed SKED.</dd>
+<dt>Limit</dt><dd>Unfolds into a rigid litter for one casualty.</dd>
+</dl></article>
 <!-- photos: litters talon -->
-<ol><li>Choose <span class="game-action" data-no-glossary>Lay Out SKED</span> or <span class="game-action" data-no-glossary>Place Folded Talon II</span>. Aim at the folded Talon and choose <span class="game-action" data-no-glossary>Deploy Talon II</span>.</li>
+<ul class="fact-list">
+<li>By default, awake casualties must lie down before loading.</li>
+<li>Keep the casualty within 3.5m of both you and the litter.</li>
 <li>Check the nearest casualty’s name on <span class="game-action" data-no-glossary>Load Casualty</span>. Selecting it loads them immediately.</li>
-<li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary>Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li></ol>
+<li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary>Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li>
+</ul>
 <!-- photos: load sked -->
-<p>If the wrong name appears, move the empty litter closer. A message flags a busy litter or a casualty out of reach.</p>
-
+<div data-equipment="ACME_SKEDCarryBag" data-actions="Sling SKED Over Shoulder|Stow SKED in Inventory"></div>
+<p>Carries a packed SKED over the shoulder so your backpack stays free.</p>
+<div data-equipment="ACME_TalonCarryBag" data-actions="Pack into Carry Bag|Unpack Talon II from Carry Bag"></div>
+<p>Both carry bags use the launcher slot.</p>
 <figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/sked.webp" class="shot-view" aria-label="Enlarge screenshot. Strapped casualty on a SKED viewed from the head end."><img src="img/game/sked.webp" width="1920" height="1080" alt="Strapped casualty on a SKED viewed from the head end." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Aim at the SKED for transport and the casualty for treatment.</figcaption></figure>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="drag-straps">Drag straps</h2></div>
-<ul class="fact-list"><li>Use <span class="game-action" data-no-glossary>Drag Behind You</span> on the casualty’s ACE interaction wheel.</li> <li>If the casualty has no armored vest, either of you must carry Drag Straps.</li></ul>
+<section class="sec"><div class="sec-head"><h2 id="drag-straps">Casualty drag</h2></div>
+<article class="item-entry" data-gear="ACME_DragStraps"><div class="item-line"><h3 id="item-drag-straps">Drag Straps</h3>
+<div class="item-actions" data-no-glossary><b>Drag Behind You</b><b>Let Go</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Align the casualty's chest over an empty, deployed SKED or Talon II while dragging to load them without a timer.</dd>
+<dt>Disadvantage</dt><dd>Movement breaks direct pressure.</dd>
+<dt>Limit</dt><dd><ul class="fact-list">
+<li>If the casualty has no armored vest, either of you must carry Drag Straps.</li>
+<li>You cannot start dragging a casualty during CPR or BVM ventilation.</li>
+</ul></dd>
+</dl>
+</article>
 <!-- photos: drag-straps -->
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/functions/fn_dragEquipment.sqf#L3">Drag equipment check</a></p>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="team-lift">Tow, lift and set down</h2></div>
-<div class="scroll" tabindex="0" role="region" aria-label="Move, First rescuer, Second rescuer"><table class="t"><thead><tr><th scope="col">Move</th><th scope="col">First rescuer</th><th scope="col">Second rescuer</th></tr></thead><tbody>
-<tr><th scope="row">Solo SKED tow</th><td>At the head, choose <span class="game-action" data-no-glossary>Grab Tow Handle</span>, then <span class="game-action" data-no-glossary>Release Tow Handle</span> to stop.</td><td>No partner is needed to tow a loaded SKED. You can also use ACE Carry.</td></tr>
-<tr><th scope="row">SKED side lift</th><td>Choose <span class="game-action" data-no-glossary>Lift Left Side (2 People)</span> or <span class="game-action" data-no-glossary>Lift Right Side (2 People)</span>.</td><td>Choose <span class="game-action" data-no-glossary>Join Lift</span> opposite your partner to lift together.</td></tr>
-<tr><th scope="row">SKED end carry</th><td>Aim at the handle and choose <span class="game-action" data-no-glossary>Grab Nearest Free Handle</span>.</td><td>Take the opposite handle.</td></tr>
-<tr><th scope="row">Talon II end carry</th><td>Choose <span class="game-action" data-no-glossary>Drag from Head</span>.</td><td>Choose <span class="game-action" data-no-glossary>Join Carry at Free End</span> opposite your partner.</td></tr>
-</tbody></table></div>
-<p>Grabbing an end handle stows your weapon.</p>
-<ul class="fact-list"><li>At the ready prompt, press LMB to lift.</li> <li>Adjust your end of the Talon with <b>Page Up</b> and <b>Page Down</b>.</li> <li>Press RMB to lower or release.</li> <li>Cancel a pending side lift under <b>Litter Team</b>.</li></ul>
+<section class="sec"><div class="sec-head"><h2 id="team-lift">Tow, lift and set down</h2></div>
+<article class="item-entry" data-gear="ACME_SKED_Open"><div class="item-line"><h3 id="item-sked-open">SKED (laid out)</h3>
+<div class="item-actions" data-no-glossary><b>Grab Tow Handle</b><b>Release Tow Handle</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>No partner is needed to tow a loaded SKED. You can also use ACE Carry.</dd>
+<dt>Limit</dt><dd>Staging the hoist slings disables the tow handle.</dd>
+<dt>SKED side lift</dt><dd><ol class="fact-list">
+<li>Choose <span class="game-action" data-no-glossary>Lift Left Side (2 People)</span> or <span class="game-action" data-no-glossary>Lift Right Side (2 People)</span>.</li>
+<li>Choose <span class="game-action" data-no-glossary>Join Lift</span> opposite your partner to lift together.</li>
+</ol></dd>
+<dt>SKED end carry</dt><dd><ol class="fact-list">
+<li>Aim at the handle and choose <span class="game-action" data-no-glossary>Grab Nearest Free Handle</span>.</li>
+<li>Take the opposite handle.</li>
+</ol></dd>
+</dl></article>
+<article class="item-entry" data-gear="ACME_Talon_Open"><div class="item-line"><h3 id="item-talon-open">Talon II (deployed)</h3>
+<div class="item-actions" data-no-glossary><b>Drag from Head</b><b>Drag from Feet</b><b>Join Carry at Free End</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Adjust your end of the Talon with <b>Page Up</b> and <b>Page Down</b>.</dd>
+<dt>Disadvantage</dt><dd>Grabbing an end handle stows your weapon.</dd>
+<dt>Second rescuer</dt><dd>Take the opposite handle.</dd>
+</dl></article>
+<ul class="fact-list"><li>At the ready prompt, press LMB to lift.</li> <li>Press RMB to lower or release.</li> <li>Cancel a pending side lift under <b>Litter Team</b>.</li></ul>
 <!-- photos: lift join -->
 
 <figure class="game-shot tow-shot" data-build="B451">
 <a href="img/game/tow.webp" class="shot-view" aria-label="Enlarge screenshot. The two straps of the SKED tow harness extend from the head end."><img src="img/game/tow.webp" width="1920" height="1080" alt="The two straps of the SKED tow harness extend from the head end." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Tow solo from the head end.</figcaption></figure>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="carrier">Park the wheeled carrier</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="carrier">Wheeled transport</h2></div>
+<article class="item-entry" data-gear="ACME_WheeledLitterCarrier"><div class="item-line"><h3 id="item-carrier">NAR Wheeled Litter Carrier</h3>
+<div class="item-actions" data-no-glossary><b>Mount Talon on Carrier</b><b>Wheel Carrier</b><b>Park and Brake</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd><ul class="fact-list">
+<li>Rolls a loaded litter so one player can move the casualty.</li>
+<li>Medics stand to treat a casualty on the carrier.</li>
+</ul></dd>
+<dt>Limit</dt><dd>Place the deployed Talon II within 2.5m of the parked, empty carrier.</dd>
+</dl>
 <ol class="fact-list">
-<li>Choose <span class="game-action" data-no-glossary>Mount Talon on Carrier</span>.
-<ul class="fact-list"><li>Medics stand to treat a casualty on the carrier.</li></ul></li>
-<li>At the head handles, select <span class="game-action" data-no-glossary>Wheel Carrier</span>.
-<ul class="fact-list"><li><b>Park to Access Litter</b> means someone is wheeling the carrier.</li></ul></li>
+<li>At the head handles, select <span class="game-action" data-no-glossary>Wheel Carrier</span>.</li>
+<li><b>Park to Access Litter</b> means someone is wheeling the carrier.</li>
 <li>At the head handles, select <span class="game-action" data-no-glossary>Park and Brake</span>.</li>
 <li>At the center of the carrier, select <span class="game-action" data-no-glossary>Release Clamps and Lift Talon</span>.</li>
-</ol>
+</ol></article>
 <!-- photos: carrier clamps -->
-<ul class="fact-list"><li><span class="game-action" data-no-glossary>Attach IV Pole</span> adds an adjustable pole.</li> <li>Check the <a href="iv-sets.html#line-snag">line before moving</a> and choose <span class="game-action" data-no-glossary>Detach IV Pole (Lowers Its Bags)</span> before <span class="game-action" data-no-glossary>Fold Talon II</span>.</li></ul>
-
+<article class="item-entry" data-gear="ACME_Talon_IVPole"><div class="item-line"><h3 id="item-iv-pole">NAR adjustable IV pole</h3>
+<div class="item-actions" data-no-glossary><b>Attach IV Pole</b><b>Adjust IV Pole Height</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Holds fluid bags on a Talon II during transport.</dd>
+<dt>Limit</dt><dd>Check the <a href="iv-sets.html#line-snag">line before moving</a> and choose <span class="game-action" data-no-glossary>Detach IV Pole (Lowers Its Bags)</span> before <span class="game-action" data-no-glossary>Fold Talon II</span>.</dd>
+</dl></article>
+<article class="item-entry" data-gear="ACME_WheelCase"><div class="item-line"><h3 id="item-carrier-case">NAR Wheeled Litter Carrier (transport case)</h3>
+<div class="item-actions" data-no-glossary><b>Unlatch and Open Case</b><b>Lift Folded Frame Out of Case</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Packs the carrier frame and both wheels for transport.</dd>
+<dt>Limit</dt><dd>Keep the frame less than 2.6m from the open case.</dd>
+</dl>
+<ol class="fact-list">
+<li><span class="game-action" data-no-glossary>Fit Left Wheel</span></li>
+<li><span class="game-action" data-no-glossary>Fit Right Wheel</span></li>
+<li><span class="game-action" data-no-glossary>Spread Frame and Lock Braces</span></li>
+</ol></article>
 <figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/carrier.webp" class="shot-view" aria-label="Enlarge screenshot. A Talon II litter secured on a wheeled carrier with the casualty strapped down."><img src="img/game/carrier.webp" width="1920" height="1080" alt="A Talon II litter secured on a wheeled carrier with the casualty strapped down." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Treat from the side or wheel from the head.</figcaption></figure>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="care-in-motion">Keep care going during a move</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="care-in-motion">Care in transit</h2></div>
 <ul class="fact-list"><li><b>ACME: Systems &gt; General &gt; Bag beside a moving litter</b> defaults to on.</li> <li>The BVM provider walks beside the head during wheeled moves, handle carries and team lifts.</li> <li>With this setting off, movement stops bagging.</li> <li>Stop bagging before another airway procedure.</li></ul>
 <ul class="fact-list"><li>Movement breaks direct pressure.</li> <li>Secure a cric tube before dragging or carrying.</li> <li>Recheck the wound and <a href="monitors.html">monitor</a> readings afterward.</li></ul>
-<p>To use the HPMK-I on an occupied SKED or Talon, choose <span class="game-action" data-no-glossary>Prep HPMK</span>, then <span class="game-action" data-no-glossary>Wrap in HPMK</span>.</p>
-<ul class="fact-list"><li>Use <span class="game-action" data-no-glossary>Partially Expose Chest</span> for access, then <span class="game-action" data-no-glossary>Cover Chest</span>.</li> <li><span class="game-action" data-no-glossary>Unwrap HPMK</span> restores full access.</li> <li><span class="game-action" data-no-glossary>Remove HPMK</span> retrieves the kit.</li> <li>TCCC card tape matches the medical menu triage color.</li></ul>
+<div data-equipment="ACME_HPMK" data-actions="Prep HPMK|Wrap in HPMK"></div>
+<p><a href="warming.html#hypothermia-amp-active-rewarming-hpmk">Warm with the HPMK-I</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="vehicle">Choose a seat, cot or cabin floor</h2></div>
 <ol><li>Choose <span class="game-action" data-no-glossary>Load into Vehicle or Move to Litter</span> on the occupied litter. On a field cot, use the casualty’s menu.</li>
@@ -68,6 +133,11 @@
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Field Manual</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">Transport changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/XEH_preInit.sqf">Litter settings and keys</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Moving BVM option</a></p>
 
 <section class="sec"><div class="sec-head"><h2 id="body-bag">Body bags</h2></div>
-<ul class="fact-list"><li>For a dead casualty, press <kbd>H</kbd> and select the torso &gt; <b>Advanced Treatments</b> &gt; <span class="game-action" data-no-glossary>Place body in black bodybag</span>.</li> <li>The action uses the bag color you carry.</li></ul>
+<p>For a dead casualty, press <kbd>H</kbd> and select the torso &gt; <b>Advanced Treatments</b>.</p>
+<div data-equipment="ACE_bodyBag ACE_bodyBag_blue ACE_bodyBag_white" data-actions="Place body in black bodybag|Place body in blue bodybag|Place body in white bodybag"></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>You recover the casualty’s tourniquets, pulse oximeters and pressure cuffs.</dd>
+<dt>Limit</dt><dd>Unload the casualty from the vehicle first.</dd>
+</dl>
 <!-- photos: body-bag -->
 </section>

@@ -1,6 +1,7 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Ventway Sparrow</h1>
 <!-- VENTWAY_TOUR -->
-<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><h2 id="start-and-reassess">Connect the Ventway</h2></div>
+<section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><h2 id="start-and-reassess">Ventilator setup</h2></div>
+<div data-equipment="ACME_Ventilator" data-actions="Connect Airway > Ventilator|Connect CPAP Mask"></div>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#ventilator-chart">Printable ventilator chart</a></p>
 <ol class="steps">
 <li>Select the casualty’s head and open <b>Advanced Treatments</b>.<ul class="fact-list"><li>Cancel the recovery position first.</li> <li>Choose <span class="game-action" data-no-glossary>Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway.</li></ul></li>
@@ -154,7 +155,7 @@
 <tr><th scope="row">I:E and rate</th><td>Both affect exhalation time. Longer exhalation can reduce gas trapping.</td></tr>
 <tr><th scope="row">Pressure limit</th><td>The limit cuts delivered volume when the breath would exceed it. The pressure alert only sounds a warning.</td></tr>
 </tbody></table></div>
-<h3 id="ventway-alarm-list">Check an alarm</h3>
+<h3 id="ventway-alarm-list">Ventilator alarms</h3>
 <p>Scroll to the bell and press <kbd>MMB</kbd> to read the <a href="troubleshooting.html#ventway-alarms">active alarms</a>.</p>
 <ul class="fact-list"><li>Silencing the alarm mutes the sound for 60 seconds by default.</li> <li>A new alarm turns the sound back on.</li></ul>
 <dl class="procedure-facts">
@@ -321,8 +322,9 @@
 <ul class="fact-list"><li><b>GAS TRAPPING</b> appears at 4 cmH₂O of auto PEEP.</li> <li>Extend exhalation with I:E or lower the rate.</li> <li>Recheck PIP, VTe and MV.</li></ul>
 <ul class="fact-list"><li>Emptying takes 1.8 seconds × effective compliance.</li> <li>Short exhalations add up to 0.9 cmH₂O/s, capped at 20 cmH₂O.</li> <li>Adequate exhalation clears 1.2 cmH₂O/s.</li></ul>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">11</span><span aria-hidden="true" class="legacy-anchor" id="battery-endurance-amp-power"></span><h2 id="battery-and-vehicle-power">Check oxygen and power</h2></div>
-<div class="reading-block"><p class="reading-label">Oxygen supply</p><ul class="fact-list"><li>Open <b>MENU &gt; VENT. PARAMS &gt; O2 ENRICHMENT</b> and choose <span class="game-action" data-no-glossary>ATTACH OXYGEN</span>.</li> <li>Wait for the M9 or D cylinder and remaining liters to appear, then set FiO₂.</li> <li>Higher FiO₂ and larger breaths consume oxygen faster.</li></ul><ul class="fact-list"><li>The cylinder carrier must stay within 5 m of the casualty or in the same vehicle.</li> <li>If the cylinder empties or the carrier leaves range, <b>O2 SUPPLY</b> can sound.</li> <li>The Ventway tries the casualty’s cylinder if ACE allows shared equipment.</li> <li>Without a usable source the device continues on room air at 21%.</li> <li>Choosing <span class="game-action" data-no-glossary>DISCONNECT OXYGEN</span> prevents automatic switching.</li></ul></div><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
+<section class="sec"><div class="sec-head"><span class="sec-num">11</span><span aria-hidden="true" class="legacy-anchor" id="battery-endurance-amp-power"></span><h2 id="battery-and-vehicle-power">Ventilator power and oxygen</h2></div>
+<div class="reading-block"><p class="reading-label">Oxygen supply</p>
+<div data-equipment="ACME_OxygenTank_255"></div><ul class="fact-list"><li>Open <b>MENU &gt; VENT. PARAMS &gt; O2 ENRICHMENT</b> and choose <span class="game-action" data-no-glossary>ATTACH OXYGEN</span>.</li> <li>Wait for the M9 or D cylinder and remaining liters to appear, then set FiO₂.</li> <li>Higher FiO₂ and larger breaths consume oxygen faster.</li></ul><ul class="fact-list"><li>The cylinder carrier must stay within 5 m of the casualty or in the same vehicle.</li> <li>If the cylinder empties or the carrier leaves range, <b>O2 SUPPLY</b> can sound.</li> <li>The Ventway tries the casualty’s cylinder if ACE allows shared equipment.</li> <li>Without a usable source the device continues on room air at 21%.</li> <li>Choosing <span class="game-action" data-no-glossary>DISCONNECT OXYGEN</span> prevents automatic switching.</li></ul></div><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th>Settings</th><th>Load</th><th>Runtime</th></tr></thead>
 <tbody>
 <tr><td>PEEP 5, RR 12, PIP 20</td><td class="mono">1.02x</td><td class="mono">54 min</td></tr>
@@ -330,7 +332,8 @@
 <tr><td>PEEP 15, RR 24, PIP 40</td><td class="mono">1.82x</td><td class="mono">30 min</td></tr>
 <tr><td>PEEP 20, RR 35, PIP 50</td><td class="mono">2.46x</td><td class="mono">22 min</td></tr>
 </tbody>
-</table></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
+</table></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p>
+<div data-equipment="ACME_VentBattery" data-actions="Replace Ventilator Battery"></div><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
 <img width="1200" height="1200" alt="Ventway Sparrow Robust" src="img/ventway_sparrow_robust_ca.png"/>
 <figcaption>Ventway Sparrow Robust with dial, display and circuit.</figcaption>
 </figure>

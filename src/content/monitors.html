@@ -42,9 +42,11 @@
 </div>
 <noscript>Enable JavaScript to explore both monitors.</noscript>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="connect">Place and connect a monitor</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="connect">Monitor setup</h2></div>
+<div data-equipment="ACME_TempusPro_Item" data-actions="Set Up Tempus Pro"></div>
+<div data-equipment="ACME_TempusLS_Item" data-actions="Set Up Tempus LS"></div>
 <p>Use the Pro to monitor and record readings. The LS can deliver shocks and pace without a paired Pro.</p>
-<ol class="fact-list"><li>With both of you outside vehicles, select the casualty’s torso and open <b>Advanced Treatments</b>.</li> <li>Under the device name, choose <span class="game-action" data-no-glossary>Set Up Tempus Pro</span> or <span class="game-action" data-no-glossary>Set Up Tempus LS</span>.</li></ol>
+<ol class="fact-list"><li>With both of you outside vehicles, select the casualty’s torso and open <b>Advanced Treatments</b>.</li></ol>
 <p>Setup assigns the device to the casualty without attaching sensors.</p>
 <!-- photos: tempus-pro tempus-ls -->
 <ol class="fact-list"><li>To place the unit yourself, use self interaction &gt; <b>ACME Functions &gt; Monitors and Devices</b> &gt; the device name &gt; <span class="game-action" data-no-glossary>Place</span>.</li> <li>Select the unit and choose <span class="game-action" data-no-glossary>Turn On</span>.</li></ol>
@@ -69,12 +71,13 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="field-mounts">Tempus field mounts</h2></div>
+<div data-equipment="ACME_TempusPro_Mount ACME_TempusLS_Mount" data-actions="Mount Monitor"></div>
 <ol class="fact-list"><li>Place the monitor within <b>2.5 m</b> of its matching field mount.</li> <li>Aim at the mount and open ACE interaction &gt; <span class="game-action" data-no-glossary>Mount Monitor</span>.</li> <li>Choose the numbered Tempus Pro or LS unit.</li></ol>
 <!-- photos: mount-pro mount-ls -->
 <p>If the list is empty, check that the device is deployed, close enough and free of another mount.</p>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_equipment/functions/fn_equipmentMountMenu.sqf#L5">Mount selection</a></p>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="tempus-pro">Read the Tempus Pro</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="tempus-pro">Tempus Pro</h2></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Display, What to check"><table class="t"><thead><tr><th scope="col">Display</th><th scope="col">What to check</th></tr></thead><tbody>
 <tr><th scope="row">HR / PR</th><td>HR comes from the ECG. The oximeter supplies PR when you select Pulse or no ECG leads are attached.</td></tr>
 <tr><th scope="row">SpO₂</th><td>A tourniquet on the right arm, a heart rate below 20 or systolic pressure below 80 mmHg can prevent a reading.</td></tr>
@@ -92,7 +95,7 @@
 <li>On the TC3 card, <span class="game-action" data-no-glossary>Update from patient</span> adds the name, tourniquets, treatments, drugs, fluids and times. Each limb accepts one timed TQ marker.</li>
 <li>On the 12 lead ECG screen, choose <span class="game-action" data-no-glossary>Start Record</span> to capture ten seconds. Use <span class="game-action" data-no-glossary>Previous Recording</span> to reopen the last strip.</li></ol>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="tempus-ls">Operate the Tempus LS</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="tempus-ls">Tempus LS</h2></div>
 <p>One medic controls the LS while others see the operator’s name. <b>Tactical</b> lowers volume and turns off the lamps.</p>
 <p>To <b>deliver a shock</b>, attach the LS pads, select the energy and charge.</p>
 <ul class="fact-list"><li>The charge lasts 20 seconds once ready.</li> <li>Stay within 3 m of the LS and within treatment range of the casualty.</li> <li>Keep the LS within 6 m of the casualty.</li></ul>
@@ -103,17 +106,34 @@
 <ul class="fact-list"><li>Check for <b>CAPTURE</b> or <b>NO CAPTURE</b>.</li> <li>At or above the set rate, On Demand shows <b>STANDBY</b>.</li> <li>Fix continues to show pacing spikes but cannot slow a faster rhythm.</li></ul>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="spot-checks">Cuff, pulse oximeter and thermometer</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="spot-checks">Spot checks</h2></div>
 <p>Press <kbd>H</kbd> and open <b>Examine</b>.</p>
 <dl class="procedure-facts">
 <dt>Pulse</dt><dd><p data-no-glossary>To check the carotid pulse, select the head &gt; <b translate="no">Examine</b> &gt; <span class="game-action" data-no-glossary>Feel Pulse</span>.</p></dd>
-<dt>Blood pressure</dt><dd><ol class="fact-list">
-<li>Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Attach Pressure Cuff</span>.</li>
-<li>Choose <span class="game-action" data-no-glossary>Measure Blood Pressure</span> on the same arm.</li>
-</ol></dd>
-<dt>Pulse and SpO₂</dt><dd>Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Place Pulse Oximeter</span>.</dd>
-<dt>Core temperature</dt><dd>Select the torso &gt; <span class="game-action" data-no-glossary>Measure Core Temperature</span>. The SureTemp thermometer gives a reading in about 8 seconds.</dd>
 </dl>
+<article class="item-entry" data-gear="ACME_PressureCuff"><div class="item-line"><h3 id="bp-cuff">Pressure Cuff</h3>
+<div class="item-actions" data-no-glossary><b>Attach Pressure Cuff</b><b>Measure Blood Pressure</b><b>Measure Blood Pressure (Stethoscope)</b><b>Remove Pressure Cuff</b></div></div>
+<p>Select an arm &gt; <b>Monitoring Equipment</b>.</p>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>The cuff works without a stethoscope.</dd>
+<dt>Disadvantage</dt><dd>Without a stethoscope, you can only estimate systolic pressure.</dd>
+<dt>Limit</dt><dd><ul class="fact-list"><li>Measure pressure on the arm with the cuff.</li> <li>A tourniquet on that arm or systolic pressure below 80 mmHg hides the pulse.</li></ul></dd></dl>
+</article>
+<article class="item-entry" data-gear="ACME_PulseOximeter"><div class="item-line"><h3 id="pulse-oximeter">Pulse Oximeter</h3>
+<div class="item-actions" data-no-glossary><b>Place Pulse Oximeter</b></div></div>
+<p>Select an arm &gt; <b>Monitoring Equipment</b>.</p>
+<dl class="procedure-facts"><dt>Advantage</dt><dd>Displays pulse rate and oxygen saturation on the selected limb.</dd>
+<dt>Disadvantage</dt><dd>The probe updates about every 3 seconds.</dd>
+<dt>Limit</dt><dd><ul class="fact-list"><li>An arm tourniquet blocks the reading.</li> <li>The probe needs a pulse of at least 30 BPM and systolic pressure of at least 80 mmHg.</li></ul></dd></dl>
+</article>
+<article class="item-entry" data-gear="ACME_Thermometer"><div class="item-line"><h3 id="thermometer">SureTemp Plus 690</h3>
+<div class="item-actions" data-no-glossary><b>Measure Core Temperature</b></div></div>
+<p>Select the torso for a core temperature reading in about 8 seconds.</p>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>The result appears in the medical log.</dd>
+<dt>Disadvantage</dt><dd>You must repeat the measurement to see a change.</dd>
+<dt>Limit</dt><dd>Keep the thermometer available for all 8 seconds.</dd></dl>
+</article>
 <!-- photos: limb torso -->
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="lifepak">LifePak and EMMA handoff</h2></div>

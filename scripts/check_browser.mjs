@@ -40,6 +40,8 @@ try {
       for (let i = 0; i < await summaries.count(); i++) {
         const summary = summaries.nth(i);
         await revealSection(summary);
+        // Let the fragment scroll run before independently centering this disclosure.
+        await page.evaluate(() => new Promise(r => requestAnimationFrame(r)));
         await summary.evaluate(el => {
           const stats = el.closest('.nerd-stats');
           if (stats) stats.open = true;
@@ -265,7 +267,7 @@ try {
     await revealSection(placement);
     assert(await placement.locator("td,th").evaluateAll(cells=>cells.every(el=>el.scrollWidth<=el.clientWidth+1)), "Tourniquet and coverage labels must fit");
     await page.goto(pathToFileURL(resolve(root,"docs/warming.html")).href);
-    assert.match(await page.locator("#hypothermia-amp-active-rewarming-hpmk").textContent(), /\bHPMK-I\b/);
+    assert.match(await page.locator(".sec:has(#hypothermia-amp-active-rewarming-hpmk) [data-gear~=ACME_HPMK]").textContent(), /\bHPMK-I\b/);
     assert.equal(await page.locator('section.sec:has(#hypothermia-amp-active-rewarming-hpmk) .game-action').filter({hasText:/^Prep HPMK$/}).count(),1,"Preserve the B456 action label");
     await page.goto(pathToFileURL(resolve(root,"docs/infusions.html")).href);
     const concentrations=await page.locator("[data-concentration-mg]").evaluateAll(cells=>cells.map(el=>({actual:+el.dataset.concentrationMg,text:el.textContent,title:el.title})));

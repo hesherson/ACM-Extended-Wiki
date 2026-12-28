@@ -4,7 +4,17 @@ import json
 from pathlib import Path
 import re
 
+from gear import VARIANTS, game_name
 from reading_layout import heading_marks, plain
+
+ITEM_NAMES = {game_name(key) for key in VARIANTS}
+
+
+def skill_name(text):
+    if text in ITEM_NAMES:
+        return f'<span translate="no">{escape(text)}</span>'
+    return escape(text)
+
 
 DIRECTORY = {
     'Assessment': ['menu', 'descriptors', 'obtunded', 'ov_intro'],
@@ -73,7 +83,7 @@ def library(current, pages, outlines):
                 if anchor in skills:
                     assert not is_parent, f'{slug}#{anchor}: group this section before adding skills'
                     children = ''.join(
-                        f'<a href="{prefix}#{topic}">{escape(title)}</a>' for topic, title in skills[anchor])
+                        f'<a href="{prefix}#{topic}">{skill_name(title)}</a>' for topic, title in skills[anchor])
                     headings.append(
                         f'<div class="skill-branch"><button type="button" aria-expanded="false" '
                         f'aria-labelledby="{key}" aria-controls="skills-{key}"></button>'

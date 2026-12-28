@@ -5,6 +5,17 @@
   if (new URLSearchParams(location.search).get('learn') === '1') {
     main.querySelectorAll('.lesson-nav').forEach(nav => { nav.hidden = false; });
   }
+  // Each bag or kit size has its own inventory image and weight.
+  main.addEventListener('change', event => {
+    const field = event.target;
+    if (!field.matches('.gear-variant')) return;
+    const row = field.closest('.gear-row');
+    const choice = field.selectedOptions[0];
+    row.dataset.key = choice.value;
+    row.querySelector('.gear-icon').src = choice.dataset.img;
+    const value = row.querySelector('.gear-weight bdi');
+    if (value) value.textContent = choice.dataset.weight;
+  });
   const desktop = matchMedia('(min-width: 820px)');
   const wide = matchMedia('(min-width: 1200px)');
   const menu = document.querySelector('.library');

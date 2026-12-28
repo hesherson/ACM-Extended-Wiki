@@ -1,31 +1,32 @@
 """Render the B456 inventory, detail viewer and shared search records."""
 from html import escape
-import json
 from pathlib import Path
 import re
+
+from gear import GROUPS, weight
 
 SRC = Path(__file__).parent
 
 
 # Give each category a recognizable mix of shapes without changing its reading order.
 FAN_ITEMS = {
-    "Airway": ("OPA", "iGel", "ACCUVAC", "Endotracheal Tube"),
-    "Assessment & monitors": ("Pressure Cuff", "Pulse Oximeter", "Tempus Pro", "SureTemp Plus 690"),
-    "Bleeding & dressings": ("CAT Tourniquet", "Combat Gauze", "Elastic Wrap", "XStat 30"),
-    "Blood & storage": ("Stored Whole Blood", "4U Blood Cooler", "Fresh Whole Blood", "Field Blood Transfusion Kit"),
-    "Breathing & oxygen": ("Bag Valve Mask", "Oxygen Tank", "Ventway Sparrow", "Nonrebreather Mask"),
+    "Airway": ("OPA", "i-gel", "ACCUVAC", "Endotracheal Tube"),
+    "Assessment & monitors": ("Pressure Cuff", "Pulse Oximeter", "Tempus Pro Monitor", "SureTemp Plus 690"),
+    "Bleeding & dressings": ("Tourniquet (CAT)", "Combat Gauze", "Elastic Wrap", "XStat 30"),
+    "Blood & storage": ("Stored Whole Blood", "Golden Hour CSWB-4U", "Fresh Whole Blood", "Field Blood Transfusion Kit"),
+    "Breathing & oxygen": ("Bag-Valve-Mask", "Oxygen Tank", "Ventway Sparrow Robust", "Non-Rebreather Mask"),
     "Burns, eyes & gloves": ("Silver Nylon Dressing", "Eye Shield", "Eye Washer", "Nitrile Gloves"),
-    "CBRN": ("CBRN Suit", "Chemical Detector", "Air Purifying Respirator", "CS Grenade"),
+    "CBRN": ("CBRN Suit (Blue)", "Chemical Detector", "APR (Black) [CSAT]", "CS Grenade"),
     "Chest injuries": ("NCD Kit", "Chest Seal", "Thoracostomy Kit", "Chest Tube Kit"),
-    "Fluids": ("Normal Saline", "Plasma", "PlasmaLyte-A", "Mannitol 20% Bag"),
-    "IV & IO access": ("18G IV Catheter", "BOA Band", "EZ IO", "FAST1 IO"),
-    "IV lines & equipment": ("IV Line", "Pressure Infuser", "LifeWarmer Quantum", "Y Blood Tubing"),
+    "Fluids": ("Normal Saline", "Plasma", "PlasmaLyte-A", "Mannitol 20% (500mL)"),
+    "IV & IO access": ("18g IV", "NAR BOA Constricting Band", "EZ-IO", "FAST1 IO"),
+    "IV lines & equipment": ("IV Line (Administration Set) (QTTS)", "Pressure Infuser Bag", "LifeWarmer Quantum", "Y-Type Blood Tubing Set (QTTS)"),
     "Medical chests & crates": ("Medical Chest (Full Stock)", "Basic Medical Supply Crate",
                                 "Medical Chest 08 (BLOOD)", "CBRN Supply Crate"),
     "Medication": ("Epinephrine Autoinjector", "Acetaminophen", "Amiodarone Vial", "Naloxone Nasal Spray"),
     "Other chest supplies": ("First Aid Kit", "Medikit", "Personal Aid Kit"),
     "Syringes": ("1 mL Drawn Syringe", "3 mL Drawn Syringe", "5 mL Drawn Syringe", "10 mL Drawn Syringe"),
-    "Transport": ("Drag Straps", "SKED Rescue Stretcher", "Talon II Carry Bag", "Body Bag"),
+    "Transport": ("Drag Straps", "SKED Rescue Stretcher", "NAR Talon® II 90C Bag", "Body Bag"),
 }
 
 
@@ -44,7 +45,13 @@ def name_key(label):
     return re.sub(r"\d+", lambda number: number[0].zfill(12), label.casefold())
 
 
+# Renaming inventory entries must not invalidate old links or comparison URLs.
+SAVED_ANCHORS = {i["title"]: i["anchor"] for group in GROUPS.values() for i in group if "anchor" in i}
+
+
 def anchor(title):
+    if title in SAVED_ANCHORS:
+        return SAVED_ANCHORS[title]
     return "item-" + re.sub("[^a-z0-9]+", "-", title.lower()).strip("-")
 
 
@@ -66,7 +73,7 @@ def source_options(sources):
             label = name.removesuffix(" Supply Crate")
         elif name.startswith("Eden"):
             group = "Eden"
-        elif name.startswith(("Zeus", "Mission", "Talon", "Blood Fridge")):
+        elif name.startswith(("Zeus", "Mission", "Talon", "Blood Fridge (Stocked)")):
             group = "Mission equipment"
         else:
             group = "Prepared items"
@@ -95,7 +102,7 @@ def item_row(item, sources, keys, titles, priority):
         if stock and stock not in sources:
             raise ValueError(f"Missing inventory: {stock}")
         options.append(
-            f'<option value="{escape(key)}" data-src="{escape(image)}" '
+            f'<option value="{escape(key)}" data-weight="{weight(key)}" data-src="{escape(image)}" '
             f'data-places="{escape("|".join(locations))}" data-stock="{escape(stock)}" '
             f'data-note="{escape(variant.get("note", ""))}">{escape(name)}</option>'
         )
@@ -121,7 +128,7 @@ def item_row(item, sources, keys, titles, priority):
     # with scripts disabled. Only the interactive version uses the variant picker.
     remaining = "".join(
         f'<li><img src="{v["image"]}" width="48" height="48" loading="lazy" alt="">'
-        f'<strong>{escape(v["name"])}</strong>'
+        f'<strong>{escape(v["name"])}</strong><bdi translate="no">{weight(v["key"])}</bdi>'
         f'<span>{escape(v.get("note", ""))}</span>'
         f'<span>{escape(", ".join(v["where"]))}</span></li>'
         for v in item["variants"][1:]
@@ -136,8 +143,10 @@ def item_row(item, sources, keys, titles, priority):
 <div class="item-inline">
 <div class="item-preview{visual}"><img src="{first['image']}" width="144" height="144" loading="lazy" alt="{escape(first['name'])}"></div>
 <div class="item-facts">
-<span class="item-name"{' hidden' if first['name'] == title else ''}>{escape(first['name'])}</span>
+<span class="item-name"{' hidden' if first['name'] == title or title == first['name'] + ' (ETD)'  else ''}>{escape(first['name'])}</span>
 <label class="item-picker" hidden><select class="item-variant" aria-label="Item variant">{"".join(options)}</select></label>
+<!-- gear-actions:{first["key"]} -->
+<div class="gear-weight"{" hidden" if not weight(first['key']) else ""}><span>Weight</span> <bdi dir="ltr" translate="no">{weight(first['key'])}</bdi></div>
 <p class="item-use">{escape(item['use'])}</p>
 <p class="item-note"{' hidden' if not first.get('note') else ''}>{escape(first.get('note',''))}</p>
 <div class="item-links">
@@ -165,7 +174,7 @@ def detail_panel(second=False):
 <div class="item-identity"><h2 id="{prefix}title"></h2>
 <span id="{prefix}name"></span>
 <label class="item-picker"><select id="{prefix}variant" aria-label="{'Second item' if second else 'Item'} variant"></select></label></div>
-<div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
+<div><div class="gear-weight" id="{prefix}weight" hidden><span>Weight</span> <bdi translate="no" dir="ltr"></bdi></div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
 <div class="item-links"><a id="{prefix}guide"></a><button type="button" id="{prefix}stock">View contents</button></div>
 <div><h3>Where to find it</h3><ul id="{prefix}places"></ul></div>
 <div id="{prefix}alternative" class="item-alternate"><h3>Alternative</h3><button type="button"></button><p></p></div>
@@ -173,7 +182,7 @@ def detail_panel(second=False):
 
 
 def build_catalog():
-    groups = json.loads((SRC / "items.json").read_text(encoding="utf-8"))
+    groups = GROUPS
     sources = {place for group in groups.values() for item in group
                for variant in item["variants"] for place in variant["where"]}
     titles = {item["title"] for group in groups.values() for item in group}

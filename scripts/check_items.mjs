@@ -232,7 +232,7 @@ try {
     assert.deepEqual(await expanded(),manual,'Clearing search restores the categories the reader opened');
     await checkOrder();
     for (const [term,title] of [
-      ['TXA','TXA Vial'],['TQ','CAT Tourniquet'],['CAT','CAT Tourniquet'],
+      ['TXA','TXA Vial'],['TQ','Tourniquet (CAT)'],['CAT','Tourniquet (CAT)'],
       ['blood bag','Stored Whole Blood'],['nasal airway','NPA'],['IV','IV Start Kit'],
       ['Narcan','Naloxone Nasal Spray'],['O negative 500 mL','Stored Whole Blood']
     ]) {
@@ -321,7 +321,7 @@ try {
     await page.goto(new URL('#item-pressure-bandage+item-emergency-trauma-dressing',url).href);
     await dialog.waitFor();
     assert.equal(await page.locator('#item-title').textContent(),'Pressure Bandage');
-    assert.equal(await page.locator('#item-other-title').textContent(),'Emergency Trauma Dressing');
+    assert.equal(await page.locator('#item-other-title').textContent(),'Emergency Trauma Dressing (ETD)');
     const firstCol = await page.locator('#item-purpose').boundingBox();
     const secondCol = await page.locator('#item-other-purpose').boundingBox();
     assert(firstCol.width > 100 && firstCol.x + firstCol.width < secondCol.x);

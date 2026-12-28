@@ -24,6 +24,7 @@ sys.dont_write_bytecode = True   # keep src/ free of __pycache__
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 from glossary_terms import TERMS
 from guide_facts import fact_list
+from gear import equipment, inventory_actions
 from option_browser import option_records, render_options
 from locale_build import write_languages
 from item_catalog import build_catalog
@@ -363,7 +364,8 @@ def format_actions(body):
     """Normalize older bracketed labels and grouped controls to plain action names."""
     def group(m):
         controls = re.sub(r'<b>\[?(.*?)\]?</b>', r'<span class="game-action" data-no-glossary>\1</span>', m[2])
-        return m[1] + controls + '</div>'
+        label = 'Actions:' if controls.count('class="game-action"') > 1 else 'Action:'
+        return m[1] + f'<span class="action-label">{label}</span>' + controls + '</div>'
     body = re.sub(r'(<div class="item-actions"[^>]*>)(.*?)</div>', group, body, flags=re.S)
     return re.sub(r'(<span class="game-action"[^>]*>)\[([^<]+)\]</span>', r'\1\2</span>', body)
 
@@ -667,7 +669,7 @@ def build():
         body = add_card_anchors(body)
         if slug == "medications":
             body = body.replace("<!-- MEDICATION_INDEX -->", medication_index(body))
-        body = group_sections(slug, body)
+        body = group_sections(slug, equipment(body))
         # The tour is a standalone opening section, outside the setup chapters.
         if slug == "ventilator":
             with open(os.path.join(SRC, "ventway", "panel.html"), encoding="utf-8-sig") as panel:
@@ -723,6 +725,7 @@ def build():
     # Resolve old guide bookmarks before paint, including offline and translated URLs.
     with open(os.path.join(SRC, "guide-redirects.json"), encoding="utf-8") as src:
         redirects = json.load(src)
+    bodies["items"] = inventory_actions(bodies)
     outlines = {slug: sidebar_outline(body) for slug, body in bodies.items()}
     for slug, fname, title, group in PAGES:
         if slug not in bodies:

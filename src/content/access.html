@@ -1,11 +1,11 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>IV and IO access</h1><p class="lede">A lower gauge number means a wider catheter. Wider IVs allow faster flow but require a more precise puncture.</p><div class="rule"></div>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#access-chart">Printable IV / IO chart</a></p>
-<section class="sec"><div class="sec-head"><h2 id="gauge-selection">Choose an IV size</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="gauge-selection">IV sizes</h2></div>
 <p><b>14G</b> allows the fastest flow. <b>20G</b> gives you the largest target for insertion.</p>
-<div class="gauge-choice-grid"><article class="quick-card gauge-card"><span class="gauge-number">14G</span><p>375 mL/min</p><p>0.65× target radius</p></article>
-<article class="quick-card gauge-card"><span class="gauge-number">16G</span><p>250 mL/min</p><p>0.85× target radius</p></article>
-<article class="quick-card gauge-card"><span class="gauge-number">18G</span><p>137.5 mL/min</p><p>1.15× target radius</p></article>
-<article class="quick-card gauge-card"><span class="gauge-number">20G</span><p>87.5 mL/min</p><p>1.35× target radius</p></article></div>
+<div class="gauge-choice-grid"><article class="quick-card gauge-card"><div data-equipment="ACME_IV_14g"></div><p>375 mL/min</p><p>0.65× target radius</p></article>
+<article class="quick-card gauge-card"><div data-equipment="ACME_IV_16g"></div><p>250 mL/min</p><p>0.85× target radius</p></article>
+<article class="quick-card gauge-card"><div data-equipment="ACME_IV_18g"></div><p>137.5 mL/min</p><p>1.15× target radius</p></article>
+<article class="quick-card gauge-card"><div data-equipment="ACME_IV_20g"></div><p>87.5 mL/min</p><p>1.35× target radius</p></article></div>
 <p>The target radius sets how far the tip can land from the center of the vein. It changes with <a href="#pressure-and-site-difficulty">site and blood pressure</a>.</p>
 <h3 id="access-gauge">IV and IO flow rates</h3>
 <ul class="fact-list"><li>The rates above assume an open IV before fluid, clamp and pressure effects.</li> <li><a href="#io-access">Intraosseous (IO) access</a> uses a fixed size.</li> <li>FAST1 allows <b>162.5 mL/min</b> and EZ-IO allows <b>137.5 mL/min</b> by default.</li></ul>
@@ -29,7 +29,7 @@
 </div>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf">Flow rules</a></p>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="pressure-and-site-difficulty">Choose a site</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="pressure-and-site-difficulty">IV sites</h2></div>
 <div class="access-flow"><div class="flow-stage"><h3 id="access-priority">Choose IV or IO</h3><p>Choose a <a href="#iv-catheter-slideshow">limb IV</a> or the <a href="#ej-access">external jugular (EJ)</a>. <a href="#io-access">FAST1 and EZ-IO</a> bypass the vein but cause pain.</p></div>
 <div class="flow-stage"><h3 id="access-route">Check the route</h3><p>Check for a band or tourniquet. Confirm the route on the <a href="medications.html">medication card</a> before a push.</p></div>
 <div class="flow-stage"><h3 id="access-vein">Avoid previous punctures</h3><ul class="fact-list"><li>After a miss or removal, place the next IV higher on the limb to avoid leaks.</li> <li>A puncture near the clavicle can affect higher sites on that side of the neck.</li></ul></div>
@@ -50,7 +50,8 @@
 </dl></article>
 <details class="dd" data-extra-stats><summary>Blood pressure and placement difficulty</summary><div class="dd-body"><ul class="fact-list"><li>Systolic pressure (55 to 105 mmHg) and MAP (40 to 80 mmHg) each score 0 to 1.</li> <li>The weighted score (45% systolic, 55% MAP) rises to the power 1.6 before band, site and gauge adjustments.</li></ul></div></details>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="iv-catheter-slideshow">Place a peripheral IV</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="iv-catheter-slideshow">Peripheral IV</h2></div>
+<div data-equipment="ACME_IVStartKit_14g"></div>
 <ul class="fact-list"><li>The <b>IV Start Kit</b> opens automatically when you use the first item from it.</li> <li>Each kit holds two catheters of the marked gauge, a BOA band, alcohol pad, Tegaderm, saline lock, extension set and 10 mL flush.</li></ul>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Establish IV</b></div>
@@ -60,12 +61,12 @@
 <li>With an empty hand, hold <kbd>LMB</kbd> to feel for the vein.</li>
 <li>Pick up an alcohol pad and hold <kbd>LMB</kbd> to wipe the site at least three times.</li>
 </ol>
+</article>
+<article class="item-entry" data-gear="ACME_NARBOA"><div class="item-line"><h3 id="boa-band">NAR BOA Constricting Band</h3></div>
 <dl class="procedure-facts">
-<dt>Band effect</dt><dd><ul class="fact-list">
-<li>Veins are easiest to feel at the band and less so below it.</li>
-<li>The band has no effect above it.</li>
-<li>Low blood pressure narrows veins and weakens the effect.</li>
-</ul></dd>
+<dt>Advantage</dt><dd>Veins are easiest to feel at the band and less so below it.</dd>
+<dt>Disadvantage</dt><dd>Low blood pressure narrows veins and weakens the effect.</dd>
+<dt>Limit</dt><dd>The band has no effect above it.</dd>
 </dl></article>
 <figure class="game-shot tray-shot" data-build="B451">
 <a href="img/game/iv-tray.webp" class="shot-view" aria-label="Enlarge screenshot. IV window with the band on the upper arm, the catheter at the vein and supplies on the right."><img src="img/game/iv-tray.webp" width="1920" height="1080" alt="IV window with the band on the upper arm, the catheter at the vein and supplies on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -90,6 +91,7 @@
 <figcaption><p class="step-count">18G catheter · 6 / 6</p><h3 id="iv-step-14">Remove the band</h3><p class="iv-control"><kbd>RMB</kbd> On the band</p><p>Removing the band restores flow. Skip this step if you placed the IV without a band.</p></figcaption></figure></div><div aria-hidden="true" class="slideshow-progress"><span class="slideshow-progress-fill" data-slide-progress=""></span></div></div>
 
 <article class="item-entry"><div class="item-line"><h3 id="verify-iv">Finish the line</h3></div>
+<div data-equipment="ACME_SalineLock ACME_IVExtension ACME_SalineFlush_10 ACME_Tegaderm"></div>
 <p>Attach a saline lock or IV extension set to the hub. Use the 10 mL saline flush to check for blood return.</p>
 <dl class="procedure-facts">
 <dt>Blood return</dt><dd><ol class="fact-list">
@@ -104,7 +106,7 @@
 </dl></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">IV access and tubing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameClick.sqf">Mouse controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameScroll.sqf">Threading</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Connection and flush checks</a></p>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="ej-access">Place an external jugular IV</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="ej-access">External jugular IV</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Establish EJ IV</b></div>
 <ol class="fact-list"><li>Select the head while the casualty is unconscious or prone.</li> <li>Feel for the vein on either side of the neck and watch it move with breathing.</li> <li>Wipe the site, use the <a href="#iv-catheter-slideshow">limb IV controls</a> and <a href="#verify-iv">check blood return</a>.</li></ol>
@@ -113,10 +115,8 @@
 <li>The EJ accepts a 14G and stays open under a limb tourniquet.</li>
 <li>It can be easier to feel than a collapsed limb vein.</li>
 </ul></dd>
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>Low pressure still makes the vein harder to feel.</li>
-<li>The neck has no band option.</li>
-</ul></dd>
+<dt>Disadvantage</dt><dd>Low pressure still makes the vein harder to feel.</dd>
+<dt>Limit</dt><dd>The neck has no band option.</dd>
 </dl></article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="field-iv">Field IV and saline lock</h2></div>
@@ -141,24 +141,25 @@
 </dl></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Field IV</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_lineTension.sqf">Line tension</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivLinePulled.sqf">Access after a pull</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivLineSnap.sqf">Disconnect</a></p>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="io-access">Place an IO</h2></div>
-<article class="item-entry"><div class="item-line"><h3 id="item-ez-io">EZ-IO</h3>
+<section class="sec"><div class="sec-head"><h2 id="io-access">Intraosseous access</h2></div>
+<article class="item-entry" data-gear="ACME_IO_EZ"><div class="item-line"><h3 id="item-ez-io">EZ-IO</h3>
 <div class="item-actions" data-no-glossary><b>Insert EZ-IO (Humeral Head)</b><b>Insert EZ-IO (Tibial Tuberosity)</b></div></div>
 <p>Select an arm for the humeral head or a leg for the tibial tuberosity. Drilling takes about 3 seconds.</p>
 <!-- photos: arm-access leg-access -->
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>A limb tourniquet blocks tibial flow but leaves humeral flow open.</li>
-<li>An AAJT-S blocks both on the affected limb.</li>
-</ul></dd>
+<dt>Advantage</dt><dd>Provides access through the upper arm or shin at 137.5 mL/min before modifiers.</dd>
+<dt>Disadvantage</dt><dd>A limb tourniquet blocks tibial flow but leaves humeral flow open.</dd>
+<dt>Limit</dt><dd>An AAJT-S blocks both on the affected limb.</dd>
 </dl></article>
-<article class="item-entry"><div class="item-line"><h3 id="item-fast1">FAST1</h3>
+<article class="item-entry" data-gear="ACME_IO_FAST"><div class="item-line"><h3 id="item-fast1">FAST1 IO</h3>
 <div class="item-actions" data-no-glossary><b>Insert FAST1 IO</b></div></div>
-<ul class="fact-list"><li>Select the torso and allow up to 3 seconds for sternal placement.</li> <li>FAST1 flows faster than EZ-IO and stays open under a limb tourniquet.</li></ul>
+<p>Select the torso and allow up to 3 seconds for sternal placement.</p>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd>FAST1 flows faster than EZ-IO and stays open under a limb tourniquet.</dd>
+<dt>Disadvantage</dt><dd>Insertion causes at least moderate pain by default.</dd>
 <dt>Limit</dt><dd>Only one sternal site is available.</dd>
 </dl></article>
 <article class="item-entry"><div class="item-line"><h3 id="item-io-pain">IO pain</h3></div>
-<ul class="fact-list"><li>Both devices bypass damaged veins and avoid IV leaks.</li> <li>Insertion causes at least moderate pain by default.</li> <li>Fluid or medication through an IO raises pain to maximum.</li> <li>If awake on first delivery, the casualty can pass out for 3 seconds.</li> <li>This can happen once per IO.</li></ul></article>
+<ul class="fact-list"><li>Both devices bypass damaged veins and avoid IV leaks.</li> <li>Fluid or medication through an IO raises pain to maximum.</li> <li>If awake on first delivery, the casualty can pass out for 3 seconds.</li> <li>This can happen once per IO.</li></ul></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/ACE_Medical_Treatment_Actions.hpp">IO actions</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp">FAST1 timing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ioPainResponse.sqf">IO pain and loss of consciousness</a></p>
 </section>

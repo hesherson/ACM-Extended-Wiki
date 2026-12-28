@@ -1,10 +1,10 @@
 {
   "Bleeding & dressings": [
     {
-      "title": "CAT Tourniquet",
+      "title": "Tourniquet (CAT)",
       "use": "Stops bleeding below the tourniquet on an arm or leg.",
       "guide": "bleeding.html#item-limb-tourniquet",
-      "tags": "limb TQ CAT",
+      "tags": "limb TQ CAT CAT Tourniquet",
       "variants": [
         {
           "key": "ACE_tourniquet",
@@ -22,7 +22,8 @@
           ]
         }
       ],
-      "guideTitle": "Limb tourniquet placement"
+      "guideTitle": "Limb tourniquet placement",
+      "anchor": "item-cat-tourniquet"
     },
     {
       "title": "Pressure Bandage",
@@ -44,16 +45,16 @@
         }
       ],
       "alternative": {
-        "title": "Emergency Trauma Dressing",
+        "title": "Emergency Trauma Dressing (ETD)",
         "difference": "Covers several wounds on a teammate. You cannot apply it to yourself."
       },
       "guideTitle": "Pressure bandage placement"
     },
     {
-      "title": "Emergency Trauma Dressing",
+      "title": "Emergency Trauma Dressing (ETD)",
       "use": "Covers several wounds on a teammate. Large wounds are less likely to reopen.",
       "guide": "bleeding.html#item-trauma-dressing",
-      "tags": "ETD",
+      "tags": "ETD Emergency Trauma Dressing ETD",
       "variants": [
         {
           "key": "ACME_EmergencyTraumaDressing",
@@ -73,7 +74,8 @@
         "title": "Pressure Bandage",
         "difference": "Works on yourself. A large wound may need several bandages."
       },
-      "guideTitle": "Trauma dressing placement"
+      "guideTitle": "Trauma dressing placement",
+      "anchor": "item-emergency-trauma-dressing"
     },
     {
       "title": "Elastic Wrap",
@@ -147,10 +149,10 @@
       "guideTitle": "XStat placement"
     },
     {
-      "title": "AAJT-S",
+      "title": "NAR AAJT-S",
       "use": "Stops groin or armpit bleeding and blocks IV and IO flow in the affected limb.",
       "guide": "bleeding.html#item-aajt-s",
-      "tags": "abdominal aortic junctional tourniquet",
+      "tags": "abdominal aortic junctional tourniquet AAJT-S",
       "variants": [
         {
           "key": "ACME_AAJT_S",
@@ -166,7 +168,8 @@
         "title": "Combat Gauze",
         "difference": "Packs one groin or armpit wound and needs a dressing."
       },
-      "guideTitle": "AAJT-S placement"
+      "guideTitle": "AAJT-S placement",
+      "anchor": "item-aajt-s"
     },
     {
       "title": "Surgical Kit",
@@ -309,10 +312,10 @@
       "guideTitle": "NPA placement"
     },
     {
-      "title": "iGel",
+      "title": "i-gel",
       "use": "Keeps the airway open even with severe collapse and accepts a BVM.",
       "guide": "airway.html#i-gel",
-      "tags": "igel supraglottic i gel",
+      "tags": "igel supraglottic i gel iGel",
       "variants": [
         {
           "key": "ACME_IGel",
@@ -331,10 +334,11 @@
         "title": "Endotracheal Tube",
         "difference": "Requires intubation and a cuff seal."
       },
-      "guideTitle": "iGel placement"
+      "guideTitle": "iGel placement",
+      "anchor": "item-igel"
     },
     {
-      "title": "Disposable Suction Bag",
+      "title": "Emergency Disposable Suction Bag",
       "use": "Clears blood or vomit from the mouth for one use.",
       "guide": "airway.html#suction-bag",
       "variants": [
@@ -352,12 +356,13 @@
           ]
         }
       ],
-      "tags": "manual suction",
+      "tags": "manual suction Disposable Suction Bag",
       "alternative": {
         "title": "ACCUVAC",
         "difference": "Supports continuous suction while you intubate."
       },
-      "guideTitle": "Manual suction"
+      "guideTitle": "Manual suction",
+      "anchor": "item-disposable-suction-bag"
     },
     {
       "title": "ACCUVAC",
@@ -380,7 +385,7 @@
       ],
       "tags": "electric suction",
       "alternative": {
-        "title": "Disposable Suction Bag",
+        "title": "Emergency Disposable Suction Bag",
         "difference": "Clears the mouth once. It cannot provide continuous suction."
       },
       "guideTitle": "Continuous suction"
@@ -423,7 +428,7 @@
         }
       ],
       "alternative": {
-        "title": "iGel",
+        "title": "i-gel",
         "difference": "Supports ventilation without placing a tube in the trachea."
       },
       "guideTitle": "Intubation"
@@ -483,16 +488,16 @@
         }
       ],
       "alternative": {
-        "title": "Ventway Sparrow",
+        "title": "Ventway Sparrow Robust",
         "difference": "Provides automatic breaths after you connect a compatible airway."
       },
       "guideTitle": "BVM controls"
     },
     {
-      "title": "Bag Valve Mask",
+      "title": "Bag-Valve-Mask",
       "use": "Provides manual breaths in missions that still issue the original mask.",
       "guide": "breathing.html#bvm-controls",
-      "tags": "BVM",
+      "tags": "BVM Bag Valve Mask",
       "variants": [
         {
           "key": "ACME_BVM",
@@ -507,13 +512,14 @@
         "title": "Pocket BVM",
         "difference": "Opens from its case before the first breath."
       },
-      "guideTitle": "BVM controls"
+      "guideTitle": "BVM controls",
+      "anchor": "item-bag-valve-mask"
     },
     {
-      "title": "Nonrebreather Mask",
+      "title": "Non-Rebreather Mask",
       "use": "Supplies oxygen from a tank while the casualty breathes on their own.",
       "guide": "breathing.html#nrb-mask",
-      "tags": "NRB",
+      "tags": "NRB Nonrebreather Mask",
       "variants": [
         {
           "key": "ACME_NRBMask",
@@ -527,7 +533,8 @@
           ]
         }
       ],
-      "guideTitle": "Oxygen mask setup"
+      "guideTitle": "Oxygen mask setup",
+      "anchor": "item-nonrebreather-mask"
     },
     {
       "title": "Oxygen Tank",
@@ -589,10 +596,10 @@
       "guideTitle": "Oxygen connections"
     },
     {
-      "title": "Ventway Sparrow",
+      "title": "Ventway Sparrow Robust",
       "use": "Delivers automatic breaths or assists the casualty’s own breathing.",
       "guide": "ventilator.html#ventway-tour",
-      "tags": "ventilator robust",
+      "tags": "ventilator robust Ventway Sparrow",
       "variants": [
         {
           "key": "ACME_Ventilator",
@@ -611,10 +618,11 @@
         "title": "Pocket BVM",
         "difference": "Requires a manual squeeze for every breath."
       },
-      "guideTitle": "Ventway tour"
+      "guideTitle": "Ventway tour",
+      "anchor": "item-ventway-sparrow"
     },
     {
-      "title": "Ventway Battery",
+      "title": "Ventway Sparrow Battery",
       "use": "Powers the ventilator away from vehicle power.",
       "guide": "ventilator.html#battery-and-vehicle-power",
       "variants": [
@@ -627,10 +635,12 @@
           ]
         }
       ],
-      "guideTitle": "Battery and vehicle power"
+      "guideTitle": "Battery and vehicle power",
+      "tags": "Ventway Battery",
+      "anchor": "item-ventway-battery"
     },
     {
-      "title": "Ventway Mixer & Circuit",
+      "title": "Ventway Sparrow Robust, FiO2 Mixer, Patient Circuit",
       "use": "The mixer blends air and oxygen. The circuit carries breaths to the casualty.",
       "guide": "ventilator.html#start-and-reassess",
       "variants": [
@@ -643,7 +653,9 @@
           ]
         }
       ],
-      "guideTitle": "Ventway connections"
+      "guideTitle": "Ventway connections",
+      "tags": "Ventway Mixer & Circuit",
+      "anchor": "item-ventway-mixer-circuit"
     }
   ],
   "Chest injuries": [
@@ -848,10 +860,10 @@
       "guideTitle": "Capnography readings"
     },
     {
-      "title": "AED",
+      "title": "Automated External Defibrillator",
       "use": "Analyzes the heart rhythm and prompts a shock when appropriate.",
       "guide": "monitors.html#lifepak",
-      "tags": "automated external defibrillator",
+      "tags": "automated external defibrillator AED",
       "variants": [
         {
           "key": "ACME_AED",
@@ -866,13 +878,14 @@
         }
       ],
       "alternative": {
-        "title": "Tempus LS",
+        "title": "Tempus LS Defibrillator",
         "difference": "Provides AED analysis plus manual shock and pacing controls."
       },
-      "guideTitle": "AED controls"
+      "guideTitle": "AED controls",
+      "anchor": "item-aed"
     },
     {
-      "title": "Tempus Pro",
+      "title": "Tempus Pro Monitor",
       "use": "Displays vital signs and waveforms from connected sensors.",
       "guide": "monitors.html#tempus-tour",
       "variants": [
@@ -888,10 +901,12 @@
           ]
         }
       ],
-      "guideTitle": "Tempus tour"
+      "guideTitle": "Tempus tour",
+      "tags": "Tempus Pro",
+      "anchor": "item-tempus-pro"
     },
     {
-      "title": "Tempus Pro Mount",
+      "title": "Tempus Pro Field Mount",
       "use": "Holds a Tempus Pro placed within 2.5 m.",
       "guide": "monitors.html#field-mounts",
       "variants": [
@@ -904,10 +919,12 @@
           ]
         }
       ],
-      "guideTitle": "Field mounts"
+      "guideTitle": "Field mounts",
+      "tags": "Tempus Pro Mount",
+      "anchor": "item-tempus-pro-mount"
     },
     {
-      "title": "Tempus LS",
+      "title": "Tempus LS Defibrillator",
       "use": "Delivers shocks, synchronized cardioversion and pacing.",
       "guide": "monitors.html#tempus-ls",
       "variants": [
@@ -924,13 +941,15 @@
         }
       ],
       "alternative": {
-        "title": "AED",
+        "title": "Automated External Defibrillator",
         "difference": "Provides guided shocks. Use the LS for manual pacing."
       },
-      "guideTitle": "Tempus LS controls"
+      "guideTitle": "Tempus LS controls",
+      "tags": "Tempus LS",
+      "anchor": "item-tempus-ls"
     },
     {
-      "title": "Tempus LS Mount",
+      "title": "Tempus LS Field Mount",
       "use": "Holds a Tempus LS placed within 2.5 m.",
       "guide": "monitors.html#field-mounts",
       "variants": [
@@ -943,7 +962,9 @@
           ]
         }
       ],
-      "guideTitle": "Field mounts"
+      "guideTitle": "Field mounts",
+      "tags": "Tempus LS Mount",
+      "anchor": "item-tempus-ls-mount"
     }
   ],
   "IV & IO access": [
@@ -1009,10 +1030,10 @@
       "guideTitle": "IV placement"
     },
     {
-      "title": "14G IV Catheter",
+      "title": "14g IV",
       "use": "Flows at 375 mL/min before modifiers. The largest catheter needs the most precise placement.",
       "guide": "access.html#gauge-selection",
-      "tags": "cannula gauge",
+      "tags": "cannula gauge 14G IV Catheter",
       "variants": [
         {
           "key": "ACME_IV_14g",
@@ -1029,16 +1050,17 @@
         }
       ],
       "alternative": {
-        "title": "16G IV Catheter",
+        "title": "16g IV",
         "difference": "Easier to place, with a lower maximum flow."
       },
-      "guideTitle": "IV sizes and flow"
+      "guideTitle": "IV sizes and flow",
+      "anchor": "item-14g-iv-catheter"
     },
     {
-      "title": "16G IV Catheter",
+      "title": "16g IV",
       "use": "Flows at 250 mL/min before modifiers. Easier to place than a 14G.",
       "guide": "access.html#gauge-selection",
-      "tags": "cannula gauge",
+      "tags": "cannula gauge 16G IV Catheter",
       "variants": [
         {
           "key": "ACME_IV_16g",
@@ -1055,16 +1077,17 @@
         }
       ],
       "alternative": {
-        "title": "14G IV Catheter",
+        "title": "14g IV",
         "difference": "Allows faster flow but needs more precise placement."
       },
-      "guideTitle": "IV sizes and flow"
+      "guideTitle": "IV sizes and flow",
+      "anchor": "item-16g-iv-catheter"
     },
     {
-      "title": "18G IV Catheter",
+      "title": "18g IV",
       "use": "Flows at 137.5 mL/min before modifiers. Easier to place than a 16G.",
       "guide": "access.html#gauge-selection",
-      "tags": "cannula gauge",
+      "tags": "cannula gauge 18G IV Catheter",
       "variants": [
         {
           "key": "ACME_IV_18g",
@@ -1080,16 +1103,17 @@
         }
       ],
       "alternative": {
-        "title": "20G IV Catheter",
+        "title": "20g IV",
         "difference": "Easier to place when a slower flow is acceptable."
       },
-      "guideTitle": "IV sizes and flow"
+      "guideTitle": "IV sizes and flow",
+      "anchor": "item-18g-iv-catheter"
     },
     {
-      "title": "20G IV Catheter",
+      "title": "20g IV",
       "use": "Flows at 87.5 mL/min before modifiers. The smallest catheter allows the most room for error.",
       "guide": "access.html#gauge-selection",
-      "tags": "cannula gauge",
+      "tags": "cannula gauge 20G IV Catheter",
       "variants": [
         {
           "key": "ACME_IV_20g",
@@ -1105,13 +1129,14 @@
         }
       ],
       "alternative": {
-        "title": "18G IV Catheter",
+        "title": "18g IV",
         "difference": "Allows faster flow but needs more precise placement."
       },
-      "guideTitle": "IV sizes and flow"
+      "guideTitle": "IV sizes and flow",
+      "anchor": "item-20g-iv-catheter"
     },
     {
-      "title": "BOA Band",
+      "title": "NAR BOA Constricting Band",
       "use": "Fills the veins below the band to make IV placement easier.",
       "guide": "access.html#iv-catheter-slideshow",
       "variants": [
@@ -1125,7 +1150,9 @@
           ]
         }
       ],
-      "guideTitle": "IV placement"
+      "guideTitle": "IV placement",
+      "tags": "BOA Band",
+      "anchor": "item-boa-band"
     },
     {
       "title": "Alcohol Prep Pad",
@@ -1193,7 +1220,7 @@
       "guideTitle": "IV connection and flush"
     },
     {
-      "title": "Tegaderm",
+      "title": "Tegaderm (Transparent IV Dressing)",
       "use": "Secures the IV catheter with a clear adhesive dressing.",
       "guide": "access.html#verify-iv",
       "variants": [
@@ -1207,10 +1234,12 @@
           ]
         }
       ],
-      "guideTitle": "IV connection and flush"
+      "guideTitle": "IV connection and flush",
+      "tags": "Tegaderm",
+      "anchor": "item-tegaderm"
     },
     {
-      "title": "Saline Flush",
+      "title": "Saline Flush (10ml)",
       "use": "Checks the line for blood return and clears medication left after a push.",
       "guide": "access.html#verify-iv",
       "variants": [
@@ -1227,13 +1256,15 @@
           ]
         }
       ],
-      "guideTitle": "IV connection and flush"
+      "guideTitle": "IV connection and flush",
+      "tags": "Saline Flush",
+      "anchor": "item-saline-flush"
     },
     {
-      "title": "EZ IO",
+      "title": "EZ-IO",
       "use": "Provides access through the upper arm or shin at 137.5 mL/min before modifiers.",
       "guide": "access.html#item-ez-io",
-      "tags": "intraosseous humeral tibial EZ IO drill",
+      "tags": "intraosseous humeral tibial EZ IO drill EZ IO",
       "variants": [
         {
           "key": "ACME_IO_EZ",
@@ -1253,7 +1284,8 @@
         "title": "FAST1 IO",
         "difference": "Uses the sternum and bypasses limb tourniquets."
       },
-      "guideTitle": "EZ IO placement"
+      "guideTitle": "EZ IO placement",
+      "anchor": "item-ez-io"
     },
     {
       "title": "FAST1 IO",
@@ -1276,7 +1308,7 @@
         }
       ],
       "alternative": {
-        "title": "EZ IO",
+        "title": "EZ-IO",
         "difference": "Uses the upper arm or shin. A limb tourniquet blocks the shin route."
       },
       "guideTitle": "FAST1 placement"
@@ -1284,10 +1316,10 @@
   ],
   "IV lines & equipment": [
     {
-      "title": "IV Line",
+      "title": "IV Line (Administration Set) (QTTS)",
       "use": "Connects a bag to an IV or IO site. The roller clamp controls the drip rate.",
       "guide": "iv-sets.html#hang-bag",
-      "tags": "tubing qtts administration set drip set",
+      "tags": "tubing qtts administration set drip set IV Line",
       "variants": [
         {
           "key": "ACME_IVLine",
@@ -1303,13 +1335,14 @@
         }
       ],
       "alternative": {
-        "title": "Y Blood Tubing",
+        "title": "Y-Type Blood Tubing Set (QTTS)",
         "difference": "Use for blood with a separate saline reserve."
       },
-      "guideTitle": "IV line setup"
+      "guideTitle": "IV line setup",
+      "anchor": "item-iv-line"
     },
     {
-      "title": "Y Blood Tubing",
+      "title": "Y-Type Blood Tubing Set (QTTS)",
       "use": "Connects blood and a saline reserve so you can flush between units.",
       "guide": "iv-sets.html#y-set",
       "variants": [
@@ -1323,18 +1356,19 @@
           ]
         }
       ],
-      "tags": "y tubing",
+      "tags": "y tubing Y Blood Tubing",
       "alternative": {
-        "title": "IV Line",
+        "title": "IV Line (Administration Set) (QTTS)",
         "difference": "Carries one bag without a dedicated flush reserve."
       },
-      "guideTitle": "Blood tubing setup"
+      "guideTitle": "Blood tubing setup",
+      "anchor": "item-y-blood-tubing"
     },
     {
-      "title": "Pressure Infuser",
+      "title": "Pressure Infuser Bag",
       "use": "Squeezes a hanging bag to increase the infusion rate.",
       "guide": "iv-sets.html#pressure-infuser",
-      "tags": "rapid transfuser pump",
+      "tags": "rapid transfuser pump Pressure Infuser",
       "variants": [
         {
           "key": "ACME_PressureInfuser",
@@ -1349,7 +1383,8 @@
           ]
         }
       ],
-      "guideTitle": "Pressure infuser controls"
+      "guideTitle": "Pressure infuser controls",
+      "anchor": "item-pressure-infuser"
     },
     {
       "title": "LifeWarmer Quantum",
@@ -1389,7 +1424,7 @@
       "guideTitle": "IV line setup"
     },
     {
-      "title": "Unspiked Fluid Bag",
+      "title": "Fluid Bag (IV Line Required)",
       "use": "Keeps the remaining fluid or mixture. It needs a new IV line.",
       "guide": "iv-sets.html#hang-bag",
       "variants": [
@@ -1402,13 +1437,15 @@
           ]
         }
       ],
-      "guideTitle": "IV line setup"
+      "guideTitle": "IV line setup",
+      "tags": "Unspiked Fluid Bag",
+      "anchor": "item-unspiked-fluid-bag"
     },
     {
-      "title": "IV Stand",
+      "title": "IV Stand (Empty)",
       "use": "Holds fluid bags beside a stationary casualty.",
       "guide": "iv-sets.html#hang-bag",
-      "tags": "pole intravenous drip stand",
+      "tags": "pole intravenous drip stand IV Stand",
       "variants": [
         {
           "key": "Land_IntravenStand_01_empty_F",
@@ -1420,13 +1457,14 @@
         }
       ],
       "alternative": {
-        "title": "Talon IV Pole",
+        "title": "NAR adjustable IV pole",
         "difference": "Fits a Talon II during transport."
       },
-      "guideTitle": "IV line setup"
+      "guideTitle": "IV line setup",
+      "anchor": "item-iv-stand"
     },
     {
-      "title": "Talon IV Pole",
+      "title": "NAR adjustable IV pole",
       "use": "Holds fluid bags on a Talon II during transport.",
       "guide": "transport.html#care-in-motion",
       "variants": [
@@ -1440,10 +1478,12 @@
         }
       ],
       "alternative": {
-        "title": "IV Stand",
+        "title": "IV Stand (Empty)",
         "difference": "Supports bags at a fixed location."
       },
-      "guideTitle": "IV pole attachment"
+      "guideTitle": "IV pole attachment",
+      "tags": "Talon IV Pole",
+      "anchor": "item-talon-iv-pole"
     }
   ],
   "Fluids": [
@@ -1608,10 +1648,10 @@
       "guideTitle": "Plasma effects"
     },
     {
-      "title": "Hypertonic Saline 3%",
+      "title": "Hypertonic Saline 3% (250mL)",
       "use": "Lowers pressure inside the skull and raises sodium.",
       "guide": "fluids.html#hypertonic-saline",
-      "tags": "HTS premix",
+      "tags": "HTS premix Hypertonic Saline 3%",
       "variants": [
         {
           "key": "ACME_HTSBag",
@@ -1623,13 +1663,14 @@
           ]
         }
       ],
-      "guideTitle": "Hypertonic saline effects"
+      "guideTitle": "Hypertonic saline effects",
+      "anchor": "item-hypertonic-saline-3"
     },
     {
-      "title": "Mannitol 20% Bag",
+      "title": "Mannitol 20% (500mL)",
       "use": "Lowers pressure inside the skull without raising sodium.",
       "guide": "fluids.html#mannitol",
-      "tags": "premix",
+      "tags": "premix Mannitol 20% Bag",
       "variants": [
         {
           "key": "ACME_MannitolBag",
@@ -1641,13 +1682,14 @@
           ]
         }
       ],
-      "guideTitle": "Mannitol infusion"
+      "guideTitle": "Mannitol infusion",
+      "anchor": "item-mannitol-20-bag"
     },
     {
-      "title": "Magnesium Sulfate Bag",
+      "title": "Magnesium Sulfate (2g / 50mL)",
       "use": "Can stop torsades de pointes and prevent it from returning.",
       "guide": "fluids.html#magnesium",
-      "tags": "premix",
+      "tags": "premix Magnesium Sulfate Bag",
       "variants": [
         {
           "key": "ACME_MagnesiumBag",
@@ -1659,13 +1701,14 @@
           ]
         }
       ],
-      "guideTitle": "Magnesium infusion"
+      "guideTitle": "Magnesium infusion",
+      "anchor": "item-magnesium-sulfate-bag"
     },
     {
-      "title": "Esmolol Bag",
+      "title": "Esmolol 2500mg/250ml (10mg/ml)",
       "use": "Slows the heart during rapid atrial fibrillation.",
       "guide": "fluids.html#esmolol",
-      "tags": "AFib premix",
+      "tags": "AFib premix Esmolol Bag",
       "variants": [
         {
           "key": "ACME_EsmololBag",
@@ -1677,7 +1720,8 @@
           ]
         }
       ],
-      "guideTitle": "Esmolol infusion"
+      "guideTitle": "Esmolol infusion",
+      "anchor": "item-esmolol-bag"
     }
   ],
   "Blood & storage": [
@@ -2050,7 +2094,7 @@
       "guideTitle": "Cold storage"
     },
     {
-      "title": "1U Blood Cooler",
+      "title": "Golden Hour CSWB-1U",
       "use": "Keeps up to 500 mL of blood cold during transport.",
       "guide": "blood.html#cold-chain",
       "variants": [
@@ -2067,13 +2111,15 @@
         }
       ],
       "alternative": {
-        "title": "2U Blood Cooler",
+        "title": "Golden Minute CSWB-2U",
         "difference": "Doubles capacity to 1000 mL."
       },
-      "guideTitle": "Cold storage"
+      "guideTitle": "Cold storage",
+      "tags": "1U Blood Cooler",
+      "anchor": "item-1u-blood-cooler"
     },
     {
-      "title": "2U Blood Cooler",
+      "title": "Golden Minute CSWB-2U",
       "use": "Keeps up to 1000 mL of blood cold during transport.",
       "guide": "blood.html#cold-chain",
       "variants": [
@@ -2090,13 +2136,15 @@
         }
       ],
       "alternative": {
-        "title": "4U Blood Cooler",
+        "title": "Golden Hour CSWB-4U",
         "difference": "Doubles capacity to 2000 mL."
       },
-      "guideTitle": "Cold storage"
+      "guideTitle": "Cold storage",
+      "tags": "2U Blood Cooler",
+      "anchor": "item-2u-blood-cooler"
     },
     {
-      "title": "4U Blood Cooler",
+      "title": "Golden Hour CSWB-4U",
       "use": "Keeps up to 2000 mL of blood cold during transport.",
       "guide": "blood.html#cold-chain",
       "variants": [
@@ -2113,13 +2161,15 @@
         }
       ],
       "alternative": {
-        "title": "2U Blood Cooler",
+        "title": "Golden Minute CSWB-2U",
         "difference": "Holds half as much blood, up to 1000 mL."
       },
-      "guideTitle": "Cold storage"
+      "guideTitle": "Cold storage",
+      "tags": "4U Blood Cooler",
+      "anchor": "item-4u-blood-cooler"
     },
     {
-      "title": "Blood Fridge",
+      "title": "Blood Fridge (Stocked)",
       "use": "Stores and dispenses 500 mL bags by blood type.",
       "guide": "zeus.html#using-the-fridge",
       "variants": [
@@ -2132,7 +2182,9 @@
           ]
         }
       ],
-      "guideTitle": "Fridge controls"
+      "guideTitle": "Fridge controls",
+      "tags": "Blood Fridge",
+      "anchor": "item-blood-fridge"
     }
   ],
   "Syringes": [
@@ -3957,13 +4009,13 @@
         }
       ],
       "alternative": {
-        "title": "Talon II Litter",
+        "title": "Talon II (deployed)",
         "difference": "Supports a wheeled carrier and an IV pole."
       },
       "guideTitle": "Litter setup and loading"
     },
     {
-      "title": "SKED Carry Bag",
+      "title": "SKED Rescue Stretcher Bag",
       "use": "Carries a packed SKED over the shoulder so your backpack stays free.",
       "guide": "transport.html#load-casualty",
       "variants": [
@@ -3976,10 +4028,12 @@
           ]
         }
       ],
-      "guideTitle": "Litter setup and loading"
+      "guideTitle": "Litter setup and loading",
+      "tags": "SKED Carry Bag",
+      "anchor": "item-sked-carry-bag"
     },
     {
-      "title": "Open SKED",
+      "title": "SKED (laid out)",
       "use": "Holds a casualty while you fasten the straps for transport.",
       "guide": "transport.html#team-lift",
       "variants": [
@@ -3993,13 +4047,15 @@
         }
       ],
       "alternative": {
-        "title": "Talon II Litter",
+        "title": "Talon II (deployed)",
         "difference": "Supports a wheeled carrier and an IV pole."
       },
-      "guideTitle": "Litter carry"
+      "guideTitle": "Litter carry",
+      "tags": "Open SKED",
+      "anchor": "item-open-sked"
     },
     {
-      "title": "Folded Talon II",
+      "title": "Talon II (folded)",
       "use": "Unfolds into a rigid litter for one casualty.",
       "guide": "transport.html#load-casualty",
       "variants": [
@@ -4017,10 +4073,12 @@
         "title": "SKED Rescue Stretcher",
         "difference": "Can be towed by one player without wheels."
       },
-      "guideTitle": "Litter setup and loading"
+      "guideTitle": "Litter setup and loading",
+      "tags": "Folded Talon II",
+      "anchor": "item-folded-talon-ii"
     },
     {
-      "title": "Talon II Carry Bag",
+      "title": "NAR Talon® II 90C Bag",
       "use": "Carries the folded Talon II in the launcher slot.",
       "guide": "transport.html#load-casualty",
       "variants": [
@@ -4033,10 +4091,12 @@
           ]
         }
       ],
-      "guideTitle": "Litter setup and loading"
+      "guideTitle": "Litter setup and loading",
+      "tags": "Talon II Carry Bag",
+      "anchor": "item-talon-ii-carry-bag"
     },
     {
-      "title": "Talon II Litter",
+      "title": "Talon II (deployed)",
       "use": "Supports team carries, a wheeled carrier and an adjustable IV pole.",
       "guide": "transport.html#team-lift",
       "variants": [
@@ -4050,13 +4110,15 @@
         }
       ],
       "alternative": {
-        "title": "Open SKED",
+        "title": "SKED (laid out)",
         "difference": "Can be towed by one player without wheels."
       },
-      "guideTitle": "Litter carry"
+      "guideTitle": "Litter carry",
+      "tags": "Talon II Litter",
+      "anchor": "item-talon-ii-litter"
     },
     {
-      "title": "Wheeled Litter Carrier",
+      "title": "NAR Wheeled Litter Carrier",
       "use": "Rolls a loaded litter so one player can move the casualty.",
       "guide": "transport.html#carrier",
       "variants": [
@@ -4069,10 +4131,12 @@
           ]
         }
       ],
-      "guideTitle": "Carrier assembly"
+      "guideTitle": "Carrier assembly",
+      "tags": "Wheeled Litter Carrier",
+      "anchor": "item-wheeled-litter-carrier"
     },
     {
-      "title": "Litter Carrier Case",
+      "title": "NAR Wheeled Litter Carrier (transport case)",
       "use": "Packs the carrier frame and both wheels for transport.",
       "guide": "transport.html#carrier",
       "variants": [
@@ -4085,7 +4149,9 @@
           ]
         }
       ],
-      "guideTitle": "Carrier assembly"
+      "guideTitle": "Carrier assembly",
+      "tags": "Litter Carrier Case",
+      "anchor": "item-litter-carrier-case"
     },
     {
       "title": "Body Bag",
@@ -4126,7 +4192,7 @@
   ],
   "CBRN": [
     {
-      "title": "CBRN Suit",
+      "title": "CBRN Suit (Blue)",
       "use": "Covers exposed skin in a contaminated area. Wear a respirator for breathing protection.",
       "guide": "cbrn.html#cbrn",
       "variants": [
@@ -4140,13 +4206,15 @@
           ]
         }
       ],
-      "guideTitle": "Chemical exposure"
+      "guideTitle": "Chemical exposure",
+      "tags": "CBRN Suit",
+      "anchor": "item-cbrn-suit"
     },
     {
-      "title": "Air Purifying Respirator",
+      "title": "APR (Black) [CSAT]",
       "use": "Filters contaminated air while a working filter is fitted.",
       "guide": "cbrn.html#cbrn",
-      "tags": "gas mask",
+      "tags": "gas mask Air Purifying Respirator",
       "variants": [
         {
           "key": "G_AirPurifyingRespirator_02_black_F",
@@ -4158,7 +4226,8 @@
           ]
         }
       ],
-      "guideTitle": "Chemical exposure"
+      "guideTitle": "Chemical exposure",
+      "anchor": "item-air-purifying-respirator"
     },
     {
       "title": "Gas Mask Filter",
@@ -4229,10 +4298,10 @@
       "guideTitle": "Chemical exposure"
     },
     {
-      "title": "CS Mortar Shells",
+      "title": "Chemical Payload Shell (CS)",
       "use": "Carries eight rounds that create a tear gas cloud on impact.",
       "guide": "cbrn.html#cbrn",
-      "tags": "chemical payload",
+      "tags": "chemical payload CS Mortar Shells",
       "variants": [
         {
           "key": "ACME_Mortar_Shell_8Rnd_CS",
@@ -4243,13 +4312,14 @@
           ]
         }
       ],
-      "guideTitle": "Chemical exposure"
+      "guideTitle": "Chemical exposure",
+      "anchor": "item-cs-mortar-shells"
     },
     {
-      "title": "Chlorine Mortar Shells",
+      "title": "Chemical Payload Shell (Chlorine Gas)",
       "use": "Carries eight rounds that create a chlorine cloud on impact.",
       "guide": "cbrn.html#cbrn",
-      "tags": "chemical payload",
+      "tags": "chemical payload Chlorine Mortar Shells",
       "variants": [
         {
           "key": "ACME_Mortar_Shell_8Rnd_Chlorine",
@@ -4260,13 +4330,14 @@
           ]
         }
       ],
-      "guideTitle": "Chemical exposure"
+      "guideTitle": "Chemical exposure",
+      "anchor": "item-chlorine-mortar-shells"
     },
     {
-      "title": "Lewisite Mortar Shells",
+      "title": "Chemical Payload Shell (Lewisite)",
       "use": "Carries eight rounds that create a lewisite cloud on impact.",
       "guide": "cbrn.html#cbrn",
-      "tags": "chemical payload",
+      "tags": "chemical payload Lewisite Mortar Shells",
       "variants": [
         {
           "key": "ACME_Mortar_Shell_8Rnd_Lewisite",
@@ -4277,13 +4348,14 @@
           ]
         }
       ],
-      "guideTitle": "Chemical exposure"
+      "guideTitle": "Chemical exposure",
+      "anchor": "item-lewisite-mortar-shells"
     },
     {
-      "title": "Sarin Mortar Shells",
+      "title": "Chemical Payload Shell (Sarin Gas)",
       "use": "Carries eight rounds that create a sarin cloud on impact.",
       "guide": "cbrn.html#cbrn",
-      "tags": "chemical payload",
+      "tags": "chemical payload Sarin Mortar Shells",
       "variants": [
         {
           "key": "ACME_Mortar_Shell_8Rnd_Sarin",
@@ -4294,7 +4366,8 @@
           ]
         }
       ],
-      "guideTitle": "Chemical exposure"
+      "guideTitle": "Chemical exposure",
+      "anchor": "item-sarin-mortar-shells"
     }
   ],
   "Medical chests & crates": [

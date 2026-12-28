@@ -1,44 +1,68 @@
 <h1 id="where-each-fluid-goes">IV fluids</h1>
 <section class="sec"><div class="sec-head"><h2 id="topic-blood-products">Blood and plasma</h2></div>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="stored-blood"><img class="item-art" width="80" height="80" src="img/mod/fluid_blood.png" alt="">Stored whole blood</h3>
-<p>Whole blood replaces lost fluid and the red cells that carry oxygen.</p>
-<p>Compatible blood counts toward effective blood volume as soon as it enters circulation, even without <a href="#calcium-during-transfusion">calcium</a>.</p>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="stored-blood">Stored whole blood</h3>
+<div data-equipment="ACME_BloodBag_ON_500"></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Whole blood replaces lost fluid and the red cells that carry oxygen.</dd>
+<dt>Effect</dt><dd>Compatible blood counts toward effective blood volume as soon as it enters circulation, even without <a href="#calcium-during-transfusion">calcium</a>.</dd>
+<dt>Limit</dt><dd><a href="#blood-mismatch">Incompatible blood</a> triggers a reaction, lowers platelets and counts as saline.</dd>
+</dl>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="fresh-blood"><img class="item-art" width="80" height="80" src="img/mod/fluid_fresh.png" alt="">Fresh whole blood</h3>
-<p>Blood collected from a donor with a <a href="blood.html#choose-blood">fresh blood transfusion kit</a> replaces lost fluid and red cells.</p>
-<p>During transfusion, a fresh unit can double the rate at which plasma and saline convert to blood.</p>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="fresh-blood">Fresh whole blood</h3>
+<div data-equipment="ACME_FreshBloodBag_500"></div>
+<dl class="procedure-facts">
+<dt>Use</dt><dd>Blood collected from a donor with a <a href="blood.html#fresh-collection">fresh blood transfusion kit</a> replaces lost fluid and red cells.</dd>
+<dt>Advantage</dt><dd>During transfusion, a fresh unit can double the rate at which plasma and saline convert to blood.</dd>
+<dt>Limit</dt><dd>Blood from an <a href="blood.html#choose-blood">incompatible donor</a> or a donor who was dead at collection counts as saline, lowers platelets and triggers a reaction.</dd>
+</dl>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="plasma"><img class="item-art" width="80" height="80" src="img/mod/fluid_plasma.png" alt="">Plasma</h3>
-<ul class="fact-list"><li>Plasma is the liquid part of blood.</li> <li>In ACM, it restores volume and adds platelets to help wounds clot, but it contains no red cells.</li></ul>
-<p>ACM counts <b>30%</b> of the plasma toward effective blood volume right away and converts plasma to blood at <b>180 mL/min</b>.</p>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="plasma">Plasma</h3>
+<div data-equipment="ACE_plasmaIV_500"></div>
+<p>Plasma is the liquid part of blood.</p>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>In ACM, it restores volume and adds platelets to help wounds clot, but it contains no red cells.</dd>
+<dt>Limit</dt><dd>ACM counts <b>30%</b> of the plasma toward effective blood volume right away and converts plasma to blood at <b>180 mL/min</b>.</dd>
+</dl>
 </article>
 <!-- photos: bags -->
 </section>
 <section class="sec"><div class="sec-head"><h2 id="topic-crystalloids">Saline and electrolytes</h2></div>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="normal-saline"><img class="item-art" width="80" height="80" src="img/mod/fluid_saline.png" alt="">Normal saline</h3>
-<ul class="fact-list"><li>A 0.9% sodium chloride solution used to replace fluid, mix medication and flush lines.</li> <li>Large volumes can worsen metabolic acidosis.</li></ul>
-<p>Saline adds to circulating volume immediately, but only counts toward effective blood volume as it converts to blood at <b>42 mL/min</b>.</p>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="normal-saline">Normal saline</h3>
+<div data-equipment="ACE_salineIV_500"></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>A 0.9% sodium chloride solution used to replace fluid, mix medication and flush lines.</dd>
+<dt>Disadvantage</dt><dd>Large volumes can worsen metabolic acidosis.</dd>
+<dt>Limit</dt><dd>Saline adds to circulating volume immediately, but only counts toward effective blood volume as it converts to blood at <b>42 mL/min</b>.</dd>
+</dl>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="plasmalyte-a"><img class="item-art" width="80" height="80" src="img/mod/fluid_plasmalyte.png" alt="">PlasmaLyte-A</h3>
-<p>A balanced electrolyte solution that replaces lost fluid and reduces metabolic acidosis.</p>
-<p>ACM treats it as saline, so it converts to blood at <b>42 mL/min</b> and supplies no plasma or platelets.</p>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="plasmalyte-a">PlasmaLyte-A</h3>
+<div data-equipment="ACME_PlasmaLyteBag_500"></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>A balanced electrolyte solution that replaces lost fluid and reduces metabolic acidosis.</dd>
+<dt>Limit</dt><dd>ACM treats it as saline, so it converts to blood at <b>42 mL/min</b> and supplies no plasma or platelets.</dd>
+</dl>
 </article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="topic-medicated-fluids">Medication bags</h2></div>
 <p>Premixed bags count as saline. The drug takes effect separately.</p>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="hypertonic-saline"><img class="item-art" width="80" height="80" src="img/mod/htsiv_ca.png" alt=""><a href="medications.html#d-hypertonic-saline-3">Hypertonic saline 3%</a></h3>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="hypertonic-saline"><a href="medications.html#d-hypertonic-saline-3">Hypertonic saline 3%</a></h3>
+<div data-equipment="ACME_HTSBag"></div>
 <p>Concentrated saline for high pressure inside the skull after a head injury. The 250 mL bag lowers pressure and raises sodium.</p>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="mannitol"><img class="item-art" width="80" height="80" src="img/mod/mannitolbag_iv_ca.png" alt=""><a href="medications.html#d-mannitol">Mannitol 20%</a></h3>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="mannitol"><a href="medications.html#d-mannitol">Mannitol 20%</a></h3>
+<div data-equipment="ACME_MannitolBag"></div>
 <ul class="fact-list"><li>An osmotic drug for high pressure inside the skull.</li> <li>The 500 mL bag contains 100 g.</li> <li>Mannitol and 3% saline both stop lowering pressure at the sodium limit.</li></ul>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="magnesium"><img class="item-art" width="80" height="80" src="img/mod/mgbag_50ml_iv_ca.png" alt=""><a href="medications.html#d-magnesium-sulfate">Magnesium sulfate</a></h3>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="magnesium"><a href="medications.html#d-magnesium-sulfate">Magnesium sulfate</a></h3>
+<div data-equipment="ACME_MagnesiumBag"></div>
 <p>A 2 g dose in 50 mL for torsades de pointes. It can stop the rhythm and prevent it from returning.</p>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="esmolol"><img class="item-art" width="80" height="80" src="img/mod/esmololbagiv_ca.png" alt=""><a href="medications.html#d-esmolol">Esmolol</a></h3>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="esmolol"><a href="medications.html#d-esmolol">Esmolol</a></h3>
+<div data-equipment="ACME_EsmololBag"></div>
 <p>A beta blocker that slows the heart during rapid atrial fibrillation. The 250 mL bag contains 10 mg/mL.</p>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="propofol"><img class="item-art" width="80" height="80" src="img/mod/vial_propofol_ca.png" alt=""><a href="medications.html#d-propofol">Propofol</a></h3>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="propofol"><a href="medications.html#d-propofol">Propofol</a></h3>
+<div data-equipment="ACME_Vial_Propofol"></div>
 <p>The 50 mL bottle keeps the casualty sedated during ventilation. It provides no pain relief or replacement fluid.</p>
 <!-- photos: propofol-ready -->
 </article>

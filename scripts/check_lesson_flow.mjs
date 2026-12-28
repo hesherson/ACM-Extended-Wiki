@@ -125,6 +125,8 @@ try {
     await advance('connect');
     await visit('airway.html#surgical-airway');
     await current('surgical-airway');
+    // On phones the Cric Kit facts and placement steps need more than one screen.
+    if (phone) await page.evaluate(() => scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'}));
     const transition = await last.boundingBox();
     assert(transition.y > 0 && transition.y + transition.height <= 828,
       'Keep the complete Breathing link in view under Surgical airway');

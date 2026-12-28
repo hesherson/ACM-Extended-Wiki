@@ -1,5 +1,5 @@
 <h1>Airway management</h1>
-<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2 id="quick-assessment">Assess the airway</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="quick-assessment">Airway assessment</h2></div>
 <article class="item-entry"><div class="item-line"><h3 id="airway-collapse">Airway collapse</h3>
 <div class="item-actions" data-no-glossary><b>Check Airway</b><b>Perform Head Tilt-Chin Lift</b></div></div>
 <p>Select the head and open <b>Airway / Breathing &gt; Airway</b> to look for collapse, fluid and swelling.</p>
@@ -20,8 +20,7 @@
 <ul class="fact-list"><li>Burns and chemical exposure can narrow the airway.</li> <li>Recheck for increasing inflammation.</li> <li>A tube in the trachea bypasses this swelling, but an i-gel does not.</li></ul>
 </article>
 </section>
-<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="56" src="img/trauma/accuvac.png" width="56"/><h2 id="suction-controls-and-sweep">Suction</h2></div>
-<ul class="fact-list"><li>Keep the tip inside the mouth.</li> <li>Suction can lower oxygenation after 10 seconds by default.</li> <li>Each second off removes two seconds of accumulated suction time.</li> <li>A quick release does not reset the timer.</li></ul>
+<section class="sec"><div class="sec-head"><h2 id="suction-controls-and-sweep">Suction</h2></div>
 <div aria-label="Suction sweep demonstration" class="suction-demo">
 <figure class="suction-visual">
 <svg aria-labelledby="suction-title suction-description" class="suction-stage" role="img" viewbox="0 0 440 350">
@@ -41,10 +40,16 @@
 <div class="suction-controls"><button aria-pressed="false" data-suction-toggle="" hidden="" type="button">Pause sweep</button><span class="suction-phase">Release and reassess after each sweep.</span></div>
 </figure>
 <div class="suction-instructions">
-<article class="item-entry"><div class="item-line"><h3 id="accuvac">ACCUVAC</h3>
+<article class="item-entry" data-gear="ACME_ACCUVAC"><div class="item-line"><h3 id="accuvac">ACCUVAC</h3>
 <div class="item-actions" data-no-glossary><b>Use ACCUVAC</b></div></div>
-<p>Hold LMB and sweep the tip from side to side inside the mouth. A stationary tip stops clearing fluid.</p>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd>Provides continuous suction to clear blood or vomit during intubation.</dd>
+<dt>Disadvantage</dt><dd>Hold LMB and sweep the tip from side to side inside the mouth. A stationary tip stops clearing fluid.</dd>
+<dt>Limit</dt><dd><ul class="fact-list">
+<li>Suction can lower oxygenation after 10 seconds by default.</li>
+<li>Each second off removes two seconds of accumulated suction time.</li>
+<li>A quick release does not reset the timer.</li>
+</ul></dd>
 <dt>During intubation</dt><dd><ul class="fact-list">
 <li>If you carry both devices, the tray offers the ACCUVAC first.</li>
 <li>Press MMB with the tip in the mouth to park the ACCUVAC for SALAD.</li>
@@ -53,15 +58,14 @@
 </ul></dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="suction-bag" class="icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/suction-bag.png" width="48"/>Suction bag</h3>
+<article class="item-entry" data-gear="ACME_SuctionBag"><div class="item-line"><h3 id="suction-bag">Emergency Disposable Suction Bag</h3>
 <div class="item-actions" data-no-glossary><b>Use Suction Bag</b></div></div>
 <ol class="fact-list"><li>Place the tip in the mouth.</li> <li>Press LMB to draw up to 50 mL.</li> <li>Wait for the bulb to reopen before the next squeeze.</li></ol>
 <!-- photos: suction -->
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>The bag stops drawing at 1,000mL.</li>
-<li>It cannot be parked or run continuously.</li>
-</ul></dd>
+<dt>Advantage</dt><dd>You can keep the tip still while squeezing the bulb.</dd>
+<dt>Disadvantage</dt><dd>It cannot be parked or run continuously.</dd>
+<dt>Limit</dt><dd>The bag stops drawing at 1,000mL.</dd>
 </dl>
 </article>
 </div>
@@ -76,27 +80,34 @@
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoSuction.sqf">Suction controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_suctionPhysiologyTick.sqf">Suction effects</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="airway-adjuncts">Airway adjuncts</h2></div>
-<article class="item-entry"><div class="item-line"><h3 id="opa">OPA</h3>
+<article class="item-entry" data-gear="ACME_OPA"><div class="item-line"><h3 id="opa">OPA</h3>
 <div class="item-actions" data-no-glossary><b>Insert OPA</b><b>Remove OPA</b></div></div>
-<p>An OPA holds the airway open during mild collapse in an unconscious casualty. Remove it before inserting an i-gel.</p>
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
+<dt>Advantage</dt><dd>An OPA keeps the airway open without a head tilt.</dd>
+<dt>Disadvantage</dt><dd><ul class="fact-list">
 <li>Vomiting ejects the OPA and destroys it.</li>
 <li>Check the airway again before replacing it.</li>
 </ul></dd>
+<dt>Limit</dt><dd>Use it for mild airway collapse in an unconscious casualty.</dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="npa">NPA</h3>
+<article class="item-entry" data-gear="ACME_NPA"><div class="item-line"><h3 id="npa">NPA</h3>
 <div class="item-actions" data-no-glossary><b>Insert NPA</b><b>Remove NPA</b></div></div>
-<p>On an unconscious casualty, an NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</p>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd>On an unconscious casualty, an NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</dd>
+<dt>Disadvantage</dt><dd>Blood or vomit can still block the airway.</dd>
 <dt>Limit</dt><dd>Neither an OPA nor an NPA helps once collapse becomes moderate or severe.</dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="i-gel">i-gel</h3>
+<article class="item-entry" data-gear="ACME_IGel"><div class="item-line"><h3 id="i-gel">i-gel</h3>
 <div class="item-actions" data-no-glossary><b>Insert i-gel</b><b>Remove i-gel</b></div></div>
-<ul class="fact-list"><li>Remove the OPA and non-rebreather mask first.</li> <li>An i-gel keeps a collapsed airway open in an unconscious casualty, even with severe collapse.</li> <li>Vomiting does not eject the i-gel.</li> <li>Use a BVM or ventilator for assisted breaths.</li></ul>
+<p>Use a BVM or ventilator for assisted breaths.</p>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd><ul class="fact-list">
+<li>An i-gel keeps a collapsed airway open in an unconscious casualty, even with severe collapse.</li>
+<li>Vomiting does not eject the i-gel.</li>
+</ul></dd>
+<dt>Disadvantage</dt><dd>Remove the OPA and non-rebreather mask first.</dd>
 <dt>Limit</dt><dd><ul class="fact-list">
 <li>Serious swelling prevents insertion.</li>
 <li>If airflow falls, recheck for blood or vomit.</li>
@@ -104,13 +115,15 @@
 </dl>
 </article>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="endotracheal-tube-checks">Place an endotracheal tube (ETT)</h2></div>
-<article class="item-entry">
-<div class="item-actions" data-no-glossary><b>Intubate (Endotracheal)</b></div>
+<section class="sec"><div class="sec-head"><h2 id="endotracheal-tube-checks">Endotracheal intubation</h2></div>
+<article class="item-entry" data-gear="ACME_Laryngoscope ACME_ETTube"><div class="item-line"><h3>Laryngoscope and Endotracheal Tube</h3>
+<div class="item-actions" data-no-glossary><b>Intubate (Endotracheal)</b></div></div>
 <p>Select the head and open <b>Airway / Breathing &gt; Airway</b>.</p>
 <dl class="procedure-facts">
-<dt>Preparation</dt><dd><ul class="fact-list"><li>You need a laryngoscope and an endotracheal tube.</li> <li>Cancel the recovery position and remove the non-rebreather mask and any oral adjunct.</li></ul></dd>
-<dt>Awareness</dt><dd><ul class="fact-list"><li>An awake casualty with a pulse vomits and ejects the tube on the first advance.</li> <li>Check <a href="medications.html#d-rocuronium">paralysis</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> separately.</li> <li>A paralyzed casualty can remain aware.</li></ul></dd>
+<dt>Advantage</dt><dd>The inflated cuff keeps blood and vomit out of the trachea.</dd>
+<dt>Disadvantage</dt><dd>Turning the head or moving the casualty can pull the tube out slightly.</dd>
+<dt>Limit</dt><dd>An awake casualty with a pulse vomits and ejects the tube on the first advance.</dd>
+<dt>Preparation</dt><dd><ul class="fact-list"><li>Cancel the recovery position and remove the non-rebreather mask and any oral adjunct.</li> <li>Check <a href="medications.html#d-rocuronium">paralysis</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> separately.</li> <li>A paralyzed casualty can remain aware.</li></ul></dd>
 </dl>
 <div class="procedure-pair"><ol><li>Clear any fluid.</li>
 <li>Select the laryngoscope from the tray, move the blade to the mouth and hold <kbd>Left Ctrl</kbd> to grip the handle.</li>
@@ -128,7 +141,7 @@
 
 <p>Read the numbers on the endotracheal tube where it passes the lips.</p>
 <ul class="fact-list"><li>The correct insertion depth varies by casualty.</li> <li>Stop scrolling when the tube seats and let it settle before you check the marking.</li></ul>
-<ul class="fact-list"><li>Turning the head or moving the casualty can pull the tube out slightly.</li> <li>Secure the collar and compare the marking at the lips before and after transport.</li></ul>
+<p>Secure the collar and compare the marking at the lips before and after transport.</p>
 <dl class="procedure-facts">
 <dt>Check both lungs</dt><dd><ul class="fact-list">
 <li>Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Inspect Chest</span>.</li>
@@ -163,9 +176,14 @@
 <p class="source-note">B456 · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_inspectChestLocal.sqf">Chest report</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoOpen.sqf">Reopen the airway view</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoTubeFrames.sqf">Tube markings</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoTick.sqf">Tube movement</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoCuffDeflate.sqf">Deflate the cuff</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoClick.sqf">Tray controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoClose.sqf">Save position</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoExtubate.sqf">Extubation</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="surgical-airway">Surgical airway</h2></div>
-<article class="item-entry">
-<div class="item-actions" data-no-glossary><b>Establish Surgical Airway</b><b>Secure Surgical Airway Strap</b></div>
-<ul class="fact-list"><li>Select the head of an unconscious casualty and remove the non-rebreather mask.</li> <li>In the procedure window, hold RMB with an empty hand to find the landmark.</li></ul>
+<article class="item-entry" data-gear="ACME_CricKit"><div class="item-line"><h3>Cric Kit</h3>
+<div class="item-actions" data-no-glossary><b>Establish Surgical Airway</b><b>Secure Surgical Airway Strap</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Creates an airway through the neck when the upper airway is blocked.</dd>
+<dt>Disadvantage</dt><dd>A loose strap reduces airflow.</dd>
+<dt>Limit</dt><dd>Select the head of an unconscious casualty and remove the non-rebreather mask.</dd>
+</dl>
+<p>In the procedure window, hold RMB with an empty hand to find the landmark.</p>
 <ol><li>Select the scalpel, hold LMB and drag down across the marked area. Press RMB to turn the blade, then drag across the mark from left to right.</li><li>Lift the opening with the hook and place the tube. Put the tool down to remove the hook.</li><li>Remove the stylet and use the syringe to inflate the cuff. Both steps must be complete before the game counts the airway as open.</li><li>Connect and secure the strap before moving the casualty.</li></ol>
 <p>If the strap is still loose after you close the window, use <span class="game-action" data-no-glossary>Secure Surgical Airway Strap</span> on the head.</p>
 </article>

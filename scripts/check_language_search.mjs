@@ -168,7 +168,7 @@ try {
   await select('en-US');
   assert.equal(await page.locator('.morph-words').textContent(),'How do I ____?');
   await page.goto(url('items'));
-  for (const [query, label] of [['Blutbeutel O- 500 mL', 'Stored Whole Blood'], ['止血帯', 'CAT Tourniquet']]) {
+  for (const [query, label] of [['Blutbeutel O- 500 mL', 'Stored Whole Blood'], ['止血帯', 'Tourniquet (CAT)']]) {
     await page.locator('#item-search').fill(query);
     assert.equal(await page.locator('summary.item-card:visible strong').first().innerText(), label, query);
   }

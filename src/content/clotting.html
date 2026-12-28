@@ -22,7 +22,7 @@
 <div data-extra-stats><ul class="fact-list"><li>The first external check starts about 9 to 14 seconds after bleeding begins.</li> <li>One successful check can seal two minor wounds, one medium wound or two thirds of a large wound.</li></ul></div>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hemostasis.sqf#L29">MAP limits</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_handleCoagulationPFH.sqf#L68">External wounds</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_clotWoundsOnBodyPart.sqf#L115">Partial clots</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_handleIBCoagulationPFH.sqf#L74">Internal bleeding</a></p>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="direct-pressure">Apply direct pressure</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="direct-pressure">Direct Pressure</h2></div>
 <ul class="fact-list"><li>Select the injured area &gt; bandage icon &gt; <span class="game-action" data-no-glossary>Apply Direct Pressure</span>.</li> <li>Pressure immediately slows limb bleeding and lets large wounds clot even above 65 mmHg.</li></ul>
 <ul class="fact-list"><li>The first extra clotting check happens after <b>15 seconds</b>, or <b>25 seconds</b> with <a href="settings.html#hardcore-direct-pressure">Hardcore Direct Pressure</a>.</li> <li>Keep holding for another check every <b>2 seconds</b>.</li></ul>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initPressureAndAuscultationConfig.sqf#L22">Limb bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_directPressureTick.sqf#L189">Pressure timer</a></p>
@@ -41,7 +41,7 @@
 <div data-extra-stats><ul class="fact-list"><li>Below 5.1 L of blood, connecting saline or PlasmaLyte-A adds a small chance that an unsecured clot will reopen.</li> <li>Wrapped or stitched wounds are exempt.</li></ul></div>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_rebleedWatch.sqf#L40">Pressure changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_clotPopTick.sqf#L27">Fluid checks</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_wrapBodyPartLocal.sqf#L35">Wrapping</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_canStitch.sqf#L28">Stitching</a></p>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="clot-strength">What weakens a clot</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="clot-strength">Clot stability</h2></div>
 <dl class="procedure-facts">
 <dt>Low platelets</dt><dd><ul class="fact-list">
 <li>Larger wounds are harder to seal.</li>

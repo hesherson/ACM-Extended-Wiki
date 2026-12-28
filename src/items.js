@@ -222,6 +222,12 @@
     }));
   }
 
+  function showWeight(container, option) {
+    const amount = option.dataset.weight;
+    container.hidden = !amount;
+    container.querySelector('bdi').textContent = amount;
+  }
+
   function displayVariant(entry) {
     const option = entry.picker.selectedOptions[0];
     const {src,places,note,stock} = option.dataset;
@@ -235,6 +241,7 @@
     }
     if (!entry.disclosure.open || entry.rendered === option.value) return;
     entry.rendered = option.value;
+    showWeight(entry.row.querySelector('.gear-weight'),option);
     entry.preview.src = src;
     entry.preview.alt = option.text;
     entry.preview.parentElement.classList.toggle('is-photo', !src.startsWith('img/items/'));
@@ -359,7 +366,8 @@
       image.src = src;
       image.alt = selected.text;
       image.parentElement.classList.toggle('is-photo', !src.startsWith('img/items/'));
-      const showName = variant.length === 1 ? selected.text !== model.entry.title :
+      showWeight(el('weight'),selected);
+      const showName = variant.length === 1 ? selected.text !== model.entry.title && selected.text+' (ETD)' !== model.entry.title :
         selected.label.length > 14;
       el('name').hidden = !showName;
       el('name').textContent = selected.text;

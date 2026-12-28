@@ -153,7 +153,7 @@ try {
       if (file === 'chest.html' && ['pl','pt'].includes(code)) {
         const heading = page.locator('main #chest-seals-and-thoracostomy');
         assert.equal((await heading.textContent()).trim(),
-          code === 'pl' ? 'Opatrunek okluzyjny na klatkę piersiową' : 'Selo torácico');
+          code === 'pl' ? 'Rany klatki piersiowej' : 'Feridas no tórax');
       }
       if (file === 'bleeding.html') {
         const popup = await page.evaluate(async () => {

@@ -72,6 +72,7 @@ jobs:
           node scripts/check_menus.mjs
           node scripts/check_options.mjs
           node scripts/check_items.mjs
+          node scripts/check_equipment.mjs
           node scripts/check_medication_list.mjs
           node scripts/check_med_picker.mjs
           node scripts/check_blood_match.mjs

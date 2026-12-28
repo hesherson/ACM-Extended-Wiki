@@ -1,11 +1,20 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Burns, infection &amp; eye injuries</h1><p class="lede">Select the injured body part to treat a burn or check a wound. For eye care, select the head.</p>
 <p>Hardcore settings can make some injuries persist until evacuation.</p><div class="rule"></div>
-<section class="sec"><div class="sec-head"><h2 id="burns">Check burns and heat loss</h2></div>
-<ol class="steps">
-<li>Check the burn depth on each affected body part. Use <span class="game-action" data-no-glossary>Apply Burn Cream</span> for an open first degree burn.</li>
-<li>For second or third degree burns, choose <span class="game-action" data-no-glossary>Apply Silver Nylon Dressing</span>. Other dressings can cause extra pain. Recheck for open burns.</li>
-<li>Check the <a href="airway.html">airway</a> separately after a deep head burn. If you see <b>Airway Burned</b>, swelling can build for several minutes even after dressing the wound.</li>
-</ol>
+<section class="sec"><div class="sec-head"><h2 id="burns">Burns</h2></div>
+<p>Check the burn depth on each affected body part.</p>
+<article class="item-entry" data-gear="ACME_BurnCream"><div class="item-line"><h3 id="item-burn-cream">Burn Cream</h3>
+<div class="item-actions" data-no-glossary><b>Apply Burn Cream</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>You can treat your own burns.</dd>
+<dt>Limit</dt><dd>Burn cream only works on open first degree burns.</dd>
+</dl></article>
+<article class="item-entry" data-gear="ACME_SilverNylonDressing"><div class="item-line"><h3 id="item-silver-nylon">Silver Nylon Dressing</h3>
+<div class="item-actions" data-no-glossary><b>Apply Silver Nylon Dressing</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Covers second and third degree burns without the extra pain of ordinary dressings.</dd>
+<dt>Disadvantage</dt><dd>Burns can reopen under the dressing.</dd>
+<dt>Limit</dt><dd>After a deep head burn, check the <a href="airway.html">airway</a> for <b>Airway Burned</b>. Swelling can continue after dressing the burn.</dd>
+</dl></article>
 <!-- photos: burn -->
 <ul class="fact-list"><li>Monitor temperature and pressure.</li> <li>Heat and fluid loss start to ease five minutes after the last deep burn.</li> <li>The default <b>Systemic burn recovery time</b> is 25 minutes for a full burn score.</li> <li>Smaller scores resolve sooner.</li> <li>Wounds and infection risk remain.</li></ul>
 <p>With <a href="settings.html#hardcore-burns">Major Burns</a> enabled, lasting effects can require evacuation. The default threshold is a weighted burn score of 0.40.</p>
@@ -22,14 +31,31 @@
 <ul class="fact-list"><li>Once ertapenem, ceftriaxone or moxifloxacin reaches an effective level, coverage lasts <b>60 minutes</b> by default.</li> <li>Adjust <b>ACME: Trauma &gt; Infection &gt; Antibiotic course length</b>.</li></ul>
 <ul class="fact-list"><li>With <a href="settings.html#hardcore-infection">Infection / Sepsis</a> enabled, 10 continuous minutes of septic shock can leave lasting organ dysfunction.</li> <li>Report it at handoff.</li></ul>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="eyes">Treat eye irritation or injury</h2></div>
-<div class="scroll" role="region" aria-label="Eye injury controls and recovery" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Action</th><th scope="col">Recovery</th></tr></thead><tbody>
-<tr><th scope="row">Light irritation</th><td>Press <b>Shift + Ctrl + F</b> to blink. Each blink clears some grit.</td><td>Light irritation clears on its own in up to two minutes by default.</td></tr>
-<tr><th scope="row">Persistent debris</th><td>Use <span class="game-action" data-no-glossary>Wash eyes</span> with an Eye Washer, <span class="game-action" data-no-glossary>Wash eyes with saline</span> or <span class="game-action" data-no-glossary>Wash eyes with water</span>.</td><td>Heavy debris takes five times longer to clear on its own. Blinking only clears light irritation.</td></tr>
-<tr><th scope="row">Structural injury</th><td>Choose <span class="game-action" data-no-glossary>Apply Eye Shield</span>. The game covers the more injured eye automatically.</td><td>By default, full recovery takes up to 12 minutes with the shield. The uncovered eye heals at half speed.</td></tr>
-<tr><th scope="row">Hardcore ocular trauma</th><td>Shield the eye during transport.</td><td>Structural injury persists until evacuation. Washing still clears irritation.</td></tr>
-</tbody></table></div>
-<ul class="fact-list"><li>Only one shield fits at a time.</li> <li>It occupies the night vision slot until recovery or <span class="game-action" data-no-glossary>Remove Eye Shield</span>.</li> <li>A saline wash consumes a bag, starting with the smallest available.</li> <li>A water wash uses part of a bottle or canteen.</li></ul>
+<section class="sec"><div class="sec-head"><h2 id="eyes">Eye injuries</h2></div>
+<ul class="fact-list">
+<li>Press <kbd>Shift + Ctrl + F</kbd> to blink. Each blink clears some grit.</li>
+<li>Light irritation clears on its own in up to two minutes by default.</li>
+<li>Heavy debris takes five times longer to clear on its own. Blinking only clears light irritation.</li>
+</ul>
+<article class="item-entry" data-gear="ACME_Eyewasher"><div class="item-line"><h3 id="item-eye-washer">Eye Washer</h3>
+<div class="item-actions" data-no-glossary><b>Wash eyes</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Rinses the eyes without using drinking water.</dd>
+<dt>Limit</dt><dd>Clears debris but cannot repair a structural injury.</dd>
+</dl></article>
+<div data-equipment="ACE_salineIV_250 ACE_salineIV_500 ACE_salineIV" data-actions="Wash eyes with saline"></div>
+<p>A saline wash consumes a bag, starting with the smallest available.</p>
+<div data-equipment="ACE_WaterBottle ACE_Canteen" data-actions="Wash eyes with water"></div>
+<p>Each wash uses half a bottle or canteen.</p>
+<article class="item-entry" data-gear="ACME_EyeCover"><div class="item-line"><h3 id="item-eye-shield">Eye Shield</h3>
+<div class="item-actions" data-no-glossary><b>Apply Eye Shield</b><b>Remove Eye Shield</b></div></div>
+<p>The game covers the more injured eye automatically.</p>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>By default, full recovery takes up to 12 minutes with the shield. The uncovered eye heals at half speed.</dd>
+<dt>Disadvantage</dt><dd>The shield occupies the night vision slot.</dd>
+<dt>Limit</dt><dd>Only one shield fits at a time.</dd>
+<dt>Hardcore ocular trauma</dt><dd>Structural injury persists until evacuation. Washing still clears irritation.</dd>
+</dl></article>
 <!-- photos: eye -->
 <p>Set recovery under <b>ACME: Trauma &gt; Eye injuries</b> and blinking under <b>Configure Addons &gt; ACME: Eye Injuries</b>.</p>
 </section>

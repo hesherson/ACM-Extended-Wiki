@@ -1,40 +1,64 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Bleeding control</h1><p class="lede">Select the injured area in the medical menu. Recheck after treatment, movement or pressure changes.</p><div class="rule"></div>
-<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/pressure-bandage.png" width="48"/><h2 id="hemorrhage-classes">Tourniquet and dressings</h2></div>
-<article class="item-entry"><div class="item-line"><h3 id="item-limb-tourniquet">Limb tourniquet</h3>
+<section class="sec"><div class="sec-head"><h2 id="hemorrhage-classes">Tourniquet and dressings</h2></div>
+<article class="item-entry" data-gear="ACE_tourniquet">
+<div class="item-line"><h3 id="item-limb-tourniquet">Tourniquet (CAT)</h3>
 <div class="item-actions" data-no-glossary><b>Apply Tourniquet</b></div></div>
-<p>Select the injured arm or leg on the body map. When you remove the tourniquet, check whether bleeding starts again.</p>
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>A limb tourniquet cannot control a <a href="#junctional-haemorrhage-amp-aajt-s">junctional wound</a> above it.</li>
-<li>It blocks IV and tibial IO flow on that limb.</li>
-<li>Humeral IO stays open.</li>
+<dt>Advantage</dt><dd>Stops bleeding below the tourniquet on an arm or leg.</dd>
+<dt>Disadvantage</dt><dd><ul class="fact-list">
+<li>A tourniquet pauses automatic clotting on that limb.</li>
+<li>Blocks IV and tibial IO flow on that limb. Humeral IO stays open.</li>
 </ul></dd>
+<dt>Limit</dt><dd>A limb tourniquet cannot control a <a href="#junctional-haemorrhage-amp-aajt-s">junctional wound</a> above it.</dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="item-pressure-bandage">Pressure bandage</h3>
+<article class="item-entry" data-gear="ACME_PressureBandage">
+<div class="item-line"><h3 id="item-pressure-bandage">Pressure Bandage</h3>
 <div class="item-actions" data-no-glossary><b>Pressure Bandage</b></div></div>
-<p>Select the wound area and apply the bandage. You can treat yourself on any body part.</p>
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>Large wounds may need several pressure bandages.</li>
-<li>Large wounds reopen more often with pressure bandages than with a trauma dressing.</li>
-</ul></dd>
+<dt>Advantage</dt><dd>Covers an open wound. You can apply it to yourself.</dd>
+<dt>Disadvantage</dt><dd>Large wounds reopen more often than with an ETD.</dd>
+<dt>Limit</dt><dd>Large wounds may need several pressure bandages.</dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="item-trauma-dressing">Trauma dressing</h3>
+<article class="item-entry" data-gear="ACME_EmergencyTraumaDressing">
+<div class="item-line"><h3 id="item-trauma-dressing">Emergency Trauma Dressing (ETD)</h3>
 <div class="item-actions" data-no-glossary><b>Emergency Trauma Dressing</b></div></div>
-<ul class="fact-list"><li>Select the injured area on a teammate.</li> <li>One dressing can cover several wounds and holds large wounds better than a pressure bandage.</li></ul>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd>Covers several wounds on a teammate. Large wounds are less likely to reopen.</dd>
+<dt>Disadvantage</dt><dd>For one wound, a Pressure Bandage is faster.</dd>
 <dt>Limit</dt><dd>Another player must apply it to you.</dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="item-clots-that-reopen">Clots that reopen</h3>
-<div class="item-actions" data-no-glossary><b>Wrap Clotted Wounds</b><b>Use Surgical Kit (Clotted)</b></div></div>
-<p><a href="clotting.html#secure-a-clot">Secure clots</a> with an Elastic Wrap or use a surgical kit to stitch one wound at a time.</p>
-<ul class="fact-list"><li>Recheck unsecured clots when giving saline or PlasmaLyte-A.</li> <li>If blood volume is below 5.1 L, the risk of bleeding rises with mean arterial pressure (MAP).</li></ul>
+<article class="item-entry" data-gear="ACME_ElasticWrap">
+<div class="item-line"><h3 id="item-clots-that-reopen">Elastic Wrap</h3>
+<div class="item-actions" data-no-glossary><b>Wrap Bandaged Wounds</b><b>Wrap Clotted Wounds</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>One wrap secures all bandages or all clots on one body part.</dd>
+<dt>Disadvantage</dt><dd>Bandages and clots need separate wraps.</dd>
+<dt>Limit</dt><dd><a href="clotting.html#secure-a-clot">Bandage</a> any remaining open wounds on that body part before wrapping or stitching.</dd>
+</dl>
+</article>
+<article class="item-entry" data-gear="ACE_surgicalKit">
+<div class="item-line"><h3 id="item-surgical-kit">Surgical Kit</h3>
+<div class="item-actions" data-no-glossary><b>Use Surgical Kit</b><b>Use Surgical Kit (Wrapped)</b><b>Use Surgical Kit (Clotted)</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>Stitched wounds no longer contribute to infection risk.</dd>
+<dt>Disadvantage</dt><dd>The kit stitches one wound at a time.</dd>
+<dt>Limit</dt><dd>Stop all bleeding on the selected body part first.</dd>
+</dl>
+</article>
+<article class="item-entry" data-gear="ACE_suture">
+<div class="item-line"><h3 id="item-suture">Suture</h3>
+<div class="item-actions" data-no-glossary><b>Use Surgical Kit With Sutures</b><b>Use Surgical Kit With Sutures (Wrapped)</b><b>Use Surgical Kit With Sutures (Clotted)</b></div></div>
+<dl class="procedure-facts">
+<dt>Advantage</dt><dd>By default, optional sutures halve stitching time.</dd>
+<dt>Disadvantage</dt><dd>Each wound uses one suture.</dd>
+<dt>Limit</dt><dd>If the mission requires sutures, the kit uses them automatically.</dd>
+</dl>
 </article>
 </section>
-<section class="sec"><div class="sec-head icon-heading"><img alt="" class="clinical-icon" height="48" src="img/trauma/pressure-bandage.png" width="48"/><h2 id="direct-pressure-over-a-fracture">Hold direct pressure</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="direct-pressure-over-a-fracture">Direct Pressure</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Apply Direct Pressure</b><b>Stop Direct Pressure</b></div>
 <p>Select the bleeding area and hold pressure while a teammate prepares a dressing.</p>
@@ -73,31 +97,32 @@
 </dl>
 </article>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="junctional-haemorrhage-amp-aajt-s">Junctional bleeding and AAJT-S</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="junctional-haemorrhage-amp-aajt-s">Junctional bleeding</h2></div>
 <ul class="fact-list"><li>Select the injured limb.</li> <li>With <b>Clinical Descriptors</b> on, <b>Junctional Wound</b> appears as <b>Axillary Wound</b> on an arm or <b>Inguinal Wound</b> on a leg.</li></ul>
-<article class="item-entry"><div class="item-line"><h3 id="item-pack-and-dress">Pack and dress</h3>
+<article class="item-entry" data-gear="ACME_CombatGauze">
+<div class="item-line"><h3 id="item-pack-and-dress">Combat Gauze</h3>
 <div class="item-actions" data-no-glossary><b>Pack Wound (Combat Gauze)</b><b>Dress Junctional Wound</b></div></div>
 <ol class="fact-list"><li>Pack the open wound for 10 seconds.</li> <li>Once <b>[packed]</b> appears, dress it for 10 seconds with a Pressure Bandage or Elastic Wrap.</li> <li>Check for <b>[Wrapped]</b> to confirm the junctional bleeding has stopped.</li></ol>
 <!-- photos: junction packed -->
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>Packing cuts bleeding in half.</li>
-<li>Holding pressure over the gauze stops the rest until you let go.</li>
-</ul></dd>
+<dt>Advantage</dt><dd>Packing cuts bleeding in half.</dd>
+<dt>Disadvantage</dt><dd>Bleeding resumes if you release pressure before dressing the wound.</dd>
+<dt>Limit</dt><dd>Only open junctional wounds can be packed.</dd>
 <dt>[HARDCORE] Junctional Wounds</dt><dd><ul class="fact-list">
 <li>Packing slows bleeding to 65% of the original rate.</li>
 <li>Holding pressure over the gauze lowers it to 10% of the original rate.</li>
 </ul></dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="item-xstat-30">XStat 30</h3>
+<article class="item-entry" data-gear="ACME_XStat">
+<div class="item-line"><h3 id="item-xstat-30">XStat 30</h3>
 <div class="item-actions" data-no-glossary><b>Insert XStat 30</b></div></div>
-<ul class="fact-list"><li>Select an open axillary or inguinal wound before packing it or applying an AAJT-S.</li> <li>After <b>[XStat]</b> appears, bleeding falls to zero over 12 seconds.</li></ul>
 <dl class="procedure-facts">
+<dt>Advantage</dt><dd>After <b>[XStat]</b> appears, bleeding falls to zero over 12 seconds.</dd>
+<dt>Disadvantage</dt><dd>Only an inguinal placement forces the casualty to walk.</dd>
 <dt>Limit</dt><dd><ul class="fact-list">
+<li>Select an open axillary or inguinal wound before packing it or applying an AAJT-S.</li>
 <li>You cannot remove or replace XStat in the field.</li>
-<li>Report it at handoff for surgical removal.</li>
-<li>Only an inguinal placement forces the casualty to walk.</li>
 </ul></dd>
 <dt>Recheck</dt><dd><ul class="fact-list">
 <li>After two hours, <b>[XStat. REBLEEDING]</b> means the wound has reopened.</li>
@@ -105,24 +130,22 @@
 </ul></dd>
 </dl>
 </article>
-<article class="item-entry"><div class="item-line"><h3 id="item-aajt-s">AAJT-S</h3></div>
+<article class="item-entry" data-gear="ACME_AAJT_S">
+<div class="item-line"><h3 id="item-aajt-s">NAR AAJT-S</h3></div>
 <div class="scroll" tabindex="0" role="region" aria-label="AAJT-S placement and coverage"><table class="t"><thead><tr><th scope="col">Select</th><th scope="col">Action</th><th scope="col">Coverage</th></tr></thead><tbody>
 <tr><th scope="row">Arm</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Axilla)</b></div></td><td>Selected arm</td></tr>
 <tr><th scope="row">Leg</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Inguinal)</b></div></td><td>Selected leg</td></tr>
 <tr><th scope="row">Torso</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Zone 3 REBOA)</b></div></td><td>Both legs</td></tr>
 </tbody></table></div>
-<ul class="fact-list"><li>Select the site on the body map and recheck the opposite side after treatment.</li> <li>The AAJT-S takes 20 seconds to apply and 4 seconds to remove.</li></ul>
 <dl class="procedure-facts">
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>The AAJT-S blocks all IV and IO flow in the covered limbs, including humeral IO.</li>
-<li>Recheck bleeding and line flow after removal.</li>
-</ul></dd>
+<dt>Advantage</dt><dd>Stops bleeding at the armpit or groin.</dd>
+<dt>Disadvantage</dt><dd>The AAJT-S blocks all IV and IO flow in the covered limbs, including humeral IO.</dd>
+<dt>Limit</dt><dd>Only one side of the groin can have an AAJT-S at a time.</dd>
+<dt>Timing</dt><dd>The AAJT-S takes 20 seconds to apply and 4 seconds to remove.</dd>
+<dt>Recheck</dt><dd>Recheck bleeding and line flow after removal.</dd>
 </dl>
 </article>
-<figure>
-<img width="256" height="256" alt="AAJT-S" src="img/aajt-s_ca.png"/>
-<figcaption>AAJT-S junctional tourniquet</figcaption>
-</figure><div class="figpair"><figure>
+<div class="figpair"><figure>
 <img width="900" height="900" alt="AAJT-S applied at the inguinal site" src="img/aajt-s_example.png"/>
 <figcaption>Inguinal placement on the selected leg</figcaption>
 </figure>
@@ -131,14 +154,14 @@
 <figcaption>Axillary placement on the selected arm</figcaption>
 </figure></div><h3 id="tbi-and-junctional-bleeding">TBI and junctional bleeding</h3><ul class="fact-list"><li>Changes in <a href="tbi.html#autoregulation-and-autonomic-tone">autonomic tone</a> affect junctional bleeding.</li> <li>Rising resistance slows blood loss, but bleeding can accelerate as compensation fails.</li></ul>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="triad-legs-at-a-glance">Check persistent bleeding</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="triad-legs-at-a-glance">Persistent bleeding</h2></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Check, What to look for"><table class="t"><thead><tr><th scope="col">Check</th><th scope="col">Finding</th></tr></thead><tbody>
 <tr id="c-acidosis"><th scope="row">Perfusion</th><td>Prolonged low MAP worsens acidosis and bleeding. Pressors weaken until perfusion recovers.</td></tr>
 <tr id="c-hypothermia"><th scope="row">Temperature</th><td>Cold slows clotting. Check HPMK-I access and whether <a href="blood.html#cold-chain">cold blood</a> is running without a LifeWarmer.</td></tr>
 <tr id="c-ionised-calcium"><th scope="row">Transfusion history</th><td>Above 2 L of uncleared transfusion burden, <a href="fluids.html#calcium-during-transfusion">calcium deficit</a> can increase bleeding to 1.4× and weaken pressure support.</td></tr>
 </tbody></table></div><p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp">Treatment menu</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_junctionalStartBleed.sqf">Junctional bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_permHypoBleedMult.sqf">Pressure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hpmkTick.sqf">HPMK-I</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initResuscitationConfig.sqf">Calcium</a></p>
 </section>
-<section class="sec"><div class="sec-head"><h2 id="control-hemorrhage">Control hemorrhage</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="control-hemorrhage">Hemorrhage control</h2></div>
 <dl class="procedure-facts">
 <dt>Open limb wound</dt><dd><ol class="fact-list">
 <li>Select the limb and use <span class="game-action" data-no-glossary>Apply Tourniquet</span>.</li>

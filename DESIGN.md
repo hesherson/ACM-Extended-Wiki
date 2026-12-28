@@ -4,6 +4,7 @@ A player should be able to recognize an item, find its control and understand th
 
 ## Write for the player
 
+* Name the subject in the heading. Use Direct Pressure or Junctional bleeding. Put action names in the instructions. For item entries, use the inventory icon and exact game name, including Emergency Trauma Dressing (ETD). Place the labeled action row below the name. Show carried weight from the release config, using the Arsenal conversion and the selected variant. Never infer a weight for placed objects. Give each advantage, disadvantage and hard limit its own place. Keep restrictions specific and omit empty rows.
 * Start with the fact the player came for. Name the item, its purpose and the outcome. Give the exact control and location when the player needs to act.
 * Explain what the player can see or hear, how to check it and what to do next. Name the body part, device, reading and condition. Replace “check depth” with the full name of the tube, where its marking appears and which action opens that view.
 * Keep each sentence or caption to one complete thought. Write “Active LifeWarmer with controller lights on.” Cut introductions, repeats, filler, rhetorical questions and labels that merely restate a title. Reserve questions for search.

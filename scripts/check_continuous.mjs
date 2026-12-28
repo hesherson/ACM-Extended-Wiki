@@ -172,8 +172,8 @@ try {
       const action = label.parentElement.querySelector('.game-action').getBoundingClientRect();
       const name = label.getBoundingClientRect();
       return group.height <= 1 && Math.abs(heading.top - group.top) < 8 &&
-        (innerWidth < 600 ? name.bottom < action.top : name.bottom > action.top && name.right < action.left);
-    }), 'Keep group names in the outline and procedure labels with their controls');
+        name.bottom < action.top;
+    }), 'Keep group names in the outline and actions below their labels');
     const skill = 'endotracheal-tube-checks';
     const sidebar = page.locator('.side .guide-jumps [data-jump="' + skill + '"]');
     const contents = page.locator('#sbList [data-a="' + skill + '"]');
