@@ -1,128 +1,46 @@
-/* The medical menu always uses a front view, including in RTL languages. */
+/* The front view always faces the reader, including in Arabic. */
 .tz-guide {container-type:inline-size;color:var(--text)}
-.tz-guide .tz-intro {max-width:80ch;margin:0 0 1rem}
+#experimental-zone .tz-guide .tz-intro {max-width:78ch;margin:0 0 1.35rem}
 .tz-preview {
-  display:grid;
-  grid-template-columns:minmax(0, .95fr) minmax(0, 1.05fr);
+  display:grid;gap:clamp(1.25rem,3.6cqi,2.3rem);
+  grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr);
   align-items:center;
-  background:var(--panel-bg);
 }
-.tz-map {
-  --figure-width:55%;
-  position:relative;
-  width:100%;
-  max-width:29rem;
-  margin-inline:auto;
-  padding:0;
-  direction:ltr;
-  background:radial-gradient(ellipse at 28% 56%,#272827,#101111 78%);
-  isolation:isolate;
+#experimental-zone .tz-map {
+  position:relative;max-width:29rem;width:100%;padding:0;
+  border:0;margin:0 auto;isolation:isolate;direction:ltr;
+  background:radial-gradient(ellipse at 26% 54%,#30322f,#101111 78%);
 }
-.tz-figure {
-  display:block;
-  width:var(--figure-width);
-  height:auto;
-  max-width:none;
-  aspect-ratio:224/276;
-  overflow:hidden;
+#experimental-zone .tz-map img {
+  width:55%;height:auto;max-width:none;aspect-ratio:224/276;
+  display:block;margin:0;padding:0;border:0;background:none
 }
-.tz-figure [data-hit] {cursor:pointer;fill:transparent;touch-action:manipulation}
-.tz-outline {opacity:0;transition:opacity .18s ease}
-.tz-line {
-  color:#afb6bb;
-  stroke:currentColor;
-  fill:currentColor;
-  transition:color .18s ease;
+.tz-map .tz-label {
+  position:absolute;left:55%;right:3%;color:var(--heading);
+  transform:translateY(-50%);font:700 1.13rem/1.26 var(--label-face);
+  overflow-wrap:anywhere;text-align:left;
 }
-.tz-line circle {stroke:#141617;stroke-width:1.5}
-.tz-line path {stroke-width:1.5;vector-effect:non-scaling-stroke}
-.tz-guide [data-ncd],.tz-guide [data-aajt],.tz-guide .tz-label {
-  box-sizing:border-box;
-  min-height:44px;
-  min-width:0;
-  margin:0;
-  border:1px solid var(--control-edge);
-  color:#f2f1eb;
-  text-align:left;
-  white-space:normal;
-  cursor:pointer;
-  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+.tz-chest {top:37.68%;--reach:73%;--tint:#f4988c}
+.tz-abdomen {top:69.56%;--reach:49%;--tint:#ffcd65}
+.tz-label::before,.tz-label::after {
+  position:absolute;content:"";pointer-events:none;
+  top:50%;transform:translateY(-50%);background:var(--tint)
 }
-.tz-guide .tz-label {
-  position:absolute;
-  inset-inline:calc(var(--figure-width) - 1px) 4%;
-  transform:translateY(-50%);
-  padding:.38em .6em;
-  font:700 1.05rem/1.18 var(--label-face);
-  overflow-wrap:anywhere;
-  background:#181b1d;
+.tz-label::before {right:104%;width:var(--reach);height:2px;box-shadow:0 1px 1px #000b}
+.tz-label::after {right:calc(104% + var(--reach) - 4px);width:8px;height:8px;outline:1px solid #201d17}
+#experimental-zone .tz-text h3 {
+  font:800 1.45rem/1.15 var(--title-face);text-transform:uppercase;
+  color:var(--accent);letter-spacing:.01em;margin:0 0 .65rem;padding:0;border:0
 }
-.tz-label.tz-chest {top:37.68%}
-.tz-label.tz-abdomen {top:69.56%}
-.tz-guide [aria-pressed="true"].tz-label {
-  background:var(--accent);
-  color:var(--page-bg);
-  border-color:var(--accent);
+#experimental-zone .tz-text ul {
+  padding:0 0 0 1.75rem;margin:0;border-inline-start:2px solid var(--rule-2)
 }
-.tz-guide[data-region="chest"] .tz-chest.tz-outline,
-.tz-guide[data-region="abdomen"] .tz-abdomen.tz-outline {opacity:1}
-.tz-guide[data-region="chest"] .tz-chest.tz-line,
-.tz-guide[data-region="abdomen"] .tz-abdomen.tz-line {color:var(--accent)}
-.tz-cases {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  padding:clamp(1rem,3cqi,1.8rem);
-}
-.tz-case {grid-area:1/1;align-self:start;min-width:0}
-/* Reserve space for both examples and their feedback to keep controls in place. */
-.tz-guide .tz-case[hidden],.tz-guide .tz-result [hidden] {display:block!important;visibility:hidden}
-.tz-guide .tz-site {
-  display:block;
-  font:700 1.24rem/1.25 var(--label-face);
-  color:var(--heading);
-  overflow-wrap:anywhere;
-}
-.tz-guide .tz-case p {margin:.65em 0 .85em;line-height:1.5}
-.tz-actions {display:grid;gap:.42rem}
-.tz-actions button {
-  padding:.48em .75em;
-  background:#000;
-  font:inherit;
-}
-.tz-actions .game-action {display:inline;padding:0;overflow-wrap:anywhere;pointer-events:none}
-.tz-actions .game-action[hidden] {display:none!important}
-.tz-actions button[aria-pressed="true"],.tz-actions [data-aajt="on"] {
-  border-color:var(--accent);
-  box-shadow:inset 3px 0 var(--accent);
-}
-.tz-guide button:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
-.tz-result {display:grid;line-height:1.45;font-size:.96em;margin-top:.9em}
-.tz-result span {
-  grid-area:1/1;
-  border-inline-start:2px solid var(--accent);
-  padding-inline-start:.8em;
-  align-self:start;
-}
-.tz-result [data-result="left"] {border-color:var(--danger)}
-@media (hover:hover) {
-  .tz-guide button:is(:hover,:focus-visible),
-  .tz-map:has([data-hit="chest"]:hover) .tz-label.tz-chest,
-  .tz-map:has([data-hit="abdomen"]:hover) .tz-label.tz-abdomen {border-color:var(--accent)}
-  .tz-map:has(:is([data-hit="chest"],[data-zone="chest"]):hover) .tz-outline.tz-chest,
-  .tz-map:has(:is([data-hit="abdomen"],[data-zone="abdomen"]):hover) .tz-outline.tz-abdomen {opacity:.7}
-}
-@container (max-width:41rem) {
-  .tz-preview {grid-template-columns:minmax(0,1fr);background:var(--panel-bg)}
-  .tz-map {--figure-width:min(55%,12.5rem);max-width:24rem}
-  .tz-guide .tz-label {font-size:1rem;padding:.35em}
-  .tz-guide .tz-actions button {padding-inline:.45em}
-  .tz-cases {padding:1rem}
-}
-@container (max-width:21rem) {
-  .tz-cases {padding:.8rem}
-  .tz-actions button {font-size:.93rem}
-  .tz-guide .tz-label {font-size:.93rem}
-}
-@media (prefers-reduced-motion:reduce) {
-  .tz-guide * {transition:none!important}
+#experimental-zone .tz-text li {margin:0;line-height:1.55}
+#experimental-zone .tz-text li+li {margin-top:.55rem}
+#experimental-zone .tz-text ul+h3 {margin-top:1.6rem}
+html:lang(ar) #experimental-zone .tz-text ul {padding:0 1.75rem 0 0}
+@container (max-width:44rem) {
+  .tz-preview {grid-template-columns:minmax(0,1fr)}
+  #experimental-zone .tz-map {max-width:23rem}
+  .tz-map .tz-label {font-size:1rem}
 }

@@ -542,7 +542,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
@@ -587,6 +587,16 @@ def build():
 
     shutil.copytree(os.path.join(SRC, "experimental"), os.path.join(OUT, "experimental"),
                     dirs_exist_ok=True, ignore=shutil.ignore_patterns("panel.html", "labels.json", "*.md"))
+    # Standalone SVG images cannot fetch linked bitmaps. Embed the same
+    # menu artwork for the labelled figure and the fullscreen photo viewer.
+    torso = os.path.join(SRC, "experimental", "torso")
+    def region_image(match):
+        with open(os.path.join(torso, match[1]), "rb") as bitmap:
+            return 'href="data:image/png;base64,' + base64.b64encode(bitmap.read()).decode("ascii") + '"'
+    with open(os.path.join(torso, "regions.svg"), encoding="utf-8") as artwork:
+        regions = re.sub(r'href="([a-z_]+\.png)"', region_image, artwork.read())
+    with open(os.path.join(OUT, "experimental", "torso", "regions.svg"), "w", encoding="utf-8", newline="\n") as image:
+        image.write(regions)
     shutil.copytree(os.path.join(SRC, "ventway"), os.path.join(OUT, "ventway"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("panel.html"))
 
     # IMAGES. src/img is the source of truth and docs/img is a copy, rebuilt from it every time.
@@ -719,7 +729,8 @@ def build():
                 with open(os.path.join(SRC, folder, "panel.html"), encoding="utf-8") as panel:
                     zone = zone.replace(f"<!-- {demo} -->", illustrate_controls(panel.read()))
                 page = page.replace("</head>", f'<link rel="stylesheet" href="{folder}/guide.css"></head>', 1)
-                page = page.replace("</body>", f'<script src="{folder}/guide.js"></script></body>')
+                if demo == "efast":
+                    page = page.replace("</body>", f'<script src="{folder}/guide.js"></script></body>')
             page = page.replace('<div class="home-guides">', zone + '<div class="home-guides">', 1)
         if slug in {"index", "items", "iv-sets"}:
             module = {"index": "home", "items": "items", "iv-sets": "blood-match"}[slug]

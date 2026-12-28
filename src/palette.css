@@ -81,7 +81,7 @@
   html.night .brand-logo {filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-40deg) brightness(.72)}
   /* Temper bright media without losing distinctions between instrument traces.
      Apply the transform once to each device, including its enlarged view. */
-  html.night :is(.vw-stage,.photo-dialog>img,.main img:not(.vw-photo,.inv)) {
+  html.night :is(.vw-stage,.photo-dialog img,.main img:not(.vw-photo,.inv)) {
     filter:url(#night-media)
   }
   /* Use CSS adjustments for sandboxed screens, where SVG filters can be skipped. */

@@ -1,0 +1,13 @@
+eFAST Ultrasound Simulator (efast.polybius.host)
+Made for ACM Extended (Arma 3). The ultrasound picture is simulated live in the browser by usrender.js.
+
+Rib cage picture (cage.png) and the rib positions the simulator uses:
+  Derived from BodyParts3D, (c) The Database Center for Life Science (DBCLS),
+  licensed under CC BY-SA 2.1 Japan: https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+  Source: https://lifesciencedb.jp/bp3d/  (partof_BP3D_4.0_obj_99)
+  Changes: ribs, costal cartilages, sternum, clavicles, scapulae and vertebrae rendered as a shaded
+  front view; the rib bands were measured from the same meshes. cage.png is shared under the same license.
+
+Fonts: Roboto and Roboto Condensed, The Roboto Project Authors.
+SIL Open Font License 1.1. See fonts/roboto-license.txt and
+fonts/roboto-condensed-license.txt. Latin variable files via Fontsource.

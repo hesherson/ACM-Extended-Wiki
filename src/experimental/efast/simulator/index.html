@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>eFAST Ultrasound Simulator</title>
+  <meta name="description" content="Move the probe across the chest to see a live eFAST simulation for ACM Extended (Arma 3).">
+  <meta name="theme-color" content="#11151a">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="zone.css">
+  <script defer src="usrender.js?v=10"></script>
+  <script defer src="simulator.js?v=10"></script>
+  <script defer src="bridge.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3.5 5v5h5M4 10a8.5 8.5 0 1 1 .9 7"/></symbol>
+    <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.1a2.8 2.8 0 1 1 4.3 2.3c-1.4.9-1.6 1.2-1.6 2.3M11.1 17h1.8"/></symbol>
+    <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.3"/></symbol>
+    <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="fullIcon" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9m6 0h5.5V9m0 6v5.5H15m-6 0H3.5V15"/></symbol>
+    <symbol id="smallIcon" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+    <symbol id="waveIcon" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
+    <symbol id="probeIcon" viewBox="0 0 24 24"><path d="M5 13 13 5a2.8 2.8 0 0 1 4 4l-4 4-1.3 3.3L9 19m-4-6-2 2a1 1 0 0 0 0 1.5L7.5 21a1 1 0 0 0 1.5 0l2-2zM17 5l1.7-1.7Q20 2 22 3"/></symbol>
+    <symbol id="patientIcon" viewBox="0 0 24 24"><circle cx="12" cy="7.3" r="4"/><path d="M4.5 21v-2a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="moveIcon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></symbol>
+    <symbol id="wheelIcon" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20"/><path d="M12 2v8M5 10h14"/></symbol>
+    <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="minusIcon" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plusIcon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="linearIcon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14"/><path d="M8 9v6m4-6v6m4-6v6" stroke-width="1.4"/></symbol>
+    <symbol id="curvedIcon" viewBox="0 0 24 24"><path d="M9 4a7 7 0 0 0 6 0l6 13a17 17 0 0 1-18 0zM6 11a13 13 0 0 0 12 0"/></symbol>
+    <symbol id="autoIcon" viewBox="0 0 24 24"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M8.5 16l3.5-9 3.5 9m-6-2.8h5"/></symbol>
+    <symbol id="chevronIcon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="brand">
+      <img src="favicon.svg" width="44" height="44" alt="">
+      <h1>eFAST <span>Ultrasound Simulator</span></h1>
+    </div>
+    <div class="actions">
+      <button id="reset" aria-label="Reset simulator" title="Reset simulator"><svg><use href="#resetIcon"/></svg><span>Reset</span></button>
+      <button id="help" aria-label="Open guide" title="Guide" aria-haspopup="dialog"><svg><use href="#helpIcon"/></svg><span>Guide</span></button>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to run the ultrasound simulator.</noscript>
+  <main>
+    <section id="monitor" aria-label="Ultrasound scan">
+      <div class="display">
+        <div class="toolbar">
+          <span id="status" role="status">Live</span>
+          <h2 id="where"></h2>
+          <button id="freeze" aria-label="Freeze scan" title="Freeze scan (Space)"><svg><use href="#pauseIcon"/></svg><span>Freeze</span></button>
+          <button id="expand" class="square" title="Expand scan (F)" aria-label="Expand scan"><svg><use href="#fullIcon"/></svg></button>
+        </div>
+        <div id="stage">
+          <canvas id="scr" width="640" height="640" aria-label="Simulated ultrasound"></canvas>
+          <canvas id="tubeOverlay" width="640" height="640" aria-hidden="true" hidden></canvas>
+          <div id="startup" role="status">Loading scan…</div>
+        </div>
+      </div>
+      <div id="tubeBar" hidden>
+        <svg id="tubeDiagram" viewBox="0 0 196 68" aria-hidden="true">
+          <defs>
+            <path id="airwayShape" d="M3 34 H126 Q137 34 144 30 L176 10 M126 34 Q137 34 144 38 L176 58"/>
+          </defs>
+          <use href="#airwayShape" stroke="#7b95a6" stroke-width="24"/>
+          <use href="#airwayShape" stroke="#233b4d" stroke-width="20"/>
+          <path d="M6 24 H125 M6 44 H125" stroke="#9bb0bc" stroke-width="4" stroke-dasharray="3 5"/>
+          <path id="tubePath" stroke="#65d9ff" stroke-width="10" stroke-linejoin="round"/>
+          <use href="#tubePath" stroke="#0f4a64" stroke-width="4"/>
+          <ellipse id="tubeCuff" cy="34" rx="16" ry="10" fill="#65d9ff" fill-opacity=".24" stroke="#caf3ff" stroke-width="1.6"/>
+          <path id="tubeEnd" d="M0 -6 V6" stroke="#fff" stroke-width="3"/>
+          <text x="184" y="17">R</text><text x="184" y="61">L</text>
+        </svg>
+        <div class="tubeDescription"><strong id="tipWhere"></strong><span id="tipDistance"></span></div>
+        <div class="tubeActions">
+          <label><input type="checkbox" id="tubeGuide" aria-controls="tubeOverlay" checked>Tube guide</label>
+          <button id="viewTube" type="button" hidden>View tube</button>
+        </div>
+      </div>
+      <details class="reading" open>
+        <summary><svg class="wave"><use href="#waveIcon"/></svg><span id="finding"></span><svg class="chevron"><use href="#chevronIcon"/></svg></summary>
+        <p id="cap"></p>
+      </details>
+    </section>
+    <aside aria-label="Simulator controls">
+      <section id="probe" aria-labelledby="probeHeading">
+        <div class="mapBox">
+          <div class="mapArea">
+            <span class="side" aria-hidden="true">R</span>
+            <canvas id="map" width="640" height="600" tabindex="0" role="application" aria-label="Front view of the neck and chest, with arrow keys to move the probe, 1 to 6 to select a scan point and plus or minus to rotate."></canvas>
+            <span class="side" aria-hidden="true">L</span>
+          </div>
+          <div class="mapKey" hidden id="mapKey">
+            <span id="airKey" hidden>Pleural air</span>
+            <span id="bloodKey" hidden>Blood</span>
+            <span id="tubeKey" hidden></span>
+            <span id="phase" hidden></span>
+          </div>
+          <div class="hint">
+            <span><svg><use href="#moveIcon"/></svg>Drag to move</span>
+            <span class="wheel"><svg><use href="#wheelIcon"/></svg>Scroll to rotate</span>
+            <span class="touch">Tap a point</span>
+          </div>
+        </div>
+        <div class="controls">
+          <div>
+            <h2 id="probeHeading"><svg><use href="#probeIcon"/></svg>Probe</h2>
+            <div class="segment pseg" role="group" aria-label="Probe type">
+              <button data-p="auto" aria-pressed="true"><svg><use href="#autoIcon"/></svg>Auto</button>
+              <button data-p="linear" aria-pressed="false"><svg><use href="#linearIcon"/></svg>Linear</button>
+              <button data-p="curved" aria-pressed="false"><svg><use href="#curvedIcon"/></svg>Curved</button>
+            </div>
+          </div>
+          <div>
+            <div class="label"><label for="psi">Rotation</label><output id="psiO" for="psi">0°</output></div>
+            <div class="rotate">
+              <button id="less" class="square" aria-label="Rotate back 15 degrees"><svg><use href="#minusIcon"/></svg></button>
+              <input type="range" id="psi" min="0" max="165" step="15" value="0">
+              <button id="more" class="square" aria-label="Rotate forward 15 degrees"><svg><use href="#plusIcon"/></svg></button>
+            </div>
+          </div>
+          <div>
+            <h3>Mode</h3>
+            <div class="segment mseg" role="group" aria-label="Imaging mode">
+              <button data-m="b" aria-pressed="true" aria-label="B-mode" title="B-mode">B</button>
+              <button data-m="m" aria-pressed="false" title="B-mode and M-mode">B + M</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="patient" aria-labelledby="patientHeading">
+        <div class="label">
+          <h2 id="patientHeading"><svg><use href="#patientIcon"/></svg>Patient<span id="count" hidden></span></h2>
+          <button id="clear">Reset patient</button>
+        </div>
+        <div class="rhythmRow">
+          <label for="rhythm">Rhythm</label>
+          <span class="rhythmSelect"><select id="rhythm" aria-describedby="rhythmNote"></select></span>
+          <button id="showHeart" title="Show the mitral and tricuspid valves">View heart</button>
+        </div>
+        <p id="rhythmNote" hidden></p>
+        <div class="sl"><label for="rr">Breaths</label><input type="range" id="rr" min="0" max="40" step="1" value="16"><output id="rrO" for="rr">16</output></div>
+        <div class="sl"><label id="pulseLabel" for="hr">Pulse</label><input type="range" id="hr" min="0" max="180" step="1" value="78"><output id="hrO" for="hr">78</output></div>
+        <div class="conditions">
+          <div class="laterality"><h3>Chest injuries</h3><span>Right</span><span>Left</span></div>
+          <div class="laterality">
+            <span>Pneumothorax</span>
+            <label><input type="checkbox" id="ptxR" aria-label="Pneumothorax, right"></label>
+            <label><input type="checkbox" id="ptxL" aria-label="Pneumothorax, left"></label>
+          </div>
+          <div class="sl off" id="ptxRowR"><label for="ptxSR">Air, right</label><input type="range" id="ptxSR" min="5" max="100" step="5" value="45"><output id="ptxOR" for="ptxSR"></output></div>
+          <div class="sl off" id="ptxRowL"><label for="ptxSL">Air, left</label><input type="range" id="ptxSL" min="5" max="100" step="5" value="45"><output id="ptxOL" for="ptxSL"></output></div>
+          <div class="laterality">
+            <span>Hemothorax</span>
+            <label><input type="checkbox" id="hemR" aria-label="Hemothorax, right"></label>
+            <label><input type="checkbox" id="hemL" aria-label="Hemothorax, left"></label>
+          </div>
+          <div class="sl off" id="hemRowR"><label for="hemSR">Blood, right</label><input type="range" id="hemSR" min="0.1" max="1.5" step="0.1" value="0.6"><output id="hemOR" for="hemSR"></output></div>
+          <div class="sl off" id="hemRowL"><label for="hemSL">Blood, left</label><input type="range" id="hemSL" min="0.1" max="1.5" step="0.1" value="0.6"><output id="hemOL" for="hemSL"></output></div>
+          <div id="tension" hidden>
+            <label><input type="checkbox" id="ten">Tension</label>
+            <span id="shiftText" hidden></span>
+            <button id="pressureHeart">View heart</button>
+          </div>
+        </div>
+        <div class="conditions">
+          <h3>Other conditions</h3>
+          <div class="tog">
+            <label><input type="checkbox" id="blast">Blast lung</label>
+            <label><input type="checkbox" id="ards">ARDS</label>
+            <label><input type="checkbox" id="asp">Aspiration</label>
+            <label><input type="checkbox" id="ovl">Fluid overload</label>
+            <label><input type="checkbox" id="tube" aria-controls="tubeSide">Endotracheal tube</label>
+            <label><input type="checkbox" id="arr">Cardiac arrest</label>
+          </div>
+          <div id="tubeSide" hidden>
+            <div class="tubeRow">
+              <span id="tubeLabel">Tube tip</span>
+              <div class="tubeChoices" role="radiogroup" aria-labelledby="tubeLabel">
+                <label><input type="radio" id="tubeTrachea" name="bronchus" value="trachea" checked>Trachea</label>
+                <label><input type="radio" id="tubeRight" name="bronchus" value="right">Right</label>
+                <label><input type="radio" id="tubeLeft" name="bronchus" value="left">Left</label>
+              </div>
+            </div>
+            <div class="sl" id="depthRow">
+              <label for="tipDepth">Depth</label>
+              <input id="tipDepth" type="range" min="-55" max="23" step="1" value="-34">
+              <output id="tipO" for="tipDepth"></output>
+            </div>
+            <div class="tubeRow tubeInfo">
+              <p id="tubeNote"></p>
+              <button id="viewNeck" type="button">View neck</button>
+            </div>
+          </div>
+          <div class="sl off" id="blastRow"><label for="blastS">Blast</label><input type="range" id="blastS" min="10" max="100" step="5" value="50"><output id="blastO" for="blastS"></output></div>
+          <div class="sl off" id="ovlRow"><label for="ovlS">Overload</label><input type="range" id="ovlS" min="0.5" max="6" step="0.5" value="3"><output id="ovlO" for="ovlS"></output></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="label"><h2 id="guideTitle">Using eFAST</h2><button class="square" id="close" aria-label="Close guide"><svg><use href="#closeIcon"/></svg></button></div>
+    <h3>Move the probe</h3>
+    <dl>
+      <dt>Orientation</dt><dd>The patient is lying face up with their right side on your left.</dd>
+      <dt>Lung point</dt><dd>As the lung fills, sliding returns along the edge of the amber air pocket.</dd>
+      <dt>Position</dt><dd>Drag the amber probe slowly for small adjustments or tap a square to jump to a scan point.</dd>
+      <dt>Rotation</dt><dd>Scroll over the map or while holding the probe to turn it in 15° steps.</dd>
+    </dl>
+    <h3>Compare scans</h3>
+    <dl>
+      <dt>Auto</dt><dd>The scan widens and deepens as you move the probe below the ribs.</dd>
+      <dt>B + M</dt><dd>The strip below the scan shows how the center line changes over time.</dd>
+      <dt>Freeze</dt><dd>Pause the scan until you select Resume or change a setting.</dd>
+    </dl>
+    <h3>Change the patient</h3>
+    <dl>
+      <dt>Vital signs</dt><dd>Use the Breaths and Pulse sliders to set the rates per minute.</dd>
+      <dt>Injuries</dt><dd>Select the affected side to adjust the amount of air or blood.</dd>
+      <dt>Tension</dt><dd>Select Tension for a severe air or blood collection that compresses the lung and limits heart filling.</dd>
+      <dt>Airway</dt><dd>The trachea splits behind the breastbone into the right and left main bronchi.</dd>
+      <dt>Tube guide</dt><dd>Uncheck Tube guide to hide the cyan outline and see the ultrasound alone.</dd>
+      <dt>Tube depth</dt><dd>The diagram tracks the tip as you move it past the carina, where the trachea divides.</dd>
+      <dt>Neck scan</dt><dd>Choose View tube for a lengthwise scan or press 6 for a cross-section of the neck.</dd>
+      <dt>Mainstem</dt><dd>The map shows the deep tip while the scan shows the effect on lung sliding.</dd>
+      <dt>Rhythm</dt><dd>Select a rhythm and choose View heart to compare chamber and valve motion.</dd>
+      <dt>Cardiac arrest</dt><dd>Choose a pulseless rhythm and adjust Breaths to simulate assisted ventilation.</dd>
+      <dt>Reset patient</dt><dd>Clear patient changes while keeping the probe in place.</dd>
+    </dl>
+    <h3>Shortcuts</h3>
+    <dl>
+      <dt>1 – 6</dt><dd>Right lung, left lung, right flank, left flank, heart, neck</dd>
+      <dt>Shift</dt><dd>Hold while dragging or using arrow keys for finer movement.</dd>
+      <dt>Arrow keys</dt><dd>Move on the focused map</dd>
+      <dt>+ / −</dt><dd>Rotate the probe</dd>
+      <dt>Space</dt><dd>Freeze or resume</dd>
+      <dt>F / Esc</dt><dd>Expand or exit the scan</dd>
+    </dl>
+    <footer>These generated practice scans illustrate motion and cannot establish an electrical rhythm or confirm a pulse.<br>Rib map adapted from BodyParts3D © DBCLS, CC BY-SA 2.1 JP. <a href="CREDITS.txt" target="_blank" rel="noopener">Credits and licenses</a></footer>
+  </dialog>
+</body>
+</html>

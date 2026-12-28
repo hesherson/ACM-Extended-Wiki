@@ -1,42 +1,6 @@
 <div class="efast-guide" data-no-glossary>
-  <p>Use the <b translate="no">Handheld Ultrasound</b> to compare lung movement and look for air or blood around the lungs.</p>
-  <div class="efast-grid">
-    <div class="efast-display" dir="ltr" translate="no">
-      <div>ULTRASOUND</div>
-      <canvas width="400" height="400" role="img" aria-labelledby="efast-view" aria-describedby="efast-finding">eFAST</canvas>
-      <div class="efast-position">Intercostal space 2, right side</div>
-    </div>
-    <div class="efast-tools">
-      <label>
-        <span>Example scan</span>
-        <select class="efast-example">
-          <option value="normal">Normal breathing</option>
-          <option value="air">Right pneumothorax</option>
-          <option value="blood">Right hemothorax</option>
-          <option value="apnea">Apnea with a pulse</option>
-          <option value="arrest">Cardiac arrest</option>
-        </select>
-      </label>
-      <label>
-        <span>Probe position</span>
-        <select id="efast-view">
-          <option value="right">Right upper chest</option>
-          <option value="left">Left upper chest</option>
-          <option value="rightBase">Right flank</option>
-          <option value="leftBase">Left flank</option>
-          <option value="heart">Below the sternum</option>
-        </select>
-      </label>
-      <div class="efast-motion">
-        <div class="efast-rotation">
-          <label for="efast-angle">Probe angle</label>
-          <span translate="no" dir="ltr">0°</span>
-          <input id="efast-angle" type="range" min="-180" max="180" step="15" value="0" dir="ltr">
-        </div>
-        <button type="button" class="efast-play" data-playing="false">Play</button>
-      </div>
-      <p id="efast-finding" role="status" aria-atomic="true">The bright line between the rib shadows slides with each breath.</p>
-    </div>
+  <div class="efast-stage" dir="ltr">
+    <iframe title="eFAST" data-src="experimental/efast/simulator/index.html"></iframe>
   </div>
   <dl class="procedure-facts">
     <dt>In game</dt>

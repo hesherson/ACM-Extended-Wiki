@@ -7,105 +7,222 @@ const docs = pathToFileURL(resolve(import.meta.dirname, '../docs/index.html'));
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 const errors = [];
 try {
-  const page = await browser.newPage({viewport:{width:1440,height:960}, reducedMotion:'reduce'});
+  const page = await browser.newPage({viewport:{width:1440,height:1000}, reducedMotion:'no-preference'});
+  page.setDefaultTimeout(8000);
   page.on('pageerror', error => errors.push(error.message));
-  const box = page.locator('.efast-guide');
-  const canvas = box.locator('canvas');
-  const example = box.locator('.efast-example');
-  const view = box.locator('#efast-view');
-  const position = box.locator('.efast-position');
-  const note = box.locator('#efast-finding');
-  const angle = box.locator('#efast-angle');
-  const play = box.locator('.efast-play');
-  const pixels = () => canvas.evaluate(el => el.toDataURL());
-  const changes = async () => {
-    const initial = await pixels();
-    await page.waitForFunction(image => document.querySelector('.efast-guide canvas').toDataURL() !== image,
-      initial, {timeout:4000});
-  };
-  const stationary = async () => {
-    const initial = await pixels();
-    await page.waitForTimeout(300);
-    assert.ok(initial === await pixels(), 'A paused or hidden scan still rendered');
-  };
-  await page.goto(docs.href);
-  assert.equal(await box.isVisible(), false);
-  assert.equal(await page.evaluate(() => typeof window.USRender), 'undefined');
-  await page.goto(docs.href + '#efast');
-  await canvas.waitFor();
-  await canvas.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => {
-    const ctx = document.querySelector('.efast-guide canvas').getContext('2d');
-    return ctx.getImageData(100,100,200,200).data.some((value, i) => i % 4 === 0 && value > 60);
+  const loads = [];
+  page.on('request', request => {
+    if (/\/(?:simulator|usrender)\.js(?:\?|$)/.test(request.url())) loads.push(request.url());
   });
-  assert.equal(await play.getAttribute('data-playing'), 'false');
-  assert.equal(await box.locator('ol.fact-list li').count(), 4);
-  assert.equal(await box.locator('.game-action').textContent(), 'Scan Chest (Ultrasound)');
-  assert.equal(await box.locator('.mouse-key svg').count(), 1);
-  assert.equal(await example.locator('option').count(), 5);
-  assert.equal(await view.locator('option').count(), 5);
-  await stationary();
-  const normal = await pixels();
-  await angle.press('ArrowRight');
-  assert.equal(await angle.inputValue(), '15');
-  assert.equal(await angle.getAttribute('aria-valuetext'), '15°');
-  assert.ok(normal !== await pixels(), 'Rotating a paused probe must still change the view');
+  const selector = '.efast-guide iframe';
+  const frame = page.locator(selector);
+  const app = page.frameLocator(selector);
+  const control = selector => app.locator(selector);
+  const text = selector => control(selector).textContent();
+  const click = selector => control(selector).click();
+  const check = selector => control(selector).check();
+  const value = selector => control(selector).inputValue();
+  const scan = control('#scr'), map = control('#map');
 
-  await angle.dispatchEvent('wheel', {deltaY:100});
-  assert.equal(await angle.inputValue(), '0');
-  await angle.press('ArrowLeft');
-  assert.equal(await angle.inputValue(), '-15');
+  await page.goto(docs.href);
+  assert.equal(await frame.isVisible(), false);
+  assert.deepEqual(loads, [], 'The simulator must stay unloaded on the wiki home page');
+  await page.goto(docs.href + '#efast');
+  await frame.scrollIntoViewIfNeeded();
+  await scan.waitFor();
+  await control('#startup').waitFor({state:'hidden'});
+  assert.ok(await frame.getAttribute('title'), 'Give the simulator frame an accessible name');
+  assert.ok(await scan.evaluate(el => el.getContext('2d').getImageData(200,200,240,240).data
+    .some((value,i) => i % 4 === 0 && value > 60)), 'Empty ultrasound scan');
+  assert.equal(await text('#status'), 'Live');
+  assert.equal(await value('#rhythm'), 'sinus');
+  assert.equal(await control('#rhythm option').count(), 12);
 
-  await example.selectOption('air');
-  assert.equal(await angle.inputValue(), '0');
-  assert.match(await note.textContent(), /Air between/);
-  await view.selectOption('left');
-  assert.match(await position.textContent(), /left side/);
-  assert.match(await note.textContent(), /slides with each breath/);
-  await example.selectOption('blood');
-  assert.equal(await view.inputValue(), 'rightBase');
-  assert.match(await note.textContent(), /dark pocket/);
-  const blood = await pixels();
-  await view.selectOption('leftBase');
-  assert.ok(blood !== await pixels());
-  assert.match(await note.textContent(), /no pocket/);
-  await example.selectOption('apnea');
-  assert.equal(await view.inputValue(), 'right');
-  assert.match(await note.textContent(), /pulses with the heartbeat/);
-  await example.selectOption('arrest');
-  assert.equal(await view.inputValue(), 'heart');
-  assert.match(await position.textContent(), /midline/);
-  await example.selectOption('normal');
-  assert.equal(await view.inputValue(), 'heart');
-  assert.match(await note.textContent(), /beating heart/);
+  // Test real pixels without repeatedly sending the full scan to Node.
+  const pixels = () => scan.evaluate(el => {
+    const data = el.getContext('2d').getImageData(240,210,160,160).data;
+    let signature = 0;
+    for (let i=0; i<data.length; i+=4) signature = (signature*31 + data[i]) | 0;
+    return signature;
+  });
+  await click('#freeze');
+  assert.equal(await text('#status'), 'Frozen');
+  const still = await pixels();
+  await page.waitForTimeout(250);
+  assert.equal(await pixels(), still);
+  await map.press('Space');
+  assert.equal(await text('#status'), 'Live');
+  for (let i=0; i<12 && (await pixels()) === still; i++) await page.waitForTimeout(80);
+  assert.notEqual(await pixels(), still, 'The scan did not resume');
 
-  await play.click();
-  await changes();
-  await page.locator('.zone-tabs a[href="#torso-zones"]').click();
-  await box.waitFor({state:'hidden'});
-  await page.waitForTimeout(150);
-  await stationary();
-  await page.locator('.zone-tabs a[href="#efast"]').click();
-  await canvas.scrollIntoViewIfNeeded();
-  await changes();
-  await play.click();
-  await stationary();
-
-  for (const width of [320,390,820,1200,1440,1920]) {
-    await page.setViewportSize({width,height:width < 500 ? 740 : 970});
-    const size = await canvas.boundingBox();
-    assert.ok(Math.abs(size.width - size.height) < 1, 'Scan must stay square at ' + width);
-    assert.ok(await box.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Overflow at ' + width);
+  // Six anatomical targets, continuous movement, rotation, probe and imaging modes.
+  for (const [key, where] of Object.entries({
+    1:/Right intercostal space 2/, 2:/Left intercostal space 2/,
+    3:/Right intercostal space 9/, 4:/Left intercostal space 9/, 5:/heart/, 6:/neck.*transverse/i
+  })) {
+    await map.press(key);
+    assert.match(await text('#where'), where);
   }
-  const localized = docs.href + '?wiki-language=de#efast';
-  await page.goto(localized);
-  await page.evaluate(() => window.WikiLanguage.ready);
-  assert.equal(await example.locator('option:checked').textContent(), 'Normale Atmung');
-  await example.selectOption('air');
-  await page.waitForFunction(() => document.querySelector('#efast-finding').textContent.includes('Brustwand'));
-  assert.match(await box.locator('ol li').nth(3).textContent(), /Beende den Scan/);
+  await map.press('1');
+  const initial = await text('#where');
+  await map.press('ArrowDown');
+  await map.press('ArrowDown');
+  assert.notEqual(await text('#where'), initial);
+  await map.scrollIntoViewIfNeeded();
+  const area = await map.boundingBox();
+  await page.mouse.move(area.x + area.width*.33, area.y + area.height*.42);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width*.71, area.y + area.height*.52, {steps:6});
+  await page.mouse.up();
+  await control('#where').filter({hasText:/Left/}).waitFor();
+  await map.press('1');
+  await map.dispatchEvent('wheel', {deltaY:100});
+  assert.equal(await value('#psi'), '15');
+  await click('#more');
+  assert.equal(await value('#psi'), '30');
+  await click('#less');
+  assert.equal(await text('#psiO'), '15°');
+  for (const selector of ['[data-p=curved]', '[data-p=linear]', '[data-p=auto]', '[data-m=m]', '[data-m=b]']) {
+    await click(selector);
+    assert.equal(await control(selector).getAttribute('aria-pressed'), 'true');
+  }
+  await click('#expand');
+  await control('#monitor.expanded').waitFor();
+  await page.locator('html.scan-expanded').waitFor();
+  const expanded = await frame.boundingBox();
+  assert.equal(expanded.width, page.viewportSize().width);
+  assert.equal(expanded.height, page.viewportSize().height);
+  await page.keyboard.press('Escape');
+  await control('#monitor.expanded').waitFor({state:'hidden'});
+  await page.locator('html.scan-expanded').waitFor({state:'detached'});
+
+  // Leaving the scan suspends rendering. A manual freeze must survive a return.
+  for (const mode of ['Live', 'Frozen']) {
+    if (mode === 'Frozen') await click('#freeze');
+    await page.locator('.zone-tabs a[href="#torso-zones"]').click();
+    await frame.waitFor({state:'hidden'});
+    await control('#status.frozen').waitFor({state:'attached'});
+    await page.locator('.zone-tabs a[href="#efast"]').click();
+    await control('#status').filter({hasText:mode}).waitFor();
+    assert.equal(await value('#psi'), '15');
+  }
+  await click('#freeze');
+
+  // The custom picker, rate controls and arrest toggle all drive the same patient.
+  await control('#rr').press('ArrowRight');
+  await control('#hr').press('ArrowRight');
+  assert.equal(await value('#rr'), '17');
+  assert.equal(await value('#hr'), '79');
+  const choose = async id => {
+    await click('#rhythmButton');
+    await click('#rhythmList [data-value="' + id + '"]');
+    assert.equal(await value('#rhythm'), id);
+    assert.equal(await control('#rhythmButton').getAttribute('aria-expanded'), 'false');
+  };
+  await choose('af');
+  assert.equal(await value('#hr'), '84');
+  await click('#showHeart');
+  assert.match(await text('#where'), /heart/);
+  await choose('pea');
+  assert.ok(await control('#arr').isChecked());
+  assert.ok(await control('#hr').isDisabled());
+  assert.equal(await value('#rr'), '0');
+  assert.equal(await value('#hr'), '0');
+  assert.match(await text('#rhythmNote'), /65/);
+  await control('#arr').uncheck();
+  assert.equal(await value('#rhythm'), 'af');
+  assert.equal(await value('#rr'), '17');
+  await click('#clear');
+  assert.equal(await value('#rhythm'), 'sinus');
+  assert.match(await text('#where'), /heart/);
+
+  // Combined injuries, independent sliders, and restoration after tension.
+  await check('#ptxR');
+  await check('#hemL');
+  await control('#ptxSR').press('ArrowRight');
+  await control('#hemSL').press('ArrowRight');
+  assert.equal(await value('#ptxSR'), '50');
+  assert.equal(await value('#hemSL'), '0.7');
+  assert.equal(await text('#count'), '2');
+  assert.ok(await control('#airKey').isVisible() && await control('#bloodKey').isVisible());
+  await check('#ten');
+  assert.equal(await value('#ptxSR'), '100');
+  assert.equal(await value('#hemSL'), '1.5');
+  assert.ok(await control('#ptxSR').isDisabled());
+  assert.match(await text('#shiftText'), /Both sides/);
+  await click('#pressureHeart');
+  await control('#ten').uncheck();
+  assert.equal(await value('#ptxSR'), '50');
+  assert.equal(await value('#hemSL'), '0.7');
+  for (const id of ['blast', 'ards', 'asp', 'ovl']) await check('#' + id);
+  assert.equal(await text('#count'), '6');
+  assert.ok(await control('#blastS').isVisible() && await control('#ovlS').isVisible());
+  await click('#clear');
+  assert.ok(await control('#count').isHidden());
+
+  await check('#tube');
+  await control('#tubeOverlay').waitFor();
+  assert.match(await text('#where'), /neck.*longitudinal/i);
+  await control('#tubeGuide').uncheck();
+  assert.ok(await control('#tubeOverlay').isHidden());
+  await check('#tubeGuide');
+  await control('#tubeOverlay').waitFor();
+  await check('#tubeRight');
+  assert.equal(await text('#tipWhere'), 'Right bronchus');
+  await control('#tipDepth').press('ArrowRight');
+  assert.equal(await value('#tipDepth'), '19');
+  await check('#tubeLeft');
+  assert.equal(await text('#tipWhere'), 'Left bronchus');
+  assert.match(await text('#tubeNote'), /left lung/);
+  await check('#tubeTrachea');
+  assert.equal(await text('#tipWhere'), 'Trachea');
+  await click('#viewNeck');
+  assert.match(await text('#where'), /neck.*transverse/i);
+  await click('#reset');
+  assert.equal(await text('#where'), initial);
+  assert.ok(await control('#tubeBar').isHidden());
+  await click('#help');
+  await control('#guide[open]').waitFor();
+  assert.match(await text('#guideTitle'), /eFAST/);
+  await click('#close');
+  assert.ok(await control('#guide').isHidden());
+
+  for (const width of [1920,1440,1200,820,390,320]) {
+    await page.setViewportSize({width,height:width < 500 ? 740 : 970});
+    await frame.scrollIntoViewIfNeeded();
+    await control('html').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const screen = await scan.boundingBox();
+    assert.ok(Math.abs(screen.width - screen.height) < 1 && screen.width >= 120, 'Scan distorted at ' + width);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Wiki overflow at ' + width);
+    assert.ok(await control('html').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Simulator overflow at ' + width);
+    assert.ok(await map.isVisible() && await control('#patient').isVisible());
+  }
+  await click('#help');
+  await click('#close');
+  await click('#more');
+  assert.equal(await value('#psi'), '15');
+  // A direct phone link must load the simulator without a prior desktop visit.
+  await page.close();
+  const phone = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce'});
+  phone.setDefaultTimeout(8000);
+  phone.on('pageerror', error => errors.push(error.message));
+  await phone.goto(docs.href + '#efast');
+  const touch = phone.frameLocator(selector);
+  const chest = touch.locator('#map');
+  await chest.waitFor();
+  await touch.locator('#startup').waitFor({state:'hidden'});
+  assert.equal(await touch.locator('#status').textContent(), 'Frozen');
+  const size = await chest.boundingBox();
+  await chest.tap({position:{x:size.width*.65, y:size.height*.41}});
+  await touch.locator('#where').filter({hasText:/Left/}).waitFor();
+  await touch.locator('#more').tap();
+  assert.equal(await touch.locator('#psi').inputValue(), '15');
+  await touch.locator('#help').tap();
+  await touch.locator('#guide[open]').waitFor();
+  await touch.locator('#close').tap();
+  assert.ok(await touch.locator('#guide').isHidden());
   assert.deepEqual(errors, []);
-  console.log('eFAST panel, scan cases, controls, pause, translations and layout passed.');
+  console.log('Full eFAST simulator, scan map, controls, rhythm, injuries, airway, guide and responsive layout passed.');
 } finally {
   await browser.close();
 }

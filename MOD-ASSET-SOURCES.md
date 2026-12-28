@@ -229,4 +229,5 @@ The Ventway tour uses the [B455 panel textures](https://github.com/hesherson/ACM
 
 ## Experimental Zone
 
-The previews use [development revision 99fc0e03](https://github.com/hesherson/ACM-Extended/tree/99fc0e0374b8fbb1d4fe9ceba0854c1f646d0f7b). The [torso texture notes](src/experimental/torso/SOURCES.md) describe the source artwork and license. The [ultrasound renderer](https://github.com/hesherson/ACM-Extended/blob/99fc0e0374b8fbb1d4fe9ceba0854c1f646d0f7b/tools/efast/web/usrender.js) runs locally with simulated cases and fixed probe positions. The wiki supplies the controls and explanations.
+The previews use [development revision 99fc0e03](https://github.com/hesherson/ACM-Extended/tree/99fc0e0374b8fbb1d4fe9ceba0854c1f646d0f7b). The [torso texture notes](src/experimental/torso/SOURCES.md) describe the source artwork and license.
+The eFAST tab embeds a local copy of the [eFAST Ultrasound Simulator](https://efast.polybius.host/). The simulator scripts, rib map and fonts match the original website. The layout switches to two columns at 681px of space beside the sidebar. The wiki supplies the palette, sizing and visibility controls separately. See [the simulator credits](src/experimental/efast/simulator/CREDITS.txt) for the DBCLS BodyParts3D attribution and font licenses.

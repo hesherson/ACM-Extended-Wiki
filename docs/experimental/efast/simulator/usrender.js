@@ -79,6 +79,15 @@ function ribLineCm(k, a) {
 }
 const LUNG_EDGE = [[0, 15.5], [40, 17.4], [90, 21.9], [150, 27], [180, 27.5]];   // lower lung border at rest, cm under the notch
 
+// The footprint straddles the costal margin before its centre crosses it.
+// Use the same continuous contact profile for the map, field and steering.
+USRender.costalProfile = function (th, v) {
+  const a = Math.abs(th), down = VN - v * 1000, below = down - marginCm(a) * 10;
+  const edge = sstep(-38, 0, below);
+  const flank = sstep(49, 71, a) * sstep(145, 195, down);
+  return { fan: Math.max(edge, flank), cardiac: sstep(-30, 0, below) * (1 - sstep(20, 40, a)) };
+};
+
 // ------------------------------------------------------------------ tissues
 const GEL = 0, DERM = 1, FAT = 2, FASC = 3, MUSC = 4, BONE = 5, CART = 6, AIR = 7, LIVER = 8, SPLEEN = 9, KCORT = 10, KSIN = 11,
   BLOOD = 12, DIA = 13, BOWEL = 14, HEART = 15, ATEL = 16, GAS = 17, DISC = 18, FLUID = 19, VWALL = 20, KFAT = 21, KPYR = 22, ICM = 23;
@@ -93,6 +102,7 @@ function USRender(opt) {
   opt = opt || {};
   this.probe = opt.probe || 'linear';
   const lin = this.probe === 'linear';
+  this.curvature = lin ? 0 : 1;
   this.NL = opt.lines || 192;
   this.NS = opt.samples || 448;
   this.depth = opt.depth || (lin ? 60 : 160);          // mm
@@ -109,16 +119,38 @@ function USRender(opt) {
   this.boneS = new Int32Array(this.NL); this.shade = new Float32Array(n);
   this.stopS = new Int32Array(this.NL); this.stopK = new Uint8Array(this.NL);   // 0 none, 1 bone, 2 air (reverberation), 3 gas
   this.contact = new Float32Array(this.NL); this.lfB = new Float32Array(this.NL); this.lfC = new Float32Array(this.NL); this.lfI = new Float32Array(this.NL); this.surfA = new Float32Array(this.NL); this.surfY = new Float32Array(this.NL); this.surfU = new Float32Array(this.NL);
+  this.wallU = new Float32Array(this.NL);
+  this.surfaceMotion = new Float32Array(this.NL);  // signed travel, mm
+  this.pleural = new Uint8Array(this.NL);
   this.lineGain = new Float32Array(this.NL);
   const r = mulberry(99); for (let l = 0; l < this.NL; l++) { const e = Math.sin(Math.PI * (l + 0.5) / this.NL); this.lineGain[l] = (0.80 + 0.20 * Math.pow(e, 0.6)) * (1 + 0.025 * (r() - 0.5)); }
   this.rnd = mulberry(4242);
   this.pose = { th: 30, v: 0.04, psi: 0, fan: 0 };
   this.state = { rr: 16, hr: 80, ptxSide: '', ptxFraction: 0, fluidSide: '', fluidL: 0, blines: 0, still: '', breathing: true };
+  this.atrialKick = this.atrialFill = this.rightSqueeze = 0;
+  this.mitralOpen = this.tricuspidOpen = this.fillingScale = 1;
   this.breathPhase = 0; this.heartPhase = 0; this.time = 0; this.frame = 0; this.jitA = 0; this.jitE = 0;
 }
 
 USRender.prototype.setPose = function (p) { for (const k in p) this.pose[k] = p[k]; };
 USRender.prototype.setState = function (s) { for (const k in s) this.state[k] = s[k]; };
+
+// Open the rays themselves, keeping one tissue model and one scan per frame.
+// As angle tends to zero, the arc approaches a straight 38.4 mm footprint.
+USRender.prototype.setAperture = function (t) {
+  t = clamp(t, 0, 1);
+  if (this.curvature === t) return;
+  this.curvature = t;
+  this.probe = t === 0 ? 'linear' : 'curved';
+  this.depth = 60 * Math.pow(160 / 60, t);
+  this.ds = this.depth / this.NS;
+  this.half = 35 * Math.PI / 180 * t;
+  this.Rc = t ? 45 + (1 - t) * this.width / (2 * this.half) : 45;
+  this.lattice = 0.13 + 0.17 * t;
+  this.attScale = 2.4 - 1.4 * t;
+  this.lutKey = null;
+  this.srk = this.kax = null;
+};
 
 const LT = [0, 0];
 // the lung surface texture is not a rigid sheet: it slowly renews while the lung moves (evo grows with the motion)
@@ -134,10 +166,80 @@ function lungTex(u, s, k) {
   const b0 = GAUSS[(h00 >>> 11) & 2047] * (1 - f) + GAUSS[(h10 >>> 11) & 2047] * f, b1 = GAUSS[(h01 >>> 11) & 2047] * (1 - f) + GAUSS[(h11 >>> 11) & 2047] * f;
   LT[0] = (a0 * (1 - g) + a1 * g) * 1.35; LT[1] = (b0 * (1 - g) + b1 * g) * 1.35; return LT;
 }
+// Only beams straddling the contact edge see a mix of stationary air
+// reverberations and moving lung. Both coordinates stay independent.
+function interfaceTex(u, wall, c, s, k, evo) {
+  if (c === 0) return lungTex(wall, s, k);
+  const q = lungTexE(u, s, k, evo);
+  if (c === 1) return q;
+  const x = q[0], y = q[1];
+  lungTex(wall, s, k);
+  q[0] += c * (x - q[0]); q[1] += c * (y - q[1]);
+  return q;
+}
+function mix(a,b,t) { return a + (b - a) * t; }
+function streaks(u, d, e, curve) {
+  return Math.max(0, 0.25 + N3(u / 2.4 + 3.1, d / (mix(0.55, 0.4, curve)) + 1.7, e * 0.35 + 5.5) + 0.45 * N3(u / 0.9 + 7.7, d / 0.3, e * 0.35 + 1.1));
+}
 function hasSide(v, right) { return v === 'both' || (right ? v === 'right' : v === 'left'); }
 // Injuries per side. New form: st.ptx = [right, left] air fractions 0..1, st.hemo = [right, left] liters,
 // st.contusion = number (both sides) or [right, left]. Old form (one side string plus one amount) still works.
 function ptxOf(st, right) { if (Array.isArray(st.ptx)) return clamp(+st.ptx[right ? 0 : 1] || 0, 0, 1); return st.ptxFraction > 0 && hasSide(st.ptxSide, right) ? st.ptxFraction : 0; }
+// Simulated air pocket in patient coordinates. A sloping boundary lets the
+// contact point travel along a longitudinal probe, even with no probe motion.
+// The shape and excursion are illustrative, not a clinical volume estimate.
+function airLimit(fraction, dcm, insp, tension) {
+  if (fraction <= 0) return -Infinity;
+  // The simulator models the tension preset as full collapse on selected sides.
+  if (tension || fraction >= 1) return Infinity;
+  // Example pocket, longitudinal marker cranial: at the lateral limit the
+  // caudal (screen-right) lung reaches the wall first on inspiration.
+  // Reference: PMC2734531, supplement 7. Rotation still projects this same
+  // boundary onto the probe, so the screen direction is not hard-coded.
+  const h = dcm - 10.4;
+  const taper = 0.32 * h + 1.65 * Math.tanh(h / 4.2);
+  return 25 + 80 * fraction - taper - 4 * insp;
+}
+USRender.airLimit = airLimit;
+// A severe teaching preset. Only the difference between sides drives
+// displacement. Compression and limited filling remain bilateral.
+function pressureState(st) {
+  if (!st.tension) return null;
+  const level=clamp(st.tensionLevel ?? 1,0,1);
+  const right=(ptxOf(st,true)>0 || fluidOf(st,true)>.02) ? level : 0;
+  const left=(ptxOf(st,false)>0 || fluidOf(st,false)>.02) ? level : 0;
+  if(!right && !left)return null;
+  const load=(right+left)*.67;
+  return {right,left,load,shift:23*(left-right),
+    rExcursion:1-.85*right-.14*left, lExcursion:1-.85*left-.14*right};
+}
+USRender.pressureState = pressureState;
+const CONTACT_WIDTH = 0.16;  // degrees either side of the nominal edge
+
+// Classify the probe footprint over a breath so the caption stays steady
+// as the lung point crosses the center beam. Use the same edge as the scan.
+USRender.airView = function (st, pose, kind) {
+  const right = pose.th >= 0;
+  const pf = ptxOf(st, right);
+  if (!pf) return 'lung';
+  if (st.tension || pf >= 1) return 'air';
+  const psi = pose.psi * Math.PI / 180;
+  const half = kind === 'linear' ? 19.2 : 31;
+  const da = Math.sin(psi) / MMDEG, dy = Math.cos(psi);
+  const insp = st.rr > 0 && !hasSide(st.still, right) ? 1 : 0;
+  let air = false, contact = false;
+  for (let i = -8; i <= 8; i++) {
+    const offset = half * i / 8;
+    const th = pose.th + offset * da;
+    if ((th >= 0) !== right) continue;
+    const d = (VN - pose.v * 1000 - offset * dy) / 10;
+    const a = Math.abs(th);
+    air ||= a < airLimit(pf, d, 0, false);
+    contact ||= a >= airLimit(pf, d, insp, false);
+    if (air && contact) return 'edge';
+  }
+  return air ? 'air' : 'lung';
+};
 function fluidOf(st, right) { if (Array.isArray(st.hemo)) return clamp(+st.hemo[right ? 0 : 1] || 0, 0, 1.5); return st.fluidL > 0 && hasSide(st.fluidSide, right) ? st.fluidL : 0; }
 function sideVal(x, right) { return Array.isArray(x) ? (+x[right ? 0 : 1] || 0) : (+x || 0); }
 // What the lung under the pleura looks like at one place (th degrees, dcm cm under the notch), from the injuries
@@ -148,12 +250,16 @@ const LF = { b: 0, cons: 0, irr: 0, slide: 1 };
 function lungFindings(st, th, dcm) {
   const a = Math.abs(th), right = th > 0, lat = sstep(15, 100, a);
   let keep = 1 - Math.min(1, (st.blines || 0) * 0.9), cons = 0, irr = 0, slide = 1;
-  // hydrostatic edema: bilateral, even, more at the sides and the base; smooth pleural line
-  const ed = st.edema || 0;
-  if (ed > 0.3) keep *= 1 - clamp((ed - 0.3) / 2.5, 0, 1) * (0.55 + 0.45 * lat) * (0.8 + 0.2 * sstep(4, 18, dcm));
-  // blast lung = pulmonary contusion: patchy, both sides, focal B-lines, small consolidations, rough pleural line.
-  // ARDS on top: B-lines nearly everywhere but with spared islands, thick rough pleura, less sliding, bigger
-  // consolidations at the back
+  // Overload is a scenario slider, not a calibration from liters to B-line count.
+  // The bases become involved first, spreading bilaterally with increasing severity.
+  const load = clamp((st.edema || 0) / 6, 0, 1);
+  if (load) {
+    const basal = lat * (0.3 + 0.7 * sstep(4, 17, dcm));
+    const density = load * (0.78 + 0.18 * load) + 0.72 * basal * load * (1 - load);
+    keep *= 1 - density;
+  }
+  // Contusion, ARDS and aspiration combine locally without requiring each other.
+  let impairment = 0;
   let co = sideVal(st.contusion, right);
   // injuries with a place: st.spots = [[kind, th, dcm, radius cm, severity 0..1], ...]; kind 'contusion' or 'wound'
   if (Array.isArray(st.spots)) for (let i = 0; i < st.spots.length; i++) {
@@ -163,46 +269,183 @@ function lungFindings(st, th, dcm) {
   }
   if (co > 0.02 || st.ards) {
     const n = N2(th / 22 + (right ? 3.1 : 8.4), dcm / 5 + 1.7) + 0.5 * N2(th / 8 + 5.5, dcm / 2.2 + 9.2);
-    const sev = st.ards ? Math.max(co, 0.85) : co;
-    const patch = clamp(0.45 + 1.2 * n + 0.6 * sev, 0, 1);
-    let bc = sev * patch * 1.1;
-    if (st.ards) bc = n < -0.42 ? 0.06 : Math.max(bc, 0.8);
-    keep *= 1 - clamp(bc, 0, 1);
-    irr = Math.max(irr, clamp(sev * (0.4 + 0.8 * patch), 0, 1));
-    if (sev > 0.35 && n > 0.15) cons = Math.max(cons, 4 + 22 * (sev - 0.35) * clamp(n * 2, 0, 1));
-    if (st.ards) { cons = Math.max(cons, 30 * sstep(60, 100, a) * sstep(6, 14, dcm)); slide *= 0.45; }
+    if (co > 0.02) {
+      const patch = sstep(-0.15 - 0.36 * co, 0.42 - 0.24 * co, n);
+      const injury = co * patch;
+      keep *= 1 - 0.94 * injury;
+      irr = Math.max(irr, injury);
+      impairment = Math.max(impairment, 0.48 * injury);
+      cons = Math.max(cons, 17 * sstep(0.31, 1, injury) * sstep(0.03, 0.5, n));
+    }
+    if (st.ards) {
+      // Use a separate spatial field so an independent bruise can sit in a spared area.
+      const back = sstep(58, 102, a) * sstep(6, 15, dcm);
+      const field = 0.45 * n + 0.80 * N2(th / 16 + 7, dcm / 3.5 + 6.3);
+      const involved = sstep(-0.42, -0.03, field + 0.33 * back);
+      keep *= 1 - involved * (0.79 + 0.19 * sstep(-0.08, 0.5, field));
+      irr = Math.max(irr, involved * (0.74 + 0.25 * sstep(0, 0.5, field)));
+      impairment = Math.max(impairment, 0.55 * involved);
+      cons = Math.max(cons, involved * Math.max(12 * sstep(0.18, 0.62, field), 29 * back));
+    }
   }
-  // aspiration: the right side and the lower lung near the back (a man on his back); B-lines, then consolidation
+  // A right-predominant example in a supine patient, patchy in dependent regions.
   const as = st.aspiration || 0;
   if (as > 0.02) {
-    const wgt = (right ? 1 : 0.45) * sstep(45, 95, a) * sstep(8, 16, dcm);
-    keep *= 1 - clamp(as * wgt * 1.3, 0, 1);
-    if (as > 0.3) cons = Math.max(cons, 38 * clamp((as - 0.3) / 0.6, 0, 1) * clamp(wgt * 1.4 - 0.3, 0, 1));
-    irr = Math.max(irr, as * wgt * 0.5);
+    const patch = 0.50 + 0.5 * sstep(-0.6, 0.1, N2(th / 13 + 3.1, dcm / 3.6 + 4.3));
+    const area = sstep(43, 90, a) * sstep(6, 15, dcm) * patch;
+    const injury = as * area * (right ? 1 : 0.53);
+    keep *= 1 - Math.min(0.91, 1.18 * injury);
+    cons = Math.max(cons, 35 * sstep(0.26, 0.79, injury));
+    irr = Math.max(irr, 0.86 * injury);
+    impairment = Math.max(impairment, 0.6 * injury);
   }
+  slide = 1 - impairment;
   LF.b = 1 - keep; LF.cons = cons; LF.irr = irr; LF.slide = slide; return LF;
 }
 function breathCurve(ph) { ph -= Math.floor(ph); if (ph < 0.38) return 0.5 - 0.5 * Math.cos(Math.PI * ph / 0.38); if (ph < 0.85) return 0.5 + 0.5 * Math.cos(Math.PI * (ph - 0.38) / 0.47); return 0; }
+
+// Rhythm labels are scenario inputs. The ultrasound shows mechanical motion.
+// Rate and amplitude values below are illustrative adult examples, not ECG rules.
+// ACM:E Megacode buttons and starting pulse rates from fn_megacodeMenu
+// and fn_megacodeSetRhythm. Electrical activity in arrest has no pulse.
+const RHYTHMS = USRender.RHYTHMS = {
+  af:       {name:'A-fib', group:'Perfusing rhythms', rate:84, min:55, max:100, text:'The ventricles fill and squeeze unevenly without a coordinated atrial contraction.'},
+  afRvr:    {name:'A-fib RVR', rate:150, min:101, max:190, text:'Rapid, irregular beats leave different amounts of time for the ventricles to fill.'},
+  atrialTach:{name:'Atrial tachycardia', rate:175, min:110, max:220, text:'Fast atrial contractions precede each ventricular squeeze in this example.'},
+  sinus:    {name:'Sinus', rate:78, min:60, max:100, text:'The chambers fill and squeeze in a steady pattern.'},
+  brady:    {name:'Sinus bradycardia', rate:45, min:30, max:59, text:'Slow, regular contractions leave a longer pause for filling.'},
+  tachy:    {name:'Sinus tachycardia', rate:130, min:101, max:180, text:'Regular, faster contractions shorten the time between beats.'},
+  svt:      {name:'SVT', rate:190, min:150, max:220, text:'The heart contracts rapidly and regularly with little time for filling.'},
+  vt:       {name:'V-tach with pulse', rate:180, min:120, max:220, text:'Rapid ventricular contractions leave little time for filling while the atria beat independently.'},
+  asystole: {name:'Asystole', group:'Pulseless (cardiac arrest)', rate:0, arrest:true, text:'The heart walls and valves stay still.'},
+  pea:      {name:'PEA', rate:65, arrest:true, text:'The heart stays still despite electrical activity in this example.'},
+  torsades: {name:'Torsades', rate:220, arrest:true, text:'Rapid ventricular contractions vary in timing and strength without producing a pulse.'},
+  vf:       {name:'V-fib', rate:0, arrest:true, text:'The ventricular walls quiver unevenly without a coordinated squeeze.'}
+};
+const beatNoise = (n, seed) => hash3(n, seed, 49) / 4294967296;
+function intervalFactor(id, n) {
+  if (id === 'af' || id === 'afRvr') {
+    const t = 0.72 * beatNoise(n, 16) + 0.28 * beatNoise(n, 227);
+    return 1 + (id === 'af' ? 1.12 : 0.92) * (t - 0.5);
+  }
+  if (id === 'torsades') return 0.8 + 0.4 * beatNoise(n, 83);
+  return 1;
+}
+// Integrate seconds across beat boundaries without dropping partial cycles.
+// The same phase is used by heart anatomy, lung pulse and both probe types.
+function cardiacCycle(r, dt) {
+  const st = r.state, id = st.rhythm || 'sinus', cfg = RHYTHMS[id] || RHYTHMS.sinus;
+  const rate = cfg.arrest ? cfg.rate : st.hr;
+  const vf = id === 'vf', af = id === 'af' || id === 'afRvr';
+  const vt = id === 'vt' || id === 'torsades';
+  if (r.lastRhythm && r.lastRhythm !== id) r.heartPhase = 0;
+  r.lastRhythm = id;
+  const cycle = rate ? 60 / rate : 1;
+  let n = Math.floor(r.heartPhase), phase = r.heartPhase - n, span = cycle * intervalFactor(id, n);
+  if (rate && id !== 'pea') {
+    let elapsed = phase * span + dt;
+    while (elapsed >= span) {
+      elapsed -= span; n++;
+      span = cycle * intervalFactor(id, n);
+    }
+    phase = elapsed / span;
+    r.heartPhase = n + phase;
+  }
+  r.ripple = null;
+  r.beat = r.contraction = r.rightSqueeze = r.atrialKick = r.atrialFill = 0;
+  r.mitralOpen = r.tricuspidOpen = 1;
+  r.fillingScale = 1;
+  const time = r.time;
+  if (vf || af || id === 'torsades') {
+    // Different sectors move out of phase. Precompute only once per frame.
+    const mag = vf ? 1.44 : af ? 0.52 : 0.9;
+    r.ripple = r.rippleBuffer || (r.rippleBuffer = new Float32Array(8));
+    r.rippleStart = af ? 2 : 0;
+    for (let j = 0; j < 8; j++) {
+      const speed = 3.0 + 2.1 * beatNoise(j,31);
+      const ph = 6.2832 * time * speed + 2.6 * N2(time*2.17, j*1.8) + j*5.51;
+      r.ripple[j] = mag * (0.72 * Math.sin(ph) + 0.46 * Math.sin(ph * 1.32 + j));
+    }
+  }
+  if (vf) {
+    r.mitralOpen = 0.42 + 0.09 * r.ripple[0];
+    r.tricuspidOpen = 0.46 + 0.09 * r.ripple[4];
+    return;
+  }
+  if (!rate || id === 'pea') return;
+  const prior = intervalFactor(id, n - 1), earlier = intervalFactor(id, n - 2);
+  let strength = 1;
+  if (af) strength = clamp(0.86 + 0.70 * (prior - 1) - 0.25 * (earlier - 1), 0.39, 1.12);
+  if (id === 'vt') strength = 0.62;
+  if (id === 'torsades') strength = 0.18 + 0.23 * beatNoise(n,77);
+  // A short filling interval leaves the next beat starting with less blood.
+  const nextFill = intervalFactor(id, n);
+  const relativeFill = prior + (nextFill - prior) * sstep(0.55, 1, phase);
+  const rapid = sstep(105, 210, rate);
+  r.fillingScale = 1 - 0.055 * rapid + 0.10 * (relativeFill - 1);
+  const independent = vt;
+  const atrialPhase = independent ? (time * 1.27 + 0.28) % 1 :
+    id === 'atrialTach' ? (phase + .13) % 1 : id === 'svt' ? (phase + 0.85) % 1 : phase;
+  const kickWidth = independent ? .18 : clamp(.135 / span, .12, .31);
+  const kickTime = (atrialPhase - 1 + kickWidth) / kickWidth;
+  r.atrialKick = af || kickTime <= 0 ? 0 : Math.sin(Math.PI * kickTime) ** 2;
+  if (id === 'svt') r.atrialKick *= 0.42;
+  // Illustrative electrical-to-mechanical timing in seconds. AV closures are
+  // near one another, but need not fall in the same display frame.
+  const lateLeft = vt ? .042 : 0;
+  const lateRight = vt ? 0 : .015;
+  const ventricular = (delay, right) => {
+    const t = (phase - delay / span + 1) % 1;
+    const systole = clamp(0.36 * Math.sqrt(0.75 / span) + (right ? .011 * r.insp : 0), .17, .60);
+    const squeeze = sstep(.02, systole, t) * (1 - sstep(systole, systole + (1 - systole) * .70, t));
+    const opening = sstep(systole + .018, systole + (1 - systole) * .42, t);
+    const closure = 1 - sstep(0, Math.min(.14, .045 / span), t);
+    // Passive early filling and the late atrial contribution are distinct.
+    // Continue the late filling aperture across phase zero. Restarting closure
+    // at full aperture would add a spurious opening before every beat in AF.
+    const late = (1 - rapid) * (.42 - .38 * r.atrialKick);
+    let open = closure * (1 - late) + opening * (1 - sstep(.68, .85, t) * late);
+    if (cfg.arrest) open = .42 + (open - .42) * .34;
+    if (right) r.tricuspidOpen = open;
+    else r.mitralOpen = open;
+    return squeeze * strength;
+  };
+  r.contraction = ventricular(lateLeft, false);
+  r.rightSqueeze = ventricular(lateRight, true);
+  r.atrialFill = 0.50 * (r.contraction + r.rightSqueeze);
+  if (!cfg.arrest) {
+    const hp = phase;
+    r.beat = strength * (Math.exp(-Math.pow((hp - 0.12) / 0.09, 2)) - 0.4 * Math.exp(-Math.pow((hp - 0.32) / 0.12, 2)));
+  }
+}
 
 // advance the clocks; dt in seconds
 USRender.prototype.tick = function (dt) {
   const st = this.state;
   this.time += dt; this.frame++;
   if (st.rr > 0) this.breathPhase += dt * st.rr / 60;
-  if (st.hr > 0) this.heartPhase += dt * st.hr / 60;
   const inspPrev = this.insp || 0;
   this.insp = st.rr > 0 ? breathCurve(this.breathPhase) : 0;
-  this.evo = (this.evo || 0) + (st.rr > 0 ? 0.9 * dt + 9 * Math.abs(this.insp - inspPrev) : 0.15 * dt);
+  this.evo = (this.evo || 0) + (st.rr > 0 ? 9 * Math.abs(this.insp - inspPrev) : 0);
   const tt = this.time;
   // a hand never holds still: slow drift of a few tenths of a millimeter, a little rocking, plus fine tremor.
   // Moving across the scan plane brings other scatterers into the beam, so the grain keeps changing.
   const hd = st.hand == null ? 1 : st.hand;
   this.jitA = hd * (0.45 * N3(tt * 0.17, 1.7, 3.1) + 0.12 * N3(tt * 0.6, 4.4, 9.9)) + 0.035 * N3(tt * 0.9, 1.7, 3.1) + 0.012 * N3(tt * 3.1, 7.7, 0.4);   // mm along the probe
   this.jitE = hd * (0.7 * N3(tt * 0.13, 5.3, 8.2) + 0.2 * N3(tt * 0.5, 9.1, 2.8)) + 0.09 * N3(tt * 0.7, 5.3, 8.2) + 0.03 * N3(tt * 2.6, 2.2, 6.6);    // mm across the plane
+  if (hd === 0) this.jitA = this.jitE = 0;
   this.jitF = hd * (1.1 * N3(tt * 0.11, 3.7, 1.9) + 0.3 * N3(tt * 0.45, 6.1, 4.2));     // degrees of rocking across the plane
   this.jitP = hd * 0.25 * N3(tt * 0.21, 8.8, 5.5);                                      // mm of pressure: the wall squeezes a little
-  const hp = this.heartPhase - Math.floor(this.heartPhase);
-  this.beat = st.hr > 0 ? Math.exp(-Math.pow((hp - 0.12) / 0.09, 2)) - 0.4 * Math.exp(-Math.pow((hp - 0.32) / 0.12, 2)) : 0;   // short systolic kick
+  cardiacCycle(this, dt);
+  this.breathRight = hasSide(st.still, true) ? 0 : this.insp;
+  this.breathLeft = hasSide(st.still, false) ? 0 : this.insp;
+  const pressure=this.pressure=pressureState(st);
+  if(pressure) {
+    this.breathRight*=pressure.rExcursion;
+    this.breathLeft*=pressure.lExcursion;
+    this.fillingScale*=1-.105*pressure.load;
+  }
+
 };
 
 // ---- wall layers at a place on the chest map. Returns depths (mm under the skin) in this.L
@@ -214,17 +457,28 @@ USRender.prototype.wallAt = function (th, Y) {
   L.rough = 0.55 + 0.45 * N2(am / 3.1 + 2.9, Y / 3.1 + 7.7) + 0.35 * N2(am / 13 + 5, Y / 13);   // how well an interface reflects here
   const dm = d * 10, bs = cageBands(a);
   L.a = a; L.d = d; L.sub = d > mg; L.stern = false;
-  for (const b of bs) if ((b[2] >> 4) === 3 && dm >= b[0] - 1 && dm <= b[1] + 1) L.stern = true;
+  let tip = -Infinity;
+  for (const b of bs) if ((b[2] >> 4) === 3) {
+    if (dm >= b[0] - 1 && dm <= b[1] + 1) L.stern = true;
+    tip = Math.max(tip, b[1]);
+  }
+  // Keep the actual bone edge sharp, but taper its overlying soft tissue.
+  const sternum = tip >= 130 && dm >= tip - 3 ? 1 - sstep(-3, 10, dm - tip) : (L.stern ? 1 : 0);
+  const abdomen = sstep(-13, 13, dm - mg * 10);
   let fat, mus;
-  if (L.stern) { fat = 4.2 + 1.2 * n1; mus = 0.8; }
-  else if (!L.sub) {
+  if (sternum === 1) { fat = 4.2 + 1.2 * n1; mus = 0.8; }
+  else {
     fat = 5.6 + 2.2 * n1 + 1.5 * sstep(50, 100, a);
     const pec = sstep(6, 16, a) * (1 - 0.45 * sstep(55, 85, a)) * (1 - 0.5 * sstep(13, 20, d));
     mus = 3.5 + 10.5 * pec + 1.6 * n2;
-  } else { fat = 8.5 + 3 * n1; mus = 10.5 + 1.5 * n2; }
+    fat += abdomen * (8.5 + 3 * n1 - fat);
+    mus += abdomen * (10.5 + 1.5 * n2 - mus);
+    fat = mix(fat, 4.2 + 1.2 * n1, sternum);
+    mus = mix(mus, .8, sternum);
+  }
   L.fatB = 1.9 + fat;                 // bottom of the fat
   L.musB = L.fatB + 0.75 + mus;        // bottom of the outer muscles = rib line
-  L.pl = L.sub ? L.musB + 1.2 : L.musB + 5.3 + 0.5 * n3;   // parietal pleura (or peritoneum below the margin)
+  L.pl = L.musB + 1.2 + (1 - abdomen) * (4.1 + 0.5 * n3);
   L.midF = L.fatB + 0.4 + mus * (0.52 + 0.14 * N2(am / 17 + 4.4, Y / 21 + 9.9));   // fascia between two muscle layers
   // nearest rib or cartilage band (by distance from its edge)
   L.rib = 0; L.ribDist = 99; L.cart = false; L.hh = 7;
@@ -250,16 +504,31 @@ const CH = [ // center x, Y, z; radii; wall mm; 1 = ventricle
   [16, 14, 78, 22, 24, 22, 2.5, 0],    // right atrium
   [-24, 20, 50, 24, 18, 18, 2.5, 0]];  // left atrium
 USRender.prototype.heartAt = function (x, Y, z) {
+  // Move and narrow the beating volume in patient coordinates. The probe,
+  // ribs and acoustic sector remain fixed, including in a subcostal scan.
+  if(this.pressure) {
+    const {shift,load}=this.pressure;
+    x=HC[0]+(x-HC[0]-shift)/(1-.17*load);
+    z=HC[2]+(z-HC[2])/(1-.055*load);
+    Y+=4*load;
+  }
   if (x < -80 || x > 52 || Y < -72 || Y > 56 || z < 18 || z > 128) return -1;
-  const b = this.beat, st = this.state;
+  const b = this.contraction || 0, st = this.state;
   let sMin = 1e9, inB = -1, sSum = 0;
   for (let i = 0; i < 4; i++) {
-    const c = CH[i], k = c[7] ? 1 - 0.14 * b : 1 + 0.07 * b;
+    const c = CH[i], contraction = i === 0 ? this.rightSqueeze : b;
+    const k = c[7] ? this.fillingScale * (1 - 0.14 * contraction) :
+      1 + 0.07 * this.atrialFill - 0.09 * this.atrialKick;
     const dx = x - c[0], dy = Y - c[1], dz = z - c[2], u = dx / (c[3] * k), v = dy / (c[4] * k), w = dz / (c[5] * k);
     const q = Math.sqrt(u * u + v * v + w * w), len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    const dist = q > 1e-6 ? len * (1 - 1 / q) : -c[3];       // signed distance to the chamber's inner surface (along the ray)
+    let dist = q > 1e-6 ? len * (1 - 1 / q) : -c[3];
+    if (this.ripple && i >= this.rippleStart && i < this.rippleStart + 2 && q < 1.9) {
+      const p = this.ripple, off = (i - this.rippleStart) * 4;
+      const local = (p[off] * (u*u - v*v) + p[off+1] * 2*u*v + p[off+2] * 2*v*w + p[off+3] * 2*w*u) / (q*q + 0.25);
+      dist += local * (1 - sstep(1.2, 1.9, q));
+    }
     if (dist < 0 && inB < 0) inB = i;
-    const sw = dist - c[6] * (c[7] ? 1 + 0.25 * b : 1);    // outside of its wall (walls thicken in systole)
+    const sw = dist - c[6] * (c[7] ? 1 + 0.25 * contraction : 1);    // outside of its wall (walls thicken in systole)
     if (sw < sMin) sMin = sw;
     sSum += Math.exp(-sw / 9);
   }
@@ -279,17 +548,16 @@ USRender.prototype.heartAt = function (x, Y, z) {
   };
   // the openings between atrium and ventricle: a short channel of blood with the leaflets in it, shut flat in
   // systole, lying back toward the ventricle in diastole. 0 = not here, 1 = leaflet, 2 = blood
-  const open = clamp(1 - 2.2 * Math.max(0, b), 0, 1);
-  const valve = (A, B, rad) => {
+  const valve = (A, B, rad, open) => {
     let ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2]; const L = Math.hypot(ux, uy, uz); ux /= L; uy /= L; uz /= L;
     const px = x - (A[0] + B[0]) / 2, py = Y - (A[1] + B[1]) / 2, pz = z - (A[2] + B[2]) / 2;
     const along = px * ux + py * uy + pz * uz, rr = Math.sqrt(Math.max(0, px * px + py * py + pz * pz - along * along));
     if (rr > rad || Math.abs(along) > L * 0.4) return 0;
     const off = along - open * (rad - rr) * 1.1;
-    if (Math.abs(off) < 0.9 && rr > rad * (0.12 + 0.62 * open)) return 1;
+    if (Math.abs(off) < 0.9 && rr >= rad * .74 * open) return 1;
     return 2;
   };
-  const vm = valve(CH[3], CH[1], 13), vt = vm ? 0 : valve(CH[2], CH[0], 14);
+  const vm = valve(CH[3], CH[1], 13, this.mitralOpen), vt = vm ? 0 : valve(CH[2], CH[0], 14, this.tricuspidOpen);
   if (vm === 1 || vt === 1) return VWALL;
   if (vm === 2 || vt === 2) return BLOOD;
   if (inB >= 0) {
@@ -302,9 +570,12 @@ USRender.prototype.heartAt = function (x, Y, z) {
 
 // ---- inside the trunk: which tissue at body point (x right, Y toward the head, z front), mm
 USRender.prototype.inside = function (x, Y, z, w) {
-  const st = this.state, insp = this.insp;
+  const st = this.state, pressure=this.pressure;
+  const shift=pressure ? pressure.shift : 0;
+  const right=x>shift*sstep(-110,-32,Y);
+  const force=pressure ? (right?pressure.right:pressure.left) : 0;
+  const insp = right ? this.breathRight : this.breathLeft;
   const rr = Math.hypot(x, z), th = Math.atan2(x, z) * 57.29578, a = Math.abs(th);
-  const right = x > 0;
   // spine and great vessels run through chest and belly
   const sx = x, sz = z + 78, sd2 = sx * sx + sz * sz;
   if (sd2 < 26 * 26) {
@@ -317,9 +588,9 @@ USRender.prototype.inside = function (x, Y, z, w) {
   const fL = fluidOf(st, right), fluidHere = fL > 0.02;
   const fv = fluidHere ? Math.min(1, fL / 1.5) : 0;
   if (fluidHere) edgeD += 2.6 * Math.min(1, fL / 0.4);       // the recess opens
-  const Yedge = VN - 10 * edgeD;
+  const Yedge = VN - 10 * edgeD - 17*force;
   // each side has its own dome: flat on top, steep where it runs up the chest wall, a little lower at the midline
-  const apex = (right ? -40 : -55) - 12 * insp - 1.0 * Math.max(0, -(z + 10));   // the dome slopes down toward the back
+  const apex = (right ? -40 : -55) - 12 * insp - 18*force - 1.0 * Math.max(0, -(z + 10));   // the dome slopes down toward the back
   const ax = Math.abs(x), qx = ax > 62 ? (ax - 62) / 58 : (62 - ax) / 62 * 0.55, qz = (z + 8) / 105;
   const rho = Math.min(1, Math.sqrt(qx * qx + qz * qz));
   const Ydia = Yedge + Math.max(4, apex - Yedge) * (1 - rho * rho);
@@ -330,12 +601,17 @@ USRender.prototype.inside = function (x, Y, z, w) {
     if (hc >= 0) return hc;
     // below the heart's front the lungs stop short: the heart lies on the diaphragm behind a little fat (the window
     // under the xiphoid)
-    if (Y < -20 + 6 * N3(x / 18 + 1.3, z / 18 + 4.1, 2.2) && x > -80 && x < 26 && z > 40 && z < RS - 10) return FAT;
+    if (Y < -20 + 6 * N3(x / 18 + 1.3, z / 18 + 4.1, 2.2) && x-shift > -80 && x-shift < 26 && z > 40 && z < RS - 10) return FAT;
     if (fluidHere) {
-      const wob = 2.5 * Math.sin(6.2832 * this.breathPhase + Y / 14) + 1.5 * N3(x / 9, Y / 9, this.time * 0.8);
-      const pot = 0.9 * z + 0.85 * (Y - Yedge) + wob, lev = 4 + 82 * fv;
+      const ventilated = st.rr > 0 && !hasSide(st.still, right);
+      const wob = 2.5 * Math.sin(6.2832 * (ventilated ? this.breathPhase : 0) + Y / 14)
+        + 1.5 * N3(x / 9, Y / 9, (ventilated || st.hr > 0) ? this.time * 0.8 : 0);
+      // Pressurized blood elevates the dependent fluid boundary. A mixed
+      // collection keeps free air anterior to the blood on the same side.
+      const pot = 0.9 * z + 0.85 * (Y - Yedge) + wob;
+      const lev = 4 + 82 * fv + force*(ptxOf(st,right)>0 ? 12 : 40);
       if (pot < lev) return FLUID;
-      if (pot < lev + 6 + 9 * fv) return ATEL;
+      if (pot < lev + 6 + 9 * fv + 5*force) return ATEL;
     }
     return AIR;
   }
@@ -374,11 +650,156 @@ USRender.prototype.inside = function (x, Y, z, w) {
   return (z > 10 && N3(x / 15 + 2, Yo / 15 + 5, z / 15 + 1) > 0.42) ? GAS : BOWEL;
 };
 
+// Cervical window in millimeters. The projected carina is at row 152 on
+// the 640 x 600 anterior map. Positive tip distance is distal to the split.
+// These dimensions belong to a single illustrative tube and patient.
+const airway = USRender.airway = {
+  carina: 168 - 152 * 368 / 600, cuffOffset: 45, cuffHalf: 15, defaultTip: -34
+};
+USRender.neckWindow = (th, v) => v > .110 && Math.abs(th) < 68;
+USRender.prototype.neckScan = function () {
+  const P=this.pose, st=this.state, NL=this.NL, NS=this.NS, ds=this.ds;
+  const linear=this.probe==='linear', psi=P.psi*Math.PI/180, across=Math.sin(psi), along=Math.cos(psi);
+  const x0=P.neckX == null ? 42*Math.sin(P.th*Math.PI/180) : P.neckX;
+  const h0=P.v*1000-airway.carina; // superior to carina
+  const cuffH=airway.cuffOffset - st.tubeTip;
+  // Keep the anatomical intersection separate from the acoustic return.
+  // One entry per ray describes the outer and inner tube wall in millimeters.
+  const section=this.tubeSection || (this.tubeSection=new Float32Array(NL*4));
+  section.fill(-1);
+  const seen=this.seen={neck:true, trachea:0, cuff:0, carotid:0, cartilage:0, chest:0};
+  this.pleural.fill(0); this.contact.fill(0); this.surfaceMotion.fill(0);
+  this.lfB.fill(0); this.lfC.fill(0); this.lfI.fill(0);
+  this.aimDeg=0;
+  this.boneS.fill(-1); this.stopS.fill(-1); this.stopK.fill(0);
+  const re=this.re, im=this.im;
+  // A small caudal excursion during a breath keeps cartilage and the cuff together.
+  const travel=0.85*this.insp, pulse=st.hr>0?this.beat:0;
+  for(let l=0;l<NL;l++) {
+    const b=l*NS, q=.5-(l+.5)/NL;
+    const angle=linear?0:q*2*this.half;
+    const u=linear?this.width*q:Math.sin(angle)*(this.Rc+17);
+    const h=h0+u*along+travel, x=x0+u*across, a=Math.abs(x);
+    const slope=1-Math.cos(angle);
+    const soft=N2(x*.13+11,h*.09), fine=N2(x*.37,h*.41);
+    const top=1.5+.25*soft;
+    const flat=4.5+.52*soft+.34*Math.sin(x*.4+.08*h);
+    const muscle=8.6+.055*a+.65*N2(x*.13+3,h*.09)+.25*soft;
+    const center=22.7+.09*(78-h)+.55*N2(h*.07,3.1)+.18*this.insp;
+    const cricoid=sstep(91,96,h)*(1-sstep(103,107,h));
+    const radius=9.35+.5*cricoid+.22*N2(h*.2+2,1.9);
+    const trachea=a<radius;
+    const arc=Math.sqrt(Math.max(0,radius*radius-x*x));
+    const mucosa=center-arc+.12*fine;
+    const bone=h<37 && a<15+Math.max(0,37-h)*.36;
+    const cortex=9.4+.05*x+.03*(37-h)+.35*soft;
+    const ringPhase=(h+1.3+.08*x+.55*N2(h*.085,7))*(2*Math.PI/5.6);
+    const bead=Math.cos(ringPhase);
+    const ring=cricoid>.55? 1:Math.sqrt(Math.max(0,(bead+.54)/1.54));
+    const ringThickness=2.7*ring+1.5*cricoid;
+    const cartFront=mucosa-1.05-ringThickness*.96, cartBack=mucosa-.55;
+    const cuffSpan=Math.abs(h-cuffH);
+    const inflated=st.tubeOn && cuffSpan<airway.cuffHalf && !bone;
+    const tubeX=x-.35-.45*Math.sin(.085*h), tx=Math.abs(tubeX);
+    // Use the tube wall intersections for the optional guide only.
+    const nearWall=center-.6-Math.sqrt(Math.max(0,5.35*5.35-tx*tx));
+    const innerWall=center-.6-Math.sqrt(Math.max(0,3.95*3.95-tx*tx));
+    if(st.tubeOn && h>=-st.tubeTip && tx<5.35 && !bone) {
+      const k=l*4, z=2*(center-.6), factor=1/(1-slope);
+      section[k]=nearWall*factor;
+      section[k+1]=(z-nearWall)*factor;
+      if(tx<3.95) {
+        section[k+2]=innerWall*factor;
+        section[k+3]=(z-innerWall)*factor;
+      }
+    }
+    const reflector=bone?cortex:trachea?mucosa:1e4;
+    const falloff=Math.max(.13,arc/radius);
+    const thyroidZ=16.6+.04*(70-h)+.52*soft;
+    const thLobe=1-((a-13.4)/6.8)**2-((h-77)/29)**2;
+    const vesselX=a-20.7-.022*(h-78);
+    const vesselZ=20.1+.05*(74-h)+(x<0?.6:0);
+    const art=3.05+.25*pulse;
+    if (trachea && !bone) {
+      seen.trachea++;
+      if (inflated) seen.cuff++;
+      if (ring>.45) seen.cartilage++;
+    }
+    if (Math.abs(vesselX)<art && !bone) seen.carotid++;
+    if (reflector<this.depth) {
+      this.stopK[l]=bone?1:3;
+      this.stopS[l]=Math.min(NS-1,Math.floor(reflector/ds));
+      if (bone) this.boneS[l]=this.stopS[l];
+    }
+    const refl=bone ? 2.65 : 1.37*falloff;
+    const tubeInPlane=st.tubeOn && h > -st.tubeTip;
+    const periodic=1.9+.12*soft;
+    const echoGain=(tubeInPlane ? .19 : .135)*(.61+.39*falloff);
+    for(let s=0;s<NS;s++) {
+      const i=b+s, z=(s+.5)*ds*(1-slope);
+      const dz=z-reflector;
+      const k=hash3(Math.floor(x*7),Math.floor((h-(z<muscle?travel:0))*7),Math.floor(z*7));
+      const g=GAUSS[k&2047], j=GAUSS[(k>>>11)&2047];
+      let strength=.15, echo=0, id=MUSC;
+      if (dz>0) {
+        // Dirty posterior shadow with decaying replicas of the reflecting
+        // surface. Air in the cuff and airway cannot provide a clear window.
+        id=bone?BONE:AIR;
+        if(bone) strength=.014*Math.exp(-dz/25);
+        else {
+          const envelope=Math.exp(-dz/18);
+          const grain=.7+.6*N2(.17*x+.05*h,.23*dz+7);
+          const rep=dz/periodic, d=(rep-Math.round(rep))*periodic;
+          const sparse=dz-reflector;
+          strength=(.09*grain+.018)*envelope+.012;
+          echo=echoGain*grain*Math.exp(-dz/6.2)*Math.exp(-d*d/.095);
+          if(Math.abs(sparse)<1.1) echo+=.17*grain*Math.exp(-sparse*sparse/.31);
+        }
+      } else {
+        const layers=N3(.21*x,.17*h,1.67*z);
+        if (z<top) {id=DERM;strength=.29}
+        else if (z<flat) {id=FAT;strength=.1}
+        else if(z<muscle) {strength=.09}
+        else if(z>muscle && (thLobe>((z-thyroidZ)/10.7)**2 || (a<13 && Math.abs(h-78)<9 && z<muscle+2.85))) {
+          id=FAT;strength=.245;
+        }
+        if (a<radius+2.9 && z>cartFront && z<cartBack && ringThickness>.3) {
+          id=CART;strength=.036;
+        }
+        if(z>muscle && a>radius && Math.abs(z-center)<13){
+          const ringWall=Math.hypot(x,z-center)-radius;
+          if(ringWall>0 && ringWall<ringThickness*.77){id=CART;strength=.039}
+        }
+        if (a>14 && z>9) {
+          const da=Math.hypot(vesselX,z-vesselZ)-art;
+          const dv=Math.hypot((a-26.1)*.8,(z-15.5)*1.3)-4.15;
+          if(da<0 || dv<0){strength=.009;id=BLOOD}
+          if(Math.abs(da)<.35 || Math.abs(dv)<.28)strength=.38;
+        }
+        strength*=.84+1.06*layers+.22*soft;
+        if(Math.abs(z-top)<.16)echo=.31;
+        if(Math.abs(z-flat)<.15 || Math.abs(z-muscle)<.14)echo=.22+.12*fine;
+        if(a<radius && ringThickness>.3 && Math.abs(z-cartFront)<.18)echo=.16*falloff;
+        if(z>33)strength*=.6;
+      }
+      if(Math.abs(dz)<.46)echo+=refl*Math.exp(-dz*dz/.043)*(.89+.26*fine);
+      re[i]=echo+strength*g; im[i]=strength*j;
+      if (this.dbg) this.dbg[i]=id+1;
+    }
+  }
+  return this.finishScan();
+};
+
+
 // ---- one frame. Returns this.out (NL x NS, values 0..1, index = line * NS + sample)
 USRender.prototype.render = function () {
+  const inNeck = USRender.neckWindow(this.pose.th, this.pose.v);
+  if (inNeck !== this.inNeck) { this.prev = null; this.inNeck = inNeck; }
+  if (inNeck) return this.neckScan();
   const NL = this.NL, NS = this.NS, ds = this.ds, lin = this.probe === 'linear';
   const P = this.pose, st = this.state, Zm = this.Zm, Sm = this.Sm, Tm = this.Tm;
   const th0 = P.th, Y0 = P.v * 1000, psi = (P.psi || 0) * Math.PI / 180, fan = ((P.fan || 0) + (this.jitF || 0)) * Math.PI / 180;
+  const curve = this.curvature;
   const t0 = th0 * Math.PI / 180;
   // body axes at the contact point: e_a (round the trunk, toward +th), e_y (toward the head), n (inward)
   const eax = Math.cos(t0), eaz = -Math.sin(t0), nx = -Math.sin(t0), nz = -Math.cos(t0);
@@ -388,26 +809,31 @@ USRender.prototype.render = function () {
   // at the flank the curved probe is aimed at the front of the spine (the taught RUQ/LUQ view), not at the trunk axis
   let aimS = 0, aimC = 1;
   if (!lin) {
-    const zt = -62 * sstep(50, 100, Math.abs(th0)), ax = -S0x, az = zt - S0z, al = Math.hypot(ax, az);
+    const zt = -62 * sstep(50, 100, Math.abs(th0)) * curve, ax = -S0x, az = zt - S0z, al = Math.hypot(ax, az);
     aimS = (ax * eax + az * eaz) / al; aimC = (ax * nx + az * nz) / al;
   }
   this.aimDeg = Math.atan2(aimS, aimC) * 57.29578;
   // under the xiphoid the curved probe lies almost flat on the belly and is aimed up under the ribs at the heart
   // (toward the left shoulder), looking through the left lobe of the liver: the subxiphoid (subcostal) view
   let hA = null;
-  const dC0 = (VN - Y0) / 10, mg0 = marginCm(Math.abs(th0));
-  if (!lin && Math.abs(th0) < 30 && dC0 > mg0) {
+  const tilt = lin ? 0 : P.cardiacTilt ?? USRender.costalProfile(th0, P.v).cardiac;
+  if (tilt > 0) {
     // about 40 degrees up from the skin normal toward the head, turned a little toward the heart's side
-    const tu = 40 * Math.PI / 180, hxw = clamp((HC[0] - S0x) / 400, -0.25, 0.25);
+    const tu = 40 * tilt * Math.PI / 180, hxw = tilt * clamp((HC[0] - S0x) / 400, -0.25, 0.25);
     let cx = nx * Math.cos(tu) + hxw, cy = Math.sin(tu), cz = nz * Math.cos(tu); const cl = Math.hypot(cx, cy, cz); cx /= cl; cy /= cl; cz /= cl;
     let qx = eax * pA, qy = pY, qz = eaz * pA; const qd = qx * cx + qy * cy + qz * cz; qx -= qd * cx; qy -= qd * cy; qz -= qd * cz;
     const ql = Math.hypot(qx, qy, qz) || 1; qx /= ql; qy /= ql; qz /= ql;
     hA = [cx, cy, cz, qx, qy, qz, cy * qz - cz * qy, cz * qx - cx * qz, cx * qy - cy * qx];   // center, along the probe, across
-    this.aimDeg = Math.acos(clamp(-(cx * nx + cz * nz) * -1, -1, 1)) * 57.29578;
+    this.aimDeg = Math.acos(clamp(cx * nx + cz * nz, -1, 1)) * 57.29578;
   }
   const lat = this.lattice, ilat = 1 / lat, attS = this.attScale * ds * 0.1151;      // dB to nepers
-  const insp = this.insp, time = this.time;
-  const pR = ptxOf(st, true), pL = ptxOf(st, false);      // lung point per side: air in front of 25 + 80 x fraction degrees
+  const insp = this.insp, time = st.hr > 0 || st.rr > 0 ? this.time : 0;
+  const pR = ptxOf(st, true), pL = ptxOf(st, false);
+  const canRoughen = st.ards || st.contusion || st.aspiration || st.spots;
+  const seen = this.seen = {airBeams:0, lungBeams:0, fluid:0, dia:0, kidney:0, heart:0, chest:0, streaks:0, white:0, solid:0, rough:0};
+  this.surfaceMotion.fill(0); this.pleural.fill(0);
+  this.lfB.fill(0); this.lfI.fill(0); this.lfC.fill(0);
+  this.contact.fill(0); // a beam now blocked by bone must not retain an old contact value
   const slideBase = insp, pulseSlide = (st.rr > 0 ? 0.12 : 0.4) * this.beat;
   const frameSeed = (this.frame * 7919) | 0;
 
@@ -433,7 +859,7 @@ USRender.prototype.render = function () {
     let dx = dirx * ds, dy = dYc * ds, dz = dirz * ds;
     let trans = 1, stopS = -1, stopK = 0, prevId = GEL, mirrored = false, inWall = true, boneS = -1;
     const base = l * NS;
-    let L = null, lastWallS = -99, wallTh = 0, wallY = 0, ribE1 = 0;
+    let L = null, lastWallS = -99, wallTh = 0, wallY = 0, ribE1 = 0, surfaceDepth = 0;
     for (let s = 0; s < NS; s++) {
       const zz = (s + 0.5) * ds;
       const w = zz * dN * (1 + 0.04 * (this.jitP || 0));     // depth under the (flattened) skin; probe pressure squeezes it a little
@@ -441,8 +867,35 @@ USRender.prototype.render = function () {
       let id, sc, zimp, bump = 0, rough = 1;
       let tx = px, ty = py, tz = pz;                           // texture coordinates (move with the tissue)
       if (inWall) {
-        if (L === null || (!hA && s - lastWallS >= (lin ? 400 : 6))) { wallTh = th0 + mapA / MMDEG; wallY = mapY; L = this.wallAt(wallTh, wallY); lastWallS = s; }
-        if (w >= L.pl || (hA && zz > 1.25 * L.pl)) { inWall = false; }
+        if (L === null || (!lin && tilt < 1 && s - lastWallS >= 6)) {
+          // The flattened wall follows the contact surface as the probe tilts.
+          const path = (zz - 0.5 * ds) * curve * (1 - tilt) + 0.5 * ds;
+          wallTh = th0 + (oA + path * dA) / MMDEG;
+          wallY = Y0 + oY + path * dYc;
+          L = this.wallAt(wallTh, wallY);
+          lastWallS = s;
+          // Transmitted pulse is easiest to see near the heart on a nonventilated side.
+          // Only move the interface if the pleurae are apposed, leaving ribs fixed.
+          surfaceDepth = 0;
+          const pulsing = st.hr > 0 && (!st.rr || hasSide(st.still, wallTh > 0));
+          if (tilt < 1 && !L.sub && !L.stern && (pulsing || canRoughen)) {
+            const sideInsp = wallTh > 0 ? this.breathRight : this.breathLeft;
+            const air = airLimit(wallTh > 0 ? pR : pL, L.d, sideInsp, st.tension);
+            const apposed = sstep(-CONTACT_WIDTH, CONTACT_WIDTH, Math.abs(wallTh) - air);
+            if (pulsing) {
+              const transmission = 1 - 0.58 * sstep(25, 100, Math.abs(wallTh));
+              surfaceDepth = apposed * transmission * (wallTh < 0 ? 0.56 : 0.40) * this.beat;
+            }
+            // Corrugation belongs to an injured lung surface, not to fluid overload or free air.
+            if (canRoughen && apposed && L.d < interp(LUNG_EDGE, Math.abs(wallTh))) {
+              const lf = lungFindings(st, wallTh, L.d);
+              const t = wallY + 5 * sideInsp * lf.slide, a = wallTh * MMDEG;
+              const fold = N2(a / 1.8, t / 1.7) + 0.33 * N2(a / 0.76 + 1.9, t / 0.65);
+              surfaceDepth += apposed * lf.irr * clamp(fold * 1.07, -0.78, 0.78);
+            }
+          }
+        }
+        if (w >= L.pl + surfaceDepth * (1 - tilt) || zz * tilt > 1.25 * L.pl) inWall = false;
       }
       if (inWall) {
         const am = wallTh * MMDEG;
@@ -481,12 +934,18 @@ USRender.prototype.render = function () {
       } else if (mirrored) {
         id = this.inside(px, py, pz, w);
         if (id === AIR || id === DIA || id === ATEL || id === FLUID) id = LIVER;      // only the organ is mirrored
-        ty += 11 * insp;
+        ty += 11 * (px > 0 ? this.breathRight : this.breathLeft);
       } else {
         id = this.inside(px, py, pz, w);
-        if (id >= LIVER && id !== HEART && id !== ATEL && id !== FLUID && id !== DIA) ty += 11 * insp;
+        if (id >= LIVER && id !== HEART && id !== ATEL && id !== FLUID && id !== DIA) ty += 11 * (px > 0 ? this.breathRight : this.breathLeft);
       }
       if (this.dbg) this.dbg[base + s] = id + 1;
+      if (!inWall && !mirrored && boneS < 0) {
+        if (id === FLUID) seen.fluid++;
+        else if (id === DIA) seen.dia++;
+        else if (id === HEART) seen.heart++;
+        else if (id === KCORT || id === KSIN || id === KPYR) seen.kidney++;
+      }
       // events
       if (id === BONE) { if (boneS < 0) boneS = s; }
       else if (id === AIR) {
@@ -511,14 +970,43 @@ USRender.prototype.render = function () {
         if (stopK === 2) {
           // does lung touch the wall here (or is it free air)?
           const thl = th0 + mapA / MMDEG, al = Math.abs(thl);
-          let c = 1;
-          const pf = thl > 0 ? pR : pL; if (pf > 0) { const thLP = 25 + 80 * pf - 4 * insp; c = sstep(thLP - 0.6, thLP + 0.6, al); }
+          const pf = thl > 0 ? pR : pL;
+          const dcm = (VN - mapY) / 10;
+          const stillHere = !!st.still && hasSide(st.still, thl > 0);
+          const edge = airLimit(pf, dcm, stillHere ? 0 : insp, st.tension);
+          // Signed distance avoids interpolating infinite limits on full/healthy sides.
+          // Air behind a chamber, fluid pocket or organ isn't the chest wall interface.
+          const atWall = tilt < 1 && w < L.pl + ds * 7;
+          // The distal lung can still move at the far edge of an effusion.
+          const c = (1 - tilt) * sstep(-CONTACT_WIDTH, CONTACT_WIDTH, al - edge);
+          if (atWall) {
+            seen.chest++; this.pleural[l] = 1;
+            // Count only unobstructed rays on this side over a full breath.
+            // A lung point hidden behind a rib cannot be seen in this view.
+            if (pf && (thl > 0) === (th0 >= 0)) {
+              if (al < airLimit(pf, dcm, 0, st.tension) - CONTACT_WIDTH) seen.airBeams++;
+              const peak = st.rr && !stillHere ? 1 : 0;
+              if (al >= airLimit(pf, dcm, peak, st.tension) + CONTACT_WIDTH) seen.lungBeams++;
+            }
+          }
           this.contact[l] = c;
-          const dcm = (VN - mapY) / 10, amp = 4.5 + 11 * clamp((dcm - 8) / 14, 0, 1) * (0.4 + 0.6 * Math.min(1, al / 90));
-          const stillHere = !!st.still && hasSide(st.still, thl > 0);   // a lung that is not ventilated
-          const lf = lungFindings(st, thl, dcm); this.lfB[l] = lf.b; this.lfC[l] = lf.cons; this.lfI[l] = lf.irr;
-          this.surfA[l] = thl * MMDEG; this.surfY[l] = mapY + c * (stillHere ? 0.4 * this.beat : (amp * slideBase) * lf.slide + pulseSlide);
-          this.surfU[l] = this.surfA[l] * pA + this.surfY[l] * pY;   // lung surface position along the probe: the texture under the pleura rides on it   // lung surface coordinate
+          const amp = 4.5 + 11 * clamp((dcm - 8) / 14, 0, 1) * (0.4 + 0.6 * Math.min(1, al / 90));
+          const lf = lungFindings(st, thl, dcm);
+          if (atWall) {
+            this.lfB[l] = c * lf.b;
+            this.lfC[l] = c * lf.cons;
+            this.lfI[l] = c * lf.irr;
+          }
+          if (this.lfI[l] > 0.25) seen.rough++;
+          // Transport the visceral texture at its physical velocity. Multiplying
+          // displacement by contact folds it back on itself at an oblique edge.
+          const excursion=this.pressure ? (thl>0?this.breathRight:this.breathLeft) : slideBase;
+          const displacement = stillHere ? 0.4 * this.beat : (amp * excursion) * (atWall ? lf.slide : 1) + pulseSlide;
+          this.surfA[l] = thl * MMDEG;
+          this.surfY[l] = mapY + displacement;
+          if (atWall && c > 0) this.surfaceMotion[l] = displacement;
+          this.wallU[l] = this.surfA[l] * pA + mapY * pY;
+          this.surfU[l] = this.surfA[l] * pA + this.surfY[l] * pY;
         }
         break;
       }
@@ -600,33 +1088,54 @@ USRender.prototype.render = function () {
     // air: reverberations of everything above it. With lung against the wall the echo strength follows the
     // lung surface, which moves; with free air it is constant.
     const c = this.contact[l], sa = sS;
-    const su = this.surfA[l] / 0.55, sv = this.surfY[l] / 0.55, uL = this.surfU[l], evoL = this.contact[l] > 0.5 ? this.evo : 0;
+    const ventilated = st.rr > 0 && !hasSide(st.still, this.surfA[l] > 0);
+    const su = this.surfA[l] / 0.55, sv = this.surfY[l] / 0.55, uL = this.surfU[l];
+    const wall = this.wallU[l], evoL = ventilated ? this.evo : 0;
     let m = 1;
-    if (c > 0) { const q = N2(su, sv) * 0.9 + 0.35 * N2(su * 2.7 + 5, sv * 2.7 + 2); m = 1 + c * (clamp(q * 0.6, -0.4, 0.45) + 0.06 * (rnd() - 0.5)); }
-    const g1 = 0.20 * m, g2 = (lin ? 0.115 : 0.15) * m * m + 0.05 * (1 - c) * m * m, g3 = ((lin ? 0.05 : 0.1) + 0.035 * (1 - c)) * m * m * m;
-    { const gr = 0.72 + 0.5 * N2(su * 1.9 + 3.3, sv * 1.9 + 8.1) + 0.3 * N2(l * 0.37 + 1.7, 4.4);
+    if (c > 0) { const q = N2(su, sv) * 0.9 + 0.35 * N2(su * 2.7 + 5, sv * 2.7 + 2); m = 1 + c * (clamp(q * 0.6, -0.4, 0.45) + (ventilated ? 0.06 * (rnd() - 0.5) : 0)); }
+    const g1 = 0.20 * m, g2 = (mix(0.115, 0.15, curve)) * m * m + 0.05 * (1 - c) * m * m, g3 = ((mix(0.05, 0.1, curve)) + 0.035 * (1 - c)) * m * m * m;
+    { const gl = N2(su * 1.9 + 3.3, sv * 1.9 + 8.1);
+      const gr = 0.72 + 0.5 * (c === 1 ? gl : c * gl + (1 - c) * N2(wall / 0.62, 8.1)) + 0.3 * N2(l * 0.37 + 1.7, 4.4);
       const ir = this.lfI[l], brk = ir > 0 ? clamp(0.5 + 1.6 * N2(uL / 1.3 + 2.9, 7.7), 0, 1) : 1;   // a rough pleura is broken up
-      const pa = 1.0 * tr * (0.6 + 0.4 * m) * clamp(gr, 0.35, 1.5) * (1 - 0.55 * ir * (1 - brk)); re[b + sa - 1] += 0.5 * pa; re[b + sa] = pa; im[b + sa] = 0.15 * pa * (m - 1);
+      const pa = (0.63 + 0.37 * c) * tr * (0.6 + 0.4 * m) * clamp(gr, 0.35, 1.5) * (1 - 0.55 * ir * (1 - brk)); re[b + sa - 1] += 0.5 * pa; re[b + sa] = pa; im[b + sa] = 0.15 * pa * (m - 1);
       // the pleura and the first bounces inside it make a band about a millimeter thick, grainy along its length
       // (thicker and lumpy when the pleura is irregular)
-      const nb = 7 + Math.round(ir * 9 * (0.5 + 0.5 * N2(uL / 2.1 + 1.1, 3.3)));
-      for (let j = 1; j <= nb && sa + j < NS; j++) { const hq = hash3(Math.floor(uL / 0.3), j, 61); re[b + sa + j] = pa * (1 - j / (nb + 1.5)) * (0.75 + 0.35 * (1 + ir) * GAUSS[hq & 2047]); im[b + sa + j] = pa * 0.25 * (1 + ir) * GAUSS[(hq >>> 11) & 2047]; } }
+      const nb = 7 + Math.round(ir * 12 * (0.5 + 0.5 * N2(uL / 2.1 + 1.1, 3.3)));
+      for (let j = 1; j <= nb && sa + j < NS; j++) {
+        const hq = hash3(Math.floor(uL / 0.3), j, 61);
+        let rx = GAUSS[hq & 2047], ix = GAUSS[(hq >>> 11) & 2047];
+        if (c < 1) {
+          const hw = hash3(Math.floor(wall / 0.3), j, 61);
+          rx = c * rx + (1 - c) * GAUSS[hw & 2047];
+          ix = c * ix + (1 - c) * GAUSS[(hw >>> 11) & 2047];
+        }
+        re[b + sa + j] = pa * (1 - j / (nb + 1.5)) * (0.75 + 0.35 * (1 + ir) * rx);
+        im[b + sa + j] = pa * 0.25 * (1 + ir) * ix;
+      }
+    }
     // comet tails from points on the lung surface (few and short in a normal lung; long ones are B-lines)
     let tail = 0, tailLen = 0, cell = 0;
     if (c > 0.5) {
       const cx = Math.floor(this.surfA[l] / 5), cy = Math.floor(this.surfY[l] / 5);
       for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
         const h = hash3(cx + i, cy + j, 31337), pr = (h & 1023) / 1023;
-        const isB = pr < this.lfB[l] * 0.85, isZ = !isB && pr < 0.10 + this.lfB[l] * 0.55;
+        const isB = pr < this.lfB[l], isZ = !isB && pr < 0.10;
         if (!isB && !isZ) continue;
         const ox = (cx + i + ((h >>> 10) & 255) / 255) * 5, oy = (cy + j + ((h >>> 18) & 255) / 255) * 5;
         // in-plane distance along the probe axis and out-of-plane distance
         const da = this.surfA[l] - ox, dyy = this.surfY[l] - oy;
         const along = da * pA + dyy * pY, across = da * cA + dyy * cY;
-        const wv = Math.exp(-Math.pow(along / (isB ? 1.1 : 0.5), 2) - Math.pow(across / 1.8, 2));
+        // More of the slice contributes as adjacent B-lines broaden and coalesce.
+        const width = isB ? 0.63 + 0.96 * this.lfB[l] : 0.5;
+        const slice = isB ? 2.1 + 1.6 * this.lfB[l] : 1.8;
+        const wv = Math.exp(-Math.pow(along / width, 2) - Math.pow(across / slice, 2));
         if (wv > tail) { tail = wv; tailLen = isB ? 400 : 2 + 4 * ((h >>> 26) / 63); cell = h; }
       }
       tail *= c;
+      if (tailLen > 100) {
+        tail = Math.min(1, 1.45 * tail);
+        if (tail > 0.22) seen.streaks++;
+      }
     }
     for (let s = sa + 2; s < NS; s++) {
       // the wall echoes again under the pleura: its bright lines (A-lines) and, weaker, its speckle (streaky texture)
@@ -634,26 +1143,26 @@ USRender.prototype.render = function () {
       let src = s - sa; if (src <= sa + 1) { v += g1 * t1[b + src]; w2 += g1 * Math.sqrt(re[b + src] * re[b + src] + im[b + src] * im[b + src]); }
       src = s - 2 * sa; if (src >= 0 && src <= sa + 1) { v += g2 * t1[b + src]; w2 += g2 * Math.sqrt(re[b + src] * re[b + src] + im[b + src] * im[b + src]); }
       src = s - 3 * sa; if (src >= 0 && src <= sa + 1) { v += g3 * t1[b + src]; w2 += g3 * Math.sqrt(re[b + src] * re[b + src] + im[b + src] * im[b + src]); }
-      for (let k = 4; k <= 7; k++) { src = s - k * sa; if (src < 0) break; if (src <= sa + 1) { const gk = g3 * Math.pow((lin ? 0.62 : 0.75) * m, k - 3); v += gk * t1[b + src]; w2 += gk * Math.sqrt(re[b + src] * re[b + src] + im[b + src] * im[b + src]); } }
-      { const q = lungTexE(uL, s, 5, evoL), q0 = q[0], q1 = q[1]; w2 *= 0.9 * tr; u = v * 0.35 * q1 * tr + w2 * q1; v = v * tr * (0.8 + 0.3 * q0) + w2 * q0; }
+      for (let k = 4; k <= 7; k++) { src = s - k * sa; if (src < 0) break; if (src <= sa + 1) { const gk = g3 * Math.pow((mix(0.62, 0.75, curve)) * m, k - 3); v += gk * t1[b + src]; w2 += gk * Math.sqrt(re[b + src] * re[b + src] + im[b + src] * im[b + src]); } }
+      { const q = interfaceTex(uL, wall, c, s, 5, evoL), q0 = q[0], q1 = q[1]; w2 *= 0.9 * tr; u = v * 0.35 * q1 * tr + w2 * q1; v = v * tr * (0.8 + 0.3 * q0) + w2 * q0; }
       const dd = (s - sa) * ds;
+      const fall = Math.exp(-dd / (mix(75, 130, curve)));
       if (tail > 0.02) {
-        const keep = 1 - (tailLen > 100 ? Math.min(1, 1.25 * tail) : 0.93 * tail * Math.exp(-dd / tailLen));   // a B-line wipes out the A-lines it crosses
+        const keep = 1 - (tailLen > 100 ? Math.min(1, 2.7 * tail) : 0.93 * tail * Math.exp(-dd / tailLen));   // a B-line wipes out the A-lines it crosses
         v *= keep; u *= keep;
         const hb = hash3(cell & 0xffff, Math.floor(dd / 0.42), 77) ^ hash3(l, s, 91);
         // a B-line is a reverberation inside fluid-filled spaces: grainy, with brighter rings stacked down it
-        const ring = tailLen > 100 ? 0.75 + 0.45 * Math.max(0, N2((cell & 1023) * 0.37 + 2.1, dd / 2.2 + evoL * 0.2)) : 1;
-        const ta = tail * tr * ring * (tailLen > 100 ? 1.15 * Math.exp(-dd / 260) : 0.9 * Math.exp(-dd / tailLen));
+        const ring = tailLen > 100 ? 0.69 + 0.38 * N2((cell & 1023) * 0.37 + 2.1, dd / 1.4 + evoL * 0.2) : 1;
+        const ta = tail * tr * ring * (tailLen > 100 ? 1.04 / fall : 0.9 * Math.exp(-dd / tailLen));
         v += ta * (0.65 + 0.3 * GAUSS[hb & 2047]); u += ta * 0.55 * GAUSS[(hb >>> 11) & 2047];
       }
-      const fall = Math.exp(-dd / (lin ? 75 : 130));
-      const qn = lungTexE(uL, s, 9, evoL), hb2 = hash3(l, s, frameSeed);
-      const hz = (0.45 + 0.55 * c) * (lin ? 0.115 : 0.2) * tr * Math.exp(-dd / (lin ? 34 : 70)) * (0.55 + 0.45 * m) + 0.025 * tr;
+      const qn = interfaceTex(uL, wall, c, s, 9, evoL), hb2 = hash3(l, s, ventilated && c > 0.5 ? frameSeed : 0);
+      const hz = (0.45 + 0.55 * c) * (mix(0.115, 0.2, curve)) * tr * Math.exp(-dd / (mix(34, 70, curve))) * (0.55 + 0.45 * m) + 0.025 * tr;
       // reverberation in air breaks into short horizontal streaks of varying strength; they ride on the lung surface
-      const stk = Math.max(0, 0.25 + N3(uL / 2.4 + 3.1, dd / (lin ? 0.55 : 0.4) + 1.7, evoL * 0.35 + 5.5) + 0.45 * N3(uL / 0.9 + 7.7, dd / 0.3, evoL * 0.35 + 1.1));
-      const hzs = hz * (lin ? 0.35 + 2.2 * stk * stk : 0.6 + 1.1 * stk * stk) * (tailLen > 100 ? 1 - 0.8 * Math.min(1, tail) : 1);
+      const stk = (c > 0 ? c * streaks(uL, dd, evoL, curve) : 0) + (c < 1 ? (1 - c) * streaks(wall, dd, 0, curve) : 0);
+      const hzs = hz * (mix(.35, .6, curve) + mix(2.2, 1.1, curve) * stk * stk) * (tailLen > 100 ? 1 - 0.8 * Math.min(1, tail) : 1);
       t2[b + s] = v * fall; this.env[b + s] = u * fall;
-      const keepPl = s <= sa + 7 ? 1 : 0; re[b + s] = keepPl * re[b + s] + hzs * (0.92 * qn[0] + 0.4 * GAUSS[hb2 & 2047]); im[b + s] = keepPl * im[b + s] + hzs * (0.92 * qn[1] + 0.4 * GAUSS[(hb2 >>> 11) & 2047]);
+      const keepPl = s <= sa + 7 + Math.round(6 * this.lfI[l]) ? 1 : 0; re[b + s] = keepPl * re[b + s] + hzs * (0.92 * qn[0] + 0.4 * GAUSS[hb2 & 2047]); im[b + s] = keepPl * im[b + s] + hzs * (0.92 * qn[1] + 0.4 * GAUSS[(hb2 >>> 11) & 2047]);
     }
     for (let s = sa + 2; s < NS; s++) {
       const r3 = s - sa > 2 * sa ? 7 : (s - sa > sa ? 5 : 3); let av = 0, au = 0, n = 0;
@@ -661,22 +1170,25 @@ USRender.prototype.render = function () {
       re[b + s] += 1.6 * av / n; im[b + s] += 1.6 * au / n;
     }
     // many B-lines run together into a white lung: the space under the pleura fills with bright streaky echo
-    const wb = clamp((this.lfB[l] - 0.72) / 0.25, 0, 1) * c;
+    const wb = sstep(0.68, 0.97, this.lfB[l]);
+    if (wb > 0.35) seen.white++;
     if (wb > 0) for (let s = sa + 3; s < NS; s++) {
-      const dd = (s - sa) * ds, q = lungTexE(uL * 0.5, s, 13, evoL), a = wb * tr * 0.42 * Math.exp(-dd / (lin ? 90 : 160));
-      re[b + s] = re[b + s] * (1 - 0.5 * wb) + a * q[0]; im[b + s] = im[b + s] * (1 - 0.5 * wb) + a * q[1];
+      const dd = (s - sa) * ds, q = lungTexE(uL * 0.5, s, 13, evoL), a = wb * tr * 0.40 * (0.86 + 0.38 * N2(uL / 2.6, dd / 17));
+      re[b + s] = re[b + s] * (1 - 0.26 * wb) + a * q[0]; im[b + s] = im[b + s] * (1 - 0.26 * wb) + a * q[1];
     }
     // consolidation: airless lung under the pleura looks like tissue (liver-like grain), with bright dots and
     // branches of air in the small airways that move with breathing, and a ragged bright edge where aerated lung
     // starts again (the shred sign)
-    const cd = this.lfC[l] * c;
+    const cd = this.lfC[l];
     if (cd > 1.5) {
       const edge = cd * (0.55 + 0.45 * N2(uL / 4.5 + 1.3, cd * 0.03 + 6.1)) + 2.5 * N2(uL / 1.1 + 8.8, 2.2);
       const se = Math.min(NS - 1, sa + Math.round(edge / ds));
+      if (edge > 3) seen.solid++;
       for (let s = sa + 4; s <= se; s++) {
         const dd = (s - sa) * ds, h = hash3(Math.floor(uL / 0.3), Math.floor(dd / 0.22), 177);
         let a = 0.11 * tr * Math.exp(-dd / 120) * (0.7 + 0.6 * Math.max(0, N3(uL / 1.6 + 2.2, dd / 1.6 + 4.4, 6.6) + 0.4));
-        const br = Math.abs(N3(uL / 3.2 + 4.1, dd / 2.6 + 1.9, 2.2));
+        const fill = ventilated ? 1.6 * insp : 0;
+        const br = Math.abs(N3(uL / 3.2 + 4.1, (dd - fill) / 2.6 + 1.9, 2.2));
         if (br < 0.04 && dd > 2) a *= 6 * (1 - br / 0.04) + 1;          // air bronchograms
         re[b + s] = a * GAUSS[h & 2047]; im[b + s] = a * GAUSS[(h >>> 11) & 2047];
       }
@@ -703,27 +1215,32 @@ USRender.prototype.render = function () {
         const se = s > sa ? sa : s;
         let f = last;
         if (se !== lastS) {
-          const z = (se + 0.5) * ds, A = clamp(z / (lin ? 1.7 : 3.0), 2.0, lin ? 16 : 22), sp = A * 0.5 * (1 - zrmm / z) / dxr;
+          const z = (se + 0.5) * ds, A = clamp(z / (mix(1.7, 3.0, curve)), 2.0, mix(16, 22, curve)), sp = A * 0.5 * (1 - zrmm / z) / dxr;
           let open = 0;
           for (let j = -3; j <= 3; j++) { let q = Math.round(l + j / 3 * sp); q = q < 0 ? 0 : (q >= NL ? NL - 1 : q); if (bS[q] < 0 || se <= bS[q]) open++; }
-          f = (lin ? 0.002 : 0.04) + (lin ? 0.998 : 0.96) * open / 7; last = f; lastS = se;
+          f = (mix(0.002, 0.04, curve)) + (mix(0.998, 0.96, curve)) * open / 7; last = f; lastS = se;
         }
         if (f < 1) {
           // what fills a real shadow: side lobes and the beam's thickness, a featureless gray that fades with depth
-          const cl = (1 - f) * ((this.look && this.look.shf != null) ? this.look.shf : (lin ? 0.028 : 0.03)) * Math.min(1, Tm[b + s]) * Math.exp(-(s - zr) * ds / (lin ? 45 : 70)), hc = hash3(l, s, 4243 + (frameSeed & 1));
+          const cl = (1 - f) * ((this.look && this.look.shf != null) ? this.look.shf : (mix(0.028, 0.03, curve))) * Math.min(1, Tm[b + s]) * Math.exp(-(s - zr) * ds / (mix(45, 70, curve))), hc = hash3(l, s, 4243 + (frameSeed & 1));
           re[b + s] = re[b + s] * f + cl * GAUSS[hc & 2047]; im[b + s] = im[b + s] * f + cl * GAUSS[(hc >>> 11) & 2047];
         }
       }
     }
   }
 
+  return this.finishScan();
+};
+
+USRender.prototype.finishScan = function () {
+  const NL=this.NL, NS=this.NS, curve=this.curvature, re=this.re, im=this.im, rnd=this.rnd;
   // ---- point spread function: short along the beam, wider across it and widest away from the focus
   this.blur();
 
   // ---- envelope, receiver noise, gain, log compression, persistence
   const env = this.env, out = this.out, gain = this.gain;
-  const LK = this.look || {}, ref = LK.ref || (lin ? 2.6 : 2.3), dr = LK.dr || (lin ? 60 : 56), gam = LK.gam || (lin ? 1.6 : 1.5);
-  if (!this.gmap) { this.gmap = new Float32Array(NL * NS); for (let l = 0; l < NL; l++) for (let s = 0; s < NS; s++) { const zf = s / NS; this.gmap[l * NS + s] = (1 + 0.13 * N2(l / 21 + 2.2, s / 70 + 5.1) + 0.06 * N2(l / 6 + 9.1, s / 25 + 1.3)) * (lin ? 1 : 1 - 0.22 * zf * zf); } }
+  const LK = this.look || {}, ref = LK.ref || (mix(2.6, 2.3, curve)), dr = LK.dr || mix(60, 56, curve), gam = LK.gam || (mix(1.6, 1.5, curve));
+  if (!this.gmap) { this.gmap = new Float32Array(NL * NS); for (let l = 0; l < NL; l++) for (let s = 0; s < NS; s++) { this.gmap[l * NS + s] = (1 + 0.13 * N2(l / 21 + 2.2, s / 70 + 5.1) + 0.06 * N2(l / 6 + 9.1, s / 25 + 1.3)); } }
   const gmap = this.gmap;
   for (let l = 0; l < NL; l++) {
     const b = l * NS, lg = this.lineGain[l];
@@ -731,7 +1248,7 @@ USRender.prototype.render = function () {
       const i = b + s, zf = s / NS;
       const nz = 0.0065 * (1 + 3.2 * zf * zf);
       const a = re[i] + nz * GAUSS[(rnd() * 2047) | 0], c = im[i] + nz * GAUSS[(rnd() * 2047) | 0];
-      env[i] = Math.sqrt(a * a + c * c) * lg * gain * gmap[i];
+      env[i] = Math.sqrt(a * a + c * c) * lg * gain * gmap[i] * (1 - 0.22 * curve * zf * zf);
     }
   }
   const keep = this.prev ? 0.38 : 0;
@@ -752,7 +1269,7 @@ USRender.prototype.render = function () {
   // speckle reduction, as handheld scanners do by default (compounding plus filtering): the grain is smoothed,
   // mostly across the beam, and only part of the fine detail is kept, so tissue reads as streaky gray, not static
   this.srf(vt);
-  const kd = LK.kd != null ? LK.kd : (lin ? 0.42 : 0.5), sm = this.srs, rej = LK.rej != null ? Math.max(1e-3, LK.rej) : 0.07, irj = 1 / (1 - rej);
+  const kd = LK.kd != null ? LK.kd : (mix(0.42, 0.5, curve)), sm = this.srs, rej = LK.rej != null ? Math.max(1e-3, LK.rej) : 0.07, irj = 1 / (1 - rej);
   for (let i = 0; i < NL * NS; i++) {
     let v = sm[i] + kd * (vt[i] - sm[i]);
     v = keep * prev[i] + (1 - keep) * v;
@@ -765,10 +1282,10 @@ USRender.prototype.render = function () {
 
 // speckle-reduction smoothing of the gray image: gaussian, wide across the beam, short along it
 USRender.prototype.srf = function (src) {
-  const NL = this.NL, NS = this.NS, tmp = this.srt, dst = this.srs, lin = this.probe === 'linear';
+  const NL = this.NL, NS = this.NS, tmp = this.srt, dst = this.srs, curve = this.curvature;
   if (!this.srk) {
     const mk = sg => { const R = Math.ceil(sg * 2.5), k = new Float32Array(R + 1); let sum = 0; for (let i = 0; i <= R; i++) { k[i] = Math.exp(-i * i / (2 * sg * sg)); sum += (i ? 2 : 1) * k[i]; } for (let i = 0; i <= R; i++) k[i] /= sum; return k; };
-    this.srk = [mk(lin ? 3.2 : 1.9), mk((lin ? 0.16 : 0.35) / this.ds)];
+    this.srk = [mk(mix(3.2, 1.9, curve)), mk((mix(0.16, 0.35, curve)) / this.ds)];
   }
   const kl = this.srk[0], ka = this.srk[1], Rl = kl.length - 1, Ra = ka.length - 1;
   for (let l = 0; l < NL; l++) {
@@ -790,10 +1307,10 @@ USRender.prototype.srf = function (src) {
 
 // separable blur of the complex field; lateral width depends on depth
 USRender.prototype.blur = function () {
-  const NL = this.NL, NS = this.NS, re = this.re, im = this.im, t1 = this.t1, t2 = this.t2, lin = this.probe === 'linear';
+  const NL = this.NL, NS = this.NS, re = this.re, im = this.im, t1 = this.t1, t2 = this.t2, curve = this.curvature;
   // axial: about 0.45 mm FWHM for the linear probe (7.5 MHz class), about 0.8 mm for the curved one (3.5 MHz class)
   if (!this.kax) {
-    const sa = lin ? 0.10 / this.ds : 0.26 / this.ds, Ra = Math.max(2, Math.ceil(sa * 2.5)), k = new Float32Array(Ra + 1); let sq = 0;
+    const sa = mix(.10, .26, curve) / this.ds, Ra = Math.max(2, Math.ceil(sa * 2.5)), k = new Float32Array(Ra + 1); let sq = 0;
     for (let i = 0; i <= Ra; i++) { k[i] = Math.exp(-i * i / (2 * sa * sa)); sq += (i ? 2 : 1) * k[i] * k[i]; }
     for (let i = 0; i <= Ra; i++) k[i] /= Math.sqrt(sq);
     this.kax = k;
@@ -811,12 +1328,16 @@ USRender.prototype.blur = function () {
     }
   }
   // lateral: gaussian whose sigma (in lines) depends on depth
-  const focus = lin ? 0.32 : 0.45;
+  // Cache a small bank of lateral kernels while the field changes.
+  const band = Math.round(curve * 16), fraction = band / 16;
+  const focus = mix(0.32, 0.45, fraction);
+  this.kernelBank ||= [];
+  this.kern = this.kernelBank[band];
   if (!this.kern) {
-    this.kern = [];
+    this.kern = this.kernelBank[band] = [];
     for (let s = 0; s < NS; s++) {
       const zf = (s + 0.5) / NS;
-      const sig = lin ? 2.1 + 3.6 * Math.abs(zf - focus) : 1.9 + 2.6 * Math.abs(zf - focus) + 1.2 * (1 - zf);
+      const sig = mix(2.1 + 3.6 * Math.abs(zf - focus), 1.9 + 2.6 * Math.abs(zf - focus) + 1.2 * (1 - zf), fraction);
       const R = Math.min(18, Math.ceil(sig * 2.6)), k = new Float32Array(R + 1); let sum = 0, sq = 0;
       for (let i = 0; i <= R; i++) { k[i] = Math.exp(-i * i / (2 * sig * sig)); sum += (i ? 2 : 1) * k[i]; }
       for (let i = 0; i <= R; i++) { k[i] /= sum; sq += (i ? 2 : 1) * k[i] * k[i]; }
@@ -848,11 +1369,21 @@ USRender.prototype.raster = function (W, H, dst) {
   const NL = this.NL, NS = this.NS, out = this.out, lin = this.probe === 'linear', g = this.geometry(W, H);
   const key = W + 'x' + H;
   if (this.lutKey !== key) {
-    this.lutKey = key; this.lutI = new Int32Array(W * H); this.lutW = new Float32Array(W * H * 2);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    this.lutKey = key;
+    if (!this.lutI || this.lutI.length !== W * H) {
+      this.lutI = new Int32Array(W * H); this.lutW = new Float32Array(W * H * 2);
+    }
+    // Reuse the buffers while zooming. Only invert points inside the sector's bounds.
+    this.lutI.fill(-1);
+    const left = Math.max(0, Math.floor((W - g.w) / 2)), bottom = Math.min(H, Math.ceil(g.h));
+    for (let y = 0; y < bottom; y++) for (let x = left; x < W - left; x++) {
       let fl, fs;
       if (lin) { fl = (x + 0.5 - g.x0) / g.scale / this.width * NL - 0.5; fs = (y + 0.5) / g.scale / this.ds - 0.5; }
-      else { const X = (x + 0.5 - g.x0) / g.scale, Yv = (y + 0.5 - g.y0) / g.scale; const ph = Math.atan2(X, Yv + this.Rc), r = Math.hypot(X, Yv + this.Rc) - this.Rc; fl = (ph / (2 * this.half) + 0.5) * NL - 0.5; fs = r / this.ds - 0.5; }
+      else {
+        const X = (x + 0.5 - g.x0) / g.scale, Yv = (y + 0.5 - g.y0) / g.scale + this.Rc;
+        const r = Math.sqrt(X*X + Yv*Yv) - this.Rc;
+        fl = (Math.atan2(X, Yv) / (2 * this.half) + 0.5) * NL - 0.5; fs = r / this.ds - 0.5;
+      }
       const i = y * W + x;
       if (fl < -0.5 || fl > NL - 0.5 || fs < 0 || fs > NS - 1) { this.lutI[i] = -1; continue; }
       const l0 = clamp(Math.floor(fl), 0, NL - 2), s0 = clamp(Math.floor(fs), 0, NS - 2);
@@ -900,9 +1431,10 @@ USRender.prototype.overlay = function (ctx, g, W, H, info) {
   ctx.textBaseline = 'alphabetic';
   // left column: preset, transducer, then the B-mode block (label left, value right aligned on one column)
   const fr = info.fps ? Math.round(info.fps) : (lin ? 24 : 18);
-  const head = [info.preset || (lin ? 'Lung' : 'Abdomen'), lin ? 'L12-4' : 'C5-2'];
-  const rows = [['Frq', lin ? '10.0' : '3.5'], ['Gn', String(info.gain || (lin ? 52 : 58))], ['D', (this.depth / 10).toFixed(1)],
-    ['DR', String(lin ? 60 : 56)], ['FR', String(fr)]];
+  const curve = this.curvature;
+  const head = [info.preset || (lin ? 'Lung' : 'Abdomen'), curve > 0 && curve < 1 ? 'Auto' : lin ? 'L12-4' : 'C5-2'];
+  const rows = [['Frq', mix(10,3.5,curve).toFixed(1)], ['Gn', String(info.gain || Math.round(mix(52,58,curve)))], ['D', (this.depth / 10).toFixed(1)],
+    ['DR', String(Math.round(mix(60,56,curve)))], ['FR', String(fr)]];
   let y = pad + asc;
   ctx.fillStyle = TXT; ctx.textAlign = 'left';
   for (let i = 0; i < head.length; i++, y += lh) ctx.fillText(head[i], pad, y);
@@ -915,11 +1447,11 @@ USRender.prototype.overlay = function (ctx, g, W, H, info) {
   }
   // acoustic output indices, top right
   ctx.textAlign = 'right'; ctx.fillStyle = TXT;
-  ctx.fillText('MI ' + (lin ? '0.7' : '1.1'), W - pad, pad + asc);
-  ctx.fillText('TIS ' + (lin ? '0.1' : '0.3'), W - pad, pad + asc + lh);
+  ctx.fillText('MI ' + mix(.7,1.1,curve).toFixed(1), W - pad, pad + asc);
+  ctx.fillText('TIS ' + mix(.1,.3,curve).toFixed(1), W - pad, pad + asc + lh);
   // orientation marker: beside the top corner of the image on the marker side (left)
   const topL = lin ? g.x0 : W / 2 - this.Rc * Math.sin(this.half) * g.scale;
-  ctx.fillStyle = '#7fb3e6'; ctx.beginPath(); ctx.arc(Math.round(topL - (lin ? 8 : 14) * f), Math.round(Math.max(0, g.y0) + 6 * f), Math.max(2, Math.round(3.5 * f)), 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#7fb3e6'; ctx.beginPath(); ctx.arc(Math.round(topL - mix(8,14,curve) * f), Math.round(Math.max(0, g.y0) + 6 * f), Math.max(2, Math.round(3.5 * f)), 0, 2 * Math.PI); ctx.fill();
   // depth scale: ticks every 5 mm, numbers every cm (every 2 cm past 10 cm), focal zone marker
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   const imgR = lin ? g.x0 + g.w : W / 2 + g.w / 2, xs = Math.round(Math.min(W - pad, imgR + 26 * f)), top = Math.round(pad + asc + lh * 1.6);
@@ -931,7 +1463,7 @@ USRender.prototype.overlay = function (ctx, g, W, H, info) {
     ctx.fillRect(xs - Math.round((cm ? 6 : 3) * f), yy, Math.round((cm ? 6 : 3) * f), Math.max(1, Math.round(f)));
     if (lab && yy < H - fs && yy > top) ctx.fillText(String(d / 10), xs - Math.round(9 * f), yy);
   }
-  const fy = Math.round(g.y0 + (lin ? 0.45 : 0.45) * this.depth * g.scale), tx = xs - Math.round(23 * f);
+  const fy = Math.round(g.y0 + 0.45 * this.depth * g.scale), tx = xs - Math.round(23 * f);
   ctx.fillStyle = TXT; ctx.beginPath(); ctx.moveTo(tx, fy); ctx.lineTo(tx + 5 * f, fy - 3.5 * f); ctx.lineTo(tx + 5 * f, fy + 3.5 * f); ctx.closePath(); ctx.fill();
   // grayscale bar
   const bh = Math.round(H * 0.2), bw = Math.max(3, Math.round(4 * f)), bx = pad, by = Math.round(Math.max(y + 4 * f, H * 0.5 - bh / 2));
@@ -952,21 +1484,47 @@ USRender.prototype.mline = function (h, dst) {
 };
 USRender.MStrip = function (w, h, sweepSec) {
   this.w = w; this.h = h; this.sweep = sweepSec || 3; this.buf = new Uint8Array(w * h); this.pos = 0; this.acc = 0;
-  this.cur = new Uint8Array(h); this.prev = null; this.seed = 12345;
+  this.range = new Float64Array(w); this.depth = 0;
+  this.cur = new Uint8Array(h); this.prev = null; this.seed = 12345; this.motion = null;
 };
 USRender.MStrip.prototype.push = function (r, dt) {
   const h = this.h, w = this.w; r.mline(h, this.cur);
-  if (!this.prev) { this.prev = Uint8Array.from(this.cur); }
+  if (!this.prev) this.prev = Uint8Array.from(this.cur);
+  // Keep previous columns at their acquired depths when the field opens.
+  if (this.depth !== r.depth) {
+    this.prev.set(this.cur); this.motion = null; this.depth = r.depth;
+  }
+  // At display line rate, resolve inter-frame speckle only where the center
+  // beam sees moving lung. Interpolate the actual displacement within the frame.
+  const mid = r.NL >> 1;
+  const atLung = r.pleural[mid] && r.pleural[mid - 1];
+  const move = atLung && r.contact[mid] && r.contact[mid - 1] ? (r.surfaceMotion[mid] + r.surfaceMotion[mid - 1]) / 2 : null;
+  const from = move == null || this.motion == null ? 0 : this.motion;
+  const travel = move == null || this.motion == null ? 0 : move - from;
+  this.motion = move;
+  const line = atLung ? (r.stopS[mid] + r.stopS[mid - 1]) * 0.5 * h / r.NS : h;
+  const contact = atLung ? (r.contact[mid] + r.contact[mid - 1]) / 2 : 0;
+  const ventilation = r.state.rr > 0 && !hasSide(r.state.still, r.surfA[mid] > 0);
+  const motionGain = contact * (ventilation ? 1 : 0.64) * Math.min(1, Math.abs(travel) / Math.max(0.012, 1.65 * dt));
   this.acc += dt * w / this.sweep; let n = Math.floor(this.acc); this.acc -= n; if (n > w) n = w;
   for (let i = 1; i <= n; i++) {
     const t = i / n, x = this.pos;
+    this.range[x] = this.depth;
     // between two frames: where the tissue on this line moved (a sliding lung) the in-between columns break up into
     // grain (the seashore's sand); where it stayed put (wall, a still lung) they stay smooth lines
     for (let y = 0; y < h; y++) {
       const a = this.prev[y], d = this.cur[y] - a, md = Math.min(1, Math.abs(d) / 12);
       this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
       const tt = Math.min(1, Math.max(0, t + md * 2.6 * ((this.seed >>> 8) / 16777216 - 0.5)));
-      this.buf[y * w + x] = a + d * tt;
+      let intensity = a + d * tt;
+      if (motionGain > 0 && y > line + 1) {
+        // The transducer samples a changing population of scatterers between B frames.
+        const position = (from + t * travel) / 0.025;
+        const k = Math.floor(position), f = position - k;
+        const grain = (1 - f) * GAUSS[hash3(k, y, 256) & 2047] + f * GAUSS[hash3(k + 1, y, 256) & 2047];
+        intensity += motionGain * (grain * Math.min(28, intensity * 0.43) + (75 - intensity) * 0.17);
+      }
+      this.buf[y * w + x] = clamp(intensity, 0, 255);
     }
     this.pos = (this.pos + 1) % w;
   }
@@ -976,7 +1534,13 @@ USRender.MStrip.prototype.push = function (r, dt) {
 // copy into a 32-bit RGBA pixel array (the same warm gray tint as the picture) at x0, y0 of a W wide image
 USRender.MStrip.prototype.blit = function (px, W, x0, y0) {
   const w = this.w, h = this.h, b = this.buf;
-  for (let y = 0; y < h; y++) { const o = (y0 + y) * W + x0, i0 = y * w; for (let x = 0; x < w; x++) { const q = b[i0 + x]; px[o + x] = 0xff000000 | (q << 16) | (((q * 250) >> 8) << 8) | ((q * 244) >> 8); } }
+  for (let x = 0; x < w; x++) {
+    const scale = this.range[x] ? this.depth / this.range[x] : 1;
+    for (let y = 0; y < h; y++) {
+      const row = Math.floor((y + .5) * scale), q = row < h ? b[row * w + x] : 0;
+      px[(y0 + y) * W + x0 + x] = 0xff000000 | (q << 16) | (((q * 250) >> 8) << 8) | ((q * 244) >> 8);
+    }
+  }
 };
 // the M-mode cursor on the picture and the strip's own depth scale and time marks
 USRender.prototype.moverlay = function (ctx, g, W, Ht, sx, sy, sw, sh) {
@@ -999,10 +1563,14 @@ USRender.prototype.moverlay = function (ctx, g, W, Ht, sx, sy, sw, sh) {
 
 // what the chest map says is under a place (for labels and tests; mirrors ACME_fnc_efastUnder)
 USRender.under = function (th, v) {
+  if (USRender.neckWindow(th,v)) return { view:'neck', name: Math.abs(th)<18?'anterior neck':'lateral neck' };
   const a = Math.abs(th), d = (VN - v * 1000) / 10, dm = d * 10, mg = marginCm(a), bs = cageBands(a);
   for (const b of bs) if ((b[2] >> 4) === 3 && dm >= b[0] && dm <= b[1]) return { view: 'bone', name: d < 4.5 ? 'manubrium' : (d < 14 ? 'sternal body' : 'xiphoid') };
   if (a < 30 && d > mg) return { view: 'sub', name: 'under the xiphoid (heart)' };
   if (d > mg) return { view: 'sub', name: 'below the costal margin' };
+  // The short gap below the tip of the sternum precedes the wider costal arch.
+  if (a < 7 && d >= 14 && bs.every(b => dm > b[1] || ((b[2] >> 4) !== 3 && dm < b[0])))
+    return {view:'sub', name:'xiphoid margin'};
   let above = 0;
   for (const b of bs) {
     const ty = b[2] >> 4, k = b[2] & 15; if (ty === 3) continue;

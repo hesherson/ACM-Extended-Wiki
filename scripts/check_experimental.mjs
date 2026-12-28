@@ -21,11 +21,16 @@ try {
     };
     const openNav = async () => { if (mobile) await p.locator('#navBtn').click(); };
     const enabled = () => p.evaluate(() => document.documentElement.classList.contains('experimental'));
-    const link = p.locator('.zone-link');
+    const toggle = p.locator('button.zone-link');
     const zone = p.locator('#experimental-zone');
     const search = p.locator('#q');
-    const exit = p.locator('#exitZone');
     const header = p.locator('.zone-mast');
+    const expectMode = async on => {
+      assert.equal(await enabled(),on);
+      assert.equal(await toggle.getAttribute('aria-pressed'),String(on));
+      assert.equal(await p.locator('.zone-tools button').count(),1);
+      if (mobile) assert.equal(await p.locator('#navBtn').getAttribute('aria-expanded'),'false');
+    };
     const visible = async tab => {
       const selected = p.locator('.zone-tabs [aria-current="true"]');
       assert.equal(await selected.getAttribute('href'), '#'+tab);
@@ -38,7 +43,8 @@ try {
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     };
     await visit('index.html');
-    assert(!await enabled() && !await zone.isVisible());
+    await expectMode(false);
+    assert(!await zone.isVisible());
     assert.equal(await p.evaluate(() => typeof window.USRender), 'undefined');
     for (const [query,anchor] of [['torso zones','torso-zones'],['eFAST','efast'],['ultrasound','efast']]) {
       await search.fill(query);
@@ -47,8 +53,17 @@ try {
     }
     await search.press('Escape');
     await openNav();
-    await link.click();
+    await toggle.click();
     await header.waitFor();
+    await expectMode(true);
+    await visible('torso-zones');
+    await openNav();
+    await toggle.click();
+    await expectMode(false);
+    assert(!await zone.isVisible());
+    assert.equal(new URL(p.url()).hash,'');
+    await openNav();
+    await toggle.click();
     await visible('torso-zones');
     await p.locator('.zone-tabs [href="#efast"]').click();
     await p.locator('.efast-guide').waitFor();
@@ -57,23 +72,34 @@ try {
     await p.locator('.tz-guide').waitFor();
     await visible('torso-zones');
     await visit('airway.html#tube-depth');
-    assert(await enabled(), 'The construction palette must persist across the wiki');
+    await expectMode(true);
     assert(await p.evaluate(() => getComputedStyle(document.documentElement,'::before').backgroundImage.includes('repeating-linear-gradient')));
     await openNav();
+    await p.locator('.shortcuts a[href="index.html#experimental-zone"]').click();
+    await visible('torso-zones');
+    await visit('airway.html#tube-depth');
+    await openNav();
     await p.locator('#nightBtn').click();
-    await exit.click();
-    assert(!await enabled());
+    await toggle.click();
+    await expectMode(false);
     assert(await p.evaluate(() => document.documentElement.classList.contains('night')));
     assert.equal(new URL(p.url()).hash,'#tube-depth');
+    assert.equal(await p.locator('.shortcuts a[href="index.html"]').count(),1);
     await visit('index.html');
-    assert(!await enabled());
+    await expectMode(false);
     await visit('index.html#efast');
     await visible('efast');
     await p.locator('.zone-close').click();
-    assert(!await enabled() && !await zone.isVisible());
+    await expectMode(false);
+    assert(!await zone.isVisible());
     assert.equal(new URL(p.url()).hash,'');
     assert.equal(await p.evaluate(()=>scrollY),0);
-    console.log('Experimental previews, search, history, night mode and exit passed at '+width+'px');
+    await visit('airway.html#tube-depth');
+    await openNav();
+    await toggle.press('Enter');
+    await visible('torso-zones');
+    await expectMode(true);
+    console.log('Experimental previews, search, history, night mode and sidebar toggle passed at '+width+'px');
     await p.close();
   }
   const phone = await browser.newPage({viewport:{width:320,height:720},reducedMotion:'reduce'});

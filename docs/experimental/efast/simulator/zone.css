@@ -1,0 +1,30 @@
+/* Keep the native two column work area, probe geometry, tools and scan
+   in the same proportions as the standalone site. Only the chrome changes. */
+:root {
+  --bg:#171817;--surface:#20211f;--recess:#141513;--line:#41433c;
+  --text:#f5f4ef;--ink:#dadad3;--dim:#b8b9b0;--amber:#ffd04c;
+  scrollbar-color:#656658 var(--bg);
+}
+.top {border-bottom:0}
+.brand img {filter:hue-rotate(11deg) saturate(1.12)}
+#cap {color:var(--ink)}
+#probe, #patient {scrollbar-width:thin}
+#probe,#rhythmList,.mapArea,dialog {background:var(--recess)}
+#patient,.toolbar,.reading,.top {background:var(--surface)}
+#help,.rotate button,.actions button:not(#reset),#monitor,aside,#rhythmButton {border-color:var(--line)}
+#status:not(.frozen) {color:var(--live)}
+#where,.conditions {border-color:var(--line)}
+#rhythmList [role=option]:hover,button:not([aria-pressed=true]):hover {background-color:#36372f}
+:root.night {
+  --bg:#000;--surface:#100403;--recess:#060100;--line:#52251b;
+  --text:#e88372;--ink:#cf7065;--dim:#c3756d;--amber:#cd8b38;--live:#df8b4a
+}
+:root.night :is(#stage,.mapArea) {filter:brightness(.75) sepia(.3)}
+@media(min-width:681px) and (min-height:561px) {
+  main {height:calc(100dvh - var(--bar));padding-inline:0;padding-bottom:0}
+  #probe {min-height:0}
+}
+@media(max-width:680px){
+  .top {padding-inline:var(--space)}
+  main {padding-inline:0}
+}

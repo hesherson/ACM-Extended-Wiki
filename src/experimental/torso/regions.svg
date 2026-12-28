@@ -1,0 +1,16 @@
+<svg viewBox="144 20 224 276" width="224" height="276" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <mask id="tz-chest-mask" maskUnits="userSpaceOnUse" x="192" y="64" width="128" height="256">
+      <image href="region_chest_ca.png" x="192" y="64" width="128" height="256"/>
+    </mask>
+    <mask id="tz-abdomen-mask" maskUnits="userSpaceOnUse" x="192" y="64" width="128" height="256">
+      <image href="region_abdomen_ca.png" x="192" y="64" width="128" height="256"/>
+    </mask>
+  </defs>
+  <image href="ace_body.png" width="512" height="512"/>
+  <rect width="512" height="512" fill="#ff0000" mask="url(#tz-chest-mask)"/>
+  <rect width="512" height="512" fill="#ffb83d" mask="url(#tz-abdomen-mask)"/>
+  <image href="region_cut_s_ca.png" x="192" y="64" width="128" height="256" opacity=".45"/>
+  <image opacity=".68" href="region_chest_s_ca.png" x="192" y="64" width="128" height="256"/>
+  <image opacity=".68" href="region_abdomen_s_ca.png" x="192" y="64" width="128" height="256"/>
+</svg>
