@@ -80,7 +80,7 @@
     }
   }
 
-  // Keep the same four slots while filtering. A match with several variants
+  // Reuse the category preview slots while filtering. A match with several variants
   // uses the current thumbnail, and shared artwork is shown only once.
   function showFan(g, rows, ranked) {
     const pictures = new Set();

@@ -13,6 +13,8 @@ const entries = Object.values(catalog).flat();
 const variants = entries.flatMap(item => item.variants);
 const keys = new Set(variants.map(v => v.key));
 const pictures = [...new Set(variants.map(v => v.image))];
+const padContents = entries.filter(item => item.variants.some(v => v.where.includes('Medical Chest 05 (PAD)')));
+assert.equal(padContents.length,12);
 assert(entries.length >= 120);
 assert.equal(keys.size, variants.length, 'Duplicate inventory class');
 for (const item of entries) {
@@ -22,6 +24,10 @@ for (const item of entries) {
   }
 }
 
+// Chest stock includes ACE dressings that are outside the ACM:E catalog.
+for (const key of ['ACE_fieldDressing','ACE_packingBandage','ACE_elasticBandage','ACE_quikclot']) {
+  assert(!keys.has(key), 'Exclude ACE dressing ' + key);
+}
 // B456 classes visible in the Arsenal or present in the full medical chest.
 // Additional prepared items, equipment and mission supplies are welcome.
 const required = new Set(['FirstAidKit', 'Medikit']);
@@ -29,8 +35,8 @@ function requireClasses(prefix, names) {
   for (const name of names.trim().split(/\s+/)) required.add(prefix + name);
 }
 requireClasses('ACE_', [
-  'bodyBag bodyBag_blue bodyBag_white elasticBandage epinephrine fieldDressing morphine',
-  'packingBandage personalAidKit plasmaIV plasmaIV_250 plasmaIV_500 quikclot salineIV',
+  'bodyBag bodyBag_blue bodyBag_white epinephrine morphine',
+  'personalAidKit plasmaIV plasmaIV_250 plasmaIV_500 salineIV',
   'salineIV_250 salineIV_500 surgicalKit suture tourniquet'
 ].join(' '));
 requireClasses('ACME_', [
@@ -59,7 +65,7 @@ requireClasses('ACME_Vial_', [
 for (const type of ['A', 'AN', 'AB', 'ABN', 'B', 'BN', 'O', 'ON']) {
   requireClasses('ACME_BloodBag_' + type + '_', '250 500 1000');
 }
-assert.equal(required.size, 179);
+assert.equal(required.size, 175);
 assert.deepEqual([...required].filter(k => !keys.has(k)), [], 'Missing public or stocked items');
 
 async function checkFans(page, initial = false) {
@@ -86,7 +92,7 @@ async function checkFans(page, initial = false) {
   for (const {name,images,shown,matches,countLines} of rows) {
     assert.equal(countLines,1,name+' count should fit on one line');
     const available = new Set(matches);
-    assert.equal(images.length,initial ? 4 : Math.min(4,available.size),name);
+    assert.equal(images.length,Math.min(4,available.size),name);
     assert.equal(new Set(images).size,images.length,'Duplicate category image in '+name);
     assert(images.every(src => src && available.has(src)),name+' must show only matching items');
     assert(shown && images.length>0,name);
@@ -317,7 +323,7 @@ try {
     await dialog.waitFor();
     assert(await page.locator('#item-other-panel').isVisible());
     await page.locator('#item-places button').filter({hasText:'05 (PAD)'}).click();
-    assert.equal(await cards.count(),16);
+    assert.equal(await cards.count(),padContents.length);
     await page.goBack();
     await dialog.waitFor();
     assert.equal(await page.locator('#item-title').textContent(),'Pressure Bandage');
@@ -338,7 +344,7 @@ try {
     const contents = page.locator('#item-medical-chest-05-pad .item-stock');
     await contents.click();
     assert.equal(await page.locator('#item-source').inputValue(), 'Medical Chest 05 (PAD)');
-    assert.equal(await cards.count(), 16);
+    assert.equal(await cards.count(),padContents.length);
     assert(await page.evaluate(() => scrollY < 300),'Chest contents must start at the first item');
     await page.goBack();
     await contents.waitFor();

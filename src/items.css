@@ -18,9 +18,9 @@
 .item-feedback {display:flex;align-items:center;gap:1rem;min-height:2.2rem;margin-top:.26rem;font:550 .94rem var(--label-face);color:var(--muted)}
 .page-items :is(.item-feedback,.item-panel,.item-inline,.item-bar) button {
   padding:.2rem 0;border:0;background:none;color:var(--link-ink);cursor:pointer;font:inherit;text-align:left;
-  text-decoration:underline dotted;text-underline-offset:4px;
+  text-decoration:underline dotted 1px;text-decoration-color:var(--link-dots);text-underline-offset:4px;
 }
-.page-items :is(.item-feedback,.item-panel,.item-inline,.item-bar) button:hover {text-decoration:underline solid 2px;color:var(--heading)}
+.page-items :is(.item-feedback,.item-panel,.item-inline,.item-bar) button:is(:hover,:focus-visible) {text-decoration:underline solid 2px;color:var(--heading)}
 #item-compare,#item-mode {font:600 .98rem/1.35 var(--label-face);display:inline-flex;gap:.45rem;align-items:center;min-height:2.1rem}
 #item-compare {margin-left:auto}
 #item-origin {font:650 1.04rem/1.4 var(--label-face);color:var(--heading);margin:.15rem 0 1rem}

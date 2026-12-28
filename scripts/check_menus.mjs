@@ -6,6 +6,11 @@ import {chromium} from 'playwright';
 
 const root = resolve(import.meta.dirname, '..');
 const source = JSON.parse(readFileSync(resolve(root,'src/menu-photos.json'),'utf8'));
+const previews = new Set(Object.values(source).flatMap(entry => entry.actions || []));
+for (const name of ['Field Dressing','Packing Bandage','Elastic Bandage','QuikClot']) assert(!previews.has(name),name);
+for (const name of ['Pack Wound (Combat Gauze)','Pressure Bandage','Emergency Trauma Dressing','Apply SAM Splint']) {
+  assert(previews.has(name),name);
+}
 for (const [name,{path,box:[x,y,w,h]}] of Object.entries(source)) {
   assert(x>=0 && y>=0 && w>0 && h>0 && x+w<=1920 && y+h<=1080, name);
   const data = readFileSync(resolve(root,'docs',path));

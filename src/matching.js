@@ -21,7 +21,7 @@ window.WikiMatch = (() => {
     [/\b(?:blood bags?|blood units?)\b/g,'whole blood'],
     [/\bblood loss\b/g,'bleeding'], [/\biv drip\b/g,'iv line'],
     [/\b(?:iv cannula|cannula)\b/g,'iv catheter'],
-    [/\bi gel\b/g,'igel'], [/\bquick ?clot\b/g,'quikclot'],
+    [/\bi gel\b/g,'igel'],
     [/\baajt s\b/g,'aajts'], [/\bhpmk i\b/g,'hpmki'],
     [/\b(?:life warmer|blood warmer)\b/g,'lifewarmer'],
     [/\bplasma lyte\b/g,'plasmalyte'], [/\b(?:ventilator|ventway sparrow)\b/g,'ventway'],

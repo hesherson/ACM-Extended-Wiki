@@ -29,6 +29,13 @@ async function checkInheritedTermColor(term) {
     const style = getComputedStyle(el);
     return [style.textDecorationLine,style.textDecorationStyle,style.textDecorationThickness];
   }), ['underline','dotted','1px']);
+  const dotOpacity = await term.evaluate(el => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = getComputedStyle(el).textDecorationColor;
+    ctx.fillRect(0, 0, 1, 1);
+    return ctx.getImageData(0, 0, 1, 1).data[3] / 255;
+  });
+  assert(Math.abs(dotOpacity - .42) < .01, 'Keep resting dots subtle in both themes');
   assert.equal(style.borderWidth, '1px');
   assert.equal(style.borderStyle, 'solid');
   const borderAlpha = Number(style.border.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/)?.[1] ?? 1);
@@ -340,8 +347,8 @@ try {
   await hoverTerm.hover();
   assert.deepEqual(await hoverTerm.evaluate(el => {
     const style = getComputedStyle(el);
-    return [style.textDecorationStyle,style.textDecorationThickness,style.color];
-  }), ['solid','2px','rgb(153, 210, 205)']);
+    return [style.textDecorationStyle,style.textDecorationThickness,style.color,style.textDecorationColor === style.color];
+  }), ['solid','2px','rgb(153, 210, 205)',true]);
   await motion.clock.runFor(800);
   assert(await motion.locator('#glpop').isHidden(), 'Definition should wait for the hover dwell');
   assert(await hoverTerm.evaluate(element => element.classList.contains('arming')));

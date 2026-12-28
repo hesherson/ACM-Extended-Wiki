@@ -13,6 +13,7 @@
     --accent-rgb: 131, 193, 187;
     --accent: rgb(var(--accent-rgb));
     --link-ink: #99d2cd;
+    --link-dots: color-mix(in srgb, currentColor 42%, transparent);
     --active-bg: rgba(var(--accent-rgb), .10);
     --rule: rgba(179, 205, 217, .15);
     --rule-2: #40535e;
@@ -143,7 +144,8 @@
   ) {
     color: inherit;
     background: transparent;
-    text-decoration: underline dotted currentColor 1px;
+    text-decoration: underline dotted 1px;
+    text-decoration-color: var(--link-dots);
     text-underline-offset: .2em;
     text-decoration-skip-ink: none;
 

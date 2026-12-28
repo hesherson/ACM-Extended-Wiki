@@ -23,7 +23,7 @@ FAN_ITEMS = {
     "Medical chests & crates": ("Medical Chest (Full Stock)", "Basic Medical Supply Crate",
                                 "Medical Chest 08 (BLOOD)", "CBRN Supply Crate"),
     "Medication": ("Epinephrine Autoinjector", "Acetaminophen", "Amiodarone Vial", "Naloxone Nasal Spray"),
-    "Other chest supplies": ("Elastic Bandage", "Personal Aid Kit", "QuikClot Bandage", "First Aid Kit"),
+    "Other chest supplies": ("First Aid Kit", "Medikit", "Personal Aid Kit"),
     "Syringes": ("1 mL Drawn Syringe", "3 mL Drawn Syringe", "5 mL Drawn Syringe", "10 mL Drawn Syringe"),
     "Transport": ("Drag Straps", "SKED Rescue Stretcher", "Talon II Carry Bag", "Body Bag"),
 }
