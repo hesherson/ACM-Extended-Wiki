@@ -114,6 +114,44 @@
     }
     return true;
   }
+  // A few older language packs combine sentences or omit punctuation.
+  // When individual translations are unavailable, show their complete
+  // translation together. Reuse the actual action links and restore all
+  // original list nodes when the reader switches languages.
+  const joined = new WeakMap();
+  function localizeList(list) {
+    if(joined.has(list)){
+      const {children,rows}=joined.get(list);
+      for(const [row,nodes] of rows)row.replaceChildren(...nodes);
+      list.replaceChildren(...children);
+      joined.delete(list);
+    }
+    if(packs.english(active))return;
+    const rows=Array.from(list.children,row=>[row,Array.from(row.childNodes)]);
+    if(rows.length<2)return;
+    const controls=[];
+    let missing=false;
+    const key=rows.map(([,nodes])=>{
+      let n=0;
+      const local=clean(nodes.map(node=>node.nodeType===3?source(node):'['+(++n)+']').join(''));
+      if(!read(local))missing=true;
+      return clean(nodes.map(node=>node.nodeType===3?source(node):'['+controls.push(node)+']').join(''));
+    }).join(' ');
+    if(!missing)return;
+    const translation=read(key);
+    if(!translation)return;
+    const parts=translation.split(/\[\d+\]/);
+    if(parts.length!==controls.length+1)return;
+    const item=createListItem(parts,controls);
+    joined.set(list,{children:[...list.childNodes],rows});
+    list.replaceChildren(item);
+  }
+  function createListItem(parts,controls){
+    const item=document.createElement('li');
+    item.append(parts[0]);
+    controls.forEach((control,i)=>item.append(control,parts[i+1]));
+    return item;
+  }
   function visit(el) {
     if(el.matches(skip))return;
     // Missing value attributes normally inherit their visible label.
@@ -123,6 +161,7 @@
       const before=source(el,attr);
       update(el,attr,before,textFor(before));
     }
+    if(el.classList.contains('fact-list'))localizeList(el);
     const grouped=sentence(el);
     for(const node of el.childNodes){
       if(node.nodeType===1)visit(node);

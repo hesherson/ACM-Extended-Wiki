@@ -31,7 +31,7 @@
           <button id="opt-setting" type="button" aria-expanded="false" aria-controls="opt-choices"></button>
           <div id="opt-choices" hidden></div>
           <div id="opt-meta"></div>
-          <p id="opt-text"></p>
+          <div id="opt-text"></div>
         </div>
         <a id="opt-detail" hidden>Compare Off and On</a>
         <div class="opt-example">
@@ -57,16 +57,16 @@
 <!-- OPTION_FALLBACK --></noscript>
 <details class="opt-legend">
   <summary>Tabs, overrides and menu controls</summary>
-  <dl>
-    <dt data-tip="server">Server</dt><dd>Use this tab in single player or when hosting a game. On a dedicated server, log in as an admin or use an account the server allows to edit settings.</dd>
+  <dl class="procedure-facts">
+    <dt data-tip="server">Server</dt><dd><ul class="fact-list"><li>Use this tab in single player or when hosting a game.</li> <li>On a dedicated server, log in as an admin or use an account the server allows to edit settings.</li></ul></dd>
     <dt data-tip="mission">Mission</dt><dd>In the Eden editor, save rules with the mission. They travel with the mission file.</dd>
-    <dt data-tip="client">Client</dt><dd>Use this tab after joining a multiplayer server to change your personal preferences. In single player, use Server instead.</dd>
-    <dt data-tip="overrides">Overwrites</dt><dd>Check Clients to enforce a value for players. If both the mission and server enforce it, the mission wins unless the server also checks Mission. That forces the server value for everyone.</dd>
-    <dt>Row indicators</dt><dd>A green check means the displayed value applies. A filled checkbox means the option is on. Hover over a lock to identify the override. The curved arrow restores the default.</dd>
-    <dt>Addon and search</dt><dd>Pick an addon or type part of a name to filter all addons. Clear the search to restore the full list. Select a section title to hide or show its settings.</dd>
-    <dt>Changing a value</dt><dd>Select a checkbox to turn a setting on or off. Drag a slider or type a number in the box beside it. Select the triangle to see a list of choices. Changes in the wiki preview stay on this page.</dd>
+    <dt data-tip="client">Client</dt><dd><ul class="fact-list"><li>Use this tab after joining a multiplayer server to change your personal preferences.</li> <li>In single player, use Server instead.</li></ul></dd>
+    <dt data-tip="overrides">Overwrites</dt><dd><ul class="fact-list"><li>Check Clients to enforce a value for players.</li> <li>If both the mission and server enforce it, the mission wins unless the server also checks Mission.</li> <li>That forces the server value for everyone.</li></ul></dd>
+    <dt>Row indicators</dt><dd><ul class="fact-list"><li>A green check means the displayed value applies.</li> <li>A filled checkbox means the option is on.</li> <li>Hover over a lock to identify the override.</li> <li>The curved arrow restores the default.</li></ul></dd>
+    <dt>Addon and search</dt><dd><ul class="fact-list"><li>Pick an addon or type part of a name to filter all addons.</li> <li>Clear the search to restore the full list.</li> <li>Select a section title to hide or show its settings.</li></ul></dd>
+    <dt>Changing a value</dt><dd><ul class="fact-list"><li>Select a checkbox to turn a setting on or off.</li> <li>Drag a slider or type a number in the box beside it.</li> <li>Select the triangle to see a list of choices.</li> <li>Changes in the wiki preview stay on this page.</li></ul></dd>
     <dt data-tip="preset">Save and Load</dt><dd>Save keeps a named preset. Load fills the menu with a saved preset so you can review it before applying it.</dd>
-    <dt data-tip="transfer">Import and Export</dt><dd>Export shows the settings as text. The host can copy them to the clipboard. Paste that text into Import and confirm to load those values.</dd>
+    <dt data-tip="transfer">Import and Export</dt><dd><ul class="fact-list"><li>Export shows the settings as text.</li> <li>The host can copy them to the clipboard.</li> <li>Paste that text into Import and confirm to load those values.</li></ul></dd>
     <dt data-tip="apply">OK and Cancel</dt><dd>OK applies the changes. Cancel discards your edits. Restart the mission for settings marked as requiring a restart.</dd>
   </dl>
 </details>

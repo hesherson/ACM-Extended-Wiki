@@ -245,3 +245,23 @@
   .shell>.guide-rail .sb-list {max-height:calc(100dvh - 7.5rem)}
   .main>.topic-group>.sec+.sec,.main>.topic-group+.topic-group,.main>.sec+.sec {margin-top:2.5rem}
 }
+
+/* Use the open guide in the left column when the full outline is folded. */
+.guide-jumps {display:none}
+@media screen and (max-width:1199px) {
+  .side .library .guide-jumps {display:block;padding:.2rem 0 .5rem 1.08rem}
+  .side .library>.guide-jumps a {
+    text-indent:calc(-1 * var(--hanging));border-left:1px solid var(--rule-2);
+    padding-left:calc(var(--subentry) + var(--hanging))
+  }
+  .side .nav.library .guide-jumps a[data-jump] {
+    display:block;min-height:2.18rem;line-height:1.36;font-size:.92rem;
+    padding-block:.5rem;padding-inline-end:.38rem;color:var(--text)
+  }
+  .side .nav.library .guide-jumps a[data-jump]:is(:hover,:focus-visible,.on) {
+    color:var(--link-ink);background:var(--active-bg);border-inline-start-color:var(--accent)
+  }
+}
+@media screen and (max-width:819px) {
+  .side .nav.library .guide-jumps a[data-jump] {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
+}

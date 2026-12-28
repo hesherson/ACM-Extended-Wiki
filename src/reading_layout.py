@@ -95,8 +95,10 @@ def heading_marks(body):
         anchor = re.search(r'\bid="([^"]+)"', attrs)
         if not anchor or (match['tag'] == 'h3' and 'data-wiki-nav="sub"' not in attrs):
             continue
-        marks.append((match.start(), 'sub' if match['tag'] == 'h3' else 'sec',
-                      anchor[1], plain(match['body']), match.end()))
+        level = 'sub' if match['tag'] == 'h3' else 'sec'
+        if 'class="topic-anchor"' in attrs:
+            level = 'group'
+        marks.append((match.start(), level, anchor[1], plain(match['body']), match.end()))
     return marks
 
 

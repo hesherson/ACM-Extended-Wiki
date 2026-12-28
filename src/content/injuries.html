@@ -1,4 +1,5 @@
-<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Burns, infection &amp; eye injuries</h1><p class="lede">Select the injured body part to treat a burn or check a wound. For eye care, select the head. Hardcore settings can make some injuries persist until evacuation.</p><div class="rule"></div>
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Burns, infection &amp; eye injuries</h1><p class="lede">Select the injured body part to treat a burn or check a wound. For eye care, select the head.</p>
+<p>Hardcore settings can make some injuries persist until evacuation.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="burns">Check burns and heat loss</h2></div>
 <ol class="steps">
 <li>Check the burn depth on each affected body part. Use <span class="game-action" data-no-glossary>Apply Burn Cream</span> for an open first degree burn.</li>
@@ -6,19 +7,20 @@
 <li>Check the <a href="airway.html">airway</a> separately after a deep head burn. If you see <b>Airway Burned</b>, swelling can build for several minutes even after dressing the wound.</li>
 </ol>
 <!-- photos: burn -->
-<p>Monitor temperature and pressure. Heat and fluid loss start to ease five minutes after the last deep burn. The default <b>Systemic burn recovery time</b> is 25 minutes for a full burn score. Smaller scores resolve sooner. Wounds and infection risk remain.</p>
+<ul class="fact-list"><li>Monitor temperature and pressure.</li> <li>Heat and fluid loss start to ease five minutes after the last deep burn.</li> <li>The default <b>Systemic burn recovery time</b> is 25 minutes for a full burn score.</li> <li>Smaller scores resolve sooner.</li> <li>Wounds and infection risk remain.</li></ul>
 <p>With <a href="settings.html#hardcore-burns">Major Burns</a> enabled, lasting effects can require evacuation. The default threshold is a weighted burn score of 0.40.</p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="infection">Check wounds for infection</h2></div>
 <ol class="steps">
-<li>Select a body part with a clotted, bandaged, wrapped or stitched wound. Under Examine, choose <span class="game-action" data-no-glossary>Check Wound</span>. This takes five seconds and requires a medic.</li>
-<li>Check each injured part. Only the site where infection started shows signs. A repeat check updates Quick View and the triage card only when the result changes.</li>
+<li>Select a body part with a clotted, bandaged, wrapped or stitched wound.</li>
+<li>Under Examine, choose <span class="game-action" data-no-glossary>Check Wound</span>. This takes five seconds and requires a medic.</li>
+<li>Check each injured part.<ul class="fact-list"><li>Only the site where infection started shows signs.</li> <li>A repeat check updates Quick View and the triage card only when the result changes.</li></ul></li>
 <li>Watch for inflammation, then infection. A wound that feels hot to the touch signals sepsis. Shock and cooling can mask fever.</li>
 </ol>
-<p>Routine infection checks begin about an hour after the first qualifying wound. Each suture closes one wound and removes it from the risk calculation. A chest incision without antiseptic adds to the risk.</p>
-<p>By default, untreated infection advances one stage every 30 to 35 minutes. Full antibiotic coverage reverses about one stage every 10 minutes.</p>
-<p>Once ertapenem, ceftriaxone or moxifloxacin reaches an effective level, coverage lasts <b>60 minutes</b> by default. Adjust <b>ACME: Trauma &gt; Infection &gt; Antibiotic course length</b>.</p>
-<p>With <a href="settings.html#hardcore-infection">Infection / Sepsis</a> enabled, 10 continuous minutes of septic shock can leave lasting organ dysfunction. Report it at handoff.</p>
+<ul class="fact-list"><li>Routine infection checks begin about an hour after the first qualifying wound.</li> <li>Each suture closes one wound and removes it from the risk calculation.</li> <li>A chest incision without antiseptic adds to the risk.</li></ul>
+<ul class="fact-list"><li>By default, untreated infection advances one stage every 30 to 35 minutes.</li> <li>Full antibiotic coverage reverses about one stage every 10 minutes.</li></ul>
+<ul class="fact-list"><li>Once ertapenem, ceftriaxone or moxifloxacin reaches an effective level, coverage lasts <b>60 minutes</b> by default.</li> <li>Adjust <b>ACME: Trauma &gt; Infection &gt; Antibiotic course length</b>.</li></ul>
+<ul class="fact-list"><li>With <a href="settings.html#hardcore-infection">Infection / Sepsis</a> enabled, 10 continuous minutes of septic shock can leave lasting organ dysfunction.</li> <li>Report it at handoff.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="eyes">Treat eye irritation or injury</h2></div>
 <div class="scroll" role="region" aria-label="Eye injury controls and recovery" tabindex="0"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Action</th><th scope="col">Recovery</th></tr></thead><tbody>
@@ -27,7 +29,7 @@
 <tr><th scope="row">Structural injury</th><td>Choose <span class="game-action" data-no-glossary>Apply Eye Shield</span>. The game covers the more injured eye automatically.</td><td>By default, full recovery takes up to 12 minutes with the shield. The uncovered eye heals at half speed.</td></tr>
 <tr><th scope="row">Hardcore ocular trauma</th><td>Shield the eye during transport.</td><td>Structural injury persists until evacuation. Washing still clears irritation.</td></tr>
 </tbody></table></div>
-<p>Only one shield fits at a time. It occupies the night vision slot until recovery or <span class="game-action" data-no-glossary>Remove Eye Shield</span>. A saline wash consumes a bag, starting with the smallest available. A water wash uses part of a bottle or canteen.</p>
+<ul class="fact-list"><li>Only one shield fits at a time.</li> <li>It occupies the night vision slot until recovery or <span class="game-action" data-no-glossary>Remove Eye Shield</span>.</li> <li>A saline wash consumes a bag, starting with the smallest available.</li> <li>A water wash uses part of a bottle or canteen.</li></ul>
 <!-- photos: eye -->
 <p>Set recovery under <b>ACME: Trauma &gt; Eye injuries</b> and blinking under <b>Configure Addons &gt; ACME: Eye Injuries</b>.</p>
 </section>
@@ -38,7 +40,7 @@
 <li>Equip a Chemical Detector in the watch slot, then choose <b>Chemical Detector</b> &gt; <span class="game-action" data-no-glossary>Turn On</span>.</li></ul>
 <!-- photos: filter detector -->
 <p>By default, a gas zone without a specified height extends above its origin by the larger radius, with a minimum of 2.5 m.</p>
-<p>Opening a sealed vehicle in a gas zone can contaminate it. Keep it outside all gas zones for <b>five continuous minutes</b> by default. Reentry resets the timer. The server checks every 30 seconds.</p>
+<ul class="fact-list"><li>Opening a sealed vehicle in a gas zone can contaminate it.</li> <li>Keep it outside all gas zones for <b>five continuous minutes</b> by default.</li> <li>Reentry resets the timer.</li> <li>The server checks every 30 seconds.</li></ul>
 <p>See <a href="blast.html">Blast overpressure</a> and <a href="transport.html#vehicle">vehicle transfers</a>.</p>
 </section>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/burns/XEH_preInit.sqf">Burn options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/infection/XEH_preInit.sqf">Infection timers</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/ophthalmology/initSettings.inc.sqf">Eye injury options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">CBRN changes</a></p>

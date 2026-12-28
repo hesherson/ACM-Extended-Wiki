@@ -74,7 +74,7 @@
 .main .item-entry>.info-body>p:not(:first-child) {margin-top:.62rem}
 /* Conditions and actions share one line inside the instructions. */
 .main .item-entry:has(.item-line,.procedure-facts) {
-  container:procedure / inline-size;padding-block:.85rem
+  padding-block:.85rem
 }
 .main .sec-head+.item-entry:has(.item-line,.procedure-facts) {padding-block-start:0}
 .main .item-entry>.info-body:has(>.item-line,>.procedure-facts) {margin-block:0}
@@ -87,15 +87,23 @@
 }
 .main .item-line .clinical-icon {width:1.6rem;height:1.6rem;margin:0}
 .main .item-line>.item-actions {display:contents}
+.main :where(div,section,article,aside,details):has(>.procedure-facts),.main .item-entry:has(.item-line) {
+  container:procedure / inline-size
+}
 .main .procedure-facts {
-  display:grid;grid-template-columns:minmax(7.5rem,20%) minmax(0,1fr);
-  align-items:baseline;gap:1rem 1.2rem;max-width:70ch;margin:1.1rem 0;
+  display:grid;grid-template-columns:minmax(7.5rem,var(--fact-label,20%)) minmax(0,1fr);
+  align-items:baseline;gap:1rem 1.2rem;max-width:78ch;margin:1.1rem 0;
   line-height:1.5;text-wrap:pretty
 }
 .main .procedure-facts>dt {
-  color:var(--link-ink);font:700 1.06rem/1.36 var(--label-face);break-after:avoid
+  color:var(--link-ink);font:700 1.06rem/1.36 var(--label-face);break-after:avoid;overflow-wrap:anywhere;text-wrap:balance;margin:0
 }
 .main .procedure-facts>dd {margin:0;min-width:0}
+.main .procedure-facts>dd>p:only-child {margin:0}
+.main .procedure-facts:has(>dt:nth-of-type(4)),
+.main :is(.dd-body,.reading-block) .procedure-facts {--fact-label:25%}
+.main:is(.page-ventilator,.page-troubleshooting,.page-ov_intro,.page-ov_bleeding) .procedure-facts {--fact-label:30%}
+.main .item-entry .procedure-facts {--fact-label:20%}
 @container procedure (max-width:34rem) {
   .main .item-line>:is(h3,h4,h5) {flex-basis:100%}
   .main .procedure-facts {grid-template-columns:minmax(0,1fr);row-gap:.25rem}
@@ -152,7 +160,7 @@ body .main .item-actions>.game-action {
   .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card :is(h4,h5) {
     margin:0;font:650 1rem/1.4 Roboto,sans-serif;color:var(--link-ink)
   }
-  .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card p {
+  .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card :is(p,.fact-list) {
     grid-column:2;margin:0;line-height:1.48
   }
   .main.page-settings .settings-subsection details.dd {margin:0 0 .22rem;border:0;background:none}
@@ -189,6 +197,55 @@ body .main .item-actions>.game-action {
 }
 @media screen and (max-width:620px) {
   .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card {display:block}
-  .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card p {margin:.17rem 0 0 .75rem}
+  .main.page-access :is(.push-mode-grid,.push-state-grid) .quick-card :is(p,.fact-list) {margin:.17rem 0 0 .75rem}
   .main [data-hardcore-setting] .quick-grid .quick-card {grid-template-columns:2rem minmax(0,1fr);column-gap:.4rem}
+}
+
+.main kbd {display:inline-block;max-width:100%;vertical-align:baseline}
+.main .gitem>.gd>.fact-list {font-size:inherit}
+.main .option-guide #opt-text>.fact-list {margin:0;font-size:inherit;line-height:inherit}
+
+/* A single marker gutter for independent facts and ordered instructions.
+   Allow controls to wrap without moving the start of the next line. */
+.main :is(ul,ol).fact-list {
+  display:block;list-style:disc outside;min-width:0;margin-block:.75rem;
+  max-width:70ch;padding:0;padding-inline-start:1.28em;line-height:1.5;
+  text-wrap:pretty;overflow-wrap:break-word
+}
+.main ol.fact-list {list-style-type:decimal;padding-inline-start:1.55em}
+.main :is(ul,ol).fact-list>li {
+  display:list-item;position:static;list-style:inherit;padding:0;padding-inline-start:.17em;
+  margin:0;border:none;line-height:inherit;min-width:0;font-size:inherit
+}
+.main .fact-list>li::before {content:none}
+.main .sec li>.fact-list {margin:.32em 0 0}
+.main .sec li>.fact-list>li {counter-increment:none}
+.main .option-guide .opt-legend .procedure-facts dt {margin-top:0}
+.main :is(ul,ol).fact-list>li::marker {color:var(--link-ink);font-weight:650}
+.main .sec .fact-list>li+li,.main .fact-list>li+li {margin-block-start:.35em}
+.main :is(.procedure-facts>dd,.quick-card,.mixture-step,.print-callouts>div)>.fact-list {
+  margin:0;max-width:none
+}
+.main .procedure-facts>dd>.fact-list {padding-inline-start:1.12em}
+.main .procedure-facts>dd>ol.fact-list {padding-inline-start:1.45em}
+.main .fact-list:only-child {margin-block:0}
+.main :is(.infusion-band,.mixture-step,.push-card-note,.print-sheet,.option-guide) .fact-list {
+  font-size:inherit;line-height:1.4
+}
+.main .infusion-followup.procedure-facts {border:0;padding:0}
+.main .option-guide .fact-list>li+li {margin-block-start:.12em}
+@media screen {
+  body .main :is(.sec>h3,.sec>h4,.sec>h5,.reading-block>.reading-label,.settings-subsection>h3) {
+    color:var(--heading);font:700 1.1rem/1.36 Roboto,sans-serif;
+    letter-spacing:0;text-transform:none;margin-bottom:.45rem;text-wrap:pretty
+  }
+  .main .item-entry>.info-body>.fact-list {margin-block-start:.6rem}
+  .main .info-body>.fact-list+.fact-list {margin-block-start:.95rem}
+  .main .sec .info-body>.fact-list:first-child {margin-block-start:0}
+}
+@media print {
+  .main .print-sheet .fact-list,.main .print-sheet .fact-list>li {
+    display:inline;margin:0;padding:0;list-style:none;font:inherit;line-height:inherit
+  }
+  .main .print-sheet .fact-list>li::marker {content:none}
 }

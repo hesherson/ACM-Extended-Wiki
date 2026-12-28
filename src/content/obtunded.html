@@ -4,11 +4,18 @@
 <div class="rule"></div>
 
 <section class="sec"><div class="sec-head"><h2 id="what-the-player-experiences">Recognize the signs</h2></div>
-<ul>
-<li><b>Confusion</b> limits you to walking. Your vision blurs in waves and other players may see you shake your head.</li>
-<li>When <b>obtunded</b>, your vision dims and sounds become muffled. Brief moments of clarity interrupt the blur. Starting a sprint on foot carries a 35% chance of falling.</li>
-</ul>
-<p>In Addon Options, enable <b>ACME: Neuro &gt; Obtundation &gt; 1. Obtundation [BETA]</b>. It defaults to off. With <b>2b. Garbled speech (ACRE2 Babel)</b> enabled, other players hear your voice and radio traffic as garbled during either state. TFAR mutes obtunded players. Speech returns during lucid moments.</p>
+<dl class="procedure-facts">
+<dt>Confusion</dt><dd><ul class="fact-list">
+<li>You can only walk.</li>
+<li>Your vision blurs in waves and other players may see you shake your head.</li>
+</ul></dd>
+<dt>Obtunded</dt><dd><ul class="fact-list">
+<li>Your vision dims and sounds become muffled.</li>
+<li>Brief moments of clarity interrupt the blur.</li>
+<li>Starting a sprint on foot carries a 35% chance of falling.</li>
+</ul></dd>
+</dl>
+<ul class="fact-list"><li>In Addon Options, enable <b>ACME: Neuro &gt; Obtundation &gt; 1. Obtundation [BETA]</b>.</li> <li>It defaults to off.</li> <li>With <b>2b. Garbled speech (ACRE2 Babel)</b> enabled, other players hear your voice and radio traffic as garbled during either state.</li> <li>TFAR mutes obtunded players.</li> <li>Speech returns during lucid moments.</li></ul>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="assessment-and-treatment">Assess the casualty</h2></div>
@@ -20,25 +27,34 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="automatic-entry-and-recovery">Impairment and recovery thresholds</h2></div>
-<p>Either low SpO₂ or low mean arterial pressure (MAP) starts the timer. Leaving the entry range resets it. Recovery requires both targets.</p>
+<ul class="fact-list"><li>Either low SpO₂ or low mean arterial pressure (MAP) starts the timer.</li> <li>Leaving the entry range resets it.</li> <li>Recovery requires both targets.</li></ul>
 <div class="scroll" role="region" aria-label="Default impairment thresholds" tabindex="0"><table class="t"><thead><tr><th scope="col">State</th><th scope="col">Entry</th><th scope="col">Recovery</th></tr></thead><tbody>
 <tr><th scope="row">Confused</th><td>SpO₂ below 93% or MAP below 72 mmHg for 10 seconds</td><td>SpO₂ ≥ 95% and MAP ≥ 75 mmHg</td></tr>
 <tr><th scope="row">Obtunded</th><td>SpO₂ below 88% or MAP below 65 mmHg for 8 seconds</td><td>SpO₂ ≥ 92% and MAP ≥ 70 mmHg</td></tr>
 </tbody></table></div>
-<ul>
-<li><b>Immediate obtundation</b> can occur below 83% SpO₂ or 59 mmHg MAP, without waiting eight seconds.</li>
-<li><b>Obtundation ends</b> below 70% SpO₂ or 55 mmHg MAP, during arrest or on loss of consciousness. Any of these can override ongoing treatment.</li>
-<li><b>Ongoing treatment</b> can delay recovery from obtundation. For 45 seconds after recovery, the entry timer takes 20 seconds unless an immediate trigger applies.</li>
-<li><b>Confusion</b> clears when obtundation or unconsciousness takes over. After confusion ends, its entry timer cannot restart for 30 seconds.</li>
-</ul>
-<p><b>2. Automatic entry from vitals</b> and <b>2a. Confusion from vitals</b> default to on. To clear a state in Zeus, repeat the same module action, <a href="zeus.html#injury-modules-junctional-obtundation-amp-tbi"><span class="game-action" data-no-glossary>Induce / Clear Confusion</span> or <span class="game-action" data-no-glossary>Induce / Clear Obtundation</span></a>.</p>
+<dl class="procedure-facts">
+<dt>Immediate obtundation</dt><dd>It can start below 83% SpO₂ or 59 mmHg MAP, without waiting eight seconds.</dd>
+<dt>Obtundation ends</dt><dd><ul class="fact-list">
+<li>Below 70% SpO₂ or 55 mmHg MAP, during arrest or on loss of consciousness.</li>
+<li>Any of these can override ongoing treatment.</li>
+</ul></dd>
+<dt>Ongoing treatment</dt><dd><ul class="fact-list">
+<li>Treatment can delay recovery from obtundation.</li>
+<li>For 45 seconds after recovery, the entry timer takes 20 seconds unless an immediate trigger applies.</li>
+</ul></dd>
+<dt>Confusion</dt><dd><ul class="fact-list">
+<li>It ends when the casualty becomes obtunded or unconscious.</li>
+<li>After confusion ends, its entry timer cannot restart for 30 seconds.</li>
+</ul></dd>
+</dl>
+<ul class="fact-list"><li><b>2. Automatic entry from vitals</b> and <b>2a. Confusion from vitals</b> default to on.</li> <li>To clear a state in Zeus, repeat the same module action, <a href="zeus.html#injury-modules-junctional-obtundation-amp-tbi"><span class="game-action" data-no-glossary>Induce / Clear Confusion</span> or <span class="game-action" data-no-glossary>Induce / Clear Obtundation</span></a>.</li></ul>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="ammonia-and-fracture-pressure-awakening">Temporary awakening</h2></div>
 <p>With stable vitals, stimulation can briefly restore alertness. Forced unconsciousness takes priority.</p>
 <ul>
 <li>Select the head and open <b>Medication &gt; Inhaled</b> (<b>IN</b> with Clinical Descriptors). <span class="game-action" data-no-glossary>Use Ammonia Inhalant</span> can clear automatic obtundation and prevent its return for 20 seconds.</li>
-<li>On a fractured limb, <span class="game-action" data-no-glossary>Apply Direct Pressure</span> causes severe pain and may wake an obtunded or unconscious casualty. Higher SpO₂ increases the chance. Each limb has an eight second cooldown. A successful attempt also prevents automatic obtundation for eight seconds.</li>
+<li>On a fractured limb, <span class="game-action" data-no-glossary>Apply Direct Pressure</span> causes severe pain and may wake an obtunded or unconscious casualty.<ul class="fact-list"><li>Higher SpO₂ increases the chance.</li> <li>Each limb has an eight second cooldown.</li> <li>A successful attempt also prevents automatic obtundation for eight seconds.</li></ul></li>
 </ul>
 <p>Recheck vitals when the effect fades.</p>
 <p class="source-note">B456 · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_obtundedAuto.sqf">Automatic impairment</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initConsciousnessConfig.sqf">Consciousness defaults</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_preInit.sqf">Addon Options</a></p>

@@ -23,6 +23,7 @@ from html import escape
 sys.dont_write_bytecode = True   # keep src/ free of __pycache__
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 from glossary_terms import TERMS
+from guide_facts import fact_list
 from option_browser import option_records, render_options
 from locale_build import write_languages
 from item_catalog import build_catalog
@@ -438,6 +439,8 @@ def glossary_page():
            '<div class="glist">']
     for slug in sorted(TERMS, key=lambda k: TERMS[k][0].lower()):
         name, desc = TERMS[slug]
+        if "\n" in desc:
+            desc = fact_list(desc.splitlines())
         out.append(f'  <div class="gitem" id="term-{slug}"><div class="gt">{name}</div><div class="gd">{desc}</div></div>')
     out += ["</div>", "</section>"]
     return "\n".join(out)
@@ -455,7 +458,7 @@ LANGUAGES = [
 ]
 
 
-def masthead(current):
+def masthead(current, body):
     """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
            '  <div class="side-head">',
@@ -466,7 +469,7 @@ def masthead(current):
            '    <input id="q" class="tb-q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" spellcheck="false">',
            '    <div id="qr" class="tb-res" hidden></div>',
            '  </div>',
-           library(current, PAGES),
+           library(current, PAGES, body),
            '  <button type="button" id="statsToggle" aria-pressed="false"><img src="img/stats-nerd.png" title="St. Miner" aria-hidden="true" width="36" height="36" alt=""><span>Stats for Nerds</span>'
            '<span class="nerd-speech" aria-hidden="true">well ackchyually...</span></button>',
            '  <div class="sidebar-tools">',
@@ -633,7 +636,7 @@ def build():
     questions_json = json.dumps(questions, separators=(",", ":")).replace("<", r"\u003c")
     option_images = set()
     idx_json = json.dumps(index, separators=(",", ":"))
-    terms_json = json.dumps({k: list(v) for k, v in TERMS.items()}, separators=(",", ":"))
+    terms_json = json.dumps({k: [v[0], v[1].replace("\n", " ")] for k, v in TERMS.items()}, separators=(",", ":"))
     with open(os.path.join(SRC, "home-questions.json"), encoding="utf-8") as prompts:
         localized = json.load(prompts)
     if set(localized) != {code for code, _, _ in LANGUAGES} or any(len(phrases) != 6 for phrases in localized.values()):
@@ -644,7 +647,7 @@ def build():
         if slug not in bodies:
             continue
         page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=page_entry, canonical=PUBLIC_URL + fname)
-                + masthead(slug) + "\n" + contents(slug, bodies[slug])
+                + masthead(slug, bodies[slug]) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + (home_prompts if slug == "index" else "")
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))

@@ -33,21 +33,24 @@
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="cold-chain">Check storage and expiry</h2></div>
 <p>With <b>Blood cold chain</b> and <b>Real time blood storage</b> on, the server uses these default limits.</p>
-<ul>
-<li><b>1U and 2U coolers</b> stay cold for 24 hours. A <b>4U cooler</b> stays cold for 48 hours.</li>
-<li><b>Stored blood</b> lasts 4 hours outside refrigeration.</li>
-<li><b>Fresh blood</b> lasts 24 hours from collection, even when cold.</li>
-<li><b>Spiked blood</b> expires 4 hours after you spike the bag.</li>
-<li><b>Fridge stock</b> expires 21 days after restocking.</li>
-</ul>
+<dl class="procedure-facts">
+<dt>1U and 2U coolers</dt><dd>24 hours of cooling.</dd>
+<dt>4U cooler</dt><dd>48 hours of cooling.</dd>
+<dt>Stored blood</dt><dd>4 hours outside refrigeration.</dd>
+<dt>Fresh blood</dt><dd>24 hours from collection, even when cold.</dd>
+<dt>Spiked blood</dt><dd>4 hours after you spike the bag.</dd>
+<dt>Fridge stock</dt><dd>21 days after restocking.</dd>
+</dl>
 <h3 id="storage-settings">Storage settings</h3>
-<p>Restart the mission after changing <b>ACME: Systems &gt; Persistence &gt; Real time blood storage</b>. With this setting off, the shorter limits apply.</p>
-<ul>
-<li><b>1U</b> stays cold for 2 hours, <b>2U</b> for 90 minutes and <b>4U</b> for 3 hours.</li>
-<li><b>Stored and fresh blood</b> last 30 minutes outside cold storage.</li>
-<li><b>Fridge stock and spiked bags</b> have no separate expiry timer.</li>
-</ul>
-<p>Under <b>ACME: IV &amp; Blood</b>, <b>Blood spoilage</b> controls whether expired units become Spoiled Blood. <b>Cold blood causes hypothermia</b> controls whether transfusions lower body temperature.</p>
+<ul class="fact-list"><li>Restart the mission after changing <b>ACME: Systems &gt; Persistence &gt; Real time blood storage</b>.</li> <li>With this setting off, the shorter limits apply.</li></ul>
+<dl class="procedure-facts">
+<dt>1U</dt><dd>2 hours of cooling.</dd>
+<dt>2U</dt><dd>90 minutes of cooling.</dd>
+<dt>4U</dt><dd>3 hours of cooling.</dd>
+<dt>Stored and fresh blood</dt><dd>30 minutes outside cold storage.</dd>
+<dt>Fridge stock and spiked bags</dt><dd>No separate expiry timer.</dd>
+</dl>
+<ul class="fact-list"><li>Under <b>ACME: IV &amp; Blood</b>, <b>Blood spoilage</b> controls whether expired units become Spoiled Blood.</li> <li><b>Cold blood causes hypothermia</b> controls whether transfusions lower body temperature.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="y-set">Build and hang a Y set</h2></div>
 <ol><li>At the <a href="access.html#gauge-selection">access site</a>, open <span class="game-action" data-no-glossary>Transfuse Fluids</span> and select the blood bag.</li>
@@ -55,30 +58,42 @@
 <li>Open <span class="game-action" data-no-glossary>Prepared IV sets</span> and choose <span class="game-action" data-no-glossary>Hang Set</span>. The newest set is highlighted.</li>
 <li>Select <span class="game-action" data-no-glossary>Prime Line (25 mL)</span>. Blood starts flowing once the line delivers 25 mL of saline. Check <a href="fluids.html#calcium-during-transfusion">how the transfusion affects calcium</a>.</li></ol>
 <!-- photos: prepared prime -->
-<p><b>Next unit</b> When the blood bag empties, select another unit and choose <span class="game-action" data-no-glossary>Add to Y tubing</span>. If the reserve is empty, select saline and choose <span class="game-action" data-no-glossary>Add Bag</span>.</p>
-<p><b>Flush required</b> After two units or 1,000 mL by default, wait for the blood bag to empty. Select the saline reserve and use <kbd>LMB</kbd> on <span class="game-action" data-no-glossary>Flush Line</span> to queue 50 mL. <kbd>RMB</kbd> cancels one waiting flush. A required flush can use 25 mL if less than 50 mL remains and the queue is empty.</p>
+<dl class="procedure-facts">
+<dt>Next unit</dt><dd><ul class="fact-list">
+<li>When the blood bag empties, select another unit and choose <span class="game-action" data-no-glossary>Add to Y tubing</span>.</li>
+<li>If the reserve is empty, select saline and choose <span class="game-action" data-no-glossary>Add Bag</span>.</li>
+</ul></dd>
+<dt>Flush required</dt><dd><ol class="fact-list">
+<li>After two units or 1,000 mL by default, wait for the blood bag to empty.</li>
+<li>Select the saline reserve and use <kbd>LMB</kbd> on <span class="game-action" data-no-glossary>Flush Line</span> to queue 50 mL.</li>
+</ol>
+<ul class="fact-list">
+<li><kbd>RMB</kbd> cancels one waiting flush.</li>
+<li>A required flush can use 25 mL if less than 50 mL remains and the queue is empty.</li>
+</ul></dd>
+</dl>
 <figure class="game-shot transfusion-shot" data-build="B451">
 <a href="img/game/y-set.webp" class="shot-view" aria-label="Enlarge screenshot. Transfusion menu showing blood and saline on a Y set and the left arm selected."><img src="img/game/y-set.webp" width="1920" height="1080" alt="Transfusion menu showing blood and saline on a Y set and the left arm selected." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>The expanded blood bag shows the saline reserve below it and the Y line status at bottom left.</figcaption></figure>
 
-<p>To recover an unused set, select <span class="game-action" data-no-glossary>Prepared IV sets</span> &gt; <span class="game-action" data-no-glossary>Dismantle Set</span> and confirm. This returns every component, including the warmer. Expired blood stays expired.</p>
+<ul class="fact-list"><li>To recover an unused set, select <span class="game-action" data-no-glossary>Prepared IV sets</span> &gt; <span class="game-action" data-no-glossary>Dismantle Set</span> and confirm.</li> <li>This returns every component, including the warmer.</li> <li>Expired blood stays expired.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="hang-bag">Adjust flow and check warming</h2></div>
-<ul>
-<li><span class="game-action" data-no-glossary>Hang Bag</span> raises a running bag by hand. Hold up to two bags for one casualty. Press <kbd>RMB</kbd> or <kbd>Esc</kbd> to lower a bag. Starting treatment lowers the second bag.</li>
-<li><span class="game-action" data-no-glossary>Hang IV Bag</span> transfers a raised bag to the IV pole or 550 cord you aim at. A <a href="transport.html#carrier">Talon II</a> can carry its own pole. Keep cord anchors within 11.7 m of each other.</li>
-<li><span class="game-action" data-no-glossary>Stage IV Bag</span> leaves a spiked bag on a pole or cord. Fluid starts flowing when you connect the line.</li>
-<li id="pressure-infuser"><span class="game-action" data-no-glossary>Pressure Infuse</span> lets you pump the cuff around the bag to <a href="access.html#what-changes-actual-flow">increase flow</a> without raising it. Pump again as the bag empties.</li>
-</ul>
+<dl class="procedure-facts">
+<dt><span class="game-action" data-no-glossary>Hang Bag</span></dt><dd><ul class="fact-list"><li>Raises a running bag by hand.</li> <li>Hold up to two bags for one casualty.</li> <li>Press <kbd>RMB</kbd> or <kbd>Esc</kbd> to lower a bag.</li> <li>Starting treatment lowers the second bag.</li></ul></dd>
+<dt><span class="game-action" data-no-glossary>Hang IV Bag</span></dt><dd><ul class="fact-list"><li>Transfers a raised bag to the IV pole or 550 cord you aim at.</li> <li>A <a href="transport.html#carrier">Talon II</a> can carry its own pole.</li> <li>Keep cord anchors within 11.7 m of each other.</li></ul></dd>
+<dt><span class="game-action" data-no-glossary>Stage IV Bag</span></dt><dd><ul class="fact-list"><li>Leaves a spiked bag on a pole or cord.</li> <li>Fluid starts flowing when you connect the line.</li></ul></dd>
+<dt id="pressure-infuser"><span class="game-action" data-no-glossary>Pressure Infuse</span></dt><dd><ul class="fact-list"><li>Lets you pump the cuff around the bag to <a href="access.html#what-changes-actual-flow">increase flow</a> without raising it.</li> <li>Pump again as the bag empties.</li></ul></dd>
+</dl>
 <h3 id="piggyback">Add a secondary bag</h3>
 <p>On a single unmedicated bag with fluid left, select <span class="game-action" data-no-glossary>Piggyback Fluid</span>. The primary bag pauses until the secondary bag empties.</p>
-<ul>
-<li><b>Loose bag</b> &gt; <span class="game-action" data-no-glossary>Connect Piggyback</span> uses one IV line.</li>
-<li><b>Prepared set</b> &gt; <span class="game-action" data-no-glossary>Add to Piggyback</span> uses the attached line.</li>
-</ul>
+<dl class="procedure-facts">
+<dt>Loose bag</dt><dd><span class="game-action" data-no-glossary>Connect Piggyback</span> uses one IV line.</dd>
+<dt>Prepared set</dt><dd><span class="game-action" data-no-glossary>Add to Piggyback</span> uses the attached line.</dd>
+</dl>
 <p>Medicated saline and propofol require plain saline as the primary fluid. Y sets cannot take a secondary bag.</p>
 <h3 id="lifewarmer">LifeWarmer Quantum</h3>
-<p>On the bag, choose <span class="game-action" data-no-glossary>Add Fluid Warmer</span>. Green lights on the battery and controller confirm that the warmer is running. The warmer limits normal saline to 200 mL/min and plasma to 100 mL/min.</p>
+<ul class="fact-list"><li>On the bag, choose <span class="game-action" data-no-glossary>Add Fluid Warmer</span>.</li> <li>Green lights on the battery and controller confirm that the warmer is running.</li> <li>The warmer limits normal saline to 200 mL/min and plasma to 100 mL/min.</li></ul>
 <div class="shot-pair">
 <figure class="game-shot warmer-shot" data-build="B455">
 <a href="img/game/warmer-off.webp" class="shot-view" aria-label="Enlarge screenshot. LifeWarmer controller with both top lights dark."><img src="img/game/warmer-off.webp" width="1920" height="1080" alt="LifeWarmer controller with both top lights dark." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -91,19 +106,26 @@
 <figcaption>LifeWarmer battery lights beside the bag.</figcaption></figure></div>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="body-map">Give a syringe and check the flush</h2></div>
-<p>Select <span class="game-action" data-no-glossary>Give Drawn Syringe</span> on the casualty. Check the syringe label and IV or IO site on the body map. A mixing warning still allows the push.</p>
+<ol class="fact-list"><li>Select <span class="game-action" data-no-glossary>Give Drawn Syringe</span> on the casualty.</li> <li>Check the syringe label and IV or IO site on the body map.</li></ol>
+<p>A mixing warning still allows the push.</p>
 <!-- photos: iv-push -->
-<p>With <b>Require saline flush after push</b> on, the Narc Box body map marks pending doses. Select <span class="game-action" data-no-glossary>Flush 10 mL</span> on the marked line for IV or IO adenosine, amiodarone, calcium or standard epinephrine. Check pending doses before repeating.</p>
-<p><b>Push blocked</b> Blood remaining in a bag or FBTK blocks that catheter even when clamped. Switch sites or wait for the bag to empty or come off. Check access and distance if the push still fails.</p>
+<ul class="fact-list"><li>With <b>Require saline flush after push</b> on, the Narc Box body map marks pending doses.</li> <li>Select <span class="game-action" data-no-glossary>Flush 10 mL</span> on the marked line for IV or IO adenosine, amiodarone, calcium or standard epinephrine.</li> <li>Check pending doses before repeating.</li></ul>
+<dl class="procedure-facts">
+<dt>Push blocked</dt><dd><ul class="fact-list">
+<li>Blood remaining in a bag or FBTK blocks that catheter even when clamped.</li>
+<li>Switch sites or wait for the bag to empty or come off.</li>
+<li>Check access and distance if the push still fails.</li>
+</ul></dd>
+</dl>
 <p>With <b>Reusable Syringes</b> on, completed Narc Box pushes return empty syringes. See <a href="access.html#slow-medication-pushes">slow and incremental pushes</a>.</p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="line-snag">Move without pulling the line</h2></div>
-<p>If a stand warning appears, collect the bag before moving. Loading the casualty into a vehicle lowers the bag and leaves the IV in place. If the line snags, check what remains attached.</p>
-<ul>
-<li><b>Field IV</b> loses the outer set. The <a href="access.html#field-iv">secured catheter and saline lock</a> stay in place.</li>
-<li><b>Plain IV</b> pulls out. Place a new catheter.</li>
-<li><b>IO</b> stays in place when the tubing disconnects.</li>
-</ul>
-<p>Use <b>ACME: IV &amp; Blood &gt; Infusion &gt; IV line: draw the line</b> for line visibility. <b>Tubing physics</b> affects IV lines, oxygen hoses and Tempus leads on your screen.</p>
+<ul class="fact-list"><li>If a stand warning appears, collect the bag before moving.</li> <li>Loading the casualty into a vehicle lowers the bag and leaves the IV in place.</li> <li>If the line snags, check what remains attached.</li></ul>
+<dl class="procedure-facts">
+<dt>Field IV</dt><dd>The outer set pulls free. The <a href="access.html#field-iv">secured catheter and saline lock</a> stay in place.</dd>
+<dt>Plain IV</dt><dd>The catheter pulls out. Place a new catheter.</dd>
+<dt>IO</dt><dd>The needle stays in place when the tubing disconnects.</dd>
+</dl>
+<ul class="fact-list"><li>Use <b>ACME: IV &amp; Blood &gt; Infusion &gt; IV line: draw the line</b> for line visibility.</li> <li><b>Tubing physics</b> affects IV lines, oxygen hoses and Tempus leads on your screen.</li></ul>
 </section>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Field Manual</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Storage timers</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">IV and medication changes</a></p>

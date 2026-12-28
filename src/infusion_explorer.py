@@ -2,6 +2,7 @@
 import json
 from html import escape
 from pathlib import Path
+from guide_facts import fact_list
 
 
 def load_levels():
@@ -19,11 +20,13 @@ def level_label(row):
 
 def render_infusion_explorer():
     data = load_levels()
+    general, setting, override = escape(data["modeNote"]).partition(' [HARDCORE]')
+    mode_note = fact_list([general, setting.strip() + override]) if setting else general
     options = ''.join(f'<option value="{escape(r["id"])}">{escape(r["medication"])}</option>' for r in data['rows'])
     payload = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
     return f'''<div class="infusion-explorer" id="infusion-explorer" data-infusion-explorer>
 <div class="explorer-heading"><div><h3>Explore delivery and concentration</h3><p>Choose a medication, change its actual delivered rate and inspect how its game value accumulates or clears.</p></div><a href="#medication-mixtures" class="explorer-link">Prepare a mixture &gt;</a></div>
-<p class="infusion-mode-note">{escape(data["modeNote"])} <a href="#slow-medication-pushes">Manual push guidance &gt;</a></p>
+<div class="infusion-mode-note">{mode_note} <a href="#slow-medication-pushes">Manual push guidance &gt;</a></div>
 <div class="explorer-controls" data-explorer-controls hidden>
 <label class="explorer-drug"><span>Medication</span><select data-level-drug>{options}</select></label>
 <label data-model-control><span>Delivered rate <span data-rate-unit>(mg/min)</span></span><input data-level-rate type="number" min="0" step="any" value="15" inputmode="decimal"></label>
@@ -49,8 +52,12 @@ def render_infusion_explorer():
 <ul class="explorer-boundaries" data-level-thresholds></ul>
 <a data-level-card-link href="#infusion-risk-amiodarone">Dose ranges and cautions &gt;</a>
 </div>
-<noscript><p>Enable JavaScript for the concentration explorer. Every medication's reference band, timing and cautions remain available in the expandable guide below.</p></noscript>
-<details class="explorer-assumptions"><summary>How to read the estimate</summary><div><p>Enter the rate that reaches circulation. The estimate starts at zero, assumes constant delivery and uses the default <b>Medication half life multiplier</b> of 1.00 under <b>ACME: Circulation &gt; Medications</b>. A leaking IV or a previous dose changes the result.</p><p>Most reference ranges come from the debug display. Lidocaine, esmolol and calcium have separate toxicity thresholds. Both calcium salts contribute to the same excess. The magnesium display does not predict torsades conversion.</p><p>The estimate uses the game’s half lives to update levels every second. Amiodarone has a fast and a slow phase. Calcium input builds and falls gradually.</p></div></details>
+<noscript><ul class="fact-list"><li>Enable JavaScript for the concentration explorer.</li> <li>Every medication's reference band, timing and cautions remain available in the expandable guide below.</li></ul></noscript>
+<details class="explorer-assumptions"><summary>How to read the estimate</summary><div>
+<ul class="fact-list"><li>Enter the rate that reaches circulation.</li> <li>The estimate starts at zero, assumes constant delivery and uses the default <b>Medication half life multiplier</b> of 1.00 under <b>ACME: Circulation &gt; Medications</b>.</li> <li>A leaking IV or a previous dose changes the result.</li></ul>
+<ul class="fact-list"><li>Most reference ranges come from the debug display.</li> <li>Lidocaine, esmolol and calcium have separate toxicity thresholds.</li> <li>Both calcium salts contribute to the same excess.</li> <li>The magnesium display does not predict torsades conversion.</li></ul>
+<ul class="fact-list"><li>The estimate uses the game’s half lives to update levels every second.</li> <li>Amiodarone has a fast and a slow phase.</li> <li>Calcium input builds and falls gradually.</li></ul>
+</div></details>
 <p class="source-note">B456 · <a href="https://github.com/{data['repository']}/blob/{data['revision']}/addons/acm_extended/functions/fn_medicationKinetics.sqf">Half lives</a> · <a href="https://github.com/{data['repository']}/blob/{data['revision']}/addons/acm_extended/functions/fn_circHandle.sqf">Accumulation and clearance</a></p>
 <script type="application/json" id="infusion-level-data">{payload}</script>
 </div>'''

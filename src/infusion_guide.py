@@ -2,6 +2,7 @@
 import json
 from html import escape
 from pathlib import Path
+from guide_facts import fact_block, fact_list
 from infusion_explorer import load_levels, level_label
 
 SOURCES = {
@@ -39,14 +40,20 @@ def render_infusion_guide():
             links.append(f'<a href="https://github.com/hesherson/ACM-Extended/blob/{data["revision"]}/{path}">{label}</a>')
         mode_note = ''
         if row.get('modeNote'):
-            mode_note = f'<p class="infusion-mode-note">{escape(row["modeNote"])} <a href="{escape(row["modeHref"])}">Push timing &gt;</a></p>'
+            note = row['modeNote']
+            content = fact_list(escape(part) for part in note) if isinstance(note, list) else escape(note)
+            mode_note = (f'<div class="infusion-mode-note">{content} '
+                         f'<a href="{escape(row["modeHref"])}">Push timing &gt;</a></div>')
         # The explanatory fields contain intentional, locally authored inline markup.
         cards.append(f'''<details class="dd infusion-guide" id="infusion-risk-{escape(row['id'])}" data-infusion-name="{escape(row['name'])}">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">{escape(row['name'])}<span class="infusion-target"><b>Game level:</b> {target}</span></span><span class="infusion-summary">{escape(row['summary'])}</span></span><span class="infusion-category">{escape(row['group'])}</span></summary>
 <div class="dd-body"><button type="button" class="infusion-level-action" data-explore-infusion="{escape(row['id'])}" hidden>Plot this infusion &gt;</button><div class="infusion-bands">
-<div class="infusion-band band-reference"><h3>Reference range</h3><p>{row['reference']}</p></div>
-<div class="infusion-band band-caution"><h3>Increasing exposure</h3><p>{row['caution']}</p></div>
-<div class="infusion-band band-danger"><h3>Danger and limits</h3><p>{row['danger']}</p></div>
-</div><div class="infusion-followup"><p><b>Reassess:</b> {row['watch']}</p><p><b>Timing</b> {row['peak']}</p></div>
+<div class="infusion-band band-reference"><h3>Reference range</h3>{fact_block(row['reference'])}</div>
+<div class="infusion-band band-caution"><h3>Increasing exposure</h3>{fact_block(row['caution'])}</div>
+<div class="infusion-band band-danger"><h3>Danger and limits</h3>{fact_block(row['danger'])}</div>
+</div><dl class="infusion-followup procedure-facts">
+<dt>Reassess</dt><dd>{fact_block(row['watch'])}</dd>
+<dt>Timing</dt><dd>{fact_block(row['peak'])}</dd>
+</dl>
 {mode_note}<p class="source-note">B456 · {' · '.join(links)}.</p></div></details>''')
     return '\n'.join(cards)

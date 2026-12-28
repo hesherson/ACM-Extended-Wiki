@@ -41,6 +41,7 @@
   const footer = side.querySelector('#statsToggle') || side.querySelector('.sidebar-tools');
   function fitGroup(group) {
     if (!group.open) return;
+    if (group.closest('#sbList') && !group.querySelector('a.on') && !group.contains(document.activeElement)) return;
     const panel = menu.contains(group) ? (desktop.matches ? menu : side) : list;
     if (!panel?.clientHeight || panel.inert) return;
     const box = panel.getBoundingClientRect(), item = group.getBoundingClientRect();
@@ -80,7 +81,7 @@
       const group = create('div','guide-column');
       group.style.setProperty('--order',grid.childElementCount);
       group.append(create('h3','',label));
-      for (const link of source.querySelectorAll('a')) {
+      for (const link of source.querySelectorAll('a:not([data-jump])')) {
         const item = link.cloneNode(true);
         item.querySelector('svg')?.remove();
         group.append(item);
@@ -572,6 +573,7 @@
 
   // The guide is one document. Track real heading positions, including the
   // nested settings and fluid references, without rewriting browser history.
+  const jumps = new Map([...menu.querySelectorAll('[data-jump]')].map(a => [a.dataset.jump,a]));
   const stops = [...list.querySelectorAll('[data-a]')].map(link => ({
     link, heading:document.getElementById(link.dataset.a)
   })).filter(item => item.heading);
@@ -646,6 +648,10 @@
     label.textContent = heading.textContent;
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
+    for (const [id,jump] of jumps) active(jump, id === heading.id);
+    const jump = jumps.get(heading.id);
+    if (jump && desktop.matches && !wide.matches && jump.offsetHeight &&
+        !menu.matches(':hover,:focus-within')) position(jump,menu);
     if (wide.matches) {
       revealTopic(link);
       position(link, list);

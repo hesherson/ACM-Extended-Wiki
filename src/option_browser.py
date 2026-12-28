@@ -3,6 +3,7 @@ from html import escape
 import json
 import re
 from game_controls import show_menus
+from guide_facts import fact_list
 from pathlib import Path
 
 SRC = Path(__file__).parent
@@ -18,7 +19,7 @@ def option_records(title, fname):
         for row in group["items"]:
             if "anchor" in row:
                 yield {"p": title, "f": fname, "a": row["anchor"], "h": row["title"],
-                       "t": row["info"], "aliases": group["title"] + " " + row["section"]}
+                       "t": row["info"].replace("\n", " "), "aliases": group["title"] + " " + row["section"]}
 
 
 def render_options(page):
@@ -64,6 +65,10 @@ def render_options(page):
                 description = show_menus(re.sub(
                     r'\[[^\]]+\]', r'<span class="game-action" data-no-glossary>\g<0></span>',
                     description))
+            # Line breaks in the authored copy separate independent facts.
+            if '\n' in description:
+                description = fact_list(description.splitlines(), separator='\n')
+            if '<' in description:
                 row['formatted'] = description
             fallback.append(f'<dt>{escape(row["section"])} &gt; {escape(row["title"])}</dt>'
                             f'<dd>{description} Default {default}</dd>')

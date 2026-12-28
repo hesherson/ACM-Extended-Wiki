@@ -99,6 +99,18 @@ try {
       return group.height <= 1 && Math.abs(heading.top - group.top) < 8 &&
         (innerWidth < 600 ? name.bottom < action.top : name.bottom > action.top && name.right < action.left);
     }), 'Keep group names in the outline and procedure labels with their controls');
+    const skill = 'endotracheal-tube-checks';
+    const sidebar = page.locator('.side .guide-jumps [data-jump="' + skill + '"]');
+    const contents = page.locator('#sbList [data-a="' + skill + '"]');
+    if (width < 820) await drawer.click();
+    const shortcut = width < 1200 ? sidebar : contents;
+    assert(await shortcut.isVisible(), 'ETT should be directly accessible from the visible column');
+    assert.equal(await shortcut.textContent(), await page.locator('#' + skill).textContent());
+    await shortcut.click();
+    await checkLanding(page, '#' + skill);
+    await checkCurrent(page, skill);
+    assert.equal(await sidebar.getAttribute('aria-current'), 'location');
+    if (width < 820) assert.equal(await drawer.getAttribute('aria-expanded'), 'false');
     await page.goto(new URL('oxygen.html', docs).href);
     await page.evaluate(() => document.fonts.ready);
     await checkGuideLayout(page);
@@ -142,7 +154,9 @@ try {
     assert(await page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().evaluate(list => {
       const labels = [...list.querySelectorAll('dt')];
       const values = [...list.querySelectorAll('dd')].map(el => el.getBoundingClientRect());
-      return labels.length === 3 && labels.every((label, i) => {
+      return labels.map(el => el.textContent).join('|') === 'Effect|Limit|Release|[HARDCORE] Direct Pressure' &&
+        values.length === 4 && labels[1].nextElementSibling.querySelectorAll('ul.fact-list > li').length === 4 &&
+        labels.every((label, i) => {
         const name = label.getBoundingClientRect(), text = values[i];
         return text.left === values[0].left && (!i || name.top >= values[i-1].bottom + 8) &&
           (innerWidth < 600 ? text.top > name.bottom && text.left > name.left :
@@ -176,7 +190,7 @@ try {
       await page.goto(new URL('bleeding.html?wiki-language=de', docs).href);
       const facts = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();
       await facts.getByText('Loslassen', {exact:true}).waitFor();
-      assert.match(await facts.locator('dd').nth(1).textContent(), /Wähle .*Stop Direct Pressure.* oder drücke .*RMB.* oder .*MMB/);
+      assert.match(await facts.locator('dd').nth(2).textContent(), /Wähle .*Stop Direct Pressure.* oder drücke .*RMB.* oder .*MMB/);
     }
     await page.close();
     console.log('Passed continuous scrolling, contents links, saved checks and nested anchors at ' + width + 'px');

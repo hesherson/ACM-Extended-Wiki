@@ -13,6 +13,11 @@ async function checkTopicPositions() {
   page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
   await page.goto(new URL('access.html', medications).href);
   await page.evaluate(() => document.fonts.ready);
+  // First measure with a short outline, then expand it to force a scrollbar.
+  await page.locator('#sbList .nav-topic:not(:first-of-type)').evaluateAll(groups => groups.forEach(g => g.open = false));
+  await page.locator('#sbList').evaluate(async el => {
+    await Promise.all(el.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
+  });
   const positions = [];
   for (const selector of ['.side .library', '#sbList']) {
     const panel = page.locator(selector);

@@ -16,7 +16,7 @@
 <tr><th scope="row">Place IV</th><td>Places a <a href="#zeus-place-iv">catheter</a> at an unused site without attaching a bag.</td></tr>
 </tbody></table></div>
 <h3 id="zeus-tbi">Set up a head injury</h3>
-<p><b>Severity</b> sets acute and structural injury together. <b>Initial state</b> sets pressure independently. For progression, meet or exceed the mission’s <a href="tbi.html">TBI progression threshold</a> (default 0.50). Lower values limit subsequent ICP.</p><div aria-label="TBI initial state presets" class="scroll" role="region" tabindex="0"><table class="t">
+<ul class="fact-list"><li><b>Severity</b> sets acute and structural injury together.</li> <li><b>Initial state</b> sets pressure independently.</li> <li>For progression, meet or exceed the mission’s <a href="tbi.html">TBI progression threshold</a> (default 0.50).</li> <li>Lower values limit subsequent ICP.</li></ul><div aria-label="TBI initial state presets" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th scope="col">Initial state</th><th scope="col">ICP with default settings</th><th scope="col">Starting condition</th></tr></thead>
 <tbody>
 <tr><th scope="row">Mild</th><td>10 mmHg</td><td>Starts at the configured base ICP.</td></tr>
@@ -25,7 +25,7 @@
 <tr><th scope="row">Herniating</th><td>35 mmHg</td><td>Starts 5 mmHg above threshold with active herniation, stage 1 and pupil state 1.</td></tr>
 </tbody>
 </table></div>
-<p>In the <a href="debug.html#tbi-icp-and-infusions">debug menu</a>, <b>Acute</b> can fall during recovery. <b>Brain damage</b> retains the structural grade. Check its <a href="tbi.html#pressure-and-recovery-gates">pressure requirements</a>.</p>
+<ul class="fact-list"><li>In the <a href="debug.html#tbi-icp-and-infusions">debug menu</a>, <b>Acute</b> can fall during recovery.</li> <li><b>Brain damage</b> retains the structural grade.</li> <li>Check its <a href="tbi.html#pressure-and-recovery-gates">pressure requirements</a>.</li></ul>
 <h3 id="zeus-place-iv">Place IV</h3>
 <ol class="steps"><li>Choose an arm, a leg or <b>Neck (EJ)</b>.</li>
 <li>Choose <b>Upper</b>, <b>Middle</b> or <b>Lower</b> on a limb. For <b>Neck</b>, choose <b>Left (EJ)</b> or <b>Right (EJ)</b>.</li>
@@ -54,11 +54,12 @@
 <ol class="steps"><li>Within 4 m, choose Blood Fridge &gt; <span class="game-action" data-no-glossary>Check Contents</span> in ACE interaction. Empty types appear gray. Reopen to refresh.</li>
 <li>Choose <span class="game-action" data-no-glossary>Take Blood Unit</span> and a type. Each action removes one 500 mL unit. If your inventory is full, check the ground.</li>
 <li>Keep the bag cold in a working cooler.</li></ol>
-<p>With <b>ACME: Systems &gt; Persistence &gt; Real time blood storage</b> on, fridge stock lasts 21 days from restocking. Stored blood lasts four hours outside refrigeration, fresh blood 24 hours from collection even if cooled, and spiked blood four hours. See <a href="iv-sets.html#cold-chain">cold storage</a>.</p>
+<ul class="fact-list"><li>With <b>ACME: Systems &gt; Persistence &gt; Real time blood storage</b> on, fridge stock lasts 21 days from restocking.</li> <li>Stored blood lasts four hours outside refrigeration, fresh blood 24 hours from collection even if cooled, and spiked blood four hours.</li> <li>See <a href="iv-sets.html#cold-chain">cold storage</a>.</li></ul>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="scenario-modules">Spawn Megacode Kelly</h2></div>
-<p>Place the manikin and open <span class="game-action" data-no-glossary>Megacode Control Panel</span> on the instructor laptop. Set training values and injuries. Scheduled scenarios can override changes.</p><div aria-label="Megacode instructor controls" class="scroll" role="region" tabindex="0"><table class="t">
+<ol class="fact-list"><li>Place the manikin and open <span class="game-action" data-no-glossary>Megacode Control Panel</span> on the instructor laptop.</li> <li>Set training values and injuries.</li></ol>
+<p>Scheduled scenarios can override changes.</p><div aria-label="Megacode instructor controls" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th scope="col">Tab or button</th><th scope="col">Available controls</th><th scope="col">How to use it</th></tr></thead>
 <tbody>
 <tr><th scope="row">VITALS</th><td>HR 0 to 260, SpO2 0 to 100, systolic BP 0 to 260, diastolic BP 0 to 160, RR 0 to 60, EtCO2 0 to 90, temperature 300 to 420.</td><td>Slider changes apply immediately, but readings approach the target gradually. Enter temperature as °C × 10, so 370 means 37.0°C.</td></tr>
@@ -85,12 +86,12 @@
 <tr><th scope="row">Septic shock &gt; PEA</th><td>Fever and shock, lower pressure at 50 s, PEA at 100 s.</td><td>Recognition of deterioration and preparation for arrest.</td></tr>
 </tbody>
 </table></div>
-<p><b>STOP SCENARIO</b> cancels future stages but preserves injuries. <b>RESET</b> restores baseline. <b>DONE</b> closes the panel while the scenario continues.</p>
-<p>After 240 accumulated seconds pulseless without CPR, simulated death displays for three seconds before reset by default. CPR pauses the timer.</p>
+<ul class="fact-list"><li><b>STOP SCENARIO</b> cancels future stages but preserves injuries.</li> <li><b>RESET</b> restores baseline.</li> <li><b>DONE</b> closes the panel while the scenario continues.</li></ul>
+<ul class="fact-list"><li>After 240 accumulated seconds pulseless without CPR, simulated death displays for three seconds before reset by default.</li> <li>CPR pauses the timer.</li></ul>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="acm-modules">ACM Modules</h2></div>
-<p>Select a living casualty or, for <span class="game-action" data-no-glossary>Assign Full Heal Facility</span>, an intact building. Confirm rhythm or chest injury before submitting.</p><div aria-label="Base ACM Zeus modules" class="scroll" role="region" tabindex="0"><table class="t">
+<ul class="fact-list"><li>Select a living casualty or, for <span class="game-action" data-no-glossary>Assign Full Heal Facility</span>, an intact building.</li> <li>Confirm rhythm or chest injury before submitting.</li></ul><div aria-label="Base ACM Zeus modules" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th scope="col">Module</th><th scope="col">Fields or action</th><th scope="col">Practical limit</th></tr></thead>
 <tbody>
 <tr><th scope="row">Set Blood Volume</th><td>Blood, plasma and saline start at current values. Each slider spans 0 to 6 L in 0.1 L steps.</td><td>Sets volumes directly without administering a bag or stopping bleeding.</td></tr>
@@ -108,7 +109,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="resetting-a-scenario">Resetting a scenario</h2></div>
-<p>Clear the effect or reapply the confusion or obtundation module. Before restarting, check wounds, volume, rhythm, oxygenation, medications and devices.</p>
+<ul class="fact-list"><li>Clear the effect or reapply the confusion or obtundation module.</li> <li>Before restarting, check wounds, volume, rhythm, oxygenation, medications and devices.</li></ul>
 <h3 id="persistence-tools">Persistence</h3>
 <p>Configure server restoration in <b>Eden Persistence</b>. These Zeus actions affect the mission save.</p><div class="scroll" role="region" aria-label="Persistence modules" tabindex="0"><table class="t"><thead><tr><th scope="col">Action</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><th scope="row">Persistence: status</th><td>Shows the server save summary or reports disabled persistence.</td></tr>

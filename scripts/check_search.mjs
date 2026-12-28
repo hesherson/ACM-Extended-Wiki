@@ -128,10 +128,11 @@ try {
   const outline = animated.locator('#sbList .nav-topic');
   const opened = animated.locator('#sbList .nav-topic[open]');
   const count = await opened.count();
-  await animated.locator('#sbList .nav-topic:not([open]) > summary').first().click();
-  assert.equal(await opened.count(), count + 1, 'Guide topics expand independently');
+  assert.equal(count, await outline.count(), 'All skill headings are available on entry');
   await outline.first().locator('summary').click();
-  assert.equal(await opened.count(), count, 'Closing one guide topic leaves the rest open');
+  assert.equal(await opened.count(), count - 1, 'Closing one guide topic leaves the rest open');
+  await outline.first().locator('summary').click();
+  assert.equal(await opened.count(), count, 'Guide topics expand independently');
   await animated.close();
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });

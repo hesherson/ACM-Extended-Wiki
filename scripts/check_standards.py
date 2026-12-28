@@ -38,6 +38,25 @@ for page in sorted(DOCS.glob("*.html")):
     article = re.search(r"<main\b[^>]*>(.*?)</main>", html, re.S)[1]
     article = re.sub(r"<(script|style|pre|code)\b[^>]*>.*?</\1>", "", article, flags=re.S)
     pages[page.name] = article
+    if 'id="sbList"' in html and page.stem != 'medications':
+        # Section IDs beginning with "topic-" may still be real content.
+        # Only the invisible group labels are exempt from direct navigation.
+        for block in re.findall(r'<div class="sec-head\b[^"]*">(.*?)</div>', article, re.S):
+            heading = re.search(r'<h[23]\b[^>]*\bid="([^"]+)"', block)
+            require(heading, f"{page.name}: section needs an addressable heading")
+            anchor = heading[1]
+            require(f'href="#{anchor}" data-a="{anchor}"' in html,
+                    f"{page.name}: missing contents link for {anchor}")
+            require(f'href="#{anchor}" data-jump="{anchor}"' in html,
+                    f"{page.name}: missing sidebar link for {anchor}")
+    for group in re.findall(r'<dl class="[^"]*\bprocedure-facts\b[^"]*">(.*?)</dl>', article, re.S):
+        fields = re.findall(r'<(dt|dd)\b', group)
+        require(fields and fields == ['dt', 'dd'] * (len(fields) // 2),
+                f"{page.name}: each label needs its own explanation")
+        for text in re.findall(r'<dd>(.*?)</dd>', group, re.S):
+            if 'class="fact-list"' not in text:
+                require(len(plain(text)) < 148 or '. ' not in plain(text),
+                        f"{page.name}: separate the facts in {plain(text)[:48]}")
     match = removed.search(plain(article))
     if match:
         raise ValueError(f"{page.name}: check wording {match[0]!r}")

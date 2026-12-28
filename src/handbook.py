@@ -35,9 +35,18 @@ ICONS = {
 }
 
 
-def library(current, pages):
+def library(current, pages, body):
     links = {slug: (file, title) for slug, file, title, _ in pages}
     assert set(links) == set(SHORTCUTS).union(*DIRECTORY.values())
+
+    # Use the same anchors as the full outline where that column folds.
+    jumps = ''
+    if current not in {'index', 'items', 'quick-reference', 'medications', 'glossary'}:
+        headings = [f'<a href="#{anchor}" data-jump="{anchor}">{escape(name)}</a>'
+                    for _, level, anchor, name, _ in heading_marks(body)
+                    if level != 'group']
+        if headings:
+            jumps = '<div class="guide-jumps">' + ''.join(headings) + '</div>'
 
     def link(slug, label=None):
         file, title = links[slug]
@@ -45,9 +54,11 @@ def library(current, pages):
         icon = (f'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" '
                 f'fill="none" stroke="currentColor" stroke-width="1.6"><path d="{ICONS[slug]}"/></svg>'
                 if slug in ICONS else '')
-        return f'<a href="{file}"{active}>{icon}{escape(label or NAV_LABELS.get(slug, title))}</a>'
+        row = f'<a href="{file}"{active}>{icon}{escape(label or NAV_LABELS.get(slug, title))}</a>'
+        return row + jumps if active and slug not in SHORTCUTS else row
 
-    groups = []
+    # The troubleshooting shortcut sits above the scrollable directory.
+    groups = [jumps] if current in SHORTCUTS else []
     for name, items in DIRECTORY.items():
         opened = ' open' if current in items else ''
         groups.append(f'<details class="nav-topic"{opened}>'
@@ -102,11 +113,10 @@ def contents(slug, body):
     out.append('</div>')
     grouped = False
     for _, level, anchor, label, _ in marks:
-        if anchor.startswith('topic-'):
+        if level == 'group':
             if grouped:
                 out.append('</details>')
-            opened = '' if grouped else ' open'
-            out.append(f'<details class="nav-topic"{opened}>'
+            out.append('<details class="nav-topic" open>'
                        f'<summary><span class="topic-label">{escape(label)}</span></summary>')
             grouped = True
         else:

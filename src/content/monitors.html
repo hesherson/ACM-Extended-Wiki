@@ -36,10 +36,11 @@
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="connect">Place and connect a monitor</h2></div>
 <p>Use the Pro to monitor and record readings. The LS can deliver shocks and pace without a paired Pro.</p>
-<p>With both of you outside vehicles, select the casualty’s torso and open <b>Advanced Treatments</b>. Under the device name, choose <span class="game-action" data-no-glossary>Set Up Tempus Pro</span> or <span class="game-action" data-no-glossary>Set Up Tempus LS</span>. Setup assigns the device to the casualty without attaching sensors.</p>
+<ol class="fact-list"><li>With both of you outside vehicles, select the casualty’s torso and open <b>Advanced Treatments</b>.</li> <li>Under the device name, choose <span class="game-action" data-no-glossary>Set Up Tempus Pro</span> or <span class="game-action" data-no-glossary>Set Up Tempus LS</span>.</li></ol>
+<p>Setup assigns the device to the casualty without attaching sensors.</p>
 <!-- photos: tempus-pro tempus-ls -->
-<p>To place the unit yourself, use self interaction &gt; <b>ACME Functions &gt; Monitors and Devices</b> &gt; the device name &gt; <span class="game-action" data-no-glossary>Place</span>. Select the unit and choose <span class="game-action" data-no-glossary>Turn On</span>.</p>
-<p>In <b>Advanced Treatments</b>, select each body part below. Attaching the first sensor can also set up a free nearby unit or one you carry.</p>
+<ol class="fact-list"><li>To place the unit yourself, use self interaction &gt; <b>ACME Functions &gt; Monitors and Devices</b> &gt; the device name &gt; <span class="game-action" data-no-glossary>Place</span>.</li> <li>Select the unit and choose <span class="game-action" data-no-glossary>Turn On</span>.</li></ol>
+<ul class="fact-list"><li>In <b>Advanced Treatments</b>, select each body part below.</li> <li>Attaching the first sensor can also set up a free nearby unit or one you carry.</li></ul>
 <div class="scroll" role="region" tabindex="0" aria-label="Tempus sensor locations"><table class="t"><thead><tr><th scope="col">Unit</th><th scope="col">Select</th><th scope="col">Sensor actions</th></tr></thead><tbody>
 <tr><th scope="row">Pro</th><td>Torso</td><td><span class="game-action" data-no-glossary>Attach ECG Leads (Tempus Pro)</span><br><span class="game-action" data-no-glossary>Attach Temperature Probe (Tempus Pro)</span></td></tr>
 <tr><th scope="row">Pro</th><td>Right arm</td><td><span class="game-action" data-no-glossary>Attach SpO2 Sensor (Tempus Pro)</span><br><span class="game-action" data-no-glossary>Attach NIBP Cuff (Tempus Pro)</span></td></tr>
@@ -48,8 +49,10 @@
 </tbody></table></div>
 <!-- photos: pro-arm pro-arm-active -->
 <p>To disconnect the sampling line, select the head &gt; <b>Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary>Remove EtCO2 Line (Tempus Pro)</span>.</p>
-<p>Choose <span class="game-action" data-no-glossary>View Tempus Pro</span> or <span class="game-action" data-no-glossary>View Tempus LS</span> in the medical menu, or <span class="game-action" data-no-glossary>Use Screen</span> on the unit. Two dashes mean a sensor is missing or has no reading yet. Turning off <b>ACME: Systems &gt; Performance &gt; Tubing physics</b> hides the cables.</p>
-<p>To <b>pair the units</b>, power them on, connect them to the same casualty and keep them within <b>2 m</b>. Select the torso &gt; <b>Advanced Treatments &gt; Tempus LS</b> &gt; <span class="game-action" data-no-glossary>Pair Tempus LS with Pro</span>. Alternatively, <span class="game-action" data-no-glossary>Connect Tempus USB Cable</span> links the units once both are on.</p>
+<p>Choose <span class="game-action" data-no-glossary>View Tempus Pro</span> or <span class="game-action" data-no-glossary>View Tempus LS</span> in the medical menu, or <span class="game-action" data-no-glossary>Use Screen</span> on the unit.</p>
+<ul class="fact-list"><li>Two dashes mean a sensor is missing or has no reading yet.</li> <li>Turning off <b>ACME: Systems &gt; Performance &gt; Tubing physics</b> hides the cables.</li></ul>
+<p>To <b>pair the units</b>, power them on, connect them to the same casualty and keep them within <b>2 m</b>.</p>
+<ul class="fact-list"><li>Select the torso &gt; <b>Advanced Treatments &gt; Tempus LS</b> &gt; <span class="game-action" data-no-glossary>Pair Tempus LS with Pro</span>.</li> <li>Alternatively, <span class="game-action" data-no-glossary>Connect Tempus USB Cable</span> links the units once both are on.</li></ul>
 <!-- photos: pair -->
 
 <figure class="game-shot compact-shot" data-build="B451">
@@ -58,7 +61,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="field-mounts">Tempus field mounts</h2></div>
-<p>Place the monitor within <b>2.5 m</b> of its matching field mount. Aim at the mount and open ACE interaction &gt; <span class="game-action" data-no-glossary>Mount Monitor</span>. Choose the numbered Tempus Pro or LS unit.</p>
+<ol class="fact-list"><li>Place the monitor within <b>2.5 m</b> of its matching field mount.</li> <li>Aim at the mount and open ACE interaction &gt; <span class="game-action" data-no-glossary>Mount Monitor</span>.</li> <li>Choose the numbered Tempus Pro or LS unit.</li></ol>
 <!-- photos: mount-pro mount-ls -->
 <p>If the list is empty, check that the device is deployed, close enough and free of another mount.</p>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_equipment/functions/fn_equipmentMountMenu.sqf#L5">Mount selection</a></p>
@@ -72,42 +75,55 @@
 <tr><th scope="row">Rhythm and breathing</th><td>The Pro flags asystole, VF, VT, missed breaths and detached sensors. Check the casualty, connections and <a href="circulation.html">rhythm trace</a>.</td></tr>
 <tr><th scope="row">SpHb</th><td>SpHb needs a valid SpO₂ reading. Large saline volumes can lower estimated hemoglobin even as blood volume rises.</td></tr>
 </tbody></table></div>
-<p>For a single cuff cycle, select the torso or right arm &gt; <b>Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary>Measure NIBP (Tempus Pro)</span>. The cuff deflates in steps. Check the time of the last completed reading.</p>
-<p><b>Display &gt; High contrast</b> improves visibility. Both units show mission time and pacing. A paired LS reports shocks to the Pro.</p>
+<ul class="fact-list"><li>For a single cuff cycle, select the torso or right arm &gt; <b>Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary>Measure NIBP (Tempus Pro)</span>.</li> <li>The cuff deflates in steps.</li> <li>Check the time of the last completed reading.</li></ul>
+<ul class="fact-list"><li><b>Display &gt; High contrast</b> improves visibility.</li> <li>Both units show mission time and pacing.</li> <li>A paired LS reports shocks to the Pro.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="records">Trends and the TC3 card</h2></div>
-<p>When changing casualties, select the torso and use <span class="game-action" data-no-glossary>Disconnect Tempus Pro</span> or <span class="game-action" data-no-glossary>Disconnect Tempus LS</span>. Reconnect the sensors to the next casualty. On the Pro, check the name and use <span class="game-action" data-no-glossary>New patient</span> for a fresh record. Repacking preserves the last pressure, trends and past records.</p>
-<ol><li><b>Trends</b> shows one sample per minute for the past hour. A cuff reading appears only in the next sample after measurement. <span class="game-action" data-no-glossary>Snapshot</span> saves current readings. <b>Events</b> shows the timeline.</li>
+<ul class="fact-list"><li>When changing casualties, select the torso and use <span class="game-action" data-no-glossary>Disconnect Tempus Pro</span> or <span class="game-action" data-no-glossary>Disconnect Tempus LS</span>.</li> <li>Reconnect the sensors to the next casualty.</li> <li>On the Pro, check the name and use <span class="game-action" data-no-glossary>New patient</span> for a fresh record.</li> <li>Repacking preserves the last pressure, trends and past records.</li></ul>
+<ol><li><b>Trends</b> shows one sample per minute for the past hour.<ul class="fact-list"><li>A cuff reading appears only in the next sample after measurement.</li> <li><span class="game-action" data-no-glossary>Snapshot</span> saves current readings.</li> <li><b>Events</b> shows the timeline.</li></ul></li>
 <li>On the TC3 card, <span class="game-action" data-no-glossary>Update from patient</span> adds the name, tourniquets, treatments, drugs, fluids and times. Each limb accepts one timed TQ marker.</li>
 <li>On the 12 lead ECG screen, choose <span class="game-action" data-no-glossary>Start Record</span> to capture ten seconds. Use <span class="game-action" data-no-glossary>Previous Recording</span> to reopen the last strip.</li></ol>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="tempus-ls">Operate the Tempus LS</h2></div>
 <p>One medic controls the LS while others see the operator’s name. <b>Tactical</b> lowers volume and turns off the lamps.</p>
-<p>To <b>deliver a shock</b>, attach the LS pads, select the energy and charge. The charge lasts 20 seconds once ready. Stay within 3 m of the LS and within treatment range of the casualty. Keep the LS within 6 m of the casualty.</p>
-<p>With <b>SYNC</b> on, hold the shock key until delivery. The LS needs an ECG signal and a suitable R wave. Starting CPR cancels a pending synchronized shock and stops AED analysis.</p>
-<p>Check the activity log for energy and delivery. An <b>energy too low</b> entry counts as a shock but leaves the rhythm unchanged. Reassess the <a href="circulation.html">rhythm and pulse</a> after a shock.</p>
-<p>For <b>pacing</b>, attach both LS pads and ECG leads. Capture requires a pulse, a patient rate below the set rate and enough current. The game assigns a threshold of 45 to 85 mA per casualty. The tour uses 60 mA.</p>
-<p>Check for <b>CAPTURE</b> or <b>NO CAPTURE</b>. At or above the set rate, On Demand shows <b>STANDBY</b>. Fix continues to show pacing spikes but cannot slow a faster rhythm.</p>
+<p>To <b>deliver a shock</b>, attach the LS pads, select the energy and charge.</p>
+<ul class="fact-list"><li>The charge lasts 20 seconds once ready.</li> <li>Stay within 3 m of the LS and within treatment range of the casualty.</li> <li>Keep the LS within 6 m of the casualty.</li></ul>
+<ul class="fact-list"><li>With <b>SYNC</b> on, hold the shock key until delivery.</li> <li>The LS needs an ECG signal and a suitable R wave.</li> <li>Starting CPR cancels a pending synchronized shock and stops AED analysis.</li></ul>
+<ul class="fact-list"><li>Check the activity log for energy and delivery.</li> <li>An <b>energy too low</b> entry counts as a shock but leaves the rhythm unchanged.</li> <li>Reassess the <a href="circulation.html">rhythm and pulse</a> after a shock.</li></ul>
+<p>For <b>pacing</b>, attach both LS pads and ECG leads.</p>
+<ul class="fact-list"><li>Capture requires a pulse, a patient rate below the set rate and enough current.</li> <li>The game assigns a threshold of 45 to 85 mA per casualty.</li> <li>The tour uses 60 mA.</li></ul>
+<ul class="fact-list"><li>Check for <b>CAPTURE</b> or <b>NO CAPTURE</b>.</li> <li>At or above the set rate, On Demand shows <b>STANDBY</b>.</li> <li>Fix continues to show pacing spikes but cannot slow a faster rhythm.</li></ul>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="spot-checks">Cuff, pulse oximeter and thermometer</h2></div>
 <p>Press <kbd>H</kbd> and open <b>Examine</b>.</p>
-<ul>
-<li><b>Blood pressure</b>. Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Attach Pressure Cuff</span>. Choose <span class="game-action" data-no-glossary>Measure Blood Pressure</span> on the same arm.</li>
-<li><b>Pulse and SpO₂</b>. Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Place Pulse Oximeter</span>.</li>
-<li><b>Core temperature</b>. Select the torso &gt; <span class="game-action" data-no-glossary>Measure Core Temperature</span>. The SureTemp thermometer gives a reading in about 8 seconds.</li>
-</ul>
+<dl class="procedure-facts">
+<dt>Blood pressure</dt><dd><ol class="fact-list">
+<li>Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Attach Pressure Cuff</span>.</li>
+<li>Choose <span class="game-action" data-no-glossary>Measure Blood Pressure</span> on the same arm.</li>
+</ol></dd>
+<dt>Pulse and SpO₂</dt><dd>Select an arm &gt; <b>Monitoring Equipment</b> &gt; <span class="game-action" data-no-glossary>Place Pulse Oximeter</span>.</dd>
+<dt>Core temperature</dt><dd>Select the torso &gt; <span class="game-action" data-no-glossary>Measure Core Temperature</span>. The SureTemp thermometer gives a reading in about 8 seconds.</dd>
+</dl>
 <!-- photos: limb torso -->
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="lifepak">LifePak and EMMA handoff</h2></div>
-<p>Open <b>Advanced Treatments &gt; LP15</b> on the casualty. Select the torso for <span class="game-action" data-no-glossary>Apply LP15 Pads</span>, either arm for <span class="game-action" data-no-glossary>Connect LP15 Pulse Oximeter</span> or <span class="game-action" data-no-glossary>Connect LP15 Pressure Cuff</span>, and the head for <span class="game-action" data-no-glossary>Connect LP15 Capnograph</span>. If the cuff action is missing, check the arm for another cuff or a line in the upper site.</p>
+<p>Open <b>Advanced Treatments &gt; LP15</b> on the casualty.</p>
+<dl class="procedure-facts">
+<dt>Torso</dt><dd><span class="game-action" data-no-glossary>Apply LP15 Pads</span></dd>
+<dt>Either arm</dt><dd><span class="game-action" data-no-glossary>Connect LP15 Pulse Oximeter</span> or <span class="game-action" data-no-glossary>Connect LP15 Pressure Cuff</span></dd>
+<dt>Head</dt><dd><span class="game-action" data-no-glossary>Connect LP15 Capnograph</span></dd>
+</dl>
+<p>If the cuff action is missing, check the arm for another cuff or a line in the upper site.</p>
 <!-- photos: lp15-body lp15-cuff -->
-<p>Choose <span class="game-action" data-no-glossary>View LP15 Monitor</span> in the medical menu or <span class="game-action" data-no-glossary>View Monitor</span> under <b>Monitors and Devices &gt; AED</b> in self interaction. The display shows the remaining CPR cycle time. On the cuff arm, <span class="game-action" data-no-glossary>Auto Blood Pressure (LP15)</span> repeats the reading every two minutes by default.</p>
-<p>If the original operator leaves, the nearest eligible player with an unused LifePak takes over automatically. They must be within the <b>AED Distance Limit</b> (5 m by default) and in the same cabin during transport. Otherwise the sensors disconnect.</p>
+<p>Choose <span class="game-action" data-no-glossary>View LP15 Monitor</span> in the medical menu or <span class="game-action" data-no-glossary>View Monitor</span> under <b>Monitors and Devices &gt; AED</b> in self interaction.</p>
+<ul class="fact-list"><li>The display shows the remaining CPR cycle time.</li> <li>On the cuff arm, <span class="game-action" data-no-glossary>Auto Blood Pressure (LP15)</span> repeats the reading every two minutes by default.</li></ul>
+<ul class="fact-list"><li>If the original operator leaves, the nearest eligible player with an unused LifePak takes over automatically.</li> <li>They must be within the <b>AED Distance Limit</b> (5 m by default) and in the same cabin during transport.</li> <li>Otherwise the sensors disconnect.</li></ul>
 <figure class="game-shot lp-shot" data-build="B451">
 <a href="img/game/lifepak.webp" class="shot-view" aria-label="Enlarge screenshot. LifePak 15 screen showing heart rate, saturation, end tidal CO₂ and blood pressure."><img src="img/game/lifepak.webp" width="1920" height="1080" alt="LifePak 15 screen showing heart rate, saturation, end tidal CO₂ and blood pressure." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Read the ECG in green, pulse oximeter trace in blue and capnogram in orange.</figcaption></figure>
 
-<p>For EMMA, select the head &gt; <b>Airway / Breathing</b>. Choose <span class="game-action" data-no-glossary>Attach EMMA to My BVM</span>, <span class="game-action" data-no-glossary>Attach EMMA to i-gel</span> or <span class="game-action" data-no-glossary>Attach EMMA to ETT</span>. If you see a <b>Capnography</b> group, expand it first. During compressions, EtCO₂ varies with CPR quality. Compare the trace with the <a href="airway.html#capnography-explorer">capnography examples</a>.</p>
+<p>For EMMA, select the head &gt; <b>Airway / Breathing</b>.</p>
+<ul class="fact-list"><li>Choose <span class="game-action" data-no-glossary>Attach EMMA to My BVM</span>, <span class="game-action" data-no-glossary>Attach EMMA to i-gel</span> or <span class="game-action" data-no-glossary>Attach EMMA to ETT</span>.</li> <li>If you see a <b>Capnography</b> group, expand it first.</li> <li>During compressions, EtCO₂ varies with CPR quality.</li> <li>Compare the trace with the <a href="airway.html#capnography-explorer">capnography examples</a>.</li></ul>
 </section>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Monitor controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">Monitor behavior</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_tempus/config.cpp">Tempus Pro</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_tempusls/config.cpp">Tempus LS</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initMedicalMenuConfig.sqf">Action groups</a></p>

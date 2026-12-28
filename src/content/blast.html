@@ -13,7 +13,7 @@
 <tr><th scope="row">Orientation</th><td>A side blast can deliver 85% of front or rear pressure.</td></tr>
 <tr><th scope="row">Enclosure</th><td>Walls, roofs and vehicles can reflect pressure and increase exposure.</td></tr>
 </tbody></table></div>
-<p>Mission or mod charge overrides take priority. Otherwise the game uses the larger of the damage estimate and ACE filler weight. If detonation data is missing, engine damage can provide an estimate.</p>
+<ul class="fact-list"><li>Mission or mod charge overrides take priority.</li> <li>Otherwise the game uses the larger of the damage estimate and ACE filler weight.</li> <li>If detonation data is missing, engine damage can provide an estimate.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="default-injury-thresholds">Match pressure to effects</h2></div>
 <p>One explosion can trigger several effects. A dose of 1.0 equals 550 kPa.</p>
@@ -27,15 +27,15 @@
 <tr><th scope="row">At least 200 kPa</th><td>Possible blast lung if enabled</td></tr>
 <tr><th scope="row">At least 247.5 kPa</th><td>The game attempts to knock the casualty unconscious.</td></tr>
 </tbody></table></div>
-<p>ACE handles hearing loss separately. Ear protection does not change brain or lung injury. The log adds <b>(enclosed)</b> when reflected pressure raises the calculated exposure by more than 50%.</p>
+<ul class="fact-list"><li>ACE handles hearing loss separately.</li> <li>Ear protection does not change brain or lung injury.</li> <li>The log adds <b>(enclosed)</b> when reflected pressure raises the calculated exposure by more than 50%.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="breachers-syndrome">Repeated blasts</h2></div>
-<p>The game tracks the last 20 pressure exposures. Cumulative dose halves each hour. Even small blasts can increase the severity of the next qualifying TBI.</p>
-<p>A remaining dose of 0.5 adds 17.5% to the new TBI severity, up to 1. The higher structural injury score persists. A second lung injury adds to the first without restarting the 150 second onset.</p>
+<ul class="fact-list"><li>The game tracks the last 20 pressure exposures.</li> <li>Cumulative dose halves each hour.</li> <li>Even small blasts can increase the severity of the next qualifying TBI.</li></ul>
+<ul class="fact-list"><li>A remaining dose of 0.5 adds 17.5% to the new TBI severity, up to 1.</li> <li>The higher structural injury score persists.</li> <li>A second lung injury adds to the first without restarting the 150 second onset.</li></ul>
 </section>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">05</span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><h2 id="delayed-blast-lung">Watch for delayed blast lung</h2></div>
-<p>Off the ventilator, blast lung reduces oxygen exchange gradually over <b>150 seconds</b>. SpO₂ can fall after a normal first check. A ventilator calculates oxygenation separately.</p>
-<p>Select the torso and open <b>Airway / Breathing &gt; Breathing</b>. Use <span class="game-action" data-no-glossary>Inspect Chest</span>. The blast can also cause a pneumothorax. A <a href="airway.html#chest-seals-and-thoracostomy">chest seal</a> treats a separate chest wound.</p>
+<ul class="fact-list"><li>Off the ventilator, blast lung reduces oxygen exchange gradually over <b>150 seconds</b>.</li> <li>SpO₂ can fall after a normal first check.</li> <li>A ventilator calculates oxygenation separately.</li></ul>
+<ul class="fact-list"><li>Select the torso and open <b>Airway / Breathing &gt; Breathing</b>.</li> <li>Use <span class="game-action" data-no-glossary>Inspect Chest</span>.</li> <li>The blast can also cause a pneumothorax.</li> <li>A <a href="airway.html#chest-seals-and-thoracostomy">chest seal</a> treats a separate chest wound.</li></ul>
 <div class="scroll" role="region" aria-label="Effect of breathing support on blast lung" tabindex="0"><table class="t"><thead><tr><th scope="col">Support</th><th scope="col">Change in severity</th></tr></thead><tbody>
 <tr><th scope="row">Ventilator</th><td>Recovery is fastest with minute ventilation adequacy above 0.6, delivered FiO₂ ≥ 50% and peak pressure below 35 cmH₂O. The game compares delivered minute ventilation with demand.</td></tr>
 <tr><th scope="row">Dangerous ventilator pressure</th><td>At 35 cmH₂O or higher, severity increases at three times the base rate even with enough oxygen.</td></tr>
@@ -46,7 +46,7 @@
 </tbody></table></div>
 </section>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">06</span><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2 id="ards-and-evacuation">Recognize ARDS</h2></div>
-<p>Acute respiratory distress syndrome (ARDS) starts when severity stays at or above the threshold for the full interval. Dropping below it resets the timer.</p>
+<ul class="fact-list"><li>Acute respiratory distress syndrome (ARDS) starts when severity stays at or above the threshold for the full interval.</li> <li>Dropping below it resets the timer.</li></ul>
 <div class="scroll" role="region" aria-label="ARDS onset" tabindex="0"><table class="t"><thead><tr><th scope="col">Mode</th><th scope="col">Severity</th><th scope="col">Continuous time</th></tr></thead><tbody>
 <tr><th scope="row">Default</th><td>0.85</td><td>60 seconds</td></tr>
 <tr><th scope="row">[HARDCORE] Blast Lung / ARDS</th><td>0.70</td><td>40 seconds</td></tr>
