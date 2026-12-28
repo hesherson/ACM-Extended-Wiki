@@ -138,7 +138,22 @@ try {
     await returning.goto(base, dom);
     await verify(returning, phone, expected, 'Return at ' + viewport.width);
     assert.equal(await returning.evaluate(()=>window.exposedHome),false,'Home flashed during resume');
+    // A replayed anchor on exit must not animate a second scroll back to
+    // the heading. Reopen a saved experiment with motion enabled.
+    await drawer(returning, phone, true);
+    await returning.locator('.zone-link').click();
+    await returning.waitForTimeout(350);
     await returning.close();
+    const preview = await context.newPage();
+    await preview.emulateMedia({reducedMotion:'no-preference'});
+    await preview.goto(base, dom);
+    await preview.locator('html:not([data-preparing]) #previewContent:visible').waitFor();
+    await drawer(preview,phone,true);
+    await preview.locator('.zone-link').click();
+    await preview.waitForTimeout(880);
+    await ready(preview);
+    assert.equal(await preview.evaluate(()=>scrollY),expected.y,'Preview replay moved the paragraph at '+viewport.width);
+    await preview.close();
 
     // A link to a different section of the saved guide also counts as explicit.
     for (const [slug, anchor] of [[article, 'pulseless-vt'], ['airway', 'endotracheal-tube-checks']]) {

@@ -48,7 +48,7 @@
     update();
   }
   function revealAnchor(event) {
-    if (event && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
+    if (event?.isTrusted && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
       const url = location.href, y = history.state.guideY;
       requestAnimationFrame(() => {
         if (location.href === url) window.scrollTo({top:y,behavior:'instant'});
@@ -68,8 +68,11 @@
     for (var parent = target; parent; parent = parent.parentElement) {
       if (parent.tagName === "DETAILS") parent.open = true;
     }
+    // The preview replays hashchange to open the saved topic after reload.
+    // Let it restore the paragraph without starting a second anchor scroll.
+    if (event?.isTrusted === false || (!event && view.resuming)) return;
     requestAnimationFrame(function () {
-      if (location.hash !== requested || (!event && view.resuming)) return;
+      if (location.hash !== requested) return;
       if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
