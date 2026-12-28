@@ -34,11 +34,19 @@ removed = re.compile(
     r"[\u2190-\u21ff\u2794\u279c\u27a1]|high and tight|Arma 3|BATDOK|"
     r"\bAAJT S\b|\bHPMK I\b|\bPlasmaLyte\b(?!-A)", re.I)
 actions = 0
+preview = None
 for page in sorted(DOCS.glob("*.html")):
     html = read(page)
     require(f'<span class="ver">{version}</span>' in html, f"{page.name}: missing sidebar build")
     article = re.search(r"<main\b[^>]*>(.*?)</main>", html, re.S)[1]
     article = re.sub(r"<(script|style|pre|code)\b[^>]*>.*?</\1>", "", article, flags=re.S)
+    # Every guide can open the same separate preview. Check its actions,
+    # wording and translations once, and compare it on all other pages.
+    panel = re.search(r'</main>(<div id="previewContent" role="main" hidden>.*?)\n</div>\n<div id="glpop"', html, re.S)
+    require(panel and (preview is None or panel[1] == preview), f"{page.name}: missing or inconsistent preview")
+    preview = panel[1]
+    if page.stem == 'index':
+        article += preview
     pages[page.name] = article
     if 'id="sbList"' in html and page.stem != 'medications':
         # Section IDs beginning with "topic-" may still be real content.
@@ -82,9 +90,9 @@ for file in ("languages.js", "language-loader.js", "search.js"):
             f"{file}: keep language changes in the wiki")
 points = guide_keys(pages)
 # Check the same individual definitions and suggested searches that players see.
-home = read(DOCS / "index.html")
-terms = json.loads(re.search(r"var TERMS=(.*?);\n", home)[1])
-questions = json.loads(re.search(r"var QUESTIONS=(.*?);\n", home)[1])
+runtime = read(DOCS / "wiki.js")
+terms = json.loads(re.search(r"var TERMS=(.*?);\n", runtime)[1])
+questions = json.loads(re.search(r"var QUESTIONS=(.*?);\n", runtime)[1])
 prompts = [q['ask'] if q['ask'].endswith('?') else 'How do I ' + q['ask'] + '?' for q in questions]
 points.update({line: "glossary" for _, body in terms.values() for line in body.splitlines()})
 points.update({label: "search" for label in prompts})

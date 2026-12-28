@@ -209,13 +209,15 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     input.value=cfg.min;label.htmlFor=input.id;label.append(document.createTextNode(cfg.label+" ("+cfg.unit+")"),input);
     readout.id="chart-readout-"+serial;readout.className="chart-readout";readout.setAttribute("aria-live","off");input.setAttribute("aria-describedby",readout.id);
     panel.append(label,readout);figure.insertBefore(panel,figure.querySelector("figcaption"));
-    function render(x,fromPointer=false){
+    function render(x,fromPointer=false,initial=false){
       if(!Number.isFinite(x)||x<cfg.min||x>cfg.max){group.style.display="none";readout.textContent="Enter a value from "+cfg.min+" to "+cfg.max+" "+cfg.unit+".";return;}
       const values=cfg.values(x),px=left+(x-cfg.min)/(cfg.max-cfg.min)*(right-left);
       guide.setAttribute("x1",px);guide.setAttribute("x2",px);
       values.forEach((v,i)=>{dots[i].setAttribute("cx",px);dots[i].setAttribute("cy",bottom-v/cfg.ymax*(bottom-top));});
-      api.sizeChartMarkers(svg,dots);
-      group.style.display="";
+      // The pointer marker is hidden at startup. Measuring every invisible
+      // plot would force layout for each medication before the first paint.
+      if(!initial)api.sizeChartMarkers(svg,dots);
+      group.style.display=initial?"none":"";
       if(fromPointer)input.value=String(Number(x.toFixed(med?3:2)));
       readout.replaceChildren();
       const row=(label,value)=>{const span=document.createElement("span"),strong=document.createElement("strong");strong.textContent=label+": ";span.append(strong,document.createTextNode(value));readout.append(span);};
@@ -251,7 +253,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     svg.addEventListener("pointerdown",locate);
     svg.addEventListener("pointerleave",event=>{if(event.pointerType!=="touch")group.style.display="none";});
     input.addEventListener("focus",()=>render(input.value.trim()===""?NaN:Number(input.value)));
-    render(cfg.min);group.style.display="none";
+    render(cfg.min,false,true);
   });
 })();
 

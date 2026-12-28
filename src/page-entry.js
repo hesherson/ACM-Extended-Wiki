@@ -5,33 +5,31 @@
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   // Set the palette before the first paint, including shared preview links.
   const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast|#wound-locations|#why-the-side-matters|#efast-controls)$/.test(location.hash);
-  let zone = zoneLink;
-  try { zone ||= localStorage.getItem('acmeExperimental') === '1'; } catch {}
-  root.classList.toggle('experimental', zone);
+  root.classList.toggle('experimental', zoneLink);
+  root.classList.toggle('zone-view', zoneLink);
+  root.classList.toggle('local-copy', location.protocol === 'file:');
   let fade;
   function reveal(el) {
     if (!el || !motion.matches || !el.animate) return;
     fade?.cancel();
-    fade = el.animate([{opacity:0}, {opacity:1}], {
-      duration:175, easing:'ease-out', id:'guide-entry'
+    fade = el.animate([{opacity:.76}, {opacity:1}], {
+      duration:110, easing:'ease-out', id:'guide-entry'
     });
   }
   function ready() {
     if (!root.hasAttribute('data-preparing')) return;
     root.removeAttribute('data-preparing');
-    reveal(document.querySelector('main'));
+    reveal(document.querySelector(zoneLink ? '#previewContent' : 'main'));
   }
   document.addEventListener('DOMContentLoaded', () => {
-    // Allow the guide scripts to position deep links and build the sidebars.
-    // A stalled font must never hold the page indefinitely.
-    const fallback = setTimeout(ready, window.WikiPacks?.initial.startsWith('en-') ? 800 : 3000);
-    requestAnimationFrame(async () => {
-      await window.WikiLanguage?.ready;
-      if (document.fonts) await document.fonts.ready;
-      requestAnimationFrame(() => {
-        clearTimeout(fallback);
-        ready();
-      });
+    // All page scripts finish before DOMContentLoaded. Wait for the chosen
+    // dictionary and only the three text faces, never hidden media or devices.
+    const fallback = setTimeout(ready, window.WikiPacks?.initial.startsWith('en-') ? 450 : 3000);
+    const faces = document.fonts ? ['800 1em Barlow','1em Roboto','1em "Roboto Condensed"']
+      .map(face => document.fonts.load(face)) : [];
+    Promise.allSettled([window.WikiLanguage?.ready, ...faces]).then(() => {
+      clearTimeout(fallback);
+      ready();
     });
   }, {once:true});
   window.addEventListener('hashchange', () => {

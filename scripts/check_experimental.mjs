@@ -15,9 +15,23 @@ const topics = '.topic-bar:not(.experiment-bar)';
 // Observe the actual switch animation, including the departing menu, which
 // is detached by the time the replacement menu finishes unfolding.
 async function switchMode(page, activate, on) {
-  const motion = await page.evaluate(() => {
+  const motion = await page.evaluate(on => {
     const running = new Map();
+    window.missedSwitch = [];
+    function check() {
+      const former = document.querySelector('#mainContent');
+      const preview = document.querySelector('#previewContent');
+      const rail = document.querySelector('#secbar');
+      if (former.hidden !== on || preview.hidden === on ||
+          (on && (former.getClientRects().length || rail?.getClientRects().length)) ||
+          !(on ? preview : former).getClientRects().length) window.missedSwitch.push(performance.now());
+    }
+    document.querySelector('.zone-link').addEventListener('click',() => {
+      check(); // Same event turn, even when there is no animation.
+      window.checkZoneFrame = check;
+    },{once:true});
     function observe() {
+      window.checkZoneFrame?.();
       for (const a of document.getAnimations()) {
         if (a.id.startsWith('zone-')) running.set(a.id,a);
       }
@@ -25,9 +39,12 @@ async function switchMode(page, activate, on) {
     }
     window.switchMotion = running;
     observe();
-    return matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  });
+    return matchMedia('(min-width:820px) and (prefers-reduced-motion: no-preference)').matches;
+  },on);
   await activate();
+  assert.equal(await page.locator('#navBtn').getAttribute('aria-expanded'),'false','The drawer must close in the same click');
+  assert(!await page.locator(on ? '#previewContent' : '#mainContent').evaluate(el=>el.inert),
+    'The new reading surface must be interactive immediately');
   await page.locator(on ? experiments : regular).waitFor();
   await page.locator('button.zone-link[aria-pressed="' + on + '"]').waitFor();
   const seen = await page.evaluate(async () => {
@@ -37,13 +54,15 @@ async function switchMode(page, activate, on) {
     await Promise.all(document.getAnimations().filter(a => a.id.startsWith('zone-')).map(a => a.finished.catch(() => {})));
     await frame();
     cancelAnimationFrame(window.observeSwitch);
+    delete window.checkZoneFrame;
     return [...window.switchMotion.values()].map(a => ({
       id:a.id, duration:a.effect.getTiming().duration,
       frames:a.effect.getKeyframes().map(f => f.height || f.clipPath || f.transform)
     }));
   });
+  assert.deepEqual(await page.evaluate(() => window.missedSwitch),[],'Every frame needs exactly one reading surface');
   if (!motion) {
-    assert.deepEqual(seen, [], 'Reduced motion skips the wipe and menu animations');
+    assert.deepEqual(seen, [], 'Closed drawers and reduced motion skip the wipe and menu animations');
     return;
   }
   for (const id of ['zone-wipe','zone-fold','zone-unfold']) {
@@ -97,7 +116,7 @@ async function checkPreviewScroll() {
       else await p.mouse.move(width*.63,height/2);
       await p.mouse.wheel(0,2*height);
       if (overflows) await p.waitForFunction(() => {
-        const main = document.querySelector('.main');
+        const main = document.querySelector('#previewContent');
         return main.scrollTop === main.scrollHeight-main.clientHeight;
       });
       const after = await measure();
@@ -171,12 +190,13 @@ try {
     };
     const selectExperiment = async (tab, anchor = tab) => {
       await openNav();
-      const link = list.locator('a[href="index.html#'+anchor+'"]');
-      const group = list.locator('.nav-topic').filter({has:p.locator('a[href="index.html#'+tab+'"]')});
+      const origin = new URL(p.url()).pathname;
+      const link = list.locator('a[href="#'+anchor+'"]');
+      const group = list.locator('.nav-topic').filter({has:p.locator('a[href="#'+tab+'"]')});
       if (!await group.evaluate(el => el.open)) await activate(group.locator('summary'));
-      assert(await group.locator('a[href="index.html#'+anchor+'"]').isVisible());
+      assert(await group.locator('a[href="#'+anchor+'"]').isVisible());
       await activate(link);
-      await p.waitForURL(url => url.hash === '#'+anchor && url.pathname === base.pathname);
+      await p.waitForURL(url => url.hash === '#'+anchor && url.pathname === origin);
       await preview(tab,anchor);
       await expectMode(true);
     };
@@ -195,11 +215,16 @@ try {
     await openNav();
     const homeY = (await home.boundingBox()).y;
     await switchMode(p, () => activate(toggle), true);
+    await expectMode(true);
+    await preview('torso-zones');
+    await openNav();
     await expectMode(true,true);
     assert(Math.abs((await toggle.boundingBox()).y-homeY) <= 2, 'The switch should take the former Home position');
     assert.equal(await list.locator('.nav-topic > summary').count(),2);
     await preview('torso-zones');
     await switchMode(p, () => activate(toggle), false);
+    await expectMode(false);
+    await openNav();
     await expectMode(false,true);
     assert(Math.abs((await home.boundingBox()).y-homeY) <= 2);
     assert(!await zone.isVisible());
@@ -228,14 +253,21 @@ try {
     assert(before.groups.length >= 2 && before.scroll > 0 && before.active === '#tube-depth');
     const reader = await p.evaluate(() => [location.href,scrollY]);
     await switchMode(p, () => toggle.press('Enter'), true);
-    await expectMode(true,true);
-    assert.deepEqual(await p.evaluate(() => [location.href,scrollY]),reader,'Entering from a guide must not move the reader');
+    await expectMode(true);
+    assert.equal(new URL(p.url()).hash,'#experimental-zone');
+    assert.equal(new URL(p.url()).pathname,new URL(reader[0]).pathname);
+    assert.equal(await p.evaluate(()=>scrollY),0);
+    await preview('torso-zones');
     assert(await p.evaluate(() => getComputedStyle(document.documentElement,'::before').backgroundImage.includes('repeating-linear-gradient')));
+    await openNav();
+    await expectMode(true,true);
     for (const group of await list.locator('.nav-topic').all()) {
       if (!await group.evaluate(el => el.open)) await activate(group.locator('summary'));
     }
     assert.equal(await list.locator('.nav-topic[open]').count(),2);
     await switchMode(p, () => activate(toggle), false);
+    await expectMode(false);
+    await openNav();
     await expectMode(false,true);
     assert.deepEqual(await savedState(),before,'Restore the original topic tree and reading position');
     assert.deepEqual(await p.evaluate(() => [location.href,scrollY]),reader);
@@ -261,6 +293,11 @@ try {
     await openNav();
     assert.deepEqual(await savedState(),before,'Reopening the sidebar after a preview must preserve the guide tree and scroll');
     await switchMode(p, () => activate(toggle), true);
+    await p.goBack();
+    await expectMode(false);
+    assert.deepEqual(await p.evaluate(() => [location.href,scrollY]),reader);
+    await p.goForward();
+    await preview('torso-zones');
     await p.reload();
     await expectMode(true);
     await openNav();
@@ -269,7 +306,7 @@ try {
     await openNav();
     await activate(p.locator('#nightBtn'));
     await switchMode(p, () => activate(toggle), false);
-    await expectMode(false,true);
+    await expectMode(false);
     assert(await p.evaluate(() => document.documentElement.classList.contains('night')));
     assert.equal(new URL(p.url()).hash,'#tube-depth');
     await visit('index.html');
@@ -279,7 +316,7 @@ try {
     await preview('efast');
     await openNav();
     await switchMode(p, () => activate(toggle), false);
-    await expectMode(false,true);
+    await expectMode(false);
     assert(!await zone.isVisible());
     assert.equal(new URL(p.url()).hash,'');
     assert.equal(await p.evaluate(()=>scrollY),0);

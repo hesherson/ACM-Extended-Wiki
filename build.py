@@ -2,10 +2,9 @@
 """
 PILLAR guide builder.
 
-WHY THIS EXISTS. Every output page is SELF-CONTAINED: css inlined, no external stylesheet, no framework. That is
-what lets a card survive being emailed, saved to a phone, opened with no signal, and printed. The cost of that is
-duplication, so the duplication is moved to build time: you edit one stylesheet and one layout, run this, and every
-page is rewritten.
+Pages share local, versioned CSS and JavaScript. Ship the complete docs directory
+for offline use. Classic scripts keep search, translations and guides available
+when readers open index.html from disk without a web server.
 
     python3 build.py
 
@@ -17,7 +16,7 @@ ADDING A PAGE: drop a file in src/content/ and add a line to PAGES below. That i
 ADDING AN IMAGE: put it in src/img/ and reference it as img/thing.png. build.py copies
                  src/img into docs/img every build, so docs/ can always be deleted safely.
 """
-import base64, os, re, datetime, json, sys, shutil
+import base64, hashlib, os, re, datetime, json, sys, shutil
 from html import escape
 
 sys.dont_write_bytecode = True   # keep src/ free of __pycache__
@@ -121,20 +120,18 @@ HEAD = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>{title}</title>
 <link rel="canonical" href="{canonical}">
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<style>
-{css}
-</style>
+<link rel="preload" href="{runtime}" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{{if(localStorage.getItem('pillarNight')==='1'){{document.documentElement.className='night';}}}}catch(e){{}}
 {page_entry}
 </script>
+<link rel="stylesheet" href="{css}">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -178,8 +175,12 @@ FOOT = r"""
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script>
-var TERMS={terms};
+<script src="{runtime}"></script>
+</body>
+</html>
+"""
+
+RUNTIME = r"""var TERMS={terms};
 var IDX={index};
 var QUESTIONS={questions};
 (function(){{
@@ -279,6 +280,8 @@ var QUESTIONS={questions};
     side.inert=mobile&&!on;
     var main=document.querySelector('main');
     if(main) main.inert=mobile&&on;
+    var preview=document.getElementById('previewContent');
+    if(preview) preview.inert=mobile&&on;
     var outline=document.getElementById('secbar');
     if(outline) outline.inert=mobile&&on;
     document.body.classList.toggle('nav-open',on);
@@ -309,7 +312,7 @@ var QUESTIONS={questions};
       return;
     }}
     setOpen(true);
-    if(q) setTimeout(function(){{ q.focus(); }},280);
+    if(q) q.focus({{preventScroll:true}});
   }});
   /* Rotating to a wide screen must not leave the body locked from a drawer that no longer exists. */
   var mq=window.matchMedia('(min-width:820px)');
@@ -331,12 +334,7 @@ var QUESTIONS={questions};
   if(mq.addEventListener) mq.addEventListener('change',sync); else if(mq.addListener) mq.addListener(sync);
 }})();
 
-</script>
-<script>
 {reference_js}
-</script>
-</body>
-</html>
 """
 
 
@@ -499,6 +497,16 @@ LANGUAGES = [
 ]
 
 
+def offline_button(compact=False):
+    url = "https://github.com/hesherson/ACM-Extended-Wiki/releases/download/offline/ACM-Extended-Wiki.zip"
+    label = '' if compact else '<span>Download wiki</span><small translate="no">ZIP</small>'
+    return (f'<a class="offline-download" href="{url}" download="ACM-Extended-Wiki.zip" '
+            'aria-label="Download wiki" title="Download wiki">'
+            '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" '
+            'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+            f'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{label}</a>')
+
+
 def masthead(current, outlines):
     """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
@@ -529,6 +537,7 @@ def masthead(current, outlines):
            '        </div>',
            '      </div>',
            '    </details>',
+           offline_button(compact=True),
            '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">',
            '      <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">',
            '        <defs><mask id="theme-eclipse" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">',
@@ -552,7 +561,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
@@ -565,7 +574,7 @@ def build():
     with open(os.path.join(SRC, "language-loader.js"), encoding="utf-8") as script:
         page_entry = script.read().replace("/*LANGUAGES*/{}", versions) + "\n" + page_entry
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "search-history.js", "stats.js", "stats-toggle.js", "code-view.js", "experimental.js")
+                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "search-history.js", "stats.js", "stats-toggle.js", "code-view.js", "experimental.js", "experimental/efast/guide.js", "navigation.js")
                              if os.path.isfile(os.path.join(SRC, name)))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
@@ -697,8 +706,8 @@ def build():
 
     connect_lessons(bodies)
 
-    # PASS 2: write pages. The index is inlined into each page rather than fetched, so a page still
-    # searches when opened from disk with no server behind it.
+    # PASS 2: ship one local script with the full search index. All pages
+    # reference the same URL until the content of the bundle changes.
     with open(os.path.join(SRC, "search_questions.json"), encoding="utf-8-sig") as src:
         questions = json.load(src)
     for question in questions:
@@ -714,8 +723,18 @@ def build():
     ]:
         index.append({"p": "Experimental Zone", "f": "index.html", "a": anchor, "h": heading,
                       "phrases": phrases, "aliases": " ".join(phrases), "t": "Development preview"})
-    idx_json = json.dumps(index, separators=(",", ":"))
-    terms_json = json.dumps(TERMS, separators=(",", ":"))
+    idx_json = json.dumps(index, sort_keys=True, separators=(",", ":"))
+    terms_json = json.dumps(TERMS, sort_keys=True, separators=(",", ":"))
+
+    def shared(filename, content):
+        data = (content.rstrip() + "\n").encode("utf-8")
+        with open(os.path.join(OUT, filename), "wb") as target:
+            target.write(data)
+        return filename + "?v=" + hashlib.sha256(data).hexdigest()[:12]
+
+    style_url = shared("wiki.css", css)
+    runtime_url = shared("wiki.js", RUNTIME.format(terms=terms_json, index=idx_json,
+                                                   questions=questions_json, reference_js=reference_js))
     with open(os.path.join(SRC, "home-questions.json"), encoding="utf-8") as prompts:
         localized = json.load(prompts)
     if set(localized) != {code for code, _, _ in LANGUAGES} or any(len(phrases) != 6 for phrases in localized.values()):
@@ -725,8 +744,18 @@ def build():
     # Resolve old guide bookmarks before paint, including offline and translated URLs.
     with open(os.path.join(SRC, "guide-redirects.json"), encoding="utf-8") as src:
         redirects = json.load(src)
+    bodies["index"] = bodies["index"].replace("<!-- offline-download -->", offline_button())
     bodies["items"] = inventory_actions(bodies)
     outlines = {slug: sidebar_outline(body) for slug, body in bodies.items()}
+    # The preview is a sibling of the reader, independent of the active guide.
+    # No navigation or new document is needed to switch between them offline.
+    with open(os.path.join(SRC, "zone.html"), encoding="utf-8") as fragment:
+        zone = fragment.read()
+    for demo in ("torso", "efast"):
+        with open(os.path.join(SRC, "experimental", demo, "panel.html"), encoding="utf-8") as panel:
+            zone = zone.replace(f"<!-- {demo} -->", illustrate_controls(panel.read()))
+    zone = '<div id="previewContent" role="main" hidden>' + zone + '</div>'
+
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
@@ -742,23 +771,13 @@ def build():
             entry = ("if(location.hash){const moved=" + json.dumps(targets, separators=(",", ":")) +
                      ";const to=moved[location.hash.slice(1)];if(typeof to==='string')"
                      "location.replace(to+location.search+location.hash);}\n" + page_entry)
-        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=css, page_entry=entry, canonical=PUBLIC_URL + fname)
+        page = (HEAD.format(title=f"ACM Extended Wiki | {title}", css=style_url, runtime=runtime_url, page_entry=entry, canonical=PUBLIC_URL + fname)
                 + masthead(slug, outlines) + "\n" + contents(slug, bodies[slug])
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + next_guide(slug, PAGES)
                 + (home_prompts if slug == "index" else "")
-                + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
-        if slug == "index":
-            with open(os.path.join(SRC, "zone.html"), encoding="utf-8") as fragment:
-                zone = fragment.read()
-            for demo in ("torso", "efast"):
-                folder = f"experimental/{demo}"
-                with open(os.path.join(SRC, folder, "panel.html"), encoding="utf-8") as panel:
-                    zone = zone.replace(f"<!-- {demo} -->", illustrate_controls(panel.read()))
-                page = page.replace("</head>", f'<link rel="stylesheet" href="{folder}/guide.css"></head>', 1)
-                if demo == "efast":
-                    page = page.replace("</body>", f'<script src="{folder}/guide.js"></script></body>')
-            page = page.replace('<div class="home-guides">', zone + '<div class="home-guides">', 1)
+                + FOOT.format(version=VERSION, built=built, runtime=runtime_url))
+        page = page.replace("</main>", "</main>" + zone, 1)
         if slug in {"index", "items", "blood"}:
             module = {"index": "home", "items": "items", "blood": "blood-match"}[slug]
             with open(os.path.join(SRC, module + ".css"), encoding="utf-8") as style:

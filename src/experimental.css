@@ -1,5 +1,5 @@
 /* Keep development examples separate from the standard guide and print sheets. */
-#experimental-zone,.zone-tools {display:none}
+#experimental-zone,.zone-tools,#previewContent[hidden] {display:none}
 @media screen {
   :root {
     --tape-yellow:#ffd04c;
@@ -142,6 +142,10 @@
 /* The switch rides the lower edge of the shortcuts as they retract.
    Keep the same space above the switch that Home occupied. */
 @media screen {
+  /* Restoring an already open branch should not replay its growth and
+     let the branch resize observer override the saved scroll position. */
+  .side .library[data-restoring] :is(.guide-jumps,.skill-links),
+  .side .library[data-restoring] .nav-topic::details-content {transition:none}
   .side .shortcuts[hidden] {display:none}
   .side .shortcuts {overflow:clip;grid-auto-rows:max-content}
   .side .zone-link {isolation:isolate;position:relative;overflow:hidden}
@@ -161,8 +165,9 @@
   .side .experiment-list .nav-topic .guide-jumps {margin-inline-start:.3rem}
   .side .experiment-list .nav-topic .guide-jumps a.on {font-weight:600}
   .experimental .side:has(.shortcuts[hidden]) .zone-tools {margin-top:var(--zone-space,0px)}
-  .zone-view .main.page-index>:not(#experimental-zone),
-  .zone-view #mSearch,.zone-view .side .tb-wrap {display:none!important}
+  .zone-view :is(#mainContent,#secbar,#mSearch,#statsToggle,#glpop,.side .tb-wrap) {display:none!important}
+  html.zone-view body .shell>#previewContent {grid-row:1/-1;grid-column:2/-1}
+  body.nav-open #previewContent {pointer-events:none}
   /* Give every preview exactly the area left by the navigation. Only
      instructions taller than that area need an internal scrollbar. */
   html.zone-view,html.zone-view body {height:100dvh;overflow:hidden;overscroll-behavior:none}

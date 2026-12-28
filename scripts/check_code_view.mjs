@@ -18,7 +18,11 @@ async function references() {
     const markup = readFileSync(resolve(docs, file), 'utf8');
     const { github, buttons } = await page.evaluate(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const github = [...doc.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(href => {
+      // The downloadable publication is the only allowed GitHub link.
+      const github = [...doc.querySelectorAll('a[href]')].filter(a =>
+        !(a.matches('.offline-download[download]') && a.getAttribute('href') ===
+          'https://github.com/hesherson/ACM-Extended-Wiki/releases/download/offline/ACM-Extended-Wiki.zip')
+      ).map(a => a.getAttribute('href')).filter(href => {
         try {
           return /(^|\.)(github\.com|githubusercontent\.com)$/i.test(new URL(href, 'https://offline.invalid/').hostname);
         } catch { return false; }

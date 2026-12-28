@@ -81,7 +81,8 @@
   function expandBranch(branch, open) {
     const button = branch.querySelector('button');
     button.setAttribute('aria-expanded', String(open));
-    document.getElementById(button.getAttribute('aria-controls')).inert = !open;
+    // The ordinary tree can be detached during Back from a preview.
+    branch.querySelector('#' + CSS.escape(button.getAttribute('aria-controls'))).inert = !open;
   }
   for (const branch of menu.querySelectorAll('.guide-branch,.skill-branch')) {
     const button = branch.querySelector('button');
@@ -93,6 +94,7 @@
   }
 
   function revealSkill() {
+    if (target()?.closest('#experimental-zone')) return;
     const selected = [...menu.querySelectorAll('.skill-links a[href^="#"]')].find(link => link.hash === location.hash);
     for (const link of menu.querySelectorAll('.skill-links a.on')) link.classList.remove('on');
     if (!selected) return;
@@ -155,7 +157,9 @@
     }
   }
   function layout() {
-    if (desktop.matches) position(menu.querySelector('[aria-current="page"]'), menu);
+    // Measure the sidebar after inactive topics have been folded, without
+    // closing the initial medication list on compact screens.
+    if (desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
     preferences.open = false;
     openList(false);
   }
@@ -210,7 +214,11 @@
       main.querySelector('.glist').append(...items);
       filter();
     });
-    window.addEventListener('hashchange', () => { search.value = ''; filter(); });
+    window.addEventListener('hashchange', () => {
+      if (target()?.closest('#experimental-zone')) return;
+      search.value = '';
+      filter();
+    });
     filter();
     return;
   }
@@ -227,7 +235,7 @@
     else link.removeAttribute('aria-current');
   }
   function navigate(show) {
-    const go = () => show(target());
+    const go = () => { if (!target()?.closest('#experimental-zone')) show(target()); };
     window.addEventListener('hashchange', go);
     document.addEventListener('click', e => {
       const link = e.target.closest('a');
@@ -649,18 +657,17 @@
   const tails = new Map();
   const groups = [...main.querySelectorAll(':scope > .topic-group')];
   main.classList.add('lesson-active');
-  let selected, turnFrame, arrival, departure;
+  let selected, turnFrame, arrival;
   function displayLesson(section, outgoing) {
     selected = section;
     for (const step of sections) step.hidden = step !== section && step !== outgoing;
     for (const group of groups) group.hidden = !group.contains(section) && !group.contains(outgoing);
   }
   function followLocation() {
+    if (target()?.closest('#experimental-zone') && selected) return;
     cancelAnimationFrame(turnFrame);
     turnFrame = 0;
     arrival?.cancel();
-    departure?.cancel();
-    departure = null;
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
@@ -710,23 +717,7 @@
     turnFrame = requestAnimationFrame(scroll);
   }
 
-  // Let the destination load normally, including the offline language choice.
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button || event.metaKey || event.altKey || event.ctrlKey ||
-        event.shiftKey || !motion.matches) return;
-    const link = event.target.closest('a.lesson-next');
-    if (!link || !selected.contains(link) || !selected.animate) return;
-    event.preventDefault();
-    const href = link.href;
-    if (turnFrame || departure) return;
-    departure = selected.animate([{transform:'none',opacity:1},
-      {transform:'translateY(-40svh)',opacity:0}], {duration:260,easing:'ease-in',fill:'forwards',id:'lesson-exit'});
-    departure.onfinish = () => location.assign(href);
-  });
-  window.addEventListener('pagehide', () => {
-    departure?.cancel();
-    departure = null;
-  });
+  // Cross guide links navigate immediately. Within a guide we scroll the current topic away.
   function lessonArrow(link) {
     const arrow = link.dataset.nextSection
       ? '<path d="M5 5l7 7 7-7"/><path d="M5 12l7 7 7-7"/>'
@@ -844,6 +835,7 @@
   }
   function track() {
     frame = 0;
+    if (document.documentElement.classList.contains('zone-view')) return;
     const inset = wide.matches ? 0 : rail.getBoundingClientRect().bottom;
     if (turnFrame) return;
     const local = stops.filter(item => selected.contains(item.heading));

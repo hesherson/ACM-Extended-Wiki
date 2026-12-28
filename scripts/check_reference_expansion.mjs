@@ -183,7 +183,7 @@ try{
  await loadImages('.zeus-screenshot');
  assert(await page.locator('.zeus-screenshot').evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0)));
  await capture(page.locator('.zeus-media-grid'),'review-fridge-guide.png');
- await visit('debug');assert.equal(await page.locator('.sec').count(),15);assert(await page.locator('tbody tr').count()>=195);
+ await visit('debug');assert.equal(await page.locator('main .sec').count(),15);assert(await page.locator('tbody tr').count()>=195);
  await loadImages('img[src="img/debug/debug-menu.png"]');
  assert(await page.locator('img[src="img/debug/debug-menu.png"]').evaluate(image=>image.complete&&image.naturalWidth===1581));
  await revealSection(page.locator('.sec').first());

@@ -10,8 +10,9 @@
   const topics = document.querySelector('.topic-bar');
   const library = document.querySelector('.library');
   const tabs = [...document.querySelectorAll('.zone-tabs a')];
-  const storageKey = 'acmeExperimental';
-  const returnKey = storageKey + '.return';
+  const reader = document.getElementById('mainContent');
+  const preview = document.getElementById('previewContent');
+  const skip = document.querySelector('.skip-link');
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
   const bar = document.createElement('div');
   bar.className = 'topic-bar experiment-bar';
@@ -29,7 +30,7 @@
     group.open = true;
     group.innerHTML = '<summary><span class="topic-label">' + name + '</span></summary>' +
       '<div class="guide-jumps">' + links.map(([id,label]) =>
-        '<a href="index.html#' + id + '">' + label + '</a>').join('') + '</div>';
+        '<a href="#' + id + '">' + label + '</a>').join('') + '</div>';
     experiments.append(group);
   }
   const destinations = [...experiments.querySelectorAll('a')];
@@ -44,19 +45,16 @@
   const selectedId = () => location.hash === '#experimental-zone' ? '#torso-zones' : location.hash;
   const inZone = () => zone && destinations.some(a => a.hash === selectedId());
 
-  // Use a tab-local bookmark only for a return from an experiment. An
-  // ordinary guide link or shared preview must never redirect on its own.
-  let saved;
+  // Store the return point only on the preview's history entry. Opening
+  // an unrelated guide in this or another tab must always open the reader.
+  let saved = history.state?.acmeReader;
+  let reloaded = !!saved;
   function remember() {
     saved = {
-      url:location.href, y:scrollY, top:library.scrollTop, side:side.scrollTop,
+      hash:location.hash, y:scrollY, top:library.scrollTop, side:side.scrollTop,
       groups:[...library.querySelectorAll('details')].map(el => el.open),
       expanded:[...library.querySelectorAll('button[aria-expanded=true]')].map(el => el.getAttribute('aria-controls'))
     };
-    try { sessionStorage.setItem(returnKey,JSON.stringify(saved)); } catch {}
-  }
-  function bookmark() {
-    try { return saved || JSON.parse(sessionStorage.getItem(returnKey)); } catch { return null; }
   }
   function restore(state, defer=false) {
     if (!state) return;
@@ -134,21 +132,31 @@
     }
   }
 
-  function active(on, animate=false, state=null) {
+  function active(on, animate=false) {
+    // Switch both reading surfaces in one task, before the sidebar wipe.
+    // Keep live forms, tour positions and translated nodes for the return.
+    if (animate && document.body.classList.contains('nav-open')) {
+      document.getElementById('navBtn').click();
+    }
+    reader.hidden = on;
+    preview.classList.toggle('main',on);
+    preview.classList.toggle('page-index',on);
+    preview.hidden = !on;
+    root.classList.toggle('zone-view',on);
     root.classList.toggle('experimental',on);
+    root.classList.toggle('scan-view',on && location.hash === '#efast');
+    root.classList.toggle('scan-help',on && location.hash === '#efast-controls');
+    skip.setAttribute('href',on ? '#experimental-zone' : '#mainContent');
     toggle.setAttribute('aria-pressed',String(on));
-    try {
-      if (on) localStorage.setItem(storageKey,'1');
-      else localStorage.removeItem(storageKey);
-    } catch {}
-    return switchTree(on,animate,state);
+    if (on) {
+      window.scrollTo({top:0,behavior:'instant'});
+      document.getElementById('glpop').hidden = true;
+    }
+    return switchTree(on,animate && !side.inert,on ? null : saved);
   }
   function show() {
-    root.classList.toggle('zone-view',!!inZone());
-    root.classList.toggle('scan-view',!!zone && location.hash === '#efast');
-    root.classList.toggle('scan-help',!!zone && location.hash === '#efast-controls');
-    if (!inZone()) return;
-    if (!root.classList.contains('experimental')) active(true);
+    root.classList.toggle('scan-view',location.hash === '#efast');
+    root.classList.toggle('scan-help',location.hash === '#efast-controls');
     const id = selectedId();
     const target = document.getElementById(id.slice(1));
     const panel = target.closest('#experimental-zone > section');
@@ -166,82 +174,63 @@
       } else link.removeAttribute('aria-current');
     }
     fitExperiments();
+    if (tabs.some(tab => tab.hash === id)) preview.scrollTop = 0;
+    else target.scrollIntoView({block:'start',behavior:'instant'});
+  }
+
+  function leave(replace) {
+    const origin = saved;
+    const previous = location.href;
+    if (replace) {
+      const {acmeReader, ...state} = history.state || {};
+      history.replaceState(state,'',location.pathname + location.search + (origin?.hash || ''));
+    }
+    active(false,true);
+    saved = null;
+    // A reload initialized the hidden guide at its first topic. Reopen the
+    // saved anchor using its normal lesson, medication or inventory handler.
+    if (reloaded && origin?.hash) {
+      window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL:previous,newURL:location.href}));
+    }
+    reloaded = false;
+    const y = origin?.y || 0;
+    window.scrollTo({top:y,behavior:'instant'});
     requestAnimationFrame(() => {
-      if (!inZone()) return;
-      const focus = tabs.some(tab => tab.hash === id) ? zone : target;
-      focus.scrollIntoView({block:'start',behavior:'instant'});
+      if (!inZone() && Math.abs(scrollY-y)>1) window.scrollTo({top:y,behavior:'instant'});
     });
   }
-  async function leave() {
-    const preview = inZone();
-    const state = bookmark();
-    const source = state && new URL(state.url);
-    const samePage = source?.pathname === location.pathname;
-    const returning = preview && source && !samePage &&
-      new URL('.',source).href === new URL('.',location.href).href &&
-      /^[\w-]+\.html$/.test(source.pathname.split('/').pop());
-    root.classList.remove('zone-view','scan-view','scan-help');
-    const done = active(false,true,samePage ? state : null);
-    if (preview) {
-      history.replaceState(history.state,'',samePage ? source.href : location.pathname + location.search);
-      window.scrollTo({top:samePage ? state.y : 0,behavior:'instant'});
-    }
-    if (returning) {
-      await done;
-      if (root.classList.contains('experimental')) return;
-      try { sessionStorage.setItem(returnKey,JSON.stringify({...state,restore:true})); } catch {}
-      location.replace(source.href);
-    } else {
-      saved = null;
-      try { sessionStorage.removeItem(returnKey); } catch {}
-    }
-  }
+  skip.addEventListener('click',event => {
+    if (!inZone()) return;
+    event.preventDefault();
+    zone.focus({preventScroll:true});
+  });
   toggle.addEventListener('click', () => {
-    if (root.classList.contains('experimental')) return leave();
+    if (inZone()) return leave(true);
     remember();
+    history.pushState({...history.state,acmeReader:saved},'','#experimental-zone');
     active(true,true);
-    if (zone) {
-      history.pushState(history.state,'','#experimental-zone');
-      show();
-    }
+    show();
   });
   for (const link of [...tabs,...destinations]) link.addEventListener('click',event => {
-    if (!zone || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button) return;
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button) return;
     event.preventDefault();
     if (link.hash !== location.hash) history.pushState(history.state,'',link.hash);
     show();
   });
-  window.addEventListener('hashchange',show);
-  window.addEventListener('pageshow', event => {
-    if (!event.persisted) return;
-    if (inZone()) show();
-    else {
-      try { active(localStorage.getItem(storageKey) === '1'); } catch {}
+  // Only the visible surface should react when moving through experiment
+  // history. In particular, an ultrasound tab is not a new guide lesson.
+  window.addEventListener('hashchange',event => {
+    if (inZone()) {
+      event.stopImmediatePropagation();
+      saved = history.state?.acmeReader || saved;
+      if (preview.hidden) active(true,true);
+      show();
+    } else if (!preview.hidden) {
+      if (!reloaded && saved?.hash === location.hash) event.stopImmediatePropagation();
+      leave(false);
     }
-  });
+  },true);
   root.classList.add('zone-ready');
-  const on = root.classList.contains('experimental');
-  active(on);
-  const previous = bookmark();
-  if (!on && previous?.restore && previous.url === location.href) {
-    try { sessionStorage.removeItem(returnKey); } catch {}
-    window.addEventListener('load',async () => {
-      await window.WikiLanguage?.ready;
-      await document.fonts.ready;
-      // The initial anchor handler runs on the first frame. Restore the
-      // exact point within the skill once that handler has positioned it.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (location.href !== previous.url) return;
-        restore(previous);
-        window.scrollTo({top:previous.y,behavior:'instant'});
-      }));
-    },{once:true});
-  }
-  if (zone) {
-    if (inZone()) show();
-    else {
-      tabs[0].setAttribute('aria-current','true');
-      zone.querySelector('section:last-child').hidden = true;
-    }
-  }
+  active(inZone());
+  if (inZone()) show();
 })();

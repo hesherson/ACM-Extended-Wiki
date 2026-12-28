@@ -83,3 +83,29 @@
   html:not(:lang(en)) .side .shortcuts a {font-size:.87rem;gap:.35rem}
   html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Keep the same three controls within one thumb's reach in the phone drawer. */
+@media screen {
+  html:not(.local-copy):not(.zone-view) .side .sidebar-tools {
+    grid-template-columns:minmax(0,1fr) 44px 44px;gap:0;
+  }
+  .side .sidebar-tools #wiki-language {padding-inline:.42rem .1rem;gap:.42rem}
+  .side .sidebar-tools [data-language-current] {font-family:var(--label-face);font-size:1rem}
+  .shell a.offline-download {
+    display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+    min-height:44px;min-width:44px;color:var(--label);text-decoration:none;
+    font:500 .94rem/1.3 Roboto,sans-serif;cursor:pointer
+  }
+  .shell a.offline-download:is(:hover,:focus-visible) {background:var(--raised-bg);color:var(--link-ink)}
+  .shell a.offline-download:is(:hover,:focus-visible) svg {color:inherit}
+  .main.page-index .start-page a.offline-download[href] {
+    margin-top:.85rem;padding:.55rem .9rem;color:var(--link-ink);border:1px solid var(--rule-2);
+    background:var(--panel-bg);text-decoration:none;line-height:1.25
+  }
+  .main.page-index .start-page a.offline-download[href]:is(:hover,:focus-visible) {
+    background:var(--active-bg);border-color:var(--link-ink)
+  }
+  .start-page a.offline-download small {font:600 .84rem var(--label-face);letter-spacing:.05em;color:var(--muted)}
+  .local-copy a.offline-download,.zone-view a.offline-download {display:none}
+}
+@media print {a.offline-download {display:none}}

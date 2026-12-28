@@ -15,7 +15,7 @@ try {
     page.on('pageerror', err => errors.push(err.message));
     // Inspect the page after the static cards arrive, before the directory code executes.
     const html = readFileSync(resolve(docs, 'medications.html'),'utf8').replaceAll('\r\n','\n');
-    const marker = '<script>\nvar TERMS=';
+    const marker = '<script src="wiki.js?v=';
     assert(html.includes(marker));
     const probe = '<script>window.beforeSetup = getComputedStyle(document.querySelector(".shell")).opacity;</script>';
     const source = html.replace(marker, probe+marker);
@@ -26,6 +26,7 @@ try {
         await new Promise(resolve=>setTimeout(resolve,100));
         return route.fulfill({path:resolve(docs,name)});
       }
+      if(name==='wiki.css' || name==='wiki.js') return route.fulfill({path:resolve(docs,name)});
       return route.abort();
     });
     await page.addInitScript(() => {

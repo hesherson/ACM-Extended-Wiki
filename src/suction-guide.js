@@ -11,16 +11,19 @@
     const toggle = demo.querySelector('[data-suction-toggle]');
     if (!path || !trace || !tip || !phase || !toggle) return;
 
-    const length = path.getTotalLength();
+    let length;
     let elapsed = 0;
     let previousTime = 0;
     let frame = 0;
     let visible = !('IntersectionObserver' in window);
     let paused = false;
     const cycle = 6500;
-    trace.style.strokeDasharray = String(length);
 
     function draw(progress, opacity = 1) {
+      if (length == null) {
+        length = path.getTotalLength();
+        trace.style.strokeDasharray = String(length);
+      }
       const point = path.getPointAtLength(length * progress);
       trace.style.strokeDashoffset = String(length * (1 - progress));
       trace.style.opacity = String(opacity);
@@ -78,7 +81,7 @@
       toggle.hidden = reducedMotion.matches;
       toggle.textContent = paused ? 'Play sweep' : 'Pause sweep';
       toggle.setAttribute('aria-pressed', String(paused));
-      render();
+      if (visible) render();
       if (shouldRun()) frame = window.requestAnimationFrame(tick);
     }
 
