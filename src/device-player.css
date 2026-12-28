@@ -79,3 +79,10 @@
   .tp-guide .tp-tabs button {min-height:38px}
   .tp-guide .tp-next button {min-height:44px}
 }
+
+/* A detour keeps a single return control in the normal playback row. */
+.tp-guide .tp-next:has([data-resume]) [data-step] {display:none}
+.tp-guide .tp-next .tour-play[data-resume] {grid-column:1/-1}
+.tp-guide .tour-play[data-resume]::after {
+  content:attr(data-resume);font-variant-numeric:tabular-nums;opacity:.8;margin-inline-start:.4rem
+}

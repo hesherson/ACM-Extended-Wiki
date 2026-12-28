@@ -3,6 +3,11 @@
 (() => {
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  // Set the palette before the first paint, including shared preview links.
+  const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast)$/.test(location.hash);
+  let zone = zoneLink;
+  try { zone ||= localStorage.getItem('acmeExperimental') === '1'; } catch {}
+  root.classList.toggle('experimental', zone);
   let fade;
   function reveal(el) {
     if (!el || !motion.matches || !el.animate) return;

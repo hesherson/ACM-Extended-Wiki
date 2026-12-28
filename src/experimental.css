@@ -1,0 +1,114 @@
+/* Keep development examples separate from the standard guide and print sheets. */
+#experimental-zone,.zone-tools,#exitZone {display:none}
+@media screen {
+  :root {
+    --tape-yellow:#ffd04c;
+    --tape:repeating-linear-gradient(-55deg,#121311 0 10px,var(--tape-yellow) 10px 20px);
+  }
+  html.night {--tape-yellow:#cd8b38}
+  html.experimental:not(.night) {
+    --page-bg:#171817;
+    --panel-bg:#20211f;
+    --card-bg:#252623;
+    --raised-bg:#30312c;
+    --heading:#f5f4ef;
+    --text:#dadad3;
+    --muted:#b3b4a9;
+    --label:#c4c7b9;
+    --accent-rgb:255,205,69;
+    --link-ink:#ffdb75;
+    --rule:rgba(224,221,205,.15);
+    --rule-2:#525348;
+    --control-edge:#818272;
+    --fill-rgb:230,227,210;
+    --scrim-rgb:10,10,9;
+  }
+  html.experimental.night {--accent-rgb:211,128,57;--link-ink:#df8b4a}
+  html.experimental::before,html.experimental::after {
+    content:"";position:fixed;inset:0 0 auto;height:7px;background:var(--tape);
+    pointer-events:none;z-index:1200
+  }
+  html.experimental::after {inset:auto 0 0;height:5px}
+  .side .shortcuts {border-bottom:none;padding-bottom:.4rem}
+  html.zone-ready .side .zone-tools {
+    display:flex;gap:.3rem;flex:none;min-width:0;align-items:stretch
+  }
+  .side .zone-link[href],#exitZone,.zone-close {
+    background:#151612;border:1px solid var(--tape-yellow);color:var(--tape-yellow);
+    font:800 1rem/1.08 var(--title-face);text-transform:uppercase;text-decoration:none;
+    cursor:pointer;justify-content:center;align-items:center;min-height:2.45rem;
+    transition:background-color .15s,color .15s
+  }
+  .side .zone-link[href] {
+    display:flex;flex:1;min-width:0;gap:.3rem;padding:0;font-size:.92rem;letter-spacing:.01em;text-align:center;
+  }
+  .side .zone-link span {padding-block:.42rem;flex:1;overflow-wrap:anywhere}
+  .side .zone-link::before,.side .zone-link::after {
+    content:"";align-self:stretch;flex:0 0 1.45rem;background:var(--tape)
+  }
+  .experimental .side .zone-link::after {content:none}
+  .experimental .side .zone-link[href],.side .zone-link[href]:is(:hover,:focus-visible),
+  #exitZone:hover,.zone-close:hover {background-color:var(--tape-yellow);color:#131410;text-decoration:none}
+  .experimental #exitZone,.zone-close {display:flex;flex:0 0 2.55rem;padding:0}
+  .experimental .side .zone-link[href]:hover {background-color:#ffe497}
+  .experimental #experimental-zone {
+    display:block;position:relative;max-width:65rem;min-height:calc(100svh - 2rem);
+    margin:0 auto 3rem;padding:clamp(1.3rem,4vh,2.7rem) 0 2rem;
+    scroll-margin:0;isolation:isolate;outline:none
+  }
+  #experimental-zone::before {
+    position:absolute;content:"";inset:0;pointer-events:none;z-index:-1;
+    background-image:linear-gradient(to right,var(--rule) 1px,transparent 1px),
+      linear-gradient(to bottom,var(--rule) 1px,transparent 1px);
+    background-size:34px 34px;opacity:.47;mask-image:radial-gradient(ellipse 74% 52% at 78% 0%,#000,transparent)
+  }
+  .zone-mast>div {min-width:0;overflow-wrap:anywhere}
+  .zone-mast {display:flex;gap:clamp(.7rem,1.6vw,1.15rem);align-items:center}
+  #experimental-zone .zone-mast h2 {
+    margin:0;padding:0;border:0;font:800 clamp(1.8rem,3.65vw,3.2rem)/1 var(--title-face);
+    letter-spacing:-.015em;text-transform:uppercase;color:var(--heading)
+  }
+  #experimental-zone .zone-mast p {
+    font:650 .97rem/1.2 var(--label-face);color:var(--accent);
+    text-transform:uppercase;letter-spacing:.11em;margin:.35rem 0 0
+  }
+  .zone-warning {color:var(--tape-yellow);flex:none}
+  .zone-close {margin-inline-start:auto;border-color:var(--control-edge);background:var(--panel-bg);color:var(--text)}
+  #experimental-zone .zone-tabs {
+    display:flex;gap:.42rem;margin:clamp(1rem,3vh,1.8rem) 0 1.1rem;
+  }
+  #experimental-zone .zone-tabs a {
+    display:flex;justify-content:center;align-items:center;gap:.58rem;
+    padding:.65rem 1.45rem;min-height:44px;min-width:9.25rem;
+    font:650 1.12rem/1.2 Roboto,sans-serif;color:var(--text);text-decoration:none;
+    background:var(--raised-bg);border:1px solid transparent
+  }
+  .zone-tabs a svg {flex:none}
+  #experimental-zone .zone-tabs a:hover {border-color:var(--accent);color:var(--accent)}
+  #experimental-zone .zone-tabs a[aria-current=true] {background:var(--tape-yellow);color:#151610}
+  #experimental-zone>.sec {padding:0;margin:0;border:0;scroll-margin:0}
+  #experimental-zone>.sec[hidden] {display:none}
+  #experimental-zone>.sec>.sec-head {position:absolute;inset:0 auto auto 0;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #experimental-zone>.sec>.sec-head h2 {margin:0;padding:0;scroll-margin:0}
+  #experimental-zone>.sec p {max-width:none}
+  html:lang(ar) #experimental-zone {direction:rtl;text-align:start}
+  html:lang(ar) :is(.zone-tools .zone-link span,#experimental-zone .zone-mast h2) {font-family:inherit;line-height:1.28}
+}
+@media screen and (min-width:820px) and (max-height:660px) {
+  .side .shortcuts {grid-template-columns:1fr 1fr;margin-top:.35rem}
+  .side .shortcuts a {padding:.36rem;font-size:.9rem}
+  .side .shortcuts svg {display:none}
+}
+@media screen and (max-width:819px) {
+  .side .zone-tools {order:1}
+  .side .zone-link[href],#exitZone,.zone-close {min-height:44px}
+  .experimental #experimental-zone {scroll-margin-top:58px;min-height:calc(100svh - 58px)}
+  #experimental-zone>.sec>.sec-head h2 {scroll-margin-top:58px}
+  html.experimental::before,html.experimental::after {height:5px}
+}
+@media screen and (max-width:600px) {
+  .zone-warning {width:34px;height:34px}
+  #experimental-zone .zone-mast h2 {font-size:clamp(1.24rem,5.7vw,1.75rem)}
+  #experimental-zone .zone-mast p {font-size:.84rem;letter-spacing:.065em}
+  #experimental-zone .zone-tabs a {padding:.5rem;flex:1;min-width:0;font-size:1rem;gap:.4rem}
+}

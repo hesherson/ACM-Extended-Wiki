@@ -15,8 +15,12 @@ def write_languages(output, languages):
         return json.loads(p.read_text(encoding='utf-8'))
 
     ui = {}
-    for name in ('navigation', 'interface', 'medication-cards', 'cpr', 'pressure', 'procedure-facts', 'device-player', 'step-lists'):
-        for key, translations in read(here / (name + '.json')).items():
+    labels = ('navigation', 'interface', 'medication-cards', 'cpr', 'pressure', 'procedure-facts',
+              'device-player', 'step-lists', 'zone')
+    files = [here / (label + '.json') for label in labels]
+    files.extend(sorted((here.parent / 'experimental').glob('*/labels.json')))
+    for name in files:
+        for key, translations in read(name).items():
             if len(translations) != len(codes) or not all(isinstance(v, str) and v.strip() for v in translations):
                 raise ValueError(f"{name}: missing language for {key}")
             if key in ui and ui[key] != translations:

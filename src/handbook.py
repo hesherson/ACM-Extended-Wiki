@@ -122,6 +122,11 @@ def library(current, pages, outlines):
                       ''.join(map(link, items)) + '</div></details>')
     return ('<nav class="shortcuts" aria-label="Reference">' +
             ''.join(link(k, v) for k, v in SHORTCUTS.items()) + '</nav>'
+            '<div class="zone-tools"><a class="zone-link" href="index.html#experimental-zone">'
+            '<span>Experimental Zone</span></a>'
+            '<button type="button" id="exitZone" aria-label="Exit Experimental Zone" title="Exit Experimental Zone">'
+            '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" '
+            'aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>'
             '<nav class="nav library" aria-label="All guides">' + ''.join(groups) + '</nav>')
 
 

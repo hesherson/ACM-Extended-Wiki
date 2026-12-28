@@ -80,29 +80,54 @@
   button.type = 'button';
   button.className = 'tour-play';
   find('[data-step="1"]').before(button);
-  let timer, playing = false;
+  const controls = find('.tp-next');
+  let timer, deadline, remaining, bookmark, playing = false;
   function render() {
     button.textContent = window.WikiLanguage?.text(playing ? 'Pause' : 'Play') || (playing ? 'Pause' : 'Play');
     box.dataset.playing = String(playing);
+    controls.hidden = box.dataset.guided === 'false' && bookmark == null;
+    if (bookmark != null && box.dataset.guided === 'false') {
+      button.dataset.resume = (Math.max(0,bookmark) + 1) + ' / ' + select.length;
+    } else delete button.dataset.resume;
   }
   function pause() {
     if (!playing) return;
     playing = false;
     clearTimeout(timer);
+    if (deadline != null) remaining = Math.max(0,deadline - performance.now());
+    deadline = null;
     box.wikiTour?.cancelStart?.();
     render();
   }
+  function discard() {
+    pause();
+    bookmark = remaining = null;
+    render();
+  }
+  function interrupt() {
+    if (box.dataset.guided !== 'true' || !box.wikiTour) return;
+    if (box.dataset.power !== 'on' && !playing) return;
+    // Save once, before an exploratory edit, power change or circuit swap
+    // can replace the device's current screen. Keep the first action intact.
+    bookmark = select.selectedIndex;
+    pause();
+    box.wikiTour.explore();
+  }
+  box.wikiPlayer = {interrupt,render};
   function schedule() {
     if (!playing) return;
-    if (find('.tp-next').hidden || document.hidden) return pause();
-    // Device startup and each menu change acknowledge readiness separately.
+    if (controls.hidden || document.hidden) return pause();
+    // Start the reading clock only when the saved screen has been rebuilt.
     if (box.dataset.power === 'starting' || box.dataset.pending === 'true') {
       timer = setTimeout(schedule, 100);
       return;
     }
     if (box.dataset.power === 'off') return pause();
-    const duration = Math.min(12000, Math.max(5000, 1600 + find('.tp-note').textContent.length * 49));
+    const duration = remaining ?? Math.min(12000, Math.max(5000, 1600 + find('.tp-note').textContent.length * 49));
+    remaining = null;
+    deadline = performance.now() + duration;
     timer = setTimeout(() => {
+      deadline = null;
       if (box.dataset.pending !== 'true' && !box.wikiTour.advance()) return pause();
       schedule();
     }, duration);
@@ -110,33 +135,35 @@
   button.onclick = () => {
     if (playing) return pause();
     if (!box.wikiTour) return;
+    const saved = bookmark;
+    bookmark = null;
     playing = true;
+    if (saved != null) box.wikiTour.resume(saved);
     render();
     if (box.dataset.power === 'off' || (box.dataset.power === 'starting' && box.dataset.device === 'pro')) box.wikiTour.advance();
-    else if (box.dataset.power === 'on' && select.selectedIndex === select.length - 1) {
+    else if (saved == null && remaining == null && box.dataset.power === 'on' && select.selectedIndex === select.length - 1) {
       select.selectedIndex = 0;
-      // Use the same jump without treating replay as a manual interruption.
       select.onchange();
       if (box.dataset.power === 'off') box.wikiTour.advance();
     }
     schedule();
   };
   render();
+  // Deliberate navigation replaces the bookmark. Volume, mute, hover and
+  // fullscreen leave playback alone.
   function manual(event) {
-    if (!event.target.closest('.tour-play,.device-volume,.tp-zoom') &&
-        event.target.closest('button,select,input,[data-vw]')) pause();
+    const el = event.target;
+    if (el.closest('.tour-play,.device-volume,.tp-zoom')) return;
+    if (el.closest('[data-mode="explore"]')) {
+      if (playing || remaining != null) interrupt();
+    } else if (el.closest('[data-step],[data-unit],.tp-reset,[data-mode="tour"]')) {
+      // Hiding the resume controls on pointerdown moves Reset out from under the pointer.
+      if (event.type === 'click') discard();
+    } else if (event.type === 'change' && el === select) discard();
+    else if (el === select) pause();
+    else if (el.closest('.tp-device button,.tp-device input,.tp-device select,[data-vw],[data-view-btn],.vw-flip')) interrupt();
   }
-  for (const type of ['pointerdown','click','change']) box.addEventListener(type, manual, true);
-  box.addEventListener('wheel', event => {
-    if (event.target.closest('.vw-stage')) pause();
-  }, {passive:true,capture:true});
-  box.addEventListener('keydown', event => {
-    if (event.target.closest('.device-volume,select,input')) return;
-    if (event.key === 'f' || event.key === 'F' || event.key === 'ArrowUp' || event.key === 'ArrowDown') pause();
-  },true);
-  new MutationObserver(() => {
-    if (find('.tp-next').hidden) pause();
-  }).observe(find('.tp-next'), {attributes:true,attributeFilter:['hidden']});
+  for (const type of ['pointerdown','click','input','change']) box.addEventListener(type,manual,true);
   window.addEventListener('wiki-language-change', () => { adjust(); render(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('pagehide', () => {pause();stop();});

@@ -52,7 +52,7 @@
     try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
     if (!id) return;
     var target = document.getElementById(id);
-    if (!target) return;
+    if (!target || target.closest('#experimental-zone')) return;
     // A fragment change can already have positioned an open section. Avoid
     // repeating that scroll on the next frame after the reader has moved.
     var requested = location.hash;

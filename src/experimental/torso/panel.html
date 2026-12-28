@@ -1,0 +1,59 @@
+<div class="tz-guide" data-region="chest" data-no-glossary>
+  <p class="tz-intro">Open the medical menu with <kbd>H</kbd>. Select a region to filter wound sites and actions.</p>
+  <div class="tz-preview">
+    <div class="tz-map">
+      <svg viewBox="144 20 224 276" aria-hidden="true" class="tz-figure" focusable="false">
+        <defs>
+          <mask id="tz-chest-mask" maskUnits="userSpaceOnUse" x="192" y="64" width="128" height="256">
+            <image href="experimental/torso/region_chest_ca.png" x="192" y="64" width="128" height="256"/>
+          </mask>
+          <mask id="tz-abdomen-mask" maskUnits="userSpaceOnUse" x="192" y="64" width="128" height="256">
+            <image href="experimental/torso/region_abdomen_ca.png" x="192" y="64" width="128" height="256"/>
+          </mask>
+        </defs>
+        <image href="experimental/torso/ace_body.png" width="512" height="512"/>
+        <rect width="512" height="512" fill="#ff0000" mask="url(#tz-chest-mask)"/>
+        <rect width="512" height="512" fill="#ffb83d" mask="url(#tz-abdomen-mask)"/>
+        <image href="experimental/torso/region_cut_s_ca.png" x="192" y="64" width="128" height="256" opacity=".45"/>
+        <image class="tz-outline tz-chest" href="experimental/torso/region_chest_s_ca.png" x="192" y="64" width="128" height="256"/>
+        <image class="tz-outline tz-abdomen" href="experimental/torso/region_abdomen_s_ca.png" x="192" y="64" width="128" height="256"/>
+        <g class="tz-line tz-chest"><path d="M236 124H368"/><circle cx="236" cy="124" r="3.8"/></g>
+        <g class="tz-line tz-abdomen"><path d="M278 212H368"/><circle cx="278" cy="212" r="3.8"/></g>
+        <path data-hit="chest"/>
+        <path data-hit="abdomen"/>
+      </svg>
+      <button type="button" class="tz-label tz-chest" aria-controls="tz-chest-example" aria-pressed="true" data-zone="chest">Chest</button>
+      <button type="button" class="tz-label tz-abdomen" aria-controls="tz-abdomen-example" aria-pressed="false" data-zone="abdomen">Abdomen and groin</button>
+    </div>
+    <div class="tz-cases">
+      <div id="tz-chest-example" class="tz-case">
+        <span class="tz-site" translate="no" lang="en" dir="ltr">Wound site: Right upper chest</span>
+        <p>Air is trapped on the casualty’s right, shown on your left.</p>
+        <div class="tz-actions" dir="ltr">
+          <button type="button" data-ncd="right" aria-pressed="false"><span class="game-action" data-no-glossary>Perform NCD (Right Chest)</span></button>
+          <button type="button" data-ncd="left" aria-pressed="false"><span class="game-action" data-no-glossary>Perform NCD (Left Chest)</span></button>
+        </div>
+        <div class="tz-result" role="status">
+          <span data-result="start">Under Breathing, choose a side for needle decompression.</span>
+          <span data-result="right" hidden>The needle lets air escape from the right side of the chest.</span>
+          <span data-result="left" hidden>The needle punctures the left side. Air stays trapped on the right.</span>
+        </div>
+      </div>
+      <div id="tz-abdomen-example" class="tz-case" hidden>
+        <span class="tz-site" translate="no" lang="en" dir="ltr">Wound site: Left lower abdomen</span>
+        <p>Select the lower torso for Zone 3. To apply the AAJT-S to one groin, select that leg.</p>
+        <div class="tz-actions" dir="ltr">
+          <button type="button" data-aajt="off">
+            <span class="game-action" data-no-glossary>Apply AAJT-S (Zone 3 REBOA)</span>
+            <span class="game-action" data-no-glossary hidden>Remove AAJT-S (Zone 3 REBOA)</span>
+          </button>
+        </div>
+        <div class="tz-result" role="status">
+          <span data-result="start">In Zone 3, the AAJT-S blocks blood flow to both legs.</span>
+          <span data-result="on" hidden>With the AAJT-S in place, neither leg has a detectable pulse.</span>
+          <span data-result="off" hidden>Blood can flow again in each leg unless another tourniquet still blocks it.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

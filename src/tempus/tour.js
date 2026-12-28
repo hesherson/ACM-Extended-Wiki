@@ -270,7 +270,7 @@
     index.disabled = !ready;
     box.dataset.guided = String(guided);
     for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', (b.dataset.mode === 'tour') === guided);
-    $('.tp-next').hidden = !guided;
+    box.wikiPlayer.render();
     if (phase !== 'on') return startup();
     index.value = pos;
     $('[data-step="-1"]').disabled = !pos;
@@ -298,6 +298,7 @@
     endHold();
     cancelStart();
     stopAudio();
+    guided = true;
     ++serial;
     phase = 'off'; lsPower = lsLCD = admission = null;
     box.dataset.device = device = name;
@@ -444,7 +445,7 @@
   window.addEventListener('resize',outside);
   function preview(m) {
     if (m.pointer && !m.hw && lastOutside > m.entered) return;
-    if (box.dataset.pending === 'true' || phase !== 'on' || hold) return;
+    if (box.dataset.playing === 'true' || box.dataset.pending === 'true' || phase !== 'on' || hold) return;
     if (!saved) saved = {anchor,hardware,title:head.textContent, note:note.textContent, count:$('.tp-count').textContent};
     saved.source = m.hw ? 'keys' : 'screen';
     saved.pointer = m.pointer;
@@ -471,7 +472,7 @@
         draw();
       }
     }
-    if (m.type === 'manual' && box.dataset.playing === 'true') $('.tour-play').click();
+    if (m.type === 'manual') box.wikiPlayer.interrupt();
     if (m.type === 'powerKey' && device === 'ls') m.pressed ? startHold() : release();
     if (m.type === 'sound') cue(m.name,m.gain);
     if (m.type === 'admit' && isStarting()) {
@@ -519,6 +520,11 @@
     lesson();
   }
   box.wikiTour = {
+    explore() { guided = false; lesson(); },
+    resume(saved) {
+      if (saved >= 0 || phase === 'on') jump(Math.max(0,saved));
+      else { guided = true; lesson(); }
+    },
     advance() {
       if (!ready || box.dataset.pending === 'true') return true;
       if (phase === 'off') startHold(true, true);

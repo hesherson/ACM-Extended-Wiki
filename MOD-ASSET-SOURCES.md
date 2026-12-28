@@ -226,3 +226,7 @@ Geometry was checked against the same revision's `SyringeDraw_Dialog.hpp`, `Syri
 ## Ventway Sparrow
 
 The Ventway tour uses the [B455 panel textures](https://github.com/hesherson/ACM-Extended/tree/33f73f1a6118d9eedab187add803bf29eb6632b2/addons/acm_extended/ui/vent) for the housing, dial and screen icons. The oxygen icon comes from the breathing addon. The original PAA textures were decoded with ImageToPAA and stored as lossless WebP with transparency. The existing in game screenshot remains in the setup instructions. Values in the interactive panel are illustrative.
+
+## Experimental Zone
+
+The previews use [development revision 99fc0e03](https://github.com/hesherson/ACM-Extended/tree/99fc0e0374b8fbb1d4fe9ceba0854c1f646d0f7b). The [torso texture notes](src/experimental/torso/SOURCES.md) describe the source artwork and license. The [ultrasound renderer](https://github.com/hesherson/ACM-Extended/blob/99fc0e0374b8fbb1d4fe9ceba0854c1f646d0f7b/tools/efast/web/usrender.js) runs locally with simulated cases and fixed probe positions. The wiki supplies the controls and explanations.

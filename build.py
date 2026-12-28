@@ -542,7 +542,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # Keep local and published titles identical, including offline file:// previews.
     with open(os.path.join(SRC, "fonts", "roboto.woff2"), "rb") as font:
@@ -555,7 +555,7 @@ def build():
     with open(os.path.join(SRC, "language-loader.js"), encoding="utf-8") as script:
         page_entry = script.read().replace("/*LANGUAGES*/{}", versions) + "\n" + page_entry
     reference_js = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "search-history.js", "stats.js", "stats-toggle.js", "code-view.js")
+                             for name in ("reference.js", "slideshow.js", "chart-readouts.js", "suction-guide.js", "capnography.js", "rhythm-waveforms.js", "chest-seal.js", "languages.js", "infusion-guide.js", "infusion-explorer.js", "mixture-guide.js", "print-reference.js", "screens.js", "menu-photos.js", "language-search.js", "matching.js", "handbook.js", "search.js", "search-history.js", "stats.js", "stats-toggle.js", "code-view.js", "experimental.js")
                              if os.path.isfile(os.path.join(SRC, name)))
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
@@ -585,6 +585,8 @@ def build():
         open(os.path.join(instrument_out, name), "w", encoding="utf-8").write(screen)
 
 
+    shutil.copytree(os.path.join(SRC, "experimental"), os.path.join(OUT, "experimental"),
+                    dirs_exist_ok=True, ignore=shutil.ignore_patterns("panel.html", "labels.json", "*.md"))
     shutil.copytree(os.path.join(SRC, "ventway"), os.path.join(OUT, "ventway"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("panel.html"))
 
     # IMAGES. src/img is the source of truth and docs/img is a copy, rebuilt from it every time.
@@ -686,6 +688,12 @@ def build():
             raise ValueError(f"Missing answer for {question['ask']}: {question['href']}")
     questions_json = json.dumps(questions, separators=(",", ":")).replace("<", r"\u003c")
     option_images = set()
+    for anchor, heading, phrases in [
+        ("torso-zones", "Torso zones", ["torso zones", "torso zone", "chest and abdomen", "experimental zone"]),
+        ("efast", "eFAST", ["efast", "e fast", "ultrasound", "efast scan", "experimental ultrasound"]),
+    ]:
+        index.append({"p": "Experimental Zone", "f": "index.html", "a": anchor, "h": heading,
+                      "phrases": phrases, "aliases": " ".join(phrases), "t": "Development preview"})
     idx_json = json.dumps(index, separators=(",", ":"))
     terms_json = json.dumps(TERMS, separators=(",", ":"))
     with open(os.path.join(SRC, "home-questions.json"), encoding="utf-8") as prompts:
@@ -703,6 +711,16 @@ def build():
                 + f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' + bodies[slug]
                 + (home_prompts if slug == "index" else "")
                 + FOOT.format(version=VERSION, built=built, terms=terms_json, index=idx_json, questions=questions_json, reference_js=reference_js))
+        if slug == "index":
+            with open(os.path.join(SRC, "zone.html"), encoding="utf-8") as fragment:
+                zone = fragment.read()
+            for demo in ("torso", "efast"):
+                folder = f"experimental/{demo}"
+                with open(os.path.join(SRC, folder, "panel.html"), encoding="utf-8") as panel:
+                    zone = zone.replace(f"<!-- {demo} -->", illustrate_controls(panel.read()))
+                page = page.replace("</head>", f'<link rel="stylesheet" href="{folder}/guide.css"></head>', 1)
+                page = page.replace("</body>", f'<script src="{folder}/guide.js"></script></body>')
+            page = page.replace('<div class="home-guides">', zone + '<div class="home-guides">', 1)
         if slug in {"index", "items", "iv-sets"}:
             module = {"index": "home", "items": "items", "iv-sets": "blood-match"}[slug]
             with open(os.path.join(SRC, module + ".css"), encoding="utf-8") as style:

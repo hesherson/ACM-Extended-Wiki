@@ -649,7 +649,7 @@
   function status() {
     box.dataset.guided=String(guided);
     for(const b of $$('[data-mode]')) b.setAttribute('aria-pressed',guided===(b.dataset.mode==='tour'));
-    $('.tp-next').hidden=!guided;
+    box.wikiPlayer.render();
     $('[data-step="-1"]').disabled=stop===0;
     $('[data-step="1"]').textContent=stop===stops.length-1?'Finish':'Next';
   }
@@ -673,6 +673,14 @@
     status();showSelected();
   }
   box.wikiTour={
+    explore,
+    resume(saved) {
+      if (saved===0 && box.dataset.power==='starting') {
+        guided=true;status();
+        if(view==='rear') changeView('screen');
+        else showSelected();
+      } else jump(saved===0 && box.dataset.power==='on' ? 1 : saved);
+    },
     advance() {
       if(box.dataset.pending==='true') return true;
       if(page==='off') {
@@ -746,11 +754,13 @@
   });
   stage.addEventListener('wheel',e=>{
     if(view==='rear'||box.dataset.power!=='on'||box.dataset.pending==='true'||e.ctrlKey||!e.deltaY) return;
+    box.wikiPlayer.interrupt();
     e.preventDefault();
     if(performance.now()-lastWheel>=65) {lastWheel=performance.now();turn(e.deltaY<0?1:-1);}
   },{passive:false});
   stage.addEventListener('mousedown',e=>{
     if(e.button!==1) return;
+    box.wikiPlayer.interrupt();
     e.preventDefault();holdDial();
   });
   document.addEventListener('mouseup',e=>{if(e.button===1) cancelHold();});
@@ -770,12 +780,14 @@
       if(e.shiftKey&&e.target===first){e.preventDefault();last.focus();}
       else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus();}
     }
-    if(e.key==='Escape'&&popup){back();pinned=selected;showSelected();return;}
+    if(e.key==='Escape'&&popup){box.wikiPlayer.interrupt();back();pinned=selected;showSelected();return;}
     if(e.target.matches('input,textarea,select')) {
       if(popup==='access'&&e.key==='Enter') activate('unlock');
       return;
     }
     if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(['f','F','ArrowDown','ArrowUp'].includes(e.key) ||
+        (['Enter',' '].includes(e.key) && !e.target.closest('button'))) box.wikiPlayer.interrupt();
     if(e.key.toLowerCase()==='f') {e.preventDefault();if(!e.repeat) rotate();}
     else if(['ArrowDown','ArrowUp'].includes(e.key)) {e.preventDefault();turn(e.key==='ArrowUp'?1:-1);stage.focus({preventScroll:true});}
     else if(['Enter',' '].includes(e.key)&&!e.target.closest('button')) {e.preventDefault();activate(selected);}

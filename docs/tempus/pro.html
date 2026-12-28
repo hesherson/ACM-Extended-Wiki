@@ -549,7 +549,10 @@ window.addEventListener("DOMContentLoaded", () => {
   // A pointer or key press inside an opaque frame cannot bubble up to
   // the shared player's pause handler. Programmatic tour clicks stay silent.
   for (const type of ['pointerdown','keydown']) document.addEventListener(type,event => {
-    if (event.isTrusted && event.target.closest?.(controls)) tell({type:'manual'});
+    if (!event.isTrusted || !event.target.closest?.(controls)) return;
+    if (type === 'keydown' && !['Enter',' '].includes(event.key) &&
+        !event.target.matches('input,textarea,select')) return;
+    tell({type:'manual'});
   },true);
 
   // In game the LS membrane key is handled by fn_tempusPowerKey, not the
@@ -723,7 +726,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (m.type === 'holding' && isLS) find('.ls-power')?.classList.toggle('wiki-held',m.held);
     if (m.type === 'admit' && !isLS) find('.startup-new-later')?.click();
     if (m.type === 'open') open(m);
-    if (m.type === 'explore') { tracked = null; token++; busy = false; leave(); }
+    if (m.type === 'explore') { tracked = null; if (busy) token++; busy = false; leave(); }
     if (m.type === 'key' && !isLS && !busy) {
       tp.key(m.key);
       report(m.name, null, m.key);
