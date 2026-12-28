@@ -62,6 +62,7 @@
     if (!target || target.closest('#experimental-zone')) return;
     // A fragment change can already have positioned an open section. Avoid
     // repeating that scroll on the next frame after the reader has moved.
+    const swipe = document.documentElement.hasAttribute('data-swipe-commit');
     var requested = location.hash;
     var visible = event && target.getClientRects().length > 0;
     var scrollY = window.scrollY;
@@ -77,7 +78,7 @@
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } else target.scrollIntoView({ block: "start" });
+      } else target.scrollIntoView({ block: "start", behavior: swipe ? "instant" : "auto" });
     });
   }
   listen(window, "hashchange", revealAnchor);

@@ -562,7 +562,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -590,7 +590,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("languages", "language-search", "matching", "code-view", "reading-place", "lesson-pull", "reader")
+    permanent = scripts("languages", "language-search", "matching", "code-view", "reading-place", "swipe", "lesson-pull", "reader")
     article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "handbook",

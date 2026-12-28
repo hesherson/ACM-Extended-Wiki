@@ -117,7 +117,8 @@ async function checkPreviewScroll() {
             title:parseFloat(css('.zone-mast h2').fontSize)
           };
         });
-        assert.equal(theme.pattern,'34px 34px');
+        // Browsers can serialize the shared size once or once per grid layer.
+        assert.match(theme.pattern,/^34px 34px(?:, 34px 34px)?$/);
         assert.match(theme.mask,/radial-gradient/);
         assert(theme.filled,label+' grid must span the preview without adding page height');
         assert.equal(theme.panel,'rgb(32, 33, 31)');

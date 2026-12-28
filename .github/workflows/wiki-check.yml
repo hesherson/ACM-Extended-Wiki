@@ -22,6 +22,7 @@ jobs:
           node --check src/navigation.js
           node --check src/reader.js
           node --check src/reading-place.js
+          node --check src/swipe.js
           node --check src/lesson-pull.js
           node --check docs/guides.js
           node --check docs/wiki.js
@@ -92,6 +93,7 @@ jobs:
           node scripts/check_lesson_flow.mjs
           node scripts/check_reading_place.mjs
           node scripts/check_lesson_pull.mjs
+          node scripts/check_swipe_hint.mjs
           node scripts/check_search.mjs
           node scripts/check_discovery.mjs
           node scripts/check_language_search.mjs

@@ -160,7 +160,7 @@ function startReader(mountGuide, startShell) {
     }
     library.scrollTop = position[0];
     side.scrollTop = position[1];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
     }
   }

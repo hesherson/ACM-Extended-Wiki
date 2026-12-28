@@ -322,7 +322,9 @@ var QUESTIONS=[{"ask":"place an IV","href":"access.html#iv-catheter-slideshow","
     for(const change of changes){
       const target=change.target.nodeType===1?change.target:change.target.parentElement;
       if(!target?.isConnected||target.closest(skip))continue;
-      if(change.type==='childList' && !change.addedNodes.length)continue;
+      // A translated preview is already complete. Attaching it should not
+      // trigger a second translation of the whole document during a drag.
+      if(change.type==='childList' && [...change.addedNodes].every(node=>node.nodeType===1 && node.matches('[translate="no"]')))continue;
       pending.add(target);
     }
     if(!pending.size)return;
@@ -426,7 +428,9 @@ var QUESTIONS=[{"ask":"place an IV","href":"access.html#iv-catheter-slideshow","
       url.searchParams.set('wiki-language',active);
     }
   }
-  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;}};
+  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;},
+    preview(el){if(active!=='en-US')visit(el);}
+  };
   picker.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!picker.open)return;
     event.preventDefault();event.stopPropagation();close();
@@ -1136,6 +1140,156 @@ function readingPlace({side,library,pages,fileOf}) {
   return {file,boot,resume,prepare,ready,schedule};
 }
 
+// Keep the live article mounted. A temporary, inert copy of its neighbor
+// shares the same layout, without registering controls or changing history.
+function swipePage(main, destination) {
+  let source = main;
+  let section = destination.section;
+  let anchor;
+  if (!section) {
+    const url = new URL(destination.href,location.href);
+    const record = window.WikiGuides?.[url.pathname.split('/').pop()];
+    if (!record) return;
+    const template = document.createElement('template');
+    template.innerHTML = record.html;
+    source = template.content.querySelector('main');
+    if (!source) return;
+    anchor = template.content.getElementById(decodeURIComponent(url.hash.slice(1)));
+    section = anchor?.closest('.sec') || anchor?.closest('.topic-group')?.querySelector('.sec') || source.querySelector('.sec');
+    if (!section) return;
+  }
+  const page = document.createElement('div');
+  page.className = source.className + ' swipe-neighbor';
+  page.classList.add('lesson-active');
+  page.inert = true;
+  page.setAttribute('aria-hidden','true');
+  // Guide entry links include the guide title. Section links land directly
+  // on the specified heading, even when that heading belongs to another guide.
+  const entry = !destination.section && !anchor;
+  if (entry) {
+    for (const node of source.children) {
+      if (node.matches('.sec,.topic-group')) break;
+      page.append(node.cloneNode(true));
+    }
+  }
+  const step = section.cloneNode(true);
+  step.hidden = false;
+  step.classList.add('lesson-step');
+  if (section.parentElement.matches('.topic-group')) {
+    const group = document.createElement('section');
+    group.className = 'topic-group';
+    group.append(step);
+    page.append(group);
+  } else page.append(step);
+  const align = !entry && (anchor && [...step.querySelectorAll('[id]')].find(el => el.id === anchor.id)
+    || step.querySelector('.sec-head :is(h2,h3)'));
+  page.querySelectorAll('script,style,noscript,dialog,iframe,object,video,audio,embed').forEach(el => el.remove());
+  if (!destination.section) WikiLanguage.preview(page);
+  for (const el of page.querySelectorAll('[id],[autofocus],[name],[form]')) {
+    for (const attr of ['id','autofocus','name','form']) el.removeAttribute(attr);
+  }
+  return {page,align};
+}
+
+function startSlide(main, destination, direction) {
+  const preview = swipePage(main,destination);
+  if (!preview) return;
+  const {page,align} = preview;
+  const {left,width} = main.getBoundingClientRect();
+  const top = innerWidth < 1200 ? document.getElementById('secbar')?.getBoundingClientRect().bottom || 0 : 0;
+  const stage = document.createElement('div');
+  stage.className = 'shell swipe-stage';
+  stage.translate = false;
+  stage.style.cssText = 'left:'+left+'px;top:'+top+'px;width:'+width+'px';
+  stage.append(page);
+  document.body.append(stage);
+  if (align) {
+    const heading = main.querySelector('.lesson-step:not([hidden]) .sec-head :is(h2,h3)');
+    const target = parseFloat(getComputedStyle(heading || main).scrollMarginTop) || top;
+    page.style.top = (target - align.getBoundingClientRect().top)+'px';
+  }
+  main.classList.add('swipe-tracking');
+  let offset = 0;
+  const translate = x => 'translate3d('+x+'px,0,0)';
+  const outgoing = x => ({
+    transform:translate(x),
+    clipPath:'inset(0px '+Math.max(0,x)+'px 0px '+Math.max(0,-x)+'px)'
+  });
+  const incoming = x => ({transform:translate(direction*width+x)});
+  let animations = [];
+  return {
+    move(distance) {
+      offset = -direction * Math.min(width,Math.max(0,distance));
+      Object.assign(main.style,outgoing(offset));
+      Object.assign(page.style,incoming(offset));
+    },
+    settle(commit,done) {
+      const end = commit ? -direction*width : 0;
+      if (Math.abs(offset-end) < 1) return done();
+      const timing = {duration:commit ? 230 : 195,easing:'cubic-bezier(.22,.76,.24,1)',fill:'both'};
+      animations = [
+        main.animate([outgoing(offset),outgoing(end)],timing),
+        page.animate([incoming(offset),incoming(end)],timing)
+      ];
+      animations[0].onfinish = done;
+    },
+    remove() {
+      for (const animation of animations) {
+        animation.onfinish = null;
+        animation.cancel();
+      }
+      stage.remove();
+      main.classList.remove('swipe-tracking');
+      main.style.removeProperty('transform');
+      main.style.removeProperty('clip-path');
+    }
+  };
+}
+
+// Show the gesture once on a touch screen. The first touch still reaches
+// the article, even if the reader starts swiping during the demonstration.
+let swipeHintSeen = false;
+function offerSwipeHint(view, main) {
+  if (swipeHintSeen || !navigator.maxTouchPoints) return;
+  const key = 'acm.swipeHint.1';
+  try { if (localStorage.getItem(key)) return; } catch {}
+  const events = new AbortController();
+  let hint;
+  function dismiss() {
+    events.abort();
+    hint?.remove();
+  }
+  view.cleanup(dismiss);
+  const listen = type => window.addEventListener(type,dismiss,{capture:true,passive:true,signal:events.signal});
+  for (const type of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide']) listen(type);
+  function show() {
+    if (events.signal.aborted || document.hidden || main.hidden || main.inert ||
+        document.querySelector('.zone-view,.nav-open,dialog[open],#secbar.open')) return dismiss();
+    if (document.documentElement.hasAttribute('data-preparing')) return view.setTimeout(show,100);
+    swipeHintSeen = true;
+    try { localStorage.setItem(key,'1'); } catch {}
+    hint = document.createElement('div');
+    hint.className = 'swipe-hint';
+    hint.translate = false;
+    hint.setAttribute('aria-hidden','true');
+    hint.innerHTML = '<svg viewBox="0 0 192 80" fill="none" stroke="currentColor" stroke-width="2.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M19 13l-9 9 9 9M173 13l9 9-9 9"/>' +
+      '<path d="M28 22h136" stroke-dasharray="1 7" opacity=".5"/>' +
+      '<g class="swipe-hand"><circle cx="96" cy="22" r="12" stroke="none" fill="currentColor" opacity=".21"/>' +
+      '<circle cx="96" cy="22" r="9" stroke-width="1.5"/>' +
+      '<path d="M91.5 46V22a4.5 4.5 0 0 1 9 0v15a4.5 4.5 0 0 1 9 0v3a4.5 4.5 0 0 1 9 1v3a4.5 4.5 0 0 1 9 1v8q0 9-6 15v5H94v-5L78 51c-4-5 1-10 6-7l7.5 6z" ' +
+      'stroke="var(--heading)" fill="var(--panel-bg)"/>' +
+      '<path d="M100.5 37v5m9-2v4m9 0v3" stroke="var(--heading)"/></g></svg><span></span>';
+    hint.lastElementChild.textContent = WikiLanguage.text('Swipe to change topics');
+    document.body.append(hint);
+    listen('scroll');
+    listen('wiki-language-change');
+    view.setTimeout(dismiss,2260);
+  }
+  WikiLanguage.ready.then(() => view.setTimeout(show,480));
+}
+
 // A fresh pull beyond a resting edge turns one topic. Never convert the
 // gesture that got the reader to the edge into a second action.
 let lastSweep = -Infinity;
@@ -1156,18 +1310,46 @@ function enableLessonPull(view, main, adjacent) {
     root.classList.remove('lesson-pulls');
   });
 
-  let gesture;
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  offerSwipeHint(view,main);
+  let gesture, settling;
   let settled = performance.now();
-  function cancel() {
-    if (!gesture) return;
+  function finish(commit = false) {
+    const pull = gesture;
+    if (!pull) return;
     gesture = null;
     indicator.removeAttribute('data-active');
     indicator.removeAttribute('data-ready');
     indicator.style.removeProperty('--pull');
+    if (!pull.slide) {
+      if (commit) pull.destination.go(pull.horizontal);
+      return;
+    }
+    settling = pull;
+    pull.slide.settle(commit,() => {
+      if (settling !== pull) return;
+      settling = null;
+      pull.slide.remove();
+      if (!commit || blocked()) return;
+      // The incoming page is already at rest. Skip the normal entry fade.
+      root.setAttribute('data-swipe-commit','');
+      try { pull.destination.go(true); }
+      finally { root.removeAttribute('data-swipe-commit'); }
+    });
   }
+  function cancel() { finish(false); }
+  function reset() {
+    settling?.slide.remove();
+    settling = null;
+    gesture?.slide?.remove();
+    gesture = null;
+    indicator.removeAttribute('data-active');
+    indicator.removeAttribute('data-ready');
+  }
+  view.cleanup(reset);
   function moving() {
     settled = performance.now();
-    cancel();
+    reset();
   }
   function blocked() {
     return main.inert || main.hidden || document.hidden ||
@@ -1189,6 +1371,10 @@ function enableLessonPull(view, main, adjacent) {
     if (!destination) return false;
     gesture.direction = direction;
     gesture.destination = destination;
+    if (gesture.horizontal && motion.matches) {
+      gesture.slide = startSlide(main,destination,direction);
+      if (gesture.slide) return true;
+    }
     label.textContent = destination.label;
     indicator.dataset.direction = direction > 0 ? 'next' : 'previous';
     indicator.dataset.axis = gesture.horizontal ? 'horizontal' : 'vertical';
@@ -1203,14 +1389,15 @@ function enableLessonPull(view, main, adjacent) {
     indicator.setAttribute('data-active','');
     return true;
   }
-  function draw(fraction) {
+  function draw(fraction,distance) {
     const progress = Math.min(1,fraction);
-    indicator.style.setProperty('--pull',progress.toFixed(3));
-    indicator.toggleAttribute('data-ready',progress === 1);
     gesture.ready = progress === 1;
+    if (gesture.slide) return gesture.slide.move(distance);
+    indicator.style.setProperty('--pull',progress.toFixed(3));
+    indicator.toggleAttribute('data-ready',gesture.ready);
   }
   function start(event) {
-    cancel();
+    reset();
     if (event.touches.length !== 1 || blocked() || interactive(event.target)) return;
     const {clientX:x, clientY:y, identifier} = event.touches[0];
     // A sideways gesture can start anywhere in the article except the
@@ -1239,23 +1426,33 @@ function enableLessonPull(view, main, adjacent) {
     const distance = gesture.horizontal ? dx : dy;
     const drift = gesture.horizontal ? dy : dx;
     const direction = Math.sign(distance);
+    // Once the axis is locked the reader can slide all the way back.
+    if (gesture.slide && Math.abs(dy) <= Math.max(46,Math.abs(dx))) {
+      event.preventDefault();
+      if (Math.abs(dx) > 6 && direction !== gesture.direction) {
+        gesture.slide.remove();
+        gesture.slide = null;
+        if (!hint(direction)) return cancel();
+      }
+      const travel = Math.max(0,dx * gesture.direction);
+      return draw(travel / gesture.threshold,travel);
+    }
     if (!direction || Math.abs(drift) > Math.abs(distance) * .6 ||
         (gesture.direction && direction !== gesture.direction)) return cancel();
     if (!gesture.destination && !hint(direction)) return cancel();
     // Native scrolling, pinch zoom and browser navigation keep priority
     // until a single finger clearly requests an available destination.
     event.preventDefault();
-    draw(Math.abs(distance) / gesture.threshold);
+    draw(Math.abs(distance) / gesture.threshold,Math.abs(distance));
   }
   function release(event) {
     const pull = gesture;
-    cancel();
-    if (!pull?.ready || event.touches.length || blocked()) return;
+    if (!pull?.ready || event.touches.length || blocked()) return cancel();
     const finger = event.changedTouches[0];
     const distance = pull.horizontal ? pull.x - finger.clientX : pull.y - finger.clientY;
-    if (finger.identifier !== pull.identifier || distance * pull.direction < pull.threshold) return;
+    if (finger.identifier !== pull.identifier || distance * pull.direction < pull.threshold) return cancel();
     settled = performance.now();
-    pull.destination.go(pull.horizontal);
+    finish(true);
   }
 
   // Browsers expose a two finger horizontal sweep as a stream of pixel
@@ -1269,8 +1466,11 @@ function enableLessonPull(view, main, adjacent) {
       if (gesture?.wheel) cancel();
       return;
     }
+    // After the first delta, the text or even the whole article may have
+    // moved away from the pointer. Keep ownership until the burst ends.
+    if (!gesture && (!main.contains(event.target) || interactive(event.target))) return;
     if ((gesture && !gesture.wheel) || blocked() || event.clientX < 36 ||
-        event.clientX > innerWidth - 36 || interactive(event.target)) return;
+        event.clientX > innerWidth - 36) return;
     const now = performance.now();
     const direction = Math.sign(event.deltaX);
     if (now - lastSweep < 285) {
@@ -1279,27 +1479,31 @@ function enableLessonPull(view, main, adjacent) {
       return;
     }
     if (!gesture) {
+      if (settling) reset();
       gesture = {horizontal:true,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
     }
     if (gesture.direction !== direction) return cancel();
     event.preventDefault();
     view.clearTimeout(idle);
-    idle = view.setTimeout(() => { if (gesture?.wheel) cancel(); },165);
+    // Allow the first frame to upload the incoming layer on slower devices.
+    idle = view.setTimeout(() => { if (gesture?.wheel) cancel(); },gesture.slide && !gesture.events ? 265 : 165);
     gesture.distance += Math.abs(event.deltaX);
     gesture.events++;
-    draw(Math.min(gesture.distance / 215,gesture.events / 3));
+    draw(Math.min(gesture.distance / 215,gesture.events / 3),gesture.distance);
     if (!gesture.ready) return;
-    const destination = gesture.destination;
     lastSweep = now;
-    cancel();
-    destination.go(true);
+    finish(true);
   }
-  view.listen(main,'wheel',sweep,{passive:false});
+  view.listen(main.parentElement,'wheel',sweep,{passive:false});
   view.listen(main,'touchstart',start,{passive:true});
   view.listen(main,'touchmove',move,{passive:false});
   view.listen(main,'touchend',release,{passive:true});
   view.listen(main,'touchcancel',cancel,{passive:true});
+  // A new action always wins over an unfinished page turn.
+  view.listen(document,'pointerdown',reset,true);
+  view.listen(document,'keydown',reset,true);
+  view.listen(motion,'change',moving);
   for (const type of ['scroll','resize','blur','hashchange','pagehide','wiki-language-change']) {
     view.listen(window,type,moving,{passive:true});
   }
@@ -1468,7 +1672,7 @@ function startReader(mountGuide, startShell) {
     }
     library.scrollTop = position[0];
     side.scrollTop = position[1];
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
     }
   }
@@ -1602,6 +1806,7 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
     if (!target || target.closest('#experimental-zone')) return;
     // A fragment change can already have positioned an open section. Avoid
     // repeating that scroll on the next frame after the reader has moved.
+    const swipe = document.documentElement.hasAttribute('data-swipe-commit');
     var requested = location.hash;
     var visible = event && target.getClientRects().length > 0;
     var scrollY = window.scrollY;
@@ -1617,7 +1822,7 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } else target.scrollIntoView({ block: "start" });
+      } else target.scrollIntoView({ block: "start", behavior: swipe ? "instant" : "auto" });
     });
   }
   listen(window, "hashchange", revealAnchor);
@@ -4365,17 +4570,16 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       displayLesson(next);
       destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
-      destination.focus({preventScroll:true});
+      if (!sideways) destination.focus({preventScroll:true});
       updateControls();
       scheduleTracking();
     }
-    if (!motion.matches || Math.abs(end-start) < 2) return finish();
+    if (sideways || !motion.matches || Math.abs(end-start) < 2) return finish();
     // Avoid sweeping through many screens of instructions in one animation.
-    if (sideways || Math.abs(end-start) > innerHeight * 1.6) {
+    if (Math.abs(end-start) > innerHeight * 1.6) {
       finish();
-      const axis = sideways ? 'X' : 'Y';
-      const distance = (reverse ? -1 : 1) * (sideways ? 22 : 32);
-      arrival = next.animate([{opacity:.45,transform:'translate'+axis+'('+distance+'px)'},
+      const distance = reverse ? -32 : 32;
+      arrival = next.animate([{opacity:.45,transform:'translateY('+distance+'px)'},
         {opacity:1,transform:'none'}],{duration:310,easing:'ease-out',id:'lesson-arrival'});
       return;
     }
@@ -4444,7 +4648,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       link.href = lesson.dataset.previous;
       link.hidden = true;
       link.dataset.direction = 'previous';
-      return {label:WikiLanguage.text(lesson.dataset.backLabel),go() {
+      return {href:link.href,label:WikiLanguage.text(lesson.dataset.backLabel),go() {
         lesson.append(link);
         link.click();
         link.remove();
@@ -4453,11 +4657,11 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     const other = !lesson && sections[sections.indexOf(selected) + direction];
     if (other) {
       const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
-      return {label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+      return {section:other,label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
     }
     const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
     if (!link) return null;
-    return {label:link.textContent.trim(),go:() => link.click()};
+    return {href:link.href,label:link.textContent.trim(),go:() => link.click()};
   }
   const controls = create('div','lesson-controls');
   const header = list.querySelector('.outline-head');

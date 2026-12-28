@@ -722,17 +722,16 @@
       displayLesson(next);
       destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
-      destination.focus({preventScroll:true});
+      if (!sideways) destination.focus({preventScroll:true});
       updateControls();
       scheduleTracking();
     }
-    if (!motion.matches || Math.abs(end-start) < 2) return finish();
+    if (sideways || !motion.matches || Math.abs(end-start) < 2) return finish();
     // Avoid sweeping through many screens of instructions in one animation.
-    if (sideways || Math.abs(end-start) > innerHeight * 1.6) {
+    if (Math.abs(end-start) > innerHeight * 1.6) {
       finish();
-      const axis = sideways ? 'X' : 'Y';
-      const distance = (reverse ? -1 : 1) * (sideways ? 22 : 32);
-      arrival = next.animate([{opacity:.45,transform:'translate'+axis+'('+distance+'px)'},
+      const distance = reverse ? -32 : 32;
+      arrival = next.animate([{opacity:.45,transform:'translateY('+distance+'px)'},
         {opacity:1,transform:'none'}],{duration:310,easing:'ease-out',id:'lesson-arrival'});
       return;
     }
@@ -801,7 +800,7 @@
       link.href = lesson.dataset.previous;
       link.hidden = true;
       link.dataset.direction = 'previous';
-      return {label:WikiLanguage.text(lesson.dataset.backLabel),go() {
+      return {href:link.href,label:WikiLanguage.text(lesson.dataset.backLabel),go() {
         lesson.append(link);
         link.click();
         link.remove();
@@ -810,11 +809,11 @@
     const other = !lesson && sections[sections.indexOf(selected) + direction];
     if (other) {
       const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
-      return {label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+      return {section:other,label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
     }
     const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
     if (!link) return null;
-    return {label:link.textContent.trim(),go:() => link.click()};
+    return {href:link.href,label:link.textContent.trim(),go:() => link.click()};
   }
   const controls = create('div','lesson-controls');
   const header = list.querySelector('.outline-head');

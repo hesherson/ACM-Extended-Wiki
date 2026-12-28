@@ -168,7 +168,9 @@
     for(const change of changes){
       const target=change.target.nodeType===1?change.target:change.target.parentElement;
       if(!target?.isConnected||target.closest(skip))continue;
-      if(change.type==='childList' && !change.addedNodes.length)continue;
+      // A translated preview is already complete. Attaching it should not
+      // trigger a second translation of the whole document during a drag.
+      if(change.type==='childList' && [...change.addedNodes].every(node=>node.nodeType===1 && node.matches('[translate="no"]')))continue;
       pending.add(target);
     }
     if(!pending.size)return;
@@ -272,7 +274,9 @@
       url.searchParams.set('wiki-language',active);
     }
   }
-  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;}};
+  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;},
+    preview(el){if(active!=='en-US')visit(el);}
+  };
   picker.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!picker.open)return;
     event.preventDefault();event.stopPropagation();close();

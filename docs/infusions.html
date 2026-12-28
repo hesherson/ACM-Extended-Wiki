@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=3c7ef901351d" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=41ca85995735" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"49c46a92bc63","es":"a53063d4597c","fr":"0240528e7739","it":"1a1c07bd0d7f","nl":"9bea80ff8c63","pl":"506aebd47fab","pt":"78bb6056dc56","tr":"da367d87fb7c","ru":"e04e31c7095d","uk":"694428d1de59","ar":"46900dd898b1","zh-CN":"02b7455e605c","ja":"d51c21f6996f","ko":"1dd24acdfa2a"};
+  const versions = {"de":"a1ee6628c50c","es":"d047898f0459","fr":"0ef1cfbb2384","it":"f5489701c5c1","nl":"66fd19ff8fe4","pl":"9928bfb047d6","pt":"f5f18b508b92","tr":"d72a4a7c17f3","ru":"786b6b3a021c","uk":"de85c4e4bade","ar":"1c3f124ab3e8","zh-CN":"eed147921826","ja":"01327d85d5a7","ko":"2782f3dd54e3"};
   const cache = new Map(), pending = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -107,7 +107,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=33d51a0617e8">
+<link rel="stylesheet" href="wiki.css?v=d1aeb1655ce9">
 <script id="guide-data" async fetchpriority="low" src="guides.js?v=f68b2e5b3a3a" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
@@ -757,6 +757,6 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=3c7ef901351d"></script>
+<script src="wiki.js?v=41ca85995735"></script>
 </body>
 </html>

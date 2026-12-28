@@ -1,0 +1,42 @@
+/* The reading column moves beneath the stationary guide controls. */
+.swipe-stage,.swipe-hint {display:none}
+@media screen {
+  .shell:has(> .swipe-tracking) {overflow-x:clip}
+  .swipe-tracking,.swipe-neighbor {will-change:transform;transition:none!important}
+  body .shell.swipe-stage {
+    display:block;position:fixed;z-index:38;bottom:0;
+    min-height:0;max-width:none;padding:0;margin:0;
+    pointer-events:none;overflow:clip;contain:strict;user-select:none;
+  }
+  body .shell.swipe-stage > .swipe-neighbor {
+    position:relative;max-width:none;min-height:100%;background:var(--page-bg);
+    box-shadow:0 0 1.3rem rgba(var(--scrim-rgb),.33);
+  }
+  .swipe-neighbor * {animation-play-state:paused!important;transition:none!important}
+  .swipe-hint {
+    display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;
+    align-items:center;justify-content:center;gap:.55rem;
+    color:var(--heading);
+    background:radial-gradient(ellipse 16rem 9rem,rgba(var(--scrim-rgb),.97) 12%,
+      rgba(var(--scrim-rgb),.92) 45%,rgba(var(--scrim-rgb),.72) 100%);
+    text-align:center;font:700 1.28rem/1.2 var(--title-face);
+    text-shadow:0 1px 6px rgba(var(--scrim-rgb),.9);
+    user-select:none;pointer-events:none;
+  }
+  .swipe-hint svg {width:min(13rem,64vw);color:var(--accent);filter:drop-shadow(0 2px 5px rgba(var(--scrim-rgb),.45))}
+  .swipe-hint span {max-width:min(88vw,22rem);text-wrap:balance}
+  html.zone-view .swipe-hint {display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .swipe-hint {animation:swipe-intro 2.24s ease both}
+  .swipe-hand {transform-origin:96px 22px;animation:swipe-demo 1.8s .14s ease-in-out both}
+  @keyframes swipe-intro {
+    0%,100% {opacity:0}
+    9%,84% {opacity:1}
+  }
+  @keyframes swipe-demo {
+    0%,100% {transform:translateX(0) rotate(0deg)}
+    30%,36% {transform:translateX(-56px) rotate(-10deg)}
+    70%,76% {transform:translateX(56px) rotate(10deg)}
+  }
+}

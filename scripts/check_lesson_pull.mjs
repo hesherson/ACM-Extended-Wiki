@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
+import {waitForGuide} from './reader.mjs';
 
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 const errors = [];
@@ -17,12 +18,16 @@ try {
     const touch = (type,y,x=left+23) => session.send('Input.dispatchTouchEvent',{
       type:'touch'+type,touchPoints:y == null ? [] : [{x,y,id:1}]
     });
-    const current = async id => {
-      await page.waitForURL(url => url.hash === '#'+id);
+    const current = async (id,href) => {
+      if (href) await waitForGuide(page,href);
+      else await page.waitForURL(url => url.hash === '#'+id);
       await page.waitForFunction(id => {
         const active = document.querySelectorAll('main .lesson-step:not([hidden])');
-        return active.length === 1 && active[0].contains(document.getElementById(id));
+        return !document.querySelector('.swipe-neighbor') && active.length === 1 &&
+          active[0].contains(document.getElementById(id)) && active[0].checkVisibility();
       },id);
+      assert.equal(await page.locator('main .lesson-step:visible').count(),1);
+      assert(Math.abs((await page.locator('main#mainContent').boundingBox()).x-left) <= 1,'Reset the article position');
       assert.equal(await page.locator('.lesson-pull[data-active]').count(),0);
     };
     async function edge(direction) {
@@ -49,6 +54,49 @@ try {
       assert(y,'Expected a free area of text to swipe');
       await touch('Start',y,x);
       for (let i=1;i<=6;i++) await touch('Move',y,x-direction*distance*i/6);
+      return {x,y};
+    }
+    const reading = () => page.evaluate(() => ({url:location.href,y:scrollY,history:history.length}));
+    async function drag(direction,distance,title) {
+      const before = await reading();
+      await swipe(direction,distance);
+      if (motion === 'no-preference') {
+        const preview = page.locator('.swipe-neighbor');
+        await preview.locator('.sec-head :is(h2,h3)').filter({hasText:title}).waitFor();
+        const state = await preview.evaluate(el => {
+          const main = document.getElementById('mainContent').getBoundingClientRect();
+          const neighbor = el.getBoundingClientRect();
+          const body = el.querySelector('.info-body');
+          return {x:main.left,neighborX:neighbor.left,visible:neighbor.left < innerWidth && neighbor.right > 0,
+            inert:el.inert && el.getAttribute('aria-hidden') === 'true',ids:el.querySelectorAll('[id]').length,
+            content:body?.checkVisibility() && body.textContent.trim().length > 30};
+        });
+        assert(Math.abs(state.x-left+direction*distance) < 2,'Article follows the finger');
+        assert(state.visible && state.content,'Show the next topic, including its content');
+        assert(state.inert && !state.ids,'Keep the preview out of navigation and fragment lookups');
+        assert(Math.abs(state.neighborX-state.x-direction*width) < 2,'Move both topics together');
+      }
+      assert.deepEqual(await reading(),before,'Wait for release before changing the reading position');
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    // Sample the release in the browser so even a fast animation is observable.
+    async function releaseAndTrack() {
+      const frames = await page.evaluateHandle(() => {
+        const samples = [];
+        const article = document.getElementById('mainContent');
+        function observe() {
+          if (!document.querySelector('.swipe-neighbor')) return;
+          samples.push(article.getBoundingClientRect().left);
+          requestAnimationFrame(observe);
+        }
+        observe();
+        return samples;
+      });
+      await touch('End');
+      await page.waitForSelector('.swipe-neighbor',{state:'detached'});
+      const positions = await frames.jsonValue();
+      await frames.dispose();
+      return positions;
     }
     const middle = async () => {
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -117,24 +165,53 @@ try {
     await middle();
     await swipe(1,164,true);
     assert.equal(await cue.getAttribute('data-active'),null);
+    assert.equal(await page.locator('.swipe-neighbor').count(),0);
     await touch('End');
     await current(first);
-    await swipe(1,48);
-    assert.equal(await cue.getAttribute('data-axis'),'horizontal');
-    assert.equal(await cue.getAttribute('data-ready'),null);
+    const saved = await reading();
+    await drag(1,48,await name(next));
+    const retreat = await releaseAndTrack();
+    if (motion === 'no-preference') {
+      assert(retreat.some(x => x > left-46 && x < left-2),'A short swipe should glide back');
+    }
+    await current(first);
+    assert.deepEqual(await reading(),saved,'Snap back without scrolling or adding history');
+    await drag(1,165,await name(next));
+    await touch('Cancel');
+    await current(first);
+    assert.deepEqual(await reading(),saved,'A cancelled touch must restore the original topic');
+    // Pass the threshold and then change your mind without lifting a finger.
+    const origin = await swipe(1,165);
+    await touch('Move',origin.y,origin.x-32);
+    if (motion === 'no-preference') {
+      const back = await page.locator('main').boundingBox();
+      assert(Math.abs(back.x-left+32) < 2,'Follow the finger on the return path');
+    }
     await touch('End');
     await current(first);
+    assert.deepEqual(await reading(),saved,'Decide using the release position');
     for (const direction of [1,-1]) {
       if (direction < 0) await middle();
       const target = direction > 0 ? next : first;
-      await swipe(direction,165);
-      assert.equal(await cue.getAttribute('data-axis'),'horizontal');
-      assert.equal(await cue.innerText(),await name(target));
-      assert(await cue.evaluate(el => el.hasAttribute('data-ready')));
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await touch('End');
+      await drag(direction,165,await name(target));
+      const turn = await releaseAndTrack();
+      if (motion === 'no-preference') {
+        assert(turn.some(x => (left-x)*direction > 170 && (left-x)*direction < width-2),'Finish sliding after release');
+      }
       await current(target);
     }
+
+    // The neighboring topic can belong to another guide in the offline copy.
+    await page.goto(new URL('#surgical-airway',guide).href);
+    await current('surgical-airway');
+    await edge(-1);
+    await drag(1,165,'Breathing assessment');
+    await touch('End');
+    await current('breathing-assessment','breathing.html');
+    await edge(-1);
+    await drag(-1,165,'Surgical airway');
+    await touch('End');
+    await current('surgical-airway','airway.html#surgical-airway');
     await page.close();
     console.log('Native scroll, pull, swipe, cancellation, edge gutters and controls passed at '+width+'px with '+motion+'.');
   }
@@ -160,6 +237,15 @@ try {
   await laptop.waitForTimeout(330);
   for (let n=0;n<4;n++) await wheel(-76);
   await laptop.waitForURL(url=>url.hash==='#'+first);
+  // Once the article follows a normal trackpad sweep, the pointer near
+  // the margin can end up over the empty part of the reading column.
+  await laptop.emulateMedia({reducedMotion:'no-preference'});
+  await laptop.waitForTimeout(330);
+  for (const direction of [1,-1]) {
+    for (let n=0;n<5;n++) await wheel(direction*50);
+    await laptop.waitForURL(url => url.hash === '#'+(direction > 0 ? second : first));
+    await laptop.waitForTimeout(330);
+  }
   await laptop.close();
   console.log('Desktop horizontal gestures, momentum suppression and vertical scroll passed.');
   assert.deepEqual(errors,[]);
