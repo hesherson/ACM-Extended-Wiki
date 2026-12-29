@@ -77,8 +77,22 @@ def render_card(key):
         out.append('</div></div>')
     out.append('</div><div class="med-briefs">')
     for field in ("effect", "caution"):
-        out.append(f'<div class="med-brief"><span class="med-label" role="heading" aria-level="3">'
+        out.append(f'<div class="med-brief med-{field}"><span class="med-label" role="heading" aria-level="3">'
                    f'{field.title()}</span><span class="med-text">{escape(card[field])}</span></div>')
+    # Keep combination effects and alternate products on their own card.
+    # A push is distinct from the infusion described in the main dose grid.
+    if "push" in card:
+        extra = card["push"]
+        label, notes = extra["label"], extra["facts"]
+    else:
+        label, notes = "Interactions", card.get("interactions", [])
+    if notes:
+        text = escape(notes[0])
+        if len(notes) > 1:
+            points = " ".join(f"<li>{escape(note)}</li>" for note in notes)
+            text = f'<ul class="fact-list">{points}</ul>'
+        out.append(f'<div class="med-brief med-related"><span class="med-label" role="heading" aria-level="3">'
+                   f'{escape(label)}</span><div class="med-text">{text}</div></div>')
     out.append('</div>')
     return ''.join(out)
 

@@ -313,14 +313,22 @@
     const sections = [...main.querySelectorAll(':scope > .sec')];
     sections[0].classList.add('med-source-index');
     sections[1].classList.add('med-sheet');
-    for (const section of sections.slice(2)) {
-      const panel = create('details', 'med-supplement');
+    // The full chart and the common delivery rules belong to the directory,
+    // independent of the drug or pair being read. Keep their original anchors.
+    const resources = create('div', 'med-references');
+    sections[1].before(resources);
+    function reference(id) {
+      const section = document.getElementById(id).closest('.sec');
+      const panel = create('details','med-supplement');
       const summary = create('summary');
-      const head = section.querySelector('.sec-head');
-      section.before(panel);
-      summary.append(head);
-      panel.append(summary, section);
+      summary.append(section.querySelector('.sec-head'));
+      panel.append(summary,section);
+      resources.append(panel);
+      return panel;
     }
+    const chart = reference('interaction-quick-reference');
+    const delivery = reference('delivery-and-addon-options');
+    delivery.append(document.getElementById('other-osmotherapy-presentations').closest('.sec'));
     const foot = create('div', 'med-foot');
     foot.append(main.querySelector('.lede'), main.querySelector('.print-entry'));
     sections[1].after(foot);
@@ -607,8 +615,14 @@
       }
       label.textContent = selected.name.textContent;
       if (!pair) position(selected.link, index);
+      // Measure anchors with the chart at its final height. User toggles
+      // still animate, but a closing chart must never move a selected drug.
+      resources.setAttribute('data-positioning','');
       const supplement = el?.closest('.med-supplement');
       if (supplement) supplement.open = true;
+      else if (el?.closest('.drug') || pair) chart.open = delivery.open = false;
+      void resources.offsetHeight;
+      resources.removeAttribute('data-positioning');
       if (el?.closest('.med-source-index')) {
         openList(true);
         input.focus({preventScroll:true});
@@ -682,7 +696,7 @@
   const tails = new Map();
   const groups = [...main.querySelectorAll(':scope > .topic-group')];
   main.classList.add('lesson-active');
-  let selected, turnFrame, arrival, titleSlide;
+  let selected, turnFrame, arrival, titleSlide, departure;
   function displayLesson(section, outgoing) {
     selected = section;
     for (const step of sections) {
@@ -697,6 +711,7 @@
     turnFrame = 0;
     arrival?.cancel();
     titleSlide?.cancel();
+    departure?.cancel();
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
@@ -732,23 +747,20 @@
     function finish() {
       turnFrame = 0;
       displayLesson(next);
+      departure?.cancel();
       if (!view.tools.restore(next,destination,resume)) destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
       if (!sideways) destination.focus({preventScroll:true});
       updateControls();
       scheduleTracking();
     }
-    if (sideways || !motion.matches || Math.abs(end-start) < 2) return finish();
-    // Avoid sweeping through many screens of instructions in one animation.
-    if (Math.abs(end-start) > innerHeight * 1.6) {
-      finish();
-      const distance = reverse ? -32 : 32;
-      arrival = next.animate([{opacity:.45,transform:'translateY('+distance+'px)'},
-        {opacity:1,transform:'none'}],{duration:310,easing:'ease-out',id:'lesson-arrival'});
-      return;
-    }
+    if (sideways || !motion.matches) return finish();
+    // Limit the visible travel for distant jumps. Scroll only the first
+    // screen and offset the incoming step by the remaining distance.
+    const travel = Math.sign(end-start) * Math.min(Math.abs(end-start),innerHeight * 1.15);
+    const remainder = end - start - travel;
     window.scrollTo({top:start,behavior:'instant'});
-    const duration = 440;
+    const duration = 540;
     // Hand the visible footer title to the incoming heading in place. Its
     // natural position is farther down, beyond the footer and section gap.
     const from = !reverse && previous.querySelector('.lesson-next strong')?.getBoundingClientRect();
@@ -756,30 +768,54 @@
     const aligned = from && from.top >= 0 && from.bottom <= innerHeight && to.top >= from.top;
     const began = performance.now();
     if (aligned) {
-      const dx = from.left + from.width/2 - to.left - to.width/2;
-      titleSlide = destination.animate([{transform:'translateX('+dx+'px) scale(.92)'},{transform:'none'}],
-        {duration,easing:'cubic-bezier(.22,.72,.24,1)',id:'lesson-title'});
+      const text = document.createRange();
+      text.selectNodeContents(destination);
+      const bounds = text.getBoundingClientRect();
+      const scale = Math.max(.75,Math.min(1,from.height / to.height,from.width / bounds.width));
+      const dx = from.left + from.width/2 - to.left - (bounds.left + bounds.width/2 - to.left)*scale;
+      titleSlide = destination.animate([
+        {transformOrigin:'top left',transform:'translateX('+dx+'px) scale('+scale+')'},
+        {transformOrigin:'top left',transform:'none'}],
+        {duration,easing:'cubic-bezier(.32,.05,.25,1)',id:'lesson-title'});
     }
-    const startFrame = aligned ? {opacity:.68,transform:'translateY('+(from.top-to.top)+'px)'} : {opacity:0};
-    arrival = next.animate([startFrame,{opacity:1,transform:'none'}], {
-      duration, easing:'cubic-bezier(.3333,0,.6667,1)', id:'lesson-arrival'
+    departure = previous.animate([{opacity:1},{opacity:0}],{
+      duration:duration*.72,easing:'ease-in-out',fill:'both',id:'lesson-departure'
+    });
+    const lift = aligned ? from.top-to.top : -remainder + (reverse ? -36 : 36);
+    arrival = next.animate([{opacity:aligned ? .54 : 0,transform:'translateY('+lift+'px)'},
+      {opacity:1,transform:'translateY('+(-remainder)+'px)'}], {
+      duration, easing:'cubic-bezier(.3333,0,.6667,1)', id:'lesson-arrival',fill:'both'
     });
     function scroll(now) {
       const t = Math.min(1,Math.max(0,(now - began) / duration));
-      if (t === 1) return finish();
+      if (t === 1) {
+        arrival.cancel();
+        titleSlide?.cancel();
+        return finish();
+      }
       const eased = t * t * (3 - 2 * t);
-      window.scrollTo({top:start + (end - start) * eased,behavior:'instant'});
+      window.scrollTo({top:start + travel * eased,behavior:'instant'});
       turnFrame = requestAnimationFrame(scroll);
     }
     turnFrame = requestAnimationFrame(scroll);
   }
 
-  // Cross guide links navigate immediately. Within a guide we scroll the current topic away.
+  // Keep the destination in the link for touch, keyboard and screen readers.
   function lessonArrow(link) {
     const arrow = link.dataset.nextSection
       ? '<path d="M5 5l7 7 7-7"/><path d="M5 12l7 7 7-7"/>'
       : '<path d="M12 3v17M5 13l7 7 7-7"/>';
     link.classList.add('lesson-next');
+    const cue = create('span','lesson-cue');
+    cue.setAttribute('aria-hidden','true');
+    cue.append(create('span','lesson-invite','Hover here and scroll to move on to the next section'),
+      create('span','lesson-prefix','Next Section:'));
+    link.prepend(cue);
+    if (link.dataset.nextSection) {
+      const name = create('span','lesson-section',link.dataset.nextSection);
+      name.setAttribute('aria-hidden','true');
+      link.append(name);
+    }
     link.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" ' +
       'stroke="currentColor" stroke-width="2" stroke-linecap="square">' + arrow + '</svg>');
   }
@@ -840,7 +876,8 @@
     const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
     if (!link) return null;
     const resume = back && view.tools.recalled(link.getAttribute('href'),view.slug);
-    return {href:link.href,resume,label:link.textContent.trim(),go() {
+    const label = (link.querySelector('strong') || link).textContent.trim();
+    return {href:link.href,resume,label,go() {
       view.tools.setPrevious(resume);
       link.click();
     }};

@@ -14,7 +14,19 @@ page.on('pageerror', e => errors.push(e.message));
 const close = (actual, expected, tolerance = .002) => assert(Math.abs(actual - expected) <= tolerance, `${actual} should be within ${tolerance} of ${expected}`);
 const overflow = () => [...document.querySelectorAll('.infusion-explorer,.mixture-guide,.explorer-controls input,.explorer-controls select,.explorer-metrics>div,.mixture-stocks li,.mixture-output>div')].filter(e => {
   const box = e.getBoundingClientRect();
-  return box.width && box.height && e.scrollWidth > e.clientWidth + 2;
+  if (!box.width || !box.height) return false;
+  // The gradient intentionally reaches through the reading gutters. Test
+  // its bounds against the article and measure the workbench separately.
+  const tail = e.querySelector(':scope > .lesson-tail');
+  if (!tail) return e.scrollWidth > e.clientWidth + 2;
+  const main = e.closest('main').getBoundingClientRect();
+  const link = tail.getBoundingClientRect();
+  if (link.right > main.right + 1 || link.left < main.left - 1 || main.right > innerWidth + 1) return true;
+  const margin = tail.style.marginInlineEnd;
+  tail.style.marginInlineEnd = '0';
+  const overflow = e.scrollWidth > e.clientWidth + 2;
+  tail.style.marginInlineEnd = margin;
+  return overflow;
 }).map(e => `${e.className}: ${e.scrollWidth}/${e.clientWidth}`);
 const visit = p => p.goto(pathToFileURL(resolve(root, 'docs/infusions.html')).href);
 try {

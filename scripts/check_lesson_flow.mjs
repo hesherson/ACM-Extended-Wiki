@@ -33,21 +33,27 @@ try {
     async function checkLink(link,arrows) {
       assert.equal(await link.locator('svg path').count(),arrows);
       const layout = await link.evaluate(a => {
-        const title = a.querySelector('strong'), label = title.getBoundingClientRect();
+        const hover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+        const title = (hover && a.querySelector('.lesson-section')) || a.querySelector('strong');
+        const label = title.getBoundingClientRect();
         const icon = a.querySelector('svg').getBoundingClientRect();
         const tail = a.closest('.lesson-tail');
         const center = rect => rect.left+rect.width/2;
         return {
           centered: Math.abs(center(label)-center(icon)) < 1 && Math.abs(center(icon)-center(tail.getBoundingClientRect())) < 1,
           stacked:label.bottom <= icon.top && a.offsetHeight >= 44,
-          titleOnly:a.textContent.trim() === title.textContent.trim(),
+          hint:getComputedStyle(a.querySelector('.lesson-cue')).display !== 'none',
+          width:tail.getBoundingClientRect().width - a.closest('main').getBoundingClientRect().width,
+          space:parseFloat(getComputedStyle(tail).paddingTop),
           gradient:getComputedStyle(tail,'::before').backgroundImage,
           plain:getComputedStyle(a).backgroundColor === 'rgba(0, 0, 0, 0)' && !a.clientTop
         };
       });
       assert(layout.centered && layout.stacked,'Center the destination above its arrow');
-      assert(layout.titleOnly && layout.plain,'Show only the title and arrow without a separate box');
-      assert.match(layout.gradient,/gradient/);
+      assert(layout.plain && layout.space >= 32,'Separate the link from instructions without a separate box');
+      assert.equal(layout.hint,!phone,'Show the hover instruction only for a mouse');
+      assert(Math.abs(layout.width)<1,'Extend the gradient across the full reading column');
+      assert.match(layout.gradient,/^linear-gradient/);
     }
     async function advance(id,keyboard = false) {
       const link = page.locator('.lesson-next[href="#'+id+'"]');
@@ -139,7 +145,7 @@ try {
       'Keep the complete Breathing link in view under Surgical airway');
     assert.equal(await last.getAttribute('data-next-section'),'Breathing');
     await checkLink(last,2);
-    assert.equal(await last.textContent(),'Continue on to Breathing');
+    assert.equal(await last.locator('strong').textContent(),'Continue on to Breathing');
     const destination = await source.evaluate(link => link.href);
     await activate(last);
     await waitForGuide(page, destination);
@@ -160,6 +166,44 @@ try {
     await waitForGuide(page, 'breathing.html?learn=1#breathing-assessment');
     await current('breathing-assessment');
     assert.equal(await lesson.locator('bdi').textContent(),'5 / 8');
+    await page.waitForSelector('html:not([data-guide-turn])');
+
+    if (!phone) {
+      // A short deliberate scroll in the far gutter should work even though
+      // the center link is hundreds of pixels away from the pointer.
+      await page.mouse.move(10,25);
+      await page.evaluate(() => scrollTo({top:document.scrollingElement.scrollHeight,behavior:'instant'}));
+      const tail = page.locator('main .lesson-tail:visible');
+      const cue = tail.locator('.lesson-invite');
+      const title = tail.locator('.lesson-section');
+      const prefix = tail.locator('.lesson-prefix');
+      const opaque = el => el.evaluate(node => getComputedStyle(node).opacity === '1');
+      await page.waitForTimeout(320);
+      assert.equal(await cue.textContent(),'Hover here and scroll to move on to the next section');
+      assert(await opaque(cue) && !await opaque(title));
+      const before = await tail.boundingBox();
+      await page.mouse.move(before.x+6,832);
+      await page.waitForTimeout(300);
+      assert.equal(await title.textContent(),'Monitoring');
+      assert.equal(await prefix.textContent(),'Next Section:');
+      assert(!await opaque(cue) && await opaque(title) && await opaque(prefix));
+      assert.deepEqual(await tail.boundingBox(),before,'The text swap must not reflow the page');
+      await page.evaluate(() => {
+        window.planes = new Set();
+        document.addEventListener('animationstart',event=>planes.add(event.animationName));
+      });
+      await page.mouse.wheel(0,100);
+      await waitForGuide(page,'monitors.html?learn=1#spot-checks');
+      await page.waitForSelector('html:not([data-guide-turn])');
+      if (await page.evaluate(() => !!document.startViewTransition)) {
+        assert.equal(await page.evaluate(() => planes.has('guide-out') && planes.has('guide-in')),motion,
+          'Blend the articles across guides unless the reader prefers reduced motion');
+      }
+      await current('spot-checks');
+      await page.goBack();
+      await waitForGuide(page,'breathing.html?learn=1#breathing-assessment');
+      await current('breathing-assessment');
+    }
 
     // The compact buttons and the desktop outline follow the same order.
     const prev = page.locator('.lesson-controls .topic-prev');
@@ -232,7 +276,10 @@ try {
     await current('surgical-airway');
     const translated = await page.evaluate(() => WikiLanguage.text('Continue on to Breathing'));
     assert.notEqual(translated,'Continue on to Breathing');
-    assert.equal(await last.textContent(),translated);
+    assert.equal(await last.locator('strong').textContent(),translated);
+    assert.equal(await last.locator('.lesson-section').textContent(),'Atmung');
+    assert.equal(await last.locator('.lesson-prefix').textContent(),'Nächster Abschnitt:');
+    assert.match(await last.locator('.lesson-invite').textContent(),/scrollen/);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await page.close();
     console.log('Checked single topics, section transitions, focus, scrolling, progress and print at '+width+'px.');

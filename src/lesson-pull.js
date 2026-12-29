@@ -28,12 +28,14 @@ function enableLessonPull(view, main, adjacent) {
     // Short topics can end with a few pixels of empty page padding below
     // the viewport. Once the complete arrow is in view, reading is done.
     const tail = main.querySelector('.lesson-step:not([hidden]) > .lesson-tail');
-    return !!tail && tail.getBoundingClientRect().bottom <= root.clientHeight + 1;
+    const edge = tail?.getBoundingClientRect();
+    return edge && edge.top >= 0 && edge.bottom <= root.clientHeight + 1;
   }
   function finish(commit = false) {
     const pull = gesture;
     if (!pull) return;
     gesture = null;
+    pull.tail?.removeAttribute('data-pulling');
     indicator.removeAttribute('data-active');
     indicator.removeAttribute('data-ready');
     indicator.style.removeProperty('--pull');
@@ -42,7 +44,11 @@ function enableLessonPull(view, main, adjacent) {
       // picks up the displacement in the same frame, before the page paints.
       const shift = pull.shift || 0;
       main.style.removeProperty('translate');
-      if (commit) pull.destination.go(pull.horizontal,shift);
+      if (commit) {
+        view.turnShift = shift;
+        pull.destination.go(pull.horizontal,shift);
+        view.turnShift = 0;
+      }
       else if (shift && motion.matches) {
         returning = main.animate([{translate:'0 '+shift+'px'},{translate:'0 0'}],
           {id:'lesson-return',duration:210,easing:'cubic-bezier(.2,.75,.24,1)'});
@@ -69,6 +75,7 @@ function enableLessonPull(view, main, adjacent) {
     settling?.slide.remove();
     settling = null;
     gesture?.slide?.remove();
+    gesture?.tail?.removeAttribute('data-pulling');
     gesture = null;
     indicator.removeAttribute('data-active');
     indicator.removeAttribute('data-ready');
@@ -101,6 +108,10 @@ function enableLessonPull(view, main, adjacent) {
     if (!destination) return false;
     gesture.direction = direction;
     gesture.destination = destination;
+    if (!gesture.horizontal && direction > 0) {
+      gesture.tail = main.querySelector('.lesson-step:not([hidden]) > .lesson-tail');
+      gesture.tail?.setAttribute('data-pulling','');
+    }
     if (gesture.horizontal && motion.matches) {
       gesture.slide = startSlide(main,destination,direction);
       if (gesture.slide) return true;
@@ -237,23 +248,29 @@ function enableLessonPull(view, main, adjacent) {
       return;
     }
     if (gesture?.wheel && gesture.horizontal !== horizontal) cancel();
-    // After the first delta, the text or even the whole article may have
-    // moved away from the pointer. Keep ownership until the burst ends.
-    if (!gesture && !main.contains(event.target)) return;
+    // A captured article sends wheel events to its shell. Keep the same
+    // momentum guard there, including when the reader reverses direction.
+    const snapshot = root.hasAttribute('data-guide-turn') && event.target === main.parentElement;
+    if (!gesture && !snapshot && !main.contains(event.target)) return;
     if ((gesture && !gesture.wheel) || blocked() ||
         (horizontal && (event.clientX < 36 || event.clientX > innerWidth - 36))) return;
     const axis = horizontal ? 'horizontal' : 'vertical';
     const direction = Math.sign(horizontal ? event.deltaX : event.deltaY);
-    if (now - lastTurn[axis] < 285) {
+    const coasting = snapshot && !horizontal && (direction > 0) === (root.dataset.guideTurn === 'next');
+    if (coasting || now - lastTurn[axis] < 285) {
       lastTurn[axis] = now;
       event.preventDefault();
       return;
     }
     if (!gesture) {
-      if (!horizontal && (!fresh || !atEdge(direction))) return;
-      if (interactive(event.target,horizontal)) return;
+      // The whole gradient accepts a fresh wheel gesture once the prompt
+      // is visible. Scrolling down to it never counts as that gesture.
+      const tail = !horizontal && direction > 0 && event.target.closest('.lesson-tail');
+      const overPrompt = !!tail && tail.querySelector('.lesson-next').getBoundingClientRect().top + 44 <= root.clientHeight;
+      if (!horizontal && (!fresh || !(overPrompt || atEdge(direction)))) return;
+      if (!snapshot && interactive(event.target,horizontal)) return;
       if (settling || returning) reset();
-      gesture = {horizontal,wheel:true,distance:0,events:0};
+      gesture = {horizontal,overPrompt,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
     }
     if (gesture.direction !== direction) return cancel();
@@ -266,6 +283,7 @@ function enableLessonPull(view, main, adjacent) {
     gesture.distance += horizontal ? x : y * unit;
     gesture.events++;
     draw(horizontal ? Math.min(gesture.distance / 215,gesture.events / 3)
+      : gesture.overPrompt ? gesture.distance / 60
       : Math.min(gesture.distance / 180,gesture.events / 2),gesture.distance);
     if (!gesture.ready) return;
     lastTurn[axis] = now;

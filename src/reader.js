@@ -177,20 +177,60 @@ function startReader(mountGuide, startShell) {
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (direction) {
         view.slideTitle?.(oldTitle,direction);
+        if (document.documentElement.hasAttribute('data-guide-turn')) return;
         // Let the anchor restore its saved offset before transforming the
         // article. Both callbacks run before the first paint of this guide.
         view.requestAnimationFrame(() => {
-          main.animate([{opacity:.5,transform:'translateY('+direction*40+'px)'},{opacity:1,transform:'none'}],
-            {duration:300,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
+          main.animate([{opacity:0,transform:'translateY('+direction*80+'px)'},{opacity:1,transform:'none'}],
+            {duration:460,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
         });
       } else main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
     }
   }
 
+  // Keep the live sidebars in place. Capture the old article without
+  // duplicating controls, IDs or media while the next guide fades in.
+  const root = document.documentElement;
+  let turn;
+  function stopTurn() {
+    if (!turn) return;
+    turn.skipTransition();
+    turn = null;
+    root.removeAttribute('data-guide-turn');
+    root.style.removeProperty('--guide-offset');
+    root.style.removeProperty('--guide-top');
+    root.style.removeProperty('--guide-crop');
+  }
   function navigate(url, name, fromHistory, direction = 0) {
     const id = ++pending;
-    if (window.WikiGuides) return display(url,name,fromHistory,direction);
-    catalog.then(() => { if (pending === id) display(url,name,fromHistory,direction); });
+    const shift = view.turnShift || 0;
+    const show = () => {
+      if (id !== pending) return;
+      stopTurn();
+      const swap = () => display(url,name,fromHistory,direction);
+      if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
+          root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return swap();
+      }
+      const main = document.getElementById('mainContent');
+      const top = main.getBoundingClientRect().top + shift;
+      const bar = innerWidth < 1200 && document.getElementById('secbar');
+      const inset = bar ? bar.getBoundingClientRect().bottom : 0;
+      root.style.setProperty('--guide-top',inset+'px');
+      root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
+      const transition = turn = document.startViewTransition(() => {
+        if (id !== pending) return;
+        swap();
+        // The browser places both captures at the incoming article's origin.
+        // Offset the old one by the change in scroll and any unfinished pull.
+        const incoming = document.getElementById('mainContent').getBoundingClientRect().top;
+        root.style.setProperty('--guide-offset',(top-incoming)+'px');
+        root.style.setProperty('--guide-crop',Math.max(0,inset-incoming)+'px');
+      });
+      transition.finished.then(() => { if (turn === transition) stopTurn(); });
+    };
+    if (window.WikiGuides) show();
+    else catalog.then(show);
   }
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', () => {

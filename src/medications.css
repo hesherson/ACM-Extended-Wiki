@@ -112,7 +112,7 @@
   .med-volume {color:var(--muted);font:450 .96rem/1.35 var(--label-face)}
   .med-peak {color:var(--text)}
   .peak-caption,.dose-caption {display:none}
-  /* The two facts remain one list, including in a side by side comparison. */
+  /* Effect, Caution and any related notes stay in one list. */
   .main .med-briefs {
     margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;
     padding:1rem var(--inset) 1.1rem;background:rgba(var(--scrim-rgb),.22)
@@ -122,7 +122,8 @@
     align-items:baseline;align-content:start
   }
   .med-label {color:var(--link-ink);font:700 1.14rem/1.3 var(--label-face);overflow-wrap:anywhere}
-  .med-brief:last-child .med-label {color:var(--warning)}
+  .med-caution .med-label {color:var(--warning)}
+  .main .med-text>.fact-list {font:inherit;padding-inline-start:1.05em}
   .med-text {display:block;font:400 1rem/1.45 Roboto,sans-serif;overflow-wrap:anywhere;max-width:68ch;text-wrap:pretty}
   html:lang(ar) .main :is(.med-route-key,.med-briefs,.med-indications) {direction:rtl;text-align:start}
   html:lang(ar) :is(.med-amount,.med-volume,.peak-time)[translate=no] {direction:ltr;unicode-bidi:isolate}
@@ -231,6 +232,15 @@
   .main.comparing .med-indications {grid-row:3}
   .main.comparing .med-briefs {grid-row:4/span 2;grid-template-rows:subgrid}
   .main.comparing .med-details {grid-row:6;align-self:start}
+  /* Reserve a third shared fact row only if either visible card has notes. */
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-card-grid {
+    grid-template-rows:repeat(8,auto)
+  }
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-card-grid>.drug:not([hidden]) {
+    grid-row-end:span 7
+  }
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-briefs {grid-row-end:span 3}
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-details {grid-row:7}
 }
 @media screen and (min-width:820px) {
   body .shell:has(.main.comparing) {grid-template-columns:var(--directory) minmax(0,1fr)}

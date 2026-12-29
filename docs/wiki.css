@@ -2436,7 +2436,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .nav.library a {font-size:.94rem;padding:.5rem .68rem;line-height:1.35}
   .side .shortcuts a:hover {background:rgba(var(--fill-rgb),.055);color:var(--heading)}
   .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none}
-  body .shell>.main {width:100%;grid-column:2;grid-row:2;padding:2.55rem clamp(1.55rem,3vw,3.15rem) 4rem;max-width:73rem;justify-self:center;border:0}
+  body .shell>.main {width:100%;grid-column:2;grid-row:2;--gutter:clamp(1.55rem,3vw,3.15rem);--page-end:4rem;padding:2.55rem var(--gutter) var(--page-end);max-width:73rem;justify-self:center;border:0}
   body .shell:not(:has(.secbar))>.main {grid-row:1/-1;max-width:78rem}
   body .shell>.main.page-glossary {max-width:65rem}
   body .shell>.main.page-quick-reference {max-width:none}
@@ -2475,13 +2475,41 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .med-foot {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.65rem 2rem;max-width:57rem;margin:1.4rem 0 2.75rem}
   body .main .med-foot :is(.lede,.print-entry) {font-size:.92rem;margin:0;color:var(--muted)}
   body .main .med-foot .lede {font-style:italic}
-  .main.directory-ready .med-supplement {border:0;max-width:57rem}
-  .main.directory-ready .med-supplement>summary {display:flex;align-items:center;gap:.7rem;cursor:pointer;color:var(--accent);padding:.95rem 0}
-  .main.directory-ready .med-supplement>summary:before {content:">";font-size:1rem}
-  .main.directory-ready .med-supplement[open]>summary:before {transform:rotate(90deg)}
-  .main.directory-ready .med-supplement .sec-head {margin:0}
-  .main.directory-ready .med-supplement .sec-head h2 {font:550 1.03rem/1.36 Roboto,sans-serif;letter-spacing:0;color:var(--link-ink)}
-  .main.directory-ready .med-supplement>.sec {margin-top:.5rem}
+  .main .med-references {max-width:57rem;margin-bottom:.85rem}
+  .main .med-references[data-positioning] details::details-content {transition:none}
+  body .main.directory-ready .med-sheet .drug[id] {scroll-margin-top:calc(var(--bar) + 8rem)}
+  .main.comparing .med-references {max-width:none}
+  .main.directory-ready .med-supplement {border:0;margin:0;min-width:0}
+  .main.directory-ready .med-supplement>summary {
+    display:flex;align-items:center;gap:.48rem;cursor:pointer;min-height:44px;
+    color:var(--accent);padding:.45rem .7rem
+  }
+  .main .med-supplement:is(:first-child,[open])>summary {background:var(--active-bg)}
+  .main .med-supplement>summary:is(:hover,:focus-visible) {background:var(--raised-bg)}
+  .main.directory-ready .med-supplement .sec-head {margin:0;min-width:0}
+  .main.directory-ready .med-supplement .sec-head h2 {
+    font:600 1.04rem/1.25 var(--label-face);letter-spacing:0;
+    text-transform:none;color:var(--link-ink);text-wrap:balance
+  }
+  .main.directory-ready .med-supplement>.sec {margin:1rem 0 1.5rem;min-width:0}
+  .main.directory-ready .med-supplement>.sec>.sec-head {margin-bottom:.75rem}
+  /* Let each summary stay in place while its table fills the reading column. */
+  @supports selector(details::details-content) {
+    .main .med-references {
+      display:grid;grid-template-columns:repeat(2,minmax(min-content,1fr));column-gap:.5rem;
+      container:med-references / inline-size
+    }
+    .main .med-supplement {display:contents}
+    .main .med-supplement::details-content {grid-column:1/-1;min-width:0}
+    @container med-references (min-width:18rem) {
+      .main .med-supplement>summary {grid-row:1;min-width:min-content}
+      .main.directory-ready .med-supplement>summary .sec-head {min-width:min-content}
+      .main .med-supplement>summary .sec-head h2 {overflow-wrap:normal;word-break:normal}
+    }
+    @container med-references (width < 18rem) {
+      .main .med-supplement>summary {grid-column:1/-1;min-width:0}
+    }
+  }
 }
 @media screen and (max-width:819px) {
   :root {--bar:6.5rem}
@@ -2514,7 +2542,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 }
 @media screen and (max-width:819px) {
   .shell>.secbar {top:58px;--med-top:58px}
-  body .shell>.main {padding:1.75rem clamp(1rem,4vw,1.75rem) 3.5rem;font-size:1rem}
+  body .shell>.main {--gutter:clamp(1rem,4vw,1.75rem);--page-end:3.5rem;padding:1.75rem var(--gutter) var(--page-end);font-size:1rem}
   body .main h1 {font-size:clamp(1.83rem,6.75vw,2.15rem)}
   body .main .lede {font-size:1rem;line-height:1.56}
   body .main .sec :is(.sec-head h2,.sec-head h3[data-wiki-nav]) {font-size:1.3rem}
@@ -2523,6 +2551,8 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .main .sec .game-shot figcaption {font-size:.9rem}
   .main .scroll table.t tbody :is(td,th) {font-size:.97rem;line-height:1.5}
   .main.directory-ready .med-foot {margin-bottom:1.45rem}
+  .main.directory-ready .med-supplement>summary {gap:.3rem;padding:.4rem .32rem}
+  .main.directory-ready .med-supplement .sec-head h2 {font-size:1rem}
 }
 @media screen and (max-width:560px) {
   .term-filter {grid-template-columns:1fr;gap:.5rem}
@@ -3624,7 +3654,7 @@ body .main .item-actions>.game-action {
   .med-volume {color:var(--muted);font:450 .96rem/1.35 var(--label-face)}
   .med-peak {color:var(--text)}
   .peak-caption,.dose-caption {display:none}
-  /* The two facts remain one list, including in a side by side comparison. */
+  /* Effect, Caution and any related notes stay in one list. */
   .main .med-briefs {
     margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;
     padding:1rem var(--inset) 1.1rem;background:rgba(var(--scrim-rgb),.22)
@@ -3634,7 +3664,8 @@ body .main .item-actions>.game-action {
     align-items:baseline;align-content:start
   }
   .med-label {color:var(--link-ink);font:700 1.14rem/1.3 var(--label-face);overflow-wrap:anywhere}
-  .med-brief:last-child .med-label {color:var(--warning)}
+  .med-caution .med-label {color:var(--warning)}
+  .main .med-text>.fact-list {font:inherit;padding-inline-start:1.05em}
   .med-text {display:block;font:400 1rem/1.45 Roboto,sans-serif;overflow-wrap:anywhere;max-width:68ch;text-wrap:pretty}
   html:lang(ar) .main :is(.med-route-key,.med-briefs,.med-indications) {direction:rtl;text-align:start}
   html:lang(ar) :is(.med-amount,.med-volume,.peak-time)[translate=no] {direction:ltr;unicode-bidi:isolate}
@@ -3743,6 +3774,15 @@ body .main .item-actions>.game-action {
   .main.comparing .med-indications {grid-row:3}
   .main.comparing .med-briefs {grid-row:4/span 2;grid-template-rows:subgrid}
   .main.comparing .med-details {grid-row:6;align-self:start}
+  /* Reserve a third shared fact row only if either visible card has notes. */
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-card-grid {
+    grid-template-rows:repeat(8,auto)
+  }
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-card-grid>.drug:not([hidden]) {
+    grid-row-end:span 7
+  }
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-briefs {grid-row-end:span 3}
+  .main.comparing:has(.drug:not([hidden]) .med-related) .med-details {grid-row:7}
 }
 @media screen and (min-width:820px) {
   body .shell:has(.main.comparing) {grid-template-columns:var(--directory) minmax(0,1fr)}
@@ -4957,7 +4997,7 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
 }
 @media print {.photo-hint,.photo-dialog {display:none!important}}
 
-/* Let tall topics grow naturally. The flexible tail puts the next title
+/* Let tall topics grow naturally. The auto margin puts the next title
    within reach at the bottom of shorter topics. */
 @media screen {
   .main.lesson-active {overflow-anchor:none}
@@ -4981,25 +5021,26 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
     position:relative;
     isolation:isolate;
     display:flex;
-    flex:1 0 auto;
+    margin-block-start:auto;
     align-items:flex-end;
     justify-content:center;
-    margin-inline-start:calc(-1 * var(--info-inset));
-    padding-block-start:clamp(1rem,2.5svh,1.75rem);
+    margin-inline:calc(-1 * var(--info-inset) - var(--gutter)) calc(-1 * var(--gutter));
+    padding:clamp(2.75rem,6svh,4.25rem) var(--gutter) 0;
   }
   .main .lesson-tail::before {
     content:"";
-    pointer-events:none;
     position:absolute;
     z-index:-1;
     inset-inline:0;
-    inset-block-end:-1.5rem;
-    block-size:min(calc(100% + 1.5rem),11rem);
-    background:radial-gradient(ellipse 50% 50% at center,
-      rgba(var(--accent-rgb),.15),rgba(var(--accent-rgb),.072) 47%,transparent 100%);
-    opacity:.72;
+    inset-block:0 calc(-1 * var(--page-end));
+    background:linear-gradient(to bottom,transparent,rgba(var(--accent-rgb),.06) 48%,rgba(var(--accent-rgb),.16));
+    opacity:.7;
   }
-  .main .lesson-tail:has(.lesson-next:is(:hover,:focus-visible))::before {
+  /* Some guides expose their source files after the final control. Keep
+     the gradient and its pointer target clear of that disclosure. */
+  html.show-stats .main:has(> [data-extra-stats]) .lesson-tail {padding-block-end:1.65rem}
+  html.show-stats .main:has(> [data-extra-stats]) .lesson-tail::before {inset-block-end:0}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling])::before {
     opacity:1;
   }
   .main .lesson-tail .lesson-nav:not([hidden]) {
@@ -5038,7 +5079,8 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
     overflow-wrap:anywhere;
   }
   .main .lesson-next svg {width:var(--arrow-size,1.7rem);height:var(--arrow-size,1.7rem);color:var(--accent)}
-  .main .lesson-tail .lesson-next strong {
+  .main .lesson-tail .lesson-next :is(.lesson-cue,.lesson-section) {display:none}
+  .main .lesson-tail .lesson-next :is(strong,.lesson-section) {
     font:800 clamp(1.2rem,1.6vw,1.45rem)/1.2 var(--title-face);
     text-wrap:balance;
     color:inherit;
@@ -5055,9 +5097,49 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
     scroll-margin-block-start:calc(var(--bar) + .875rem);
   }
   html:not(.show-stats) .lesson-step > .info-body > p:has(+ [data-extra-stats]:last-child) {margin-block-end:0}
-  .main .lesson-tail {padding-block-start:.75rem}
+  .main .lesson-tail {padding-block-start:2.15rem}
   .main .lesson-tail a.lesson-next[href] {gap:.22rem;padding:.3rem .4rem}
   .main .lesson-next {--arrow-size:1.5rem}
+}
+/* The prompt and the destination occupy the same space, including when
+   their translations wrap. The arrow never moves out from under the pointer. */
+@media screen and (hover:hover) and (pointer:fine) {
+  .main .lesson-tail a.lesson-next[href] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    justify-items:center;
+    row-gap:.25rem;
+  }
+  .main .lesson-tail .lesson-next .lesson-cue {display:grid;grid-area:1 / 1 / 3;align-items:center;align-self:stretch}
+  .main .lesson-tail .lesson-next .lesson-cue span {
+    grid-area:1 / 1;
+    color:var(--link-ink);
+    font:500 1.12rem/1.35 Roboto,sans-serif;
+    text-wrap:balance;
+  }
+  .main .lesson-tail .lesson-next .lesson-cue .lesson-prefix {
+    align-self:start;
+    font:600 1rem/1.25 var(--label-face);
+    color:var(--muted);
+  }
+  .main .lesson-tail .lesson-next .lesson-section {display:block}
+  .main .lesson-tail .lesson-next[data-next-section] strong {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
+  }
+  .main .lesson-tail .lesson-next :is(strong,.lesson-section) {
+    grid-area:2 / 1;
+    margin-top:1.45rem;
+  }
+  .main .lesson-tail .lesson-next svg {grid-area:3 / 1}
+  .main .lesson-tail .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
+    opacity:0;translate:0 .18rem;
+  }
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
+    opacity:1;translate:none;
+  }
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-invite {
+    opacity:0;transform:translateY(-.48rem) scale(.9);
+  }
 }
 @media screen and (any-pointer:coarse) {
   /* Keep the entire thumb cue inside the link, including on double arrows. */
@@ -5079,10 +5161,13 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .lesson-tail::before {transition:opacity .24s ease-out}
   .main .lesson-next {transition:color .2s ease-out}
+  .main .lesson-next :is(strong,.lesson-section,.lesson-prefix,.lesson-invite) {
+    transition:opacity .18s ease,translate .23s ease-out,transform .2s ease-out;
+  }
 }
 @media screen and (hover:hover) and (not (any-pointer:coarse)) and (prefers-reduced-motion:no-preference) {
   .main .lesson-next svg {transition:transform .18s ease-out}
-  .main .lesson-next:is(:hover,:focus-visible) svg {transform:translateY(3px)}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next svg {transform:translateY(3px)}
 }
 @media print {
   .lesson-tail {display:none!important}
@@ -5131,6 +5216,32 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   .lesson-controls button {transition:background-color .18s,color .18s}
   html:not([data-preparing],[data-resuming],.zone-view):has(.lesson-active):focus-within {
     scroll-behavior:smooth
+  }
+}
+
+/* The snapshots share the new origin, but keep their natural sizes.
+   Clip the animation below the stationary phone controls. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-guide-turn] {view-transition-name:none;--guide-rise:clamp(6rem,20vh,13rem)}
+  html[data-guide-turn=previous] {--guide-rise:clamp(-13rem,-20vh,-6rem)}
+  html[data-guide-turn] #mainContent {view-transition-name:guide-article}
+  html[data-guide-turn]::view-transition {pointer-events:none;clip-path:inset(var(--guide-top) 0 0)}
+  ::view-transition-group(guide-article) {animation:none}
+  ::view-transition-old(guide-article),::view-transition-new(guide-article) {
+    height:auto;mix-blend-mode:normal;object-position:top;
+  }
+  ::view-transition-old(guide-article) {animation:guide-out .28s cubic-bezier(.42,.06,.35,1) both}
+  ::view-transition-new(guide-article) {
+    clip-path:inset(var(--guide-crop) 0 0);
+    animation:guide-in .43s .13s cubic-bezier(.22,.68,.2,1) both;
+  }
+  @keyframes guide-out {
+    from {transform:translateY(var(--guide-offset));opacity:1}
+    to {transform:translateY(calc(var(--guide-offset) - var(--guide-rise)));opacity:0}
+  }
+  @keyframes guide-in {
+    from {transform:translateY(var(--guide-rise));opacity:0}
+    to {transform:translateY(0);opacity:1}
   }
 }
 

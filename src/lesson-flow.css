@@ -1,4 +1,4 @@
-/* Let tall topics grow naturally. The flexible tail puts the next title
+/* Let tall topics grow naturally. The auto margin puts the next title
    within reach at the bottom of shorter topics. */
 @media screen {
   .main.lesson-active {overflow-anchor:none}
@@ -22,25 +22,26 @@
     position:relative;
     isolation:isolate;
     display:flex;
-    flex:1 0 auto;
+    margin-block-start:auto;
     align-items:flex-end;
     justify-content:center;
-    margin-inline-start:calc(-1 * var(--info-inset));
-    padding-block-start:clamp(1rem,2.5svh,1.75rem);
+    margin-inline:calc(-1 * var(--info-inset) - var(--gutter)) calc(-1 * var(--gutter));
+    padding:clamp(2.75rem,6svh,4.25rem) var(--gutter) 0;
   }
   .main .lesson-tail::before {
     content:"";
-    pointer-events:none;
     position:absolute;
     z-index:-1;
     inset-inline:0;
-    inset-block-end:-1.5rem;
-    block-size:min(calc(100% + 1.5rem),11rem);
-    background:radial-gradient(ellipse 50% 50% at center,
-      rgba(var(--accent-rgb),.15),rgba(var(--accent-rgb),.072) 47%,transparent 100%);
-    opacity:.72;
+    inset-block:0 calc(-1 * var(--page-end));
+    background:linear-gradient(to bottom,transparent,rgba(var(--accent-rgb),.06) 48%,rgba(var(--accent-rgb),.16));
+    opacity:.7;
   }
-  .main .lesson-tail:has(.lesson-next:is(:hover,:focus-visible))::before {
+  /* Some guides expose their source files after the final control. Keep
+     the gradient and its pointer target clear of that disclosure. */
+  html.show-stats .main:has(> [data-extra-stats]) .lesson-tail {padding-block-end:1.65rem}
+  html.show-stats .main:has(> [data-extra-stats]) .lesson-tail::before {inset-block-end:0}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling])::before {
     opacity:1;
   }
   .main .lesson-tail .lesson-nav:not([hidden]) {
@@ -79,7 +80,8 @@
     overflow-wrap:anywhere;
   }
   .main .lesson-next svg {width:var(--arrow-size,1.7rem);height:var(--arrow-size,1.7rem);color:var(--accent)}
-  .main .lesson-tail .lesson-next strong {
+  .main .lesson-tail .lesson-next :is(.lesson-cue,.lesson-section) {display:none}
+  .main .lesson-tail .lesson-next :is(strong,.lesson-section) {
     font:800 clamp(1.2rem,1.6vw,1.45rem)/1.2 var(--title-face);
     text-wrap:balance;
     color:inherit;
@@ -96,9 +98,49 @@
     scroll-margin-block-start:calc(var(--bar) + .875rem);
   }
   html:not(.show-stats) .lesson-step > .info-body > p:has(+ [data-extra-stats]:last-child) {margin-block-end:0}
-  .main .lesson-tail {padding-block-start:.75rem}
+  .main .lesson-tail {padding-block-start:2.15rem}
   .main .lesson-tail a.lesson-next[href] {gap:.22rem;padding:.3rem .4rem}
   .main .lesson-next {--arrow-size:1.5rem}
+}
+/* The prompt and the destination occupy the same space, including when
+   their translations wrap. The arrow never moves out from under the pointer. */
+@media screen and (hover:hover) and (pointer:fine) {
+  .main .lesson-tail a.lesson-next[href] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    justify-items:center;
+    row-gap:.25rem;
+  }
+  .main .lesson-tail .lesson-next .lesson-cue {display:grid;grid-area:1 / 1 / 3;align-items:center;align-self:stretch}
+  .main .lesson-tail .lesson-next .lesson-cue span {
+    grid-area:1 / 1;
+    color:var(--link-ink);
+    font:500 1.12rem/1.35 Roboto,sans-serif;
+    text-wrap:balance;
+  }
+  .main .lesson-tail .lesson-next .lesson-cue .lesson-prefix {
+    align-self:start;
+    font:600 1rem/1.25 var(--label-face);
+    color:var(--muted);
+  }
+  .main .lesson-tail .lesson-next .lesson-section {display:block}
+  .main .lesson-tail .lesson-next[data-next-section] strong {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
+  }
+  .main .lesson-tail .lesson-next :is(strong,.lesson-section) {
+    grid-area:2 / 1;
+    margin-top:1.45rem;
+  }
+  .main .lesson-tail .lesson-next svg {grid-area:3 / 1}
+  .main .lesson-tail .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
+    opacity:0;translate:0 .18rem;
+  }
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
+    opacity:1;translate:none;
+  }
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-invite {
+    opacity:0;transform:translateY(-.48rem) scale(.9);
+  }
 }
 @media screen and (any-pointer:coarse) {
   /* Keep the entire thumb cue inside the link, including on double arrows. */
@@ -120,10 +162,13 @@
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .lesson-tail::before {transition:opacity .24s ease-out}
   .main .lesson-next {transition:color .2s ease-out}
+  .main .lesson-next :is(strong,.lesson-section,.lesson-prefix,.lesson-invite) {
+    transition:opacity .18s ease,translate .23s ease-out,transform .2s ease-out;
+  }
 }
 @media screen and (hover:hover) and (not (any-pointer:coarse)) and (prefers-reduced-motion:no-preference) {
   .main .lesson-next svg {transition:transform .18s ease-out}
-  .main .lesson-next:is(:hover,:focus-visible) svg {transform:translateY(3px)}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next svg {transform:translateY(3px)}
 }
 @media print {
   .lesson-tail {display:none!important}
@@ -172,5 +217,31 @@
   .lesson-controls button {transition:background-color .18s,color .18s}
   html:not([data-preparing],[data-resuming],.zone-view):has(.lesson-active):focus-within {
     scroll-behavior:smooth
+  }
+}
+
+/* The snapshots share the new origin, but keep their natural sizes.
+   Clip the animation below the stationary phone controls. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-guide-turn] {view-transition-name:none;--guide-rise:clamp(6rem,20vh,13rem)}
+  html[data-guide-turn=previous] {--guide-rise:clamp(-13rem,-20vh,-6rem)}
+  html[data-guide-turn] #mainContent {view-transition-name:guide-article}
+  html[data-guide-turn]::view-transition {pointer-events:none;clip-path:inset(var(--guide-top) 0 0)}
+  ::view-transition-group(guide-article) {animation:none}
+  ::view-transition-old(guide-article),::view-transition-new(guide-article) {
+    height:auto;mix-blend-mode:normal;object-position:top;
+  }
+  ::view-transition-old(guide-article) {animation:guide-out .28s cubic-bezier(.42,.06,.35,1) both}
+  ::view-transition-new(guide-article) {
+    clip-path:inset(var(--guide-crop) 0 0);
+    animation:guide-in .43s .13s cubic-bezier(.22,.68,.2,1) both;
+  }
+  @keyframes guide-out {
+    from {transform:translateY(var(--guide-offset));opacity:1}
+    to {transform:translateY(calc(var(--guide-offset) - var(--guide-rise)));opacity:0}
+  }
+  @keyframes guide-in {
+    from {transform:translateY(var(--guide-rise));opacity:0}
+    to {transform:translateY(0);opacity:1}
   }
 }

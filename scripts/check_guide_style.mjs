@@ -91,6 +91,52 @@ try {
     });
     assert.deepEqual(await drug.locator('.peak-time').allTextContents(),['10s','30s']);
   }
+  // The shared triangle already points down. A second rotation turns it left.
+  const supplements=page.locator('.med-supplement > summary');
+  assert.deepEqual(await supplements.locator('h2').allTextContents(),['Drug Interaction Chart','Delivery and settings']);
+  const chart=page.locator('.med-supplement:has(#interaction-quick-reference)');
+  const medReferences=page.locator('.med-references');
+  for(const width of [320,390,820,1440]){
+    await page.setViewportSize({width,height:844});
+    await visit('medications.html#d-fentanyl');
+    assert(await medReferences.evaluate(el=>{
+      const bar=document.getElementById('secbar');
+      const bounds=el.getBoundingClientRect();
+      return bounds.top>=(innerWidth<1200?bar.getBoundingClientRect().bottom:0)-1 &&
+        bounds.bottom<=document.getElementById('d-fentanyl').getBoundingClientRect().top;
+    }),'Keep the chart above the selected medication and clear of the mobile header');
+    for(const summary of await supplements.all()){
+      const arrow=()=>summary.evaluate(el=>getComputedStyle(el,'::before').transform);
+      assert.equal(await arrow(),'matrix(0, -1, 1, 0, 0, 0)','Collapsed triangle points right');
+      await summary.click();
+      assert.equal(await arrow(),'matrix(1, 0, 0, 1, 0, 0)','Expanded triangle points down');
+      await fits();
+      await summary.click();
+    }
+    await visit('medications.html#d-fentanyl+d-ketamine');
+    await chart.locator('summary').click();
+    assert.equal(await chart.locator('tbody tr').count(),10);
+    await chart.locator('summary').press('Enter');
+    assert.equal(await chart.getAttribute('open'),null);
+    assert.deepEqual(await page.locator('.drug:not([hidden])').evaluateAll(cards=>cards.map(c=>c.id)),
+      ['d-fentanyl','d-ketamine']);
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await visit('medications.html#d-fentanyl');
+  await chart.locator('summary').click();
+  await page.waitForFunction(()=>document.querySelector('.med-references').offsetHeight>500);
+  await page.setViewportSize({width:390,height:880});
+  await visit('medications.html#d-fentanyl');
+  assert(await medReferences.evaluate(el=>el.getBoundingClientRect().top>=
+    document.getElementById('secbar').getBoundingClientRect().bottom-1),
+    'Close the chart before the browser measures a card anchor on resize');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await visit('quick-reference.html');
+  await page.locator('.print-jump a[href="medications.html#interaction-quick-reference"]').click();
+  await chart.locator('tbody tr').first().waitFor();
+  assert.equal(await chart.getAttribute('open'),'');
+  await visit('medications.html#other-osmotherapy-presentations');
+  assert.equal(await page.locator('.med-supplement:has(#other-osmotherapy-presentations)').getAttribute('open'),'');
   await visit('tbi.html#pupil-findings');
   assert.doesNotMatch(await page.locator('main').innerText(),/\b(?:PerfOK|Autoreg)\b/);
   for(const kind of ['normal','slow','unequal','one','both']){

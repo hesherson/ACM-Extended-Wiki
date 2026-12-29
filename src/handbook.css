@@ -143,7 +143,7 @@
   .side .nav.library a {font-size:.94rem;padding:.5rem .68rem;line-height:1.35}
   .side .shortcuts a:hover {background:rgba(var(--fill-rgb),.055);color:var(--heading)}
   .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none}
-  body .shell>.main {width:100%;grid-column:2;grid-row:2;padding:2.55rem clamp(1.55rem,3vw,3.15rem) 4rem;max-width:73rem;justify-self:center;border:0}
+  body .shell>.main {width:100%;grid-column:2;grid-row:2;--gutter:clamp(1.55rem,3vw,3.15rem);--page-end:4rem;padding:2.55rem var(--gutter) var(--page-end);max-width:73rem;justify-self:center;border:0}
   body .shell:not(:has(.secbar))>.main {grid-row:1/-1;max-width:78rem}
   body .shell>.main.page-glossary {max-width:65rem}
   body .shell>.main.page-quick-reference {max-width:none}
@@ -182,13 +182,41 @@
   .med-foot {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.65rem 2rem;max-width:57rem;margin:1.4rem 0 2.75rem}
   body .main .med-foot :is(.lede,.print-entry) {font-size:.92rem;margin:0;color:var(--muted)}
   body .main .med-foot .lede {font-style:italic}
-  .main.directory-ready .med-supplement {border:0;max-width:57rem}
-  .main.directory-ready .med-supplement>summary {display:flex;align-items:center;gap:.7rem;cursor:pointer;color:var(--accent);padding:.95rem 0}
-  .main.directory-ready .med-supplement>summary:before {content:">";font-size:1rem}
-  .main.directory-ready .med-supplement[open]>summary:before {transform:rotate(90deg)}
-  .main.directory-ready .med-supplement .sec-head {margin:0}
-  .main.directory-ready .med-supplement .sec-head h2 {font:550 1.03rem/1.36 Roboto,sans-serif;letter-spacing:0;color:var(--link-ink)}
-  .main.directory-ready .med-supplement>.sec {margin-top:.5rem}
+  .main .med-references {max-width:57rem;margin-bottom:.85rem}
+  .main .med-references[data-positioning] details::details-content {transition:none}
+  body .main.directory-ready .med-sheet .drug[id] {scroll-margin-top:calc(var(--bar) + 8rem)}
+  .main.comparing .med-references {max-width:none}
+  .main.directory-ready .med-supplement {border:0;margin:0;min-width:0}
+  .main.directory-ready .med-supplement>summary {
+    display:flex;align-items:center;gap:.48rem;cursor:pointer;min-height:44px;
+    color:var(--accent);padding:.45rem .7rem
+  }
+  .main .med-supplement:is(:first-child,[open])>summary {background:var(--active-bg)}
+  .main .med-supplement>summary:is(:hover,:focus-visible) {background:var(--raised-bg)}
+  .main.directory-ready .med-supplement .sec-head {margin:0;min-width:0}
+  .main.directory-ready .med-supplement .sec-head h2 {
+    font:600 1.04rem/1.25 var(--label-face);letter-spacing:0;
+    text-transform:none;color:var(--link-ink);text-wrap:balance
+  }
+  .main.directory-ready .med-supplement>.sec {margin:1rem 0 1.5rem;min-width:0}
+  .main.directory-ready .med-supplement>.sec>.sec-head {margin-bottom:.75rem}
+  /* Let each summary stay in place while its table fills the reading column. */
+  @supports selector(details::details-content) {
+    .main .med-references {
+      display:grid;grid-template-columns:repeat(2,minmax(min-content,1fr));column-gap:.5rem;
+      container:med-references / inline-size
+    }
+    .main .med-supplement {display:contents}
+    .main .med-supplement::details-content {grid-column:1/-1;min-width:0}
+    @container med-references (min-width:18rem) {
+      .main .med-supplement>summary {grid-row:1;min-width:min-content}
+      .main.directory-ready .med-supplement>summary .sec-head {min-width:min-content}
+      .main .med-supplement>summary .sec-head h2 {overflow-wrap:normal;word-break:normal}
+    }
+    @container med-references (width < 18rem) {
+      .main .med-supplement>summary {grid-column:1/-1;min-width:0}
+    }
+  }
 }
 @media screen and (max-width:819px) {
   :root {--bar:6.5rem}
@@ -221,7 +249,7 @@
 }
 @media screen and (max-width:819px) {
   .shell>.secbar {top:58px;--med-top:58px}
-  body .shell>.main {padding:1.75rem clamp(1rem,4vw,1.75rem) 3.5rem;font-size:1rem}
+  body .shell>.main {--gutter:clamp(1rem,4vw,1.75rem);--page-end:3.5rem;padding:1.75rem var(--gutter) var(--page-end);font-size:1rem}
   body .main h1 {font-size:clamp(1.83rem,6.75vw,2.15rem)}
   body .main .lede {font-size:1rem;line-height:1.56}
   body .main .sec :is(.sec-head h2,.sec-head h3[data-wiki-nav]) {font-size:1.3rem}
@@ -230,6 +258,8 @@
   .main .sec .game-shot figcaption {font-size:.9rem}
   .main .scroll table.t tbody :is(td,th) {font-size:.97rem;line-height:1.5}
   .main.directory-ready .med-foot {margin-bottom:1.45rem}
+  .main.directory-ready .med-supplement>summary {gap:.3rem;padding:.4rem .32rem}
+  .main.directory-ready .med-supplement .sec-head h2 {font-size:1rem}
 }
 @media screen and (max-width:560px) {
   .term-filter {grid-template-columns:1fr;gap:.5rem}

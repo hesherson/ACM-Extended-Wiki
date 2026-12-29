@@ -72,15 +72,18 @@
     // The preview replays hashchange to open the saved topic after reload.
     // Let it restore the paragraph without starting a second anchor scroll.
     if (event?.isTrusted === false || (!event && view.resuming)) return;
-    requestAnimationFrame(function () {
+    const turning = !event && document.documentElement.hasAttribute('data-guide-turn');
+    function positionAnchor() {
       if (location.hash !== requested) return;
       if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       if (!event && view.previous && view.tools.restore(target.closest('.sec'),target,view.previous)) return;
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } else target.scrollIntoView({ block: "start", behavior: swipe ? "instant" : "auto" });
-    });
+      } else target.scrollIntoView({ block: "start", behavior: swipe || turning ? "instant" : "auto" });
+    }
+    if (turning) view.afterMount(positionAnchor);
+    else requestAnimationFrame(positionAnchor);
   }
   listen(window, "hashchange", revealAnchor);
   revealAnchor();

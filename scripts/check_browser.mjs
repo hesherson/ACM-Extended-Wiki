@@ -109,10 +109,19 @@ try {
         assert.equal(await group.locator('[role=table]').getAttribute('aria-labelledby'),
           await group.locator('.med-caption').getAttribute('id'));
       }
-      assert.deepEqual(await card.locator('.med-label').allTextContents(),['Effect','Caution']);
+      const id = await card.getAttribute('id');
+      const {interactions, push} = medicationData[id];
+      const labels = ['Effect','Caution'];
+      if (interactions || push) labels.push(push?.label || 'Interactions');
+      assert.deepEqual(await card.locator('.med-label').allTextContents(),labels);
+      if (interactions || push) {
+        const notes = interactions || push.facts;
+        const row = card.locator('.med-related .med-text');
+        assert.equal(await row.count(),1);
+        assert.equal(await row.locator('li').count(),notes.length > 1 ? notes.length : 0);
+      }
       assert.equal(await card.locator('.game-action, .menu-close').count(),0);
       // Expand shared lists again so every indication is verified against the source.
-      const id = await card.getAttribute('id');
       const actual = await card.locator('.med-indication').evaluateAll(groups => groups.flatMap(group => {
         const routes = [...group.querySelectorAll('.med-dose-row')].map(row => {
           const result = {

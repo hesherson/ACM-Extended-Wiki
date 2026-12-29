@@ -1,4 +1,20 @@
 {
+  "Drug Interaction Chart": [
+    "Tabelle der Wechselwirkungen",
+    "Tabla de interacciones farmacológicas",
+    "Tableau des interactions médicamenteuses",
+    "Tabella delle interazioni farmacologiche",
+    "Tabel met wisselwerkingen",
+    "Tabela interakcji leków",
+    "Tabela de interações medicamentosas",
+    "İlaç etkileşim tablosu",
+    "Таблица взаимодействий лекарств",
+    "Таблиця взаємодії ліків",
+    "جدول التداخلات الدوائية",
+    "药物相互作用表",
+    "薬物相互作用一覧表",
+    "약물 상호작용 표"
+  ],
   "Saved": [
     "Gespeichert",
     "Guardados",
@@ -94,6 +110,38 @@
     "阅读中",
     "途中まで読みました",
     "읽는 중"
+  ],
+  "Hover here and scroll to move on to the next section": [
+    "Mauszeiger hier platzieren und zum nächsten Abschnitt scrollen",
+    "Pon el cursor aquí y desplázate hacia abajo para pasar a la siguiente sección",
+    "Placez le pointeur ici et faites défiler pour passer à la section suivante",
+    "Porta qui il cursore e scorri per passare alla sezione successiva",
+    "Plaats de cursor hier en scrol naar het volgende onderdeel",
+    "Najedź tutaj kursorem i przewiń w dół, aby przejść do następnej sekcji",
+    "Passe o cursor aqui e role para ir à próxima seção",
+    "Sonraki bölüme geçmek için imleci buraya getirip aşağı kaydırın",
+    "Наведите курсор сюда и прокрутите вниз, чтобы перейти к следующему разделу",
+    "Наведіть сюди вказівник і прокрутіть униз, щоб перейти до наступного розділу",
+    "ضع المؤشر هنا ومرّر لأسفل للانتقال إلى القسم التالي",
+    "将鼠标移到这里，向下滚动即可进入下一节",
+    "ここにカーソルを合わせて下にスクロールすると、次のセクションに進みます",
+    "여기에 마우스를 올리고 아래로 스크롤하면 다음 섹션으로 이동합니다"
+  ],
+  "Next Section:": [
+    "Nächster Abschnitt:",
+    "Siguiente sección:",
+    "Section suivante :",
+    "Sezione successiva:",
+    "Volgend onderdeel:",
+    "Następna sekcja:",
+    "Próxima seção:",
+    "Sonraki bölüm:",
+    "Следующий раздел:",
+    "Наступний розділ:",
+    "القسم التالي:",
+    "下一节：",
+    "次のセクション：",
+    "다음 섹션:"
   ],
   "Which IV is fastest?": [
     "Welche Venenkanüle hat den höchsten Durchfluss?",

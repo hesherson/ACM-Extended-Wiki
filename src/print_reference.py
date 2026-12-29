@@ -70,6 +70,7 @@ def render_print_reference():
            '<p>Site navigation and interactive controls are removed automatically. Background printing is optional.</p>'
            '<noscript>Use your browser’s Print command. All seven sheets remain available without JavaScript.</noscript></div>',
            '<nav class="print-jump" aria-label="Printable charts"><a href="#medications-chart">Medications · 3 sheets</a>'
+           '<a href="medications.html#interaction-quick-reference">Drug Interaction Chart</a>'
            '<a href="#ventilator-chart">Ventilator · 1 sheet</a><a href="#access-chart">IV / IO · 1 sheet</a>'
            '<a href="#rhythms-chart">Rhythms · 1 sheet</a><a href="#tbi-chart">TBI · 1 sheet</a></nav>']
     medication_sheets = []

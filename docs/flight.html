@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=c3c09fa55de2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=c2528e0b99b4" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"efaa44605959","es":"a1e909bcecc0","fr":"402aed9a1a22","it":"95bdef43ed67","nl":"2d834722d975","pl":"4ebf149cd2dd","pt":"183e9c04452d","tr":"bd415c1c0705","ru":"deb76ed138a7","uk":"cf2459ab8505","ar":"022dad8b4ed3","zh-CN":"2a6f44761db9","ja":"d05ef70d7170","ko":"616422cbc71d"};
+  const versions = {"de":"3e81dfbafb9a","es":"4f34dba2babf","fr":"33e7e6dca013","it":"f101d83728f8","nl":"de9b8520f848","pl":"acb3581f2182","pt":"0b57d1634cfa","tr":"949ff0cf07ba","ru":"a129e4104c90","uk":"4139d49c9d54","ar":"7c152b1745e1","zh-CN":"ea99067736c2","ja":"0e51ff995922","ko":"6ab82ef7bc84"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -111,8 +111,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=70e676653820">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=f59b069d72d0" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=7db4aaea7415">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=5dfca2c70b66" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -361,6 +361,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=c3c09fa55de2"></script>
+<script src="wiki.js?v=c2528e0b99b4"></script>
 </body>
 </html>

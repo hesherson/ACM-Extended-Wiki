@@ -233,16 +233,18 @@ async function checkCards(page, left, right) {
   assert.equal(headers[0].height,headers[1].height,context + ': equal selector heights');
 
   // The pair can have different numbers of indications and routes. Compare
-  // the starts of each section and both facts in display order, regardless of source order.
-  const [a, b] = await page.evaluate(ids => ids.map(id => {
+  // the starts of the common facts, including notes when both cards have them.
+  const rows = ['.med-indications', '.med-briefs', '.med-effect', '.med-caution'];
+  if (await active.locator('.med-related').count() === 2) rows.push('.med-related');
+  const [a, b] = await page.evaluate(({ids,rows}) => ids.map(id => {
     const card = document.getElementById(id);
-    return ['.med-indications', '.med-briefs', '.med-brief:first-child', '.med-brief:last-child'].map(selector => {
+    return rows.map(selector => {
       const el = card.querySelector(selector);
       const rect = el.getBoundingClientRect();
       return { selector, left:rect.left, top:rect.top, right:rect.right,
         visible:rect.width > 0 && rect.height > 0 && !!el.innerText.trim() };
     });
-  }), ids);
+  }), {ids,rows});
   for (const [i, section] of a.entries()) {
     const hint = context + ': ' + section.selector;
     assert(section.visible && b[i].visible, hint + ' needs both values');
@@ -294,6 +296,8 @@ try {
     await checkNavigation(page, width);
     await chooseDrug(page, 'with', 'd-morphine');
     await checkCards(page, 'd-ketamine', 'd-morphine');
+    assert.match(await page.locator('#d-ketamine .med-related').innerText(),/Opioids and midazolam/);
+    assert.match(await page.locator('#d-morphine .med-related').innerText(),/Ketamine/);
     await checkTiming(page, 'd-ketamine');
     await checkTiming(page, 'd-morphine');
     await chooseDrug(page, 'left', 'd-norepinephrine');
@@ -312,6 +316,10 @@ try {
     await checkCards(page, 'd-morphine');
     await page.goto(medications + '#d-esketamine+d-calcium-chloride');
     await checkCards(page, 'd-esketamine', 'd-calcium-chloride');
+    await page.goto(medications + '#d-hypertonic-saline-3+d-mannitol');
+    await checkCards(page, 'd-hypertonic-saline-3', 'd-mannitol');
+    assert.match(await page.locator('#d-hypertonic-saline-3 .med-related').innerText(),/23.4% push[\s\S]+30mL[\s\S]+0.96mmHg/i);
+    assert.match(await page.locator('#d-mannitol .med-related').innerText(),/20% push[\s\S]+0.8mmHg[\s\S]+250mL/i);
     await page.goto(medications + '#d-paracetamol+d-norepinephrine');
     await checkCards(page, 'd-paracetamol', 'd-norepinephrine');
     for (const name of await page.locator('.drug:not([hidden]) .dn').all()) {

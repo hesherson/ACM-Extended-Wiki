@@ -39,7 +39,11 @@
       }
     ],
     "effect": "Improves shock success and slows AFib. May stop atrial tachycardia or SVT.",
-    "caution": "Rapid delivery can lower blood pressure. Buildup can trigger torsades."
+    "caution": "Rapid delivery can lower blood pressure. Buildup can trigger torsades.",
+    "interactions": [
+      "Esmolol can further lower heart rate and blood pressure.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-ammonia-inhalant": {
     "indications": [
@@ -83,7 +87,11 @@
       }
     ],
     "effect": "Supplies 273mg of elemental calcium.",
-    "caution": "Both calcium salts add up. Rapid delivery can cause cardiac arrest."
+    "caution": "Rapid delivery can cause cardiac arrest.",
+    "interactions": [
+      "Both salts count toward the same calcium rate limit.",
+      "Mixing calcium with ceftriaxone in one syringe triggers a warning."
+    ]
   },
   "d-calcium-gluconate": {
     "indications": [
@@ -95,7 +103,11 @@
       }
     ],
     "effect": "Supplies 279mg of elemental calcium.",
-    "caution": "Giving 3g in 120s exceeds the default rate limit and risks cardiac arrest."
+    "caution": "Giving 3g in 120s exceeds the default rate limit and risks cardiac arrest.",
+    "interactions": [
+      "Both salts count toward the same calcium rate limit.",
+      "Mixing calcium with ceftriaxone in one syringe triggers a warning."
+    ]
   },
   "d-ceftriaxone": {
     "indications": [
@@ -176,7 +188,11 @@
       }
     ],
     "effect": "Relieves pain without IV access.",
-    "caution": "Adds to ketamine exposure. Opioids and midazolam can further slow breathing."
+    "caution": "Adds to ketamine exposure.",
+    "interactions": [
+      "Opioids and midazolam can deepen sedation and slow breathing.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-esmolol": {
     "indications": [
@@ -189,7 +205,11 @@
       }
     ],
     "effect": "Slows AFib and may stop atrial tachycardia or SVT.",
-    "caution": "Amiodarone can further lower heart rate and blood pressure."
+    "caution": "As esmolol builds up, heart rate and blood pressure can fall too far.",
+    "interactions": [
+      "Amiodarone can further lower heart rate and blood pressure.",
+      "Lidocaine clears more slowly and can build up to toxic levels."
+    ]
   },
   "d-fentanyl": {
     "indications": [
@@ -202,7 +222,13 @@
       }
     ],
     "effect": "Relieves pain without inducing sedation on its own.",
-    "caution": "Lozenges and morphine add to the risk of slow breathing."
+    "caution": "Lozenges and morphine add to the risk of slow breathing.",
+    "interactions": [
+      "Propofol or midazolam can deepen sedation, slow breathing and lower blood pressure.",
+      "Ketamine deepens sedation but slows breathing less than propofol or midazolam.",
+      "By default, naloxone can reduce the effect of later opioid doses by up to 75% for up to 6mins.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-fentanyl-lozenge": {
     "indications": [
@@ -214,7 +240,13 @@
       }
     ],
     "effect": "Absorbs through the cheek for up to 180s.",
-    "caution": "Standing up or losing consciousness stops absorption. Earlier doses stay active."
+    "caution": "Standing up or losing consciousness stops absorption. Earlier doses stay active.",
+    "interactions": [
+      "Propofol or midazolam can deepen sedation, slow breathing and lower blood pressure.",
+      "Ketamine deepens sedation but slows breathing less than propofol or midazolam.",
+      "By default, naloxone can reduce the effect of later opioid doses by up to 75% for up to 6mins.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-hyaluronidase": {
     "indications": [
@@ -238,7 +270,14 @@
       }
     ],
     "effect": "A full bag can lower ICP by up to 8mmHg and raises sodium.",
-    "caution": "The effect stops at 160mEq/L of sodium or 155mEq/L in Hardcore TBI."
+    "caution": "The effect stops at 160mEq/L of sodium or 155mEq/L in Hardcore TBI.",
+    "push": {
+      "label": "23.4% push",
+      "facts": [
+        "The 30mL push lowers ICP by up to 0.96mmHg and raises sodium by 0.36mEq/L.",
+        "The push takes 6s and does not require a central line."
+      ]
+    }
   },
   "d-ketamine": {
     "indications": [
@@ -258,7 +297,11 @@
       }
     ],
     "effect": "The induction dose can cause unconsciousness without another sedative.",
-    "caution": "Other sedatives deepen sedation. High doses can stop breathing."
+    "caution": "High doses can stop breathing.",
+    "interactions": [
+      "Opioids and midazolam can deepen sedation and slow breathing.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-lidocaine": {
     "indications": [
@@ -276,7 +319,11 @@
       }
     ],
     "effect": "May stop VT with a pulse and improve shock success in VF or pulseless VT.",
-    "caution": "Local relief applies only at the injection site. Toxicity can cause seizures."
+    "caution": "Local relief applies only at the injection site. Toxicity can cause seizures.",
+    "interactions": [
+      "Esmolol and shock slow lidocaine clearance.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-magnesium-sulfate": {
     "indications": [
@@ -300,8 +347,15 @@
         ]
       }
     ],
-    "effect": "Lowers ICP. The push also adds 250mL of crystalloid volume.",
-    "caution": "The same sodium limit applies to mannitol and hypertonic saline."
+    "effect": "A full bag lowers ICP by up to 8mmHg without raising sodium.",
+    "caution": "The effect stops at 160mEq/L of sodium or 155mEq/L in Hardcore TBI.",
+    "push": {
+      "label": "20% push",
+      "facts": [
+        "Lowers ICP up to 0.8mmHg without raising sodium.",
+        "After 6s, the push adds 250mL of crystalloid."
+      ]
+    }
   },
   "d-midazolam": {
     "indications": [
@@ -321,7 +375,11 @@
       }
     ],
     "effect": "Suppresses seizures and deepens sedation without relieving pain.",
-    "caution": "The IM dose peaks slowly. Repeating it too soon can stop breathing."
+    "caution": "The IM dose peaks slowly. Repeating it too soon can stop breathing.",
+    "interactions": [
+      "Opioids or propofol can deepen sedation, slow breathing and lower blood pressure.",
+      "Ketamine can deepen sedation and slow breathing."
+    ]
   },
   "d-morphine": {
     "indications": [
@@ -335,7 +393,13 @@
       }
     ],
     "effect": "Relieves pain. Poor circulation delays IM absorption.",
-    "caution": "Fentanyl and sedatives increase the risk of slow breathing."
+    "caution": "Fentanyl increases the risk of slow breathing.",
+    "interactions": [
+      "Propofol or midazolam can deepen sedation, slow breathing and lower blood pressure.",
+      "Ketamine deepens sedation but slows breathing less than propofol or midazolam.",
+      "By default, naloxone can reduce the effect of later opioid doses by up to 75% for up to 6mins.",
+      "Ondansetron reduces nausea."
+    ]
   },
   "d-naloxone": {
     "indications": [
@@ -347,7 +411,10 @@
       }
     ],
     "effect": "Reverses one full opioid dose or the last slow push.",
-    "caution": "Earlier doses can remain active. New opioid doses are weaker for up to 6mins."
+    "caution": "Earlier doses can remain active.",
+    "interactions": [
+      "By default, naloxone can reduce the effect of later opioid doses by up to 75% for up to 6mins."
+    ]
   },
   "d-norepinephrine": {
     "indications": [
@@ -415,7 +482,10 @@
       }
     ],
     "effect": "The induction dose scales with weight. Propofol does not relieve pain.",
-    "caution": "Low blood volume worsens the pressure drop. Opioids further slow breathing."
+    "caution": "Low blood volume worsens the pressure drop.",
+    "interactions": [
+      "Opioids or midazolam can deepen sedation, slow breathing and lower blood pressure."
+    ]
   },
   "d-rocuronium": {
     "indications": [
@@ -427,7 +497,10 @@
       }
     ],
     "effect": "Paralysis starts around 20s and stops spontaneous breathing.",
-    "caution": "The casualty can remain awake and feel pain. Sugammadex reverses paralysis."
+    "caution": "The casualty can remain awake and feel pain.",
+    "interactions": [
+      "Sugammadex reverses paralysis according to dose."
+    ]
   },
   "d-sugammadex": {
     "indications": [
