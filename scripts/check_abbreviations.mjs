@@ -39,6 +39,27 @@ try {
       document.querySelector('button[data-language="'+language+'"]').click();
     }),locale);
     const shown = await section.textContent();
+    // Verify the published dictionary and its rendering together. IV in a
+    // hemorrhage classification must survive every locale and word order.
+    if (words[locale]) {
+      const facts=JSON.parse(readFileSync(new URL('../src/locales/facts/'+locale+'.json',import.meta.url)));
+      const keys=['Severe hypoxia or class IV hemorrhage','No cuff / NIBP failed','Pupils: PERRL.'];
+      const labels=await page.evaluate(keys=>{
+        const root=document.createElement('main');
+        const translated=keys.map(key=>WikiLanguage.text(key));
+        for (const value of translated) {
+          const p=document.createElement('p');
+          p.textContent=value;
+          root.append(p);
+        }
+        WikiAbbreviations.apply(root,WikiLanguage.current,WikiLanguage.text,(node,value)=>node.data=value);
+        return [...root.children].map((p,i)=>[translated[i],p.textContent]);
+      },keys);
+      labels.forEach(([original,rendered],i)=>{
+        assert.equal(rendered,original,locale+' '+keys[i]);
+        if (facts[keys[i]]) assert.equal(original,facts[keys[i]],locale+' '+keys[i]);
+      });
+    }
     assert.doesNotMatch(shown,/\(([A-Za-z₂]+)\)\s*\(\1\)/,locale);
     assert.match(shown,/CaO₂/,locale);
     assert.match(shown,/VO₂/,locale);
@@ -60,6 +81,17 @@ try {
   assert.equal(await card.locator('.med-route-key').textContent(),'Intravenous (IV) · Intraosseous (IO) · Intramuscular (IM)');
   assert.match(await card.locator('.med-briefs').textContent(),/Raises HR\./);
   assert.deepEqual(await card.locator('.med-route').allTextContents(),['IV / IO','IM']);
+  assert.doesNotMatch(await card.locator('.med-timing').textContent(),/\((?:IV|IO|IM)\)/,'Route key already visible');
+  assert.equal(await page.locator('#d-adenosine .med-timing h4').first().textContent(),'Hardcore IV / IO push');
+  await open('circulation.html#critical-vitals-progression');
+  assert.match(await page.locator('main').textContent(),/Severe hypoxia or class IV hemorrhage/);
+  assert.match(await page.locator('main').textContent(),/pressure support rises linearly/);
+  await open('access.html#item-line-tension');
+  assert.match(await page.locator('main').textContent(),/an intraosseous line \(IO\) loses only its tubing/);
+  await open('monitors.html#tempus-pro');
+  assert.match(await page.locator('main').textContent(),/Measure NIBP starts a reading/);
+  assert.equal(await page.locator('th .table-value').filter({hasText:/NIBP failed/}).first().textContent(),'No cuff / NIBP failed');
+  assert.equal(await page.locator('b').filter({hasText:/Distance Limit/}).first().textContent(),'AED Distance Limit');
   await open('glossary.html#term-cpr');
   const entry = page.locator('#term-cpr');
   assert.equal(await entry.locator('.gt').textContent(),'Cardiopulmonary resuscitation (CPR)');
@@ -70,6 +102,7 @@ try {
   assert.match(await modes.locator('tbody td .table-value').first().textContent(),
     /Synchronized intermittent mandatory ventilation \(SIMV\) uses volume control \(VC\).*pressure support \(PS\)/);
   assert.match(await modes.locator('tbody tr').nth(1).textContent(),/SIMV uses pressure control \(PC\)/);
+  assert.equal(await page.locator('dt').filter({hasText:/SUPPLY/}).first().textContent(),'O2 SUPPLY');
   await open('quick-reference.html');
   assert.equal(await page.locator('.print-sheet .print-terms').count(),7);
   assert(await page.locator('.print-terms:has-text("Intranasal (IN)")').count()>0);
@@ -97,14 +130,22 @@ try {
       ...render('page-monitors','<section class="sec"><details><p>MAP</p></details><p>MAP and mean arterial pressure</p></section>'+
         '<section class="sec"><p>MAP and <strong>MAP</strong></p><p>HR 80 BPM</p><p>SpO2 and SpO₂</p></section>'),
       ...render('page-ventilator','<div class="tp-note"><p>12 BPM</p><p>VTi and VTe</p></div>'),
-      ...render('page-circulation','<p>VT with a pulse</p><p>Use the body map.</p>')
+      ...render('page-circulation','<p>VT with a pulse</p><p>Use the body map.</p>'+
+        '<p>Class IV blood loss. Check the IV before starting an IV push.</p>'),
+      ...render('page-infusions','<p>A leaking IV also delivers less medication.</p><p>5mg IV.</p>'),
+      ...render('page-descriptors','<p>Pupils: PERRL.</p><p>PERRL</p>'),
+      ...render('page-blood','<p>Blood and IV contains the cooler and 550 cord.</p><p>The donor needs an IV.</p>')
     ];
   });
   assert.deepEqual(samples,[
     'Mean arterial pressure (MAP)','Mean arterial pressure (MAP) and MAP','Mean arterial pressure (MAP) and MAP',
     'Heart rate (HR) 80 beats per minute (BPM)','Peripheral oxygen saturation (SpO2) and SpO2',
     '12 breaths per minute (BPM)','Inspired tidal volume (VTi) and expired tidal volume (VTe)',
-    'Ventricular tachycardia (VT) with a pulse','Use the body map.'
+    'Ventricular tachycardia (VT) with a pulse','Use the body map.',
+    'Class IV blood loss. Check the intravenous line (IV) before starting an IV push.',
+    'A leaking intravenous line (IV) also delivers less medication.','5mg IV.',
+    'Pupils: PERRL.','Pupils equal, round and reactive to light (PERRL)',
+    'Blood and IV contains the cooler and 550 cord.','The donor needs an intravenous line (IV).'
   ]);
   assert.deepEqual(errors,[]);
   console.log('Checked topic boundaries, language changes, glossary, device context, actions, routes and print keys offline.');

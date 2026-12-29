@@ -158,10 +158,16 @@ try {
       if (file === 'bleeding.html') {
         const popup = await page.evaluate(async () => {
           const term = [...document.querySelectorAll('main .gl')].find(b => TERMS[b.dataset.t][1].includes('\n'));
-          const expected = TERMS[term.dataset.t][1].split('\n').map(window.WikiLanguage.text);
+          // The glossary heading introduces the term. The popup must use
+          // that same heading and shorten later mentions in each language.
+          const template = document.createElement('template');
+          template.innerHTML = WikiGuides['glossary.html'].html;
+          const row = template.content.getElementById('term-'+term.dataset.t);
+          WikiLanguage.preview(row);
+          const expected = [...row.querySelectorAll('.gt,.gd li')].map(el=>el.textContent);
           term.click();
           await new Promise(resolve => requestAnimationFrame(resolve));
-          const actual = [...document.querySelectorAll('#glpop .glpop-d li')].map(li => li.textContent);
+          const actual = [...document.querySelectorAll('#glpop .glpop-t,#glpop .glpop-d li')].map(li => li.textContent);
           document.querySelector('#glpop .glpop-x').click();
           return {expected,actual};
         });

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
@@ -16,7 +16,7 @@ if(location.hash){const moved={"choose-fluids":"drip.html","pfc-and-tfc":"drip.h
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -112,8 +112,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -215,17 +215,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <a href="#field-iv" data-a="field-iv">Field IV and saline lock</a>
 <a href="#io-access" data-a="io-access">Intraosseous access</a>
 </details>
-</nav></div><main class="main page-access" id="mainContent" tabindex="-1"><h1>IV and IO access</h1><p class="lede">A lower gauge number means a wider catheter. Wider IVs allow faster flow but require a more precise puncture.</p><div class="rule"></div>
+</nav></div><main class="main page-access" id="mainContent" tabindex="-1"><h1>IV and IO access</h1><p class="lede">A lower gauge number means a wider catheter, faster flow and less room for error during insertion.</p><div class="rule"></div>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#access-chart">Printable IV / IO chart</a></p>
 
 <section class="topic-group" aria-labelledby="topic-access-flow"><h2 id="topic-access-flow" class="topic-anchor">IV sizes and flow</h2>
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="gauge-selection">IV sizes</h3></div>
-<div class="info-body"><p><b>14G</b> allows the fastest flow. <b>20G</b> gives you the largest target for insertion.</p>
+<div class="info-body"><p><b>14G</b> gives the fastest flow and <b>20G</b> the largest insertion target.</p>
 <div class="gauge-choice-grid"><article class="quick-card gauge-card"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_IV_14g"><img class="gear-icon" src="img/items/iv_14g_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">14g IV</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">23g · 0.05lb</bdi></span></div></div><p>375 mL/min</p><p>0.65× target radius</p></article>
 <article class="quick-card gauge-card"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_IV_16g"><img class="gear-icon" src="img/items/iv_16g_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">16g IV</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">9g · 0.02lb</bdi></span></div></div><p>250 mL/min</p><p>0.85× target radius</p></article>
 <article class="quick-card gauge-card"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_IV_18g"><img class="gear-icon" src="img/items/iv_18g_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">18g IV</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">9g · 0.02lb</bdi></span></div></div><p>137.5 mL/min</p><p>1.15× target radius</p></article>
 <article class="quick-card gauge-card"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_IV_20g"><img class="gear-icon" src="img/items/iv_20g_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">20g IV</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">9g · 0.02lb</bdi></span></div></div><p>87.5 mL/min</p><p>1.35× target radius</p></article></div>
-<p>The target radius sets how far the tip can land from the center of the vein. It changes with <a href="#pressure-and-site-difficulty">site and blood pressure</a>.</p>
+<p>The target radius depends on <a href="#pressure-and-site-difficulty">site and blood pressure</a> and sets how far the tip can land from the vein’s center.</p>
 </div><h4 id="access-gauge">IV and IO flow rates</h4>
 <div class="info-body"><ul class="fact-list"><li>The rates above assume an open IV before fluid, clamp and pressure effects.</li> <li><a href="#io-access">Intraosseous (IO) access</a> uses a fixed size.</li> <li>FAST1 allows <b>162.5 mL/min</b> and EZ-IO allows <b>137.5 mL/min</b> by default.</li></ul>
 <figure class="reference-chart" data-extra-stats><svg aria-labelledby="gauge-title gauge-desc" role="img" viewbox="0 0 700 330"><title id="gauge-title">Configured access capacity before fluid modifiers</title><desc id="gauge-desc">14G 375, 16G 250, 18G 137.5, 20G 87.5, FAST1 IO 162.5 and EZ IO 137.5 milliliters per minute, rounded from the configured base.</desc><g fill="currentColor" font-size="15"><text x="0" y="24">Access</text><text x="490" y="24">Base capacity, mL/min</text></g><g fill="#55a9fa"><rect height="25" rx="3" width="390" x="110" y="44"></rect><rect height="25" rx="3" width="260" x="110" y="89"></rect><rect height="25" rx="3" width="143" x="110" y="134"></rect><rect height="25" rx="3" width="91" x="110" y="179"></rect><rect height="25" rx="3" width="169" x="110" y="224"></rect><rect height="25" rx="3" width="143" x="110" y="269"></rect></g><g fill="currentColor" font-size="16"><text x="0" y="63">14G</text><text x="520" y="63">375</text><text x="0" y="108">16G</text><text x="520" y="108">250</text><text x="0" y="153">18G</text><text x="520" y="153">137.5</text><text x="0" y="198">20G</text><text x="520" y="198">87.5</text><text x="0" y="243">FAST1 IO</text><text x="520" y="243">162.5</text><text x="0" y="288">EZ IO</text><text x="520" y="288">137.5</text></g></svg><figcaption>FAST1 flow falls between 16G and 18G, while EZ IO matches 18G.</figcaption></figure><details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>ACM Extended v1.5.0.1 (B456) · <button type="button" data-code-path="addons/circulation/functions/fnc_getIVFlowRate.sqf" aria-haspopup="dialog">IV and IO flow</button> · <button type="button" data-code-path="addons/acm_extended/XEH_preInit.sqf" aria-haspopup="dialog">Gauge defaults</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ivVeinCatalog.sqf" aria-haspopup="dialog">Limb sites</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ivSiteDifficulty.sqf" aria-haspopup="dialog">Target size</button></p></details>
@@ -234,17 +234,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="what-changes-actual-flow">Flow limits and modifiers</h3></div>
 <div class="info-body"><ul class="fact-list"><li>The roller clamp sets the drip rate.</li> <li>The catheter limits the maximum flow.</li> <li>A 20G can already deliver 1.5 mL/min, so switching to a 14G or raising the bag won’t speed up a drip set to that rate.</li></ul>
 <dl class="procedure-facts">
-<dt>BOA band</dt><dd>Blocks IV flow on that limb. Press <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> on the band to remove it. IO flow continues.</dd>
-<dt>Limb tourniquet</dt><dd>Blocks IV and tibial IO flow on that limb. Humeral IO stays open.</dd>
-<dt>AAJT-S</dt><dd>Blocks both IV and IO flow on the affected limb. Zone 3 blocks both legs.</dd>
-<dt>Cardiac arrest</dt><dd>Stops flow. CPR restores partial flow while compressions continue.</dd>
+<dt>BOA band</dt><dd><ul class="fact-list"><li>Blocks IV flow on that limb while IO flow continues.</li><li>Press <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> on the band to remove it.</li></ul></dd>
+<dt>Limb tourniquet</dt><dd>Blocks IV and tibial IO flow on that limb while leaving humeral IO open.</dd>
+<dt>AAJT-S</dt><dd>Blocks IV and IO flow on the affected limb or in both legs in Zone 3.</dd>
+<dt>Cardiac arrest</dt><dd>Flow stops and resumes only partially during CPR compressions.</dd>
 </dl>
 <p>If the <a href="troubleshooting.html#iv-no-flow">bag stops draining</a>, check the tubing and <a href="drip.html#pfc-and-tfc">roller clamp</a> before changing sites.</p>
 <div data-extra-stats>
 <dl class="procedure-facts">
 <dt>Pressure infuser</dt><dd><ul class="fact-list"><li>Full pressure multiplies ordinary fluid flow by 2.5.</li> <li>Blood has a separate limit of 300 mL/min before site losses.</li></ul></dd>
 <dt>Cold blood</dt><dd><ul class="fact-list"><li>Flows at 100 mL/min by default or 200 mL/min with the bag raised.</li> <li>A <a href="iv-sets.html#hang-bag">LifeWarmer</a> delivers blood at 200 mL/min once it warms up.</li></ul></dd>
-<dt>IV complications</dt><dd>Reduce flow to 90% at stage 1 and 85% at stage 2. Stage 2 also causes a <a href="drip.html#fluid-loss-at-a-compromised-site">leak</a>.</dd>
+<dt>IV complications</dt><dd><ul class="fact-list"><li>Reduce flow to 90% at stage 1 and 85% at stage 2.</li><li>Stage 2 also causes a <a href="drip.html#fluid-loss-at-a-compromised-site">leak</a>.</li></ul></dd>
 </dl>
 </div>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>ACM Extended v1.5.0.1 (B456) · <button type="button" data-code-path="addons/circulation/functions/fnc_getIVFlowRate.sqf" aria-haspopup="dialog">Flow rules</button></p></details>
@@ -254,12 +254,12 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </section>
 <section class="topic-group" aria-labelledby="topic-access-placement"><h2 id="topic-access-placement" class="topic-anchor">IV and IO placement</h2>
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="pressure-and-site-difficulty">IV sites</h3></div>
-<div class="access-flow"><div class="flow-stage"><h4 id="access-priority">Choose IV or IO</h4><div class="info-body"><p>Choose a <a href="#iv-catheter-slideshow">limb IV</a> or the <a href="#ej-access">external jugular (EJ)</a>. <a href="#io-access">FAST1 and EZ-IO</a> bypass the vein but cause pain.</p></div></div>
-<div class="flow-stage"><h4 id="access-route">Check the route</h4><div class="info-body"><p>Check for a band or tourniquet. Confirm the route on the <a href="medications.html">medication card</a> before a push.</p></div></div>
+<div class="access-flow"><div class="flow-stage"><h4 id="access-priority">Choose IV or IO</h4><div class="info-body"><ul class="fact-list"><li>Choose a <a href="#iv-catheter-slideshow">limb IV</a> or the <a href="#ej-access">external jugular (EJ)</a>.</li><li><a href="#io-access">FAST1 and EZ-IO</a> bypass the vein but cause pain.</li></ul></div></div>
+<div class="flow-stage"><h4 id="access-route">Check the route</h4><div class="info-body"><ul class="fact-list"><li>Check for a band or tourniquet.</li><li>Confirm the route on the <a href="medications.html">medication card</a> before a push.</li></ul></div></div>
 <div class="flow-stage"><h4 id="access-vein">Avoid previous punctures</h4><div class="info-body"><ul class="fact-list"><li>After a miss or removal, place the next IV higher on the limb to avoid leaks.</li> <li>A puncture near the clavicle can affect higher sites on that side of the neck.</li></ul></div></div>
 </div>
 <h4 id="access-locations">Limb veins by site</h4>
-<div class="info-body"><p>Each size below is the widest catheter without an extra placement penalty. A wider catheter shrinks the target further.</p>
+<div class="info-body"><p>Using a wider catheter than the size listed for each vein makes the target smaller.</p>
 </div><article class="item-entry"><div class="info-body"><div class="item-line"><h4 id="item-arm-iv">Arm IV</h4>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/arm-access.png" data-menu-box="510 301 307 125">Establish IV</span></div></div>
 <ul class="fact-list"><li><strong>14G</strong> fits the basilic vein inside the upper arm.</li> <li>Use <strong>16G</strong> in the antecubital (AC) fossa inside the elbow or in the cephalic vein on the thumb side of the forearm.</li></ul>
@@ -268,7 +268,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl></div></article>
 <article class="item-entry"><div class="info-body"><div class="item-line"><h4 id="item-leg-iv">Leg IV</h4>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/arm-access.png" data-menu-box="510 301 307 125">Establish IV</span></div></div>
-<p><strong>16G</strong> fits the inner thigh (great saphenous) and top of the foot (dorsal arch). Use <strong>18G</strong> behind the knee (popliteal).</p>
+<ul class="fact-list"><li><strong>16G</strong> fits the inner thigh (great saphenous) and top of the foot (dorsal arch).</li><li>Use <strong>18G</strong> behind the knee (popliteal).</li></ul>
 <dl class="procedure-facts">
 <dt>Limit</dt><dd>The great saphenous lies deepest and is hardest to feel.</dd>
 </dl></div></article>
@@ -301,7 +301,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <figcaption>Select Flip to see the other side of the tool tray on the right.</figcaption></figure>
 <div aria-label="IV catheter procedure slideshow" class="iv-slideshow" data-slideshow="" role="region" tabindex="0">
 <div class="slideshow-controls" data-slide-controls="" hidden=""><button data-slide-prev="" type="button">Previous</button><label><span class="ref-label-text"><span class="slide-status">Step</span></span><select data-slide-select=""><option value="0">1. Aim the tip</option><option value="1">2. Advance</option><option value="2">3. Thread</option><option value="3">4. Retract the needle</option><option value="4">5. Wait for withdrawal</option><option value="5">6. Remove the band</option></select></label><button data-slide-next="" type="button">Next</button><button aria-pressed="false" data-slide-all="" type="button">Show all stages</button><button aria-pressed="false" data-slide-play="" type="button">Pause slideshow</button></div>
-<p class="slide-status" data-slide-hint="" hidden="">Use the left and right arrows for steps. Drag the slider for frames.</p>
+<p class="slide-status" data-slide-hint="" hidden="">Use the left and right arrows for steps or drag the slider to see individual frames.</p>
 <p aria-atomic="true" aria-live="polite" class="slide-status" data-slide-status="" role="status"></p>
 <div class="iv-seek" hidden><label for="iv-frame">Frame <output id="iv-position" for="iv-frame">1 / 15</output></label><input type="range" id="iv-frame" min="0" max="14" value="0" aria-label="Inspect catheter frame"></div>
 <div class="iv-slides"><figure aria-labelledby="iv-step-0" class="iv-slide" data-duration="7000" data-slide="">
@@ -312,16 +312,16 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div aria-label="Catheter threading forward off the seated needle until fully advanced" class="iv-art frame-stack" role="img"><img alt="" aria-hidden="true" class="motion-frame frame-active" data-motion-frame="7" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_07_catheter_thread_20_ca.png" width="263"/><img alt="" aria-hidden="true" class="motion-frame" data-motion-frame="8" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_08_catheter_thread_40_ca.png" width="263"/><img alt="" aria-hidden="true" class="motion-frame" data-motion-frame="9" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_09_catheter_thread_60_ca.png" width="263"/><img alt="" aria-hidden="true" class="motion-frame" data-motion-frame="10" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_10_catheter_thread_80_ca.png" width="263"/><img alt="" aria-hidden="true" class="motion-frame" data-motion-frame="11" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_11_catheter_thread_100_ca.png" width="263"/></div>
 <figcaption><p class="step-count">18G catheter · 3 / 6</p><h4 id="iv-step-7">Thread</h4><p class="iv-control">Scroll up</p><p>Scroll up to advance 20% per notch or down to withdraw.</p></figcaption></figure><figure aria-labelledby="iv-step-12" class="iv-slide" data-duration="7000" data-slide="">
 <div class="iv-art"><img alt="18G catheter: Safety button pressed" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_12_button_press_retract_ca.png" width="263"/></div>
-<figcaption><p class="step-count">18G catheter · 4 / 6</p><h4 id="iv-step-12">Retract the needle</h4><p class="iv-control"><kbd><abbr class="mouse-key" title="Middle mouse button" data-no-glossary>MMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M10 4h4v7h-4Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#d63623"/></g></svg></abbr></kbd> Middle click</p><p>Fully thread the catheter before retracting the needle. You can also press <kbd>Space</kbd> or use <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> away from the band.</p></figcaption></figure><figure aria-labelledby="iv-step-13" class="iv-slide" data-duration="7000" data-slide="">
+<figcaption><p class="step-count">18G catheter · 4 / 6</p><h4 id="iv-step-12">Retract the needle</h4><p class="iv-control"><kbd><abbr class="mouse-key" title="Middle mouse button" data-no-glossary>MMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M10 4h4v7h-4Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#d63623"/></g></svg></abbr></kbd> Middle click</p><p>Once the catheter is fully threaded, you can also retract the needle with <kbd>Space</kbd> or <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> away from the band.</p></figcaption></figure><figure aria-labelledby="iv-step-13" class="iv-slide" data-duration="7000" data-slide="">
 <div class="iv-art"><img alt="18G catheter: Needle captured and withdrawn" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_13_needle_captured_withdraw_ca.png" width="263"/></div>
 <figcaption><p class="step-count">18G catheter · 5 / 6</p><h4 id="iv-step-13">Wait for withdrawal</h4><p class="iv-control">Automatic</p><p>Wait for the needle to clear the hub, even after a miss.</p></figcaption></figure><figure aria-labelledby="iv-step-14" class="iv-slide" data-duration="7000" data-slide="">
 <div class="iv-art"><img alt="18G catheter: Catheter hub remains" height="698" loading="lazy" src="img/mod/iv_catheter_18g_15_left_frame_14_catheter_hub_only_ca.png" width="263"/></div>
-<figcaption><p class="step-count">18G catheter · 6 / 6</p><h4 id="iv-step-14">Remove the band</h4><p class="iv-control"><kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> On the band</p><p>Removing the band restores flow. Skip this step if you placed the IV without a band.</p></figcaption></figure></div><div aria-hidden="true" class="slideshow-progress"><span class="slideshow-progress-fill" data-slide-progress=""></span></div></div>
+<figcaption><p class="step-count">18G catheter · 6 / 6</p><h4 id="iv-step-14">Remove the band</h4><p class="iv-control"><kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> On the band</p><p>If you used a band, remove it to restore flow.</p></figcaption></figure></div><div aria-hidden="true" class="slideshow-progress"><span class="slideshow-progress-fill" data-slide-progress=""></span></div></div>
 
 </div><article class="item-entry"><div class="info-body"><div class="item-line"><h4 id="verify-iv">Finish the line</h4></div>
 <div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_SalineLock"><img class="gear-icon" src="img/items/icon_lock_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline Lock</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">5g · 0.01lb</bdi></span></div><div class="gear-row" data-key="ACME_IVExtension"><img class="gear-icon" src="img/items/icon_extension_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">IV Extension Set</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">5g · 0.01lb</bdi></span></div><div class="gear-row" data-key="ACME_SalineFlush_10"><img class="gear-icon" src="img/items/salineflush_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline Flush (10ml)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">27g · 0.06lb</bdi></span></div><div class="gear-row" data-key="ACME_Tegaderm"><img class="gear-icon" src="img/items/icon_dressing_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Tegaderm (Transparent IV Dressing)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">5g · 0.01lb</bdi></span></div></div>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
-<p>Attach a saline lock or IV extension set to the hub. Use the 10 mL saline flush to check for blood return.</p>
+<ol class="fact-list"><li>Attach a saline lock or IV extension set to the hub.</li><li>Use the 10 mL saline flush to check for blood return.</li></ol>
 <dl class="procedure-facts">
 <dt>Blood return</dt><dd><ol class="fact-list">
 <li>Secure the site with Tegaderm.</li>
@@ -379,7 +379,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <p>Use two 14G or 16G catheters.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
 <ol class="fact-list"><li>Attach a saline lock directly to a <strong>14G or 16G</strong> primary catheter.</li> <li>Cover the lock with Tegaderm before threading a second <strong>14G or 16G</strong> through its port.</li></ol>
-<p>Attach the extension, flush and check blood return. Secure the outer set and connect tubing last.</p>
+<ol class="fact-list"><li>Attach the extension, flush and check blood return.</li><li>Secure the outer set and connect tubing last.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <p>Watch the bag volume to confirm flow.</p>
 <dl class="procedure-facts">
@@ -409,7 +409,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="io-access">Intraosseous access</h3></div>
 <article class="item-entry" data-gear="ACME_IO_EZ"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/io_ez_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-ez-io"><span translate="no" dir="ltr">EZ-IO</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">9g · 0.02lb</bdi></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/arm-access.png" data-menu-box="510 301 307 125">Insert EZ-IO (Humeral Head)</span><span class="game-action" data-no-glossary data-menu-src="img/menus/leg-access.png" data-menu-box="510 301 307 125">Insert EZ-IO (Tibial Tuberosity)</span></div></div>
-<p>Select an arm for the humeral head or a leg for the tibial tuberosity. Drilling takes about 3 seconds.</p>
+<ul class="fact-list"><li>Select an arm for the humeral head or a leg for the tibial tuberosity.</li><li>Drilling takes about 3 seconds.</li></ul>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:125;--limit:390px"><a href="img/menus/arm-access.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Select an arm for a vein or the humeral head."><img src="img/menus/arm-access.png" width="1920" height="1080" alt="Select an arm for a vein or the humeral head." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select an arm for a vein or the humeral head.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:125;--limit:390px"><a href="img/menus/leg-access.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Select a leg for a vein or the tibia."><img src="img/menus/leg-access.png" width="1920" height="1080" alt="Select a leg for a vein or the tibia." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select a leg for a vein or the tibia.</figcaption></figure></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Provides access through the upper arm or shin at 137.5 mL/min before modifiers.</dd>
@@ -506,13 +506,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

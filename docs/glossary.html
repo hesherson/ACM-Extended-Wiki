@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -111,8 +111,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -202,8 +202,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><span class="sec-num">01</span><span class="legacy-anchor" id="term-dimercaprol" aria-hidden="true"></span><h2 id="all-terms">All terms</h2></div>
 <div class="glist">
   <div class="gitem" id="term-ht3"><div class="gt">5 HT3 receptor</div><div class="gd">A serotonin receptor involved in nausea and vomiting. Ondansetron blocks it.</div></div>
-  <div class="gitem" id="term-aajt-s"><div class="gt">AAJT-S</div><div class="gd"><ul class="fact-list"><li>Abdominal Aortic and Junctional Tourniquet (Stabilized).</li> <li>Axilla placement blocks flow in the selected arm, Inguinal in the selected leg and Zone 3 REBOA in both legs.</li></ul></div></div>
-  <div class="gitem" id="term-paracetamol"><div class="gt">Acetaminophen (paracetamol)</div><div class="gd">A pain medication labeled Acetaminophen in the inventory. Single and double packs contain the same medication.</div></div>
+  <div class="gitem" id="term-aajt-s"><div class="gt">AAJT-S</div><div class="gd">Axilla placement blocks flow in the selected arm, Inguinal in the selected leg and Zone 3 REBOA in both legs.</div></div>
+  <div class="gitem" id="term-paracetamol"><div class="gt">Acetaminophen (paracetamol)</div><div class="gd">A pain reliever available in single and double packs.</div></div>
   <div class="gitem" id="term-acetylcholine"><div class="gt">Acetylcholine</div><div class="gd">A chemical messenger that carries signals from nerves to muscles.</div></div>
   <div class="gitem" id="term-acidosis"><div class="gt">Acidosis</div><div class="gd"><ul class="fact-list"><li>An increase in body acidity, which can develop with poor circulation or carbon dioxide retention.</li> <li>In the mod, worsening acidosis increases bleeding and reduces pressure support effects.</li></ul></div></div>
   <div class="gitem" id="term-acute-severity"><div class="gt">Acute severity</div><div class="gd"><ul class="fact-list"><li>The active brain injury shown as Acute in the debug menu.</li> <li>It can fall as the patient recovers.</li> <li>Prior herniation limits how far it can fall.</li></ul></div></div>
@@ -221,7 +221,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-amiodarone"><div class="gt">Amiodarone</div><div class="gd"><ul class="fact-list"><li>A medication for selected abnormal rhythms.</li> <li>An eligible IV or IO push waits for a site flush when the flush requirement is enabled.</li></ul></div></div>
   <div class="gitem" id="term-analgesia"><div class="gt">Analgesia</div><div class="gd">Pain relief. ACME tracks pain separately from sedation and paralysis.</div></div>
   <div class="gitem" id="term-anaphylaxis"><div class="gt">Anaphylaxis</div><div class="gd">A severe allergic reaction that can affect breathing and blood pressure.</div></div>
-  <div class="gitem" id="term-anisocoria"><div class="gt">Anisocoria</div><div class="gd">Pupils of unequal size. In the mod, an asymmetric brain injury pupil state can produce this finding.</div></div>
+  <div class="gitem" id="term-anisocoria"><div class="gt">Anisocoria</div><div class="gd">Unequal pupil size, which can occur after a brain injury.</div></div>
   <div class="gitem" id="term-antagonist"><div class="gt">Antagonist</div><div class="gd">A substance that blocks or reduces another substance's effect.</div></div>
   <div class="gitem" id="term-amnesia"><div class="gt">Anterograde amnesia</div><div class="gd">Difficulty forming new memories after a drug or injury takes effect.</div></div>
   <div class="gitem" id="term-antiarrhythmic"><div class="gt">Antiarrhythmic</div><div class="gd">A medication that acts on abnormal heart rhythms. Each drug in the game works on specific rhythms.</div></div>
@@ -257,14 +257,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-impulse"><div class="gt">Blast impulse</div><div class="gd"><ul class="fact-list"><li>Pressure accumulated over the duration of a blast wave.</li> <li>ACME records an estimate and uses effective peak pressure for most injury checks.</li></ul></div></div>
   <div class="gitem" id="term-bolus"><div class="gt">Bolus</div><div class="gd">A measured amount delivered in a single push or short treatment.</div></div>
   <div class="gitem" id="term-boyles-law"><div class="gt">Boyle's Law</div><div class="gd"><ul class="fact-list"><li>At a constant temperature, trapped gas expands when surrounding pressure falls.</li> <li>In flight this can enlarge an existing pocket of air around a lung.</li></ul></div></div>
-  <div class="gitem" id="term-bpm"><div class="gt">BPM</div><div class="gd">Beats per minute, the unit used for heart rate.</div></div>
-  <div class="gitem" id="term-bradycardia"><div class="gt">Bradycardia</div><div class="gd">A slow heart rate. A rising ICP can slow the pulse in ACME.</div></div>
+  <div class="gitem" id="term-bpm"><div class="gt">BPM</div><div class="gd">The unit used to measure heart rate.</div></div>
+  <div class="gitem" id="term-bradycardia"><div class="gt">Bradycardia</div><div class="gd">A slow heart rate that can result from rising ICP.</div></div>
   <div class="gitem" id="term-bradypnea"><div class="gt">Bradypnea</div><div class="gd">Slow breathing.</div></div>
   <div class="gitem" id="term-breachers-syndrome"><div class="gt">Breacher’s syndrome</div><div class="gd">A term for symptoms associated with repeated blast exposure. The mod tracks individual blast injuries.</div></div>
   <div class="gitem" id="term-broad-spectrum"><div class="gt">Broad spectrum</div><div class="gd">Effective against a wide range of bacteria.</div></div>
   <div class="gitem" id="term-bronchospasm"><div class="gt">Bronchospasm</div><div class="gd">Tightening of the muscles around smaller airways, narrowing them and making airflow harder.</div></div>
   <div class="gitem" id="term-buccal"><div class="gt">Buccal</div><div class="gd">Delivered against the inside of the cheek, where medication can be absorbed through the lining of the mouth.</div></div>
-  <div class="gitem" id="term-bvm"><div class="gt">BVM</div><div class="gd"><ul class="fact-list"><li>Bag valve mask.</li> <li>The medic continues delivering breaths while bagging is active.</li> <li>With Bag beside a moving litter enabled, this can continue during movement.</li></ul></div></div>
+  <div class="gitem" id="term-bvm"><div class="gt">BVM</div><div class="gd"><ul class="fact-list"><li>Squeeze the bag once per breath.</li> <li>Enable “Bag beside a moving litter” to give breaths while walking at the head of the litter.</li></ul></div></div>
   <div class="gitem" id="term-cabin-altitude"><div class="gt">Cabin altitude</div><div class="gd"><ul class="fact-list"><li>The altitude corresponding to cabin air pressure.</li> <li>ACME uses configured cabin pressure or altitude in an enclosed aircraft when available.</li> <li>Otherwise it uses ambient pressure.</li></ul></div></div>
   <div class="gitem" id="term-calcium-chloride"><div class="gt">Calcium chloride</div><div class="gd">A medication that adds calcium. ACME tracks both shortages and excess exposure.</div></div>
   <div class="gitem" id="term-calcium-gluconate"><div class="gt">Calcium gluconate</div><div class="gd">A medication with less usable calcium per gram than calcium chloride. The mod accounts for this difference.</div></div>
@@ -274,13 +274,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-capnograph"><div class="gt">Capnograph</div><div class="gd">A device that displays exhaled carbon dioxide over time. Its waveform is called a capnogram.</div></div>
   <div class="gitem" id="term-capnography"><div class="gt">Capnography</div><div class="gd"><ul class="fact-list"><li>A continuous graph of carbon dioxide in breathing gas over time.</li> <li>Its height, baseline and shape help you assess exhalation, airflow and the measurement connection.</li></ul></div></div>
   <div class="gitem" id="term-cardiac-arrest"><div class="gt">Cardiac arrest</div><div class="gd">Loss of effective circulation because the heart is not pumping useful blood flow.</div></div>
-  <div class="gitem" id="term-cardiac-output"><div class="gt">Cardiac output (CO)</div><div class="gd">Blood pumped per minute. Multiply heart rate by the amount pumped with each beat.</div></div>
+  <div class="gitem" id="term-cardiac-output"><div class="gt">Cardiac output (CO)</div><div class="gd">Blood pumped per minute, calculated by multiplying heart rate by stroke volume.</div></div>
   <div class="gitem" id="term-cardioselective"><div class="gt">Cardioselective</div><div class="gd">Acting more strongly on targets in the heart than on similar targets elsewhere.</div></div>
   <div class="gitem" id="term-cardioversion"><div class="gt">Cardioversion</div><div class="gd">An electrical shock timed to an organized heartbeat to treat an appropriate abnormal rhythm.</div></div>
   <div class="gitem" id="term-catecholamine"><div class="gt">Catecholamine</div><div class="gd"><ul class="fact-list"><li>A group of chemical messengers that includes epinephrine and norepinephrine.</li> <li>Their effects on the heart and blood vessels depend on the substance and dose.</li></ul></div></div>
   <div class="gitem" id="term-catheter"><div class="gt">Catheter</div><div class="gd">A small tube placed in the body. An IV catheter provides a route for fluid and medication into a vein.</div></div>
-  <div class="gitem" id="term-cbrn"><div class="gt">CBRN</div><div class="gd">Chemical, biological, radiological and nuclear hazards.</div></div>
-  <div class="gitem" id="term-ceftriaxone"><div class="gt">Ceftriaxone</div><div class="gd">An antibiotic medication. Its card describes the routes and effects supported in the game.</div></div>
+  <div class="gitem" id="term-cbrn"><div class="gt">CBRN</div><div class="gd">Enable CBRN in the system settings to use gas masks and detectors.</div></div>
+  <div class="gitem" id="term-ceftriaxone"><div class="gt">Ceftriaxone</div><div class="gd">An antibiotic for wound infections.</div></div>
   <div class="gitem" id="term-myelinolysis"><div class="gt">Central pontine myelinolysis</div><div class="gd">Damage to the protective covering of nerve fibers in part of the brain.</div></div>
   <div class="gitem" id="term-cerebral"><div class="gt">Cerebral</div><div class="gd">Related to the brain.</div></div>
   <div class="gitem" id="term-cerebral-autoregulation"><div class="gt">Cerebral autoregulation</div><div class="gd">The brain’s ability to adjust blood flow as pressure changes. The debug field Autoreg shows how much control remains.</div></div>
@@ -302,8 +302,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-contraindication"><div class="gt">Contraindication</div><div class="gd">A reason a treatment should not be used or needs special caution.</div></div>
   <div class="gitem" id="term-coronary"><div class="gt">Coronary</div><div class="gd">Related to the blood vessels that supply the heart muscle.</div></div>
   <div class="gitem" id="term-coronary-perfusion"><div class="gt">Coronary perfusion</div><div class="gd">Blood reaching the heart muscle. During CPR, compressions help maintain this flow.</div></div>
-  <div class="gitem" id="term-cpp"><div class="gt">CPP</div><div class="gd"><ul class="fact-list"><li>Cerebral perfusion pressure.</li> <li>Subtract ICP from effective brain MAP.</li> <li>Severe structural TBI requires at least 55 mmHg for recovery and critical TBI requires 60 mmHg.</li></ul></div></div>
-  <div class="gitem" id="term-cpr"><div class="gt">CPR</div><div class="gd">Cardiopulmonary resuscitation. Chest compressions and breathing support during cardiac arrest.</div></div>
+  <div class="gitem" id="term-cpp"><div class="gt">CPP</div><div class="gd"><ul class="fact-list"><li>Subtract ICP from effective brain MAP.</li> <li>Severe structural TBI requires at least 55 mmHg for recovery and critical TBI requires 60 mmHg.</li></ul></div></div>
+  <div class="gitem" id="term-cpr"><div class="gt">CPR</div><div class="gd">Chest compressions and breathing support during cardiac arrest.</div></div>
   <div class="gitem" id="term-crepitus"><div class="gt">Crepitus</div><div class="gd"><ul class="fact-list"><li>With Clinical Descriptors on, inspecting an unsplinted limb reports crepitus for any fracture.</li> <li>The finding alone does not tell you how severe the fracture is.</li></ul></div></div>
   <div class="gitem" id="term-crystalloid"><div class="gt">Crystalloid</div><div class="gd"><ul class="fact-list"><li>Normal saline and PlasmaLyte-A both add to the saline volume tracked by the game.</li> <li>They count toward effective blood volume as they convert to blood.</li></ul></div></div>
   <div class="gitem" id="term-cumulative"><div class="gt">Cumulative dose</div><div class="gd">The total amount given across repeated doses.</div></div>
@@ -323,17 +323,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-diuresis"><div class="gt">Diuresis</div><div class="gd">Increased urine production, which reduces fluid volume.</div></div>
   <div class="gitem" id="term-drop-factor"><div class="gt">Drop factor</div><div class="gd"><ul class="fact-list"><li>The number of drops in one milliliter of fluid, shown as gtt/mL.</li> <li>The same drops per minute can give different flow rates on different sets.</li></ul></div></div>
   <div class="gitem" id="term-dyssynchrony"><div class="gt">Dyssynchrony</div><div class="gd">A mismatch between the patient’s breathing effort and the breaths delivered by the ventilator.</div></div>
-  <div class="gitem" id="term-ecg"><div class="gt">ECG</div><div class="gd">Electrocardiogram. The trace shows the heart’s electrical activity. A visible rhythm can occur without a pulse.</div></div>
+  <div class="gitem" id="term-ecg"><div class="gt">ECG</div><div class="gd">A trace of the heart’s electrical activity, which can continue without a pulse.</div></div>
   <div class="gitem" id="term-ectopy"><div class="gt">Ectopy</div><div class="gd">Extra heartbeats that start outside the usual pacemaker.</div></div>
   <div class="gitem" id="term-elemental-calcium"><div class="gt">Elemental calcium</div><div class="gd"><ul class="fact-list"><li>The actual calcium contained in a calcium salt.</li> <li>Equal masses of different calcium salts do not contain equal amounts of calcium.</li></ul></div></div>
-  <div class="gitem" id="term-emesis"><div class="gt">Emesis</div><div class="gd">Vomiting. Vomit can obstruct the patient’s airway.</div></div>
+  <div class="gitem" id="term-emesis"><div class="gt">Emesis</div><div class="gd">Vomiting can block the airway.</div></div>
   <div class="gitem" id="term-endobronchial"><div class="gt">Endobronchial</div><div class="gd">Inside one of the main branches of the windpipe. A tube placed too deeply can ventilate mainly one lung.</div></div>
   <div class="gitem" id="term-epinephrine"><div class="gt">Epinephrine</div><div class="gd">A medication that affects pulse and blood pressure. The game distinguishes a standard dose from measured push dose epinephrine.</div></div>
   <div class="gitem" id="term-ertapenem"><div class="gt">Ertapenem</div><div class="gd">An antibiotic medication with route specific timing in the game.</div></div>
   <div class="gitem" id="term-esketamine"><div class="gt">Esketamine</div><div class="gd">A ketamine related medication supplied as a nasal product in the game.</div></div>
   <div class="gitem" id="term-esmolol"><div class="gt">Esmolol</div><div class="gd">A medication that slows heart rate. The mod also models reduced pressure and dose related toxicity.</div></div>
   <div class="gitem" id="term-etco2"><div class="gt">EtCO2</div><div class="gd">Carbon dioxide measured at the end of an exhaled breath. It is influenced by breathing, circulation and measurement conditions.</div></div>
-  <div class="gitem" id="term-ett"><div class="gt">ETT</div><div class="gd">Endotracheal tube. A breathing tube placed in the windpipe to deliver breaths.</div></div>
+  <div class="gitem" id="term-ett"><div class="gt">ETT</div><div class="gd">A tube placed in the windpipe to deliver breaths.</div></div>
   <div class="gitem" id="term-eupneic"><div class="gt">Eupneic</div><div class="gd">Breathing at a normal rate and depth. Clinical Descriptors uses this wording for an unremarkable breathing exam.</div></div>
   <div class="gitem" id="term-vte"><div class="gt">Expired tidal volume (VTe)</div><div class="gd"><ul class="fact-list"><li>The volume of gas measured coming back out during one breath.</li> <li>A leak can make this lower than VTi even when the ventilator's set volume looks adequate.</li></ul></div></div>
   <div class="gitem" id="term-ej"><div class="gt">External jugular (EJ)</div><div class="gd"><ul class="fact-list"><li>A vein on either side of the neck.</li> <li>Low blood pressure makes it harder to feel and hit, though it stays more accessible than a collapsed hand vein.</li></ul></div></div>
@@ -359,7 +359,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-henrys-law"><div class="gt">Henry's Law</div><div class="gd">At a fixed temperature, the amount of gas dissolved in a liquid depends on the pressure of that gas above it.</div></div>
   <div class="gitem" id="term-herniation"><div class="gt">Herniation</div><div class="gd">Brain tissue displaced by pressure inside the skull. The highest stage reached sets how far the acute injury can recover.</div></div>
   <div class="gitem" id="term-histamine"><div class="gt">Histamine release</div><div class="gd">Release of a chemical messenger that can widen blood vessels and lower pressure.</div></div>
-  <div class="gitem" id="term-hpmk"><div class="gt">HPMK-I</div><div class="gd">Hypothermia Prevention and Management Kit. A thermal wrap used to reduce heat loss.</div></div>
+  <div class="gitem" id="term-hpmk"><div class="gt">HPMK-I</div><div class="gd">An insulated wrap that slows heat loss.</div></div>
   <div class="gitem" id="term-hyaluronidase"><div class="gt">Hyaluronidase</div><div class="gd">A local treatment for selected medication leak injuries in the mod. It is applied around the affected tissue.</div></div>
   <div class="gitem" id="term-hypercapnia"><div class="gt">Hypercapnia</div><div class="gd">Too much carbon dioxide in the blood, commonly from inadequate breathing.</div></div>
   <div class="gitem" id="term-hyperkalaemia"><div class="gt">Hyperkalaemia</div><div class="gd">An elevated potassium level in the blood. Large changes can disrupt the heart's electrical activity.</div></div>
@@ -375,7 +375,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-hypokalemia"><div class="gt">Hypokalemia</div><div class="gd">Low potassium in the blood. Potassium helps heart and muscle cells work electrically.</div></div>
   <div class="gitem" id="term-hypoperfusion"><div class="gt">Hypoperfusion</div><div class="gd">Too little blood flow reaching the tissues.</div></div>
   <div class="gitem" id="term-hypotension"><div class="gt">Hypotension</div><div class="gd">Blood pressure that is low. Interpret it together with pulse, mental status, bleeding and other signs of blood flow.</div></div>
-  <div class="gitem" id="term-hypothermia"><div class="gt">Hypothermia</div><div class="gd">Low body temperature. Severe cooling affects clotting, circulation and medication response.</div></div>
+  <div class="gitem" id="term-hypothermia"><div class="gt">Hypothermia</div><div class="gd">Severe cooling can impair clotting, circulation and the response to medication.</div></div>
   <div class="gitem" id="term-hypoventilation"><div class="gt">Hypoventilation</div><div class="gd">Too little effective breathing to clear carbon dioxide. Breaths can be too shallow, too slow or both.</div></div>
   <div class="gitem" id="term-hypovolaemia"><div class="gt">Hypovolaemia</div><div class="gd">Too little circulating blood or fluid. Bleeding can reduce how much blood the heart pumps with each beat.</div></div>
   <div class="gitem" id="term-hypovolemic-shock"><div class="gt">Hypovolemic shock</div><div class="gd">Poor circulation caused by too little circulating fluid or blood.</div></div>
@@ -410,7 +410,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-lumen"><div class="gt">Lumen</div><div class="gd">The hollow inside of a tube, catheter or blood vessel.</div></div>
   <div class="gitem" id="term-magnesium-sulfate"><div class="gt">Magnesium sulfate</div><div class="gd">A medication used by the mod to treat torsades. The infusion effect develops as the medication is delivered.</div></div>
   <div class="gitem" id="term-mannitol"><div class="gt">Mannitol</div><div class="gd"><ul class="fact-list"><li>A medication used to draw water out of swollen tissue.</li> <li>In the game its brain pressure effect depends on the delivery action and amount.</li></ul></div></div>
-  <div class="gitem" id="term-map"><div class="gt">MAP</div><div class="gd"><ul class="fact-list"><li>Mean arterial pressure, the average arterial pressure over a heartbeat.</li> <li>The game uses MAP to check blood flow to the brain.</li> <li>Oxygen delivery also depends on blood volume and saturation.</li></ul></div></div>
+  <div class="gitem" id="term-map"><div class="gt">MAP</div><div class="gd"><ul class="fact-list"><li>Average pressure in the arteries over one heartbeat.</li> <li>The game uses MAP to check blood flow to the brain.</li></ul></div></div>
   <div class="gitem" id="term-moa"><div class="gt">Mechanism of action</div><div class="gd">How a medication produces its effect.</div></div>
   <div class="gitem" id="term-metabolic"><div class="gt">Metabolic</div><div class="gd">Related to chemical processes in the body's cells, such as using energy and producing waste.</div></div>
   <div class="gitem" id="term-midazolam"><div class="gt">Midazolam</div><div class="gd">A medication used for sedation and selected seizure treatments in the mod. It can reduce breathing and blood pressure.</div></div>
@@ -423,7 +423,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-myocardial"><div class="gt">Myocardial</div><div class="gd">Related to the heart muscle.</div></div>
   <div class="gitem" id="term-myocardial-depression"><div class="gt">Myocardial depression</div><div class="gd">Reduced strength of heart muscle contraction.</div></div>
   <div class="gitem" id="term-naloxone"><div class="gt">Naloxone</div><div class="gd"><ul class="fact-list"><li>Reverses opioid effects and can block up to 75% of a new opioid dose given immediately afterward.</li> <li>This effect fades over six minutes by default.</li></ul></div></div>
-  <div class="gitem" id="term-ncd"><div class="gt">NCD</div><div class="gd">Needle chest decompression. The game’s action releases trapped air. An unnecessary needle can cause a pneumothorax.</div></div>
+  <div class="gitem" id="term-ncd"><div class="gt">NCD</div><div class="gd">A needle releases trapped air from the chest but can cause a pneumothorax if used unnecessarily.</div></div>
   <div class="gitem" id="term-neurogenic-shock"><div class="gt">Neurogenic shock</div><div class="gd">Loss of blood vessel tone related to a nervous system injury. The skin can feel warm and dry despite low pressure.</div></div>
   <div class="gitem" id="term-neuromuscular-blocker"><div class="gt">Neuromuscular blocker</div><div class="gd">A drug that prevents muscle movement, including the effort to breathe. Pain and awareness can persist during paralysis.</div></div>
   <div class="gitem" id="term-nmj"><div class="gt">Neuromuscular junction</div><div class="gd"><ul class="fact-list"><li>The connection where a motor nerve signals a muscle to contract.</li> <li>Blocking this signal can stop movement without reducing awareness.</li></ul></div></div>
@@ -442,7 +442,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-otfc"><div class="gt">OTFC</div><div class="gd">Oral transmucosal fentanyl citrate. A fentanyl lozenge absorbed through the lining of the cheek.</div></div>
   <div class="gitem" id="term-overpressure"><div class="gt">Overpressure</div><div class="gd">Pressure above the surrounding air pressure during a blast. The mod estimates it from charge, distance and nearby geometry.</div></div>
   <div class="gitem" id="term-oxygen-consumption"><div class="gt">Oxygen consumption (VO₂)</div><div class="gd">Oxygen used by the tissues each minute.</div></div>
-  <div class="gitem" id="term-oxygen-delivery"><div class="gt">Oxygen delivery (DO₂)</div><div class="gd">Oxygen carried to tissue each minute. It depends on both blood flow and the amount of oxygen carried by the blood.</div></div>
+  <div class="gitem" id="term-oxygen-delivery"><div class="gt">Oxygen delivery (DO₂)</div><div class="gd">The amount of oxygen reaching the tissues each minute depends on blood flow and oxygen content.</div></div>
   <div class="gitem" id="term-p-wave"><div class="gt">P wave</div><div class="gd">The ECG wave representing electrical activation of the upper heart chambers.</div></div>
   <div class="gitem" id="term-paco2"><div class="gt">PaCO2</div><div class="gd"><ul class="fact-list"><li>The pressure of carbon dioxide in arterial blood.</li> <li>ACME tracks retained carbon dioxide separately from the exhaled EtCO2 reading.</li></ul></div></div>
   <div class="gitem" id="term-palpation"><div class="gt">Palpation</div><div class="gd">Checking by touch, such as feeling for a pulse or vein.</div></div>
@@ -450,12 +450,12 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-paralysis"><div class="gt">Paralysis</div><div class="gd">Loss of muscle movement. A paralytic can stop breathing without providing pain relief or unconsciousness.</div></div>
   <div class="gitem" id="term-partial-pressure"><div class="gt">Partial pressure</div><div class="gd">The contribution of one gas, such as oxygen, to the total pressure of a gas mixture.</div></div>
   <div class="gitem" id="term-patency"><div class="gt">Patency</div><div class="gd">How open a passage is. A patent airway allows airflow and a patent IV line allows fluid flow.</div></div>
-  <div class="gitem" id="term-peep"><div class="gt">PEEP</div><div class="gd"><ul class="fact-list"><li>Positive end expiratory pressure.</li> <li>The ventilator maintains pressure between breaths to keep air sacs open.</li> <li>Higher settings can reduce blood returning to the heart.</li></ul></div></div>
+  <div class="gitem" id="term-peep"><div class="gt">PEEP</div><div class="gd"><ul class="fact-list"><li>The ventilator maintains pressure between breaths to keep air sacs open.</li> <li>Higher settings can reduce blood returning to the heart.</li></ul></div></div>
   <div class="gitem" id="term-penthrox"><div class="gt">Penthrox</div><div class="gd">An inhaled pain relief product supplied through a treatment action in the game.</div></div>
   <div class="gitem" id="term-perfusion"><div class="gt">Perfusion</div><div class="gd">Blood flow through tissue. A casualty can have a pulse while too little blood reaches the organs.</div></div>
   <div class="gitem" id="term-peripheral-resistance"><div class="gt">Peripheral resistance</div><div class="gd"><ul class="fact-list"><li>Resistance to blood flow through the body.</li> <li>ACME combines several effects into a resistance value used to calculate blood pressure.</li></ul></div></div>
   <div class="gitem" id="term-permissive-hypotension"><div class="gt">Permissive hypotension</div><div class="gd">Accepting lower blood pressure during uncontrolled bleeding. In ACME, low pressure can prevent brain injury recovery.</div></div>
-  <div class="gitem" id="term-perrl"><div class="gt">PERRL</div><div class="gd">Pupils equal, round and reactive to light.</div></div>
+  <div class="gitem" id="term-perrl"><div class="gt">PERRL</div><div class="gd">The normal result for both eyes under Assess Pupils.</div></div>
   <div class="gitem" id="term-persistence"><div class="gt">Persistence</div><div class="gd"><ul class="fact-list"><li>Server saves that can restore patient conditions, item state, placed devices and supply stocks.</li> <li>The Eden module controls which records are kept.</li></ul></div></div>
   <div class="gitem" id="term-pfc"><div class="gt">PFC</div><div class="gd">Prolonged field care. Continuing casualty care when evacuation is delayed.</div></div>
   <div class="gitem" id="term-phentolamine"><div class="gt">Phentolamine</div><div class="gd">Local treatment for tissue damage caused by a leak of certain blood pressure medications.</div></div>
@@ -512,7 +512,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-sinus-rhythm"><div class="gt">Sinus rhythm</div><div class="gd">A rhythm started by the heart's normal pacemaker. It can still be too fast or too slow for the patient's condition.</div></div>
   <div class="gitem" id="term-sodium-channel"><div class="gt">Sodium channel</div><div class="gd">A pathway in heart cells involved in passing electrical signals. Some rhythm medications slow these signals.</div></div>
   <div class="gitem" id="term-spiked-blood"><div class="gt">Spiked blood</div><div class="gd">A blood unit with tubing inserted. With real time storage enabled, spiking starts a use window of four hours by default.</div></div>
-  <div class="gitem" id="term-spo2"><div class="gt">SpO2</div><div class="gd">Oxygen saturation estimated by a pulse oximeter. The percentage can remain high after substantial blood loss.</div></div>
+  <div class="gitem" id="term-spo2"><div class="gt">SpO2</div><div class="gd">A pulse oximeter estimates oxygen saturation, which can stay high after blood loss.</div></div>
   <div class="gitem" id="term-stroke-volume"><div class="gt">Stroke volume (SV)</div><div class="gd">Blood pumped with each effective beat. The game uses circulating volume to estimate it.</div></div>
   <div class="gitem" id="term-structural-severity"><div class="gt">Structural severity</div><div class="gd">The highest brain injury grade so far, shown as Brain damage in the debug menu. It sets the pressure requirements for recovery.</div></div>
   <div class="gitem" id="term-sugammadex"><div class="gt">Sugammadex</div><div class="gd"><ul class="fact-list"><li>A medication that binds available rocuronium and reduces its paralytic effect.</li> <li>In the mod, reversal depends on the amounts and active effects of both drugs.</li></ul></div></div>
@@ -530,7 +530,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-tachycardia"><div class="gt">Tachycardia</div><div class="gd">A fast heart rate. The game can raise heart rate to compensate for blood loss.</div></div>
   <div class="gitem" id="term-tachyphylaxis"><div class="gt">Tachyphylaxis</div><div class="gd">A decreasing response to repeated doses over a short period. The same dose can produce less effect.</div></div>
   <div class="gitem" id="term-tachypnea"><div class="gt">Tachypnea</div><div class="gd">Fast breathing.</div></div>
-  <div class="gitem" id="term-tbi"><div class="gt">TBI</div><div class="gd"><ul class="fact-list"><li>Traumatic brain injury.</li> <li>ACME tracks the highest injury severity separately from the active injury that can improve with treatment.</li></ul></div></div>
+  <div class="gitem" id="term-tbi"><div class="gt">TBI</div><div class="gd">ACME tracks the highest injury severity separately from the active injury that can improve with treatment.</div></div>
   <div class="gitem" id="term-tccc"><div class="gt">TCCC</div><div class="gd">Tactical Combat Casualty Care. A framework for casualty care in a tactical setting.</div></div>
   <div class="gitem" id="term-tension-pneumothorax"><div class="gt">Tension pneumothorax</div><div class="gd">Air building up under pressure around a lung. It can limit breathing and reduce blood returning to the heart.</div></div>
   <div class="gitem" id="term-tfc"><div class="gt">TFC</div><div class="gd">Tactical field care. Care after the immediate threat of fire has decreased.</div></div>
@@ -543,7 +543,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="gitem" id="term-tranexamic-acid"><div class="gt">Tranexamic acid (TXA)</div><div class="gd">A medication that reduces clot breakdown. It supports bleeding treatment but does not close a wound or replace lost blood.</div></div>
   <div class="gitem" id="term-trendelenburg"><div class="gt">Trendelenburg</div><div class="gd">A position with the head lower than the legs.</div></div>
   <div class="gitem" id="term-turbulent"><div class="gt">Turbulent flow</div><div class="gd">Flow with irregular mixing and swirls. It does not follow the simple laminar flow relationship.</div></div>
-  <div class="gitem" id="term-tympanic"><div class="gt">Tympanic injury</div><div class="gd">Injury involving the eardrum. The mod records this at a configured blast pressure threshold.</div></div>
+  <div class="gitem" id="term-tympanic"><div class="gt">Tympanic injury</div><div class="gd">ACME records eardrum damage when blast pressure reaches the configured threshold.</div></div>
   <div class="gitem" id="term-unilateral"><div class="gt">Unilateral</div><div class="gd">Present on one side of the body.</div></div>
   <div class="gitem" id="term-vasoconstriction"><div class="gt">Vasoconstriction</div><div class="gd">Narrowing of blood vessels. It increases resistance and can help maintain pressure during blood loss.</div></div>
   <div class="gitem" id="term-vasodilation"><div class="gt">Vasodilation</div><div class="gd">Widening of blood vessels. It can lower pressure even when blood volume stays the same.</div></div>
@@ -632,13 +632,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

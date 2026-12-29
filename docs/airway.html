@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
@@ -16,7 +16,7 @@ if(location.hash){const moved={"positive-pressure-amp-venous-return":"breathing.
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -112,8 +112,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -261,7 +261,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Place the tip in the mouth.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol class="fact-list"><li>Hold <abbr class="mouse-key" title="Left mouse button" data-no-glossary>LMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M9 3a7 7 0 0 0-7 7v2h7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> and sweep the tip from side to side inside the mouth. A stationary tip stops clearing fluid.</li></ol>
+<ol class="fact-list"><li>Hold <abbr class="mouse-key" title="Left mouse button" data-no-glossary>LMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M9 3a7 7 0 0 0-7 7v2h7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> and keep sweeping the tip across the mouth to clear fluid.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <p>Repeat <span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333">Check Airway</span> to check for blood or vomit.</p>
 <dl class="procedure-facts">
@@ -409,7 +409,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="skill-phase" data-phase="procedure">Procedure</div>
 <ol><li>If you are using a BVM, press <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> to stop. With a laryngoscope in your kit, select the head &gt; <b>Airway / Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/airway-view.png" data-menu-box="510 301 307 125">Open Airway View</span>.</li>
 <li>Press <abbr class="mouse-key" title="Left mouse button" data-no-glossary>LMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M9 3a7 7 0 0 0-7 7v2h7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> on the collar slot in the tray to release the collar.</li>
-<li>Select the syringe and hold <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> for 3.2 seconds to deflate the cuff. Releasing early leaves the cuff inflated.</li>
+<li>Select the syringe and hold <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> for 3.2s to fully deflate the cuff.</li>
 <li>The tube returns to your hand. Scroll down in small steps to withdraw a deep tube.</li>
 <li>To advance a loose tube, hold <abbr class="mouse-key" title="Left mouse button" data-no-glossary>LMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M9 3a7 7 0 0 0-7 7v2h7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> and scroll up. Pulling against an inflated cuff can injure the airway.</li>
 <li>Inflate the cuff and secure the collar. If the tube stays loose and the syringe cannot inflate the cuff, remove the tube and place it again.</li>
@@ -533,13 +533,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

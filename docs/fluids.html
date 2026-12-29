@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -111,8 +111,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -267,10 +267,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="topic-medicated-fluids">Medication bags</h2></div>
-<div class="info-body"><p>Premixed bags count as saline. The drug takes effect separately.</p>
+<div class="info-body"><p>ACME counts the fluid in a premixed bag as saline and applies the drug separately.</p>
 </div><article class="item-entry"><h3 data-wiki-nav="sub" id="hypertonic-saline"><a href="medications.html#d-hypertonic-saline-3">Hypertonic saline 3%</a></h3>
 <div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_HTSBag"><img class="gear-icon" src="img/items/htsiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Hypertonic Saline 3% (250mL)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">281g · 0.62lb</bdi></span></div></div>
-<p>Concentrated saline for high pressure inside the skull after a head injury. The 250 mL bag lowers pressure and raises sodium.</p>
+<p>After a head injury, the 250mL bag lowers pressure inside the skull and raises sodium.</p>
 </div></article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="mannitol"><a href="medications.html#d-mannitol">Mannitol 20%</a></h3>
 <div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_MannitolBag"><img class="gear-icon" src="img/items/mannitolbag_iv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Mannitol 20% (500mL)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">227g · 0.50lb</bdi></span></div></div>
@@ -278,15 +278,15 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="magnesium"><a href="medications.html#d-magnesium-sulfate">Magnesium sulfate</a></h3>
 <div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_MagnesiumBag"><img class="gear-icon" src="img/items/mgbag_50ml_iv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Magnesium Sulfate (2g / 50mL)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">91g · 0.20lb</bdi></span></div></div>
-<p>A 2 g dose in 50 mL for torsades de pointes. It can stop the rhythm and prevent it from returning.</p>
+<p>The 2g/50mL bag can stop torsades de pointes and prevent it from returning.</p>
 </div></article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="esmolol"><a href="medications.html#d-esmolol">Esmolol</a></h3>
 <div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_EsmololBag"><img class="gear-icon" src="img/items/esmololbagiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Esmolol 2500mg/250ml (10mg/ml)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">113g · 0.25lb</bdi></span></div></div>
-<p>A beta blocker that slows the heart during rapid atrial fibrillation. The 250 mL bag contains 10 mg/mL.</p>
+<p>The 250mL bag contains a beta blocker (10mg/mL) that slows the heart during rapid atrial fibrillation.</p>
 </div></article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="propofol"><a href="medications.html#d-propofol">Propofol</a></h3>
 <div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_Vial_Propofol"><img class="gear-icon" src="img/items/vial_propofol_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Propofol (500mg/50ml)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">27g · 0.06lb</bdi></span></div></div>
-<p>The 50 mL bottle keeps the casualty sedated during ventilation. It provides no pain relief or replacement fluid.</p>
+<p>The 50mL bottle provides sedation during ventilation without relieving pain or replacing fluid.</p>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:1258;--my:570;--mw:437;--mh:98;--limit:555px"><a href="img/menus/propofol-ready.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The spiked bottle appears under Prepared Infusions."><img src="img/menus/propofol-ready.png" width="1920" height="1080" alt="The spiked bottle appears under Prepared Infusions." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The spiked bottle appears under Prepared Infusions.</figcaption></figure>
 </div></article>
 </section>
@@ -523,13 +523,13 @@ if (<span class="sqf-name">_excess</span> &gt; <span class="sqf-name">_deadband<
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

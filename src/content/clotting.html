@@ -18,7 +18,7 @@
 <li>Sealing one takes at least two successful checks.</li>
 </ul></dd>
 </dl>
-<p>The game checks <b>internal bleeding</b> separately, starting with minor bleeds. Major internal bleeds rarely stop on their own.</p>
+<ul class="fact-list"><li>ACME checks <b>internal bleeding</b> separately, starting with minor bleeds.</li> <li>Major internal bleeds rarely stop on their own.</li></ul>
 <div data-extra-stats><ul class="fact-list"><li>The first external check starts about 9 to 14 seconds after bleeding begins.</li> <li>One successful check can seal two minor wounds, one medium wound or two thirds of a large wound.</li></ul></div>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hemostasis.sqf#L29">MAP limits</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_handleCoagulationPFH.sqf#L68">External wounds</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_clotWoundsOnBodyPart.sqf#L115">Partial clots</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_handleIBCoagulationPFH.sqf#L74">Internal bleeding</a></p>
 </section>
@@ -49,7 +49,7 @@
 <li>Saline and PlasmaLyte-A dilute clotting factors.</li>
 <li><a href="fluids.html#plasma">Plasma</a> supplies platelets and clotting factors.</li>
 </ul></dd>
-<dt>Cold, acidosis and <a href="fluids.html#calcium-during-transfusion">low calcium</a></dt><dd>Clots are weaker. The temperature penalty starts below <a href="warming.html#hypothermia-amp-active-rewarming-hpmk">35 °C</a>.</dd>
+<dt>Temperature and blood chemistry</dt><dd>Acidosis, <a href="fluids.html#calcium-during-transfusion">low calcium</a> and a core temperature below <a href="warming.html#hypothermia-amp-active-rewarming-hpmk">35 °C</a> each weaken clots.</dd>
 <dt>Shock</dt><dd><ul class="fact-list">
 <li>New clots can break down.</li>
 <li><a href="medications.html#d-tranexamic-acid-txa">Tranexamic acid (TXA)</a> protects them best when started within an hour of the first bleed.</li>

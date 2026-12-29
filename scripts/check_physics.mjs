@@ -41,6 +41,10 @@ try {
         if(lang==='en') assert.deepEqual(row,['What it is','Why it’s used','How it’s used']);
         else assert(!row.includes('What it is'));
       }
+      const points = page.locator('main .study-facts dd:not(:has(ul)), main .study-facts li, .climb-study small');
+      for (const point of await points.allTextContents()) {
+        assert.doesNotMatch(point.trim(), /\.\s+\p{Lu}|。(?=\S)/u, 'Keep each principle to one thought per line: ' + point);
+      }
       assert.equal(await page.locator('main .sec:not(:has(.law-links a))').count(),0);
       const refs = page.locator('main .law-source');
       assert.equal(await refs.count(),principles);

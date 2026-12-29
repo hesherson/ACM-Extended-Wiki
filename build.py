@@ -172,10 +172,10 @@ FOOT = r"""
 </footer>
 </main>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
@@ -191,30 +191,25 @@ var QUICK={quick};
 (function(){{
   var pop=document.getElementById('glpop');
   var t=pop.querySelector('.glpop-t'), d=pop.querySelector('.glpop-d');
-  var closeT=null;
-  function open(slug){{
+  var closeT=null, trigger=null;
+  function open(button,focus){{
+    var entry=window.WikiTerms?.definition(button.dataset.t);
+    if(!entry) return;
     if(closeT){{ clearTimeout(closeT); closeT=null; }}
-    var e=TERMS[slug]; if(!e) return;
-    t.textContent=e[0];
-    // Keep each point identical to its entry in the glossary dictionary.
-    var points=e[1].split('\n');
-    if(points.length===1) d.textContent=points[0];
-    else {{
-      var list=document.createElement('ul');
-      list.className='fact-list';
-      points.forEach(function(point){{
-        var li=document.createElement('li');
-        li.textContent=point;
-        list.appendChild(li);
-      }});
-      d.replaceChildren(list);
-    }}
-    pop.hidden=false; void pop.offsetHeight; requestAnimationFrame(function(){{pop.classList.add('on');}});
+    trigger=button;
+    t.textContent=entry.title;
+    d.replaceChildren(...entry.body.childNodes);
+    pop.hidden=false;
+    pop.querySelector('.glpop-in').scrollTop=0;
+    if(focus) pop.querySelector('.glpop-x').focus({{preventScroll:true}});
+    requestAnimationFrame(function(){{if(trigger) pop.classList.add('on');}});
   }}
   function close(){{
-    pop.classList.remove('on');
-    if(closeT) clearTimeout(closeT);
     clearArm();
+    if(!trigger) return;
+    pop.classList.remove('on');
+    if(pop.contains(document.activeElement) && trigger.isConnected) trigger.focus({{preventScroll:true}});
+    trigger=null;
     closeT=setTimeout(function(){{pop.hidden=true;closeT=null;}},120);
   }}
 
@@ -231,7 +226,7 @@ var QUICK={quick};
     if(!b || b===armed) return;
     clearArm();
     armed=b; b.classList.add('arming');
-    hoverT=setTimeout(function(){{ open(b.dataset.t); clearArm(); }},1000);
+    hoverT=setTimeout(function(){{ if(b.isConnected) open(b,false); clearArm(); }},1000);
   }});
   document.addEventListener('mouseout',function(ev){{
     var b=ev.target.closest('.gl');
@@ -241,10 +236,19 @@ var QUICK={quick};
 
   document.addEventListener('click',function(ev){{
     var b=ev.target.closest('.gl');
-    if(b){{ ev.preventDefault(); clearArm(); open(b.dataset.t); return; }}
+    if(b){{ ev.preventDefault(); clearArm(); open(b,true); return; }}
     if(ev.target.closest('.glpop-x') || ev.target===pop) close();
   }});
-  document.addEventListener('keydown',function(ev){{ if(ev.key==='Escape') close(); }});
+  document.addEventListener('keydown',function(ev){{
+    if(ev.key==='Escape') close();
+    if(trigger && ev.key==='Tab'){{
+      ev.preventDefault();
+      pop.querySelector('.glpop-x').focus({{preventScroll:true}});
+    }}
+  }});
+  window.addEventListener('wiki:leave-preview',close);
+  window.addEventListener('hashchange',close);
+  window.addEventListener('wiki-language-change',close);
 
   // Restore the saved palette immediately. Animate only intentional changes.
   var nb=document.getElementById('nightBtn');
@@ -418,6 +422,8 @@ def index_page(slug, fname, title, body):
     body = re.sub(panels, " ", body, flags=re.S)
     # Skip hidden citations and chart geometry when building search excerpts.
     body = re.sub(r'<(?:svg|script|style)\b[^>]*>.*?</(?:svg|script|style)>|<details class="source-details"[^>]*>.*?</details>', ' ', body, flags=re.S)
+    # A printed sheet's abbreviation key is not a guide to each listed term.
+    body = re.sub(r'<span class="print-terms"[^>]*>.*?</span>', ' ', body, flags=re.S)
     marks = heading_marks(body)
     lead = plain(body[:marks[0][0]] if marks else body)
     recs.append({"p": title, "f": fname, "a": "", "h": title,
@@ -594,7 +600,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "language-search", "matching", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
+    permanent = scripts("abbreviations", "languages", "term-search", "language-search", "matching", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",

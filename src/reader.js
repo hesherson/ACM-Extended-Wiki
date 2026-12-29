@@ -104,10 +104,17 @@ function startReader(mountGuide, startShell) {
     view.finish();
   }
 
-  function installArticle(record,name) {
+  const disclosures = main => main.querySelectorAll('.sec details:not(.nerd-stats,[data-extra-stats])');
+  function installArticle(record,name,open) {
     const template = document.createElement('template');
     template.innerHTML = record.html;
     const main = template.content.querySelector('main');
+    // Restore the exact history entry before layout so expanding a panel
+    // cannot shift the paragraph after the saved scroll position is applied.
+    if (Array.isArray(open)) {
+      const panels = disclosures(main);
+      if (panels.length === open.length) panels.forEach((panel,i) => { panel.open = open[i]; });
+    }
     document.getElementById('secbar')?.remove();
     main.append(footer);
     document.getElementById('mainContent').replaceWith(template.content);
@@ -125,8 +132,10 @@ function startReader(mountGuide, startShell) {
       window.dispatchEvent(new Event('wiki:leave-preview'));
     }
     const position = [library.scrollTop,side.scrollTop];
+    const previous = document.getElementById('mainContent');
     if (!fromHistory) {
-      history.replaceState({...history.state,guideY:scrollY},'');
+      const guideOpen = previous.classList.contains('lesson-active') ? [...disclosures(previous)].map(el=>el.open) : undefined;
+      history.replaceState({...history.state,guideY:scrollY,guideOpen},'');
       // Local documents can update their query and fragment, but the browser
       // does not permit pushState to change the path of an extracted file.
       if (offline) {
@@ -143,7 +152,6 @@ function startReader(mountGuide, startShell) {
     // A history entry with a saved sidebar query will reopen the drawer
     // after the new article is attached. Do not dismiss the incoming search.
     if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
-    const previous = document.getElementById('mainContent');
     previous.querySelectorAll('audio,video').forEach(el => el.pause());
     document.getElementById('glpop').hidden = true;
     document.getElementById('veil').classList.remove('on');
@@ -152,7 +160,7 @@ function startReader(mountGuide, startShell) {
     q.placeholder = defaultSearch;
     q.setAttribute('aria-label',defaultSearch);
     document.getElementById('qr').hidden = true;
-    const main = installArticle(record,name);
+    const main = installArticle(record,name,fromHistory && history.state?.guideOpen);
     scrollTo({top:0,behavior:'instant'});
     mount(false,fromHistory);
     place.schedule();

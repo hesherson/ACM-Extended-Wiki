@@ -6,7 +6,8 @@
 <dt>Why it’s used</dt><dd>Two casualties at the same flight altitude can breathe air at different pressures.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
 <li>An enclosed seat or floor litter uses the higher of outside pressure and the configured cabin pressure.</li>
-<li>An exterior position uses outside pressure. Closing the doors alone does not pressurize the cabin.</li>
+<li>An exterior position uses outside pressure.</li>
+<li>Closing the doors alone does not pressurize the cabin.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightEnclosed.sqf#L7">flightEnclosed · L7</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightExposure.sqf#L29">flightExposure · L29</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightExposure.sqf#L47">flightExposure · L47</a></span></div>
@@ -14,7 +15,10 @@
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>ACME measures altitude from the map’s corrected sea level.</dd>
 <dt>Why it’s used</dt><dd>A helicopter hovering just above a mountain can already be high enough for an oxygen penalty.</dd>
-<dt>How it’s used</dt><dd>By default, the altitude limit on SpO₂ starts at 500m. Changes in pressure can affect trapped gas below that height.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>By default, the altitude limit on SpO₂ starts at 500m.</li>
+<li>Changes in pressure can affect trapped gas below that height.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTrue.sqf#L14">altitudeTrue · L14</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeDatum.sqf#L31">altitudeDatum · L31</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf#L14">altitudeOxygenCeiling · L14</a></span></div>
 <nav class="law-links"><strong>See also</strong><a href="physics.html#gas-laws">Gas laws in flight</a><a href="flight.html#altitude-derivation-amp-sea-level-datum">Cabin pressure and altitude</a></nav>
@@ -25,7 +29,7 @@
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Lower air pressure reduces the oxygen pressure in each breath.</dd>
 <dt>Why it’s used</dt><dd>At 8000ft in an unpressurized cabin, room air limits SpO₂ to about 87% in ACME.</dd>
-<dt>How it’s used</dt><dd>Compare room air with 30% oxygen at the same altitude. The ceiling can rise even if a lung injury keeps the actual reading low.</dd>
+<dt>How it’s used</dt><dd>At the same altitude, switching to 30% oxygen can raise the SpO₂ ceiling even if a lung injury keeps the reading low.</dd>
 </dl>
 <div class="climb-study" data-no-glossary hidden>
 <div class="climb-head"><h4 id="study-climb">Study a climb</h4><button type="button">Reset</button></div>
@@ -46,16 +50,16 @@
 <div><dt>SpO₂ ceiling</dt><dd translate="no" dir="ltr" data-ceiling>87%</dd></div>
 <div><dt>Trapped gas volume</dt><dd translate="no" dir="ltr" data-gas>134.6%</dd></div>
 </dl>
-<small>Air pressure and trapped gas volume are relative to sea level. The example assumes no gas escapes.</small>
+<small>With no gas escaping, air pressure and trapped gas volume both start at 100% at sea level.</small>
 </div>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">PᵢO₂ ∝ FiO₂ × P</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_pressureAtAltitude.sqf#L21">pressureAtAltitude · L21</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf#L22">altitudeOxygenCeiling · L22</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenation.sqf#L31">ventOxygenation · L31</a></span></div>
 <h3 id="pleural-expansion">Air around the lung (pneumothorax)</h3>
 <dl class="procedure-facts study-facts">
-<dt>What it is</dt><dd>Gas between the lung and chest wall can expand when cabin pressure falls.</dd>
-<dt>Why it’s used</dt><dd>Losing cabin pressure at a constant altitude can expand trapped gas just like a climb.</dd>
+<dt>What it is</dt><dd>A pneumothorax traps air between the lung and chest wall.</dd>
+<dt>Why it’s used</dt><dd>A drop in cabin pressure can expand that air even in level flight.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
-<li>Oxygen changes the saturation ceiling. Cabin pressure changes the volume of trapped gas.</li>
-<li>A drain that vents faster than the leak can prevent this expansion. A blocked vent cannot.</li>
+<li>In the climb example, switching to 30% oxygen leaves trapped gas volume unchanged.</li>
+<li>An open drain can prevent expansion if it vents air faster than the leak adds it.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">V₂ / V₁ = P₁ / P₂</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L50">altitudeTick · L50</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxAmbientChange.sqf#L14">ptxAmbientChange · L14</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxContext.sqf#L82">ptxContext · L82</a></span></div>
@@ -70,7 +74,7 @@
 <dt>How it’s used</dt><dd><ul class="fact-list">
 <li>For the altitude calculation, a non rebreather mask with oxygen flowing counts as 70%.</li>
 <li>A BVM with oxygen counts as 95% during a valid session if the last oxygen breath was less than 30s ago.</li>
-<li>The Ventway uses the oxygen it can deliver. Without a working supply it falls back to 21%.</li>
+<li>Without an oxygen supply, the Ventway delivers room air at 21% oxygen.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf#L9">flightDeliveredFiO2 · L9</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf#L14">flightDeliveredFiO2 · L14</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf#L18">flightDeliveredFiO2 · L18</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenFiO2.sqf#L5">ventOxygenFiO2 · L5</a></span></div>
@@ -93,8 +97,8 @@
 <dt>What it is</dt><dd>ACME estimates the strain of a maneuver from upward speed and aircraft tilt.</dd>
 <dt>Why it’s used</dt><dd>After blood loss, a steep climb or turn can reduce vascular resistance and lower blood pressure.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
-<li>The stronger of the two effects counts. A climb and a turn do not add together.</li>
-<li>The penalty fades in level flight. Recheck blood pressure once the aircraft levels out.</li>
+<li>During a climbing turn, ACME applies only the stronger of the two effects.</li>
+<li>Recheck blood pressure as the effect fades in level flight.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L79">altitudeTick · L79</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L103">altitudeTick · L103</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_updatePeripheralResistance.sqf#L26">updatePeripheralResistance · L26</a></span></div>
@@ -113,21 +117,27 @@
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Moving air can carry heat away from the casualty.</dd>
 <dt>Why it’s used</dt><dd>With an open door, rotor wash can increase cooling even before takeoff.</dd>
-<dt>How it’s used</dt><dd>ACME uses the stronger of rotor wash and wind from forward speed. Closing the doors reduces this cooling.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>ACME uses the stronger of rotor wash and wind from forward speed.</li>
+<li>Closing the doors reduces this cooling.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_vehicleOpenness.sqf#L18">vehicleOpenness · L18</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightChill.sqf#L39">flightChill · L39</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hypothermiaTick.sqf#L121">hypothermiaTick · L121</a></span></div>
 <h3 id="lapse-rate">Cooling with altitude (temperature lapse rate)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Air generally gets colder as altitude increases.</dd>
-<dt>Why it’s used</dt><dd>The flight cooling calculation uses height above ground (AGL). The pressure calculation uses altitude above sea level (ASL).</dd>
-<dt>How it’s used</dt><dd>Every 1000m above terrain lowers the effective air temperature by 6.5°C. The casualty’s core temperature does not drop by that amount.</dd>
+<dt>Why it’s used</dt><dd>ACME uses height above ground (AGL) for cooling and altitude above sea level (ASL) for air pressure.</dd>
+<dt>How it’s used</dt><dd>For every 1000m above terrain, ACME lowers the air temperature used to calculate cooling by 6.5°C.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightChill.sqf#L50">flightChill · L50</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hypothermiaTick.sqf#L139">hypothermiaTick · L139</a></span></div>
 <h3 id="sound-masking">Sounds lost in noise (auditory masking)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Engine and rotor noise can drown out quieter sounds.</dd>
 <dt>Why it’s used</dt><dd>A Ventway alarm can be hard to hear while the red bell and alarm count remain visible.</dd>
-<dt>How it’s used</dt><dd>With aircraft noise enabled, the stethoscope is unavailable inside a running aircraft. Check chest rise, EtCO₂ and SpO₂ instead.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>With aircraft noise enabled, the stethoscope is unavailable inside a running aircraft.</li>
+<li>Check chest rise, EtCO₂ and SpO₂ instead.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_useStethoscope.sqf#L56">useStethoscope · L56</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_registerVentilatorAudioRuntime.sqf#L249">registerVentilatorAudioRuntime · L249</a></span></div>
 <nav class="law-links"><strong>See also</strong><a href="warming.html#temperature-and-recovery">Temperature and recovery</a><a href="flight.html#pre-flight-checks">Before takeoff and in flight</a></nav>

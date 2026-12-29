@@ -61,6 +61,7 @@
     padding:1rem 1.35rem;gap:1.3rem;color:var(--heading);text-decoration:none;
     border-bottom:1px solid var(--rule)
   }
+  .main.page-index .question-box .tb-res a[href] .tb-h:only-child {margin-inline-end:auto}
   .main.page-index .question-box .tb-res a[href]:is(:hover,:focus-visible) {
     color:var(--link-ink);background:var(--active-bg);outline-offset:-2px
   }

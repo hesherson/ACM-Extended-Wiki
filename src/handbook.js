@@ -202,6 +202,9 @@
   listen(preferences, 'focusout', event => {
     if (desktop.matches && event.relatedTarget && !preferences.contains(event.relatedTarget)) preferences.open = false;
   });
+  listen(rail, 'focusout', event => {
+    if (!wide.matches && !list.hidden && event.relatedTarget && !rail.contains(event.relatedTarget)) openList(false);
+  });
 
   // The full glossary stays available in print and with scripting disabled.
   if (main.matches('.page-glossary')) {
@@ -218,8 +221,9 @@
     const normalize = value => value.normalize('NFKC').toLowerCase().trim().replace(/[\s-]+/g,'');
     function filter() {
       const q = normalize(search.value);
+      const exact = q && WikiTerms.lookup(search.value).slug;
       const count = items.filter(item => {
-        const match = normalize(item.querySelector('.gt').textContent).includes(q);
+        const match = (exact && item.id === 'term-'+exact) || normalize(item.querySelector('.gt').textContent).includes(q);
         item.toggleAttribute('data-omit', !match);
         return match;
       }).length;

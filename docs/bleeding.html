@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
@@ -16,7 +16,7 @@ if(location.hash){const moved={"stroke-volume-and-resistance":"shock.html","stat
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -112,8 +112,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -222,7 +222,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Advantage</dt><dd>Stops bleeding below the tourniquet on an arm or leg.</dd>
 <dt>Disadvantage</dt><dd><ul class="fact-list">
 <li>A tourniquet pauses automatic clotting on that limb.</li>
-<li>Blocks IV and tibial IO flow on that limb. Humeral IO stays open.</li>
+<li>Blocks IV and tibial IO flow on that limb while leaving humeral IO open.</li>
 </ul></dd>
 <dt>Limit</dt><dd>A limb tourniquet cannot control a <a href="#junctional-haemorrhage-amp-aajt-s">junctional wound</a> above it.</dd>
 </dl>
@@ -231,7 +231,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressurebandage.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-pressure-bandage"><span translate="no" dir="ltr">Pressure Bandage</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">27g · 0.06lb</bdi></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229">Pressure Bandage</span></div></div>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>Covers an open wound. You can apply it to yourself.</dd>
+<dt>Advantage</dt><dd>You can dress your own wound.</dd>
 <dt>Disadvantage</dt><dd>Large wounds reopen more often than with an ETD.</dd>
 <dt>Limit</dt><dd>Large wounds may need several pressure bandages.</dd>
 </dl>
@@ -240,7 +240,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/etd.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-trauma-dressing"><span translate="no" dir="ltr">Emergency Trauma Dressing (ETD)</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">91g · 0.20lb</bdi></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229">Emergency Trauma Dressing</span></div></div>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>Covers several wounds on a teammate. Large wounds are less likely to reopen.</dd>
+<dt>Advantage</dt><dd>One dressing covers several wounds and reduces the chance that large wounds reopen.</dd>
 <dt>Disadvantage</dt><dd>For one wound, a Pressure Bandage is faster.</dd>
 <dt>Limit</dt><dd>Another player must apply it to you.</dd>
 </dl>
@@ -279,10 +279,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Direct Pressure</span><span class="game-action" data-no-glossary data-menu-src="img/game/pressure.webp" data-menu-box="927 657 241 74">Stop Direct Pressure</span></div>
 <p>Open the bandage menu on the bleeding body part.</p>
 <ul class="fact-list">
-<li>On an arm or leg, think of it as “putting a knee into the bleed.” The game leaves one hand free.</li>
+<li>Think of pressure on an arm or leg as “putting a knee into the bleed” so you have one hand free.</li>
 <li>Keep pressure on the wound while you check the body map or a teammate applies a dressing.</li>
 <li>If you bandage this casualty yourself, pressure and the clot timer pause until you finish.</li>
-<li>Pressure on the chest or abdomen takes both hands. Any timed treatment you start pauses it.</li>
+<li>Pressure on the chest or abdomen takes both hands, so starting any timed treatment pauses it.</li>
 </ul>
 <dl class="procedure-facts">
 <dt>Effect</dt><dd><ul class="fact-list">
@@ -291,8 +291,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </ul></dd>
 <dt>Limit</dt><dd><ul class="fact-list">
 <li>Holding pressure on a limb or the head uses one hand, so timed actions take 60% longer.</li>
-<li>Have a teammate check the pulse and breathing. Checking either yourself pauses pressure.</li>
-<li>CPR or bagging pauses pressure on this casualty. If you switch to CPR or bagging on another casualty, the hold ends.</li>
+<li>Have a teammate check the pulse and breathing so you can keep pressure on the wound.</li>
+<li>CPR or bagging pauses your hold if you stay with this casualty and ends it if you switch casualties.</li>
 <li>Dragging or carrying the casualty ends the hold.</li>
 <li>Moving more than 2.7m away ends the hold (3.2m for torso wounds).</li>
 </ul></dd>
@@ -492,13 +492,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

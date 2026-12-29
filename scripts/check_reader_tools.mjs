@@ -22,6 +22,34 @@ try {
     const saved = p.locator('.saved-row a');
     const location = async id=>p.waitForURL(url=>url.hash==='#'+id);
     await open('airway.html#endotracheal-tube-checks');
+    if (phone) {
+      const contents = p.locator('#sbNow');
+      const last = p.locator('#sbList a').last();
+      await contents.click();
+      await last.press('Escape');
+      assert(await contents.evaluate(el=>document.activeElement === el));
+      await contents.click();
+      await last.press('Tab');
+      assert(await save.evaluate(el=>document.activeElement === el));
+      assert(await p.locator('#sbList').isHidden(),'Contents covered the focused article control');
+    }
+    // Returning from a sidebar guide should restore only the opened panel,
+    // including when the guide has multiple Troubleshooting disclosures.
+    const panels = p.locator('.lesson-step:visible .skill-help');
+    const firstHelp = panels.first().locator('summary');
+    await firstHelp.click();
+    await firstHelp.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const beforeMenu = await here();
+    if (phone) await p.locator('#navBtn').click();
+    const menu = p.locator('#page-menu');
+    if (!await menu.isVisible()) await menu.locator('xpath=ancestor::details[1]/summary').click();
+    await menu.click();
+    await waitForGuide(p,'menu.html');
+    await p.goBack();
+    await waitForGuide(p,'airway.html#endotracheal-tube-checks');
+    await checkY(beforeMenu);
+    assert.deepEqual(await panels.evaluateAll(rows=>rows.map(el=>el.open)),[true,false]);
+    await firstHelp.click();
     await save.click();
     assert.equal(await save.getAttribute('aria-pressed'),'true');
     await p.evaluate(()=>scrollTo({top:496,behavior:'instant'}));

@@ -2245,6 +2245,7 @@
   "Next unit": "Наступна одиниця крові",
   "No change": "Без змін",
   "No connected bags": "Немає під’єднаних пакетів",
+  "No cuff / NIBP failed": "Манжету не накладено / Не вдалося виміряти NIBP",
   "No effective circulation when the patient deteriorates": "При погіршенні стану немає ефективного кровообігу",
   "No effective electrical activity from the heart. The monitor shows a near flat trace and there is no pulse.": "Ефективної електричної активності серця немає. На моніторі майже пряма лінія, пульс відсутній.",
   "No letter": "Немає літери",

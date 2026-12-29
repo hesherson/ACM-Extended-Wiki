@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -111,8 +111,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -217,9 +217,9 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h2 id="pressure-flow">Pressure and flow</h2></div>
 <h3 id="pressure-gradient">Pressure difference (ΔP)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
-<dt>What it is</dt><dd>A difference in pressure drives fluid from higher pressure to lower pressure.</dd>
-<dt>Why it’s used</dt><dd>A pressure difference lets gravity move fluid through an IV without a pump.</dd>
-<dt>How it’s used</dt><dd>Raising an IV bag increases the pressure available to move fluid through the line.</dd>
+<dt>What it is</dt><dd>Fluid flows from high to low pressure.</dd>
+<dt>Why it’s used</dt><dd>Gravity can move fluid through an IV without a pump.</dd>
+<dt>How it’s used</dt><dd>Raising the IV bag increases pressure in the line.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">ΔP = P₁ − P₂</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_initHangBagRuntime.sqf" data-code-line="12" aria-haspopup="dialog">initHangBagRuntime · L12</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_getIVFlowRate.sqf" data-code-line="74" aria-haspopup="dialog">getIVFlowRate · L74</button></span></div>
 </div><h3 id="resistance">Flow resistance (R)</h3>
@@ -233,7 +233,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The drop factor tells you how many drops make up 1mL.</dd>
 <dt>Why it’s used</dt><dd>The same drip count can deliver different volumes through different sets.</dd>
-<dt>How it’s used</dt><dd>At 60 drops/min, a set rated at 20 drops/mL delivers 3mL/min. A set rated at 60 drops/mL delivers 1mL/min.</dd>
+<dt>How it’s used</dt><dd>At 60 drops/min, a 20 drops/mL set delivers 3mL/min and a 60 drops/mL set delivers 1mL/min.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">60 ÷ 20 = 3mL/min</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_initInfusionConfig.sqf" data-code-line="22" aria-haspopup="dialog">initInfusionConfig · L22</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_infusionFlow.sqf" data-code-line="9" aria-haspopup="dialog">infusionFlow · L9</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="drip.html#pfc-and-tfc">Adjust the roller clamp</a><a href="access.html#gauge-selection">IV sizes</a></nav>
@@ -244,18 +244,15 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>In steady laminar flow, a wider tube offers much less resistance.</dd>
 <dt>Why it’s used</dt><dd>Doubling the inner radius can increase flow sixteenfold if pressure, length and viscosity stay constant.</dd>
-<dt>How it’s used</dt><dd><ul class="fact-list">
-<li>ACME assigns a flow rate to each gauge.</li>
-<li>With the clamp open, a 14G allows 375mL/min and a 20G allows 87.5mL/min before other modifiers.</li>
-</ul></dd>
+<dt>How it’s used</dt><dd>With the clamp open, a 14G allows 375mL/min and a 20G allows 87.5mL/min before other modifiers.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span>Ideal flow</span> <bdi translate="no" dir="ltr">Q = πr⁴ΔP / (8ηL)</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/circulation/functions/fnc_getIVFlowRate.sqf" data-code-line="39" aria-haspopup="dialog">getIVFlowRate · L39</button></span></div>
 </div><h3 id="hydrostatic-pressure">Pressure from bag height (hydrostatic pressure)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The taller the column of fluid above the IV site, the more pressure it creates.</dd>
-<dt>Why it’s used</dt><dd>Raising the bag increases the pressure driving the fluid. If the roller clamp already limits the rate, raising the bag won’t speed up the drip.</dd>
+<dt>Why it’s used</dt><dd>If the roller clamp already limits the rate, raising the bag won’t speed up the drip.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
-<li>The pressure cuff can increase flow beyond the clamp setting. Its effect fades as the bag empties.</li>
+<li>A pressure cuff can push flow above the clamp setting, but the boost fades as the bag empties.</li>
 <li>Blood has a separate limit of 300mL/min by default.</li>
 </ul></dd>
 </dl>
@@ -264,7 +261,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>In ideal flow, pressure, speed and height can trade off along a flow path.</dd>
 <dt>Why it’s used</dt><dd>It explains how lifting a bag can give fluid more energy to move.</dd>
-<dt>How it’s used</dt><dd>ACME multiplies the basic flow limit by 1.75 while you hold a bag up. It does not calculate fluid speed.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>ACME multiplies the basic flow limit by 1.75 while you hold a bag up.</li>
+<li>It does not calculate fluid speed.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span>Ideal flow</span> <bdi translate="no" dir="ltr">P₁ + ½ρv₁² + ρgh₁ = P₂ + ½ρv₂² + ρgh₂</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_initHangBagRuntime.sqf" data-code-line="12" aria-haspopup="dialog">initHangBagRuntime · L12</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_getIVFlowRate.sqf" data-code-line="74" aria-haspopup="dialog">getIVFlowRate · L74</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="access.html#gauge-selection">IV sizes</a><a href="drip.html#pfc-and-tfc">Adjust the roller clamp</a><a href="iv-sets.html#hang-bag">IV flow and warming</a></nav>
@@ -275,13 +275,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Air pressure comes from the weight of the air above you.</dd>
 <dt>Why it’s used</dt><dd>As you climb, less air presses down on you.</dd>
-<dt>How it’s used</dt><dd>ACME uses cabin pressure when the aircraft provides it. Otherwise the casualty experiences outside pressure.</dd>
+<dt>How it’s used</dt><dd>ACME uses outside pressure unless the aircraft provides a higher cabin pressure.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_pressureAtAltitude.sqf" data-code-line="12" aria-haspopup="dialog">pressureAtAltitude · L12</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_flightExposure.sqf" data-code-line="31" aria-haspopup="dialog">flightExposure · L31</button></span></div>
 </div><h3 id="boyle">Trapped gas volume (Boyle’s law)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>At constant temperature, a sealed volume of gas expands as pressure falls.</dd>
-<dt>Why it’s used</dt><dd>As cabin pressure falls, air trapped around the lung expands. A working drain can let that air escape.</dd>
+<dt>Why it’s used</dt><dd>As cabin pressure falls, trapped air around the lung can expand unless it escapes through a drain.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
 <li>On descent the air shrinks, even if the lung still leaks.</li>
 <li>A change in pressure alone cannot create a new air leak.</li>
@@ -292,7 +292,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Each gas contributes part of the total pressure in a mixture.</dd>
 <dt>Why it’s used</dt><dd>At altitude, room air still contains 21% oxygen, but its oxygen pressure is lower.</dd>
-<dt>How it’s used</dt><dd>Supplemental oxygen can raise the SpO₂ ceiling. It has no effect on the air trapped around the lung.</dd>
+<dt>How it’s used</dt><dd>Supplemental oxygen can raise the SpO₂ ceiling without changing the volume of trapped air around the lung.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">(FiO₂% / 21) × (P / P₀)</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf" data-code-line="22" aria-haspopup="dialog">altitudeOxygenCeiling · L22</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="physics-flight.html#study-climb">Study a climb</a><a href="flight.html#barometric-pressure-amp-pao2-at-altitude">Oxygen and trapped gas</a><a href="chest.html#how-pneumothorax-improves">Recheck pneumothorax</a></nav>
@@ -302,7 +302,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <h3 id="compliance">Lung compliance (C)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Compliance describes how much the lungs expand for a given increase in pressure.</dd>
-<dt>Why it’s used</dt><dd>A stiff lung takes more pressure to fill. In volume control, peak pressure rises as the Ventway tries to deliver the set volume.</dd>
+<dt>Why it’s used</dt><dd>In volume control, the Ventway needs higher peak pressure to fill stiff lungs to the set volume.</dd>
 <dt>How it’s used</dt><dd>In pressure control, the same pressure delivers a smaller breath.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_ventDriveTick.sqf" data-code-line="194" aria-haspopup="dialog">ventDriveTick · L194</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ventDriveTick.sqf" data-code-line="255" aria-haspopup="dialog">ventDriveTick · L255</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ventDriveTick.sqf" data-code-line="393" aria-haspopup="dialog">ventDriveTick · L393</button></span></div>
@@ -317,7 +317,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Some air stays in the conducting airways and never reaches the air sacs.</dd>
 <dt>Why it’s used</dt><dd>Rapid, shallow breaths can move plenty of air but deliver little of it to the air sacs.</dd>
-<dt>How it’s used</dt><dd>The Ventway counts all exhaled air in minute volume. ACME subtracts 150mL per breath when estimating how much air reaches the alveoli.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>The Ventway counts all exhaled air in minute volume.</li>
+<li>ACME subtracts 150mL per breath when estimating how much air reaches the alveoli.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_ventDriveTick.sqf" data-code-line="460" aria-haspopup="dialog">ventDriveTick · L460</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="ventilator.html#waveform-reference">Read pressure and flow</a><a href="ventilator.html#ventilation-modes">Choose a mode</a><a translate="no" href="troubleshooting.html#vent-gas-trapping">GAS TRAPPING</a></nav>
@@ -328,14 +331,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>FiO₂ is the percentage of oxygen in each breath.</dd>
 <dt>Why it’s used</dt><dd>A higher FiO₂ uses more cylinder oxygen for the same breath size.</dd>
-<dt>How it’s used</dt><dd>The Ventway mixes oxygen with room air. If the supply runs out, it can keep delivering breaths at 21% oxygen.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>The Ventway mixes oxygen with room air.</li>
+<li>If the supply runs out, it can keep delivering breaths at 21% oxygen.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_ventOxygenUse.sqf" data-code-line="7" aria-haspopup="dialog">ventOxygenUse · L7</button></span></div>
 </div><h3 id="shunt">Pulmonary shunt fraction (Qs/Qt)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The shunt fraction is the share of blood that passes through the lungs without exchanging gas.</dd>
 <dt>Why it’s used</dt><dd>Increasing FiO₂ may have little effect if air cannot reach parts of the lung.</dd>
-<dt>How it’s used</dt><dd>In ACME, PEEP can reopen some collapsed air sacs. It cannot remove air or blood pressing on the lung.</dd>
+<dt>How it’s used</dt><dd>PEEP can reopen some collapsed air sacs but cannot remove air or blood pressing on the lung.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_ventOxygenation.sqf" data-code-line="22" aria-haspopup="dialog">ventOxygenation · L22</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ventOxygenation.sqf" data-code-line="31" aria-haspopup="dialog">ventOxygenation · L31</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="physics-flight.html#oxygen-supply">Flight physiology</a><a href="ventilator.html#oxygenation-and-shunt">If SpO₂ stops rising</a></nav>
@@ -345,15 +351,15 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <h3 id="frank-starling">Filling and stroke volume (Frank Starling mechanism)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Within limits, the heart pumps more blood per beat when it fills more fully.</dd>
-<dt>Why it’s used</dt><dd>After blood loss, less blood returns to the heart. Each beat pumps less, even if the pulse is fast.</dd>
+<dt>Why it’s used</dt><dd>After blood loss, less blood returns to the heart, so each beat pumps less even with a fast pulse.</dd>
 <dt>How it’s used</dt><dd>Positive pressure from the BVM or Ventway can reduce that return further.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">SV / SV₀ = min(V / V₀, 1.1)<sup>1.6</sup></bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_oxygenDelivery.sqf" data-code-line="67" aria-haspopup="dialog">oxygenDelivery · L67</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_oxygenDelivery.sqf" data-code-line="84" aria-haspopup="dialog">oxygenDelivery · L84</button></span></div>
 </div><h3 id="ohm">Blood flow and resistance (Ohm’s law)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Blood flow depends on the pressure difference across the vessels and their resistance.</dd>
-<dt>Why it’s used</dt><dd>Blood pressure depends on flow and vascular resistance. Narrowed vessels can keep pressure up while blood flow falls.</dd>
-<dt>How it’s used</dt><dd>As pressure recovers, an open wound can bleed faster. Recheck the wound after giving fluids.</dd>
+<dt>Why it’s used</dt><dd>Narrowed vessels can keep pressure up while blood flow falls.</dd>
+<dt>How it’s used</dt><dd>Recheck open wounds after giving fluids because bleeding can increase as blood pressure recovers.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">P = CO × R</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_bpCompute.sqf" data-code-line="37" aria-haspopup="dialog">bpCompute · L37</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_permHypoBleedMult.sqf" data-code-line="23" aria-haspopup="dialog">permHypoBleedMult · L23</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="shock.html#permissive-hypotension-amp-map-targets">Recheck wounds as pressure rises</a><a href="physics-flight.html#blood-loss">Blood loss in flight</a></nav>
@@ -364,13 +370,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Adding fluid without red cells lowers the concentration of hemoglobin.</dd>
 <dt>Why it’s used</dt><dd>A casualty can regain blood pressure while each liter of blood still carries less oxygen.</dd>
-<dt>How it’s used</dt><dd>ACME counts saline and plasma toward volume. Compatible blood also replaces red cells.</dd>
+<dt>How it’s used</dt><dd>Saline and plasma restore volume, while compatible blood also replaces red cells.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_oxygenDelivery.sqf" data-code-line="32" aria-haspopup="dialog">oxygenDelivery · L32</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_oxygenDelivery.sqf" data-code-line="55" aria-haspopup="dialog">oxygenDelivery · L55</button></span></div>
 </div><h3 id="oxygen-delivery">Oxygen delivery (DO₂)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Oxygen delivery is how much oxygen the blood carries to the tissues each minute.</dd>
-<dt>Why it’s used</dt><dd>SpO₂ shows how much of the available hemoglobin carries oxygen. It can stay high while blood loss reduces oxygen delivery.</dd>
+<dt>Why it’s used</dt><dd>After blood loss, SpO₂ can stay high if the remaining hemoglobin is well saturated, even as oxygen delivery falls.</dd>
 <dt>How it’s used</dt><dd>ACME multiplies relative cardiac output (CO) by relative arterial oxygen content (CaO₂).</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">DO₂ (%) = 100 × (Hb / Hb₀) × (SpO₂ / 97%) × (CO / CO₀)</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_oxygenDelivery.sqf" data-code-line="55" aria-haspopup="dialog">oxygenDelivery · L55</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_oxygenDelivery.sqf" data-code-line="122" aria-haspopup="dialog">oxygenDelivery · L122</button></span></div>
@@ -388,8 +394,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <h3 id="exponential-decay">Drug elimination (exponential decay)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>With exponential decay, the same fraction disappears in each equal interval.</dd>
-<dt>Why it’s used</dt><dd>Lidocaine stays in circulation after you stop the infusion. Shock slows its clearance.</dd>
-<dt>How it’s used</dt><dd>After one half life, half the drug remains. After two, a quarter remains.</dd>
+<dt>Why it’s used</dt><dd>After you stop the infusion, lidocaine stays in circulation longer if the casualty is in shock.</dd>
+<dt>How it’s used</dt><dd>Half the drug remains after one half life and a quarter after two.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">C(t) = C₀ × exp(−kt)</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" data-code-line="524" aria-haspopup="dialog">circHandle · L524</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="infusions.html#infusion-rates">Concentration and flow</a><a href="medications.html#d-lidocaine">Lidocaine</a></nav>
@@ -402,7 +408,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Why it’s used</dt><dd>The same distance offers less protection from a larger explosion.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
 <li>With blast overpressure enabled, ACME uses the size of the explosion and your distance from it to estimate the pressure wave.</li>
-<li>Cover can reduce exposure. Reflections inside a room or vehicle can increase it.</li>
+<li>Cover can reduce exposure.</li>
+<li>Reflections inside a room or vehicle can increase it.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_blastSolve.sqf" data-code-line="111" aria-haspopup="dialog">blastSolve · L111</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_blastSolve.sqf" data-code-line="153" aria-haspopup="dialog">blastSolve · L153</button></span></div>
@@ -410,7 +417,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>ACME keeps a running total of recent blast exposure.</dd>
 <dt>Why it’s used</dt><dd>Another blast can add to the effects of the previous one even after the pressure wave passes.</dd>
-<dt>How it’s used</dt><dd>Repeated blasts add to your exposure. Between blasts, the total falls by half every 60mins by default.</dd>
+<dt>How it’s used</dt><dd>By default, accumulated exposure halves every 60mins between blasts.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_blastSolve.sqf" data-code-line="189" aria-haspopup="dialog">blastSolve · L189</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="blast.html#distance-cover-and-enclosure">Factors that affect blast exposure</a><a href="blast.html#breachers-syndrome">Repeated blasts</a></nav>
@@ -420,7 +427,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <h3 id="pendulum">Litter swing (damped pendulum)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>A suspended load swings around its attachment point and gradually loses energy.</dd>
-<dt>Why it’s used</dt><dd>When the hook accelerates sideways, the suspended litter swings behind it. The swing settles as the hook moves steadily.</dd>
+<dt>Why it’s used</dt><dd>The litter swings behind the hook as it accelerates sideways and settles as the hook moves steadily.</dd>
 <dt>How it’s used</dt><dd>Smooth changes in speed and direction reduce the swing.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">ω² = g / L</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acme_sked_ace/functions/fn_hoistSwing.sqf" data-code-line="20" aria-haspopup="dialog">hoistSwing · L20</button></span></div>
@@ -502,13 +509,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

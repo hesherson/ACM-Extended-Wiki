@@ -2752,6 +2752,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     padding:1rem 1.35rem;gap:1.3rem;color:var(--heading);text-decoration:none;
     border-bottom:1px solid var(--rule)
   }
+  .main.page-index .question-box .tb-res a[href] .tb-h:only-child {margin-inline-end:auto}
   .main.page-index .question-box .tb-res a[href]:is(:hover,:focus-visible) {
     color:var(--link-ink);background:var(--active-bg);outline-offset:-2px
   }
@@ -3948,6 +3949,8 @@ body .main .item-actions>.game-action {
     direction:rtl;padding-left:0;padding-right:1.45rem
   }
   .glpop-in {max-height:calc(100dvh - 40px);overflow:auto;overflow-wrap:anywhere}
+  .glpop .glpop-t {line-height:1.15;text-wrap:balance}
+  .glpop .glpop-x {min-height:44px;min-width:44px;font-size:.9rem;letter-spacing:.04em}
   .glpop-d .fact-list {margin:0;padding-inline-start:1.25em}
   .glpop-d .fact-list li + li {margin-top:.35rem}
   .glpop-d .fact-list li::marker {color:var(--amber)}

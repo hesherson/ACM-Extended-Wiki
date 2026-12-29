@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=cf1b7c8a841a" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const versions = {"de":"ca744fef8597","es":"17e0633ca19d","fr":"16f3b5d21978","it":"9603065e5eab","nl":"24ce262816dc","pl":"dce150aa2d81","pt":"be446df4e416","tr":"c6f798bf5ca6","ru":"d0c8103eef01","uk":"66257dbe3e49","ar":"ab99a4cc6cbe","zh-CN":"3c72e666d9b7","ja":"57cd7ede291f","ko":"5f042ca7b82f"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -111,8 +111,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b176162de110">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f8c8638a4cec">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=927f57b9cfe4" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -216,7 +216,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Why it’s used</dt><dd>Two casualties at the same flight altitude can breathe air at different pressures.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
 <li>An enclosed seat or floor litter uses the higher of outside pressure and the configured cabin pressure.</li>
-<li>An exterior position uses outside pressure. Closing the doors alone does not pressurize the cabin.</li>
+<li>An exterior position uses outside pressure.</li>
+<li>Closing the doors alone does not pressurize the cabin.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_flightEnclosed.sqf" data-code-line="7" aria-haspopup="dialog">flightEnclosed · L7</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_flightExposure.sqf" data-code-line="29" aria-haspopup="dialog">flightExposure · L29</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_flightExposure.sqf" data-code-line="47" aria-haspopup="dialog">flightExposure · L47</button></span></div>
@@ -224,7 +225,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>ACME measures altitude from the map’s corrected sea level.</dd>
 <dt>Why it’s used</dt><dd>A helicopter hovering just above a mountain can already be high enough for an oxygen penalty.</dd>
-<dt>How it’s used</dt><dd>By default, the altitude limit on SpO₂ starts at 500m. Changes in pressure can affect trapped gas below that height.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>By default, the altitude limit on SpO₂ starts at 500m.</li>
+<li>Changes in pressure can affect trapped gas below that height.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeTrue.sqf" data-code-line="14" aria-haspopup="dialog">altitudeTrue · L14</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeDatum.sqf" data-code-line="31" aria-haspopup="dialog">altitudeDatum · L31</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf" data-code-line="14" aria-haspopup="dialog">altitudeOxygenCeiling · L14</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="physics.html#gas-laws">Gas laws in flight</a><a href="flight.html#altitude-derivation-amp-sea-level-datum">Cabin pressure and altitude</a></nav>
@@ -235,7 +239,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Lower air pressure reduces the oxygen pressure in each breath.</dd>
 <dt>Why it’s used</dt><dd>At 8000ft in an unpressurized cabin, room air limits SpO₂ to about 87% in ACME.</dd>
-<dt>How it’s used</dt><dd>Compare room air with 30% oxygen at the same altitude. The ceiling can rise even if a lung injury keeps the actual reading low.</dd>
+<dt>How it’s used</dt><dd>At the same altitude, switching to 30% oxygen can raise the SpO₂ ceiling even if a lung injury keeps the reading low.</dd>
 </dl>
 <div class="climb-study" data-no-glossary hidden>
 <div class="climb-head"><h4 id="study-climb">Study a climb</h4><button type="button">Reset</button></div>
@@ -256,16 +260,16 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div><dt>SpO₂ ceiling</dt><dd translate="no" dir="ltr" data-ceiling>87%</dd></div>
 <div><dt>Trapped gas volume</dt><dd translate="no" dir="ltr" data-gas>134.6%</dd></div>
 </dl>
-<small>Air pressure and trapped gas volume are relative to sea level. The example assumes no gas escapes.</small>
+<small>With no gas escaping, air pressure and trapped gas volume both start at 100% at sea level.</small>
 </div>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">PᵢO₂ ∝ FiO₂ × P</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_pressureAtAltitude.sqf" data-code-line="21" aria-haspopup="dialog">pressureAtAltitude · L21</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf" data-code-line="22" aria-haspopup="dialog">altitudeOxygenCeiling · L22</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ventOxygenation.sqf" data-code-line="31" aria-haspopup="dialog">ventOxygenation · L31</button></span></div>
 </div><h3 id="pleural-expansion">Air around the lung (pneumothorax)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
-<dt>What it is</dt><dd>Gas between the lung and chest wall can expand when cabin pressure falls.</dd>
-<dt>Why it’s used</dt><dd>Losing cabin pressure at a constant altitude can expand trapped gas just like a climb.</dd>
+<dt>What it is</dt><dd>A pneumothorax traps air between the lung and chest wall.</dd>
+<dt>Why it’s used</dt><dd>A drop in cabin pressure can expand that air even in level flight.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
-<li>Oxygen changes the saturation ceiling. Cabin pressure changes the volume of trapped gas.</li>
-<li>A drain that vents faster than the leak can prevent this expansion. A blocked vent cannot.</li>
+<li>In the climb example, switching to 30% oxygen leaves trapped gas volume unchanged.</li>
+<li>An open drain can prevent expansion if it vents air faster than the leak adds it.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">V₂ / V₁ = P₁ / P₂</bdi><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeTick.sqf" data-code-line="50" aria-haspopup="dialog">altitudeTick · L50</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ptxAmbientChange.sqf" data-code-line="14" aria-haspopup="dialog">ptxAmbientChange · L14</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ptxContext.sqf" data-code-line="82" aria-haspopup="dialog">ptxContext · L82</button></span></div>
@@ -280,7 +284,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>How it’s used</dt><dd><ul class="fact-list">
 <li>For the altitude calculation, a non rebreather mask with oxygen flowing counts as 70%.</li>
 <li>A BVM with oxygen counts as 95% during a valid session if the last oxygen breath was less than 30s ago.</li>
-<li>The Ventway uses the oxygen it can deliver. Without a working supply it falls back to 21%.</li>
+<li>Without an oxygen supply, the Ventway delivers room air at 21% oxygen.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf" data-code-line="9" aria-haspopup="dialog">flightDeliveredFiO2 · L9</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf" data-code-line="14" aria-haspopup="dialog">flightDeliveredFiO2 · L14</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf" data-code-line="18" aria-haspopup="dialog">flightDeliveredFiO2 · L18</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_ventOxygenFiO2.sqf" data-code-line="5" aria-haspopup="dialog">ventOxygenFiO2 · L5</button></span></div>
@@ -303,8 +307,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>What it is</dt><dd>ACME estimates the strain of a maneuver from upward speed and aircraft tilt.</dd>
 <dt>Why it’s used</dt><dd>After blood loss, a steep climb or turn can reduce vascular resistance and lower blood pressure.</dd>
 <dt>How it’s used</dt><dd><ul class="fact-list">
-<li>The stronger of the two effects counts. A climb and a turn do not add together.</li>
-<li>The penalty fades in level flight. Recheck blood pressure once the aircraft levels out.</li>
+<li>During a climbing turn, ACME applies only the stronger of the two effects.</li>
+<li>Recheck blood pressure as the effect fades in level flight.</li>
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeTick.sqf" data-code-line="79" aria-haspopup="dialog">altitudeTick · L79</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_altitudeTick.sqf" data-code-line="103" aria-haspopup="dialog">altitudeTick · L103</button> · <button type="button" data-code-path="addons/core/overrides/fnc_updatePeripheralResistance.sqf" data-code-line="26" aria-haspopup="dialog">updatePeripheralResistance · L26</button></span></div>
@@ -323,21 +327,27 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Moving air can carry heat away from the casualty.</dd>
 <dt>Why it’s used</dt><dd>With an open door, rotor wash can increase cooling even before takeoff.</dd>
-<dt>How it’s used</dt><dd>ACME uses the stronger of rotor wash and wind from forward speed. Closing the doors reduces this cooling.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>ACME uses the stronger of rotor wash and wind from forward speed.</li>
+<li>Closing the doors reduces this cooling.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_vehicleOpenness.sqf" data-code-line="18" aria-haspopup="dialog">vehicleOpenness · L18</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_flightChill.sqf" data-code-line="39" aria-haspopup="dialog">flightChill · L39</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_hypothermiaTick.sqf" data-code-line="121" aria-haspopup="dialog">hypothermiaTick · L121</button></span></div>
 </div><h3 id="lapse-rate">Cooling with altitude (temperature lapse rate)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Air generally gets colder as altitude increases.</dd>
-<dt>Why it’s used</dt><dd>The flight cooling calculation uses height above ground (AGL). The pressure calculation uses altitude above sea level (ASL).</dd>
-<dt>How it’s used</dt><dd>Every 1000m above terrain lowers the effective air temperature by 6.5°C. The casualty’s core temperature does not drop by that amount.</dd>
+<dt>Why it’s used</dt><dd>ACME uses height above ground (AGL) for cooling and altitude above sea level (ASL) for air pressure.</dd>
+<dt>How it’s used</dt><dd>For every 1000m above terrain, ACME lowers the air temperature used to calculate cooling by 6.5°C.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_flightChill.sqf" data-code-line="50" aria-haspopup="dialog">flightChill · L50</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_hypothermiaTick.sqf" data-code-line="139" aria-haspopup="dialog">hypothermiaTick · L139</button></span></div>
 </div><h3 id="sound-masking">Sounds lost in noise (auditory masking)</h3>
 <div class="info-body"><dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Engine and rotor noise can drown out quieter sounds.</dd>
 <dt>Why it’s used</dt><dd>A Ventway alarm can be hard to hear while the red bell and alarm count remain visible.</dd>
-<dt>How it’s used</dt><dd>With aircraft noise enabled, the stethoscope is unavailable inside a running aircraft. Check chest rise, EtCO₂ and SpO₂ instead.</dd>
+<dt>How it’s used</dt><dd><ul class="fact-list">
+<li>With aircraft noise enabled, the stethoscope is unavailable inside a running aircraft.</li>
+<li>Check chest rise, EtCO₂ and SpO₂ instead.</li>
+</ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/breathing/functions/fnc_useStethoscope.sqf" data-code-line="56" aria-haspopup="dialog">useStethoscope · L56</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_registerVentilatorAudioRuntime.sqf" data-code-line="249" aria-haspopup="dialog">registerVentilatorAudioRuntime · L249</button></span></div>
 <nav class="law-links"><strong>See also</strong><a href="warming.html#temperature-and-recovery">Temperature and recovery</a><a href="flight.html#pre-flight-checks">Before takeoff and in flight</a></nav>
@@ -418,13 +428,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div>
 </div>
-<div id="glpop" class="glpop" role="dialog" aria-label="Medical term definition" hidden>
+<div id="glpop" class="glpop" role="dialog" aria-modal="true" aria-labelledby="glpop-title" hidden>
   <div class="glpop-in">
-    <div class="glpop-t"></div>
-    <div class="glpop-d"></div>
+    <div class="glpop-t" id="glpop-title" translate="no"></div>
+    <div class="glpop-d" translate="no"></div>
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=61b117867622"></script>
+<script src="wiki.js?v=cf1b7c8a841a"></script>
 </body>
 </html>

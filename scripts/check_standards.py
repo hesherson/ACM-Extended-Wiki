@@ -112,8 +112,11 @@ for row in quick:
                 f"Check the controls in {row['href']}")
         points[label] = row["href"]
 for feature in ("reader", "procedures", "practice", "troubleshooting", "physics",
-                "field-air", "field-circ", "field-trauma", "field-care"):
+                "concise", "field-air", "field-circ", "field-trauma", "field-care"):
     points.update({label: feature for label in json.loads(read(SRC / "locales" / (feature + ".json")))})
+
+for source in (SRC / "locales").glob("concise-*.json"):
+    points.update({label: source.stem for label in json.loads(read(source))})
 
 # Preserve complete decimal values even where grammar changes their order.
 def card_values(text):

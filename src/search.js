@@ -129,10 +129,16 @@
       const href = hit.r.f + (hit.r.a ? '#' + hit.r.a : '');
       if (unique.has(href)) continue;
       unique.add(href);
-      const answer = !selected.length && q.value.trim() && answerFor(href);
+      const term = hit.r.f === 'glossary.html' && hit.r.a.startsWith('term-') &&
+        WikiTerms.definition(hit.r.a.slice(5));
+      const firstPoint = term && (term.body.querySelector('li:not([hidden])') || term.body).textContent;
+      const answer = !selected.length && q.value.trim() && (firstPoint
+        ? '<span class="answer" translate="no">'+esc(firstPoint)+'</span>' : answerFor(href));
       const snippet = answer || (!box && hit.sn ? '<span class="tb-s">' + esc(hit.sn) + '</span>' : '');
-      selected.push('<a href="' + esc(href) + '"><span class="tb-p">' + esc(hit.r.p) + '</span>' +
-        '<span class="tb-h">' + esc(hit.r.h) + '</span>' + snippet + '</a>');
+      const context = hit.r.p === hit.r.h ? '' : '<span class="tb-p">'+esc(hit.r.p)+'</span>';
+      selected.push('<a href="' + esc(href) + '">' + context +
+        (term ? '<span class="tb-h" translate="no">'+esc(term.title) : '<span class="tb-h">'+esc(hit.r.h)) +
+        '</span>' + (term && !answer ? '' : snippet) + '</a>');
       if (selected.length === (box ? 8 : 12)) break;
     }
     qr.innerHTML = selected.join('') || '<div class="tb-none">No matches</div>' +
@@ -167,17 +173,34 @@
     return hits;
   }
   const medications = IDX.filter(r => r.f === 'medications.html' && r.a.startsWith('d-'));
+  // Only medication names belong in comparisons. Card aliases also
+  // include indications such as pain or VF, which can match many drugs.
+  const drugAliases = new Set(['paracetamol','otfc','adrenaline','epi','epipen','noradrenaline',
+    'norepi','methoxyflurane','lignocaine','txa','hts','cacl2','mgso4','magnesium sulphate','3 saline','nacl']);
+  const drugNames = new Map();
+  for (const r of medications) {
+    drugNames.set(normalize(r.h).replace(/ txa$/,''),r);
+    const aliases = ' '+normalize(r.aliases)+' ';
+    for (const name of drugAliases) {
+      if (aliases.includes(' '+name+' ') && !drugNames.has(name)) drugNames.set(name,r);
+    }
+  }
   function pairHit(query) {
-    if (!/\b(vs|versus|compare|difference|and)\b/.test(query)) return null;
-    const names = medications.map(r => {
-      const name = normalize(r.h).replace(/ txa$/,'');
-      const match = (' '+query+' ').indexOf(' '+name+' ');
-      return {r, name, match};
-    }).filter(item => item.match >= 0).sort((a,b) => a.match-b.match || b.name.length-a.name.length);
+    if (!/\b(vs|versus|compare|difference|and|or)\b/.test(query)) return null;
+    const names = [];
+    const text = ' '+query+' ';
+    for (const [name,r] of drugNames) {
+      // A name may also occur inside the other drug's longer label.
+      for (let at=0; (at=text.indexOf(' '+name+' ',at)) >= 0; at+=name.length+1) {
+        names.push({r,name,match:at});
+      }
+    }
+    names.sort((a,b) => a.match-b.match || b.name.length-a.name.length);
     const first = names[0];
     if (!first) return null;
-    const next = names.find(n => n.match > first.match + first.name.length);
-    if (!next) return null;
+    const rest = names.filter(n => n.match > first.match + first.name.length);
+    const next = rest.find(n => n.r !== first.r);
+    if (!next) return rest.length ? {s:500,r:first.r} : null;
     return {s:500, r:{f:'medications.html', a:first.r.a+'+'+next.r.a, p:'Medications',
       h:'Compare ' + first.r.h + ' and ' + next.r.h}};
   }
@@ -212,15 +235,20 @@
     const directExample = exactExamples.get(entered.toLowerCase()) || localQuestions.get(questionKey(entered));
     if (directExample) {render([directExample]);return;}
     const translated = window.WikiLanguageSearch?.(entered) ?? entered;
+    const term = WikiTerms.lookup(entered);
+    const definition = term.slug && definitions.find(r => r.a === 'term-'+term.slug);
+    if (term.asked && definition) return render([{r:definition}]);
     const raw = normalize(translated);
+    const code = term.code && normalize(term.code);
     // A question about stock should lead to the item, while a treatment
     // search should still lead to the procedure or medication card.
     const lookingForGear = /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
-    const queryWords = wordsOf(raw);
+    const shortQuery = code && code !== raw && !['in','at','ac','pr','o2'].includes(code);
+    const queryWords = wordsOf(shortQuery && !definition ? code : raw);
     const gearWords = queryWords.filter(word => !/^(?:find|inventory|items?|gear|picture|supplies)$/.test(word));
     const words = lookingForGear && gearWords.length ? gearWords : queryWords;
     const v = words.join(' ');
-    if (v.length < 2) {
+    if (v.length < 2 && !definition) {
       const quick = entered && quickMatch(raw,entered);
       if (quick) return render([quick]);
       if (entered && !raw) {
@@ -235,14 +263,18 @@
     }
     const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
     const hits = questionHits(raw, stripped, words);
-    const destination = findRoute(entered, translated);
-    const quick = quickMatch(raw,entered);
+    const destination = findRoute(entered, translated) || (shortQuery && findRoute(code,code));
+    if (definition) hits.push({r:definition,s:term.code ? 120 : 30});
+    const drug = drugNames.get(v) || (shortQuery && drugNames.get(code));
+    if (drug && !lookingForGear) hits.push({r:drug,s:155});
+    const quick = quickMatch(raw,entered) || (shortQuery && quickMatch(code,entered));
     const exactTask = !!destination || hits.some(h => h.s >= 280);
-    if (quick && !exactTask) {
+    if (quick && !exactTask && !definition) {
       // When the step is unambiguous, unrelated partial questions add noise.
       render([quick]);
       return;
     }
+    if (quick && !exactTask && definition) hits.push({...quick,s:170});
     if (destination) {
       hits.push({r:destination, s:270});
       // For broad observations, offer related checks before incidental mentions.
@@ -263,18 +295,16 @@
     const pair = exactTask ? null : pairHit(raw) || equipmentPair(raw);
     if (pair) hits.push(pair);
     else if (/\b(dose|doses|dosage)\b/.test(raw)) {
-      for (const r of medications) {
-        const name = normalize(r.h).replace(/ txa$/,'');
+      for (const [name,r] of drugNames) {
         if ((' ' + raw + ' ').includes(' ' + name + ' ')) hits.push({r,s:175 + name.length});
       }
     }
     // Exact alternate medication names outrank definitions. General uses
     // still yield the procedure heading before related medication cards.
-    var drugName=['paracetamol','otfc','adrenaline','epipen','noradrenaline','norepi','methoxyflurane','lignocaine','txa','hts','cacl2','mgso4','magnesium sulphate'].includes(v);
-    for(var i=0;i<search.length;i++){
+    for(var i=0;v && i<search.length;i++){
       var item=search[i], r=item.record, sc=0, ok=true;
       var hay=' '+item.heading+' '+item.title+' '+item.body+' '+item.aliases+' ';
-      if((' '+item.aliases+' ').includes(' '+v+' '))sc+=drugName && r.f==='medications.html' && r.a.startsWith('d-') ? 115 : 22;
+      if((' '+item.aliases+' ').includes(' '+v+' '))sc+=22;
       if(r.f==='glossary.html' && r.a.startsWith('term-') && !item.heading.includes(v))continue;
       if(item.heading===v)sc+=r.f==='glossary.html' ? 38 : 75;
       else if((' '+item.heading+' ').includes(' '+v+' '))sc+=34;
@@ -303,7 +333,7 @@
     }
     // Give named equipment priority for location searches. Keep explicit
     // procedure answers first and offer a typo correction when nothing fits.
-    if (!pair && (!exactTask || lookingForGear)) {
+    if (v && !pair && (!exactTask || lookingForGear)) {
       const stockQuery = gearWords.filter(w => !['locate','buy','carry','use','called'].includes(w)).join(' ');
       if (stockQuery) {
         for (const {r, fields} of gear) {
