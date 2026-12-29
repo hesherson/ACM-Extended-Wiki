@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {waitForGuide} from './reader.mjs';
+
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+const issues = [];
+const base = new URL('../docs/',import.meta.url);
+const expected = {
+  'Which IV is fastest?':'access.html#gauge-selection',
+  'Which catheter has the highest flow?':'access.html#gauge-selection',
+  'I can’t get the needle out':'access.html#iv-step-12',
+  'How do I turn on the Ventway?':'ventilator.html#ventway-startup',
+  'Power up the Ventway Sparrow':'ventilator.html#ventway-startup',
+  'check tube depth':'airway.html#tube-depth',
+  'inflate the cuff':'airway.html#inflate-cuff',
+  'How to stop a junctional bleed':'bleeding.html#junctional-haemorrhage-amp-aajt-s',
+  'Why is my blood not working?':'troubleshooting.html#iv-volume-flat',
+  'Transfusion reaction':'troubleshooting.html#transfusion-reaction',
+  'Tempus no waveform':'troubleshooting.html#tempus-signal',
+  'VTe is low':'troubleshooting.html#vent-low-exhaled-volume',
+  'High airway pressure':'troubleshooting.html#vent-high-airway-pressure',
+  'practice IV':'access.html?practice=1#iv-catheter-slideshow',
+  'practice ECG':'circulation.html?practice=1#choose-the-treatment-path',
+  'practice Ventway':'ventilator.html?practice=1#ventway-tour',
+  'practice Tempus':'monitors.html?practice=1#tempus-tour'
+};
+const source = JSON.parse(await readFile(new URL('../src/quick-answers.json',import.meta.url)));
+for (const row of source) if (row.href.startsWith('troubleshooting.html#vent-')) expected[row.title]=row.href;
+try {
+  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  p.setDefaultTimeout(6200);
+  p.on('pageerror',err=>issues.push(err.message));
+  await p.goto(new URL('index.html#home',base).href);
+  const input=p.locator('#q');
+  await input.focus();
+  for (const [query,target] of Object.entries(expected)) {
+    await input.fill(query);
+    const hit=p.locator('#qr a').first();
+    assert.equal(await hit.getAttribute('href'),target,query);
+    if(source.find(s=>s.href===target)?.answer)assert(await hit.locator('.answer').isVisible(),query);
+  }
+  await input.fill('check tube depth');
+  await input.press('Enter');
+  await waitForGuide(p,'airway.html#tube-depth');
+  await p.locator('#tube-depth').waitFor();
+  await p.goBack();
+  await input.evaluate(el=>el.focus());
+  await input.fill('high airway pressure');
+  await input.press('Enter');
+  await waitForGuide(p,'troubleshooting.html#vent-high-airway-pressure');
+  await p.locator('details[open] #vent-high-airway-pressure').waitFor();
+  for(const lang of ['de','es','fr','it','nl','pl','pt','tr','ru','uk','ar','zh-CN','ja','ko']) {
+    await p.goto(new URL('index.html?wiki-language='+lang+'#home',base).href);
+    await p.evaluate(()=>WikiLanguage.ready);
+    for (const entry of source.filter(s=>s.example)) {
+      const localized=await p.evaluate(q=>WikiLanguage.text(q),entry.example);
+      assert.notEqual(localized,entry.example);
+      await input.fill(localized);
+      const top=p.locator('#qr a').first();
+      assert.equal(await top.getAttribute('href'),entry.href,localized);
+      assert(!/\[\d\]/.test(await top.innerText()));
+    }
+  }
+  assert.deepEqual(issues,[]);
+  console.log('Verified direct answers, all 15 alarms, four practice entries and search in 14 languages.');
+} finally {await browser.close();}

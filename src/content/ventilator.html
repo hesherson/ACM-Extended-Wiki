@@ -1,24 +1,38 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Ventway Sparrow</h1>
 <!-- VENTWAY_TOUR -->
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><h2 id="start-and-reassess">Ventilator setup</h2></div>
+<div data-phase="equipment"></div>
 <div data-equipment="ACME_Ventilator" data-actions="Connect Airway > Ventilator|Connect CPAP Mask"></div>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#ventilator-chart">Printable ventilator chart</a></p>
+<div data-phase="requirements"></div>
+<p>Stay within 2.5 m and in the same cabin for startup.</p>
+<div data-phase="procedure"></div>
 <ol class="steps">
 <li>Select the casualty’s head and open <b>Advanced Treatments</b>.<ul class="fact-list"><li>Cancel the recovery position first.</li> <li>Choose <span class="game-action" data-no-glossary>Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway.</li></ul></li>
 <li>For an awake casualty breathing spontaneously, remove any oxygen mask and choose <span class="game-action" data-no-glossary>Connect CPAP Mask</span> instead. The mask cannot deliver timed breaths.</li>
 <li>Select the head and choose <span class="game-action" data-no-glossary>Open Ventilator</span>.</li>
+</ol>
+<!-- photos: ventway-connect ventway-open -->
+<div data-phase="procedure" data-step="ventway-startup"></div>
+<ol class="steps" start="4">
 <li>Press <kbd>F</kbd> to see the back of the Ventway.</li>
 <li>Press LMB on the power button.</li>
 <li>Press <kbd>F</kbd> again to watch the self test.</li>
 <li>Scroll to highlight an option.<ul class="fact-list"><li>Tap MMB to select or edit, scroll to adjust and tap MMB again to confirm.</li> <li>Press LMB on a row to select it directly.</li> <li>Holding MMB for 4 seconds powers the device off.</li></ul></li>
-<li>After the self test, select <b>70 kg+</b>, the only active weight.<ul class="fact-list"><li>Choose the mode and interface, then confirm <b>CONNECT</b>.</li> <li>Stay within 2.5 m and in the same cabin for startup.</li></ul></li>
-<li>On the live display, compare the rate, exhaled volume (VTe), minute volume (MV), airway pressure and <a href="breathing.html#capnography-explorer">EtCO₂</a> over several breaths.</li></ol>
-<!-- photos: ventway-connect ventway-open -->
+<li>After the self test, select <b>70 kg+</b>, the only active weight.<ul class="fact-list"><li>Choose the mode and interface, then confirm <b>CONNECT</b>.</li> </ul></li>
+</ol>
+<div data-phase="confirmation"></div>
+<p>On the live display, compare the rate, exhaled volume (VTe), minute volume (MV), airway pressure and <a href="breathing.html#capnography-explorer">EtCO₂</a> over several breaths.</p>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt>Availability</dt><dd><ul class="fact-list">
 <li>Under <b>ACME: Airway &amp; Breathing &gt; Ventilator</b>, <b>Allow Ventilator Connections</b> controls new connections.</li>
 <li><b>Ventilator: Required Training</b> also applies to existing devices.</li>
 </ul></dd>
+</dl>
+<p><a href="troubleshooting.html#ventway-alarms">Ventway alarms</a></p>
+</details>
+<dl class="procedure-facts">
 <dt>Presets</dt><dd><ul class="fact-list">
 <li>To configure a carried device, go to <b>self interaction &gt; ACME Functions &gt; Monitors and Devices</b> and choose <span class="game-action" data-no-glossary>Open Ventilator</span>.</li>
 <li>A preset alone cannot ventilate a casualty.</li>

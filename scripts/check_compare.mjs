@@ -127,7 +127,12 @@ async function checkNavigation(page, width) {
     const visible = group.locator('a:visible');
     const count = await visible.count();
     assert(count > 0, 'A topic must reveal a guide');
-    assert.equal(count, await group.locator('.guide-row a').count(), 'Only guide names should appear until expanded');
+    const practice = group.locator('.practice-entry:visible');
+    const training = await group.locator('summary .topic-label').textContent() === 'Training';
+    assert.equal(await practice.count(), training ? 1 : 0, 'Show the practice shortcut only in Training');
+    if (training) assert.equal(await practice.getAttribute('href'), 'index.html#practice');
+    assert.equal(count, await group.locator('.guide-row a').count() + Number(training),
+      'Keep subtopics folded until their guide is expanded');
     assert(await visible.evaluateAll(items => items.every(el => {
       const style = getComputedStyle(el);
       const indent = parseFloat(style.textIndent);

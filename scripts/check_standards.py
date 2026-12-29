@@ -97,6 +97,23 @@ prompts = [q['ask'] if q['ask'].endswith('?') else 'How do I ' + q['ask'] + '?' 
 points.update({line: "glossary" for _, body in terms.values() for line in body.splitlines()})
 points.update({label: "search" for label in prompts})
 points.update({item['use']: "items" for item in items})
+# Check shortcuts against the published article, including steps inside folded help.
+quick = json.loads(read(SRC / "quick-answers.json"))
+for row in quick:
+    path, _, anchor = row["href"].partition("#")
+    page = path.partition("?")[0]
+    require(anchor and f'id="{anchor}"' in pages.get(page, ""), f"Missing search destination {row['href']}")
+    require(row["title"].strip() and all(row["match"]) and row["match"], f"Incomplete shortcut {row['href']}")
+    if row.get("example"):
+        points[row["example"]] = row["href"]
+    require(len(row.get("answer", [])) <= 2, f"Keep the answer short for {row['href']}")
+    for label, *slots in row.get("answer", []):
+        require(re.findall(r"\[(\d+)\]", label) == [str(i+1) for i in range(len(slots))],
+                f"Check the controls in {row['href']}")
+        points[label] = row["href"]
+for feature in ("reader", "procedures", "practice", "troubleshooting"):
+    points.update({label: feature for label in json.loads(read(SRC / "locales" / (feature + ".json")))})
+
 # Preserve complete decimal values even where grammar changes their order.
 def card_values(text):
     values = re.findall(r"\d+(?:[.,]\d+)?", text.replace("٫", "."))

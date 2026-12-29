@@ -1,0 +1,52 @@
+/* Alarm messages keep the device colors. Explanations follow the reader's theme. */
+.page-troubleshooting .fault-group {margin-block:1.2rem;max-width:var(--reading-width)}
+.page-troubleshooting .fault {min-width:0;padding:0;margin:0;background:none;border:0}
+.page-troubleshooting .fault>summary {
+  display:grid;grid-template-columns:1rem minmax(0,1fr) auto;align-items:center;
+  gap:.65rem;min-height:46px;padding:.6rem .75rem;cursor:pointer;color:var(--heading);
+}
+.page-troubleshooting .fault:nth-child(odd)>summary {background:var(--panel-bg)}
+.page-troubleshooting .fault:is([open],:hover)>summary {background:var(--active-bg);color:var(--link-ink)}
+.page-troubleshooting .fault>summary h3 {
+  margin:0;padding:0;border:0;text-transform:none;letter-spacing:normal;
+  font:700 1.1rem/1.25 "Roboto Condensed",sans-serif;color:inherit;text-wrap:balance;
+}
+.page-troubleshooting .fault>summary bdi {font:700 1rem/1 "Roboto Condensed",sans-serif;color:var(--accent)}
+.page-troubleshooting .fault-grid {
+  display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:start;
+  gap:1.4rem;margin-block:.95rem 1.7rem;max-width:var(--reading-width);
+}
+.page-troubleshooting .fault-grid>.game-shot {margin:0;width:100%}
+.page-troubleshooting .fault-grid .fault-copy {min-width:0}
+.page-troubleshooting .fault-grid .fault-copy>ul.fact-list,
+.page-troubleshooting .fault-grid .fault-copy>ol.fact-list {margin-block:0}
+.page-troubleshooting .fault-result {padding-inline-start:.8rem;border-inline-start:2px solid var(--accent);margin-top:1rem}
+.page-troubleshooting .fault-copy .item-actions {margin:0 0 .65rem}
+.page-troubleshooting #iv-leak+dd>.game-shot {margin-block:0 1rem}
+/* B456 fn_ventAlarmWindow. Isolate the alert area at its native proportions.
+   Retain the solid phase of the alarm to avoid repeated flashes. */
+.page-troubleshooting .fault-vent {container-type:inline-size;width:100%;max-width:18rem}
+.fault-vent .fault-screen {
+  position:relative;display:block;aspect-ratio:1.76;background:#fff;color:#0d0d0d;
+  font:400 6.8cqw/1.1 "Roboto Condensed",sans-serif;direction:ltr;user-select:text;
+}
+.fault-vent .fault-screen>span {position:absolute;top:1%;left:2.66%;color:inherit;font:inherit}
+.fault-vent .fault-screen>div {
+  position:absolute;inset:14.89% 2.66% auto;height:65.96%;display:grid;place-items:center;
+  background:#edc71a;color:#0d0d0d;text-align:center;font:700 9.25cqw/1.12 "Roboto Condensed",sans-serif;
+}
+.fault-vent[data-tier=ALARM] .fault-screen>div {background:#db1414;color:#fff}
+.fault-vent .fault-screen>i {
+  position:absolute;top:85.39%;left:43%;height:13.48%;width:15.4%;
+  display:grid;place-items:center;background:#00fcfd;
+}
+.fault-vent .fault-screen>i img {margin:0;position:absolute;height:82%;width:auto}
+@media screen and (max-width:1023px), screen and (min-width:1200px) and (max-width:1310px) {
+  .page-troubleshooting .fault-grid {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .page-troubleshooting .fault-vent {max-width:14rem}
+}
+@media print {
+  .page-troubleshooting details.fault {break-inside:avoid}
+  .page-troubleshooting details.fault::details-content {content-visibility:visible;block-size:auto;overflow:visible}
+  .fault-screen {print-color-adjust:exact}
+}

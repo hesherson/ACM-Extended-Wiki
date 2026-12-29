@@ -95,7 +95,32 @@
       const label = window.WikiLanguage.text(task.r.h);
       if (label !== task.r.h) localQuestions.set(questionKey(label),task);
     }
+    for (const route of shortcuts) {
+      if (route.example) localQuestions.set(questionKey(WikiLanguage.text(route.example)),route);
+    }
   });
+  // Match a device and an intent together. Describing a symptom in a
+  // different word order should lead to the same step, even offline.
+  const shortcuts = QUICK.map(item => {
+    const [file,a] = item.href.split('#');
+    const page = IDX.find(r => !r.a && r.f === file.split('?')[0]);
+    const groups = item.match.map(group => new RegExp('(?:^| )(?:'+group+')(?: |$)'));
+    return {...item,groups,r:{p:page?.p || 'Guide',f:file,a,h:item.title}};
+  });
+  function quickMatch(raw,entered) {
+    const phrase = questionKey(entered);
+    if (/\b(?:settings?|configure|multiplier|inventory|arsenal|stock|weight|versus|vs)\b/.test(raw)) return;
+    return shortcuts.find(route => (route.example && questionKey(WikiLanguage.text(route.example)) === phrase) ||
+      route.groups.every(group=>group.test(raw)) ||
+      (route.title.length > 5 && questionKey(WikiLanguage.text(route.title)) === phrase));
+  }
+  function answerFor(href) {
+    const answer = shortcuts.find(entry=>entry.href === href)?.answer;
+    if (!answer) return '';
+    const sentences = answer.map(([key,...values]) => WikiLanguage.text(key)
+      .replace(/\[(\d+)\]/g,(_,n)=>WikiLanguage.text(values[n-1])));
+    return '<span class="answer" translate="no">'+esc(sentences.join(' '))+'</span>';
+  }
   let example = null;
   function render(items) {
     const unique = new Set();
@@ -104,7 +129,8 @@
       const href = hit.r.f + (hit.r.a ? '#' + hit.r.a : '');
       if (unique.has(href)) continue;
       unique.add(href);
-      const snippet = !box && hit.sn ? '<span class="tb-s">' + esc(hit.sn) + '</span>' : '';
+      const answer = !selected.length && q.value.trim() && answerFor(href);
+      const snippet = answer || (!box && hit.sn ? '<span class="tb-s">' + esc(hit.sn) + '</span>' : '');
       selected.push('<a href="' + esc(href) + '"><span class="tb-p">' + esc(hit.r.p) + '</span>' +
         '<span class="tb-h">' + esc(hit.r.h) + '</span>' + snippet + '</a>');
       if (selected.length === (box ? 8 : 12)) break;
@@ -195,6 +221,8 @@
     const words = lookingForGear && gearWords.length ? gearWords : queryWords;
     const v = words.join(' ');
     if (v.length < 2) {
+      const quick = entered && quickMatch(raw,entered);
+      if (quick) return render([quick]);
       if (entered && !raw) {
         render([]);
       } else if (box && (!raw || !words.length)) {
@@ -208,7 +236,13 @@
     const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
     const hits = questionHits(raw, stripped, words);
     const destination = findRoute(entered, translated);
+    const quick = quickMatch(raw,entered);
     const exactTask = !!destination || hits.some(h => h.s >= 280);
+    if (quick && !exactTask) {
+      // When the step is unambiguous, unrelated partial questions add noise.
+      render([quick]);
+      return;
+    }
     if (destination) {
       hits.push({r:destination, s:270});
       // For broad observations, offer related checks before incidental mentions.

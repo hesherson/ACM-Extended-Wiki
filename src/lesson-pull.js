@@ -100,7 +100,10 @@ function enableLessonPull(view, main, adjacent) {
   function draw(fraction,distance) {
     const progress = Math.min(1,fraction);
     gesture.ready = progress === 1;
-    if (gesture.slide) return gesture.slide.move(distance);
+    if (gesture.slide) {
+      gesture.slide.ready(gesture.ready);
+      return gesture.slide.move(distance);
+    }
     indicator.style.setProperty('--pull',progress.toFixed(3));
     indicator.toggleAttribute('data-ready',gesture.ready);
   }

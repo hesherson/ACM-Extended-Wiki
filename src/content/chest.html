@@ -2,16 +2,25 @@
 <section class="sec"><div class="sec-head"><h2 id="chest-seals-and-thoracostomy">Chest wounds</h2></div>
 <article class="item-entry" data-gear="ACME_ChestSeal"><div class="item-line"><h3 id="chest-seal">Chest Seal</h3>
 <div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div></div>
+<div data-phase="requirements"></div>
+<p>Each seal covers one wound.</p>
+<div data-phase="procedure"></div>
 <ol class="fact-list"><li>With an empty hand, hold LMB and sweep for holes.</li> <li>Pick up a seal and press LMB over the wound.</li> <li>Use <span class="game-action" data-no-glossary>Flip</span> to find and seal exit wounds.</li></ol>
+<div data-phase="confirmation"></div>
+<p>Check the front and back for uncovered wounds.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Covers a hole in the chest wall to stop air entering through the wound.</dd>
 <dt>Disadvantage</dt><dd>Pressure can still rise inside the chest after sealing the wound.</dd>
-<dt>Limit</dt><dd>Each seal covers one wound.</dd>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<dl class="procedure-facts">
 <dt>Tray</dt><dd><ul class="fact-list">
 <li>Seals and NAR SPEAR needles share the same window.</li>
 <li>Return items to the tray before feeling for another site.</li>
 </ul></dd>
 </dl>
+<p><a href="#burping-a-chest-seal">Seal venting</a></p>
+</details>
 </article>
 <figure class="game-shot tray-shot" data-build="B451">
 <a href="img/game/seal.webp" class="shot-view" aria-label="Enlarge screenshot. Chest wound and a seal on the body map with the seal and needle tray on the right."><img src="img/game/seal.webp" width="1920" height="1080" alt="Chest wound and a seal on the body map with the seal and needle tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -19,9 +28,13 @@
 </section>
 <section class="sec"><div class="sec-head"><h2 id="burping-a-chest-seal">Seal venting</h2></div>
 <article class="item-entry">
+<div data-phase="equipment"></div>
+<div data-equipment="ACME_ChestSeal"></div>
 <div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
+<div data-phase="requirements"></div>
 <p>If bleeding blocks the outlet, reopen the seal window and return any tools to the tray.</p>
 </article>
+<div data-phase="procedure"></div>
 <div class="chest-seal-demo" data-chest-seal-demo>
 <figure>
 <div class="seal-stage" data-seal-stage role="img" aria-label="Original chest seal artwork, shown flat before the corner is lifted.">
@@ -54,9 +67,13 @@
 <li>Scroll <b>down</b> for the right corner or <b>up</b> for the left.</li>
 <li>Turn the wheel <b>five notches</b> in that direction. A partial lift does nothing.</li>
 <li>Reverse the wheel or move off the seal to close it.</li>
-<li>Compare chest rise and breath sounds on the left and right, then recheck delivered breaths and blood pressure.</li>
 </ol>
+<div data-phase="confirmation"></div>
+<p>Compare chest rise and breath sounds on the left and right, then recheck delivered breaths and blood pressure.</p>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>A full lift reopens the outlet and can clear tension. Even if SpO₂ improves, a leak or residual collapse can remain.</p>
+<p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
+</details>
 </div>
 </div>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_chestSealScroll.sqf">Seal controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxContext.sqf">Drainage</a></p>
@@ -64,44 +81,74 @@
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="tension-pneumothorax-amp-needle-decompression"></span><h2 id="needle-decompression">Needle decompression</h2></div>
 <article class="item-entry" data-gear="ACME_NARSPEAR"><div class="item-line"><h3>NAR SPEAR</h3>
 <div class="item-actions" data-no-glossary><b>Perform NCD (NAR SPEAR)</b></div></div>
-<ol class="fact-list"><li>Compare chest rise and breath sounds on the left and right.</li> <li>With empty hands, hold RMB to feel for the fifth rib space.</li> <li>Pick up the needle from the tray and press LMB over the site.</li> <li>Repeat <span class="game-action" data-no-glossary>Inspect Chest</span> and listen to both lungs again.</li></ol>
+<div data-phase="requirements"></div>
+<p>Compare chest rise and breath sounds on the left and right.</p>
+<div data-phase="procedure"></div>
+<ol class="fact-list"><li>With empty hands, hold RMB to feel for the fifth rib space.</li>
+<li>Pick up the needle from the tray and press LMB over the site.</li></ol>
+<!-- photos: chest -->
+<div data-phase="confirmation"></div>
+<p>Repeat <span class="game-action" data-no-glossary>Inspect Chest</span> and listen to both lungs again.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Releases trapped air without an incision.</dd>
 <dt>Disadvantage</dt><dd>Needling an unaffected chest can cause pneumothorax.</dd>
 <dt>Limit</dt><dd>From the third needle onward, an extra air leak worsens until you place a chest tube.</dd>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<dl class="procedure-facts">
 <dt>Availability</dt><dd><ul class="fact-list">
 <li>Check <b>Allow Needle Decompression</b> and <b>Needle Decompression: Required Training</b>.</li>
 <li>Find both in <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</li>
 </ul></dd>
 </dl>
+<p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
+</details>
 </article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="thoracostomy">Thoracostomy</h2></div>
 <article class="item-entry" data-gear="ACME_ThoracostomyKit"><div class="item-line"><h3>Thoracostomy Kit</h3>
 <div class="item-actions" data-no-glossary><b>Perform Thoracostomy</b><b>Adjust Thoracostomy</b></div></div>
+<div data-phase="requirements"></div>
+<ul class="fact-list"><li>A reusable Surgical Kit works only if <b>Allow Surgical Kit use for Thoracostomy</b> is enabled.</li>
+<li>Existing tracts still allow aftercare.</li></ul>
+<div data-phase="procedure"></div>
 <ol class="fact-list"><li>Hold LMB to find the fifth rib space, then release to mark the site.</li> <li>Use chlorhexidine before the scalpel to reduce <a href="injuries.html#infection">infection</a> risk.</li> <li>Press RMB over the cut to spread the opening, then use the clamp and finger.</li></ol>
+<div data-phase="confirmation"></div>
+<p>After the finger sweep, insert a tube or cover the opening with a seal.</p>
+<!-- photos: chest-opening -->
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Opens the chest wall to release trapped air and allow chest tube placement.</dd>
 <dt>Disadvantage</dt><dd>A completed side uses one Thoracostomy Kit.</dd>
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>A reusable Surgical Kit works only if <b>Allow Surgical Kit use for Thoracostomy</b> is enabled.</li>
-<li>Existing tracts still allow aftercare.</li>
-</ul></dd>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<dl class="procedure-facts">
 <dt>Availability</dt><dd><ul class="fact-list">
 <li>Check <b>Allow New Thoracostomies</b> and <b>Thoracostomy: Required Training</b>.</li>
 <li>Find both in <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</li>
 </ul></dd>
 </dl>
+<p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
+</details>
 </article>
 <article class="item-entry" data-gear="ACME_ChestTubeKit"><div class="item-line"><h3 id="chest-tube">Chest Tube Kit</h3>
 <div class="item-actions" data-no-glossary><b>Insert Chest Tube</b><b>Suture Chest Tube</b><b>Reseal Chest Tube</b></div></div>
-<p>After the finger sweep, insert a tube or cover the opening with a seal.</p>
-<ul class="fact-list"><li>To switch from a seal to a tube, reopen <span class="game-action" data-no-glossary>Adjust Thoracostomy</span> and press RMB over the seal.</li> <li>Pressing RMB near the incision removes an unsutured tube.</li></ul>
+<div data-phase="requirements"></div>
+<p>Use an existing thoracostomy.</p>
+<div data-phase="procedure"></div>
+<ol class="fact-list"><li>To switch from a seal to a tube, reopen <span class="game-action" data-no-glossary>Adjust Thoracostomy</span> and press RMB over the seal.</li>
+<li>After the finger sweep, select <span class="game-action" data-no-glossary>Insert Chest Tube</span>.</li></ol>
+<div data-phase="confirmation"></div>
+<!-- photos: chest-tube -->
+<p>Check fluid drainage in Quick View after suction with the ACCUVAC.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Drains air and blood through an existing thoracostomy.</dd>
 <dt>Disadvantage</dt><dd>A suture blocks removal.</dd>
-<dt>Limit</dt><dd>Blood can collect again because drainage does not stop the internal bleed.</dd>
+<dt>Limit</dt><dd><ul class="fact-list"><li>Blood can collect again because drainage does not stop the internal bleed.</li>
+<li>Pressing RMB near the incision removes an unsutured tube.</li></ul></dd>
 </dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
+</details>
 </article>
 <article class="item-entry"><div class="item-line"><h3 id="fluid-drainage">Fluid drainage</h3>
 <div class="item-actions" data-no-glossary><b>Drain Fluid (ACCUVAC)</b><b>Drain Fluid (Suction Bag)</b></div></div>

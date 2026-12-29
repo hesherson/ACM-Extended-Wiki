@@ -1,4 +1,5 @@
 {
+  "check-wound": {"path": "img/menus/check-wound.png", "build": "B456", "box": [510, 301, 307, 183], "caption": "Check Wound appears under Examine for the bandaged left arm.", "actions": ["Check Wound"]},
   "head": {"path": "img/menus/head.png", "box": [510, 301, 307, 281], "caption": "Select the head to check responsiveness, pupils and head elevation.", "actions": ["Attach EMMA to My BVM", "Feel Pulse", "Response", "Attempt To Slap Awake", "Assess Pupils", "Elevate Head to 30°", "Feel Skin", "Open TCCC Card", "Check Dog Tag"]},
   "torso": {"path": "img/menus/torso.png", "box": [510, 301, 307, 203], "caption": "Select the torso to measure core temperature.", "actions": ["Remove Plate Carrier", "Check Capillary Refill Time", "Attempt To Shake Awake", "Measure Core Temperature"]},
   "limb": {"path": "img/menus/limb.png", "box": [510, 301, 307, 255], "caption": "Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter.", "actions": ["Attach Pressure Cuff", "Place Pulse Oximeter", "Inspect For Fracture"]},
@@ -58,6 +59,10 @@
   "chest-opening": {"path": "img/menus/chest-opening.png", "box": [510, 301, 307, 333], "caption": "After thoracostomy, select Breathing to insert a chest tube or close the incision.", "actions": ["Auscultate Chest", "Insert Chest Tube", "Close Incision (Suture)"]},
   "pro-arm": {"path": "img/menus/pro-arm.png", "box": [510, 301, 307, 203], "caption": "On the arm, attach the SpO₂ sensor and blood pressure cuff.", "actions": ["View Tempus Pro", "Attach SpO2 Sensor (Tempus Pro)", "Attach NIBP Cuff (Tempus Pro)", "View Tempus LS"]},
   "pro-arm-active": {"path": "img/menus/pro-arm-active.png", "box": [510, 301, 307, 229], "caption": "With the cuff attached, Measure NIBP starts a reading.", "actions": ["Measure NIBP (Tempus Pro)", "Remove SpO2 Sensor (Tempus Pro)", "Remove NIBP Cuff (Tempus Pro)"]},
+  "pro-ecg-attach": {"path": "img/menus/pro-ecg-attach.png", "box": [510, 478, 307, 105], "caption": "Attach the ECG leads to the torso.", "actions": ["Attach ECG Leads (Tempus Pro)"]},
+  "pro-co2-attach": {"path": "img/menus/pro-co2-attach.png", "box": [510, 400, 307, 83], "caption": "Attach the EtCO₂ line at the head.", "actions": ["Attach EtCO2 Line (Tempus Pro)"]},
+  "transfusion-type": {"path": "img/menus/prepared.png", "box": [1272, 236, 283, 62], "caption": "Prepared IV sets shows the blood type, attached saline and storage state.", "actions": []},
+  "tube-placement": {"path": "img/game/scope.webp", "box": [796, 305, 328, 208], "caption": "Endotracheal intubation", "actions": []},
   "pro-head": {"path": "img/menus/pro-head.png", "box": [510, 301, 307, 203], "caption": "Select the head to remove the EtCO₂ line.", "actions": ["Remove EtCO2 Line (Tempus Pro)"]},
   "pro-body": {"path": "img/menus/pro-body.png", "box": [510, 301, 307, 333], "caption": "Select the torso to disconnect the Pro or remove the ECG leads.", "actions": ["Disconnect Tempus Pro", "Remove ECG Leads (Tempus Pro)", "Remove Temperature Probe (Tempus Pro)"]},
   "pair": {"path": "img/menus/pair.png", "box": [510, 301, 307, 333], "caption": "The LS menu on the torso lists pairing and USB connection.", "actions": ["Disconnect Tempus LS", "Pair Tempus LS with Pro", "Connect Tempus USB Cable"]},

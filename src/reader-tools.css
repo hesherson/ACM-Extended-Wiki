@@ -1,0 +1,86 @@
+/* Reading controls use the guide type, colors and branch spacing. */
+.reader-return,.reader-save,.saved-topics {display:none}
+@media screen {
+  .main .reader-save,.saved-row button {
+    display:inline-grid;place-items:center;padding:0;border:0;cursor:pointer;
+    background:transparent;color:var(--muted);font-size:1rem;line-height:1;
+    min-height:2.2rem;min-width:2.2rem;flex:none
+  }
+  .main .sec-head>.reader-save {margin-block:-.42rem;margin-inline-start:auto;align-self:flex-start}
+  .main .reader-save:is([aria-pressed=true],:hover,:focus-visible),.saved-row button:hover {color:var(--accent)}
+  .main .reader-save[aria-pressed=true] svg {fill:currentColor}
+  .main .med-identity .dn>.reader-save {vertical-align:middle;margin-block:-.32rem;margin-inline-start:.18rem}
+  /* The transparent selector covers the card header. Keep saving a separate target. */
+  .main.comparing .med-identity .dn>.reader-save {
+    position:absolute;inset-inline-end:0;bottom:0;z-index:2;margin:0;width:44px;height:44px
+  }
+  .main.comparing .med-identity :is(.med-supply,.med-art-note) {padding-inline-end:36px}
+  .main .item-links>.reader-save {margin-inline-start:auto;padding:0;background:none;color:var(--link-ink)}
+  .side .nav.library .practice-entry {display:block;padding-inline-start:2rem;min-height:44px}
+  .side .saved-topics:not([hidden]) {display:block;padding:0;background:none;margin:0 0 .3rem;border:0}
+  .side .library .saved-topics>summary {
+    display:flex;align-items:center;gap:.8rem;padding:.68rem .6rem;
+    font:600 1rem/1.35 Roboto,sans-serif;color:var(--heading);cursor:pointer;list-style:none
+  }
+  .side .library .saved-topics>summary::after {display:none}
+  .side .library .saved-topics>summary::before {
+    content:"";display:block;width:0;height:0;flex:none;
+    border-left:.4rem solid var(--muted);border-block:.34rem solid transparent
+  }
+  .side .library .saved-topics[open]>summary::before {transform:rotate(90deg);border-left-color:var(--accent)}
+  .side .library .saved-topics[open]>summary {color:var(--link-ink)}
+  .saved-topics small {margin-inline-start:auto;color:var(--muted);font:600 .92rem var(--label-face)}
+  .saved-topics summary::-webkit-details-marker {display:none}
+  .saved-row {display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-inline-start:1px solid var(--rule-2)}
+  .saved-rows {margin:0 0 .42rem .75rem}
+  .saved-row:is(:hover,:focus-within,.moving) {background:var(--active-bg)}
+  .saved-row .saved-grip {cursor:grab;touch-action:none;user-select:none;stroke-linecap:round}
+  .saved-grip:disabled {opacity:.32;cursor:auto}
+  .moving .saved-grip {cursor:grabbing;color:var(--accent)}
+  .side .nav.library .saved-row a {padding:.45rem 0;text-decoration:none;line-height:1.38;overflow-wrap:anywhere}
+  .saved-row button {min-width:1.85rem}
+  .reader-return:not([hidden]) {
+    display:flex;position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:44;
+    left:50%;transform:translateX(-50%);gap:.7rem;align-items:center;max-width:min(88vw,28rem);
+    min-height:44px;padding:.6rem 1rem;border:1px solid var(--control-edge);background:var(--raised-bg);
+    color:var(--heading);font:600 1rem/1.3 var(--label-face);cursor:pointer;
+    box-shadow:0 .35rem 1.5rem rgba(var(--scrim-rgb),.55)
+  }
+  .reader-return svg {flex:none;color:var(--accent)}
+  .reader-return span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.zone-view .reader-return,body:has(.swipe-stage,.side.open,dialog[open]) .reader-return {display:none}
+  .shell .guide-rail .sb-list a[data-a].started::before {
+    display:block;content:"";top:var(--branch-y,50%);bottom:auto;height:.63rem;width:.63rem;
+    border:1px solid var(--accent);background:linear-gradient(to top,var(--accent) 50%,var(--page-bg) 50%);
+    transform:translate(-50%,-50%);z-index:1
+  }
+  .swipe-stage .swipe-neighbor::before {
+    content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--accent);
+    opacity:0;transition:opacity .11s ease
+  }
+  .swipe-stage[data-enter=left] .swipe-neighbor::before {left:auto;right:0}
+  .swipe-stage.armed .swipe-neighbor::before {opacity:.82}
+  .main.page-index .question-box .tb-res a[href]:has(.answer) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.24rem 1rem;align-items:baseline;
+    background:var(--active-bg);text-align:start
+  }
+  .question-box a:has(.answer) .tb-p {grid-area:1/2;max-width:12rem}
+  .tb-res a:has(.answer) .tb-h {color:var(--link-ink);font:700 1.18rem/1.22 var(--title-face)}
+  .question-box .answer {grid-column:1/-1}
+  .tb-res .answer {display:block;margin-top:.4rem;font:450 1rem/1.42 Roboto,sans-serif;color:var(--text);text-wrap:pretty}
+  .tb-res a:has(.answer) {background:var(--active-bg);box-shadow:inset 2px 0 var(--accent)}
+}
+@media screen and (max-width:580px) {
+  .main.page-index .question-box .tb-res a[href]:has(.answer) {grid-template-columns:1fr}
+  .question-box a:has(.answer) .tb-p {grid-area:auto;max-width:none}
+}
+@media screen and (pointer:coarse) {
+  .main .reader-save,.saved-row button {min-width:44px;min-height:44px}
+  .main .sec-head>.reader-save {margin-block:-.55rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .reader-save svg,.saved-topics summary::before {transition:transform .18s,color .18s}
+  .reader-save:hover svg {transform:translateY(-2px)}
+  .reader-return {animation:return-in .16s ease-out}
+  @keyframes return-in {from {opacity:0} to {opacity:1}}
+}

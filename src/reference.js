@@ -75,6 +75,7 @@
     requestAnimationFrame(function () {
       if (location.hash !== requested) return;
       if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
+      if (!event && view.previous && view.tools.restore(target.closest('.sec'),target,view.previous)) return;
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });

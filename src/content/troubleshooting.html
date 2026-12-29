@@ -13,7 +13,8 @@
 <section class="sec"><div class="sec-head"><h2 id="iv-volume-flat">Bag drains but blood volume stays flat</h2></div>
 <dl class="procedure-facts">
 <dt>Ongoing bleeding</dt><dd>Blood loss can offset the entire infusion. Press <kbd>H</kbd> and look for <a href="#bleeding-restarts">open wounds</a> on the body map.</dd>
-<dt>Leaking IV</dt><dd><ul class="fact-list">
+<dt id="iv-leak">Leaking IV</dt><dd><figure class="game-shot menu-close" data-build="B451" style="--mx:1369;--my:277;--mw:249;--mh:143;--limit:265px"><a href="img/game/iv-tray.webp" class="shot-view menu-frame" aria-label="Enlarge screenshot. Use the 10 mL flush on the saline lock or extension during placement."><img src="img/game/iv-tray.webp" width="1920" height="1080" alt="Use the 10 mL flush on the saline lock or extension during placement." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Use the 10 mL flush on the saline lock or extension during placement.</figcaption></figure>
+<ul class="fact-list">
 <li>Fluid can leak into tissue.</li>
 <li>If the <a href="access.html#verify-iv">10 mL flush</a> shows bruising and no blood return, change sites.</li>
 <li>A <a href="drip.html#fluid-loss-at-a-compromised-site">compromised site</a> also reduces the dose of IV medication that reaches circulation.</li>
@@ -25,8 +26,20 @@
 <li><a href="fluids.html#normal-saline">Saline</a> only counts as the game converts it to blood.</li>
 </ul></dd>
 </dl>
-<figure class="game-shot menu-close" data-build="B451" style="--mx:1369;--my:277;--mw:249;--mh:143;--limit:265px"><a href="img/game/iv-tray.webp" class="shot-view menu-frame" aria-label="Enlarge screenshot. Use the 10 mL flush on the saline lock or extension during placement."><img src="img/game/iv-tray.webp" width="1920" height="1080" alt="Use the 10 mL flush on the saline lock or extension during placement." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Use the 10 mL flush on the saline lock or extension during placement.</figcaption></figure>
 <p>Confirm blood return at the new site, then compare pulse, blood pressure and blood loss with the previous check.</p>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="transfusion-reaction">Transfusion reaction</h2></div>
+<p><a href="fluids.html#blood-mismatch">Incompatible blood</a> triggers a reaction, lowers platelets and counts as saline.</p>
+<div class="fault-grid" data-no-glossary><!-- photos: transfusion-type -->
+<div class="fault-copy">
+<ol class="fact-list">
+<li>Stop the incompatible transfusion.</li>
+<li>Press <kbd>H</kbd>, select the head and use <span class="game-action" data-no-glossary>Check Dog Tag</span>.</li>
+<li>Check the bag against the casualty’s <a href="blood.html#choose-blood">blood type</a>.</li>
+</ol>
+<p class="fault-result">Compatible blood counts toward effective blood volume as soon as it enters circulation, even without <a href="fluids.html#calcium-during-transfusion">calcium</a>.</p>
+</div>
+</div>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="pressure-dropping">Blood pressure keeps dropping</h2></div>
 <p data-no-glossary>To check the carotid pulse, select the head &gt; <b translate="no">Examine</b> &gt; <span class="game-action" data-no-glossary>Feel Pulse</span>.</p>
@@ -43,22 +56,173 @@
 <!-- photos: pro-arm-active --></dd>
 </dl>
 </section>
+<section class="sec"><div class="sec-head"><h2 id="tempus-signal">Tempus readings</h2></div>
+<p>Two dashes mean a sensor is missing or has no reading yet.</p>
+<div class="fault-group" data-no-glossary>
+<details class="wiki-disclosure fault"><summary><h3 id="tempus-ecg">ECG</h3></summary>
+<div class="fault-grid"><!-- photos: pro-ecg-attach -->
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Attach ECG Leads (Tempus Pro)</span></div><ul class="fact-list">
+<li>HR comes from the ECG. The oximeter supplies PR when you select Pulse or no ECG leads are attached.</li>
+</ul><p class="fault-result">Check the ECG trace and feel for a pulse.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="tempus-co2">EtCO₂</h3></summary>
+<div class="fault-grid"><!-- photos: pro-co2-attach -->
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Attach EtCO2 Line (Tempus Pro)</span></div><ul class="fact-list">
+<li>Check which side moves during a breath.</li>
+</ul><p class="fault-result">Check for a CO₂ waveform with each breath.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="tempus-nibp">No cuff / NIBP failed</h3></summary>
+<div class="fault-grid"><!-- photos: pro-arm-active -->
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Measure NIBP (Tempus Pro)</span></div><ul class="fact-list">
+<li>Check the right arm for the cuff.</li>
+<li>The reading fails if systolic pressure is below 40mmHg or the heart rate is zero.</li>
+</ul><p class="fault-result">Check the time of the last completed reading.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="tempus-spo2">SpO₂</h3></summary>
+<div class="fault-grid"><!-- photos: pro-arm -->
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Attach SpO2 Sensor (Tempus Pro)</span></div><ul class="fact-list">
+<li>A tourniquet on the right arm, a heart rate below 20 or systolic pressure below 80 mmHg can prevent a reading.</li>
+</ul><p class="fault-result">Check for a pulse waveform and an SpO₂ value.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="tempus-shock">Tempus LS · Shock not delivered</h3></summary>
+<div class="fault-grid"><!-- photos: tempus-ls -->
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Attach Defibrillator Pads (Tempus LS)</span></div><ul class="fact-list">
+<li>The charge lasts 20 seconds once ready.</li>
+<li>With <b>SYNC</b> on, hold the shock key until delivery.</li>
+<li>The LS needs an ECG signal and a suitable R wave.</li>
+<li>Starting CPR cancels a pending synchronized shock and stops AED analysis.</li>
+</ul><p class="fault-result">Check the activity log for energy and delivery.</p></div></div>
+</details>
+</div>
+<p><a href="monitors.html#connect">Monitor setup</a></p>
+</section>
 <section class="sec"><div class="sec-head"><h2 id="ventway-alarms">Ventway alarms</h2></div>
 <p>Select the bell with the scroll wheel and press <kbd>MMB</kbd> to open the <a href="ventilator.html#ventway-alarm-list">alarm list</a>. Read the message before silencing it.</p>
-<figure class="game-shot menu-close" data-build="B455" style="--mx:637;--my:442;--mw:497;--mh:200;--limit:500px"><a href="img/menus/vent_disconnect.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The red display reports a disconnected breathing circuit."><img src="img/menus/vent_disconnect.png" width="1920" height="1080" alt="The red display reports a disconnected breathing circuit." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The red display reports a disconnected breathing circuit.</figcaption></figure>
-<dl class="procedure-facts">
-<dt>CIRCUIT DISCONNECT</dt><dd><ul class="fact-list">
+<div class="fault-group" data-no-glossary>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-apnea" translate="no">APNEA</h3><bdi translate="no">A</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALARM · APNEA!!!" data-tier="ALARM" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALARM</span><div>APNEA!!!</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Check chest movement if the rate falls below 4 breaths/min.</li>
+<li><a href="ventilator.html#ventilation-modes">Choose a mode with timed breaths.</a></li>
+<li>A manual breath suppresses the alarm for 12s.</li>
+</ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-battery-critical" translate="no">BATTERY CRITICAL</h3><bdi translate="no">!</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALERT · BATTERY CRITICAL" data-tier="ALERT" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALERT</span><div>BATTERY<br>CRITICAL</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Battery at 10% or less by default.</li>
+<li>Connect <a href="ventilator.html#battery-and-vehicle-power">vehicle power</a> or replace the battery.</li>
+</ul><p class="fault-result">Check that the battery level rises.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-circuit-disconnect" translate="no">CIRCUIT DISCONNECT</h3><bdi translate="no">DC</bdi></summary>
+<div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:637;--my:442;--mw:497;--mh:200;--limit:500px"><a href="img/menus/vent_disconnect.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The red display reports a disconnected breathing circuit."><img src="img/menus/vent_disconnect.png" width="1920" height="1080" alt="The red display reports a disconnected breathing circuit." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The red display reports a disconnected breathing circuit.</figcaption></figure>
+<div class="fault-copy"><ul class="fact-list">
 <li>Check the <a href="ventilator.html#start-and-reassess">circuit</a>.</li>
 <li>Invasive ventilation requires a secured airway.</li>
-<li>A mask requires <a href="ventilator.html#ventilation-modes">CPAP PS HF</a> with the casualty awake and breathing.</li>
-</ul></dd>
-<dt>HIGH AIRWAY PRESSURE</dt><dd><ul class="fact-list">
-<li>Peak pressure reached the alarm limit.</li>
+<li>A mask requires CPAP PS HF with the casualty awake and breathing.</li>
+</ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-endobronchial-tube" translate="no">ENDOBRONCHIAL TUBE</h3><bdi translate="no">!</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALERT · ENDOBRONCHIAL TUBE" data-tier="ALERT" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALERT</span><div>ENDOBRONCHIAL<br>TUBE</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>The tube has entered the right bronchus.</li>
+<li><a href="#tube-too-deep">Compare both sides of the chest</a>.</li>
+<li><a href="airway.html#tube-depth">Tube depth and removal</a></li>
+</ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-gas-trapping" translate="no">GAS TRAPPING</h3><bdi translate="no">AP</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALARM · GAS TRAPPING!!!" data-tier="ALARM" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALARM</span><div>GAS<br>TRAPPING!!!</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Check rate and I:E to allow more <a href="ventilator.html#gas-trapping">time to exhale</a>.</li>
+</ul><p class="fault-result">Watch for flow to return to baseline before the next breath.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-high-airway-pressure" translate="no">HIGH AIRWAY PRESSURE</h3><bdi translate="no">P</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALARM · HIGH AIRWAY PRESSURE!!!" data-tier="ALARM" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALARM</span><div>HIGH<br>AIRWAY<br>PRESSURE!!!</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Peak pressure has reached the alarm setting.</li>
 <li>Check the airway for <a href="airway.html#suction-controls-and-sweep">blood or vomit</a> and look for <a href="ventilator.html#gas-trapping">incomplete exhalation</a>.</li>
-</ul></dd>
-<dt>ENDOBRONCHIAL TUBE</dt><dd>The tube reaches one lung. <a href="#no-chest-rise">Compare both sides of the chest</a> and correct the tube depth.</dd>
-</dl>
-<p>Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p>
+<li>Compare peak pressure (PIP) and exhaled volume (VTe).</li>
+</ul><p class="fault-result">Confirm PIP falls below the pressure limit.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-high-minute-volume" translate="no">HIGH MINUTE VOLUME</h3><bdi translate="no">hV</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="WARNING · HIGH MINUTE VOLUME" data-tier="WARNING" translate="no" data-no-glossary>
+<div class="fault-screen"><span>WARNING</span><div>HIGH<br>MINUTE<br>VOLUME</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>After 12s, MV is at least 10L/min by default.</li>
+<li>Check VTe and breathing rate.</li>
+</ul><p class="fault-result">Confirm the reading returns within the alarm limits.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-high-resp-rate" translate="no">HIGH RESP RATE</h3><bdi translate="no">hR</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="WARNING · HIGH RESP RATE" data-tier="WARNING" translate="no" data-no-glossary>
+<div class="fault-screen"><span>WARNING</span><div>HIGH RESP<br>RATE</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Default upper limit of 25 breaths/min.</li>
+<li>Compare measured breaths with the alarm settings.</li>
+</ul><p class="fault-result">Confirm the reading returns within the alarm limits.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-low-battery" translate="no">LOW BATTERY</h3><bdi translate="no">!</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALERT · LOW BATTERY" data-tier="ALERT" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALERT</span><div>LOW<br>BATTERY</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Battery above 10% and at or below 25% by default.</li>
+<li>Connect <a href="ventilator.html#battery-and-vehicle-power">vehicle power</a> or replace the battery.</li>
+</ul><p class="fault-result">Check that the battery level rises.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-low-exhaled-volume" translate="no">LOW EXHALED VOLUME</h3><bdi translate="no">VE</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="WARNING · LOW EXHALED VOLUME" data-tier="WARNING" translate="no" data-no-glossary>
+<div class="fault-screen"><span>WARNING</span><div>LOW<br>EXHALED<br>VOLUME</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>VTe is above zero but below 70% of the reference volume.</li>
+<li>Check for a leak or a pressure limit cutting breaths short.</li>
+<li>Compare peak pressure (PIP) and exhaled volume (VTe).</li>
+</ul><p class="fault-result">Confirm VTe reaches 70% of the reference volume.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-low-minute-volume" translate="no">LOW MINUTE VOLUME</h3><bdi translate="no">lV</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="WARNING · LOW MINUTE VOLUME" data-tier="WARNING" translate="no" data-no-glossary>
+<div class="fault-screen"><span>WARNING</span><div>LOW MINUTE<br>VOLUME</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>After 12s, MV is below 3L/min by default.</li>
+<li>Check VTe and breathing rate.</li>
+</ul><p class="fault-result">Confirm the reading returns within the alarm limits.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-low-resp-rate" translate="no">LOW RESP RATE</h3><bdi translate="no">lR</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="WARNING · LOW RESP RATE" data-tier="WARNING" translate="no" data-no-glossary>
+<div class="fault-screen"><span>WARNING</span><div>LOW RESP<br>RATE</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Default lower limit of 6 breaths/min for a nonzero rate.</li>
+<li>Compare measured breaths with the alarm settings.</li>
+</ul><p class="fault-result">Confirm the reading returns within the alarm limits.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-no-effort" translate="no">NO SPONT. EFFORT</h3><bdi translate="no">SP</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALARM · NO SPONT. EFFORT!!!" data-tier="ALARM" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALARM</span><div>NO SPONT.<br>EFFORT!!!</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>CPAP PS HF requires spontaneous breathing.</li>
+<li>Check chest movement if the rate falls below 4 breaths/min.</li>
+<li><a href="ventilator.html#ventilation-modes">Choose a mode with timed breaths.</a></li>
+</ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-oxygen-supply" translate="no">O2 SUPPLY</h3><bdi translate="no">O2</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="WARNING · O2 SUPPLY" data-tier="WARNING" translate="no" data-no-glossary>
+<div class="fault-screen"><span>WARNING</span><div>O2 SUPPLY</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Check the <a href="ventilator.html#battery-and-vehicle-power">backup source</a> if the tank is empty, missing or out of reach.</li>
+</ul><p class="fault-result">Wait for the M9 or D cylinder and remaining liters to appear, then set FiO₂.</p></div></div>
+</details>
+<details class="wiki-disclosure fault"><summary><h3 id="vent-patient-fighting" translate="no">PATIENT FIGHTING VENT</h3><bdi translate="no">!</bdi></summary>
+<div class="fault-grid"><div class="fault-vent" role="img" aria-label="ALERT · PATIENT FIGHTING VENT" data-tier="ALERT" translate="no" data-no-glossary>
+<div class="fault-screen"><span>ALERT</span><div>PATIENT<br>FIGHTING<br>VENT</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
+<div class="fault-copy"><ul class="fact-list">
+<li>Compare the casualty’s own breathing with the timing of machine breaths.</li>
+<li>Check <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> and trigger sensitivity.</li>
+</ul><p class="fault-result">Confirm the casualty breathes in sync with the Ventway.</p></div></div>
+</details>
+</div>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="bleeding-restarts">Bleeding starts again</h2></div>
 <ul class="fact-list"><li>A fresh clot can reopen as blood pressure rises after fluids, pressors or the return of a pulse.</li> <li>Press <kbd>H</kbd> and select the injured area to recheck <a href="clotting.html#read-the-wound-list">Overview</a>.</li></ul>
@@ -79,16 +243,25 @@
 <section class="sec"><div class="sec-head"><h2 id="no-chest-rise">Chest fails to rise after intubation</h2></div>
 <ol class="fact-list"><li>Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Inspect Chest</span>.</li> <li>Check which side moves during a breath.</li> <li>Press <kbd>RMB</kbd> to stop the BVM before starting another airway procedure.</li></ol>
 <!-- photos: chest-result airway-view -->
+<details class="wiki-disclosure fault"><summary><h3 id="tube-placement">Tube placement</h3></summary>
+<div class="fault-grid"><!-- photos: tube-placement -->
+<div class="fault-copy"><ul class="fact-list">
+<li>An awake casualty with a pulse vomits and ejects the tube on the first advance.</li>
+<li>Select the tube. Hold LMB over the cords and scroll up in small steps. Stop when the tube seats.</li>
+<li>If hints are on, wait for <b>Tube is home</b> before releasing <kbd>Left Ctrl</kbd> to remove the blade.</li>
+</ul><p class="fault-result"><a href="airway.html#endotracheal-tube-checks">Endotracheal intubation</a></p></div></div>
+</details>
 <dl class="procedure-facts">
 <dt>Neither side moves</dt><dd><ul class="fact-list">
 <li>With a <a href="breathing.html#bvm-controls">BVM</a>, press <kbd>LMB</kbd> for each breath.</li>
-<li>With a Ventway, check for a <a href="#ventway-alarms">circuit alarm</a>.</li>
+<li>With a Ventway, check for a <a href="#vent-circuit-disconnect">circuit alarm</a>.</li>
 <li>Check for <a href="airway.html#suction-controls-and-sweep">blood or vomit</a> in the airway.</li>
 </ul></dd>
-<dt>Only the right side moves</dt><dd><ul class="fact-list">
+<dt id="tube-too-deep">Only the right side moves</dt><dd><ul class="fact-list">
 <li>The tube may extend into the right bronchus even if EtCO₂ still registers.</li>
 <li>With a laryngoscope in your kit, select the head &gt; <b>Airway / Breathing</b> &gt; <span class="game-action" data-no-glossary>Open Airway View</span> and <a href="airway.html#tube-depth">check the tube marking at the lips</a>.</li>
-</ul></dd>
+</ul>
+<!-- photos: tube-deep tube-back --></dd>
 <dt>One side still fails to rise</dt><dd><a href="breathing.html#chest-examination">Listen to each lung</a> with a stethoscope and check the torso for chest injuries.</dd>
 </dl>
 <p>Resume breaths and repeat <span class="game-action" data-no-glossary>Inspect Chest</span> to confirm both sides move.</p>

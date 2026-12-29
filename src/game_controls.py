@@ -39,7 +39,7 @@ def screenshot(name):
     photo = PHOTOS[name]
     x, y, w, h = photo["box"]
     caption, path = escape(photo["caption"]), photo["path"]
-    build = "B455" if "/menus/" in path or "/options/" in path else "B451"
+    build = photo.get("build", "B455" if "/menus/" in path or "/options/" in path else "B451")
     style = f"--mx:{x};--my:{y};--mw:{w};--mh:{h};--limit:{min(round(w*1.27),610)}px"
     return (f'<figure class="game-shot menu-close" data-build="{build}" style="{style}">'
             f'<a href="{path}" class="shot-view menu-frame" aria-label="Enlarge screenshot. {caption}">'

@@ -524,6 +524,9 @@
     if(!pinned) pinned=view==='rear'?'power':'';
     if(!control(pinned) && prevHelp && was===page) note=prevHelp;
     showSelected();
+    box.dispatchEvent(new CustomEvent('ventway-action',{
+      detail:{key,popup,alarmPage,silenced:s.silentUntil>Date.now()}
+    }));
   }
   function turn(dir) {
     if(!dir||view==='rear'||box.dataset.power!=='on'||box.dataset.pending==='true'||popup==='access') return;
@@ -674,6 +677,7 @@
   }
   box.wikiTour={
     explore,
+    practiceAlarms() { jump(stops.findIndex(t=>t.alarms && !t.popup)); },
     resume(saved) {
       if (saved===0 && box.dataset.power==='starting') {
         guided=true;status();

@@ -51,10 +51,13 @@
 <details class="dd" data-extra-stats><summary>Blood pressure and placement difficulty</summary><div class="dd-body"><ul class="fact-list"><li>Systolic pressure (55 to 105 mmHg) and MAP (40 to 80 mmHg) each score 0 to 1.</li> <li>The weighted score (45% systolic, 55% MAP) rises to the power 1.6 before band, site and gauge adjustments.</li></ul></div></details>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="iv-catheter-slideshow">Peripheral IV</h2></div>
+<div data-phase="equipment"></div>
 <div data-equipment="ACME_IVStartKit_14g"></div>
+<div data-phase="requirements"></div>
 <ul class="fact-list"><li>The <b>IV Start Kit</b> opens automatically when you use the first item from it.</li> <li>Each kit holds two catheters of the marked gauge, a BOA band, alcohol pad, Tegaderm, saline lock, extension set and 10 mL flush.</li></ul>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Establish IV</b></div>
+<div data-phase="procedure"></div>
 <ol class="fact-list">
 <li>Select an arm or leg in the medical menu (<kbd>H</kbd> by default).</li>
 <li>If using a NAR BOA band, place it at or above the IV site.</li>
@@ -92,6 +95,7 @@
 
 <article class="item-entry"><div class="item-line"><h3 id="verify-iv">Finish the line</h3></div>
 <div data-equipment="ACME_SalineLock ACME_IVExtension ACME_SalineFlush_10 ACME_Tegaderm"></div>
+<div data-phase="confirmation"></div>
 <p>Attach a saline lock or IV extension set to the hub. Use the 10 mL saline flush to check for blood return.</p>
 <dl class="procedure-facts">
 <dt>Blood return</dt><dd><ol class="fact-list">
@@ -99,17 +103,33 @@
 <li>Connect tubing or select <a href="iv-sets.html#y-set"><span class="game-action" data-no-glossary>Hang Set</span></a> for a prepared set.</li>
 <li>Watch the bag volume to confirm flow.</li>
 </ol></dd>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<dl class="procedure-facts">
 <dt>No blood return</dt><dd><ul class="fact-list">
 <li>If the flush meets resistance or the site bruises, change sites.</li>
 <li>Tubing can still attach to a catheter that missed the vein.</li>
 </ul></dd>
-</dl></article>
+</dl>
+<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
+<li><a href="troubleshooting.html#iv-leak">Leaking IV</a></li></ul>
+</details>
+</article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">IV access and tubing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameClick.sqf">Mouse controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameScroll.sqf">Threading</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Connection and flush checks</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="ej-access">External jugular IV</h2></div>
 <article class="item-entry">
+<div data-phase="equipment"></div>
+<div data-equipment="ACME_IVStartKit_14g"></div>
 <div class="item-actions" data-no-glossary><b>Establish EJ IV</b></div>
-<ol class="fact-list"><li>Select the head while the casualty is unconscious or prone.</li> <li>Feel for the vein on either side of the neck and watch it move with breathing.</li> <li>Wipe the site, use the <a href="#iv-catheter-slideshow">limb IV controls</a> and <a href="#verify-iv">check blood return</a>.</li></ol>
+<div data-phase="requirements"></div>
+<p>Select the head while the casualty is unconscious or prone.</p>
+<div data-phase="procedure"></div>
+<ol class="fact-list"><li>Feel for the vein on either side of the neck and watch it move with breathing.</li>
+<li>Wipe the site, use the <a href="#iv-catheter-slideshow">limb IV controls</a> and <a href="#verify-iv">check blood return</a>.</li></ol>
+<!-- photos: neck-access -->
+<div data-phase="confirmation"></div>
+<p>Watch the bag volume to confirm flow.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd><ul class="fact-list">
 <li>The EJ accepts a 14G and stays open under a limb tourniquet.</li>
@@ -117,18 +137,35 @@
 </ul></dd>
 <dt>Disadvantage</dt><dd>Low pressure still makes the vein harder to feel.</dd>
 <dt>Limit</dt><dd>The neck has no band option.</dd>
-</dl></article>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
+<li><a href="troubleshooting.html#iv-leak">Leaking IV</a></li></ul>
+</details>
+</article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="field-iv">Field IV and saline lock</h2></div>
 <article class="item-entry"><div class="item-line"><h3 id="item-build-order">Build order</h3></div>
+<div data-phase="equipment"></div>
+<div data-equipment="ACME_IV_14g ACME_IV_16g ACME_SalineLock ACME_Tegaderm"></div>
+<div data-phase="requirements"></div>
+<p>Use two 14G or 16G catheters.</p>
+<div data-phase="procedure"></div>
 <ol class="fact-list"><li>Attach a saline lock directly to a <strong>14G or 16G</strong> primary catheter.</li> <li>Cover the lock with Tegaderm before threading a second <strong>14G or 16G</strong> through its port.</li></ol>
 <p>Attach the extension, flush and check blood return. Secure the outer set and connect tubing last.</p>
+<div data-phase="confirmation"></div>
+<p>Watch the bag volume to confirm flow.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd><ul class="fact-list">
 <li>If the outer set pulls free, the primary catheter, lock and dressing stay in place.</li>
 <li>Remove the outer catheter first when taking the line apart.</li>
 </ul></dd>
-</dl></article>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
+<li><a href="#item-line-tension">Line tension</a></li></ul>
+</details>
+</article>
 <article class="item-entry"><div class="item-line"><h3 id="item-line-tension">Line tension</h3></div>
 <p>Move the bag with the casualty.</p>
 <ul class="fact-list"><li>Movement slows in the last 30% of the line's reach (about 3 m total).</li> <li>Bring the bag closer when the warning appears.</li></ul>

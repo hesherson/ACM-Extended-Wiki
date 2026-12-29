@@ -122,6 +122,7 @@ def library(current, pages, outlines):
         opened = ' open' if current in items else ''
         groups.append(f'<details class="nav-topic"{opened}>'
                       f'<summary><span class="topic-label">{escape(name)}</span></summary><div>' +
+                      ('<a class="practice-entry" href="index.html#practice">Practice</a>' if name == 'Training' else '') +
                       ''.join(map(link, items)) + '</div></details>')
     # Extra links for this shortcut must not displace the topic tree.
     hidden = '' if current == 'troubleshooting' else ' hidden'

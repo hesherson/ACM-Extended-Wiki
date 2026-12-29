@@ -1,5 +1,6 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>SKED &amp; Talon II</h1><p class="lede">Load a casualty, lift together and choose a destination.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><h2 id="load-casualty">Litters</h2></div>
+<div data-phase="equipment"></div>
 <p>Open <b>ACE self interaction &gt; ACME Functions &gt; Litters and Transport</b>.</p>
 <article class="item-entry" data-gear="ACME_SKED_Item"><div class="item-line"><h3 id="item-sked">SKED Rescue Stretcher</h3>
 <div class="item-actions" data-no-glossary><b>Lay Out SKED</b><b>Load Casualty</b></div></div>
@@ -16,13 +17,18 @@
 <dt>Limit</dt><dd>Unfolds into a rigid litter for one casualty.</dd>
 </dl></article>
 <!-- photos: litters talon -->
-<ul class="fact-list">
-<li>By default, awake casualties must lie down before loading.</li>
-<li>Keep the casualty within 3.5m of both you and the litter.</li>
-<li>Check the nearest casualty’s name on <span class="game-action" data-no-glossary>Load Casualty</span>. Selecting it loads them immediately.</li>
-<li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary>Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li>
-</ul>
+<div data-phase="requirements"></div>
+<ul class="fact-list"><li>By default, awake casualties must lie down before loading.</li>
+<li>Keep the casualty within 3.5m of both you and the litter.</li></ul>
+<div data-phase="procedure"></div>
+<ol class="fact-list"><li>Check the nearest casualty’s name on <span class="game-action" data-no-glossary>Load Casualty</span>. Selecting it loads them immediately.</li>
+<li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary>Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li></ol>
+<div data-phase="confirmation"></div>
 <!-- photos: load sked -->
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<p>Keep the casualty within 3.5m of both you and the litter.</p>
+<p><a href="#team-lift">Tow, lift and set down</a></p>
+</details>
 <div data-equipment="ACME_SKEDCarryBag" data-actions="Sling SKED Over Shoulder|Stow SKED in Inventory"></div>
 <p>Carries a packed SKED over the shoulder so your backpack stays free.</p>
 <div data-equipment="ACME_TalonCarryBag" data-actions="Pack into Carry Bag|Unpack Talon II from Carry Bag"></div>
@@ -79,20 +85,24 @@
 <section class="sec"><div class="sec-head"><h2 id="carrier">Wheeled transport</h2></div>
 <article class="item-entry" data-gear="ACME_WheeledLitterCarrier"><div class="item-line"><h3 id="item-carrier">NAR Wheeled Litter Carrier</h3>
 <div class="item-actions" data-no-glossary><b>Mount Talon on Carrier</b><b>Wheel Carrier</b><b>Park and Brake</b></div></div>
+<div data-phase="requirements"></div>
+<p>Place the deployed Talon II within 2.5m of the parked, empty carrier.</p>
+<div data-phase="procedure"></div>
+<ol class="fact-list"><li>At the head handles, select <span class="game-action" data-no-glossary>Wheel Carrier</span>.</li>
+<li>At the head handles, select <span class="game-action" data-no-glossary>Park and Brake</span>.</li>
+<li>At the center of the carrier, select <span class="game-action" data-no-glossary>Release Clamps and Lift Talon</span>.</li></ol>
+<div data-phase="confirmation"></div>
+<!-- photos: carrier clamps -->
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd><ul class="fact-list">
 <li>Rolls a loaded litter so one player can move the casualty.</li>
 <li>Medics stand to treat a casualty on the carrier.</li>
 </ul></dd>
-<dt>Limit</dt><dd>Place the deployed Talon II within 2.5m of the parked, empty carrier.</dd>
 </dl>
-<ol class="fact-list">
-<li>At the head handles, select <span class="game-action" data-no-glossary>Wheel Carrier</span>.</li>
-<li><b>Park to Access Litter</b> means someone is wheeling the carrier.</li>
-<li>At the head handles, select <span class="game-action" data-no-glossary>Park and Brake</span>.</li>
-<li>At the center of the carrier, select <span class="game-action" data-no-glossary>Release Clamps and Lift Talon</span>.</li>
-</ol></article>
-<!-- photos: carrier clamps -->
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<p><b>Park to Access Litter</b> means someone is wheeling the carrier.</p>
+</details>
+</article>
 <article class="item-entry" data-gear="ACME_Talon_IVPole"><div class="item-line"><h3 id="item-iv-pole">NAR adjustable IV pole</h3>
 <div class="item-actions" data-no-glossary><b>Attach IV Pole</b><b>Adjust IV Pole Height</b></div></div>
 <dl class="procedure-facts">
@@ -121,10 +131,20 @@
 <p><a href="warming.html#hypothermia-amp-active-rewarming-hpmk">Warm with the HPMK-I</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="vehicle">Choose a seat, cot or cabin floor</h2></div>
+<div data-phase="requirements"></div>
+<p>Use an occupied litter or field cot.</p>
+<div data-phase="procedure"></div>
 <ol><li>Choose <span class="game-action" data-no-glossary>Load into Vehicle or Move to Litter</span> on the occupied litter. On a field cot, use the casualty’s menu.</li>
 <li>Aim to preview the destination, then scroll between seats and the cabin floor or aim at a cot or empty litter.<ul class="fact-list"><li>Confirm the destination.</li> <li>A message explains unavailable choices.</li></ul></li>
 <li>Choose <span class="game-action" data-no-glossary>Unload Litter</span>, then select by name and triage. <b>All</b> includes seated casualties.</li></ol>
-<ul class="fact-list"><li>Cabin floor loading requires a configured vehicle, by default the H60 family.</li> <li>Otherwise use a seat and stow the litter.</li> <li>See <a href="settings.html#transport-options">vehicle and transport options</a>.</li></ul>
+<div data-phase="confirmation"></div>
+<p>Check the casualty’s name and destination.</p>
+<!-- photos: sked -->
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list"><li>Cabin floor loading requires a configured vehicle, by default the H60 family.</li>
+<li>Otherwise use a seat and stow the litter.</li>
+<li>See <a href="settings.html#transport-options">vehicle and transport options</a>.</li></ul>
+</details>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="evacuate">Hoist and evacuate</h2></div>
 <ul class="fact-list"><li>Choose <span class="game-action" data-no-glossary>Stage Lift Slings</span> on the SKED.</li> <li>Within 3 m, select <b>Hoist Slings</b> &gt; <span class="game-action" data-no-glossary>Clip to Rescue Hoist</span>.</li> <li>With a free helicopter seat, the crew can seat the casualty and stow the sled.</li> <li>Otherwise it stays at the door until landing.</li> <li>Check the crew message.</li></ul>

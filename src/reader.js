@@ -61,6 +61,7 @@ function startReader(mountGuide, startShell) {
   const pages = new Set([...side.querySelectorAll('.shortcuts a,.guide-row a')].map(a=>a.getAttribute('href')));
   const data = document.getElementById('guide-data');
   let file = location.pathname.slice(base.pathname.length) || 'index.html';
+  const tools = readerTools({side,library,pages,fileOf});
   const place = readingPlace({side,library,pages,fileOf});
   let view, pending = 0;
   const footer = document.querySelector('main > footer');
@@ -94,8 +95,11 @@ function startReader(mountGuide, startShell) {
   function mount(initial, fromHistory, virtual = false) {
     view = guideLifetime(file,initial,fromHistory);
     view.virtual = virtual;
+    view.tools = tools;
+    view.previous = tools.takePrevious();
     view.resuming = initial && !!place.resume;
     mountGuide(view);
+    tools.mount(view);
     if (!initial || view.virtual) WikiLanguage.mount(window.WikiGuides[file].title);
     view.finish();
   }
@@ -134,6 +138,7 @@ function startReader(mountGuide, startShell) {
     const y = fromHistory ? history.state?.guideY : undefined;
     const focus = document.activeElement;
     const keepFocus = side.contains(focus) && !side.inert;
+    tools.remember();
     view.dispose();
     // A history entry with a saved sidebar query will reopen the drawer
     // after the new article is attached. Do not dismiss the incoming search.
@@ -208,6 +213,7 @@ function startReader(mountGuide, startShell) {
         const fallback = new URL(place.file,base);
         fallback.hash = place.boot.hash;
         if (place.boot.searchParams.has('learn')) fallback.searchParams.set('learn','1');
+        if (place.boot.searchParams.has('practice')) fallback.searchParams.set('practice','1');
         location.replace(fallback);
         return;
       }

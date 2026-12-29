@@ -21,7 +21,7 @@ queries.push(
   {query:'fentanly', href:'medications.html#d-fentanyl'},
   {query:'CPR stamina drain per minute', href:'settings.html#opt-cpr-stamina-rate'},
   {query:'CPR endurance', href:'settings.html#opt-cpr-endurance'},
-  {query:'circuit disconnect', href:'troubleshooting.html#ventway-alarms'},
+  {query:'circuit disconnect', href:'troubleshooting.html#vent-circuit-disconnect'},
   {query:'TQ', href:'bleeding.html#hemorrhage-classes'}
 );
 const needle = 'What keybind do I press to release the IV from the catheter?';

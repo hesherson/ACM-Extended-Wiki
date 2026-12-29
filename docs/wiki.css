@@ -5035,6 +5035,293 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
   }
 }
 
+/* Reading controls use the guide type, colors and branch spacing. */
+.reader-return,.reader-save,.saved-topics {display:none}
+@media screen {
+  .main .reader-save,.saved-row button {
+    display:inline-grid;place-items:center;padding:0;border:0;cursor:pointer;
+    background:transparent;color:var(--muted);font-size:1rem;line-height:1;
+    min-height:2.2rem;min-width:2.2rem;flex:none
+  }
+  .main .sec-head>.reader-save {margin-block:-.42rem;margin-inline-start:auto;align-self:flex-start}
+  .main .reader-save:is([aria-pressed=true],:hover,:focus-visible),.saved-row button:hover {color:var(--accent)}
+  .main .reader-save[aria-pressed=true] svg {fill:currentColor}
+  .main .med-identity .dn>.reader-save {vertical-align:middle;margin-block:-.32rem;margin-inline-start:.18rem}
+  /* The transparent selector covers the card header. Keep saving a separate target. */
+  .main.comparing .med-identity .dn>.reader-save {
+    position:absolute;inset-inline-end:0;bottom:0;z-index:2;margin:0;width:44px;height:44px
+  }
+  .main.comparing .med-identity :is(.med-supply,.med-art-note) {padding-inline-end:36px}
+  .main .item-links>.reader-save {margin-inline-start:auto;padding:0;background:none;color:var(--link-ink)}
+  .side .nav.library .practice-entry {display:block;padding-inline-start:2rem;min-height:44px}
+  .side .saved-topics:not([hidden]) {display:block;padding:0;background:none;margin:0 0 .3rem;border:0}
+  .side .library .saved-topics>summary {
+    display:flex;align-items:center;gap:.8rem;padding:.68rem .6rem;
+    font:600 1rem/1.35 Roboto,sans-serif;color:var(--heading);cursor:pointer;list-style:none
+  }
+  .side .library .saved-topics>summary::after {display:none}
+  .side .library .saved-topics>summary::before {
+    content:"";display:block;width:0;height:0;flex:none;
+    border-left:.4rem solid var(--muted);border-block:.34rem solid transparent
+  }
+  .side .library .saved-topics[open]>summary::before {transform:rotate(90deg);border-left-color:var(--accent)}
+  .side .library .saved-topics[open]>summary {color:var(--link-ink)}
+  .saved-topics small {margin-inline-start:auto;color:var(--muted);font:600 .92rem var(--label-face)}
+  .saved-topics summary::-webkit-details-marker {display:none}
+  .saved-row {display:grid;grid-template-columns:auto 1fr auto;align-items:center;border-inline-start:1px solid var(--rule-2)}
+  .saved-rows {margin:0 0 .42rem .75rem}
+  .saved-row:is(:hover,:focus-within,.moving) {background:var(--active-bg)}
+  .saved-row .saved-grip {cursor:grab;touch-action:none;user-select:none;stroke-linecap:round}
+  .saved-grip:disabled {opacity:.32;cursor:auto}
+  .moving .saved-grip {cursor:grabbing;color:var(--accent)}
+  .side .nav.library .saved-row a {padding:.45rem 0;text-decoration:none;line-height:1.38;overflow-wrap:anywhere}
+  .saved-row button {min-width:1.85rem}
+  .reader-return:not([hidden]) {
+    display:flex;position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:44;
+    left:50%;transform:translateX(-50%);gap:.7rem;align-items:center;max-width:min(88vw,28rem);
+    min-height:44px;padding:.6rem 1rem;border:1px solid var(--control-edge);background:var(--raised-bg);
+    color:var(--heading);font:600 1rem/1.3 var(--label-face);cursor:pointer;
+    box-shadow:0 .35rem 1.5rem rgba(var(--scrim-rgb),.55)
+  }
+  .reader-return svg {flex:none;color:var(--accent)}
+  .reader-return span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.zone-view .reader-return,body:has(.swipe-stage,.side.open,dialog[open]) .reader-return {display:none}
+  .shell .guide-rail .sb-list a[data-a].started::before {
+    display:block;content:"";top:var(--branch-y,50%);bottom:auto;height:.63rem;width:.63rem;
+    border:1px solid var(--accent);background:linear-gradient(to top,var(--accent) 50%,var(--page-bg) 50%);
+    transform:translate(-50%,-50%);z-index:1
+  }
+  .swipe-stage .swipe-neighbor::before {
+    content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--accent);
+    opacity:0;transition:opacity .11s ease
+  }
+  .swipe-stage[data-enter=left] .swipe-neighbor::before {left:auto;right:0}
+  .swipe-stage.armed .swipe-neighbor::before {opacity:.82}
+  .main.page-index .question-box .tb-res a[href]:has(.answer) {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.24rem 1rem;align-items:baseline;
+    background:var(--active-bg);text-align:start
+  }
+  .question-box a:has(.answer) .tb-p {grid-area:1/2;max-width:12rem}
+  .tb-res a:has(.answer) .tb-h {color:var(--link-ink);font:700 1.18rem/1.22 var(--title-face)}
+  .question-box .answer {grid-column:1/-1}
+  .tb-res .answer {display:block;margin-top:.4rem;font:450 1rem/1.42 Roboto,sans-serif;color:var(--text);text-wrap:pretty}
+  .tb-res a:has(.answer) {background:var(--active-bg);box-shadow:inset 2px 0 var(--accent)}
+}
+@media screen and (max-width:580px) {
+  .main.page-index .question-box .tb-res a[href]:has(.answer) {grid-template-columns:1fr}
+  .question-box a:has(.answer) .tb-p {grid-area:auto;max-width:none}
+}
+@media screen and (pointer:coarse) {
+  .main .reader-save,.saved-row button {min-width:44px;min-height:44px}
+  .main .sec-head>.reader-save {margin-block:-.55rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .reader-save svg,.saved-topics summary::before {transition:transform .18s,color .18s}
+  .reader-save:hover svg {transform:translateY(-2px)}
+  .reader-return {animation:return-in .16s ease-out}
+  @keyframes return-in {from {opacity:0} to {opacity:1}}
+}
+
+/* Procedure labels use the same type and left edge as the other facts. */
+.main .sec .skill-phase,
+.main .sec .skill-help > summary {
+  color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);
+  letter-spacing:.006em;overflow-wrap:anywhere;text-wrap:balance;
+}
+.main .sec .skill-phase {margin:1.22rem 0 .48rem;break-after:avoid}
+.main .sec .skill-phase:first-child {margin-block-start:0}
+.main .sec .skill-phase + :is(p,.procedure-facts,ol,ul,.item-line,.gear-set,.procedure-pair) {margin-block-start:0}
+.main .sec .skill-help {
+  margin-block:1.12rem .25rem;background:none;border:0;padding:0;
+  max-inline-size:74ch;min-inline-size:0;break-inside:avoid;
+}
+.main .sec .skill-help > summary {
+  display:flex;align-items:center;gap:.65rem;cursor:pointer;list-style:none;
+  min-height:44px;padding:.5rem .72rem;background:var(--panel-bg);
+}
+.main .sec .skill-help > summary:is(:focus-visible,:hover) {color:var(--heading);background:var(--raised-bg)}
+.main .sec .skill-help > :not(summary) {margin:.76rem 0 .4rem;padding-inline-start:var(--info-inset)}
+.main .sec .skill-help > :is(ul,ol) {margin-inline-start:var(--info-inset)}
+.main .sec .skill-help > .procedure-facts {margin-block:1rem}
+/* Keep instructions aligned even when an item has a larger inventory icon. */
+.main .sec .info-body:has(> .skill-phase) > .skill-phase ~ :is(p,ol,ul,dl) {
+  margin-inline-start:clamp(.65rem,1.25vw,1.35rem)
+}
+.main .sec .info-body:has(> .skill-phase) > .skill-phase ~ .procedure-pair {
+  margin-inline-start:clamp(.65rem,1.25vw,1.35rem)
+}
+.main .sec .skill-help > :is(p,dl):last-child {margin-block-end:0}
+.main .sec .skill-phase[data-phase=confirmation] {color:var(--heading)}
+@media print {
+  .main .sec .skill-phase,.main .sec .skill-help > summary {color:inherit}
+  .main .sec .skill-help > summary {min-height:0;padding:0}
+}
+
+/* A placement menu sits beside the instructions when both fit. */
+@media screen {
+  .skill-steps {display:flow-root}
+  .main .sec .skill-steps>.menu-close {
+    width:min(100%,19rem);margin:1rem 0 .65rem
+  }
+  .main .sec .skill-steps :is(p,ol) {margin-inline-start:clamp(.65rem,1.25vw,1.35rem)}
+}
+@media screen and (min-width:980px) {
+  .main .sec .skill-steps>.menu-close {
+    float:inline-end;width:min(32%,16rem);margin:1.15rem 0 .5rem 1.3rem
+  }
+}
+
+/* Alarm messages keep the device colors. Explanations follow the reader's theme. */
+.page-troubleshooting .fault-group {margin-block:1.2rem;max-width:var(--reading-width)}
+.page-troubleshooting .fault {min-width:0;padding:0;margin:0;background:none;border:0}
+.page-troubleshooting .fault>summary {
+  display:grid;grid-template-columns:1rem minmax(0,1fr) auto;align-items:center;
+  gap:.65rem;min-height:46px;padding:.6rem .75rem;cursor:pointer;color:var(--heading);
+}
+.page-troubleshooting .fault:nth-child(odd)>summary {background:var(--panel-bg)}
+.page-troubleshooting .fault:is([open],:hover)>summary {background:var(--active-bg);color:var(--link-ink)}
+.page-troubleshooting .fault>summary h3 {
+  margin:0;padding:0;border:0;text-transform:none;letter-spacing:normal;
+  font:700 1.1rem/1.25 "Roboto Condensed",sans-serif;color:inherit;text-wrap:balance;
+}
+.page-troubleshooting .fault>summary bdi {font:700 1rem/1 "Roboto Condensed",sans-serif;color:var(--accent)}
+.page-troubleshooting .fault-grid {
+  display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:start;
+  gap:1.4rem;margin-block:.95rem 1.7rem;max-width:var(--reading-width);
+}
+.page-troubleshooting .fault-grid>.game-shot {margin:0;width:100%}
+.page-troubleshooting .fault-grid .fault-copy {min-width:0}
+.page-troubleshooting .fault-grid .fault-copy>ul.fact-list,
+.page-troubleshooting .fault-grid .fault-copy>ol.fact-list {margin-block:0}
+.page-troubleshooting .fault-result {padding-inline-start:.8rem;border-inline-start:2px solid var(--accent);margin-top:1rem}
+.page-troubleshooting .fault-copy .item-actions {margin:0 0 .65rem}
+.page-troubleshooting #iv-leak+dd>.game-shot {margin-block:0 1rem}
+/* B456 fn_ventAlarmWindow. Isolate the alert area at its native proportions.
+   Retain the solid phase of the alarm to avoid repeated flashes. */
+.page-troubleshooting .fault-vent {container-type:inline-size;width:100%;max-width:18rem}
+.fault-vent .fault-screen {
+  position:relative;display:block;aspect-ratio:1.76;background:#fff;color:#0d0d0d;
+  font:400 6.8cqw/1.1 "Roboto Condensed",sans-serif;direction:ltr;user-select:text;
+}
+.fault-vent .fault-screen>span {position:absolute;top:1%;left:2.66%;color:inherit;font:inherit}
+.fault-vent .fault-screen>div {
+  position:absolute;inset:14.89% 2.66% auto;height:65.96%;display:grid;place-items:center;
+  background:#edc71a;color:#0d0d0d;text-align:center;font:700 9.25cqw/1.12 "Roboto Condensed",sans-serif;
+}
+.fault-vent[data-tier=ALARM] .fault-screen>div {background:#db1414;color:#fff}
+.fault-vent .fault-screen>i {
+  position:absolute;top:85.39%;left:43%;height:13.48%;width:15.4%;
+  display:grid;place-items:center;background:#00fcfd;
+}
+.fault-vent .fault-screen>i img {margin:0;position:absolute;height:82%;width:auto}
+@media screen and (max-width:1023px), screen and (min-width:1200px) and (max-width:1310px) {
+  .page-troubleshooting .fault-grid {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .page-troubleshooting .fault-vent {max-width:14rem}
+}
+@media print {
+  .page-troubleshooting details.fault {break-inside:avoid}
+  .page-troubleshooting details.fault::details-content {content-visibility:visible;block-size:auto;overflow:visible}
+  .fault-screen {print-color-adjust:exact}
+}
+
+/* One optional exercise within its existing topic. */
+.skill-practice,#practice {display:none}
+@media screen {
+  .main #practice {
+    display:block;margin-block:1.8rem 0;
+    scroll-margin-block-start:calc(var(--bar) + 1.5rem);
+  }
+  .main #practice .practice-heading {
+    color:var(--heading);font:800 1.35rem/1.2 var(--title-face);text-transform:uppercase;margin:0;
+  }
+  .main #practice .practice-links {
+    display:grid;gap:0;list-style:none;padding:0;margin:.55rem 0 0;
+    grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));
+  }
+  .main #practice .practice-links li {padding:0;margin:0}
+  .main #practice .practice-links a {
+    display:flex;align-items:center;gap:.6rem;min-height:44px;
+    text-decoration:none;color:var(--text);padding:.4rem .75rem;
+    font-weight:600;line-height:1.3;
+  }
+  .main #practice .practice-links a::before {
+    content:"";border-block:.3rem solid transparent;border-inline-start:.38rem solid var(--accent);
+  }
+  .main #practice .practice-links a:is(:hover,:focus-visible) {background:var(--active-bg);color:var(--heading)}
+  .main .skill-practice {
+    display:block;min-width:0;padding-block:.1rem;margin-block:0 1rem;
+    color:var(--text);background:var(--panel-bg);
+  }
+  .main .tp-guide .skill-practice {margin:0;background:var(--page-bg)}
+  .main .skill-practice [hidden] {display:none!important}
+  .practice-bar,.practice-options {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .practice-bar {padding-inline:.25rem;justify-content:space-between;gap:0}
+  .main .skill-practice button {
+    display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    background:var(--raised-bg);color:var(--heading);cursor:pointer;
+    min-height:44px;min-width:44px;max-width:100%;padding:.5rem .8rem;
+    border:1px solid var(--rule-2);font:600 1rem/1.2 var(--label-face);
+    white-space:normal;overflow-wrap:anywhere;
+  }
+  .main .skill-practice .practice-bar button {border:0;color:var(--link-ink);background:none}
+  .main .skill-practice button.practice-toggle {
+    flex:1 1 9rem;justify-content:flex-start;gap:.7rem;text-align:start;
+    font:700 1.09rem/1.2 var(--title-face);color:var(--heading);
+  }
+  .practice-toggle::before {
+    content:"";flex:none;border-block:.36rem solid transparent;
+    border-inline-start:.45rem solid var(--muted);
+  }
+  .practice-toggle[aria-expanded=true]::before {transform:rotate(90deg);border-inline-start-color:var(--accent)}
+  .main .skill-practice button:is(:hover,:focus-visible):not(:disabled) {
+    color:var(--link-ink);background:var(--active-bg);border-color:var(--accent);
+  }
+  .main .skill-practice button:disabled {cursor:default;opacity:.56}
+  .main .skill-practice button[data-result=correct] {
+    background:var(--active-bg);border-color:var(--accent);color:var(--link-ink);opacity:1;
+  }
+  .practice-task {padding:0 1rem .95rem;display:grid;gap:.85rem}
+  .practice-copy {
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem .7rem;
+    align-items:baseline;border-inline-start:2px solid var(--accent);padding-inline-start:.8rem;
+  }
+  .practice-count,.practice-percent {font:700 1rem/1.3 var(--label-face);color:var(--accent);white-space:nowrap}
+  .practice-prompt {font:600 1.04rem/1.35 Roboto,sans-serif;color:var(--heading)}
+  .practice-feedback {grid-column:2;font-size:.96rem;line-height:1.44}
+  .practice-feedback[data-result=correct] {color:var(--link-ink)}
+  .practice-feedback .practice-retry {font:700 1rem/1.3 var(--label-face);margin-inline-end:.35rem}
+  .practice-feedback[data-result=correct]::before {
+    content:"";display:inline-block;inline-size:.66rem;block-size:.33rem;vertical-align:.22rem;
+    border-bottom:2px solid;border-left:2px solid;transform:rotate(-45deg);margin-inline-end:.5rem
+  }
+  .main .skill-practice .practice-band {display:block;width:2rem;height:2rem;object-fit:contain}
+  .main .practice-options button:has(.practice-band) {padding-block:.24rem;flex-wrap:wrap}
+  .main .practice-task .practice-next {justify-self:start}
+  .main .practice-ecg {--ecg-green:#00ff00;background:#030905}
+  .main .practice-ecg .rhythm-ecg {width:100%;height:auto;display:block}
+  .practice-ecg path {fill:none;stroke:#16311e;stroke-width:.6}
+  .practice-ecg .rhythm-grid-major {stroke:#234a2e}
+  .practice-ecg .rhythm-trace {fill:none;stroke:var(--ecg-green);stroke-width:1.6;vector-effect:non-scaling-stroke}
+  .practice-iv {
+    display:grid;grid-template-columns:minmax(30%,1fr) minmax(min-content,1.4fr);gap:1rem;align-items:center;
+  }
+  .practice-iv .practice-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:19rem}
+  .practice-percent {grid-column:1/-1;text-align:center;font-size:1.3rem}
+  .main .practice-iv-art {display:grid;place-items:center;background:var(--page-bg);padding:.55rem;user-select:none}
+  .main .practice-iv-art img {display:block;width:100%;height:clamp(12rem,29vh,18rem);object-fit:contain}
+  @media (max-width:550px) {
+    .practice-task {padding-inline:.65rem}
+    .practice-iv {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:.65rem}
+    .practice-iv .practice-options {grid-template-columns:1fr}
+    .main .practice-iv-art img {height:15.5rem}
+    .practice-copy {gap:.25rem .55rem;padding-inline-start:.55rem}
+    .practice-feedback {grid-column:1/-1}
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .practice-toggle::before {transition:transform .18s ease}
+}
+
 /* The front view always faces the reader, including in Arabic. */
 .tz-guide {container-type:inline-size;color:var(--text)}
 #experimental-zone .tz-guide .tz-intro {max-width:78ch;margin:0 0 1.35rem;text-wrap:pretty}

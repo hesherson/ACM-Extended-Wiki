@@ -96,6 +96,9 @@ try {
         }), file + ': check the Barlow Extra Bold title and offline body font');
         for (const photo of await page.locator('a.shot-view').all()) {
           await revealSection(photo);
+          // Procedure fixes keep their own photos inside the folded help.
+          const help = photo.locator('xpath=ancestor::details[not(@open)]/summary');
+          if (await help.count()) await help.first().click();
           await photo.click();
           const size = await page.locator('.photo-dialog[open] img').evaluate(async img => {
             await img.decode();

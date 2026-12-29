@@ -24,6 +24,16 @@ A player should be able to recognize an item, find its control and understand th
 * Keep at least two complete shortcuts visible on a 390 × 844 phone. Show the search button in the phone header when the main search field scrolls away. Keep Start here in learning order, with the matching game image and a direct link to each skill. Show the next lesson only to readers following this path.
 * Place the matching screenshot beside the steps it illustrates or directly after them at narrow widths. Keep text alternatives for small controls at least 44px tall. Balance short captions.
 
+## Read, return and practice
+
+* A precise search should answer the question in one or two lines and open the exact step. Match the symptom and the equipment together. Keep broad searches, settings, comparisons and item lookups available. Test translated prompts against their intended destinations.
+* Use Equipment, Requirements, Procedure and Confirmation in that order for complex procedures. Omit Equipment when the player needs no item. Use the shared phase markers and name the observable result. Keep fixes in a closed Troubleshooting disclosure beside the procedure. Keep simple facts short.
+* For a device fault, show the exact message or reading and a close view of the affected control. State what the player can check, what to change and how to confirm recovery. Keep each alarm independently searchable. Identify display illustrations separately from captures and preserve the game lettering.
+* Keep Practice optional within the guide. Give one task at a time on the existing device, trace or procedure images. Let players retry, restart or leave. Keep training examples separate from normal startup. Use the same compact list on Home and one link under Training.
+* Let players save a topic, medication or item from its heading or action area. Keep Saved out of the sidebar until it has entries. Preserve their order in this browser and support dragging and keyboard reordering. Use translated names and stable destinations.
+* Keep partial progress distinct from a completed check. Update the position within the active topic as the reader scrolls. During a swipe, mark the commit threshold subtly and leave progress unchanged if the swipe returns.
+* Previous should restore the same paragraph and open details for the current window size and language. Offer a short return link after following a reference. Keep browser history working and respect explicit links, including direct links to a step inside a disclosure.
+
 ## Build for scanning
 
 * Use Barlow Extra Bold for titles, Roboto for body text and Roboto Condensed for labels and controls. Let the shared styles handle title capitalization.

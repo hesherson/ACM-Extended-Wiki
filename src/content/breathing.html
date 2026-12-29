@@ -23,15 +23,17 @@
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="positive-pressure-amp-venous-return"></span><h2 id="positive-pressure-and-circulation">BVM and oxygen masks</h2></div>
 <article class="item-entry" data-gear="ACME_PocketBVM ACME_PocketBVM_Stored ACME_BVM"><div class="item-line"><h3 id="bvm">Pocket BVM or Bag-Valve-Mask</h3>
 <div class="item-actions" data-no-glossary><b>Use BVM</b><b>Use BVM with Oxygen</b><b>Use BVM with Oxygen (Portable)</b><b>Use BVM with Oxygen (Vehicle)</b></div></div>
+<div data-phase="requirements"></div>
+<ul class="fact-list">
+<li>An awake casualty must be lying down.</li>
+<li>Release any head tilt and wait for other airway procedures to finish.</li>
+<li>If a Ventway is attached, select the head, open <b>Advanced Treatments</b> and choose <span class="game-action" data-no-glossary>Disconnect Ventilator</span> before bagging.</li>
+</ul>
+<div data-phase="procedure"></div>
 <p>Select the head and choose <b>Airway / Breathing &gt; Breathing</b>.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>You can bag through an i-gel, endotracheal tube or surgical airway.</dd>
 <dt>Disadvantage</dt><dd>Positive pressure can <a href="oxygen.html#positive-pressure-and-preload">reduce oxygen delivery</a> when blood volume is low.</dd>
-<dt>Limit</dt><dd><ul class="fact-list">
-<li>An awake casualty must be lying down.</li>
-<li>Release any head tilt and wait for other airway procedures to finish.</li>
-<li>If a Ventway is attached, select the head, open <b>Advanced Treatments</b> and choose <span class="game-action" data-no-glossary>Disconnect Ventilator</span> before bagging.</li>
-</ul></dd>
 <dt>Oxygen</dt><dd><ul class="fact-list">
 <li>At a medical facility, choose <span class="game-action" data-no-glossary>Use BVM with Oxygen</span>.</li>
 <li>Choose <b>Portable</b> for your cylinder or <b>Vehicle</b> for a medical vehicle.</li>
@@ -42,13 +44,18 @@
 <article class="item-entry"><div class="item-line"><h3 id="bvm-controls">Breath controls</h3></div>
 <p>Wait for the mask to reach the casualty’s face. A stored Pocket BVM takes 6 seconds to assemble.</p>
 <div class="breath-inputs"><dl>
-<dt>LMB</dt><dd><ul class="fact-list"><li>Give each breath manually with one click.</li> <li>The BVM ignores clicks for 2 seconds after each squeeze.</li> <li>Compare the breathing rate and chest rise with the casualty’s <a href="#capnography-explorer">EtCO₂</a>.</li></ul></dd>
+<dt>LMB</dt><dd><ul class="fact-list"><li>Give each breath manually with one click.</li>
+<li>The BVM ignores clicks for 2 seconds after each squeeze.</li></ul></dd>
 <dt>RMB</dt><dd>Stop bagging before another airway procedure or it will fail.</dd>
 <dt>MMB</dt><dd>Switch between BVM and CPR when prompted. To return to the BVM, press RMB to pause compressions first.</dd>
 </dl><!-- photos: bag-controls --></div>
+<div data-phase="confirmation"></div>
+<ul class="fact-list"><li>Compare the breathing rate and chest rise with the casualty’s <a href="#capnography-explorer">EtCO₂</a>.</li>
+<li>Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support.</li></ul>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <ul class="fact-list"><li>If the bag feels hard and the chest does not rise, press RMB to stop.</li> <li>Select the head &gt; <b>Airway / Breathing &gt; Airway</b> &gt; <span class="game-action" data-no-glossary>Check Airway</span>.</li></ul>
+</details>
 <div data-extra-stats><ul class="fact-list"><li>The displayed bagging rate is three times the number of accepted breaths in the last 20 seconds.</li> <li>After 10 seconds without a breath, the game stops counting the BVM as active ventilation.</li></ul></div>
-<p>Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support.</p>
 </article>
 
 <ul class="fact-list"><li>Enable <b>ACME: Interface &gt; Accessibility &gt; BVM ventilation visual cue</b> to mark each squeeze with a blue circle.</li> <li><b>ACME: Systems &gt; General &gt; Bag beside a moving litter</b> allows bagging while walking beside the head.</li></ul>
@@ -87,15 +94,22 @@
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="capnography-etco2-amp-waveform"></span><span id="capnography" class="legacy-anchor" aria-hidden="true"></span><h2 id="capnography-explorer">Capnography</h2></div>
 <article class="item-entry" data-gear="ACME_EMMA"><div class="item-line"><h3>EMMA Capnograph</h3>
 <div class="item-actions" data-no-glossary><b>Attach EMMA to My BVM</b><b>Attach EMMA to i-gel</b><b>Attach EMMA to ETT</b></div></div>
+<div data-phase="requirements"></div>
+<p>Stay within 5 m of the casualty to see the airway display.</p>
+<div data-phase="procedure"></div>
 <ol class="fact-list"><li>Select the head and open <b>Airway / Breathing</b>.</li> <li>Choose the BVM action for your own bag or select the airway device already in the casualty.</li> <li>If <b>Capnography</b> appears, expand it to see the available connections.</li></ol>
+<!-- photos: emma-igel emma-ett -->
+<div data-phase="confirmation"></div>
+<p>Measures exhaled CO₂ and breathing rate at the airway.</p>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>Measures exhaled CO₂ and breathing rate at the airway.</dd>
 <dt>Disadvantage</dt><dd><ul class="fact-list">
 <li>EMMA averages EtCO₂ over the last eight breaths.</li>
 <li>Respiratory rate updates with each breath, so the two values can change at different times.</li>
 </ul></dd>
-<dt>Limit</dt><dd>Stay within 5 m of the casualty to see the airway display.</dd>
 </dl>
+<p><a href="troubleshooting.html#no-chest-rise">Chest fails to rise after intubation</a></p>
+</details>
 </article>
 <figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/emma.webp" class="shot-view" aria-label="Enlarge screenshot. EMMA display alongside an endotracheal tube."><img src="img/game/emma.webp" width="1920" height="1080" alt="EMMA display alongside an endotracheal tube." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>

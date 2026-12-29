@@ -1,0 +1,48 @@
+/* Procedure labels use the same type and left edge as the other facts. */
+.main .sec .skill-phase,
+.main .sec .skill-help > summary {
+  color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);
+  letter-spacing:.006em;overflow-wrap:anywhere;text-wrap:balance;
+}
+.main .sec .skill-phase {margin:1.22rem 0 .48rem;break-after:avoid}
+.main .sec .skill-phase:first-child {margin-block-start:0}
+.main .sec .skill-phase + :is(p,.procedure-facts,ol,ul,.item-line,.gear-set,.procedure-pair) {margin-block-start:0}
+.main .sec .skill-help {
+  margin-block:1.12rem .25rem;background:none;border:0;padding:0;
+  max-inline-size:74ch;min-inline-size:0;break-inside:avoid;
+}
+.main .sec .skill-help > summary {
+  display:flex;align-items:center;gap:.65rem;cursor:pointer;list-style:none;
+  min-height:44px;padding:.5rem .72rem;background:var(--panel-bg);
+}
+.main .sec .skill-help > summary:is(:focus-visible,:hover) {color:var(--heading);background:var(--raised-bg)}
+.main .sec .skill-help > :not(summary) {margin:.76rem 0 .4rem;padding-inline-start:var(--info-inset)}
+.main .sec .skill-help > :is(ul,ol) {margin-inline-start:var(--info-inset)}
+.main .sec .skill-help > .procedure-facts {margin-block:1rem}
+/* Keep instructions aligned even when an item has a larger inventory icon. */
+.main .sec .info-body:has(> .skill-phase) > .skill-phase ~ :is(p,ol,ul,dl) {
+  margin-inline-start:clamp(.65rem,1.25vw,1.35rem)
+}
+.main .sec .info-body:has(> .skill-phase) > .skill-phase ~ .procedure-pair {
+  margin-inline-start:clamp(.65rem,1.25vw,1.35rem)
+}
+.main .sec .skill-help > :is(p,dl):last-child {margin-block-end:0}
+.main .sec .skill-phase[data-phase=confirmation] {color:var(--heading)}
+@media print {
+  .main .sec .skill-phase,.main .sec .skill-help > summary {color:inherit}
+  .main .sec .skill-help > summary {min-height:0;padding:0}
+}
+
+/* A placement menu sits beside the instructions when both fit. */
+@media screen {
+  .skill-steps {display:flow-root}
+  .main .sec .skill-steps>.menu-close {
+    width:min(100%,19rem);margin:1rem 0 .65rem
+  }
+  .main .sec .skill-steps :is(p,ol) {margin-inline-start:clamp(.65rem,1.25vw,1.35rem)}
+}
+@media screen and (min-width:980px) {
+  .main .sec .skill-steps>.menu-close {
+    float:inline-end;width:min(32%,16rem);margin:1.15rem 0 .5rem 1.3rem
+  }
+}

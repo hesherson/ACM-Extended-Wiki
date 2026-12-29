@@ -26,6 +26,7 @@ from guide_facts import fact_list
 from gear import equipment, inventory_actions
 from option_browser import option_records, render_options
 from locale_build import write_languages
+from procedures import format_procedures
 from item_catalog import build_catalog
 from infusion_guide import render_infusion_guide
 from infusion_explorer import render_infusion_explorer
@@ -184,6 +185,7 @@ FOOT = r"""
 RUNTIME = r"""var TERMS={terms};
 var IDX={index};
 var QUESTIONS={questions};
+var QUICK={quick};
 (function(){{
   var pop=document.getElementById('glpop');
   var t=pop.querySelector('.glpop-t'), d=pop.querySelector('.glpop-d');
@@ -562,7 +564,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "practice.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -590,7 +592,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("languages", "language-search", "matching", "code-view", "reading-place", "swipe", "lesson-pull", "reader")
+    permanent = scripts("languages", "language-search", "matching", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
     article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "handbook",
@@ -604,6 +606,7 @@ def build():
         "device-player", "tempus/callout") + "\n}\n"
     for slug, names in features.items():
         article += f"if (view.slug === '{slug}') {{\n" + scripts(*names) + "\n}\n"
+    article += "\n" + scripts("practice")
     reference_js = (permanent + "\nwindow.WikiReaderReady = startReader(function mountGuide(view) {\n"
                     "const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, "
                     "setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;\n"
@@ -720,6 +723,7 @@ def build():
         body = render_stats(body)
         body = responsive_tables(body)
         body = reading_blocks(slug, illustrate_controls(format_actions(body)))
+        body = format_procedures(slug, body)
         body = embed_code(body)
         bodies[slug] = body
         records = index_page(slug, fname, title, body)
@@ -748,6 +752,13 @@ def build():
         if not dest or (anchor and f'id="{anchor}"' not in dest):
             raise ValueError(f"Missing answer for {question['ask']}: {question['href']}")
     questions_json = json.dumps(questions, separators=(",", ":")).replace("<", r"\u003c")
+    quick = json.loads(source('quick-answers.json'))
+    for entry in quick:
+        file, _, anchor = entry['href'].partition('#')
+        slug = file.split('?')[0].removesuffix('.html')
+        if f'id="{anchor}"' not in bodies[slug]:
+            raise ValueError(f"Missing quick answer destination: {entry['href']}")
+    quick_json = json.dumps(quick, separators=(",", ":")).replace("<", r"\u003c")
     option_images = set()
     for anchor, heading, phrases in [
         ("torso-zones", "Torso zones", ["torso zones", "torso zone", "chest and abdomen", "experimental zone"]),
@@ -766,7 +777,7 @@ def build():
 
     style_url = shared("wiki.css", css)
     runtime_url = shared("wiki.js", RUNTIME.format(terms=terms_json, index=idx_json,
-                                                   questions=questions_json, reference_js=reference_js))
+                                                   questions=questions_json, quick=quick_json, reference_js=reference_js))
     with open(os.path.join(SRC, "home-questions.json"), encoding="utf-8") as prompts:
         localized = json.load(prompts)
     if set(localized) != {code for code, _, _ in LANGUAGES} or any(len(phrases) != 6 for phrases in localized.values()):

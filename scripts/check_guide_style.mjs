@@ -101,7 +101,7 @@ try {
   }
   await visit('troubleshooting.html');
   assert.deepEqual(await page.locator('main h2').evaluateAll(list => list.map(h => h.id)),
-    ['iv-no-flow','iv-volume-flat','pressure-dropping','ventway-alarms','bleeding-restarts','no-chest-rise']);
+    ['iv-no-flow','iv-volume-flat','transfusion-reaction','pressure-dropping','tempus-signal','ventway-alarms','bleeding-restarts','no-chest-rise']);
   for(const width of widths){
     await page.setViewportSize({width,height:844});
     await fits();

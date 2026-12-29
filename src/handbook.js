@@ -114,7 +114,8 @@
     // Only a fresh bookmark should choose which branches the reader sees.
     if (view.initial && !view.resuming && !view.ready) {
       revealTopic(selected);
-      expandBranch(selected.closest('.guide-branch'), true);
+      const guide = selected.closest('.guide-branch');
+      if (guide) expandBranch(guide, true);
       expandBranch(selected.closest('.skill-branch'), true);
       if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
     }
@@ -704,6 +705,9 @@
 
   function advance(link, next, destination, sideways = false) {
     if (turnFrame) return;
+    view.tools.remember();
+    view.tools.syncReturn();
+    const resume = sections.indexOf(next) < sections.indexOf(selected) && view.tools.recalled(link.hash,view.slug);
     history.replaceState({...history.state,guideY:scrollY},'');
     history.pushState(null,'',link.hash);
     revealSkill();
@@ -714,13 +718,13 @@
     // Prepending the prior topic changes the old topic's document position.
     // Hold the old frame steady before moving the viewport back up.
     const start = scrollY + previous.getBoundingClientRect().top - origin;
-    const offset = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
+    const offset = resume ? resume.top : parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
     const end = Math.max(0,Math.min(scrollY + destination.getBoundingClientRect().top - offset,
       document.scrollingElement.scrollHeight - innerHeight));
     function finish() {
       turnFrame = 0;
       displayLesson(next);
-      destination.scrollIntoView({block:'start',behavior:'instant'});
+      if (!view.tools.restore(next,destination,resume)) destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
       if (!sideways) destination.focus({preventScroll:true});
       updateControls();
@@ -800,7 +804,9 @@
       link.href = lesson.dataset.previous;
       link.hidden = true;
       link.dataset.direction = 'previous';
-      return {href:link.href,label:WikiLanguage.text(lesson.dataset.backLabel),go() {
+      const resume = view.tools.recalled(lesson.dataset.previous.split('?')[0] + link.hash,view.slug);
+      return {href:link.href,resume,label:WikiLanguage.text(lesson.dataset.backLabel),go() {
+        view.tools.setPrevious(resume);
         lesson.append(link);
         link.click();
         link.remove();
@@ -809,11 +815,16 @@
     const other = !lesson && sections[sections.indexOf(selected) + direction];
     if (other) {
       const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
-      return {section:other,label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+      const resume = back && view.tools.recalled('#'+heading.id,view.slug);
+      return {section:other,resume,label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
     }
     const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
     if (!link) return null;
-    return {href:link.href,label:link.textContent.trim(),go:() => link.click()};
+    const resume = back && view.tools.recalled(link.getAttribute('href'),view.slug);
+    return {href:link.href,resume,label:link.textContent.trim(),go() {
+      view.tools.setPrevious(resume);
+      link.click();
+    }};
   }
   const controls = create('div','lesson-controls');
   const header = list.querySelector('.outline-head');
@@ -864,15 +875,26 @@
   // A fragment jump should never mark the intervening sections as viewed.
   // Keep the visit local to this guide and to this version of the wiki.
   const progressKey = ['acm.viewed',document.querySelector('.side .ver')?.textContent,view.path].join(':');
-  const viewed = new Set();
+  const viewed = new Set(), started = new Set();
+  function markStarted(item) {
+    started.add(item.heading.id);
+    item.link.classList.add('started');
+    item.link.setAttribute('aria-description', WikiLanguage.text('In progress'));
+  }
   function markViewed(item) {
+    started.delete(item.heading.id);
+    item.link.classList.remove('started');
     viewed.add(item.heading.id);
     item.link.classList.add('viewed');
-    item.link.setAttribute('aria-description','Viewed');
+    item.link.setAttribute('aria-description',WikiLanguage.text('Viewed'));
   }
   try {
     const saved = JSON.parse(localStorage.getItem(progressKey) || '[]');
-    for (const item of stops) if (saved.includes(item.heading.id)) markViewed(item);
+    const partial = JSON.parse(localStorage.getItem(progressKey+'.partial') || '[]');
+    for (const item of stops) {
+      if (saved.includes(item.heading.id)) markViewed(item);
+      else if (partial.includes(item.heading.id)) markStarted(item);
+    }
   } catch { /* This browser may disable storage for local files. */ }
 
   let visitTimer;
@@ -901,14 +923,17 @@
       // On large displays several upcoming sections can be fully visible.
       // Wait for them to approach the reading position unless the page ends.
       if (!atEnd && i !== current && top > inset + (innerHeight - inset) * .30) continue;
-      if (bottom > innerHeight + 36) continue;
       const remaining = 900 - (now - item.since);
       if (remaining > 0) delay = Math.min(delay,remaining);
-      else { markViewed(item); changed = true; }
+      else if (bottom <= innerHeight + 36) { markViewed(item); changed = true; }
+      else if (!started.has(item.heading.id)) { markStarted(item); changed = true; }
     }
     if (Number.isFinite(delay)) visitTimer = setTimeout(scheduleTracking,Math.ceil(delay));
     if (changed) {
-      try { localStorage.setItem(progressKey,JSON.stringify([...viewed])); } catch { /* Session only. */ }
+      try {
+        localStorage.setItem(progressKey,JSON.stringify([...viewed]));
+        localStorage.setItem(progressKey+'.partial',JSON.stringify([...started]));
+      } catch { /* Session only. */ }
     }
   }
   listen(document, 'visibilitychange',() => {
@@ -958,9 +983,11 @@
     }
     const index = stops.indexOf(here);
     if (current !== index || label.textContent !== here.heading.textContent) mark(index);
-    const progress = total > 0 ? Math.max(0, Math.min(1,scrollY / total)) : 1;
-    const portion = (sections.indexOf(selected) + progress) / sections.length;
-    rail.style.setProperty('--guide-progress',portion.toFixed(4));
+    const head = selected.getBoundingClientRect().top;
+    const bottom = tails.get(selected)?.getBoundingClientRect().top ?? selected.getBoundingClientRect().bottom;
+    const travel = bottom - head - (innerHeight - inset);
+    const fraction = travel <= 1 ? Number(bottom <= innerHeight+1) : Math.max(0,Math.min(1,(inset-head)/travel));
+    rail.style.setProperty('--guide-progress',fraction.toFixed(4));
     if (viewed.size < stops.length) recordViews(inset,atEnd || total <= 0);
   }
   function scheduleTracking() {

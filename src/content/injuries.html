@@ -20,12 +20,19 @@
 <p>With <a href="settings.html#hardcore-burns">Major Burns</a> enabled, lasting effects can require evacuation. The default threshold is a weighted burn score of 0.40.</p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="infection">Check wounds for infection</h2></div>
-<ol class="steps">
-<li>Select a body part with a clotted, bandaged, wrapped or stitched wound.</li>
-<li>Under Examine, choose <span class="game-action" data-no-glossary>Check Wound</span>. This takes five seconds and requires a medic.</li>
-<li>Check each injured part.<ul class="fact-list"><li>Only the site where infection started shows signs.</li> <li>A repeat check updates Quick View and the triage card only when the result changes.</li></ul></li>
-<li>Watch for inflammation, then infection. A wound that feels hot to the touch signals sepsis. Shock and cooling can mask fever.</li>
-</ol>
+<div data-phase="requirements"></div>
+<p>Only a medic can check a wound for infection.</p>
+<div data-phase="procedure"></div>
+<ol class="fact-list"><li>Select a body part with a clotted, bandaged, wrapped or stitched wound.</li>
+<li>Choose <span class="game-action" data-no-glossary>Check Wound</span> under Examine and wait 5s.</li>
+<li>Check each injured part.</li></ol>
+<!-- photos: check-wound -->
+<div data-phase="confirmation"></div>
+<p>Watch for inflammation, then infection. A wound that feels hot to the touch signals sepsis. Shock and cooling can mask fever.</p>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list"><li>Only the site where infection started shows signs.</li>
+<li>A repeat check updates Quick View and the triage card only when the result changes.</li></ul>
+</details>
 <ul class="fact-list"><li>Routine infection checks begin about an hour after the first qualifying wound.</li> <li>Each suture closes one wound and removes it from the risk calculation.</li> <li>A chest incision without antiseptic adds to the risk.</li></ul>
 <ul class="fact-list"><li>By default, untreated infection advances one stage every 30 to 35 minutes.</li> <li>Full antibiotic coverage reverses about one stage every 10 minutes.</li></ul>
 <ul class="fact-list"><li>Once ertapenem, ceftriaxone or moxifloxacin reaches an effective level, coverage lasts <b>60 minutes</b> by default.</li> <li>Adjust <b>ACME: Trauma &gt; Infection &gt; Antibiotic course length</b>.</li></ul>

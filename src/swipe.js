@@ -31,6 +31,9 @@ function swipePage(main, destination) {
     }
   }
   const step = section.cloneNode(true);
+  if (destination.resume) step.querySelectorAll('details').forEach((el,i) => {
+    if (typeof destination.resume.open?.[i] === 'boolean') el.open = destination.resume.open[i];
+  });
   step.hidden = false;
   step.classList.add('lesson-step');
   if (section.parentElement.matches('.topic-group')) {
@@ -59,11 +62,12 @@ function startSlide(main, destination, direction) {
   stage.className = 'shell swipe-stage';
   stage.translate = false;
   stage.style.cssText = 'left:'+left+'px;top:'+top+'px;width:'+width+'px';
+  stage.dataset.enter = direction === 1 ? 'right' : 'left';
   stage.append(page);
   document.body.append(stage);
   if (align) {
     const heading = main.querySelector('.lesson-step:not([hidden]) .sec-head :is(h2,h3)');
-    const target = parseFloat(getComputedStyle(heading || main).scrollMarginTop) || top;
+    const target = destination.resume ? destination.resume.top : parseFloat(getComputedStyle(heading || main).scrollMarginTop) || top;
     page.style.top = (target - align.getBoundingClientRect().top)+'px';
   }
   main.classList.add('swipe-tracking');
@@ -76,6 +80,7 @@ function startSlide(main, destination, direction) {
   const incoming = x => ({transform:translate(direction*width+x)});
   let animations = [];
   return {
+    ready(armed) { stage.classList.toggle('armed',armed); },
     move(distance) {
       offset = -direction * Math.min(width,Math.max(0,distance));
       Object.assign(main.style,outgoing(offset));

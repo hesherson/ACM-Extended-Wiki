@@ -14,7 +14,7 @@ function readingPlace({side,library,pages,fileOf}) {
   };
   const last = (returning && history.state?.readingPlace) || get();
   const learn = url.searchParams.get('learn') === '1';
-  const matches = last?.file === requested && last.hash === url.hash && last.learn === learn;
+  const matches = last?.file === requested && last.hash === url.hash && last.learn === learn && !!last.practice === (url.searchParams.get('practice') === '1');
   // Explicit bookmarks always win. Only an unaddressed visit to Home resumes
   // a different file. Clicking Home inside the reader never runs this code.
   const resume = last && pages.has(last.file) && typeof last.hash === 'string' &&
@@ -24,6 +24,7 @@ function readingPlace({side,library,pages,fileOf}) {
   if (resume) {
     boot.hash = resume.hash;
     if (resume.learn) boot.searchParams.set('learn','1');
+    if (resume.practice) boot.searchParams.set('practice','1');
   }
   if (file !== physical) {
     if (boot.protocol === 'file:') boot.searchParams.set('guide',file);
@@ -43,6 +44,7 @@ function readingPlace({side,library,pages,fileOf}) {
     const list = document.getElementById('sbList');
     const state = {
       file: fileOf(current), hash: current.hash, learn: current.searchParams.get('learn') === '1',
+      practice:current.searchParams.get('practice') === '1',
       y:window.scrollY, side:side.scrollTop, top:library.scrollTop,
       topics:opened(topics),
       expanded:branches.filter(el=>el.getAttribute('aria-expanded')==='true').map(el=>el.getAttribute('aria-controls')),

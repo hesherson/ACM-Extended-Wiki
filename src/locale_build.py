@@ -16,7 +16,7 @@ def write_languages(output, languages):
 
     ui = {}
     labels = ('navigation', 'interface', 'medication-cards', 'cpr', 'pressure', 'procedure-facts',
-              'device-player', 'step-lists', 'zone', 'photos', 'topics')
+              'device-player', 'step-lists', 'zone', 'photos', 'topics', 'reader', 'practice', 'procedures', 'troubleshooting')
     files = [here / (label + '.json') for label in labels]
     files.extend(sorted(here.glob('*-gear.json')))
     files.extend(sorted((here.parent / 'experimental').glob('*/labels.json')))
