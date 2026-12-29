@@ -103,6 +103,15 @@ const S_T = [0.00, 0.42, 0.11, 0.55, 0.125, 0.0, 0.035, 0.0, 0.26, 0.31, 0.205, 
 const A_T = [0, 0, 0, 0, 0.012, 0, 0.3, 0, 0, 0, 0, 0.01, -0.3, 0, 0.06, 0.01, 0.04, 0, 0.02, -0.33, 0, 0.02, 0, 0.012];
 
 // ------------------------------------------------------------------ renderer
+// Structure IDs describe the first visible tissue, independent of echo
+// brightness. Keep one byte per sample so a frozen scan can be annotated
+// without advancing the patient or casting a second set of rays.
+const A = USRender.structures = Object.freeze({
+  RV:1, LV:2, RA:3, LA:4, MITRAL:5, TRICUSPID:6, SEPTUM:7, SAC:8, EFFUSION:9,
+  LIVER:10, SPLEEN:11, RK:12, LK:13, DIAPHRAGM:14, PLEURA:15, FLUID:16,
+  RIB:17, STERNUM:18, CARTILAGE:19, MUSCLE:20, LUNG:21, AORTA:22, CAVA:23,
+  TRACHEA:24, RING:25, THYROID:26, CAROTID:27, JUGULAR:28, SPINE:29
+});
 function USRender(opt) {
   opt = opt || {};
   this.probe = opt.probe || 'linear';
@@ -120,6 +129,7 @@ function USRender(opt) {
   const n = this.NL * this.NS;
   this.Zm = new Float32Array(n); this.Sm = new Float32Array(n); this.Tm = new Float32Array(n);
   this.re = new Float32Array(n); this.im = new Float32Array(n); this.t1 = new Float32Array(n); this.t2 = new Float32Array(n);
+  this.anatomy = new Uint8Array(n); this.structure = 0;
   this.env = new Float32Array(n); this.out = new Float32Array(n); this.prev = null;
   this.boneS = new Int32Array(this.NL); this.shade = new Float32Array(n);
   this.stopS = new Int32Array(this.NL); this.stopK = new Uint8Array(this.NL);   // 0 none, 1 bone, 2 air (reverberation), 3 gas
@@ -542,8 +552,8 @@ USRender.prototype.heartAt = function (x, Y, z) {
   const dep = pe > 0 ? 0.45 + 0.55 * clamp((HC[2] - z) / 45 + (HC[1] - Y) / 90, 0, 1) : 0;   // fluid lies back and low first
   const fl = pe * dep;
   if (sOut > fl + 1.6) return -1;
-  if (sOut > fl) return FASC;                               // parietal pericardium
-  if (sOut > 0) return FLUID;                               // fluid in the sac
+  if (sOut > fl) { this.structure = A.SAC; return FASC; }                               // parietal pericardium
+  if (sOut > 0) { this.structure = A.EFFUSION; return FLUID; }                               // fluid in the sac
   if (sOut > -0.7) return FASC;                             // epicardium
   if (sMin > 0) return HEART;                               // between the chambers: muscle and the fat of the grooves
   // septa: flat walls between neighbors
@@ -563,10 +573,12 @@ USRender.prototype.heartAt = function (x, Y, z) {
     return 2;
   };
   const vm = valve(CH[3], CH[1], 13, this.mitralOpen), vt = vm ? 0 : valve(CH[2], CH[0], 14, this.tricuspidOpen);
-  if (vm === 1 || vt === 1) return VWALL;
+  if (vm === 1 || vt === 1) { this.structure = vm ? A.MITRAL : A.TRICUSPID; return VWALL; }
   if (vm === 2 || vt === 2) return BLOOD;
   if (inB >= 0) {
-    if ((inB <= 1 && sep(CH[0], CH[1], 4.5 * (1 + 0.2 * b))) || (inB >= 2 && sep(CH[2], CH[3], 1.4))) return HEART;
+    if (inB <= 1 && sep(CH[0], CH[1], 4.5 * (1 + 0.2 * b))) { this.structure = A.SEPTUM; return HEART; }
+    if (inB >= 2 && sep(CH[2], CH[3], 1.4)) return HEART;
+    this.structure = A.RV + inB;
     if (inB <= 1 && sep(CH[0], CH[2], 3) || inB <= 1 && sep(CH[1], CH[3], 3)) { /* the valve planes: blood passes only through the valves */ }
     return BLOOD;
   }
@@ -623,8 +635,8 @@ USRender.prototype.inside = function (x, Y, z, w) {
   if (Ydia - Y < 2.2) return DIA;
   // below the diaphragm: organs ride down with it
   const Yo = Y + 11 * insp;
-  const ao = Math.hypot(x + 13, z + 50); if (ao < 10) return BLOOD; if (ao < 11.3) return VWALL;
-  const iv = Math.pow((x - 24) / 10.5, 2) + Math.pow((z + 46) / 7, 2); if (iv < 1) return BLOOD; if (iv < 1.22) return VWALL;
+  const ao = Math.hypot(x + 13, z + 50); if (ao < 10) { this.structure = A.AORTA; return BLOOD; } if (ao < 11.3) return VWALL;
+  const iv = Math.pow((x - 24) / 10.5, 2) + Math.pow((z + 46) / 7, 2); if (iv < 1) { this.structure = A.CAVA; return BLOOD; } if (iv < 1.22) return VWALL;
   for (let s = 0; s < 2; s++) {                          // kidneys: bean shaped, hilum toward the midline
     const kx = s ? -68 : 70, ky = s ? -168 : -178, kz = -48, med = s ? 1 : -1;
     const uy = Yo - ky, uz = z - kz; let ux = x - kx;
@@ -745,7 +757,7 @@ USRender.prototype.neckScan = function () {
       const dz=z-reflector;
       const k=hash3(Math.floor(x*7),Math.floor((h-(z<muscle?travel:0))*7),Math.floor(z*7));
       const g=GAUSS[k&2047], j=GAUSS[(k>>>11)&2047];
-      let strength=.15, echo=0, id=MUSC;
+      let strength=.15, echo=0, id=MUSC, mark=0;
       if (dz>0) {
         // Dirty posterior shadow with decaying replicas of the reflecting
         // surface. Air in the cuff and airway cannot provide a clear window.
@@ -766,7 +778,7 @@ USRender.prototype.neckScan = function () {
         else if (z<flat) {id=FAT;strength=.1}
         else if(z<muscle) {strength=.09}
         else if(z>muscle && (thLobe>((z-thyroidZ)/10.7)**2 || (a<13 && Math.abs(h-78)<9 && z<muscle+2.85))) {
-          id=FAT;strength=.245;
+          id=FAT;strength=.245;mark=A.THYROID;
         }
         if (a<radius+2.9 && z>cartFront && z<cartBack && ringThickness>.3) {
           id=CART;strength=.036;
@@ -778,7 +790,7 @@ USRender.prototype.neckScan = function () {
         if (a>14 && z>9) {
           const da=Math.hypot(vesselX,z-vesselZ)-art;
           const dv=Math.hypot((a-26.1)*.8,(z-15.5)*1.3)-4.15;
-          if(da<0 || dv<0){strength=.009;id=BLOOD}
+          if(da<0 || dv<0){strength=.009;id=BLOOD;mark=da<0?A.CAROTID:A.JUGULAR}
           if(Math.abs(da)<.35 || Math.abs(dv)<.28)strength=.38;
         }
         strength*=.84+1.06*layers+.22*soft;
@@ -789,6 +801,9 @@ USRender.prototype.neckScan = function () {
       }
       if(Math.abs(dz)<.46)echo+=refl*Math.exp(-dz*dz/.043)*(.89+.26*fine);
       re[i]=echo+strength*g; im[i]=strength*j;
+      if (Math.abs(dz)<ds*.55) mark=bone ? A.STERNUM : A.TRACHEA;
+      else if (id===CART) mark=A.RING;
+      this.anatomy[i]=mark;
       if (this.dbg) this.dbg[i]=id+1;
     }
   }
@@ -801,6 +816,7 @@ USRender.prototype.render = function () {
   const inNeck = USRender.neckWindow(this.pose.th, this.pose.v);
   if (inNeck !== this.inNeck) { this.prev = null; this.inNeck = inNeck; }
   if (inNeck) return this.neckScan();
+  this.anatomy.fill(0);
   const NL = this.NL, NS = this.NS, ds = this.ds, lin = this.probe === 'linear';
   const P = this.pose, st = this.state, Zm = this.Zm, Sm = this.Sm, Tm = this.Tm;
   const th0 = P.th, Y0 = P.v * 1000, psi = (P.psi || 0) * Math.PI / 180, fan = ((P.fan || 0) + (this.jitF || 0)) * Math.PI / 180;
@@ -876,6 +892,7 @@ USRender.prototype.render = function () {
       const w = zz * dN * (1 + 0.04 * (this.jitP || 0));     // depth under the (flattened) skin; probe pressure squeezes it a little
       const mapA = oA + zz * dA, mapY = Y0 + oY + zz * dYc;
       let id, sc, zimp, bump = 0, rough = 1;
+      this.structure = 0;
       let tx = px, ty = py, tz = pz;                           // texture coordinates (move with the tissue)
       if (inWall) {
         if (L === null || (!lin && tilt < 1 && s - lastWallS >= 6)) {
@@ -950,6 +967,25 @@ USRender.prototype.render = function () {
         id = this.inside(px, py, pz, w);
         if (id >= LIVER && id !== HEART && id !== ATEL && id !== FLUID && id !== DIA) ty += 11 * (px > 0 ? this.breathRight : this.breathLeft);
       }
+      // The shadow beyond bone and the mirror beyond the diaphragm
+      // contain no additional structures. Mark only the first bone surface.
+      if (!mirrored && boneS < 0) {
+        let mark = this.structure;
+        if (inWall) {
+          if (id === BONE) mark = L.stern ? A.STERNUM : A.RIB;
+          else if (id === CART) mark = A.CARTILAGE;
+          else if (id === ICM) mark = A.MUSCLE;
+        } else if (!mark) {
+          if (id === DIA) mark = A.DIAPHRAGM;
+          else if (id === LIVER) mark = A.LIVER;
+          else if (id === SPLEEN) mark = A.SPLEEN;
+          else if (id === KCORT || id === KSIN || id === KPYR) mark = px > 0 ? A.RK : A.LK;
+          else if (id === FLUID) mark = A.FLUID;
+          else if (id === ATEL) mark = A.LUNG;
+          else if (id === BONE) mark = A.SPINE;
+        }
+        this.anatomy[base + s] = mark;
+      }
       if (this.dbg) this.dbg[base + s] = id + 1;
       if (!inWall && !mirrored && boneS < 0) {
         if (id === FLUID) seen.fluid++;
@@ -991,6 +1027,7 @@ USRender.prototype.render = function () {
           // The distal lung can still move at the far edge of an effusion.
           const c = (1 - tilt) * sstep(-CONTACT_WIDTH, CONTACT_WIDTH, al - edge);
           if (atWall) {
+            this.anatomy[base+s] = A.PLEURA;
             seen.chest++; this.pleural[l] = 1;
             // Count only unobstructed rays on this side over a full breath.
             // A lung point hidden behind a rib cannot be seen in this view.
@@ -1440,9 +1477,14 @@ USRender.prototype.overlay = function (ctx, g, W, H, info) {
   ctx.save();
   const fs = USRender.typeset(ctx, f), lh = Math.round(fs * 1.32), asc = Math.round(fs * 0.8);
   ctx.textBaseline = 'alphabetic';
+  const curve = this.curvature;
+  // orientation marker: beside the top corner of the image on the marker side (left)
+  const topL = lin ? g.x0 : W / 2 - this.Rc * Math.sin(this.half) * g.scale;
+  ctx.fillStyle = '#7fb3e6'; ctx.beginPath(); ctx.arc(Math.round(topL - mix(8,14,curve) * f), Math.round(Math.max(0, g.y0) + 6 * f), Math.max(2, Math.round(3.5 * f)), 0, 2 * Math.PI); ctx.fill();
+  // In anatomy mode the two margins belong to the live callouts.
+  if (info.labels) { ctx.restore(); return; }
   // left column: preset, transducer, then the B-mode block (label left, value right aligned on one column)
   const fr = info.fps ? Math.round(info.fps) : (lin ? 24 : 18);
-  const curve = this.curvature;
   const head = [info.preset || (lin ? 'Lung' : 'Abdomen'), curve > 0 && curve < 1 ? 'Auto' : lin ? 'L12-4' : 'C5-2'];
   const rows = [['Frq', mix(10,3.5,curve).toFixed(1)], ['Gn', String(info.gain || Math.round(mix(52,58,curve)))], ['D', (this.depth / 10).toFixed(1)],
     ['DR', String(Math.round(mix(60,56,curve)))], ['FR', String(fr)]];
@@ -1460,9 +1502,6 @@ USRender.prototype.overlay = function (ctx, g, W, H, info) {
   ctx.textAlign = 'right'; ctx.fillStyle = TXT;
   ctx.fillText('MI ' + mix(.7,1.1,curve).toFixed(1), W - pad, pad + asc);
   ctx.fillText('TIS ' + mix(.1,.3,curve).toFixed(1), W - pad, pad + asc + lh);
-  // orientation marker: beside the top corner of the image on the marker side (left)
-  const topL = lin ? g.x0 : W / 2 - this.Rc * Math.sin(this.half) * g.scale;
-  ctx.fillStyle = '#7fb3e6'; ctx.beginPath(); ctx.arc(Math.round(topL - mix(8,14,curve) * f), Math.round(Math.max(0, g.y0) + 6 * f), Math.max(2, Math.round(3.5 * f)), 0, 2 * Math.PI); ctx.fill();
   // depth scale: ticks every 5 mm, numbers every cm (every 2 cm past 10 cm), focal zone marker
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   const imgR = lin ? g.x0 + g.w : W / 2 + g.w / 2, xs = Math.round(Math.min(W - pad, imgR + 26 * f)), top = Math.round(pad + asc + lh * 1.6);

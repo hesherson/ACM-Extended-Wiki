@@ -7,13 +7,16 @@
   <meta name="description" content="Move the probe across the chest to see a live eFAST simulation for ACM Extended (Arma 3).">
   <meta name="theme-color" content="#11151a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="zone.css?v=11">
-  <script defer src="usrender.js?v=11"></script>
-  <script defer src="simulator.js?v=11"></script>
+  <link rel="stylesheet" href="zone.css?v=12">
+  <script defer src="usrender.js?v=12"></script>
+  <script defer src="anatomy.js?v=12"></script>
+  <script defer src="probe.js?v=12"></script>
+  <script defer src="simulator.js?v=12"></script>
   <script defer src="bridge.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="labelIcon" viewBox="0 0 24 24"><circle cx="7" cy="16" r="3"/><path d="m9 14 7-8h6M2 4h8M14 19h8"/></symbol>
     <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3.5 5v5h5M4 10a8.5 8.5 0 1 1 .9 7"/></symbol>
     <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.1a2.8 2.8 0 1 1 4.3 2.3c-1.4.9-1.6 1.2-1.6 2.3M11.1 17h1.8"/></symbol>
     <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.3"/></symbol>
@@ -47,12 +50,14 @@
               <button id="help" aria-label="Open guide" title="Guide" aria-haspopup="dialog"><svg><use href="#helpIcon"/></svg><span>Guide</span></button>
             </div>
           </header>
+          <button id="labels" aria-label="Anatomy labels" title="Anatomy labels (L)" aria-pressed="false" aria-keyshortcuts="L" aria-controls="anatomy"><svg><use href="#labelIcon"/></svg><span>Labels</span></button>
           <button id="freeze" aria-label="Freeze scan" title="Freeze scan (Space)"><svg><use href="#pauseIcon"/></svg><span>Freeze</span></button>
           <button id="expand" class="square" title="Expand scan (F)" aria-label="Expand scan"><svg><use href="#fullIcon"/></svg></button>
         </div>
         <div id="stage">
           <canvas id="scr" width="640" height="640" aria-label="Simulated ultrasound"></canvas>
           <canvas id="tubeOverlay" width="640" height="640" aria-hidden="true" hidden></canvas>
+          <svg id="anatomy" role="img" aria-hidden="true" aria-label="Anatomy labels"></svg>
           <div id="startup" role="status">Loading scan…</div>
         </div>
       </div>
@@ -225,11 +230,12 @@
     <dl>
       <dt>Orientation</dt><dd>The patient is lying face up with their right side on your left.</dd>
       <dt>Lung point</dt><dd>As the lung fills, sliding returns along the edge of the amber air pocket.</dd>
-      <dt>Position</dt><dd>Drag the amber probe slowly for small adjustments or tap a square to jump to a scan point.</dd>
+      <dt>Position</dt><dd>Drag the probe or tap a square to jump to a scan point. The blue mark matches the blue dot on the scan.</dd>
       <dt>Rotation</dt><dd>Scroll over the map or while holding the probe to turn it in 15° steps.</dd>
     </dl>
     <h3>Compare scans</h3>
     <dl>
+      <dt>Labels</dt><dd>Press L to label the scan. Choose Under ribs to see all four chambers and the mitral and tricuspid valves.</dd>
       <dt>Auto</dt><dd>The scan widens and deepens beside the lower breastbone on the patient’s left and below the ribs.</dd>
       <dt>Front</dt><dd>Press 7 for the parasternal view between the patient’s left fifth and sixth ribs. The breastbone blocks the center of the chest.</dd>
       <dt>Under ribs</dt><dd>Press 5 for the subcostal view looking up at the heart from below the ribs.</dd>

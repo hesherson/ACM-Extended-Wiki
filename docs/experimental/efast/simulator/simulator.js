@@ -9,7 +9,7 @@
   var frozen = false, savedBreaths = 16;
   var LUNG_EDGE = [[0, 15.5], [40, 17.4], [90, 21.9], [150, 27], [180, 27.5]];
   // Preserve the original six map shortcuts and add the left fifth space.
-  const FRONT = [-17, -.030], SUBCOSTAL = [-5, -.070];
+  const FRONT = [-17, -.030], SUBCOSTAL = [1, -.060];
   const POINTS = [[35, .056], [-35, .056], [100, -.135], [-100, -.135], SUBCOSTAL, [0, .153], FRONT];
   function interp(t, a) { for (var i = 1; i < t.length; i++) if (a <= t[i][0]) { var f = (a - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return t[i - 1][1] + f * (t[i][1] - t[i - 1][1]); } return t[t.length - 1][1]; }
   function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
@@ -185,14 +185,8 @@
     userHR = next.arrest ? 0 : (pulse ?? next.rate);
     readConds();
   }
-  function viewHeart() {
-    stopFollowing();
-    // Subcostal view through both AV valve planes.
-    pose.th = 1; pose.v = -0.060;
-    mstrip = null;
-    if (probePick === 'linear') document.querySelector('[data-p=auto]').click();
-    setPsi(90);
-  }
+  // Align the marker, shortcut and button on both valve planes.
+  function viewHeart() { jumpTo(...SUBCOSTAL); }
   $('rhythm').onchange = e => setRhythm(e.target.value);
   $('showHeart').onclick = viewHeart;
   $('showFrontHeart').onclick = () => jumpTo(...FRONT);
@@ -573,6 +567,7 @@
   }
 
   let mapInspiration = 0;
+  let onHandle;
   function drawMap() {
     mc.clearRect(0, 0, MW, MH);
     if (cage.complete && cage.naturalWidth) mc.drawImage(cage, 0, 0, MW, MH);
@@ -628,6 +623,12 @@
     // Maintain a legible footprint and touch targets even on the curved flanks.
     const displayScale = Math.min(map.clientWidth / MW, map.clientHeight / MH) || .55;
     const unit = clamp(1 / displayScale, 1.3, 2.9);
+    const target=targetField();
+    onHandle=window.drawProbe(mc,{
+      ...mapPoint(),theta:pose.th,rotation:pose.psi,unit,length:footprint()*msY,
+      aperture:target.fan,tilt:target.cardiac,front:target.front
+    });
+    // Keep every scan point reachable, including those under the cable.
     mc.save();
     mc.scale(unit, unit);
     POINTS.forEach(function ([th, v]) {
@@ -645,22 +646,6 @@
       mc.fillStyle = '#f1f5fc';
       mc.fill();
     });
-    const pd = (0.11 - pose.v) * 100;
-    const L = footprint() * msY / unit;
-    const half = Math.max(6, 6.6 * msY / unit);
-    mc.translate(X(pose.th, pd) / unit, Y(pose.v * 1000) / unit);
-    mc.rotate(-pose.psi * RAD);
-    mc.beginPath();
-    mc.rect(-half, -L / 2, half * 2, L);
-    mc.lineWidth = 2;
-    mc.strokeStyle = '#21180e';
-    mc.fillStyle = '#ffb547';
-    mc.fill();
-    mc.stroke();
-    mc.fillStyle = '#21180e';
-    mc.beginPath();
-    mc.rect(-2, -L / 2 + 3.5, 4, 4);
-    mc.fill();
     mc.restore();
   }
   // All pointer motion is measured in the displayed map plane. Keeping
@@ -676,7 +661,8 @@
     const unit=clamp(1/scale,1.3,2.9);
     const half=footprint()*.5*msY, w=Math.max(6*unit,6.6*msY);
     const margin=Math.abs(Math.cos(theta))*half + Math.abs(Math.sin(theta))*w + 1.5*unit;
-    const v=clamp(pose.v,Math.max(-.19,(VBOT+margin/msY)/1000),(VTOP-margin/msY)/1000);
+    // Allow for the bevel of the housing as the grip tilts down the map.
+    const v=clamp(pose.v,Math.max(-.19,(VBOT+(margin+10)/msY)/1000),(VTOP-(margin+2)/msY)/1000);
     if(v!==pose.v)pose.v=v;
   }
   function positionAt(x,y) {
@@ -710,7 +696,7 @@
     if(!held) {
       const nearest=POINTS.map(([th,v])=>({th,v,d:Math.hypot(mx-X(th,(.11-v)*100),my-Y(v*1000))*scale})).sort((a,b)=>a.d-b.d)[0];
       if(nearest.d<16)jumpTo(nearest.th,nearest.v);
-      else positionAt(mx,my);
+      else if(!onHandle?.(mx,my))positionAt(mx,my);
     }
     drag={id:e.pointerId,scale,origin:mapPoint(),x:e.clientX,y:e.clientY,dx:e.clientX,dy:e.clientY,time:e.timeStamp,fine:e.shiftKey};
     map.classList.add('drag');
@@ -841,6 +827,7 @@
   $('reset').onclick = () => {
     stopFollowing();
     $('tubeGuide').checked=true;
+    if (showLabels) toggleLabels();
     pose = {th: POINTS[0][0], v: POINTS[0][1], psi: 0};
     document.querySelector('[data-p=auto]').click();
     document.querySelector('[data-m=b]').click();
@@ -878,7 +865,8 @@
   document.addEventListener('keydown', e => {
     if ($('guide').open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.tagName === 'SELECT') return;
-    if(e.key==='6')showNeck();
+    if(e.key.toLowerCase()==='l') { if(!e.repeat) toggleLabels(); }
+    else if(e.key==='6')showNeck();
     else if (/^[1-57]$/.test(e.key)) {
       jumpTo(...POINTS[Number(e.key) - 1]);
     } else if (e.key === '+' || e.key === '=') setPsi(pose.psi + 15);
@@ -1042,7 +1030,34 @@
 
   // ---------------------------------------------------------------- screen
   var scr = $('scr'), sc = scr.getContext('2d'), SW = scr.width, SH = scr.height, stage = $('stage');
-  function fit() { var s = Math.max(0, Math.floor(Math.min(stage.clientWidth, stage.clientHeight)) - 2); overlay.style.width = overlay.style.height = scr.style.width = scr.style.height = s + 'px'; }
+  const anatomy=$('anatomy');
+  let showLabels=false, scanSize=0, acquisition=null;
+  function fit() {
+    scanSize=Math.max(0,Math.floor(Math.min(stage.clientWidth,stage.clientHeight))-2);
+    overlay.style.width=overlay.style.height=scr.style.width=scr.style.height=scanSize+'px';
+    if (showLabels && acquisition) annotate();
+  }
+  function annotate() {
+    const {r,g,Ht}=acquisition;
+    ScanLabels.render(anatomy,r,g,scanSize,Ht);
+  }
+  function toggleLabels() {
+    showLabels=!showLabels;
+    $('labels').setAttribute('aria-pressed',String(showLabels));
+    anatomy.setAttribute('aria-hidden',String(!showLabels));
+    if (!showLabels) ScanLabels.clear();
+    // Repaint the very same acquisition when paused. In particular, toggling
+    // on and off cannot advance a valve or append samples to the motion strip.
+    if (acquisition) present();
+  }
+  $('labels').onclick=toggleLabels;
+  function present() {
+    const {r,g,Ht,motion,mx,my,mw,mh,preset,fps}=acquisition;
+    sc.putImageData(img,0,0);
+    if (motion) r.moverlay(sc,g,SW,Ht,mx,my,mw,mh);
+    r.overlay(sc,g,SW,Ht,{fH:SH,fps,preset,labels:showLabels});
+    if (showLabels) annotate();
+  }
   window.addEventListener('resize', fit);
   if (window.ResizeObserver) {
     new ResizeObserver(fit).observe(stage);
@@ -1093,14 +1108,13 @@
     if (quality && nFrames > 12 && ema > 70) { quality = 0; nFrames = 0; }
     for (var i = 0, n = SW * Ht; i < n; i++) { var q = gray[i]; px32[i] = 0xff000000 | (q << 16) | (((q * 250) >> 8) << 8) | ((q * 244) >> 8); }
     if (mMode) { for (var k2 = SW * Ht; k2 < SW * SH; k2++) px32[k2] = 0xff000000; mstrip.blit(px32, SW, mx, my); }
-    sc.putImageData(img, 0, 0);
     if (!$('startup').hidden) $('startup').hidden = true;
-    if (mMode) r.moverlay(sc, g, SW, Ht, mx, my, mw, mh);
     const below = U.under(pose.th, pose.v).view === 'sub', angle = Math.abs(pose.th);
     const preset = r.inNeck ? 'Airway' : kind === 'linear' ? 'Lung'
       : heartWindow(kind, visible) ? 'Cardiac'
       : below || angle >= 60 ? 'Abdomen' : 'Lung';
-    r.overlay(sc, g, SW, Ht, { fH: SH, fps: 1000 / Math.max(16, dtAvg), preset });
+    acquisition={r,g,Ht,motion:mMode,mx,my,mw,mh,preset,fps:1000 / Math.max(16,dtAvg)};
+    present();
     drawTubeGuide(r,g,Ht);
   }
   // Share the exact fixed probe positions used to compare motion.

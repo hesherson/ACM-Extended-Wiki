@@ -37,6 +37,8 @@ jobs:
           node --check src/device-player.js
           node --check src/experimental.js
           node --check src/experimental/efast/guide.js
+          node --check src/experimental/efast/simulator/anatomy.js
+          node --check src/experimental/efast/simulator/probe.js
           node --check src/experimental/efast/simulator/bridge.js
           node --check src/experimental/efast/simulator/simulator.js
           node --check src/experimental/efast/simulator/usrender.js

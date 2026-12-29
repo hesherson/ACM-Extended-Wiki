@@ -23,6 +23,9 @@ try {
   const check = selector => control(selector).check();
   const value = selector => control(selector).inputValue();
   const scan = control('#scr'), map = control('#map');
+  const labels = '#anatomy g[data-structure]';
+  const ventricle = labels + '[data-structure$="ventricle" i]';
+  const valve = labels + '[data-structure$="valve" i]';
   const tab = name => click('[data-tab="' + name + '"]');
   const settled = () => control('html').evaluate(() =>
     new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -74,6 +77,14 @@ try {
   await click('#freeze');
   assert.equal(await text('#status'), 'Frozen');
   const still = await pixels();
+  // A frozen image can be annotated without acquiring a different frame.
+  assert.equal(await control('#labels').getAttribute('aria-pressed'), 'false');
+  await click('#labels');
+  assert.equal(await control('#labels').getAttribute('aria-pressed'), 'true');
+  await control(labels).first().waitFor();
+  await click('#labels');
+  await control(labels).first().waitFor({state:'hidden'});
+  assert.equal(await text('#status'), 'Frozen');
   await page.waitForTimeout(250);
   assert.equal(await pixels(), still);
   await map.press('Space');
@@ -131,19 +142,37 @@ try {
   // Reproduce the same view by moving the probe manually. Rotating the
   // slice can bring lung into its edge without losing the cardiac window.
   await map.press('5');
-  for (let n=0; n<4; n++) await map.press('ArrowRight');
-  for (let n=0; n<8; n++) await map.press('ArrowUp');
+  for (let n=0; n<6; n++) await map.press('ArrowRight');
+  for (let n=0; n<6; n++) await map.press('ArrowUp');
   await checkFront('auto');
+  await click('#labels');
+  await control(ventricle).first().waitFor();
+  // The rib image is loaded from file:// offline, so copying its canvas
+  // pixel buffer is blocked. Compare the rendered map in the browser.
+  const transverse = await map.screenshot();
   for (let n=0; n<6; n++) await map.press('-');
   assert.equal(await value('#psi'), '0');
   await checkScan('Cardiac', 160, 'Parasternal heart');
+  assert.ok(!transverse.equals(await map.screenshot()), 'Probe rotation must be visible on the map');
   await click('[data-p=curved]');
   await map.press('2');
   await click('#showFrontHeart');
   await checkFront('curved');
+  await control(ventricle).first().waitFor();
   await click('[data-p=auto]');
   await click('#showHeart');
   await checkScan('Cardiac', 160, 'Heart from under the ribs');
+  await control(ventricle).first().waitFor();
+  const chambers = ['Right ventricle','Left ventricle','Right atrium','Left atrium','Mitral valve','Tricuspid valve'];
+  assert.deepEqual((await control(labels).evaluateAll(els=>els.map(el=>el.dataset.structure))).sort(), chambers.sort());
+  const leaflet = control(valve).first();
+  await leaflet.waitFor();
+  assert.ok(await leaflet.evaluate(el => el.querySelector('circle') &&
+    el.querySelector('path,polyline,line')?.getTotalLength() > 0), 'Valve needs a visible leader and anchor');
+  await map.press('6');
+  await control(labels + '[data-structure*="trachea" i]').first().waitFor();
+  await control(ventricle + ', ' + valve).first().waitFor({state:'hidden'});
+  await click('#labels');
 
   await map.press('1');
   const initial = await text('#where');
@@ -283,6 +312,7 @@ try {
     await checkFit('Probe at ' + width);
     const screen = await scan.boundingBox();
     assert.ok(Math.abs(screen.width - screen.height) < 1 && screen.width >= 120, 'Scan distorted at ' + width);
+    assert.ok(await control('#labels').isVisible(), 'Anatomy control at ' + width);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Wiki overflow at ' + width);
     assert.ok(await control('html').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Simulator overflow at ' + width);
     assert.ok(await map.isVisible());
@@ -347,6 +377,8 @@ try {
   await touch.locator('#finding').filter({hasText:'Parasternal heart'}).waitFor({state:'attached'});
   assert.match(await touch.locator('#where').textContent(), /Left intercostal space 5/);
   assert.equal(await touch.locator('#psi').inputValue(), '90');
+  await touch.locator('#labels').tap();
+  await touch.locator(ventricle).first().waitFor();
   assert.deepEqual(errors, []);
   console.log('Full eFAST simulator, scan map, controls, rhythm, injuries, airway, guide and responsive layout passed.');
 } finally {
