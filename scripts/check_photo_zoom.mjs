@@ -30,7 +30,12 @@ try {
     }
     async function check(selector,keyboard = false) {
       const trigger = page.locator(selector).first();
-      if (page.url().includes('/bleeding.html')) await revealSection(trigger);
+      if (page.url().includes('/bleeding.html')) {
+        await revealSection(trigger);
+        // The lesson positions its heading on the next frame. Only then center
+        // the photo so Playwright never scrolls it into view during hover.
+        await settle();
+      }
       await trigger.waitFor();
       const source = await trigger.evaluate(async el => {
         el.scrollIntoView({block:'center',behavior:'instant'});

@@ -4943,10 +4943,8 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
 
 /* The pull cue stays within the article and below the sticky navigation. */
 .lesson-pull {display:none}
-@media screen and (max-width:1199px) {
-  html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
-}
 @media screen {
+  html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
   body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next {opacity:0}
   html.lesson-pulls:not(.zone-view) .lesson-pull {
     --pull:0;--fade:to top;--offset:14px;
@@ -4959,7 +4957,7 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
   }
   html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=vertical][data-direction=previous] {
     --fade:to bottom;--offset:-14px;
-    top:var(--pull-top);bottom:auto;padding:1.2rem 1rem 3rem;
+    top:var(--pull-top);bottom:auto;padding:1rem 1rem 1.1rem;
   }
   .lesson-pull bdi {max-width:78vw;text-wrap:balance;overflow-wrap:anywhere}
   .lesson-pull svg {flex:none;color:var(--accent)}
@@ -5222,6 +5220,25 @@ dialog.code-view[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr);
   .page-troubleshooting details.fault {break-inside:avoid}
   .page-troubleshooting details.fault::details-content {content-visibility:visible;block-size:auto;overflow:visible}
   .fault-screen {print-color-adjust:exact}
+}
+
+/* Keep technical detail with the principle, under the shared Stats switch. */
+.main .law-source {
+  font:500 .98rem/1.55 var(--label-face);
+  color:var(--muted);margin-top:.75rem;overflow-wrap:anywhere
+}
+.main .law-source bdi {font-variant-numeric:tabular-nums;color:var(--heading)}
+.main .law-source span[dir] {display:block}
+.main .law-source button {text-align:start}
+.main .law-links {
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.4rem;
+  margin-block-start:1.55rem;max-width:100%;font-size:1rem
+}
+.main .law-links strong {font:700 1.04rem/1.4 var(--label-face);color:var(--link-ink)}
+.main .law-links a {font-weight:500}
+@media (max-width:640px) {
+  .main .law-links {display:block}
+  .main .law-links a {display:block;padding:.65rem 0 .65rem .72rem;line-height:1.4}
 }
 
 /* One optional exercise within its existing topic. */

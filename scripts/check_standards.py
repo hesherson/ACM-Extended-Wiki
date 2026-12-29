@@ -111,7 +111,8 @@ for row in quick:
         require(re.findall(r"\[(\d+)\]", label) == [str(i+1) for i in range(len(slots))],
                 f"Check the controls in {row['href']}")
         points[label] = row["href"]
-for feature in ("reader", "procedures", "practice", "troubleshooting"):
+for feature in ("reader", "procedures", "practice", "troubleshooting", "physics",
+                "field-air", "field-circ", "field-trauma", "field-care"):
     points.update({label: feature for label in json.loads(read(SRC / "locales" / (feature + ".json")))})
 
 # Preserve complete decimal values even where grammar changes their order.

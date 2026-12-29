@@ -50,6 +50,8 @@
 </ul></dd>
 </dl>
 </article>
+<p>Hold sprint to jog while dragging a casualty. With ACE fatigue enabled, jogging tires you faster.</p>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/functions/fn_dragPace.sqf#L15">dragPace · L15</a></span></div>
 <!-- photos: drag-straps -->
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/functions/fn_dragEquipment.sqf#L3">Drag equipment check</a></p>
 </section>
@@ -60,6 +62,7 @@
 <dt>Advantage</dt><dd>No partner is needed to tow a loaded SKED. You can also use ACE Carry.</dd>
 <dt>Limit</dt><dd>Staging the hoist slings disables the tow handle.</dd>
 <dt>SKED side lift</dt><dd><ol class="fact-list">
+<li>Release both end handles and remove the hoist slings before a side lift.</li>
 <li>Choose <span class="game-action" data-no-glossary>Lift Left Side (2 People)</span> or <span class="game-action" data-no-glossary>Lift Right Side (2 People)</span>.</li>
 <li>Choose <span class="game-action" data-no-glossary>Join Lift</span> opposite your partner to lift together.</li>
 </ol></dd>
@@ -75,6 +78,7 @@
 <dt>Disadvantage</dt><dd>Grabbing an end handle stows your weapon.</dd>
 <dt>Second rescuer</dt><dd>Take the opposite handle.</dd>
 </dl></article>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/functions/fn_canSideLift.sqf#L16">canSideLift · L16</a></span></div>
 <ul class="fact-list"><li>At the ready prompt, press LMB to lift.</li> <li>Press RMB to lower or release.</li> <li>Cancel a pending side lift under <b>Litter Team</b>.</li></ul>
 <!-- photos: lift join -->
 
@@ -126,7 +130,9 @@
 </section>
 <section class="sec"><div class="sec-head"><h2 id="care-in-motion">Care in transit</h2></div>
 <ul class="fact-list"><li><b>ACME: Systems &gt; General &gt; Bag beside a moving litter</b> defaults to on.</li> <li>The BVM provider walks beside the head during wheeled moves, handle carries and team lifts.</li> <li>With this setting off, movement stops bagging.</li> <li>Stop bagging before another airway procedure.</li></ul>
-<ul class="fact-list"><li>Movement breaks direct pressure.</li> <li>Secure a cric tube before dragging or carrying.</li> <li>Recheck the wound and <a href="monitors.html">monitor</a> readings afterward.</li></ul>
+<ul class="fact-list"><li>You can reach a casualty in any seat in your vehicle. On a litter on the cabin floor, the casualty still has to be within reach.</li>
+<li>Movement breaks direct pressure.</li> <li>Secure a cric tube before dragging or carrying.</li> <li>Recheck the wound and <a href="monitors.html">monitor</a> readings afterward.</li></ul>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_patientInteractionDistance.sqf#L12">patientInteractionDistance · L12</a></span></div>
 <div data-equipment="ACME_HPMK" data-actions="Prep HPMK|Wrap in HPMK"></div>
 <p><a href="warming.html#hypothermia-amp-active-rewarming-hpmk">Warm with the HPMK-I</a></p>
 </section>
@@ -148,7 +154,10 @@
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="evacuate">Hoist and evacuate</h2></div>
 <ul class="fact-list"><li>Choose <span class="game-action" data-no-glossary>Stage Lift Slings</span> on the SKED.</li> <li>Within 3 m, select <b>Hoist Slings</b> &gt; <span class="game-action" data-no-glossary>Clip to Rescue Hoist</span>.</li> <li>With a free helicopter seat, the crew can seat the casualty and stow the sled.</li> <li>Otherwise it stays at the door until landing.</li> <li>Check the crew message.</li></ul>
-<ul class="fact-list"><li><span class="game-action" data-no-glossary>Evacuate Casualties</span> includes everyone lying at the evacuation point, including litter patients.</li> <li>For cabin and altitude effects, see <a href="flight.html">Flight physiology</a>.</li></ul>
+<ul class="fact-list"><li>After a player becomes an AI casualty, wait more than 5s before evacuation.</li>
+<li>Set the litter down inside the evacuation point and release it before you select <span class="game-action" data-no-glossary>Evacuate Casualties</span>.</li> <li>For cabin and altitude effects, see <a href="flight.html">Flight physiology</a>.</li></ul>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/evacuation/functions/fnc_pointCasualties.sqf#L29">pointCasualties · L29</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="physics.html#hoist">Hoist movement</a></nav>
 </section>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Field Manual</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">Transport changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/XEH_preInit.sqf">Litter settings and keys</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Moving BVM option</a></p>
 

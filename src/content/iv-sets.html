@@ -17,7 +17,8 @@
 <a href="img/game/y-set.webp" class="shot-view" aria-label="Enlarge screenshot. Transfusion menu showing blood and saline on a Y set and the left arm selected."><img src="img/game/y-set.webp" width="1920" height="1080" alt="Transfusion menu showing blood and saline on a Y set and the left arm selected." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>The expanded blood bag shows the saline reserve below it and the Y line status at bottom left.</figcaption></figure>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
+<ul class="fact-list"><li>During cardiac arrest, pausing chest compressions also pauses priming and flushing the Y set.</li>
+<li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
 <li><a href="troubleshooting.html#iv-volume-flat">Bag drains but blood volume stays flat</a></li></ul>
 </details>
 <dl class="procedure-facts">
@@ -37,13 +38,15 @@
 </dl>
 
 <ul class="fact-list"><li>To recover an unused set, select <span class="game-action" data-no-glossary>Prepared IV sets</span> &gt; <span class="game-action" data-no-glossary>Dismantle Set</span> and confirm.</li> <li>This returns every component, including the warmer.</li> <li>Expired blood stays expired.</li></ul>
+<p class="source-note">B456 · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_yFlushTick.sqf#L26">Y tubing</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="hang-bag">IV flow and warming</h2></div>
 <dl class="procedure-facts">
-<dt><span class="game-action" data-no-glossary>Hang Bag</span></dt><dd><ul class="fact-list"><li>Raises a running bag by hand.</li> <li>Hold up to two bags for one casualty.</li> <li>Press <kbd>RMB</kbd> or <kbd>Esc</kbd> to lower a bag.</li> <li>Starting treatment lowers the second bag.</li></ul></dd>
+<dt><span class="game-action" data-no-glossary>Hang Bag</span></dt><dd><ul class="fact-list"><li>Raises a running bag by hand.</li> <li>Hold up to two bags for one casualty.</li> <li>Press <kbd>RMB</kbd> or <kbd>Esc</kbd> to lower a bag.</li> <li>Starting treatment lowers the second bag.</li> <li>Rolling or intubating a casualty takes both hands. You automatically lower any bags you’re holding.</li></ul></dd>
 <dt><span class="game-action" data-no-glossary>Hang IV Bag</span></dt><dd><ul class="fact-list"><li>Transfers a raised bag to the IV pole or 550 cord you aim at.</li> <li>A <a href="transport.html#carrier">Talon II</a> can carry its own pole.</li> <li>Keep cord anchors within 11.7 m of each other.</li></ul></dd>
 <dt><span class="game-action" data-no-glossary>Stage IV Bag</span></dt><dd><ul class="fact-list"><li>Leaves a spiked bag on a pole or cord.</li> <li>Fluid starts flowing when you connect the line.</li></ul></dd>
 </dl>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hangBagTick.sqf#L56">hangBagTick · L56</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hangBagStop.sqf#L90">hangBagStop · L90</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_bothHandsCare.sqf#L19">bothHandsCare · L19</a></span></div>
 <article class="item-entry" data-gear="ACME_PressureInfuser"><div class="item-line"><h3 id="pressure-infuser">Pressure Infuser Bag</h3>
 <div class="item-actions" data-no-glossary><b>Pressure Infuse</b></div></div>
 <dl class="procedure-facts">
@@ -82,6 +85,7 @@
 <figure class="game-shot warmer-shot" data-build="B455">
 <a href="img/game/warmer-battery.webp" class="shot-view" aria-label="Enlarge screenshot. Battery clipped beside the IV bag on a pole."><img src="img/game/warmer-battery.webp" width="1920" height="1080" alt="Battery clipped beside the IV bag on a pole." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>LifeWarmer battery lights beside the bag.</figcaption></figure></div>
+<nav class="law-links"><strong>See also</strong><a href="physics.html#hydrostatic-pressure">Hydrostatic pressure</a></nav>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="line-snag">Line tension</h2></div>
 <ul class="fact-list"><li>If a stand warning appears, collect the bag before moving.</li> <li>Loading the casualty into a vehicle lowers the bag and leaves the IV in place.</li> <li>If the line snags, check what remains attached.</li></ul>

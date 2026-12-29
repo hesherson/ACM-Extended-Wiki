@@ -1,5 +1,7 @@
 {
   "check-wound": {"path": "img/menus/check-wound.png", "build": "B456", "box": [510, 301, 307, 183], "caption": "Check Wound appears under Examine for the bandaged left arm.", "actions": ["Check Wound"]},
+  "tccc-action": {"path": "img/menus/head.png", "box": [510, 501, 307, 81], "caption": "Examine > Open TCCC Card", "actions": []},
+  "tccc": {"path": "img/menus/tccc.png", "box": [620, 60, 682, 962], "caption": "The front of the TCCC card shows injuries, tourniquet times and vital signs.", "actions": []},
   "head": {"path": "img/menus/head.png", "box": [510, 301, 307, 281], "caption": "Select the head to check responsiveness, pupils and head elevation.", "actions": ["Attach EMMA to My BVM", "Feel Pulse", "Response", "Attempt To Slap Awake", "Assess Pupils", "Elevate Head to 30°", "Feel Skin", "Open TCCC Card", "Check Dog Tag"]},
   "torso": {"path": "img/menus/torso.png", "box": [510, 301, 307, 203], "caption": "Select the torso to measure core temperature.", "actions": ["Remove Plate Carrier", "Check Capillary Refill Time", "Attempt To Shake Awake", "Measure Core Temperature"]},
   "limb": {"path": "img/menus/limb.png", "box": [510, 301, 307, 255], "caption": "Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter.", "actions": ["Attach Pressure Cuff", "Place Pulse Oximeter", "Inspect For Fracture"]},

@@ -1,0 +1,116 @@
+<h1>Physics in ACME</h1>
+<section class="sec"><div class="sec-head"><h2 id="iv-flow">IV flow</h2></div>
+<h3 id="poiseuille">Poiseuille’s law</h3>
+<ul class="fact-list">
+<li>Fluid flows more easily through a wider catheter. ACME sets a base flow rate for each gauge.</li>
+<li>With the clamp open, a 14G allows 375mL/min and a 20G allows 87.5mL/min before other modifiers.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><span>Ideal flow</span> <bdi translate="no" dir="ltr">Q = πr⁴ΔP / (8ηL)</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L39">getIVFlowRate · L39</a></span></div>
+<h3 id="hydrostatic-pressure">Hydrostatic pressure</h3>
+<ul class="fact-list">
+<li>Raising the bag increases the pressure driving the fluid. If the roller clamp already limits the rate, raising the bag won’t speed up the drip.</li>
+<li>The pressure cuff can increase flow beyond the clamp setting. Its effect fades as the bag empties.</li>
+<li>Blood has a separate limit of 300mL/min by default.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">ΔP = ρgΔh</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L63">getIVFlowRate · L63</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_pressureLevel.sqf#L6">pressureLevel · L6</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf#L386">getBloodVolumeChange · L386</a></span></div>
+<h3 id="bernoulli">Bernoulli’s principle</h3>
+<p>Bernoulli relates pressure, speed and height in flowing fluid. ACME uses a fixed boost for a raised bag without calculating fluid speed.</p>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initHangBagRuntime.sqf#L12">initHangBagRuntime · L12</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L74">getIVFlowRate · L74</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="access.html#gauge-selection">IV sizes</a><a href="drip.html#pfc-and-tfc">Adjust the roller clamp</a><a href="iv-sets.html#hang-bag">IV flow and warming</a></nav>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="gas-laws">Gas laws in flight</h2></div>
+<h3 id="barometric-pressure">Barometric pressure</h3>
+<p>Air pressure falls as you climb. ACME uses cabin pressure when the aircraft provides it.</p>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_pressureAtAltitude.sqf#L12">pressureAtAltitude · L12</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightExposure.sqf#L31">flightExposure · L31</a></span></div>
+<h3 id="boyle">Boyle’s law</h3>
+<ul class="fact-list">
+<li>As cabin pressure falls, air trapped around the lung expands. A working drain can let that air escape.</li>
+<li>On descent the air shrinks, even if the lung still leaks.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">V₂ = V₁ × P₁ / P₂</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L50">altitudeTick · L50</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxAmbientChange.sqf#L14">ptxAmbientChange · L14</a></span></div>
+<h3 id="dalton">Dalton’s law</h3>
+<ul class="fact-list">
+<li>At altitude, room air still contains 21% oxygen, but its oxygen pressure is lower.</li>
+<li>Supplemental oxygen can raise the SpO₂ ceiling. It has no effect on the air trapped around the lung.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">(FiO₂% / 21) × (P / P₀)</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf#L22">altitudeOxygenCeiling · L22</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="flight.html#barometric-pressure-amp-pao2-at-altitude">Oxygen and trapped gas</a><a href="chest.html#how-pneumothorax-improves">Recheck pneumothorax</a></nav>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="ventilation">Ventilation</h2></div>
+<h3 id="compliance">Lung compliance</h3>
+<ul class="fact-list">
+<li>A stiff lung takes more pressure to fill. In volume control, peak pressure rises as the Ventway tries to deliver the set volume.</li>
+<li>In pressure control, the same pressure delivers a smaller breath.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L194">ventDriveTick · L194</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L255">ventDriveTick · L255</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L393">ventDriveTick · L393</a></span></div>
+<h3 id="gas-trapping">Gas trapping</h3>
+<ul class="fact-list">
+<li>If the next breath starts before the lungs empty, trapped air raises pressure between breaths.</li>
+<li>If the flow curve hasn’t returned to zero before the next breath, check the rate and I:E ratio.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">Tₑ = 60 / RR − Tᵢ</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L371">ventDriveTick · L371</a></span></div>
+<h3 id="dead-space">Dead space</h3>
+<p>The Ventway counts all exhaled air in minute volume. ACME subtracts 150mL per breath when estimating how much air reaches the alveoli.</p>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L460">ventDriveTick · L460</a></span></div>
+<h3 id="oxygen-mixing">Oxygen mixing</h3>
+<p>The Ventway mixes oxygen with room air. If the supply runs out, it can keep delivering breaths at 21% oxygen.</p>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenUse.sqf#L7">ventOxygenUse · L7</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="ventilator.html#waveform-reference">Read pressure and flow</a><a href="ventilator.html#ventilation-modes">Choose a mode</a><a translate="no" href="troubleshooting.html#vent-gas-trapping">GAS TRAPPING</a></nav>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="circulation">Circulation and perfusion</h2></div>
+<h3 id="frank-starling">Frank Starling mechanism</h3>
+<ul class="fact-list">
+<li>After blood loss, less blood returns to the heart. Each beat pumps less, even if the pulse is fast.</li>
+<li>Positive pressure from the BVM or Ventway can reduce that return further.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">SV / SV₀ = min(V / V₀, 1.1)<sup>1.6</sup></bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L67">oxygenDelivery · L67</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L84">oxygenDelivery · L84</a></span></div>
+<h3 id="ohm">Ohm’s law in circulation</h3>
+<ul class="fact-list">
+<li>Blood pressure depends on flow and vascular resistance. Narrowed vessels can keep pressure up while blood flow falls.</li>
+<li>As pressure recovers, an open wound can bleed faster. Recheck the wound after giving fluids.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">P = CO × R</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_bpCompute.sqf#L37">bpCompute · L37</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_permHypoBleedMult.sqf#L23">permHypoBleedMult · L23</a></span></div>
+<h3 id="oxygen-delivery">Oxygen delivery</h3>
+<p>SpO₂ shows how much of the available hemoglobin carries oxygen. It can stay high while blood loss reduces oxygen delivery.</p>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">DO₂ (%) = 100 × (Hb / Hb₀) × (SpO₂ / 97%) × (CO / CO₀)</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L55">oxygenDelivery · L55</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L122">oxygenDelivery · L122</a></span></div>
+<h3 id="brain-perfusion">Brain perfusion</h3>
+<p>Rising pressure inside the skull leaves less pressure to drive blood through the brain, even if the cuff reading stays the same.</p>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">CPP = MAP − ICP</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_tbiHandle.sqf#L129">tbiHandle · L129</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="shock.html#permissive-hypotension-amp-map-targets">Recheck wounds as pressure rises</a><a href="oxygen.html#delivery-calculator">Oxygen delivery calculator</a><a href="tbi.html#icp-and-brain-perfusion">Blood flow to the brain</a></nav>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="clearance">Drug clearance</h2></div>
+<h3 id="exponential-decay">Exponential decay</h3>
+<ul class="fact-list">
+<li>Lidocaine stays in circulation after you stop the infusion. Shock slows its clearance.</li>
+<li>After one half life, half the drug remains. After two, a quarter remains.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">C(t) = C₀ × exp(−kt)</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_circHandle.sqf#L524">circHandle · L524</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="infusions.html#infusion-rates">Concentration and flow</a><a href="medications.html#d-lidocaine">Lidocaine</a></nav>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="blast">Blast pressure</h2></div>
+<h3 id="hopkinson-cranz">Hopkinson Cranz scaling</h3>
+<ul class="fact-list">
+<li>With blast overpressure enabled, ACME uses the size of the explosion and your distance from it to estimate the pressure wave.</li>
+<li>Cover can reduce exposure. Reflections inside a room or vehicle can increase it.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_blastSolve.sqf#L111">blastSolve · L111</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_blastSolve.sqf#L153">blastSolve · L153</a></span></div>
+<h3 id="repeated-exposure">Repeated exposure</h3>
+<p>Repeated blasts add to your exposure. Between blasts, the total falls by half every 60mins by default.</p>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_blastSolve.sqf#L189">blastSolve · L189</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="blast.html#distance-cover-and-enclosure">Factors that affect blast exposure</a><a href="blast.html#breachers-syndrome">Repeated blasts</a></nav>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="hoist">Hoist movement</h2></div>
+<h3 id="pendulum">Damped pendulum</h3>
+<ul class="fact-list">
+<li>When the hook accelerates sideways, the suspended litter swings behind it. The swing settles as the hook moves steadily.</li>
+<li>Smooth changes in speed and direction reduce the swing.</li>
+</ul>
+<div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">ω² = g / L</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/functions/fn_hoistSwing.sqf#L20">hoistSwing · L20</a></span></div>
+<nav class="law-links"><strong>See also</strong><a href="transport.html#evacuate">Hoist and evacuate</a></nav>
+</section>

@@ -1,0 +1,18 @@
+/* Keep technical detail with the principle, under the shared Stats switch. */
+.main .law-source {
+  font:500 .98rem/1.55 var(--label-face);
+  color:var(--muted);margin-top:.75rem;overflow-wrap:anywhere
+}
+.main .law-source bdi {font-variant-numeric:tabular-nums;color:var(--heading)}
+.main .law-source span[dir] {display:block}
+.main .law-source button {text-align:start}
+.main .law-links {
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1.4rem;
+  margin-block-start:1.55rem;max-width:100%;font-size:1rem
+}
+.main .law-links strong {font:700 1.04rem/1.4 var(--label-face);color:var(--link-ink)}
+.main .law-links a {font-weight:500}
+@media (max-width:640px) {
+  .main .law-links {display:block}
+  .main .law-links a {display:block;padding:.65rem 0 .65rem .72rem;line-height:1.4}
+}

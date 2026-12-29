@@ -7,6 +7,18 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECU
 const issues = [];
 const base = new URL('../docs/',import.meta.url);
 const expected = {
+  'Poiseuilles':'physics.html#poiseuille',
+  'Bernoulli’s principle':'physics.html#bernoulli',
+  'gas laws':'physics.html#gas-laws',
+  'Boyle’s law':'physics.html#boyle',
+  'Dalton’s law':'physics.html#dalton',
+  'knee into the bleed':'bleeding.html#direct-pressure-over-a-fracture',
+  'both hands':'bleeding.html#direct-pressure-over-a-fracture',
+  'How do I save a TCCC card?':'menu.html#tccc-card',
+  'rapid cuff':'monitors.html#tempus-pro',
+  'ventway distance':'ventilator.html#battery-and-vehicle-power',
+  'CPR fatigue':'ov_bleeding.html#cpr-fatigue',
+  'priming stopped':'iv-sets.html#y-set',
   'Which IV is fastest?':'access.html#gauge-selection',
   'Which catheter has the highest flow?':'access.html#gauge-selection',
   'I can’t get the needle out':'access.html#iv-step-12',

@@ -31,7 +31,7 @@ DIRECTORY = {
     'Other injuries': ['injuries', 'blast', 'cbrn'],
     'Transport': ['transport', 'flight'],
     'Setup': ['settings', 'accessibility'],
-    'Training': ['zeus', 'debug'],
+    'Training': ['physics', 'zeus', 'debug'],
 }
 SHORTCUTS = {'index': 'Home', 'medications': 'Medications', 'quick-reference': 'Charts', 'glossary': 'Glossary', 'items': 'Items', 'troubleshooting': 'Troubleshooting'}
 

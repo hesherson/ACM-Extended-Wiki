@@ -48,7 +48,7 @@ OUT = os.path.join(ROOT, "docs")
 
 VERSION = "1.5.0.1 (B456)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
-REVIEWED = {"breathing", "chest", "warming", "shock", "blood", "infusions", "drip", "cbrn", "troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
+REVIEWED = {"physics", "breathing", "chest", "warming", "shock", "blood", "infusions", "drip", "cbrn", "troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
 # The directory in handbook.py determines reading order.
@@ -89,6 +89,7 @@ PAGES = [
     ("settings", "settings.html", "Addon options", "Reference"),
     ("zeus", "zeus.html", "Zeus modules", "Reference"),
     ("debug", "debug.html", "Debug menu", "Reference"),
+    ("physics", "physics.html", "Physics in ACME", "Further reference"),
     ("ov_intro", "ov_intro.html", "How systems connect", "Further reference"),
     ("ov_bleeding", "ov_bleeding.html", "CPR", "Further reference"),
     ("ov_oxygen", "ov_oxygen.html", "Check oxygen readings", "Further reference"),
@@ -564,7 +565,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "practice.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):

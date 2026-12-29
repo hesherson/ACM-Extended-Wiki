@@ -61,27 +61,38 @@
 <section class="sec"><div class="sec-head"><h2 id="direct-pressure-over-a-fracture">Direct Pressure</h2></div>
 <article class="item-entry">
 <div class="item-actions" data-no-glossary><b>Apply Direct Pressure</b><b>Stop Direct Pressure</b></div>
-<p>Select the bleeding area and hold pressure while a teammate prepares a dressing.</p>
+<p>Open the bandage menu on the bleeding body part.</p>
+<ul class="fact-list">
+<li>On an arm or leg, think of it as “putting a knee into the bleed.” The game leaves one hand free.</li>
+<li>Keep pressure on the wound while you check the body map or a teammate applies a dressing.</li>
+<li>If you bandage this casualty yourself, pressure and the clot timer pause until you finish.</li>
+<li>Pressure on the chest or abdomen takes both hands. Any timed treatment you start pauses it.</li>
+</ul>
 <dl class="procedure-facts">
-<dt>Effect</dt><dd><ul class="fact-list"><li>Pressure slows a limb bleed to 72% of its original rate.</li> <li>After 15 seconds, the wound has its first chance to clot.</li></ul></dd>
+<dt>Effect</dt><dd><ul class="fact-list">
+<li>Pressure immediately reduces external bleeding by 28% on arms and legs only.</li>
+<li>Clot checks start after 15s of active pressure and repeat every 2s, including on the head and torso.</li>
+</ul></dd>
 <dt>Limit</dt><dd><ul class="fact-list">
-<li>With one hand on the wound, other timed actions take 60% longer.</li>
-<li>CPR and bagging pause the hold on this casualty.</li>
+<li>Holding pressure on a limb or the head uses one hand, so timed actions take 60% longer.</li>
+<li>Have a teammate check the pulse and breathing. Checking either yourself pauses pressure.</li>
+<li>CPR or bagging pauses pressure on this casualty. If you switch to CPR or bagging on another casualty, the hold ends.</li>
 <li>Dragging or carrying the casualty ends the hold.</li>
 <li>Moving more than 2.7m away ends the hold (3.2m for torso wounds).</li>
 </ul></dd>
 <dt>Release</dt><dd>Select <span class="game-action" data-no-glossary>Stop Direct Pressure</span> or press RMB or MMB.</dd>
 <dt>[HARDCORE] Direct Pressure</dt><dd><ul class="fact-list">
-<li>Pressure reduces limb bleeding to 80% of its original rate.</li>
-<li>The first clot check occurs after 25 seconds of pressure.</li>
+<li>External bleeding on an arm or leg drops by 20%.</li>
+<li>By default, the first clot check takes 25s of pressure.</li>
 <li>With one hand on the wound, other timed actions take twice as long.</li>
 </ul></dd>
 </dl>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_updateWoundBloodLoss.sqf#L143">Limb bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_bothHandsCare.sqf#L13">Two hands</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_progressBar.sqf#L31">Treatment time</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_registerProviderStanceReleaseRuntime.sqf#L29">Treatment pauses</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_directPressureTick.sqf#L149">Pressure timer</a></p>
 </article>
 <div class="shot-pair">
 <figure class="game-shot" data-build="B451">
 <a href="img/game/pressure.webp" class="shot-view" aria-label="Enlarge screenshot. A medic in blue gloves applying pressure to the casualty’s leg."><img src="img/game/pressure.webp" width="1920" height="1080" alt="A medic in blue gloves applying pressure to the casualty’s leg." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
-<figcaption>One hand stays occupied while you hold pressure.</figcaption></figure>
+<figcaption>The medic holds pressure on the leg with one hand.</figcaption></figure>
 <figure class="game-shot" data-build="B451">
 <a href="img/game/gloves.webp" class="shot-view" aria-label="Enlarge screenshot. Torn blue nitrile gloves visible while treating a leg wound."><img src="img/game/gloves.webp" width="1920" height="1080" alt="Torn blue nitrile gloves visible while treating a leg wound." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption><a href="menu.html#gloves">Nitrile gloves</a> show blood buildup and tears during treatment.</figcaption></figure>

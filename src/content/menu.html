@@ -33,6 +33,14 @@
 <dt>Medication</dt><dd><ol class="fact-list"><li><span class="game-action" data-no-glossary>Give Drawn Syringe</span> opens the <a href="infusions.html#body-map">body map with your syringes</a>.</li> <li>Select a site and check for a pending flush.</li></ol></dd>
 <dt>Transport</dt><dd>For transport, choose <a href="transport.html#vehicle"><span class="game-action" data-no-glossary>Load into Vehicle or Move to Litter</span></a> on the occupied litter.</dd>
 </dl>
+<h3 id="tccc-card">TCCC card</h3>
+<ul class="fact-list">
+<li>Select the head or torso and choose <span class="game-action" data-no-glossary>Open TCCC Card</span> under Examine.</li>
+<li>Close the card within 12m of the casualty to save your entries.</li>
+<li>If another medic saved first, reopen the card and enter your changes again.</li>
+</ul>
+<!-- photos: tccc-action tccc -->
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/card/functions/fnc_setData.sqf#L34">setData · L34</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/card/functions/fnc_receiveData.sqf#L27">receiveData · L27</a></span></div>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="expand-treatments-in-place">Expand treatments in place</h2></div>
 <ul class="fact-list"><li><b>ACME: Interface &gt; Medical menu &gt; Group medical menu into dropdowns</b> defaults to on.</li> <li>Click a heading to toggle its rows.</li> <li>Single actions appear directly.</li> <li>Gear, training and casualty state determine availability.</li></ul>
@@ -47,7 +55,8 @@
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="gloves">Nitrile gloves</h2></div>
 <div data-equipment="ACME_ExamGloves_Blue_0"></div>
 <p>Choose gloves in ACE Arsenal or set their color under <b>ACME: Equipment &gt; Nitrile gloves</b>.</p>
-<ul class="fact-list"><li>During treatment, gloves temporarily replace facewear unless you wear a gas mask.</li> <li>Gloves show seven stages of blood buildup and three stages of shredding after a tear.</li></ul>
+<ul class="fact-list"><li>During treatment, gloves temporarily replace facewear unless you wear a gas mask.</li> <li>A pulse check causes half as much glove wear as a completed treatment.</li> <li>By default, you change gloves when you switch casualties.</li></ul>
+<div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_gloves/functions/fn_examGlovesWear.sqf#L3">examGlovesWear · L3</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_gloves/functions/fn_examGlovesOn.sqf#L35">examGlovesOn · L35</a></span></div>
 
 <figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/gloves.webp" class="shot-view" aria-label="Enlarge screenshot. Torn blue nitrile gloves visible while treating a leg wound."><img src="img/game/gloves.webp" width="1920" height="1080" alt="Torn blue nitrile gloves visible while treating a leg wound." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>

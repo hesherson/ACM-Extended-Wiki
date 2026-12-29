@@ -303,7 +303,7 @@ try {
       const labels = [...list.querySelectorAll('dt')];
       const values = [...list.querySelectorAll('dd')].map(el => el.getBoundingClientRect());
       return labels.map(el => el.textContent).join('|') === 'Effect|Limit|Release|[HARDCORE] Direct Pressure' &&
-        values.length === 4 && labels[1].nextElementSibling.querySelectorAll('ul.fact-list > li').length === 4 &&
+        values.length === 4 && labels[1].nextElementSibling.querySelectorAll('ul.fact-list > li').length === 5 &&
         labels.every((label, i) => {
         const name = label.getBoundingClientRect(), text = values[i];
         return text.left === values[0].left && (!i || name.top >= values[i-1].bottom + 8) &&

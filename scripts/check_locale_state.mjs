@@ -168,11 +168,12 @@ try {
         assert.deepEqual(popup.actual, popup.expected, code + ' glossary popup');
         const pressure = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();
         const limit = pressure.locator('dd').nth(1).locator('li');
-        assert.equal(await limit.count(),4);
+        assert.equal(await limit.count(),5);
+        assert.equal((await limit.nth(1).textContent()).includes('Have a teammate check the pulse'), code.startsWith('en'), code);
         assert.match(await limit.first().textContent(),/60/);
         assert.match(await limit.last().textContent(),/2[.,]7.*3[.,]2/);
         assert.match(await pressure.locator('dd').nth(2).textContent(),/Stop Direct Pressure.*RMB.*MMB/);
-        if (!code.startsWith('en')) assert.doesNotMatch(await limit.first().textContent(),/With one hand/);
+        if (!code.startsWith('en')) assert.doesNotMatch(await limit.first().textContent(),/Holding pressure on a limb/);
       }
     }
     assert.deepEqual(await rows.allTextContents(),originalRows);

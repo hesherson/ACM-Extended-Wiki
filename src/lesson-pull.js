@@ -1,6 +1,5 @@
-// A fresh pull beyond a resting edge turns one topic. Never convert the
-// gesture that got the reader to the edge into a second action.
-let lastSweep = -Infinity;
+// A wheel burst can outlive the guide it started on. Keep one turn per burst.
+const lastTurn = {horizontal:-Infinity,vertical:-Infinity};
 function enableLessonPull(view, main, adjacent) {
   const compact = matchMedia('(max-width:1199px)');
   const root = document.documentElement;
@@ -22,6 +21,9 @@ function enableLessonPull(view, main, adjacent) {
   offerSwipeHint(view,main);
   let gesture, settling;
   let settled = performance.now();
+  const pause = 180;
+  const atEdge = direction => direction < 0 ? scrollY <= 1 :
+    scrollY + root.clientHeight >= root.scrollHeight - 1;
   function finish(commit = false) {
     const pull = gesture;
     if (!pull) return;
@@ -114,9 +116,9 @@ function enableLessonPull(view, main, adjacent) {
     // A sideways gesture can start anywhere in the article except the
     // browser's edge gutters. Vertical pulls need a previously resting edge.
     const sideways = x >= 36 && x <= innerWidth - 36;
-    const rested = compact.matches && performance.now() - settled >= 180;
-    const top = rested && scrollY <= 1;
-    const bottom = rested && scrollY + root.clientHeight >= root.scrollHeight - 1;
+    const rested = performance.now() - settled >= pause;
+    const top = rested && atEdge(-1);
+    const bottom = rested && atEdge(1);
     if (!sideways && !top && !bottom) return;
     gesture = {x, y, identifier, top, bottom, sideways};
   }
@@ -166,44 +168,59 @@ function enableLessonPull(view, main, adjacent) {
     finish(true);
   }
 
-  // Browsers expose a two finger horizontal sweep as a stream of pixel
-  // deltas. Leave vertical and modified wheel events to the browser. One
-  // burst can turn at most one page, including across a guide boundary.
-  let idle;
+  // Reaching the edge, even with a long trackpad coast, is still reading.
+  // Require a pause in both the page motion and the wheel stream before
+  // accepting a vertical turn. Horizontal sweeps still work mid article.
+  let idle, lastWheel = -Infinity;
   function sweep(event) {
-    if (!event.deltaX || event.deltaMode !== 0 || event.ctrlKey || event.metaKey ||
-        event.altKey || event.shiftKey || !event.cancelable ||
-        Math.abs(event.deltaY) * 2 > Math.abs(event.deltaX)) {
+    // Read the wheel units first. Some browsers expose pixels unless
+    // deltaMode is checked before reading the deltas.
+    const mode = event.deltaMode;
+    const x = Math.abs(event.deltaX), y = Math.abs(event.deltaY);
+    const horizontal = x > y;
+    const now = performance.now();
+    const fresh = now - lastWheel >= pause && now - settled >= pause;
+    lastWheel = now;
+    if (!(x || y) || (horizontal ? mode !== 0 || y * 2 > x : x * 2 > y) ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !event.cancelable) {
       if (gesture?.wheel) cancel();
       return;
     }
+    if (gesture?.wheel && gesture.horizontal !== horizontal) cancel();
     // After the first delta, the text or even the whole article may have
     // moved away from the pointer. Keep ownership until the burst ends.
-    if (!gesture && (!main.contains(event.target) || interactive(event.target))) return;
-    if ((gesture && !gesture.wheel) || blocked() || event.clientX < 36 ||
-        event.clientX > innerWidth - 36) return;
-    const now = performance.now();
-    const direction = Math.sign(event.deltaX);
-    if (now - lastSweep < 285) {
-      lastSweep = now;
+    if (!gesture && !main.contains(event.target)) return;
+    if ((gesture && !gesture.wheel) || blocked() ||
+        (horizontal && (event.clientX < 36 || event.clientX > innerWidth - 36))) return;
+    const axis = horizontal ? 'horizontal' : 'vertical';
+    const direction = Math.sign(horizontal ? event.deltaX : event.deltaY);
+    if (now - lastTurn[axis] < 285) {
+      lastTurn[axis] = now;
       event.preventDefault();
       return;
     }
     if (!gesture) {
+      if (!horizontal && (!fresh || !atEdge(direction))) return;
+      // The next topic link fills most of the bottom gutter. A wheel
+      // over it still belongs to the article. Never synthesize a tap.
+      if ((horizontal || !event.target.closest('.lesson-next')) && interactive(event.target)) return;
       if (settling) reset();
-      gesture = {horizontal:true,wheel:true,distance:0,events:0};
+      gesture = {horizontal,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
     }
     if (gesture.direction !== direction) return cancel();
     event.preventDefault();
     view.clearTimeout(idle);
     // Allow the first frame to upload the incoming layer on slower devices.
-    idle = view.setTimeout(() => { if (gesture?.wheel) cancel(); },gesture.slide && !gesture.events ? 265 : 165);
-    gesture.distance += Math.abs(event.deltaX);
+    idle = view.setTimeout(() => { if (gesture?.wheel) cancel(); },gesture.slide && !gesture.events ? 265 : pause);
+    // Mouse wheels can report lines or pages instead of pixels.
+    const unit = mode === 1 ? 20 : mode === 2 ? root.clientHeight : 1;
+    gesture.distance += horizontal ? x : y * unit;
     gesture.events++;
-    draw(Math.min(gesture.distance / 215,gesture.events / 3),gesture.distance);
+    draw(horizontal ? Math.min(gesture.distance / 215,gesture.events / 3)
+      : Math.min(gesture.distance / 180,gesture.events / 2),gesture.distance);
     if (!gesture.ready) return;
-    lastSweep = now;
+    lastTurn[axis] = now;
     finish(true);
   }
   view.listen(main.parentElement,'wheel',sweep,{passive:false});

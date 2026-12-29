@@ -215,7 +215,7 @@ try {
     await page.close();
     console.log('Native scroll, pull, swipe, cancellation, edge gutters and controls passed at '+width+'px with '+motion+'.');
   }
-  const laptop = await browser.newPage({viewport:{width:1440,height:860},reducedMotion:'reduce'});
+  const laptop = await browser.newPage({viewport:{width:1440,height:860},hasTouch:true,reducedMotion:'reduce'});
   laptop.on('pageerror',error => errors.push(error.message));
   laptop.setDefaultTimeout(5000);
   await laptop.goto(guide);
@@ -246,7 +246,100 @@ try {
     await laptop.waitForURL(url => url.hash === '#'+(direction > 0 ? second : first));
     await laptop.waitForTimeout(330);
   }
+  // Both edges work on a large touchscreen and with a mouse or trackpad.
+  // Entering an edge on an ordinary scroll must never count as a turn.
+  const cue = laptop.locator('.lesson-pull');
+  const edge = async direction => {
+    // Wait for a fragment jump and any restored position before scrolling.
+    await laptop.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await laptop.evaluate(direction => scrollTo({top:direction > 0 ? 1e6 : 0,behavior:'instant'}),direction);
+    await laptop.waitForTimeout(340);
+    assert(await laptop.evaluate(direction => direction > 0 ?
+      scrollY + innerHeight >= document.scrollingElement.scrollHeight - 1 : scrollY <= 1,direction));
+  };
+  const atBottom = () => laptop.evaluate(() => scrollY + innerHeight >= document.scrollingElement.scrollHeight - 1);
+  const vertical = async (dy,count=1) => {
+    for (let n=0;n<count;n++) await laptop.mouse.wheel(0,dy);
+  };
+  const current = async (id,href) => {
+    if (href) await waitForGuide(laptop,href);
+    await laptop.waitForFunction(id => {
+      const steps = document.querySelectorAll('main .lesson-step:not([hidden])');
+      return steps.length === 1 && steps[0].contains(document.getElementById(id));
+    },id);
+    assert.equal(await cue.getAttribute('data-active'),null);
+  };
+  await edge(-1);
+  await vertical(125,9);
+  await laptop.waitForFunction(() => scrollY+innerHeight >= document.scrollingElement.scrollHeight-1);
+  // Keep the coast running after the page itself has already come to rest.
+  for (let i=0;i<5;i++) {
+    await laptop.waitForTimeout(65);
+    await vertical(75);
+  }
+  await current(first);
+  assert(await atBottom());
+  await edge(1);
+  await vertical(90);
+  assert.equal(await cue.getAttribute('data-direction'),'next');
+  assert.equal(await cue.getAttribute('data-ready'),null);
+  await laptop.waitForTimeout(270);
+  await current(first);
+
+  // A deliberate second burst can start over the existing Next title.
+  const nextLink = await laptop.locator('.lesson-next:visible').boundingBox();
+  await laptop.mouse.move(nextLink.x+nextLink.width/2,nextLink.y+nextLink.height/2);
+  await vertical(100,10);
+  await current(second);
+  await laptop.mouse.move(area.x+20,320);
+  await edge(-1);
+  await vertical(-85);
+  assert.equal(await cue.getAttribute('data-direction'),'previous');
+  assert.equal(await cue.getAttribute('data-active'),'');
+  await vertical(-85,6);
+  await current(first);
+  assert(await atBottom(),'Previous restores the end of the previous topic');
+  await edge(1);
+  const screen = await laptop.context().newCDPSession(laptop);
+  for (const direction of [1,-1]) {
+    if (direction < 0) await edge(-1);
+    const touch = (type,y) => screen.send('Input.dispatchTouchEvent',{
+      type:'touch'+type,touchPoints:y == null ? [] : [{x:area.x+20,y,id:1}]
+    });
+    await touch('Start',450);
+    for (let n=1;n<=6;n++) await touch('Move',450-direction*n*26);
+    assert.equal(await cue.getAttribute('data-ready'),'');
+    await touch('End');
+    await current(direction > 0 ? second : first);
+  }
+  // A guide replacement must suppress the same wheel stream too.
+  await laptop.goto(new URL('#surgical-airway',guide).href);
+  await current('surgical-airway');
+  await edge(1);
+  await laptop.mouse.move(area.x+20,320);
+  await vertical(110,12);
+  await current('breathing-assessment','breathing.html');
+  assert.equal(await laptop.evaluate(()=>scrollY),0,'Momentum must not scroll the new guide');
+  await edge(-1);
+  await vertical(-110,12);
+  await current('surgical-airway','airway.html#surgical-airway');
+  await laptop.waitForFunction(() => scrollY+innerHeight >= document.scrollingElement.scrollHeight-1);
+  // Check wheels that report lines, and leave modified or interactive
+  // events available to zoom and other native controls.
+  await laptop.emulateMedia({reducedMotion:'reduce'});
+  await edge(1);
+  const lines = (selector,modified=false) => laptop.locator(selector).evaluate((el,ctrlKey) =>
+    Array.from({length:3},()=>el.dispatchEvent(new WheelEvent('wheel',{
+      deltaY:3,deltaMode:WheelEvent.DOM_DELTA_LINE,bubbles:true,cancelable:true,ctrlKey
+    }))),modified);
+  assert.deepEqual(await lines('main',true),[true,true,true]);
+  await edge(1);
+  assert.deepEqual(await lines('.lesson-step:visible .reader-save'),[true,true,true]);
+  await current('surgical-airway');
+  await edge(1);
+  assert.deepEqual(await lines('main'),[false,false,false]);
+  await current('breathing-assessment','breathing.html');
   await laptop.close();
-  console.log('Desktop horizontal gestures, momentum suppression and vertical scroll passed.');
+  console.log('Desktop swipes, touch, vertical wheel turns, momentum and guide boundaries passed.');
   assert.deepEqual(errors,[]);
 } finally {await browser.close();}

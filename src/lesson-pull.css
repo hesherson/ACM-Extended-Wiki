@@ -1,9 +1,7 @@
 /* The pull cue stays within the article and below the sticky navigation. */
 .lesson-pull {display:none}
-@media screen and (max-width:1199px) {
-  html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
-}
 @media screen {
+  html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
   body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next {opacity:0}
   html.lesson-pulls:not(.zone-view) .lesson-pull {
     --pull:0;--fade:to top;--offset:14px;
@@ -16,7 +14,7 @@
   }
   html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=vertical][data-direction=previous] {
     --fade:to bottom;--offset:-14px;
-    top:var(--pull-top);bottom:auto;padding:1.2rem 1rem 3rem;
+    top:var(--pull-top);bottom:auto;padding:1rem 1rem 1.1rem;
   }
   .lesson-pull bdi {max-width:78vw;text-wrap:balance;overflow-wrap:anywhere}
   .lesson-pull svg {flex:none;color:var(--accent)}
