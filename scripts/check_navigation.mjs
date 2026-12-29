@@ -65,6 +65,8 @@ try {
       async function preview(target, labels) {
         const before = await position();
         await target.hover();
+        // A queued scroll notification can arrive after the pointer settles.
+        await target.evaluate(el=>el.closest('.library').dispatchEvent(new Event('scroll')));
         assert(await target.evaluate(el=>el.hasAttribute('data-peeking')));
         assert.equal(await peek.count(),0,'Passing over a row should not flash a preview');
         await peek.waitFor();

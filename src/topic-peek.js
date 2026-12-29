@@ -2,7 +2,7 @@
 (() => {
   const desktop = matchMedia('(min-width:820px) and (any-hover:hover)');
   const rows = '.library .guide-row,.library .skill-branch,:is(.library,.guide-rail) .nav-topic>summary';
-  let row, timer, preview;
+  let row, rowTop, timer, preview;
 
   function labels(el) {
     if (el.matches('summary')) {
@@ -65,6 +65,7 @@
     dismiss();
     if (!next || !labels(next).length) return;
     row = next;
+    rowTop = row.getBoundingClientRect().top;
     row.setAttribute('data-peeking','');
     timer = setTimeout(show,470);
   });
@@ -73,6 +74,10 @@
   });
   for (const type of ['pointerdown','keydown','focusout','visibilitychange']) listen(document,type,dismiss);
   for (const type of ['resize','blur','hashchange']) listen(window,type,dismiss);
-  listen(window,'scroll',dismiss,{capture:true,passive:true});
+  listen(window,'scroll',() => {
+    // A scroll that brought this row under the pointer can be delivered
+    // after pointerover. Ignore it if the row has not moved since entry.
+    if (row && (preview || row.getBoundingClientRect().top !== rowTop)) dismiss();
+  },{capture:true,passive:true});
   view.cleanup(dismiss);
 })();
