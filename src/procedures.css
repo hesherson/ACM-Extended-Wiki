@@ -33,9 +33,10 @@
   .main .sec .skill-help > summary {min-height:0;padding:0}
 }
 
-/* The open axillary and inguinal marks from the medical body map. */
+/* Body map, arm then leg. As in fn_updateJunctionalImage, only packed gauze
+   overlays the open wound. The wrap uses the default tint and XStat stands alone. */
 .procedure-facts dd:has(.junctional-link) {text-wrap:balance}
-.wound-marks {white-space:nowrap}
+b:has(> .wound-marks), .wound-marks {white-space:nowrap}
 .wound-marks::before {content:"\2060"} /* Join both marks to the last word of the link. */
 .wound-marks img {height:1.12em;width:auto;vertical-align:-.22em;margin-inline-start:.12em;pointer-events:none}
 .wound-marks img:first-child {margin-inline-start:.28em}

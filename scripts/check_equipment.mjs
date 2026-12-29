@@ -22,13 +22,11 @@ function weight(key) {
   return (kg >= 1 ? kg.toFixed(2)+'kg' : Math.round(kg*1000)+'g') + ' · ' + lb.toFixed(2) + 'lb';
 }
 
-async function checkFirstAid(page, localized = false) {
-  const items = page.locator('main .sec:visible [data-gear]');
-  const wound = items.first().locator('a[href="#junctional-haemorrhage-amp-aajt-s"]');
+async function checkWoundMarks(wound, texture) {
   const icons = await wound.locator('img').evaluateAll(async nodes => {
     await Promise.all(nodes.map(node => node.decode()));
     const words = document.createRange();
-    words.selectNodeContents(nodes[0].closest('a').firstChild);
+    words.selectNodeContents(nodes[0].closest('a,b').firstChild);
     const last = Array.from(words.getClientRects()).at(-1);
     return nodes.map(node => {
       const box = node.getBoundingClientRect();
@@ -38,10 +36,26 @@ async function checkFirstAid(page, localized = false) {
     });
   });
   assert.deepEqual(icons.map(i=>i.file), [
-    'img/mod/junctionalwound_rightarm_ca.png','img/mod/junctionalwound_leftleg_ca.png'
+    'img/mod/'+texture+'_rightarm_ca.png','img/mod/'+texture+'_leftleg_ca.png'
   ]);
   assert(icons.every(i=>i.alt==='' && i.inline && i.height>0 && i.height<=i.line),
     'Junctional wound marks must fit on the text line without repeating its name');
+}
+
+async function checkJunctionalTreatments(page) {
+  const section = page.locator('main .sec:has(#junctional-haemorrhage-amp-aajt-s)');
+  await revealSection(section);
+  const states = section.locator('b:has(> .wound-marks)');
+  assert.deepEqual(await states.allTextContents(), ['[packed]', '[Wrapped]', '[XStat]']);
+  await checkWoundMarks(states.nth(0), 'junctionalwound_packed');
+  await checkWoundMarks(states.nth(1), 'junctionalwrap');
+  await checkWoundMarks(states.nth(2), 'junctionalwound_xstat');
+}
+
+async function checkFirstAid(page, localized = false) {
+  const items = page.locator('main .sec:visible [data-gear]');
+  const wound = items.first().locator('a[href="#junctional-haemorrhage-amp-aajt-s"]');
+  await checkWoundMarks(wound, 'junctionalwound');
   for (const [i,[key,title,value,action]] of firstAid.entries()) {
     const item = items.nth(i);
     assert.equal(await item.getAttribute('data-gear'),key);
@@ -71,7 +85,10 @@ async function checkGuides(page) {
     await page.evaluate(async () => { await window.WikiLanguage.ready; await document.fonts.ready; });
     assert.deepEqual(await page.locator('main [data-gear]').evaluateAll(items=>items.map(el=>el.dataset.gear)),
       declarations,guide+' should retain every declared item');
-    if (guide === 'bleeding') await checkFirstAid(page);
+    if (guide === 'bleeding') {
+      await checkFirstAid(page);
+      await checkJunctionalTreatments(page);
+    }
     const sections = page.locator('main .sec:has([data-gear],.gear-row)');
     for (const section of await sections.all()) {
       await revealSection(section);
@@ -175,6 +192,7 @@ try {
     await page.waitForFunction(() => document.documentElement.lang === 'de');
     if (width < 820) await page.keyboard.press('Escape');
     await checkFirstAid(page,true);
+    await checkJunctionalTreatments(page);
     console.log('Checked '+count+' guide items, variant weights and German action labels at '+width+'px');
     await page.close();
   }
