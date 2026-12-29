@@ -137,7 +137,9 @@
     if (animate && document.body.classList.contains('nav-open')) {
       document.getElementById('navBtn').click();
     }
-    document.getElementById('mainContent').hidden = on;
+    const article = document.getElementById('mainContent');
+    if (on) article.querySelectorAll('video').forEach(clip => clip.pause());
+    article.hidden = on;
     preview.classList.toggle('main',on);
     preview.classList.toggle('page-index',on);
     preview.hidden = !on;
@@ -173,6 +175,7 @@
       } else link.removeAttribute('aria-current');
     }
     fitExperiments();
+    window.WikiPageEntry(panel);
     if (tabs.some(tab => tab.hash === id)) preview.scrollTop = 0;
     else target.scrollIntoView({block:'start',behavior:'instant'});
   }
@@ -185,6 +188,7 @@
       history.replaceState(state,'',location.pathname + location.search + (origin?.hash || ''));
     }
     active(false,true);
+    window.WikiPageEntry(document.getElementById('mainContent'));
     saved = null;
     // A reload initialized the hidden guide at its first topic. Reopen the
     // saved anchor using its normal lesson, medication or inventory handler.

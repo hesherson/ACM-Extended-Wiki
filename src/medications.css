@@ -204,7 +204,21 @@
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(7,auto);
     gap:0 1rem;max-width:none;align-items:stretch
   }
-  .main.comparing .compare-actions {grid-area:1/1/2/-1;display:flex;justify-content:end;gap:.65rem;padding:0 0 .8rem}
+  .main.comparing .compare-actions {
+    grid-area:1/1/2/-1;display:flex;align-items:center;flex-wrap:wrap;
+    justify-content:end;gap:.65rem;padding:0 0 .8rem
+  }
+  .compare-actions .pair-interaction:not([hidden]) {
+    flex:1 1 29rem;min-width:0;margin-inline-end:auto;
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:.22rem .78rem;
+    padding:.68rem .88rem;
+    border-inline-start:3px solid var(--warning);
+    background:color-mix(in srgb,var(--warning) 10%,var(--panel-bg));
+    color:var(--heading);font-size:1rem;line-height:1.4;overflow-wrap:anywhere;
+  }
+  .pair-interaction strong {font:700 1.1rem/1.25 var(--label-face);color:var(--warning)}
+  .pair-interaction .pair-effects {flex:1 1 20rem;min-width:0}
+  .pair-effect + .pair-effect {margin-top:.32rem}
   .main.comparing .compare-actions button {padding:.47rem .85rem;min-height:2.45rem}
   .main.comparing .med-card-grid>.drug[hidden] {position:absolute;inline-size:1px}
   .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {
@@ -258,6 +272,7 @@
 }
 @media screen and (max-width:650px), screen and (min-width:820px) and (max-width:940px) {
   body .shell>.main.comparing {padding-inline:.55rem}
+  .compare-actions .pair-interaction:not([hidden]) {order:1;flex-basis:100%;padding:.55rem .7rem}
   .main.directory-ready.comparing .med-card-grid {gap:0 .48rem}
   .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {--inset:.57rem}
   .main.comparing .med-identity {

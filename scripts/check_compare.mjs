@@ -59,7 +59,8 @@ async function checkTopicPositions() {
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('.nav-topic').evaluateAll(groups => groups.forEach(group => { group.open = true; }));
-  await page.setViewportSize({ width: 1440, height: 650 });
+  // Use a short window so even the compact outline needs its scrollbar.
+  await page.setViewportSize({ width: 1440, height: 480 });
   for (const { panel, measure, rest } of positions) {
     assert(await panel.evaluate(el => el.scrollHeight > el.clientHeight), 'Expected a scrollable navigation column');
     const expanded = await measure();
@@ -254,10 +255,26 @@ async function checkCards(page, left, right) {
   await checkFit(page, context);
 }
 
+async function checkInteraction(page, ...expected) {
+  const status = page.locator('.compare-actions .pair-interaction[role=status]');
+  const context = new URL(page.url()).hash;
+  assert.equal(await status.isVisible(), expected.length > 0, context + ': show only applicable interactions');
+  const effects = status.locator('.pair-effect');
+  assert.deepEqual(await effects.allTextContents(), expected, context + ': keep only the selected pair’s effects');
+  if (expected.length) {
+    assert.equal(await status.locator('.pair-effect:visible').count(), expected.length);
+    assert(await status.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const card = document.querySelector('.drug.compare-first').getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= Math.min(card.top + 1, innerHeight);
+    }), context + ': show interactions above both cards without scrolling');
+  }
+}
+
 async function checkFit(page, context) {
   const overflow = await page.evaluate(() => {
     const bad = document.documentElement.scrollWidth > innerWidth + 1 ? ['document'] : [];
-    for (const el of document.querySelectorAll('.drug:not([hidden]) :is(.dn,.med-indications,.med-use,.med-dose-row,.med-amount,.med-brief,.med-timing),[data-compare-left],[data-compare-right]')) {
+    for (const el of document.querySelectorAll('.drug:not([hidden]) :is(.dn,.med-indications,.med-use,.med-dose-row,.med-amount,.med-brief,.med-timing),.pair-interaction,.pair-effect,[data-compare-left],[data-compare-right]')) {
       const box = el.getBoundingClientRect();
       if (box.width && (box.x < -1 || box.right > innerWidth + 1 || (el.clientWidth && el.scrollWidth > el.clientWidth + 2))) {
         bad.push(el.tagName + ' ' + el.className + ' ' + el.textContent.trim().slice(0, 25));
@@ -296,12 +313,15 @@ try {
     await checkNavigation(page, width);
     await chooseDrug(page, 'with', 'd-morphine');
     await checkCards(page, 'd-ketamine', 'd-morphine');
+    const sedation = 'Together they can deepen sedation and slow breathing.';
+    await checkInteraction(page, sedation);
     assert.match(await page.locator('#d-ketamine .med-related').innerText(),/Opioids and midazolam/);
     assert.match(await page.locator('#d-morphine .med-related').innerText(),/Ketamine/);
     await checkTiming(page, 'd-ketamine');
     await checkTiming(page, 'd-morphine');
     await chooseDrug(page, 'left', 'd-norepinephrine');
     await checkCards(page, 'd-norepinephrine', 'd-morphine');
+    await checkInteraction(page);
     await chooseDrug(page, 'right', 'd-ketamine');
     await checkCards(page, 'd-norepinephrine', 'd-ketamine');
     await page.goBack();
@@ -310,10 +330,29 @@ try {
     await checkCards(page, 'd-norepinephrine', 'd-ketamine');
     await chooseDrug(page, 'left', 'd-morphine');
     await checkCards(page, 'd-morphine', 'd-ketamine');
+    await checkInteraction(page, sedation);
     await page.reload();
     await checkCards(page, 'd-morphine', 'd-ketamine');
+    await checkInteraction(page, sedation);
     await page.locator('button[data-compare-close]').click();
     await checkCards(page, 'd-morphine');
+    await checkInteraction(page);
+
+    // A syringe warning and a patient effect are independent game rules.
+    const warning = 'Drawing both into the same syringe triggers a warning by default.';
+    const reversal = 'Sugammadex reverses rocuronium paralysis according to dose. Sedation can persist.';
+    await page.evaluate(() => { location.hash = 'd-rocuronium+d-sugammadex'; });
+    await checkCards(page, 'd-rocuronium', 'd-sugammadex');
+    await checkInteraction(page, reversal, warning);
+    await page.getByRole('button', {name:'Swap', exact:true}).press('Enter');
+    await checkCards(page, 'd-sugammadex', 'd-rocuronium');
+    await checkInteraction(page, reversal, warning);
+    await page.evaluate(() => { location.hash = 'd-sugammadex+d-ondansetron'; });
+    await checkCards(page, 'd-sugammadex', 'd-ondansetron');
+    await checkInteraction(page, warning);
+    await page.evaluate(() => { location.hash = 'd-propofol+d-lidocaine'; });
+    await checkCards(page, 'd-propofol', 'd-lidocaine');
+    await checkInteraction(page);
     await page.goto(medications + '#d-esketamine+d-calcium-chloride');
     await checkCards(page, 'd-esketamine', 'd-calcium-chloride');
     await page.goto(medications + '#d-hypertonic-saline-3+d-mannitol');

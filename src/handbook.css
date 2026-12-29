@@ -161,9 +161,9 @@
   body .shell>.main {grid-row:1/-1}
   .shell>.secbar {grid-column:3;grid-row:1/-1;border:0;padding:0;background:none;box-shadow:none}
   .shell>.secbar .sb-now {display:none}
-  .shell>.secbar .sb-list {position:static;display:block;box-shadow:none;max-height:100dvh;margin:0;padding:2.65rem 1rem 2rem .88rem;border:0;border-left:1px solid var(--rule);background:none}
+  .shell>.secbar .sb-list {position:static;display:block;box-shadow:none;box-sizing:border-box;height:100dvh;max-height:100dvh;margin:0;padding:2.65rem 1rem 2rem .88rem;border:0;border-left:1px solid var(--rule);background:none}
   .shell>.secbar .sb-list[hidden] {display:none}
-  .shell>.secbar.med-rail .sb-list {height:100dvh;padding-bottom:1rem}
+  .shell>.secbar.med-rail .sb-list {padding-bottom:1rem}
 }
 /* A single medication sheet. Primary facts share a band, exceptions line up below. */
 @media screen {

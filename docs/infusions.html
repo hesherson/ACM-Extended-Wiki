@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=c2528e0b99b4" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"3e81dfbafb9a","es":"4f34dba2babf","fr":"33e7e6dca013","it":"f101d83728f8","nl":"de9b8520f848","pl":"acb3581f2182","pt":"0b57d1634cfa","tr":"949ff0cf07ba","ru":"a129e4104c90","uk":"4139d49c9d54","ar":"7c152b1745e1","zh-CN":"ea99067736c2","ja":"0e51ff995922","ko":"6ab82ef7bc84"};
+  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -69,12 +69,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
   root.classList.toggle('local-copy', location.protocol === 'file:');
   let fade;
   function reveal(el) {
-    if (!el || !motion.matches || !el.animate) return;
+    if (!el || !motion.matches || !el.animate || root.hasAttribute('data-preparing') ||
+        root.hasAttribute('data-guide-turn') || root.hasAttribute('data-swipe-commit')) return;
     fade?.cancel();
-    fade = el.animate([{opacity:.76}, {opacity:1}], {
-      duration:110, easing:'ease-out', id:'guide-entry'
+    fade = el.animate([{opacity:0}, {opacity:1}], {
+      duration:190, easing:'cubic-bezier(.18,.6,.31,1)', id:'guide-entry'
     });
   }
+  window.WikiPageEntry = reveal;
   function ready() {
     if (!root.hasAttribute('data-preparing')) return;
     window.WikiReadingReady?.();
@@ -94,25 +96,20 @@ window.WikiPacks.load(window.WikiPacks.initial);
     });
   }, {once:true});
   window.addEventListener('hashchange', () => {
-    if (root.hasAttribute('data-preparing') || !location.hash) return;
-    const sheet = document.querySelector('main.directory-ready .med-card-grid');
-    if (sheet && location.hash.startsWith('#d-')) {
-      reveal(sheet);
-      return;
-    }
-    let target;
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
-    catch { return; }
-    if (target?.matches('main :is(h2,h3,h4,h5)')) {
-      reveal(target.closest('.item-entry,.settings-subsection,.sec,.topic-group'));
-    }
+    if (root.classList.contains('zone-view')) return;
+    const main = document.getElementById('mainContent');
+    if (!main || main.hidden) return;
+    const sheet = main.querySelector('.med-card-grid');
+    // A URL fragment can open a lesson, a pair, a glossary entry or a
+    // nested item. Fade only the reading surface and keep the rails still.
+    reveal(sheet && location.hash.startsWith('#d-') ? sheet : main);
   });
   root.setAttribute('data-preparing', '');
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=7db4aaea7415">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5dfca2c70b66" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -295,7 +292,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec mixture-guide" id="medication-mixtures" data-mixture-guide>
 <div class="sec-head"><h3 data-wiki-nav="sub" id="medication-mixtures-and-preparation">Medication mixtures and preparation</h3></div>
 <div class="info-body"><ol class="fact-list"><li>Hold <kbd>Ctrl + Left Windows</kbd> and select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/narc-box.png" data-menu-box="996 407 372 265">Open Narc Box</span>.</li> <li>Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</li></ol>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:996;--my:407;--mw:372;--mh:265;--limit:472px"><a href="img/menus/narc-box.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Open the narc box under Medications."><img src="img/menus/narc-box.png" width="1920" height="1080" alt="Open the narc box under Medications." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open the narc box under Medications.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1533;--my:298;--mw:384;--mh:346;--limit:488px"><a href="img/menus/vial.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The selected vial shows its concentration, remaining volume and stock."><img src="img/menus/vial.png" width="1920" height="1080" alt="The selected vial shows its concentration, remaining volume and stock." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The selected vial shows its concentration, remaining volume and stock.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:996;--my:371.9062;--mw:372;--mh:335.1875;--limit:488px"><a href="img/menus/narc-box.png" class="shot-view menu-frame" data-focus="996 407 372 265" aria-label="Enlarge screenshot. Open the narc box under Medications."><img src="img/menus/narc-box.png" width="1920" height="1080" alt="Open the narc box under Medications." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open the narc box under Medications.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1533;--my:298;--mw:384;--mh:346;--limit:488px"><a href="img/menus/vial.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The selected vial shows its concentration, remaining volume and stock."><img src="img/menus/vial.png" width="1920" height="1080" alt="The selected vial shows its concentration, remaining volume and stock." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The selected vial shows its concentration, remaining volume and stock.</figcaption></figure></div>
 <div class="infusion-mode-note"><ul class="fact-list"><li>For a mixture, the gray suggestion is the longest time among its ingredients.</li> <li>Type <b>30 seconds</b> to use the Ketofol suggestion.</li> <li>A blank timer gives 3 seconds with <a href="settings.html#hardcore-medications">Hardcore Medications</a> on or off.</li></ul>
 See <a href="#slow-medication-pushes">push timing and stopping a partial syringe</a>.</div>
 <details class="dd" id="syringe-mix-warnings"><summary><span class="dd-mark"></span><span class="dd-name">Mixture warnings</span></summary><div class="dd-body">
@@ -779,6 +776,6 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=c2528e0b99b4"></script>
+<script src="wiki.js?v=1c1fa075dcf2"></script>
 </body>
 </html>

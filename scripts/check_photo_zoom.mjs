@@ -68,6 +68,11 @@ try {
       await image.waitFor();
       assert(await dialog.evaluate(el => el.contains(document.activeElement)),'Focus must move inside the viewer');
       assert.equal(await image.evaluate(async img => { await img.decode(); return img.currentSrc; }),source);
+      if (await trigger.getAttribute('data-focus')) {
+        assert(await scale()>1,'An expanded preview opens at its original detail');
+        await press(control('fit'));
+        assert.equal(await scale(),1,'Fit shows the entire screenshot');
+      }
       const fit = await scale();
       await press(control('in'));
       const enlarged = await scale();
@@ -97,6 +102,17 @@ try {
       }
     }
 
+    await visit('breathing.html#breathing-assessment');
+    const pair = page.locator('.shot-pair:has(img[src$="/listen.png"])');
+    await pair.waitFor();
+    const [menu,exam] = await pair.locator('.shot-view').evaluateAll(links => links.map(el => {
+      const r = el.getBoundingClientRect();
+      return {width:r.width,height:r.height,top:r.top,caption:el.nextElementSibling.getBoundingClientRect().top};
+    }));
+    assert(Math.abs(menu.width-exam.width)<1 && Math.abs(menu.height-exam.height)<1,
+      'Match screenshot sizes even when stacked');
+    assert(Math.abs((menu.caption-menu.top)-(exam.caption-exam.top))<1,'Align caption offsets');
+    await check('a.shot-view[href$="/listen.png"]',true);
     await visit('bleeding.html');
     await check('a.shot-view');
     await check('figure > img[src$="/aajt-s_example.png"]',true);

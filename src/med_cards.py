@@ -1,5 +1,6 @@
 """Build the compact indication and route grid from the v1.5 game data."""
 from html import escape
+from itertools import combinations, product
 import json
 from pathlib import Path
 import re
@@ -119,3 +120,68 @@ def compact_med_cards(body):
     body = ''.join(part if i % 2 else compact_units(part) for i, part in enumerate(pieces))
     return re.sub(r'<div class="med-details">((?:(?!<div class="drug").)*?</details>|)</div></div>(?=\s*(?:<div class="drug"|</div></section>))',
                   timing, body, flags=re.S)
+
+
+def medication_pairs():
+    """Build one lookup for either selection order. Only B456 game rules go here."""
+    pairs = {}
+
+    def add(left, right, effect):
+        a, b = sorted(("d-" + left, "d-" + right))
+        if a == b or a not in CARDS or b not in CARDS:
+            raise ValueError(f"Invalid medication pair {a}, {b}")
+        pairs.setdefault(f"{a}+{b}", []).append(effect)
+
+    opioids = ("fentanyl", "fentanyl-lozenge", "morphine")
+    ketamines = ("ketamine", "esketamine")
+    calcium = ("calcium-chloride", "calcium-gluconate")
+    adrenaline = ("epinephrine", "epinephrine-cardiac-vial")
+    pressors = (*adrenaline, "norepinephrine")
+
+    # fn_medicationInteractions, fn_sedationComponents and fn_medicationToxicityTick.
+    for a, b in [*product(opioids, ("midazolam", "propofol")), ("midazolam", "propofol")]:
+        add(a, b, "Together they can deepen sedation, slow breathing and lower blood pressure.")
+    for a, b in product((*opioids, "midazolam"), ketamines):
+        add(a, b, "Together they can deepen sedation and slow breathing.")
+    for a in ketamines:
+        add(a, "propofol", "Both drugs add to the overall level of sedation.")
+    for a, b in combinations(opioids, 2):
+        add(a, b, "Both opioids add to the risk of overdose and slow breathing.")
+    add(*ketamines, "Both count toward the same ketamine level.")
+    add("amiodarone", "esmolol", "Together they can slow the heart and lower blood pressure.")
+
+    # fn_circHandle, fnc_medicationLocal and fnc_getAntibioticLevel.
+    add("esmolol", "lidocaine", "Esmolol slows lidocaine clearance, increasing the risk of toxicity.")
+    add(*calcium, "Both salts count toward the same calcium rate limit.")
+    add(*adrenaline, "Both formulations add to the same epinephrine level.")
+    add("ceftriaxone", "ertapenem", "Both antibiotics share one course. An early dose does not restart the timer.")
+    add("amiodarone", "magnesium-sulfate", "Magnesium can reduce the risk of recurrent torsades from amiodarone buildup.")
+
+    # Counteracting effects and local treatment at an IV leak.
+    for a in (*opioids, *ketamines, "amiodarone", "lidocaine"):
+        add(a, "ondansetron", "Ondansetron reduces nausea.")
+    for a in opioids:
+        add(a, "naloxone", "Naloxone reverses one opioid dose or the last slow push. By default, it can weaken later doses by up to 75% for up to 6mins.")
+    add("rocuronium", "sugammadex", "Sugammadex reverses rocuronium paralysis according to dose. Sedation can persist.")
+    for a in pressors:
+        add(a, "phentolamine", "Local phentolamine speeds recovery after an IV leak.")
+    for a in (*calcium, "hypertonic-saline-3", "mannitol", "amiodarone", "magnesium-sulfate", "esmolol"):
+        add(a, "hyaluronidase", "Local hyaluronidase speeds recovery after an IV leak.")
+
+    # fn_vialCapacity and fn_syringeMixWarning. An inventory mixing warning
+    # is separate from any effect of administering the drugs individually.
+    vials = {
+        "adenosine", "amiodarone", "atropine", *calcium, "ceftriaxone", *pressors, "ertapenem",
+        "esmolol", "fentanyl", "hyaluronidase", "ketamine", "lidocaine", "midazolam", "morphine",
+        "ondansetron", "phentolamine", "propofol", "rocuronium", "sugammadex", "tranexamic-acid-txa",
+    }
+    for a, b in combinations(sorted(vials), 2):
+        pair = {a, b}
+        if ("ertapenem" in pair or
+                ("propofol" in pair and pair.isdisjoint(("ketamine", "lidocaine"))) or
+                ("ceftriaxone" in pair and not pair.isdisjoint(calcium)) or
+                ("sugammadex" in pair and not pair.isdisjoint(("ondansetron", "rocuronium"))) or
+                ("phentolamine" in pair and not pair.isdisjoint(pressors)) or
+                pair == {"hyaluronidase", "midazolam"}):
+            add(a, b, "Drawing both into the same syringe triggers a warning by default.")
+    return pairs

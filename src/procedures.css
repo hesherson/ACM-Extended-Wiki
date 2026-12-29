@@ -84,3 +84,35 @@ b:has(> .map-mark), .wound-marks {white-space:nowrap}
     float:inline-end;width:min(32%,16rem);margin:1.15rem 0 .5rem 1.3rem
   }
 }
+
+/* Reserve the frame before playback. Keep the picture unobstructed
+   except for a small play control in its lower corner. */
+.main .sec figure.procedure-video {
+  width:min(100%,41rem);margin:1.1rem 0 1.45rem;padding:0;border:0;background:none
+}
+.clip-frame {position:relative;aspect-ratio:16/9;background:#000}
+.clip-frame video {
+  display:block;width:100%;height:100%;color-scheme:dark;object-fit:contain
+}
+.main .clip-play:not([hidden]) {
+  position:absolute;inset:0;display:flex;align-items:end;justify-content:flex-start;
+  border:0;padding:clamp(.55rem,1vw,.85rem);background:transparent;color:#fff;
+  width:100%;cursor:pointer
+}
+.main .clip-play>span {
+  display:flex;align-items:center;gap:.55rem;font:650 1rem/1.2 var(--label-face);
+  padding:.58rem .82rem;background:rgba(0,0,0,.84);box-shadow:inset 0 0 0 1px #ffffff61;
+}
+.main .clip-play>span::before {
+  content:"";border-block:.39rem solid transparent;border-left:.65rem solid currentColor
+}
+.main .clip-play bdi {font-weight:450;font-variant-numeric:tabular-nums;color:#ddd}
+.main .clip-play:is(:hover,:focus-visible)>span {color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+@media (prefers-reduced-motion:no-preference) {
+  .clip-play>span {transition:color .15s,box-shadow .15s}
+}
+.main .sec .procedure-video figcaption {
+  max-width:none;margin:.48rem 0 0;padding:0;background:none;border:0;
+  font:italic .95rem/1.4 Roboto,sans-serif;color:var(--muted);text-wrap:pretty
+}
+@media print {.main .sec figure.procedure-video {display:none!important}}

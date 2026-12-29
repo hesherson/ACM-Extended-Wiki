@@ -184,7 +184,7 @@ function startReader(mountGuide, startShell) {
           main.animate([{opacity:0,transform:'translateY('+direction*80+'px)'},{opacity:1,transform:'none'}],
             {duration:460,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
         });
-      } else main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
+      } else window.WikiPageEntry(main);
     }
   }
 

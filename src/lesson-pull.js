@@ -251,7 +251,8 @@ function enableLessonPull(view, main, adjacent) {
     // A captured article sends wheel events to its shell. Keep the same
     // momentum guard there, including when the reader reverses direction.
     const snapshot = root.hasAttribute('data-guide-turn') && event.target === main.parentElement;
-    if (!gesture && !snapshot && !main.contains(event.target)) return;
+    const previous = !horizontal && event.deltaY < 0 && event.target.closest('.lesson-controls .topic-prev:enabled');
+    if (!gesture && !snapshot && !previous && !main.contains(event.target)) return;
     if ((gesture && !gesture.wheel) || blocked() ||
         (horizontal && (event.clientX < 36 || event.clientX > innerWidth - 36))) return;
     const axis = horizontal ? 'horizontal' : 'vertical';
@@ -263,14 +264,16 @@ function enableLessonPull(view, main, adjacent) {
       return;
     }
     if (!gesture) {
-      // The whole gradient accepts a fresh wheel gesture once the prompt
-      // is visible. Scrolling down to it never counts as that gesture.
-      const tail = !horizontal && direction > 0 && event.target.closest('.lesson-tail');
-      const overPrompt = !!tail && tail.querySelector('.lesson-next').getBoundingClientRect().top + 44 <= root.clientHeight;
-      if (!horizontal && (!fresh || !(overPrompt || atEdge(direction)))) return;
-      if (!snapshot && interactive(event.target,horizontal)) return;
+      // Reaching an edge alone never authorizes a wheel turn. Require a
+      // fresh gesture over the gradient or the previous topic control.
+      if (!horizontal) {
+        if (!fresh) return;
+        const tail = direction > 0 && event.target.closest('.lesson-tail');
+        if (previous ? !atEdge(-1) : !tail || tail.querySelector('.lesson-next').getBoundingClientRect().top + 44 > root.clientHeight) return;
+      }
+      if (!previous && interactive(event.target,horizontal)) return;
       if (settling || returning) reset();
-      gesture = {horizontal,overPrompt,wheel:true,distance:0,events:0};
+      gesture = {horizontal,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
     }
     if (gesture.direction !== direction) return cancel();
@@ -283,8 +286,7 @@ function enableLessonPull(view, main, adjacent) {
     gesture.distance += horizontal ? x : y * unit;
     gesture.events++;
     draw(horizontal ? Math.min(gesture.distance / 215,gesture.events / 3)
-      : gesture.overPrompt ? gesture.distance / 60
-      : Math.min(gesture.distance / 180,gesture.events / 2),gesture.distance);
+      : gesture.distance / 60,gesture.distance);
     if (!gesture.ready) return;
     lastTurn[axis] = now;
     finish(true);

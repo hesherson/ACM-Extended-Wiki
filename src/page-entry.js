@@ -10,12 +10,14 @@
   root.classList.toggle('local-copy', location.protocol === 'file:');
   let fade;
   function reveal(el) {
-    if (!el || !motion.matches || !el.animate) return;
+    if (!el || !motion.matches || !el.animate || root.hasAttribute('data-preparing') ||
+        root.hasAttribute('data-guide-turn') || root.hasAttribute('data-swipe-commit')) return;
     fade?.cancel();
-    fade = el.animate([{opacity:.76}, {opacity:1}], {
-      duration:110, easing:'ease-out', id:'guide-entry'
+    fade = el.animate([{opacity:0}, {opacity:1}], {
+      duration:190, easing:'cubic-bezier(.18,.6,.31,1)', id:'guide-entry'
     });
   }
+  window.WikiPageEntry = reveal;
   function ready() {
     if (!root.hasAttribute('data-preparing')) return;
     window.WikiReadingReady?.();
@@ -35,18 +37,13 @@
     });
   }, {once:true});
   window.addEventListener('hashchange', () => {
-    if (root.hasAttribute('data-preparing') || !location.hash) return;
-    const sheet = document.querySelector('main.directory-ready .med-card-grid');
-    if (sheet && location.hash.startsWith('#d-')) {
-      reveal(sheet);
-      return;
-    }
-    let target;
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
-    catch { return; }
-    if (target?.matches('main :is(h2,h3,h4,h5)')) {
-      reveal(target.closest('.item-entry,.settings-subsection,.sec,.topic-group'));
-    }
+    if (root.classList.contains('zone-view')) return;
+    const main = document.getElementById('mainContent');
+    if (!main || main.hidden) return;
+    const sheet = main.querySelector('.med-card-grid');
+    // A URL fragment can open a lesson, a pair, a glossary entry or a
+    // nested item. Fade only the reading surface and keep the rails still.
+    reveal(sheet && location.hash.startsWith('#d-') ? sheet : main);
   });
   root.setAttribute('data-preparing', '');
 })();

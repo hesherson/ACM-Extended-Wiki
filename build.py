@@ -569,6 +569,20 @@ def masthead(current, outlines):
     return "\n".join(out)
 
 
+def procedure_video(match):
+    """Embed captions so the player works on disk without a local web server."""
+    name, duration, caption = match.groups()
+    with open(os.path.join(SRC, "video", name + ".vtt"), encoding="utf8") as stream:
+        cues = base64.b64encode(stream.read().encode("utf8")).decode("ascii")
+    return (f'<figure class="procedure-video" data-no-glossary>'
+            f'<div class="clip-frame"><video width="1920" height="1080" controls playsinline preload="none" '
+            f'aria-labelledby="clip-{name}" poster="video/{name}.webp" src="video/{name}.mp4">'
+            f'<track kind="captions" label="English" srclang="en" src="data:text/vtt;base64,{cues}">'
+            f'</video><button class="clip-play" type="button" aria-describedby="clip-{name}" hidden>'
+            f'<span><span>Play</span><bdi translate="no">{duration}</bdi></span></button>'
+            f'</div><figcaption id="clip-{name}">{escape(caption)}</figcaption></figure>')
+
+
 def build():
     retired = os.path.join(OUT, "ov_traps.html")
     if os.path.isfile(retired):
@@ -683,6 +697,13 @@ def build():
     audio_src = os.path.join(SRC, "audio")
     if os.path.isdir(audio_src):
         shutil.copytree(audio_src, os.path.join(OUT, "audio"), dirs_exist_ok=True)
+    video_src = os.path.join(SRC, "video")
+    if os.path.isdir(video_src):
+        video_out = os.path.join(OUT, "video")
+        os.makedirs(video_out, exist_ok=True)
+        for clip in os.scandir(video_src):
+            if clip.is_file() and clip.name.endswith((".mp4", ".webp")):
+                shutil.copy2(clip.path, video_out)
     built = datetime.date.today().strftime("%d %b %Y")
 
     # PASS 1: read and transform every body, and build the search index from the result.
@@ -737,6 +758,7 @@ def build():
         body = reading_blocks(slug, illustrate_controls(format_actions(body)))
         body = format_procedures(slug, body)
         body = body_marks(embed_code(body))
+        body = re.sub(r'<!-- video: ([a-z-]+) (\d+:\d{2}) (.+?) -->', procedure_video, body)
         bodies[slug] = body
         records = index_page(slug, fname, title, body)
         if slug in PREVIOUS_LABELS:

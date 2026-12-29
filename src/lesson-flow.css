@@ -9,7 +9,7 @@
   .main .sec.lesson-step:not([hidden]) {
     display:flex;
     flex-direction:column;
-    min-block-size:calc(100svh - var(--bar) - 3.75rem);
+    min-block-size:calc(100svh - var(--bar) - var(--compact-inset,0px) - 3.75rem);
     margin-block-end:0;
   }
   /* A single gap between the heading, the instructions and the link.
@@ -109,7 +109,7 @@
     display:grid;
     grid-template-columns:minmax(0,1fr);
     justify-items:center;
-    row-gap:.25rem;
+    row-gap:.5rem;
   }
   .main .lesson-tail .lesson-next .lesson-cue {display:grid;grid-area:1 / 1 / 3;align-items:center;align-self:stretch}
   .main .lesson-tail .lesson-next .lesson-cue span {
@@ -120,7 +120,7 @@
   }
   .main .lesson-tail .lesson-next .lesson-cue .lesson-prefix {
     align-self:start;
-    font:600 1rem/1.25 var(--label-face);
+    font:650 1.08rem/1.22 var(--label-face);
     color:var(--muted);
   }
   .main .lesson-tail .lesson-next .lesson-section {display:block}
@@ -133,13 +133,14 @@
   }
   .main .lesson-tail .lesson-next svg {grid-area:3 / 1}
   .main .lesson-tail .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
-    opacity:0;translate:0 .18rem;
+    opacity:0;transform:translateY(.48rem);
   }
+  .main .lesson-tail .lesson-next .lesson-prefix {transform:translateY(.7rem) scaleX(.1)}
   .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
-    opacity:1;translate:none;
+    opacity:1;transform:none;
   }
   .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-invite {
-    opacity:0;transform:translateY(-.48rem) scale(.9);
+    opacity:0;transform:scale(.015,.62);
   }
 }
 @media screen and (any-pointer:coarse) {
@@ -162,13 +163,33 @@
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .lesson-tail::before {transition:opacity .24s ease-out}
   .main .lesson-next {transition:color .2s ease-out}
+  /* Squeeze the instruction towards its center, let the short label
+     open in its place, then lift the destination into the reserved row. */
   .main .lesson-next :is(strong,.lesson-section,.lesson-prefix,.lesson-invite) {
-    transition:opacity .18s ease,translate .23s ease-out,transform .2s ease-out;
+    transition:opacity .1s ease,transform .14s cubic-bezier(.22,.78,.24,1)
+  }
+  .main .lesson-next .lesson-invite {transition-delay:85ms}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-invite {
+    transition:transform .13s cubic-bezier(.55,.04,.75,.44),opacity .06s .07s ease-in
+  }
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-prefix {transition-delay:85ms}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next :is(strong,.lesson-section) {
+    transition-delay:135ms
   }
 }
 @media screen and (hover:hover) and (not (any-pointer:coarse)) and (prefers-reduced-motion:no-preference) {
   .main .lesson-next svg {transition:transform .18s ease-out}
   .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next svg {transform:translateY(3px)}
+}
+/* A page edge should never travel up through the article. Suppress it
+   before the browser captures a guide and while a finger pulls either way. */
+@media screen {
+  html[data-guide-turn] .main .lesson-tail::before,
+  .main:is(.reading-scroll,.swipe-tracking,.swipe-neighbor) .lesson-tail::before,
+  .main:has(.lesson-step[data-departing]) .lesson-tail::before,
+  .main .lesson-tail[data-pulling]::before {
+    opacity:0!important;transition:none
+  }
 }
 @media print {
   .lesson-tail {display:none!important}
@@ -192,11 +213,11 @@
 }
 @media screen and (min-width:1200px) {
   .guide-rail .sb-list .outline-head:has(.lesson-controls) {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.16rem .5rem;
-    padding-block:1.95rem .74rem
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;
+    padding:.8rem .2rem .45rem .48rem
   }
-  .guide-rail .outline-head .lesson-controls {grid-column:2;grid-row:1/3}
-  .guide-rail .outline-head .guide-count {grid-column:1;grid-row:2}
+  .guide-rail .outline-head .lesson-controls {grid-column:3;grid-row:1}
+  .guide-rail .outline-head .guide-count {grid-column:2;grid-row:1}
 }
 @media screen and (max-width:1199px) {
   .shell>.guide-rail:has(.lesson-controls) .sb-now {padding-inline-end:6rem}
@@ -244,4 +265,50 @@
     from {transform:translateY(var(--guide-rise));opacity:0}
     to {transform:translateY(0);opacity:1}
   }
+}
+
+/* The masthead stays out of the document flow, so shrinking a heading
+   cannot move its own scroll threshold or a bookmarked paragraph. */
+.lesson-title-bar {display:none}
+@media screen {
+  main.lesson-active>h1 {transform-origin:top left}
+  main.title-compact>h1 {opacity:0;transform:scale(.66)}
+}
+@media screen and (min-width:1200px) {
+  .main.lesson-active {--compact-inset:2rem}
+  .main .lesson-title-bar {
+    display:block;position:sticky;top:0;z-index:18;height:0;
+    margin-inline:calc(-1 * var(--gutter));pointer-events:none
+  }
+  .lesson-title-bar>div {
+    display:flex;align-items:center;height:2.6rem;padding-inline:var(--gutter);
+    background:var(--panel-bg);color:var(--heading);
+    font:800 1.15rem/1.2 var(--title-face);text-transform:uppercase;
+    opacity:0;transform:translateY(-.5rem);overflow:hidden;
+  }
+  .title-compact .lesson-title-bar>div {opacity:1;transform:none}
+  body .shell>.main.lesson-active :is([id],.sec,.topic-group) {scroll-margin-top:3.5rem}
+}
+@media screen and (min-width:820px) and (max-width:1199px) {
+  .shell>.guide-rail .sb-lab[data-lesson-title] {font-size:0;max-width:37%;letter-spacing:0}
+  .guide-rail .sb-lab[data-lesson-title]::after {
+    content:attr(data-lesson-title);font:700 .96rem/1.18 var(--label-face);text-align:start
+  }
+}
+@media screen and (max-width:819px) {
+  html:not(.zone-view) .mbar .mbar-home[data-lesson-title] {
+    font-size:0;min-width:0;letter-spacing:0;overflow:hidden
+  }
+  html:not(.zone-view) .mbar-home[data-lesson-title]::after {
+    content:attr(data-lesson-title);display:-webkit-box;
+    -webkit-box-orient:vertical;-webkit-line-clamp:2;
+    font:800 1.04rem/1.12 var(--title-face);white-space:normal;overflow-wrap:anywhere;
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .lesson-title-bar>div,main.lesson-active>h1 {
+    transition:opacity .14s ease,transform .19s cubic-bezier(.25,.72,.25,1)
+  }
+  :is(.mbar-home,.sb-lab)[data-lesson-title]::after {animation:compact-in .16s ease-out}
+  @keyframes compact-in {from {opacity:0;transform:translateY(.25rem)}}
 }

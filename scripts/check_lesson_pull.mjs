@@ -393,6 +393,17 @@ try {
   await current(first);
   assert(await atBottom());
   await edge(1);
+  // Even a fresh burst over ordinary text at a resting edge stays put.
+  await vertical(115,6);
+  await current(first);
+  assert(await atBottom());
+  await edge(1);
+  const hoverEnd = async () => {
+    const box = await laptop.locator('main .lesson-tail:visible').boundingBox();
+    await laptop.mouse.move(box.x+6,box.y+box.height-8);
+  };
+  const hoverBack = () => laptop.locator('.lesson-controls .topic-prev').hover();
+  await hoverEnd();
   const wheelFrames = await laptop.evaluateHandle(() => {
     const link = document.querySelector('.lesson-step:not([hidden]) .lesson-next');
     const frames = [];
@@ -403,7 +414,7 @@ try {
     document.addEventListener('wheel',sample,{once:true,capture:true,passive:true});
     return frames;
   });
-  await vertical(90);
+  await vertical(30);
   assert.equal(await cue.getAttribute('data-direction'),'next');
   assert.equal(await cue.getAttribute('data-ready'),null);
   await laptop.waitForTimeout(420);
@@ -420,7 +431,11 @@ try {
   await current(second);
   await laptop.mouse.move(area.x+20,320);
   await edge(-1);
-  await vertical(-85);
+  await vertical(-110,6);
+  await current(second);
+  await edge(-1);
+  await hoverBack();
+  await vertical(-30);
   assert.equal(await cue.getAttribute('data-direction'),'previous');
   assert.equal(await cue.getAttribute('data-active'),'');
   await vertical(-85,6);
@@ -443,11 +458,12 @@ try {
   await laptop.goto(new URL('#surgical-airway',guide).href);
   await current('surgical-airway');
   await edge(1);
-  await laptop.mouse.move(area.x+20,320);
+  await hoverEnd();
   await vertical(110,12);
   await current('breathing-assessment','breathing.html');
   assert.equal(await laptop.evaluate(()=>scrollY),0,'Momentum must not scroll the new guide');
   await edge(-1);
+  await hoverBack();
   await vertical(-110,12);
   await current('surgical-airway','airway.html#surgical-airway');
   await laptop.waitForFunction(() => scrollY+innerHeight >= document.scrollingElement.scrollHeight-1);
@@ -457,14 +473,18 @@ try {
   await edge(1);
   const lines = (selector,modified=false) => laptop.locator(selector).evaluate((el,ctrlKey) =>
     Array.from({length:3},()=>el.dispatchEvent(new WheelEvent('wheel',{
-      deltaY:3,deltaMode:WheelEvent.DOM_DELTA_LINE,bubbles:true,cancelable:true,ctrlKey
+      deltaY:1,deltaMode:WheelEvent.DOM_DELTA_LINE,bubbles:true,cancelable:true,ctrlKey
     }))),modified);
   assert.deepEqual(await lines('main',true),[true,true,true]);
   await edge(1);
   assert.deepEqual(await lines('.lesson-step:visible .reader-save'),[true,true,true]);
   await current('surgical-airway');
   await edge(1);
-  assert.deepEqual(await lines('main'),[false,false,false]);
+  assert.deepEqual(await lines('main'),[true,true,true]);
+  await current('surgical-airway');
+  await edge(1);
+  await hoverEnd();
+  assert.deepEqual(await lines('main .lesson-tail:visible'),[false,false,false]);
   await current('breathing-assessment','breathing.html');
   // A short topic can show its entire arrow while only empty margin
   // extends beyond the viewport. Don't make readers scroll through it.

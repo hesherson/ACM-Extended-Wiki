@@ -5,6 +5,21 @@
   if (new URLSearchParams(location.search).get('learn') === '1') {
     main.querySelectorAll('.lesson-nav').forEach(nav => { nav.hidden = false; });
   }
+  // Avoid an empty duration or a loading spinner on an idle clip. The
+  // browser handles seeking, captions, volume and fullscreen once started.
+  main.querySelectorAll('.clip-frame').forEach(frame => {
+    const clip = frame.querySelector('video');
+    const play = frame.querySelector('.clip-play');
+    clip.controls = false;
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      play.hidden = true;
+      clip.controls = true;
+      clip.focus({preventScroll:true});
+      // On playback failure, leave native controls available for a retry.
+      clip.play().catch(() => {});
+    });
+  });
   // Each bag or kit size has its own inventory image and weight.
   main.addEventListener('change', event => {
     const field = event.target;
@@ -272,6 +287,7 @@
   }
   if (main.matches('.page-medications')) {
     const info = JSON.parse(document.querySelector('#medInfo').textContent);
+    const pairs = JSON.parse(document.getElementById('medPairs').textContent);
     const index = main.querySelector('.med-index');
     const cards = [...main.querySelectorAll('.drug')];
     const links = [...index.querySelectorAll('a')];
@@ -412,7 +428,21 @@
     const close = create('button', '', 'Exit comparison');
     swap.type = close.type = 'button';
     close.setAttribute('data-compare-close', '');
-    actions.append(swap, close);
+    const interaction = create('div','pair-interaction');
+    interaction.setAttribute('role','status');
+    interaction.setAttribute('aria-atomic','true');
+    const effects = create('div','pair-effects');
+    interaction.append(create('strong','','Interactions'), effects);
+    actions.append(interaction, swap, close);
+
+    function showInteractions(first, second) {
+      const key = second ? [first, second].sort().join('+') : '';
+      if (interaction.dataset.pair === key) return;
+      interaction.dataset.pair = key;
+      const messages = pairs[key] || [];
+      interaction.hidden = !messages.length;
+      effects.replaceChildren(...messages.map(message => create('div','pair-effect',message)));
+    }
     sections[1].querySelector('.med-card-grid').prepend(actions);
     let primary = cards[0].id, secondary = '';
     function choose(a, b) {
@@ -593,6 +623,7 @@
       main.classList.remove('no-results');
       main.classList.toggle('comparing', !!pair);
       actions.hidden = !pair;
+      showInteractions(primary,secondary);
       for (const entry of entries) {
         fold(entry.card, entry !== selected && entry !== other);
         entry.card.classList.toggle('compare-first', !!pair && entry === selected);
@@ -686,6 +717,7 @@
   if (!stops.length) return;
   const count = list.querySelector('.guide-count');
   rail.classList.add('guide-rail');
+  rail.classList.toggle('long-outline',stops.length > 11);
 
   // A step is a complete section. The smaller outline entries (e.g. individual
   // fluids and settings) remain together with their headings and controls.
@@ -698,6 +730,7 @@
   main.classList.add('lesson-active');
   let selected, turnFrame, arrival, titleSlide, departure;
   function displayLesson(section, outgoing) {
+    if (selected !== section) selected?.querySelectorAll('video').forEach(clip => clip.pause());
     selected = section;
     for (const step of sections) {
       step.hidden = step !== section && step !== outgoing;
@@ -1029,6 +1062,30 @@
     incoming = label.animate([{transform:shift(1),opacity:0},{transform:'none',opacity:1}],
       {...timing,id:'topic-title'});
   };
+  // The original heading keeps its space. Never use scroll direction to
+  // decide whether the title is large, including on Back or a saved link.
+  const heading = main.querySelector(':scope > h1');
+  const strip = create('div','lesson-title-bar');
+  strip.setAttribute('aria-hidden','true');
+  const compactTitle = create('div');
+  compactTitle.translate = false;
+  strip.append(compactTitle);
+  heading?.before(strip);
+  const phoneTitle = document.querySelector('#mbar .mbar-home');
+  const contents = picker.querySelector('.sb-lab');
+  function compactHeading(inset) {
+    if (!heading) return;
+    const collapsed = heading.getBoundingClientRect().top < inset;
+    const title = heading.textContent.trim();
+    if (compactTitle.textContent !== title) compactTitle.textContent = title;
+    main.classList.toggle('title-compact',collapsed);
+    for (const el of [phoneTitle,contents]) {
+      if (!el) continue;
+      if (!collapsed) el.removeAttribute('data-lesson-title');
+      else if (el.dataset.lessonTitle !== title) el.dataset.lessonTitle = title;
+    }
+  }
+  viewCleanup(() => phoneTitle?.removeAttribute('data-lesson-title'));
   let current = -1;
   let frame = 0;
   function mark(index) {
@@ -1049,8 +1106,11 @@
   function track() {
     frame = 0;
     if (document.documentElement.classList.contains('zone-view')) return;
-    const inset = wide.matches ? 0 : rail.getBoundingClientRect().bottom;
+    const bar = wide.matches ? 0 : rail.getBoundingClientRect().bottom;
     if (turnFrame) return;
+    compactHeading(bar);
+    const inset = wide.matches && main.classList.contains('title-compact')
+      ? compactTitle.offsetHeight : bar;
     const local = stops.filter(item => selected.contains(item.heading));
     if (!local.length) return;
     const line = inset + 42;
@@ -1081,7 +1141,13 @@
   }
   // Scrolling and jumping both update the guide. Dynamic content such as
   // opening an infusion panel can reposition later headings without scrolling.
-  listen(window, 'scroll',scheduleTracking,{passive:true});
+  let still;
+  listen(window, 'scroll',() => {
+    main.classList.add('reading-scroll');
+    view.clearTimeout(still);
+    still = view.setTimeout(() => main.classList.remove('reading-scroll'),110);
+    scheduleTracking();
+  },{passive:true});
   listen(window, 'resize',scheduleTracking);
   listen(window, 'hashchange',scheduleTracking);
   listen(window, 'pageshow',scheduleTracking);

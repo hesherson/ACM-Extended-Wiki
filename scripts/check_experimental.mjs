@@ -257,6 +257,13 @@ try {
     await openNav();
     const bleeding = library.locator('.nav-topic:has(.guide-row a[href="bleeding.html"])');
     await activate(bleeding.locator('summary'));
+    // Wait for the nested button to reach its resting position before
+    // Playwright scrolls it into view and activates it.
+    await bleeding.evaluate(async el => {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      await Promise.all(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity)
+        .map(a => a.finished.catch(() => {})));
+    });
     await activate(bleeding.locator('.guide-row button').first());
     const savedState = () => library.evaluate((el,mobile) => ({
       scroll:(mobile ? el.closest('.side') : el).scrollTop,

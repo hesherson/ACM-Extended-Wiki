@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=c2528e0b99b4" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"3e81dfbafb9a","es":"4f34dba2babf","fr":"33e7e6dca013","it":"f101d83728f8","nl":"de9b8520f848","pl":"acb3581f2182","pt":"0b57d1634cfa","tr":"949ff0cf07ba","ru":"a129e4104c90","uk":"4139d49c9d54","ar":"7c152b1745e1","zh-CN":"ea99067736c2","ja":"0e51ff995922","ko":"6ab82ef7bc84"};
+  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -69,12 +69,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
   root.classList.toggle('local-copy', location.protocol === 'file:');
   let fade;
   function reveal(el) {
-    if (!el || !motion.matches || !el.animate) return;
+    if (!el || !motion.matches || !el.animate || root.hasAttribute('data-preparing') ||
+        root.hasAttribute('data-guide-turn') || root.hasAttribute('data-swipe-commit')) return;
     fade?.cancel();
-    fade = el.animate([{opacity:.76}, {opacity:1}], {
-      duration:110, easing:'ease-out', id:'guide-entry'
+    fade = el.animate([{opacity:0}, {opacity:1}], {
+      duration:190, easing:'cubic-bezier(.18,.6,.31,1)', id:'guide-entry'
     });
   }
+  window.WikiPageEntry = reveal;
   function ready() {
     if (!root.hasAttribute('data-preparing')) return;
     window.WikiReadingReady?.();
@@ -94,25 +96,20 @@ window.WikiPacks.load(window.WikiPacks.initial);
     });
   }, {once:true});
   window.addEventListener('hashchange', () => {
-    if (root.hasAttribute('data-preparing') || !location.hash) return;
-    const sheet = document.querySelector('main.directory-ready .med-card-grid');
-    if (sheet && location.hash.startsWith('#d-')) {
-      reveal(sheet);
-      return;
-    }
-    let target;
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
-    catch { return; }
-    if (target?.matches('main :is(h2,h3,h4,h5)')) {
-      reveal(target.closest('.item-entry,.settings-subsection,.sec,.topic-group'));
-    }
+    if (root.classList.contains('zone-view')) return;
+    const main = document.getElementById('mainContent');
+    if (!main || main.hidden) return;
+    const sheet = main.querySelector('.med-card-grid');
+    // A URL fragment can open a lesson, a pair, a glossary entry or a
+    // nested item. Fade only the reading surface and keep the rails still.
+    reveal(sheet && location.hash.startsWith('#d-') ? sheet : main);
   });
   root.setAttribute('data-preparing', '');
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=7db4aaea7415">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5dfca2c70b66" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -229,7 +226,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Disadvantage</dt><dd>The folded Talon II weighs more than the packed SKED.</dd>
 <dt>Limit</dt><dd>Unfolds into a rigid litter for one casualty.</dd>
 </dl></div></article>
-<div class="info-body"><div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:998;--my:466;--mw:335;--mh:301;--limit:425px"><a href="img/menus/litters.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Open Litters and Transport to place a SKED or folded Talon II."><img src="img/menus/litters.png" width="1920" height="1080" alt="Open Litters and Transport to place a SKED or folded Talon II." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open Litters and Transport to place a SKED or folded Talon II.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:826;--my:285;--mw:287;--mh:385;--limit:364px"><a href="img/menus/talon.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Deploy Talon II unfolds the litter on the ground."><img src="img/menus/talon.png" width="1920" height="1080" alt="Deploy Talon II unfolds the litter on the ground." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Deploy Talon II unfolds the litter on the ground.</figcaption></figure></div>
+<div class="info-body"><div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:998;--my:391.8049;--mw:335;--mh:449.3902;--limit:425px"><a href="img/menus/litters.png" class="shot-view menu-frame" data-focus="998 466 335 301" aria-label="Enlarge screenshot. Open Litters and Transport to place a SKED or folded Talon II."><img src="img/menus/litters.png" width="1920" height="1080" alt="Open Litters and Transport to place a SKED or folded Talon II." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open Litters and Transport to place a SKED or folded Talon II.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:826;--my:285;--mw:287;--mh:385;--limit:425px"><a href="img/menus/talon.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Deploy Talon II unfolds the litter on the ground."><img src="img/menus/talon.png" width="1920" height="1080" alt="Deploy Talon II unfolds the litter on the ground." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Deploy Talon II unfolds the litter on the ground.</figcaption></figure></div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <ul class="fact-list"><li>By default, awake casualties must lie down before loading.</li>
 <li>Keep the casualty within 3.5m of both you and the litter.</li></ul>
@@ -237,7 +234,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <ol class="fact-list"><li>Check the nearest casualty’s name on <span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285">Load Casualty</span>. Selecting it loads them immediately.</li>
 <li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary data-menu-src="img/menus/unstrap.png" data-menu-box="890 350 616 211">Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:952;--my:370;--mw:426;--mh:285;--limit:541px"><a href="img/menus/load.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Check the name beside Load Casualty before you select it."><img src="img/menus/load.png" width="1920" height="1080" alt="Check the name beside Load Casualty before you select it." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Check the name beside Load Casualty before you select it.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:871;--my:357;--mw:423;--mh:211;--limit:537px"><a href="img/menus/sked.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the casualty loaded, use the SKED menu for towing, slings or transfer."><img src="img/menus/sked.png" width="1920" height="1080" alt="With the casualty loaded, use the SKED menu for towing, slings or transfer." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the casualty loaded, use the SKED menu for towing, slings or transfer.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:952;--my:370;--mw:426;--mh:285;--limit:541px"><a href="img/menus/load.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Check the name beside Load Casualty before you select it."><img src="img/menus/load.png" width="1920" height="1080" alt="Check the name beside Load Casualty before you select it." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Check the name beside Load Casualty before you select it.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:871;--my:321.0035;--mw:423;--mh:282.993;--limit:541px"><a href="img/menus/sked.png" class="shot-view menu-frame" data-focus="871 357 423 211" aria-label="Enlarge screenshot. With the casualty loaded, use the SKED menu for towing, slings or transfer."><img src="img/menus/sked.png" width="1920" height="1080" alt="With the casualty loaded, use the SKED menu for towing, slings or transfer." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the casualty loaded, use the SKED menu for towing, slings or transfer.</figcaption></figure></div>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>Keep the casualty within 3.5m of both you and the litter.</p>
 <p><a href="#team-lift">Tow, lift and set down</a></p>
@@ -293,7 +290,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl></div></article>
 <div class="info-body"><div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acme_sked_ace/functions/fn_canSideLift.sqf" data-code-line="16" aria-haspopup="dialog">canSideLift · L16</button></span></div>
 <ul class="fact-list"><li>At the ready prompt, press <abbr class="mouse-key" title="Left mouse button" data-no-glossary>LMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M9 3a7 7 0 0 0-7 7v2h7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> to lift.</li> <li>Press <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> to lower or release.</li> <li>Cancel a pending side lift under <b>Litter Team</b>.</li></ul>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:834;--my:664;--mw:381;--mh:196;--limit:484px"><a href="img/menus/lift.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Start a side lift at the SKED handles."><img src="img/menus/lift.png" width="1920" height="1080" alt="Start a side lift at the SKED handles." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Start a side lift at the SKED handles.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:826;--my:663;--mw:318;--mh:169;--limit:404px"><a href="img/menus/join.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The second rescuer sees Join Lift at the free handle."><img src="img/menus/join.png" width="1920" height="1080" alt="The second rescuer sees Join Lift at the free handle." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The second rescuer sees Join Lift at the free handle.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:834;--my:660.7594;--mw:381;--mh:202.4811;--limit:484px"><a href="img/menus/lift.png" class="shot-view menu-frame" data-focus="834 664 381 196" aria-label="Enlarge screenshot. Start a side lift at the SKED handles."><img src="img/menus/lift.png" width="1920" height="1080" alt="Start a side lift at the SKED handles." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Start a side lift at the SKED handles.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:826;--my:663;--mw:318;--mh:169;--limit:484px"><a href="img/menus/join.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The second rescuer sees Join Lift at the free handle."><img src="img/menus/join.png" width="1920" height="1080" alt="The second rescuer sees Join Lift at the free handle." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The second rescuer sees Join Lift at the free handle.</figcaption></figure></div>
 
 <figure class="game-shot tow-shot" data-build="B451">
 <a href="img/game/tow.webp" class="shot-view" aria-label="Enlarge screenshot. The two straps of the SKED tow harness extend from the head end."><img src="img/game/tow.webp" width="1920" height="1080" alt="The two straps of the SKED tow harness extend from the head end." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -309,7 +306,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <li>At the head handles, select <span class="game-action" data-no-glossary>Park and Brake</span>.</li>
 <li>At the center of the carrier, select <span class="game-action" data-no-glossary data-menu-src="img/menus/clamps.png" data-menu-box="1020 347 345 166">Release Clamps and Lift Talon</span>.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:856;--my:436;--mw:332;--mh:245;--limit:422px"><a href="img/menus/carrier.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Mount the Talon from the carrier menu."><img src="img/menus/carrier.png" width="1920" height="1080" alt="Mount the Talon from the carrier menu." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Mount the Talon from the carrier menu.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1020;--my:347;--mw:345;--mh:166;--limit:438px"><a href="img/menus/clamps.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The mounted Talon offers a clamp release and a separate transfer action."><img src="img/menus/clamps.png" width="1920" height="1080" alt="The mounted Talon offers a clamp release and a separate transfer action." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The mounted Talon offers a clamp release and a separate transfer action.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:856;--my:436;--mw:332;--mh:245;--limit:438px"><a href="img/menus/carrier.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Mount the Talon from the carrier menu."><img src="img/menus/carrier.png" width="1920" height="1080" alt="Mount the Talon from the carrier menu." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Mount the Talon from the carrier menu.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1020;--my:302.7033;--mw:345;--mh:254.5934;--limit:438px"><a href="img/menus/clamps.png" class="shot-view menu-frame" data-focus="1020 347 345 166" aria-label="Enlarge screenshot. The mounted Talon offers a clamp release and a separate transfer action."><img src="img/menus/clamps.png" width="1920" height="1080" alt="The mounted Talon offers a clamp release and a separate transfer action." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The mounted Talon offers a clamp release and a separate transfer action.</figcaption></figure></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd><ul class="fact-list">
 <li>Rolls a loaded litter so one player can move the casualty.</li>
@@ -466,6 +463,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=c2528e0b99b4"></script>
+<script src="wiki.js?v=1c1fa075dcf2"></script>
 </body>
 </html>

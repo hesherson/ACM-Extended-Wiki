@@ -2454,9 +2454,9 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   body .shell>.main {grid-row:1/-1}
   .shell>.secbar {grid-column:3;grid-row:1/-1;border:0;padding:0;background:none;box-shadow:none}
   .shell>.secbar .sb-now {display:none}
-  .shell>.secbar .sb-list {position:static;display:block;box-shadow:none;max-height:100dvh;margin:0;padding:2.65rem 1rem 2rem .88rem;border:0;border-left:1px solid var(--rule);background:none}
+  .shell>.secbar .sb-list {position:static;display:block;box-shadow:none;box-sizing:border-box;height:100dvh;max-height:100dvh;margin:0;padding:2.65rem 1rem 2rem .88rem;border:0;border-left:1px solid var(--rule);background:none}
   .shell>.secbar .sb-list[hidden] {display:none}
-  .shell>.secbar.med-rail .sb-list {height:100dvh;padding-bottom:1rem}
+  .shell>.secbar.med-rail .sb-list {padding-bottom:1rem}
 }
 /* A single medication sheet. Primary facts share a band, exceptions line up below. */
 @media screen {
@@ -3153,6 +3153,87 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   :root {--directory:clamp(14.4rem,26vw,16.5rem)}
 }
 
+/* On a desktop, spend the available height on topics. The directory can
+   still scroll independently when the reader opens multiple branches. */
+@media screen and (min-width:820px) {
+  .side .side-head {padding-block:.62rem}
+  .side .shortcuts {
+    grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);
+    margin-top:.38rem;padding-bottom:.38rem
+  }
+  .side .shortcuts a {
+    gap:.34rem;min-height:2rem;padding:.28rem .3rem;
+    font:550 .96rem/1.24 var(--label-face);overflow-wrap:anywhere
+  }
+  .side .shortcuts svg {width:1rem;height:1rem}
+  html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:not(:lang(en)) .side .shortcuts svg {display:none}
+  .side .topic-bar {padding:.14rem .5rem 0}
+  .side .topic-bar button {padding-block:.35rem}
+  html.stats-ready .shell .side #statsToggle {margin:0}
+  .shell .side .sidebar-tools {padding-block:0}
+  .side .nav.library {container-type:size;padding-bottom:0}
+  .side .nav.library>.nav-topic>summary {
+    font-size:.965rem;line-height:1.25;padding-block:.12rem;
+    min-height:clamp(1.52rem,calc(100cqh / 16 - 1px),2.43rem);
+  }
+  .side .library .nav-topic>div {padding-bottom:.32rem}
+  .side .nav.library .nav-topic a {
+    --branch-y:calc(.35rem + .5lh);
+    padding-block:.35rem;line-height:1.26;
+  }
+  .side .library :is(.guide-row,.skill-branch)>button {min-height:1.9rem}
+  .side .nav.library .guide-row {grid-template-columns:1.94rem minmax(0,1fr)}
+}
+@media screen and (min-width:820px) and (max-height:800px) {
+  .side .side-head {padding-block:.4rem}
+  .side .shortcuts a {min-height:1.78rem;padding-block:.14rem}
+  .side .shortcuts {padding-bottom:.22rem;margin-top:.22rem}
+  .side .nav.library>.nav-topic>summary {
+    padding-block:.06rem;min-height:clamp(1.37rem,calc(100cqh / 16 - 1px),1.85rem)
+  }
+  .side .topic-bar {padding-top:0}
+}
+
+@media screen and (min-width:820px) and (max-width:1360px) {
+  .side .shortcuts a {gap:.22rem;padding-inline:.16rem}
+  .shell .side .zone-link::before,.shell .side .zone-link::after {flex-basis:1.08rem}
+}
+
+/* Reserve room for the tree and the check without narrowing the label.
+   Densest outlines use the condensed label face, never clipped titles. */
+@media screen and (min-width:1200px) {
+  body .shell:has(.guide-rail.long-outline) {--rail:clamp(17.5rem,22.5vw,21rem)}
+  .shell>.guide-rail .sb-list {
+    --row-pad:.4rem;
+    padding-inline:.68rem .48rem;padding-bottom:.6rem;scroll-padding-top:4rem
+  }
+  .shell .guide-rail .sb-list:not(:has(.nav-topic)) {--entry:1.68rem;--marker:.84rem;--hanging:.52rem}
+  .shell .guide-rail .sb-list:has(.nav-topic) {--marker:1.86rem;--entry:2.72rem;--hanging:.48rem}
+  .shell .guide-rail .sb-list a[data-a] {
+    --branch-y:calc(var(--row-pad) + .5lh);
+    padding-block:var(--row-pad);padding-inline-end:.22rem;
+    line-height:1.27;text-wrap:wrap
+  }
+  .shell .guide-rail .sb-list>a.subentry {margin-left:.86rem}
+  .shell .guide-rail .sb-list .nav-topic[open] {padding-bottom:.18rem}
+  .shell .guide-rail .sb-list .nav-topic>summary {
+    min-height:2.1rem;padding-block:.34rem;padding-inline-end:.22rem
+  }
+  .shell>.long-outline .sb-list {--row-pad:clamp(.18rem,calc(1.24dvh - .32rem),.44rem)}
+  .shell .long-outline .sb-list a[data-a] {
+    font-family:var(--label-face);font-size:.985rem;line-height:1.2
+  }
+  .shell .long-outline .sb-list .nav-topic>summary {
+    min-height:1.75rem;padding-block:.18rem;font:700 1.02rem/1.2 var(--label-face)
+  }
+  .shell .long-outline .sb-list .nav-topic[open] {padding-bottom:.05rem}
+}
+@media screen and (min-width:1200px) and (max-width:1365px) and (max-height:810px) {
+  .shell>.long-outline .sb-list {--row-pad:clamp(.14rem,calc(1.24dvh - .37rem),.29rem)}
+  .shell .long-outline .sb-list a[data-a] {font-size:.95rem}
+}
+
 /* One inset for the article body, even where a section contains several
    short entries. Return the titles and full width media to the outer edge. */
 @media screen {
@@ -3746,7 +3827,21 @@ body .main .item-actions>.game-action {
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(7,auto);
     gap:0 1rem;max-width:none;align-items:stretch
   }
-  .main.comparing .compare-actions {grid-area:1/1/2/-1;display:flex;justify-content:end;gap:.65rem;padding:0 0 .8rem}
+  .main.comparing .compare-actions {
+    grid-area:1/1/2/-1;display:flex;align-items:center;flex-wrap:wrap;
+    justify-content:end;gap:.65rem;padding:0 0 .8rem
+  }
+  .compare-actions .pair-interaction:not([hidden]) {
+    flex:1 1 29rem;min-width:0;margin-inline-end:auto;
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:.22rem .78rem;
+    padding:.68rem .88rem;
+    border-inline-start:3px solid var(--warning);
+    background:color-mix(in srgb,var(--warning) 10%,var(--panel-bg));
+    color:var(--heading);font-size:1rem;line-height:1.4;overflow-wrap:anywhere;
+  }
+  .pair-interaction strong {font:700 1.1rem/1.25 var(--label-face);color:var(--warning)}
+  .pair-interaction .pair-effects {flex:1 1 20rem;min-width:0}
+  .pair-effect + .pair-effect {margin-top:.32rem}
   .main.comparing .compare-actions button {padding:.47rem .85rem;min-height:2.45rem}
   .main.comparing .med-card-grid>.drug[hidden] {position:absolute;inline-size:1px}
   .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {
@@ -3800,6 +3895,7 @@ body .main .item-actions>.game-action {
 }
 @media screen and (max-width:650px), screen and (min-width:820px) and (max-width:940px) {
   body .shell>.main.comparing {padding-inline:.55rem}
+  .compare-actions .pair-interaction:not([hidden]) {order:1;flex-basis:100%;padding:.55rem .7rem}
   .main.directory-ready.comparing .med-card-grid {gap:0 .48rem}
   .main.directory-ready.comparing .med-card-grid>.drug:not([hidden]) {--inset:.57rem}
   .main.comparing .med-identity {
@@ -5008,7 +5104,7 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   .main .sec.lesson-step:not([hidden]) {
     display:flex;
     flex-direction:column;
-    min-block-size:calc(100svh - var(--bar) - 3.75rem);
+    min-block-size:calc(100svh - var(--bar) - var(--compact-inset,0px) - 3.75rem);
     margin-block-end:0;
   }
   /* A single gap between the heading, the instructions and the link.
@@ -5108,7 +5204,7 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
     display:grid;
     grid-template-columns:minmax(0,1fr);
     justify-items:center;
-    row-gap:.25rem;
+    row-gap:.5rem;
   }
   .main .lesson-tail .lesson-next .lesson-cue {display:grid;grid-area:1 / 1 / 3;align-items:center;align-self:stretch}
   .main .lesson-tail .lesson-next .lesson-cue span {
@@ -5119,7 +5215,7 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   }
   .main .lesson-tail .lesson-next .lesson-cue .lesson-prefix {
     align-self:start;
-    font:600 1rem/1.25 var(--label-face);
+    font:650 1.08rem/1.22 var(--label-face);
     color:var(--muted);
   }
   .main .lesson-tail .lesson-next .lesson-section {display:block}
@@ -5132,13 +5228,14 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   }
   .main .lesson-tail .lesson-next svg {grid-area:3 / 1}
   .main .lesson-tail .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
-    opacity:0;translate:0 .18rem;
+    opacity:0;transform:translateY(.48rem);
   }
+  .main .lesson-tail .lesson-next .lesson-prefix {transform:translateY(.7rem) scaleX(.1)}
   .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next :is(strong,.lesson-section,.lesson-prefix) {
-    opacity:1;translate:none;
+    opacity:1;transform:none;
   }
   .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-invite {
-    opacity:0;transform:translateY(-.48rem) scale(.9);
+    opacity:0;transform:scale(.015,.62);
   }
 }
 @media screen and (any-pointer:coarse) {
@@ -5161,13 +5258,33 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .lesson-tail::before {transition:opacity .24s ease-out}
   .main .lesson-next {transition:color .2s ease-out}
+  /* Squeeze the instruction towards its center, let the short label
+     open in its place, then lift the destination into the reserved row. */
   .main .lesson-next :is(strong,.lesson-section,.lesson-prefix,.lesson-invite) {
-    transition:opacity .18s ease,translate .23s ease-out,transform .2s ease-out;
+    transition:opacity .1s ease,transform .14s cubic-bezier(.22,.78,.24,1)
+  }
+  .main .lesson-next .lesson-invite {transition-delay:85ms}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-invite {
+    transition:transform .13s cubic-bezier(.55,.04,.75,.44),opacity .06s .07s ease-in
+  }
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-prefix {transition-delay:85ms}
+  .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next :is(strong,.lesson-section) {
+    transition-delay:135ms
   }
 }
 @media screen and (hover:hover) and (not (any-pointer:coarse)) and (prefers-reduced-motion:no-preference) {
   .main .lesson-next svg {transition:transform .18s ease-out}
   .main .lesson-tail:is(:hover,:focus-within,[data-pulling]) .lesson-next svg {transform:translateY(3px)}
+}
+/* A page edge should never travel up through the article. Suppress it
+   before the browser captures a guide and while a finger pulls either way. */
+@media screen {
+  html[data-guide-turn] .main .lesson-tail::before,
+  .main:is(.reading-scroll,.swipe-tracking,.swipe-neighbor) .lesson-tail::before,
+  .main:has(.lesson-step[data-departing]) .lesson-tail::before,
+  .main .lesson-tail[data-pulling]::before {
+    opacity:0!important;transition:none
+  }
 }
 @media print {
   .lesson-tail {display:none!important}
@@ -5191,11 +5308,11 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
 }
 @media screen and (min-width:1200px) {
   .guide-rail .sb-list .outline-head:has(.lesson-controls) {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.16rem .5rem;
-    padding-block:1.95rem .74rem
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;
+    padding:.8rem .2rem .45rem .48rem
   }
-  .guide-rail .outline-head .lesson-controls {grid-column:2;grid-row:1/3}
-  .guide-rail .outline-head .guide-count {grid-column:1;grid-row:2}
+  .guide-rail .outline-head .lesson-controls {grid-column:3;grid-row:1}
+  .guide-rail .outline-head .guide-count {grid-column:2;grid-row:1}
 }
 @media screen and (max-width:1199px) {
   .shell>.guide-rail:has(.lesson-controls) .sb-now {padding-inline-end:6rem}
@@ -5243,6 +5360,52 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
     from {transform:translateY(var(--guide-rise));opacity:0}
     to {transform:translateY(0);opacity:1}
   }
+}
+
+/* The masthead stays out of the document flow, so shrinking a heading
+   cannot move its own scroll threshold or a bookmarked paragraph. */
+.lesson-title-bar {display:none}
+@media screen {
+  main.lesson-active>h1 {transform-origin:top left}
+  main.title-compact>h1 {opacity:0;transform:scale(.66)}
+}
+@media screen and (min-width:1200px) {
+  .main.lesson-active {--compact-inset:2rem}
+  .main .lesson-title-bar {
+    display:block;position:sticky;top:0;z-index:18;height:0;
+    margin-inline:calc(-1 * var(--gutter));pointer-events:none
+  }
+  .lesson-title-bar>div {
+    display:flex;align-items:center;height:2.6rem;padding-inline:var(--gutter);
+    background:var(--panel-bg);color:var(--heading);
+    font:800 1.15rem/1.2 var(--title-face);text-transform:uppercase;
+    opacity:0;transform:translateY(-.5rem);overflow:hidden;
+  }
+  .title-compact .lesson-title-bar>div {opacity:1;transform:none}
+  body .shell>.main.lesson-active :is([id],.sec,.topic-group) {scroll-margin-top:3.5rem}
+}
+@media screen and (min-width:820px) and (max-width:1199px) {
+  .shell>.guide-rail .sb-lab[data-lesson-title] {font-size:0;max-width:37%;letter-spacing:0}
+  .guide-rail .sb-lab[data-lesson-title]::after {
+    content:attr(data-lesson-title);font:700 .96rem/1.18 var(--label-face);text-align:start
+  }
+}
+@media screen and (max-width:819px) {
+  html:not(.zone-view) .mbar .mbar-home[data-lesson-title] {
+    font-size:0;min-width:0;letter-spacing:0;overflow:hidden
+  }
+  html:not(.zone-view) .mbar-home[data-lesson-title]::after {
+    content:attr(data-lesson-title);display:-webkit-box;
+    -webkit-box-orient:vertical;-webkit-line-clamp:2;
+    font:800 1.04rem/1.12 var(--title-face);white-space:normal;overflow-wrap:anywhere;
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .lesson-title-bar>div,main.lesson-active>h1 {
+    transition:opacity .14s ease,transform .19s cubic-bezier(.25,.72,.25,1)
+  }
+  :is(.mbar-home,.sb-lab)[data-lesson-title]::after {animation:compact-in .16s ease-out}
+  @keyframes compact-in {from {opacity:0;transform:translateY(.25rem)}}
 }
 
 /* The pull cue stays within the article and below the sticky navigation. */
@@ -5518,6 +5681,38 @@ b:has(> .map-mark), .wound-marks {white-space:nowrap}
     float:inline-end;width:min(32%,16rem);margin:1.15rem 0 .5rem 1.3rem
   }
 }
+
+/* Reserve the frame before playback. Keep the picture unobstructed
+   except for a small play control in its lower corner. */
+.main .sec figure.procedure-video {
+  width:min(100%,41rem);margin:1.1rem 0 1.45rem;padding:0;border:0;background:none
+}
+.clip-frame {position:relative;aspect-ratio:16/9;background:#000}
+.clip-frame video {
+  display:block;width:100%;height:100%;color-scheme:dark;object-fit:contain
+}
+.main .clip-play:not([hidden]) {
+  position:absolute;inset:0;display:flex;align-items:end;justify-content:flex-start;
+  border:0;padding:clamp(.55rem,1vw,.85rem);background:transparent;color:#fff;
+  width:100%;cursor:pointer
+}
+.main .clip-play>span {
+  display:flex;align-items:center;gap:.55rem;font:650 1rem/1.2 var(--label-face);
+  padding:.58rem .82rem;background:rgba(0,0,0,.84);box-shadow:inset 0 0 0 1px #ffffff61;
+}
+.main .clip-play>span::before {
+  content:"";border-block:.39rem solid transparent;border-left:.65rem solid currentColor
+}
+.main .clip-play bdi {font-weight:450;font-variant-numeric:tabular-nums;color:#ddd}
+.main .clip-play:is(:hover,:focus-visible)>span {color:var(--accent);box-shadow:inset 0 0 0 1px currentColor}
+@media (prefers-reduced-motion:no-preference) {
+  .clip-play>span {transition:color .15s,box-shadow .15s}
+}
+.main .sec .procedure-video figcaption {
+  max-width:none;margin:.48rem 0 0;padding:0;background:none;border:0;
+  font:italic .95rem/1.4 Roboto,sans-serif;color:var(--muted);text-wrap:pretty
+}
+@media print {.main .sec figure.procedure-video {display:none!important}}
 
 /* Alarm messages keep the device colors. Explanations follow the reader's theme. */
 .page-troubleshooting .fault-group {margin-block:1.2rem;max-width:var(--reading-width)}

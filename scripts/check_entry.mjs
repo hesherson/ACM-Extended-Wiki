@@ -35,7 +35,7 @@ try {
       Element.prototype.animate = function (frames, options) {
         const a = animate.call(this,frames,options);
         if (options?.id === 'guide-entry') {
-          window.entries.push({target:this.className, cards:[...document.querySelectorAll('main .drug:not([hidden])')].map(c=>c.id)});
+          window.entries.push({start:frames[0].opacity, duration:options.duration, cards:[...document.querySelectorAll('main .drug:not([hidden])')].map(c=>c.id)});
         }
         return a;
       };
@@ -58,6 +58,8 @@ try {
       })), 'No horizontal rules beside labels or between rows');
     }
     assert.equal(await page.evaluate(() => window.entries.length),reduce?0:2);
+    assert(await page.evaluate(() => entries.every(e => e.start === 0 && e.duration >= 150 && e.duration <= 250)),
+      'Briefly fade in the selected content on both cold loads and direct jumps');
     // A cold navigation to a comparison must paint the selected pair directly.
     await page.goto('https://wiki.test/medications.html?reload=1#d-atropine+d-paracetamol');
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-preparing'));

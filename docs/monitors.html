@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=c2528e0b99b4" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"3e81dfbafb9a","es":"4f34dba2babf","fr":"33e7e6dca013","it":"f101d83728f8","nl":"de9b8520f848","pl":"acb3581f2182","pt":"0b57d1634cfa","tr":"949ff0cf07ba","ru":"a129e4104c90","uk":"4139d49c9d54","ar":"7c152b1745e1","zh-CN":"ea99067736c2","ja":"0e51ff995922","ko":"6ab82ef7bc84"};
+  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -69,12 +69,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
   root.classList.toggle('local-copy', location.protocol === 'file:');
   let fade;
   function reveal(el) {
-    if (!el || !motion.matches || !el.animate) return;
+    if (!el || !motion.matches || !el.animate || root.hasAttribute('data-preparing') ||
+        root.hasAttribute('data-guide-turn') || root.hasAttribute('data-swipe-commit')) return;
     fade?.cancel();
-    fade = el.animate([{opacity:.76}, {opacity:1}], {
-      duration:110, easing:'ease-out', id:'guide-entry'
+    fade = el.animate([{opacity:0}, {opacity:1}], {
+      duration:190, easing:'cubic-bezier(.18,.6,.31,1)', id:'guide-entry'
     });
   }
+  window.WikiPageEntry = reveal;
   function ready() {
     if (!root.hasAttribute('data-preparing')) return;
     window.WikiReadingReady?.();
@@ -94,25 +96,20 @@ window.WikiPacks.load(window.WikiPacks.initial);
     });
   }, {once:true});
   window.addEventListener('hashchange', () => {
-    if (root.hasAttribute('data-preparing') || !location.hash) return;
-    const sheet = document.querySelector('main.directory-ready .med-card-grid');
-    if (sheet && location.hash.startsWith('#d-')) {
-      reveal(sheet);
-      return;
-    }
-    let target;
-    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
-    catch { return; }
-    if (target?.matches('main :is(h2,h3,h4,h5)')) {
-      reveal(target.closest('.item-entry,.settings-subsection,.sec,.topic-group'));
-    }
+    if (root.classList.contains('zone-view')) return;
+    const main = document.getElementById('mainContent');
+    if (!main || main.hidden) return;
+    const sheet = main.querySelector('.med-card-grid');
+    // A URL fragment can open a lesson, a pair, a glossary entry or a
+    // nested item. Fade only the reading surface and keep the rails still.
+    reveal(sheet && location.hash.startsWith('#d-') ? sheet : main);
   });
   root.setAttribute('data-preparing', '');
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=7db4aaea7415">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=5dfca2c70b66" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -273,7 +270,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Unit</span><div class="table-value">Pro</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Head</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Sensor actions</span><div class="table-value"><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-co2-attach.png" data-menu-box="510 400 307 83">Attach EtCO2 Line (Tempus Pro)</span></div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Unit</span><div class="table-value">LS</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Torso</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Sensor actions</span><div class="table-value"><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-ls.png" data-menu-box="510 301 307 333">Attach Defibrillator Pads (Tempus LS)</span><br><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-ls.png" data-menu-box="510 301 307 333">Attach ECG Leads (Tempus LS)</span></div></td></tr>
 </tbody></table></div>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:203;--limit:390px"><a href="img/menus/pro-arm.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. On the arm, attach the SpO₂ sensor and blood pressure cuff."><img src="img/menus/pro-arm.png" width="1920" height="1080" alt="On the arm, attach the SpO₂ sensor and blood pressure cuff." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>On the arm, attach the SpO₂ sensor and blood pressure cuff.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:229;--limit:390px"><a href="img/menus/pro-arm-active.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the cuff attached, Measure NIBP starts a reading."><img src="img/menus/pro-arm-active.png" width="1920" height="1080" alt="With the cuff attached, Measure NIBP starts a reading." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the cuff attached, Measure NIBP starts a reading.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:229.0;--limit:390px"><a href="img/menus/pro-arm.png" class="shot-view menu-frame" data-focus="510 301 307 203" aria-label="Enlarge screenshot. On the arm, attach the SpO₂ sensor and blood pressure cuff."><img src="img/menus/pro-arm.png" width="1920" height="1080" alt="On the arm, attach the SpO₂ sensor and blood pressure cuff." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>On the arm, attach the SpO₂ sensor and blood pressure cuff.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:229;--limit:390px"><a href="img/menus/pro-arm-active.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the cuff attached, Measure NIBP starts a reading."><img src="img/menus/pro-arm-active.png" width="1920" height="1080" alt="With the cuff attached, Measure NIBP starts a reading." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the cuff attached, Measure NIBP starts a reading.</figcaption></figure></div>
 <p>To disconnect the sampling line, select the head &gt; <b>Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/pro-head.png" data-menu-box="510 301 307 203">Remove EtCO2 Line (Tempus Pro)</span>.</p>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <p>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm.png" data-menu-box="510 301 307 203">View Tempus Pro</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm.png" data-menu-box="510 301 307 203">View Tempus LS</span> in the medical menu, or <span class="game-action" data-no-glossary>Use Screen</span> on the unit.</p>
@@ -364,7 +361,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Disadvantage</dt><dd>You must repeat the measurement to see a change.</dd>
 <dt>Limit</dt><dd>Keep the thermometer available for all 8 seconds.</dd></dl>
 </div></article>
-<div class="info-body"><div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:255;--limit:390px"><a href="img/menus/limb.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter."><img src="img/menus/limb.png" width="1920" height="1080" alt="Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:203;--limit:390px"><a href="img/menus/torso.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Select the torso to measure core temperature."><img src="img/menus/torso.png" width="1920" height="1080" alt="Select the torso to measure core temperature." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select the torso to measure core temperature.</figcaption></figure></div>
+<div class="info-body"><div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:255;--limit:390px"><a href="img/menus/limb.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter."><img src="img/menus/limb.png" width="1920" height="1080" alt="Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Expand Monitoring Equipment on an arm to attach a cuff or pulse oximeter.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:255.0;--limit:390px"><a href="img/menus/torso.png" class="shot-view menu-frame" data-focus="510 301 307 203" aria-label="Enlarge screenshot. Select the torso to measure core temperature."><img src="img/menus/torso.png" width="1920" height="1080" alt="Select the torso to measure core temperature." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select the torso to measure core temperature.</figcaption></figure></div>
 </div><nav class="lesson-nav" data-previous="breathing.html?learn=1#breathing-assessment" data-back-label="Check breathing" hidden><a href="index.html#start-here"><span>Start here</span> <bdi>6 / 8</bdi></a><a href="ov_bleeding.html?learn=1#start-cpr" rel="next" data-next-section="Circulation"><strong>Continue on to Circulation</strong></a></nav></section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="lifepak">LifePak and EMMA handoff</h2></div>
 <div class="info-body"><p>Open <b>Advanced Treatments &gt; LP15</b> on the casualty.</p>
@@ -375,7 +372,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 <p>The capnograph appears on the face only when the mouth is clear of devices and there is no surgical airway.</p>
 <p>If the cuff action is missing, check the arm for another cuff or a line in the upper site.</p>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:333;--limit:390px"><a href="img/menus/lp15-body.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the pads connected, the torso menu offers rhythm analysis and charging."><img src="img/menus/lp15-body.png" width="1920" height="1080" alt="With the pads connected, the torso menu offers rhythm analysis and charging." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the pads connected, the torso menu offers rhythm analysis and charging.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:177;--limit:390px"><a href="img/menus/lp15-cuff.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Select the arm with the cuff for manual or automatic readings."><img src="img/menus/lp15-cuff.png" width="1920" height="1080" alt="Select the arm with the cuff for manual or automatic readings." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select the arm with the cuff for manual or automatic readings.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:333;--limit:390px"><a href="img/menus/lp15-body.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the pads connected, the torso menu offers rhythm analysis and charging."><img src="img/menus/lp15-body.png" width="1920" height="1080" alt="With the pads connected, the torso menu offers rhythm analysis and charging." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the pads connected, the torso menu offers rhythm analysis and charging.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:333.0;--limit:390px"><a href="img/menus/lp15-cuff.png" class="shot-view menu-frame" data-focus="510 301 307 177" aria-label="Enlarge screenshot. Select the arm with the cuff for manual or automatic readings."><img src="img/menus/lp15-cuff.png" width="1920" height="1080" alt="Select the arm with the cuff for manual or automatic readings." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select the arm with the cuff for manual or automatic readings.</figcaption></figure></div>
 <p>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/lp15-body.png" data-menu-box="510 301 307 333">View LP15 Monitor</span> in the medical menu or <span class="game-action" data-no-glossary>View Monitor</span> under <b>Monitors and Devices &gt; AED</b> in self interaction.</p>
 <ul class="fact-list"><li>The display shows the remaining CPR cycle time.</li> <li>On the cuff arm, <span class="game-action" data-no-glossary data-menu-src="img/menus/lp15-cuff.png" data-menu-box="510 301 307 177">Auto Blood Pressure (LP15)</span> repeats the reading every two minutes by default.</li></ul>
 <ul class="fact-list"><li>If the original operator leaves, the nearest eligible player with an unused LifePak takes over automatically.</li> <li>They must be within the <b>AED Distance Limit</b> (5 m by default) and in the same cabin during transport.</li> <li>Otherwise the sensors disconnect.</li></ul>
@@ -470,6 +467,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=c2528e0b99b4"></script>
+<script src="wiki.js?v=1c1fa075dcf2"></script>
 </body>
 </html>

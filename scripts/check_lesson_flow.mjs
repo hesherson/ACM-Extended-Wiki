@@ -71,6 +71,10 @@ try {
         window.movement = {positions:new Set(),top:outgoing.getBoundingClientRect().top,fade:false};
         const observe = () => {
           if (outgoing.getClientRects().length) movement.positions.add(outgoing.getBoundingClientRect().top);
+          if (outgoing.hasAttribute('data-departing')) {
+            const tails = document.querySelectorAll('main .lesson-step:not([hidden]) > .lesson-tail');
+            if ([...tails].some(tail => getComputedStyle(tail,'::before').opacity !== '0')) movement.floating = true;
+          }
           const fade = document.getAnimations().find(a => a.id === 'lesson-arrival');
           if (fade?.effect.getKeyframes().some(key => Number(key.opacity) < 1)) movement.fade = true;
           movement.frame = requestAnimationFrame(observe);
@@ -88,11 +92,12 @@ try {
         const r = h.getBoundingClientRect();
         return {id:h.id,distance:movement.top-Math.min(...movement.positions),
           visible:h.contains(document.elementFromPoint(r.left+5,r.top+3)),
-          frames:movement.positions.size,fade:movement.fade,overflow:document.documentElement.scrollWidth-innerWidth};
+          frames:movement.positions.size,fade:movement.fade,floating:!!movement.floating,overflow:document.documentElement.scrollWidth-innerWidth};
       });
       assert.equal(result.id,id,'Keyboard focus follows the new heading');
       assert(result.visible,'Keep the destination heading below the sticky controls');
       assert(result.overflow <= 1);
+      assert(!result.floating,'Hide both gradients throughout the turn');
       assert.equal(result.fade,motion,'Respect the motion preference');
       if (motion) assert(result.frames > 2 && result.distance > 100,'The outgoing topic should move up smoothly');
     }
@@ -127,6 +132,24 @@ try {
     await visit('menu.html#menu-keys');
     await current('acme-functions');
     await page.locator('#menu-keys').waitFor();
+    // Only the heading's original position controls expansion. A short
+    // reverse scroll down the article must keep the compact title in place.
+    for (const top of [180,115,0]) {
+      await page.evaluate(top => scrollTo({top,behavior:'instant'}),top);
+      await page.waitForFunction(top => document.querySelector('main').classList.contains('title-compact') === !!top,top);
+      const bar = width >= 1200 ? '.lesson-title-bar>div' : phone ? '#mbar .mbar-home' : '#sbNow .sb-lab';
+      if (top) {
+        const label = await page.locator(bar).evaluate(el => el.dataset.lessonTitle || el.textContent);
+        assert.equal(label,(await page.locator('main>h1').textContent()).trim());
+      }
+    }
+    if (width >= 1200) {
+      const edge = await page.locator('#sbList').boundingBox();
+      assert.equal(edge.y+edge.height,844,'Extend the outline divider to the bottom of a short guide');
+      await visit('settings.html');
+      assert(await page.locator('#sbList').evaluate(el => el.scrollHeight <= el.clientHeight+1),
+        'Fit the long settings outline in the desktop viewport');
+    }
     await visit('monitors.html#tempus-tour');
     await page.locator('.tp-guide .tour-play').waitFor();
     await advance('connect');
@@ -187,6 +210,8 @@ try {
       assert.equal(await title.textContent(),'Monitoring');
       assert.equal(await prefix.textContent(),'Next Section:');
       assert(!await opaque(cue) && await opaque(title) && await opaque(prefix));
+      assert(await cue.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a < .05),
+        'Squeeze the invitation into the center before showing the destination');
       assert.deepEqual(await tail.boundingBox(),before,'The text swap must not reflow the page');
       await page.evaluate(() => {
         window.planes = new Set();

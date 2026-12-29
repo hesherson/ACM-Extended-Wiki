@@ -58,6 +58,49 @@ try {
     await summary.click();
     assert.equal(await help.evaluate(el=>el.open),false);
   }
+  // Offline copies must support captions without a separate VTT request.
+  const clips = [
+    ['access.html#iv-catheter-slideshow','iv-start',1440,'#field-iv'],
+    ['access.html#field-iv','field-iv',390,'#iv-catheter-slideshow'],
+    ['chest.html#thoracostomy','finger-thoracostomy',320,'#needle-decompression']
+  ];
+  const media = [];
+  page.on('request',request=>{ if (request.url().endsWith('.mp4')) media.push(request.url()); });
+  for (const [topic,name,width,next] of clips) {
+    await page.setViewportSize({width,height:844});
+    const before = media.length;
+    await page.goto(new URL(topic,docs).href);
+    await page.waitForSelector('html:not([data-preparing])');
+    const box = page.locator('main .procedure-video:visible');
+    const player = box.locator('video');
+    assert.equal(await player.getAttribute('src'),'video/'+name+'.mp4');
+    assert.equal(await player.getAttribute('preload'),'none');
+    assert(await player.evaluate(async el=>{
+      const poster = new Image();
+      poster.src = el.poster;
+      await poster.decode();
+      const r = el.getBoundingClientRect();
+      return el.paused && el.playsInline && !el.autoplay && poster.naturalWidth > 0 &&
+        r.left>=0 && r.right<=innerWidth && Math.abs(r.width*9/16-r.height)<1;
+    }));
+    assert.equal(media.length,before,'Opening a topic must not start a video transfer');
+    const track = await player.locator('track[kind=captions][srclang=en]').getAttribute('src');
+    assert.match(track,/^data:text\/vtt;base64,/);
+    assert.match(Buffer.from(track.split(',')[1],'base64').toString(),/^WEBVTT\s+00:/);
+    // The bundled Chromium on some platforms lacks the H.264 codec.
+    if (await player.evaluate(el=>!!el.canPlayType('video/mp4; codecs="avc1.64002a"'))) {
+      await player.evaluate(el=>{ el.muted=true; el.textTracks[0].mode='showing'; });
+      await box.locator('button').press('Enter');
+      await page.waitForFunction(()=>[...document.querySelectorAll('video')].some(el=>
+        el.controls && !el.paused && el.currentTime>0 && el.textTracks[0].cues?.length));
+      const handle = await player.elementHandle();
+      await page.evaluate(hash=>{location.hash=hash;},next);
+      await page.waitForFunction(el=>el.paused,handle);
+    }
+    await page.emulateMedia({media:'print'});
+    assert.equal(await page.locator('.procedure-video:visible').count(),0);
+    await page.emulateMedia({media:'screen'});
+  }
   assert.deepEqual(errors,[]);
   console.log('Verified '+count+' procedures, anchored steps, keyboard and disclosure layout.');
 } finally { await browser.close(); }

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from gear import VARIANTS, game_name
+from med_cards import medication_pairs
 from reading_layout import heading_marks, plain
 
 ITEM_NAMES = {game_name(key) for key in VARIANTS}
@@ -160,7 +161,10 @@ def medication_index(body):
 
 
 def medication_directory():
-    return '<script type="application/json" id="medInfo">' + json.dumps(MEDICATIONS, ensure_ascii=True).replace('<', r'\u003c') + '</script>'
+    def data(name, records):
+        content = json.dumps(records, ensure_ascii=True).replace('<', r'\u003c')
+        return f'<script type="application/json" id="{name}">{content}</script>'
+    return data("medInfo", MEDICATIONS) + data("medPairs", medication_pairs())
 
 
 def contents(slug, body):
