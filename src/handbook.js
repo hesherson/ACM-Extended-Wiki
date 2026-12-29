@@ -681,7 +681,10 @@
   let selected, turnFrame, arrival;
   function displayLesson(section, outgoing) {
     selected = section;
-    for (const step of sections) step.hidden = step !== section && step !== outgoing;
+    for (const step of sections) {
+      step.hidden = step !== section && step !== outgoing;
+      step.toggleAttribute('data-departing',step === outgoing);
+    }
     for (const group of groups) group.hidden = !group.contains(section) && !group.contains(outgoing);
   }
   function followLocation() {

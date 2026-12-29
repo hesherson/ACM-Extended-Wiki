@@ -1330,8 +1330,14 @@ function enableLessonPull(view, main, adjacent) {
   let gesture, settling;
   let settled = performance.now();
   const pause = 180;
-  const atEdge = direction => direction < 0 ? scrollY <= 1 :
-    scrollY + root.clientHeight >= root.scrollHeight - 1;
+  function atEdge(direction) {
+    if (direction < 0) return scrollY <= 1;
+    if (scrollY + root.clientHeight >= root.scrollHeight - 1) return true;
+    // Short topics can end with a few pixels of empty page padding below
+    // the viewport. Once the complete arrow is in view, reading is done.
+    const tail = main.querySelector('.lesson-step:not([hidden]) > .lesson-tail');
+    return !!tail && tail.getBoundingClientRect().bottom <= root.clientHeight + 1;
+  }
   function finish(commit = false) {
     const pull = gesture;
     if (!pull) return;
@@ -1374,7 +1380,10 @@ function enableLessonPull(view, main, adjacent) {
       window.visualViewport?.scale > 1.01 || document.getSelection()?.isCollapsed === false ||
       document.querySelector('dialog[open],.nav-open') || (compact.matches && document.querySelector('#secbar.open'));
   }
-  function interactive(target) {
+  function interactive(target, horizontal) {
+    // A vertical gesture over the next title or its SVG belongs to the
+    // reader. Taps still follow the link and sideways drags leave it alone.
+    if (!horizontal && target.closest('.lesson-next')) return false;
     if (target.closest('a,button,input,select,textarea,label,summary,iframe,video,audio,[contenteditable],' +
         '[role=button],[role=slider],[role=tab],[role=link],[role=application],img,canvas,figure,.scroll,' +
         '.tp-guide,.vw-guide,.opt-viewport,.chart-interactive,.photo-trigger,.slideshow')) return true;
@@ -1419,7 +1428,7 @@ function enableLessonPull(view, main, adjacent) {
   }
   function start(event) {
     reset();
-    if (event.touches.length !== 1 || blocked() || interactive(event.target)) return;
+    if (event.touches.length !== 1 || blocked()) return;
     const {clientX:x, clientY:y, identifier} = event.touches[0];
     // A sideways gesture can start anywhere in the article except the
     // browser's edge gutters. Vertical pulls need a previously resting edge.
@@ -1440,6 +1449,7 @@ function enableLessonPull(view, main, adjacent) {
       if (Math.max(Math.abs(dx),Math.abs(dy)) < 6) return;
       gesture.horizontal = Math.abs(dx) > Math.abs(dy) * 1.8;
       if (gesture.horizontal ? !gesture.sideways : !(dy > 0 ? gesture.bottom : gesture.top)) return cancel();
+      if (interactive(event.target,gesture.horizontal)) return cancel();
       gesture.threshold = gesture.horizontal
         ? Math.max(78, Math.min(120, innerWidth * .26))
         : Math.max(100, Math.min(128, innerHeight * .14));
@@ -1509,9 +1519,7 @@ function enableLessonPull(view, main, adjacent) {
     }
     if (!gesture) {
       if (!horizontal && (!fresh || !atEdge(direction))) return;
-      // The next topic link fills most of the bottom gutter. A wheel
-      // over it still belongs to the article. Never synthesize a tap.
-      if ((horizontal || !event.target.closest('.lesson-next')) && interactive(event.target)) return;
+      if (interactive(event.target,horizontal)) return;
       if (settling) reset();
       gesture = {horizontal,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
@@ -4794,7 +4802,10 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   let selected, turnFrame, arrival;
   function displayLesson(section, outgoing) {
     selected = section;
-    for (const step of sections) step.hidden = step !== section && step !== outgoing;
+    for (const step of sections) {
+      step.hidden = step !== section && step !== outgoing;
+      step.toggleAttribute('data-departing',step === outgoing);
+    }
     for (const group of groups) group.hidden = !group.contains(section) && !group.contains(outgoing);
   }
   function followLocation() {

@@ -137,22 +137,54 @@ try {
     await touch('Cancel');
     await current(first);
 
-    // Starting on the Next link must never turn a swipe into an activation.
-    const box = await page.locator('.lesson-next:visible').boundingBox();
+    // The next title and its SVG are part of the vertical reading area.
+    // A tap still follows the link, but a short or sideways drag never does.
+    const link = page.locator('.lesson-next:visible');
+    const box = await link.locator('strong').boundingBox();
     const x = box.x+box.width/2, y = box.y+box.height/2;
+    const initial = await reading();
     await touch('Start',y,x);
-    await touch('Move',y-145,x);
+    await touch('Move',y,x-112);
     assert.equal(await cue.getAttribute('data-active'),null);
+    assert.equal(await page.locator('.swipe-neighbor').count(),0);
+    await touch('End');
+    await edge(1);
+    await touch('Start',y,x);
+    for (let i=1;i<=4;i++) await touch('Move',y-i*16,x);
+    assert.equal(await cue.getAttribute('data-active'),'');
+    assert.equal(await cue.getAttribute('data-ready'),null);
+    const geometry = () => cue.evaluate(el => {
+      const css = getComputedStyle(el), line = getComputedStyle(el,'::after');
+      const edge = el.dataset.direction === 'next' ? 'bottom' : 'top';
+      return {height:el.offsetHeight,padding:css.getPropertyValue('padding-'+edge),inset:line[edge],
+        progress:el.style.getPropertyValue('--pull')};
+    });
+    const down = await geometry();
+    assert(down.height > 44 && parseFloat(down.inset) < parseFloat(down.padding),'Keep the cue and line separate');
     await touch('End');
     await current(first);
+    assert.deepEqual(await reading(),initial,'A partial pull on the title must not activate the link');
+    await page.waitForTimeout(300);
+    assert.equal(await link.evaluate(el => getComputedStyle(el).opacity),'1');
 
-    await edge(1);
-    await pull(1,165);
+    const arrow = await link.locator('svg').boundingBox();
+    await touch('Start',arrow.y+arrow.height/2,x);
+    for (let i=1;i<=6;i++) await touch('Move',arrow.y+arrow.height/2-i*27,x);
     assert(await cue.evaluate(el => el.hasAttribute('data-ready')));
     assert.equal(new URL(page.url()).hash,'#'+first,'Wait for release');
+    const history = await page.evaluate(()=>window.history.length);
+    await touch('End');
+    if (motion === 'no-preference') {
+      assert.equal(await page.locator('.lesson-step[data-departing] .lesson-next').evaluate(el=>getComputedStyle(el).opacity),
+        '0','Do not flash the old title during the turn');
+    }
+    await current(next);
+    assert.equal(await page.evaluate(()=>window.history.length),history+1,'A pull activates only one topic');
+    await edge(-1);
+    await pull(-1,64);
+    assert.deepEqual(await geometry(),down,'The same distance should give the same cue at both edges');
     await touch('End');
     await current(next);
-    await edge(-1);
     await pull(-1,165);
     assert.equal(await cue.getAttribute('data-direction'),'previous');
     assert.equal(await cue.innerText(),await name(first));
@@ -212,6 +244,9 @@ try {
     await drag(-1,165,'Surgical airway');
     await touch('End');
     await current('surgical-airway','airway.html#surgical-airway');
+    await edge(1);
+    await link.tap();
+    await current('breathing-assessment','breathing.html');
     await page.close();
     console.log('Native scroll, pull, swipe, cancellation, edge gutters and controls passed at '+width+'px with '+motion+'.');
   }
@@ -339,6 +374,16 @@ try {
   await edge(1);
   assert.deepEqual(await lines('main'),[false,false,false]);
   await current('breathing-assessment','breathing.html');
+  // A short topic can show its entire arrow while only empty margin
+  // extends beyond the viewport. Don't make readers scroll through it.
+  await laptop.goto(new URL('menu.html#choose-colors-and-alignment',guide).href);
+  await current('choose-colors-and-alignment');
+  await laptop.waitForTimeout(360);
+  const short = await laptop.locator('.lesson-next:visible').boundingBox();
+  assert(short.y + short.height <= 860 && !(await atBottom()));
+  await laptop.mouse.move(short.x+short.width/2,short.y+short.height/2);
+  await vertical(100,2);
+  await current('gloves');
   await laptop.close();
   console.log('Desktop swipes, touch, vertical wheel turns, momentum and guide boundaries passed.');
   assert.deepEqual(errors,[]);

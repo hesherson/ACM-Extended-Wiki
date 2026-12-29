@@ -2,18 +2,22 @@
 .lesson-pull {display:none}
 @media screen {
   html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
-  body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next {opacity:0}
+  body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next,
+  .lesson-step[data-departing] > .lesson-tail .lesson-next {opacity:0}
   html.lesson-pulls:not(.zone-view) .lesson-pull {
-    --pull:0;--fade:to top;--offset:14px;
+    --pull:0;--fade:to top;--offset:.35rem;
     position:fixed;z-index:39;left:var(--pull-left);width:var(--pull-width);bottom:0;
     display:flex;justify-content:center;align-items:center;gap:.55rem;
-    padding:2.5rem 1rem calc(2.25rem + env(safe-area-inset-bottom));
+    padding:1.1rem 1rem calc(1rem + env(safe-area-inset-bottom));
     pointer-events:none;user-select:none;visibility:hidden;opacity:0;
     color:var(--link-ink);font:800 1.13rem/1.2 var(--title-face);
     background:linear-gradient(var(--fade),var(--page-bg) 72%,transparent);
   }
+  html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=horizontal] {
+    padding:2.5rem 1rem calc(2.25rem + env(safe-area-inset-bottom));
+  }
   html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=vertical][data-direction=previous] {
-    --fade:to bottom;--offset:-14px;
+    --fade:to bottom;--offset:-.35rem;
     top:var(--pull-top);bottom:auto;padding:1rem 1rem 1.1rem;
   }
   .lesson-pull bdi {max-width:78vw;text-wrap:balance;overflow-wrap:anywhere}
@@ -26,6 +30,7 @@
     width:min(68vw,16rem);height:2px;background:var(--accent);
     transform:scaleX(var(--pull));
   }
+  .lesson-pull[data-axis=vertical]::after {bottom:calc(.42rem + env(safe-area-inset-bottom))}
   .lesson-pull[data-axis=vertical][data-direction=previous]::after {bottom:auto;top:.42rem}
   html.lesson-pulls:not(.zone-view) .lesson-pull[data-active] {
     visibility:visible;opacity:1;
@@ -34,6 +39,10 @@
   .lesson-pull[data-ready] :is(svg,bdi) {color:var(--heading)}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
+  /* Fade the link back only after a cancelled cue clears it. */
+  .main .lesson-tail .lesson-next {transition:color .2s ease-out,opacity .12s ease-out .12s}
+  body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next,
+  .lesson-step[data-departing] > .lesson-tail .lesson-next {transition:none}
   .lesson-pull {
     transform:translateY(calc(var(--offset) * (1 - var(--pull))));
     transition:opacity .12s,transform .12s ease-out,visibility .12s;
