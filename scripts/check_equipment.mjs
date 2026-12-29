@@ -24,6 +24,24 @@ function weight(key) {
 
 async function checkFirstAid(page, localized = false) {
   const items = page.locator('main .sec:visible [data-gear]');
+  const wound = items.first().locator('a[href="#junctional-haemorrhage-amp-aajt-s"]');
+  const icons = await wound.locator('img').evaluateAll(async nodes => {
+    await Promise.all(nodes.map(node => node.decode()));
+    const words = document.createRange();
+    words.selectNodeContents(nodes[0].closest('a').firstChild);
+    const last = Array.from(words.getClientRects()).at(-1);
+    return nodes.map(node => {
+      const box = node.getBoundingClientRect();
+      return {file:node.getAttribute('src'), alt:node.getAttribute('alt'),
+        inline:box.top < last.bottom && box.bottom > last.top,
+        height:box.height, line:parseFloat(getComputedStyle(node.parentElement).lineHeight)};
+    });
+  });
+  assert.deepEqual(icons.map(i=>i.file), [
+    'img/mod/junctionalwound_rightarm_ca.png','img/mod/junctionalwound_leftleg_ca.png'
+  ]);
+  assert(icons.every(i=>i.alt==='' && i.inline && i.height>0 && i.height<=i.line),
+    'Junctional wound marks must fit on the text line without repeating its name');
   for (const [i,[key,title,value,action]] of firstAid.entries()) {
     const item = items.nth(i);
     assert.equal(await item.getAttribute('data-gear'),key);

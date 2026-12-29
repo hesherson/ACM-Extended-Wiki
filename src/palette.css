@@ -139,7 +139,7 @@
   /* Mark words on each line without adding a border or shifting the text.
      Navigation, search results and image links keep their own treatments. */
   main.main :is(
-    button.gl, .gl[role="button"],
+    button.gl, .gl[role="button"], a.junctional-link,
     a[href]:not([role="button"],.task-link,.shot-view,.start-photo,nav a,.home-directory a,.tb-res a,:has(img,picture,svg))
   ) {
     color: inherit;

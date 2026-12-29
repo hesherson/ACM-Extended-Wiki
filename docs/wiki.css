@@ -2148,7 +2148,7 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
   /* Mark words on each line without adding a border or shifting the text.
      Navigation, search results and image links keep their own treatments. */
   main.main :is(
-    button.gl, .gl[role="button"],
+    button.gl, .gl[role="button"], a.junctional-link,
     a[href]:not([role="button"],.task-link,.shot-view,.start-photo,nav a,.home-directory a,.tb-res a,:has(img,picture,svg))
   ) {
     color: inherit;
@@ -5355,6 +5355,13 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   .main .sec .skill-phase,.main .sec .skill-help > summary {color:inherit}
   .main .sec .skill-help > summary {min-height:0;padding:0}
 }
+
+/* The open axillary and inguinal marks from the medical body map. */
+.procedure-facts dd:has(.junctional-link) {text-wrap:balance}
+.wound-marks {white-space:nowrap}
+.wound-marks::before {content:"\2060"} /* Join both marks to the last word of the link. */
+.wound-marks img {height:1.12em;width:auto;vertical-align:-.22em;margin-inline-start:.12em;pointer-events:none}
+.wound-marks img:first-child {margin-inline-start:.28em}
 
 /* A placement menu sits beside the instructions when both fit. */
 @media screen {
