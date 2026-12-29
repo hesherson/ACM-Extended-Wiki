@@ -125,7 +125,7 @@ function startReader(mountGuide, startShell) {
     return main;
   }
 
-  function display(url, name, fromHistory) {
+  function display(url, name, fromHistory, direction) {
     const record = window.WikiGuides?.[name];
     if (!record) { location.assign(url.href); return; }
     if (!document.getElementById('previewContent').hidden) {
@@ -133,6 +133,7 @@ function startReader(mountGuide, startShell) {
     }
     const position = [library.scrollTop,side.scrollTop];
     const previous = document.getElementById('mainContent');
+    const oldTitle = direction && document.getElementById('sbCur')?.textContent;
     if (!fromHistory) {
       const guideOpen = previous.classList.contains('lesson-active') ? [...disclosures(previous)].map(el=>el.open) : undefined;
       history.replaceState({...history.state,guideY:scrollY,guideOpen},'');
@@ -174,14 +175,22 @@ function startReader(mountGuide, startShell) {
     library.scrollTop = position[0];
     side.scrollTop = position[1];
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
+      if (direction) {
+        view.slideTitle?.(oldTitle,direction);
+        // Let the anchor restore its saved offset before transforming the
+        // article. Both callbacks run before the first paint of this guide.
+        view.requestAnimationFrame(() => {
+          main.animate([{opacity:.5,transform:'translateY('+direction*40+'px)'},{opacity:1,transform:'none'}],
+            {duration:300,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
+        });
+      } else main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
     }
   }
 
-  function navigate(url, name, fromHistory) {
+  function navigate(url, name, fromHistory, direction = 0) {
     const id = ++pending;
-    if (window.WikiGuides) return display(url,name,fromHistory);
-    catalog.then(() => { if (pending === id) display(url,name,fromHistory); });
+    if (window.WikiGuides) return display(url,name,fromHistory,direction);
+    catalog.then(() => { if (pending === id) display(url,name,fromHistory,direction); });
   }
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', () => {
@@ -210,7 +219,9 @@ function startReader(mountGuide, startShell) {
       return;
     }
     if (offline) WikiLanguage.carryLanguage(url);
-    navigate(url,name,false);
+    const direction = link.matches('.lesson-next') ? 1 :
+      link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
+    navigate(url,name,false,direction);
   });
   function begin() {
     const virtual = place.file !== file;

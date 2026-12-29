@@ -117,29 +117,78 @@ try {
     await page.waitForFunction(() => scrollY+innerHeight >= document.scrollingElement.scrollHeight-1);
     await current(first);
     await edge(1);
+    const link = page.locator('.lesson-next:visible');
+    const title = link.locator('strong');
+    if (width === 390) {
+      const glow = await link.evaluate(el => {
+        const css = getComputedStyle(el,'::before');
+        const arrow = el.querySelector('svg').getBoundingClientRect();
+        const center = el.getBoundingClientRect().bottom - parseFloat(css.bottom) - parseFloat(css.height)/2;
+        return {width:parseFloat(css.width),height:parseFloat(css.height),
+          gradient:css.backgroundImage,pointerEvents:css.pointerEvents,offset:center-arrow.top-arrow.height/2};
+      });
+      assert.match(glow.gradient,/radial-gradient/);
+      assert(glow.width >= 44 && glow.width <= 72 && glow.height === glow.width,'Use a fingertip sized cue');
+      assert(Math.abs(glow.offset) < 1,'Center the glow on the arrow');
+      assert.equal(glow.pointerEvents,'none','Taps reach the Next link');
+    }
+    const position = () => title.evaluate(el => ({
+      top:el.getBoundingClientRect().top,article:el.closest('.lesson-step').getBoundingClientRect().top,
+      visible:el.checkVisibility({opacityProperty:true})
+    }));
+    const rest = await position();
+    const atRest = () => page.waitForFunction(top => Math.abs(document.querySelector(
+      '.lesson-step:not([hidden]) .lesson-next strong').getBoundingClientRect().top-top) < 1,rest.top);
     await pull(1,64);
     assert.equal(await cue.getAttribute('data-direction'),'next');
-    assert.equal(await cue.innerText(),await name(next));
+    assert.equal(await title.textContent(),await name(next));
+    const held = await position();
+    assert(held.visible,'Keep the original title above its arrow during the pull');
+    if (motion === 'no-preference') {
+      const lift = rest.top-held.top;
+      assert(lift > 8 && lift <= 65,'Slide the title up with the finger');
+      assert(Math.abs(rest.article-held.article-lift) < 2,'Keep the heading attached to the article');
+    } else assert.equal(held.top,rest.top,'Respect reduced motion during a pull');
     assert.equal(await cue.getAttribute('data-ready'),null);
     const progress = await cue.evaluate(el => parseFloat(el.style.getPropertyValue('--pull')));
     assert(progress > 0 && progress < 1);
     if (motion === 'reduce') assert.equal(await cue.evaluate(el => getComputedStyle(el).transform),'none');
+    // Record the return inside the page so a short animation is observable.
+    const retreatY = await title.evaluateHandle(el => {
+      const trace = {positions:[]};
+      function sample() {
+        trace.positions.push(el.getBoundingClientRect().top);
+        trace.id = requestAnimationFrame(sample);
+      }
+      sample();
+      return trace;
+    });
     await touch('End');
     await current(first);
+    await atRest();
+    const returned = await retreatY.evaluate(trace => {
+      cancelAnimationFrame(trace.id);
+      return trace.positions;
+    });
+    await retreatY.dispose();
+    if (motion === 'no-preference') {
+      assert(returned.some(y => y > held.top+1 && y < rest.top-1),'A short pull should glide back');
+    }
 
     // Pulling back or losing the touch cancels a fully armed action.
     await pull(1,158);
     assert(await cue.evaluate(el => el.hasAttribute('data-ready')));
+    if (motion === 'no-preference') assert((await position()).top < held.top-2,'Follow a longer pull');
     await touch('Move',590);
     await touch('End');
     await current(first);
     await pull(1,158);
     await touch('Cancel');
     await current(first);
+    await atRest();
 
     // The next title and its SVG are part of the vertical reading area.
     // A tap still follows the link, but a short or sideways drag never does.
-    const link = page.locator('.lesson-next:visible');
     const box = await link.locator('strong').boundingBox();
     const x = box.x+box.width/2, y = box.y+box.height/2;
     const initial = await reading();
@@ -173,8 +222,18 @@ try {
     assert(await cue.evaluate(el => el.hasAttribute('data-ready')));
     assert.equal(new URL(page.url()).hash,'#'+first,'Wait for release');
     const history = await page.evaluate(()=>window.history.length);
+    // On release the new heading must start where the finger left the
+    // footer title, not jump down by the height of another section gap.
+    await title.evaluate((el,id)=>{
+      const before = el.getBoundingClientRect().top;
+      document.addEventListener('touchend',()=>{
+        const after = document.getElementById(id).getBoundingClientRect().top;
+        window.titleOffset = after - before;
+      },{once:true});
+    },next);
     await touch('End');
     if (motion === 'no-preference') {
+      assert(Math.abs(await page.evaluate(()=>window.titleOffset)) < 4,'Keep the title continuous on release');
       assert.equal(await page.locator('.lesson-step[data-departing] .lesson-next').evaluate(el=>getComputedStyle(el).opacity),
         '0','Do not flash the old title during the turn');
     }
@@ -247,6 +306,25 @@ try {
     await edge(1);
     await link.tap();
     await current('breathing-assessment','breathing.html');
+
+    // The compact header follows nested headings during ordinary scrolling too.
+    await page.goto(new URL('fluids.html#topic-blood-products',guide).href);
+    await page.waitForSelector('html.lesson-pulls:not([data-preparing])');
+    await edge(-1);
+    for (const [id,y] of [['plasma',1e6],['topic-blood-products',0]]) {
+      const animated = await page.evaluate(async ({id,y}) => {
+        const label = document.getElementById('sbCur');
+        const expected = document.getElementById(id).textContent.trim();
+        scrollTo({top:y,behavior:'instant'});
+        for (let frame=0;frame<60;frame++) {
+          await new Promise(requestAnimationFrame);
+          if (label.textContent.trim() === expected)
+            return document.getAnimations().some(animation => animation.id === 'topic-title');
+        }
+        throw new Error('The compact title did not reach '+expected);
+      },{id,y});
+      assert.equal(animated,motion === 'no-preference','Slide the compact title unless motion is reduced');
+    }
     await page.close();
     console.log('Native scroll, pull, swipe, cancellation, edge gutters and controls passed at '+width+'px with '+motion+'.');
   }
@@ -315,11 +393,25 @@ try {
   await current(first);
   assert(await atBottom());
   await edge(1);
+  const wheelFrames = await laptop.evaluateHandle(() => {
+    const link = document.querySelector('.lesson-step:not([hidden]) .lesson-next');
+    const frames = [];
+    function sample() {
+      frames.push(link.getBoundingClientRect().top);
+      if (frames.length === 1 || document.querySelector('.lesson-pull[data-active]')) requestAnimationFrame(sample);
+    }
+    document.addEventListener('wheel',sample,{once:true,capture:true,passive:true});
+    return frames;
+  });
   await vertical(90);
   assert.equal(await cue.getAttribute('data-direction'),'next');
   assert.equal(await cue.getAttribute('data-ready'),null);
-  await laptop.waitForTimeout(270);
+  await laptop.waitForTimeout(420);
   await current(first);
+  const frames = await wheelFrames.jsonValue();
+  await wheelFrames.dispose();
+  assert(new Set(frames).size >= 3 && frames[0]-Math.min(...frames) > 10,
+    'A single wheel notch slides the title through intermediate positions');
 
   // A deliberate second burst can start over the existing Next title.
   const nextLink = await laptop.locator('.lesson-next:visible').boundingBox();

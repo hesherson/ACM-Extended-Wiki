@@ -19,7 +19,7 @@ function enableLessonPull(view, main, adjacent) {
 
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
   offerSwipeHint(view,main);
-  let gesture, settling;
+  let gesture, settling, returning;
   let settled = performance.now();
   const pause = 180;
   function atEdge(direction) {
@@ -38,7 +38,15 @@ function enableLessonPull(view, main, adjacent) {
     indicator.removeAttribute('data-ready');
     indicator.style.removeProperty('--pull');
     if (!pull.slide) {
-      if (commit) pull.destination.go(pull.horizontal);
+      // Measure the saved paragraph at its real position. The next scroll
+      // picks up the displacement in the same frame, before the page paints.
+      const shift = pull.shift || 0;
+      main.style.removeProperty('translate');
+      if (commit) pull.destination.go(pull.horizontal,shift);
+      else if (shift && motion.matches) {
+        returning = main.animate([{translate:'0 '+shift+'px'},{translate:'0 0'}],
+          {id:'lesson-return',duration:210,easing:'cubic-bezier(.2,.75,.24,1)'});
+      }
       return;
     }
     settling = pull;
@@ -55,6 +63,9 @@ function enableLessonPull(view, main, adjacent) {
   }
   function cancel() { finish(false); }
   function reset() {
+    returning?.cancel();
+    returning = null;
+    main.style.removeProperty('translate');
     settling?.slide.remove();
     settling = null;
     gesture?.slide?.remove();
@@ -94,7 +105,9 @@ function enableLessonPull(view, main, adjacent) {
       gesture.slide = startSlide(main,destination,direction);
       if (gesture.slide) return true;
     }
-    label.textContent = destination.label;
+    // The next heading already exists above its arrow. Leave it there
+    // and use the fixed strip only for progress during a forward pull.
+    label.textContent = !gesture.horizontal && direction > 0 ? '' : destination.label;
     indicator.dataset.direction = direction > 0 ? 'next' : 'previous';
     indicator.dataset.axis = gesture.horizontal ? 'horizontal' : 'vertical';
     const rect = main.getBoundingClientRect();
@@ -108,12 +121,39 @@ function enableLessonPull(view, main, adjacent) {
     indicator.setAttribute('data-active','');
     return true;
   }
+  function lift(pull,shift) {
+    pull.shift = shift;
+    main.style.translate = '0 '+shift+'px';
+  }
+  // Wheel notches arrive as discrete steps. Interpolate them from the last
+  // painted position so a second notch can continue straight into the turn.
+  function wheelLift(pull,target) {
+    const from = pull.shift || 0;
+    const start = performance.now();
+    view.cancelAnimationFrame(pull.frame);
+    function frame(now) {
+      if (gesture !== pull) return;
+      const t = Math.min(1,Math.max(0,(now-start)/100));
+      lift(pull,from+(target-from)*t*(2-t));
+      if (t < 1) pull.frame = view.requestAnimationFrame(frame);
+    }
+    pull.frame = view.requestAnimationFrame(frame);
+  }
   function draw(fraction,distance) {
     const progress = Math.min(1,fraction);
     gesture.ready = progress === 1;
     if (gesture.slide) {
       gesture.slide.ready(gesture.ready);
       return gesture.slide.move(distance);
+    }
+    if (!gesture.horizontal && motion.matches) {
+      // Follow the finger, easing into resistance just past the turn point.
+      // Bound both directions, including very large trackpad deltas.
+      const limit = Math.min(96,innerHeight * .11);
+      const travel = gesture.wheel ? fraction * 118 : distance;
+      const shift = -gesture.direction * limit * Math.tanh(travel * .74 / limit);
+      if (gesture.wheel) wheelLift(gesture,shift);
+      else lift(gesture,shift);
     }
     indicator.style.setProperty('--pull',progress.toFixed(3));
     indicator.toggleAttribute('data-ready',gesture.ready);
@@ -212,7 +252,7 @@ function enableLessonPull(view, main, adjacent) {
     if (!gesture) {
       if (!horizontal && (!fresh || !atEdge(direction))) return;
       if (interactive(event.target,horizontal)) return;
-      if (settling) reset();
+      if (settling || returning) reset();
       gesture = {horizontal,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
     }

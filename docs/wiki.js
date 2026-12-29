@@ -1792,7 +1792,7 @@ function enableLessonPull(view, main, adjacent) {
 
   const motion = matchMedia('(prefers-reduced-motion:no-preference)');
   offerSwipeHint(view,main);
-  let gesture, settling;
+  let gesture, settling, returning;
   let settled = performance.now();
   const pause = 180;
   function atEdge(direction) {
@@ -1811,7 +1811,15 @@ function enableLessonPull(view, main, adjacent) {
     indicator.removeAttribute('data-ready');
     indicator.style.removeProperty('--pull');
     if (!pull.slide) {
-      if (commit) pull.destination.go(pull.horizontal);
+      // Measure the saved paragraph at its real position. The next scroll
+      // picks up the displacement in the same frame, before the page paints.
+      const shift = pull.shift || 0;
+      main.style.removeProperty('translate');
+      if (commit) pull.destination.go(pull.horizontal,shift);
+      else if (shift && motion.matches) {
+        returning = main.animate([{translate:'0 '+shift+'px'},{translate:'0 0'}],
+          {id:'lesson-return',duration:210,easing:'cubic-bezier(.2,.75,.24,1)'});
+      }
       return;
     }
     settling = pull;
@@ -1828,6 +1836,9 @@ function enableLessonPull(view, main, adjacent) {
   }
   function cancel() { finish(false); }
   function reset() {
+    returning?.cancel();
+    returning = null;
+    main.style.removeProperty('translate');
     settling?.slide.remove();
     settling = null;
     gesture?.slide?.remove();
@@ -1867,7 +1878,9 @@ function enableLessonPull(view, main, adjacent) {
       gesture.slide = startSlide(main,destination,direction);
       if (gesture.slide) return true;
     }
-    label.textContent = destination.label;
+    // The next heading already exists above its arrow. Leave it there
+    // and use the fixed strip only for progress during a forward pull.
+    label.textContent = !gesture.horizontal && direction > 0 ? '' : destination.label;
     indicator.dataset.direction = direction > 0 ? 'next' : 'previous';
     indicator.dataset.axis = gesture.horizontal ? 'horizontal' : 'vertical';
     const rect = main.getBoundingClientRect();
@@ -1881,12 +1894,39 @@ function enableLessonPull(view, main, adjacent) {
     indicator.setAttribute('data-active','');
     return true;
   }
+  function lift(pull,shift) {
+    pull.shift = shift;
+    main.style.translate = '0 '+shift+'px';
+  }
+  // Wheel notches arrive as discrete steps. Interpolate them from the last
+  // painted position so a second notch can continue straight into the turn.
+  function wheelLift(pull,target) {
+    const from = pull.shift || 0;
+    const start = performance.now();
+    view.cancelAnimationFrame(pull.frame);
+    function frame(now) {
+      if (gesture !== pull) return;
+      const t = Math.min(1,Math.max(0,(now-start)/100));
+      lift(pull,from+(target-from)*t*(2-t));
+      if (t < 1) pull.frame = view.requestAnimationFrame(frame);
+    }
+    pull.frame = view.requestAnimationFrame(frame);
+  }
   function draw(fraction,distance) {
     const progress = Math.min(1,fraction);
     gesture.ready = progress === 1;
     if (gesture.slide) {
       gesture.slide.ready(gesture.ready);
       return gesture.slide.move(distance);
+    }
+    if (!gesture.horizontal && motion.matches) {
+      // Follow the finger, easing into resistance just past the turn point.
+      // Bound both directions, including very large trackpad deltas.
+      const limit = Math.min(96,innerHeight * .11);
+      const travel = gesture.wheel ? fraction * 118 : distance;
+      const shift = -gesture.direction * limit * Math.tanh(travel * .74 / limit);
+      if (gesture.wheel) wheelLift(gesture,shift);
+      else lift(gesture,shift);
     }
     indicator.style.setProperty('--pull',progress.toFixed(3));
     indicator.toggleAttribute('data-ready',gesture.ready);
@@ -1985,7 +2025,7 @@ function enableLessonPull(view, main, adjacent) {
     if (!gesture) {
       if (!horizontal && (!fresh || !atEdge(direction))) return;
       if (interactive(event.target,horizontal)) return;
-      if (settling) reset();
+      if (settling || returning) reset();
       gesture = {horizontal,wheel:true,distance:0,events:0};
       if (!hint(direction)) return cancel();
     }
@@ -2368,7 +2408,7 @@ function startReader(mountGuide, startShell) {
     return main;
   }
 
-  function display(url, name, fromHistory) {
+  function display(url, name, fromHistory, direction) {
     const record = window.WikiGuides?.[name];
     if (!record) { location.assign(url.href); return; }
     if (!document.getElementById('previewContent').hidden) {
@@ -2376,6 +2416,7 @@ function startReader(mountGuide, startShell) {
     }
     const position = [library.scrollTop,side.scrollTop];
     const previous = document.getElementById('mainContent');
+    const oldTitle = direction && document.getElementById('sbCur')?.textContent;
     if (!fromHistory) {
       const guideOpen = previous.classList.contains('lesson-active') ? [...disclosures(previous)].map(el=>el.open) : undefined;
       history.replaceState({...history.state,guideY:scrollY,guideOpen},'');
@@ -2417,14 +2458,22 @@ function startReader(mountGuide, startShell) {
     library.scrollTop = position[0];
     side.scrollTop = position[1];
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
+      if (direction) {
+        view.slideTitle?.(oldTitle,direction);
+        // Let the anchor restore its saved offset before transforming the
+        // article. Both callbacks run before the first paint of this guide.
+        view.requestAnimationFrame(() => {
+          main.animate([{opacity:.5,transform:'translateY('+direction*40+'px)'},{opacity:1,transform:'none'}],
+            {duration:300,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
+        });
+      } else main.animate([{opacity:.78},{opacity:1}],{duration:110,easing:'ease-out',id:'guide-entry'});
     }
   }
 
-  function navigate(url, name, fromHistory) {
+  function navigate(url, name, fromHistory, direction = 0) {
     const id = ++pending;
-    if (window.WikiGuides) return display(url,name,fromHistory);
-    catalog.then(() => { if (pending === id) display(url,name,fromHistory); });
+    if (window.WikiGuides) return display(url,name,fromHistory,direction);
+    catalog.then(() => { if (pending === id) display(url,name,fromHistory,direction); });
   }
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', () => {
@@ -2453,7 +2502,9 @@ function startReader(mountGuide, startShell) {
       return;
     }
     if (offline) WikiLanguage.carryLanguage(url);
-    navigate(url,name,false);
+    const direction = link.matches('.lesson-next') ? 1 :
+      link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
+    navigate(url,name,false,direction);
   });
   function begin() {
     const virtual = place.file !== file;
@@ -5276,7 +5327,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   const tails = new Map();
   const groups = [...main.querySelectorAll(':scope > .topic-group')];
   main.classList.add('lesson-active');
-  let selected, turnFrame, arrival;
+  let selected, turnFrame, arrival, titleSlide;
   function displayLesson(section, outgoing) {
     selected = section;
     for (const step of sections) {
@@ -5290,6 +5341,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     cancelAnimationFrame(turnFrame);
     turnFrame = 0;
     arrival?.cancel();
+    titleSlide?.cancel();
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
@@ -5304,7 +5356,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   });
   listen(window, 'afterprint', () => { followLocation(); scheduleTracking(); });
 
-  function advance(link, next, destination, sideways = false) {
+  function advance(link, next, destination, sideways = false, shift = 0) {
     if (turnFrame) return;
     view.tools.remember();
     view.tools.syncReturn();
@@ -5314,7 +5366,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     revealSkill();
     const previous = selected;
     const reverse = sections.indexOf(next) < sections.indexOf(previous);
-    const origin = previous.getBoundingClientRect().top;
+    const origin = previous.getBoundingClientRect().top + shift;
     displayLesson(next, previous);
     // Prepending the prior topic changes the old topic's document position.
     // Hold the old frame steady before moving the viewport back up.
@@ -5342,9 +5394,20 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     }
     window.scrollTo({top:start,behavior:'instant'});
     const duration = 440;
+    // Hand the visible footer title to the incoming heading in place. Its
+    // natural position is farther down, beyond the footer and section gap.
+    const from = !reverse && previous.querySelector('.lesson-next strong')?.getBoundingClientRect();
+    const to = destination.getBoundingClientRect();
+    const aligned = from && from.top >= 0 && from.bottom <= innerHeight && to.top >= from.top;
     const began = performance.now();
-    arrival = next.animate?.([{opacity:0},{opacity:1}], {
-      duration, easing:'ease-out', id:'lesson-arrival'
+    if (aligned) {
+      const dx = from.left + from.width/2 - to.left - to.width/2;
+      titleSlide = destination.animate([{transform:'translateX('+dx+'px) scale(.92)'},{transform:'none'}],
+        {duration,easing:'cubic-bezier(.22,.72,.24,1)',id:'lesson-title'});
+    }
+    const startFrame = aligned ? {opacity:.68,transform:'translateY('+(from.top-to.top)+'px)'} : {opacity:0};
+    arrival = next.animate([startFrame,{opacity:1,transform:'none'}], {
+      duration, easing:'cubic-bezier(.3333,0,.6667,1)', id:'lesson-arrival'
     });
     function scroll(now) {
       const t = Math.min(1,Math.max(0,(now - began) / duration));
@@ -5417,7 +5480,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     if (other) {
       const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
       const resume = back && view.tools.recalled('#'+heading.id,view.slug);
-      return {section:other,resume,label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+      return {section:other,resume,label:heading.textContent.trim(),go:(sideways,shift) => advance({hash:'#'+heading.id},other,heading,sideways,shift)};
     }
     const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
     if (!link) return null;
@@ -5547,12 +5610,42 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   watchReadingArea.observe(list,{attributes:true,attributeFilter:['hidden']});
   watchReadingArea.observe(main,{attributes:true,attributeFilter:['inert']});
   listen(document, 'close',scheduleTracking,true);
+  const titleWindow = create('span','topic-title-window');
+  label.before(titleWindow);
+  titleWindow.append(label);
+  // Only the live title belongs to the Contents button's accessible name.
+  // Clip the departing label to the same space, including two line titles.
+  let incoming;
+  function clearTitle() {
+    incoming?.cancel();
+    titleWindow.querySelector('[aria-hidden]')?.remove();
+  }
+  viewCleanup(clearTitle);
+  listen(motion,'change',clearTitle);
+  listen(wide,'change',clearTitle);
+  view.slideTitle = (from,direction) => {
+    clearTitle();
+    if (!direction || !from || from === label.textContent || wide.matches || !motion.matches) return;
+    const leaving = create('span','sb-cur',from);
+    leaving.setAttribute('aria-hidden','true');
+    leaving.translate = false;
+    titleWindow.append(leaving);
+    const timing = {duration:245,easing:'cubic-bezier(.22,.72,.24,1)'};
+    const shift = sign => 'translateY('+sign*direction*115+'%)';
+    const exit = leaving.animate([{transform:'none',opacity:1},{transform:shift(-1),opacity:0}],timing);
+    exit.onfinish = () => leaving.remove();
+    incoming = label.animate([{transform:shift(1),opacity:0},{transform:'none',opacity:1}],
+      {...timing,id:'topic-title'});
+  };
   let current = -1;
   let frame = 0;
   function mark(index) {
     const {heading,link} = stops[index];
+    const previousTitle = label.textContent;
+    const direction = current < 0 ? 0 : Math.sign(index-current);
     current = index;
     label.textContent = heading.textContent;
+    view.slideTitle(previousTitle,direction);
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);

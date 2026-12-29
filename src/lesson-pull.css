@@ -2,7 +2,6 @@
 .lesson-pull {display:none}
 @media screen {
   html.lesson-pulls:not(.zone-view) {overscroll-behavior-y:none}
-  body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next,
   .lesson-step[data-departing] > .lesson-tail .lesson-next {opacity:0}
   html.lesson-pulls:not(.zone-view) .lesson-pull {
     --pull:0;--fade:to top;--offset:.35rem;
@@ -17,9 +16,13 @@
     padding:2.5rem 1rem calc(2.25rem + env(safe-area-inset-bottom));
   }
   html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=vertical][data-direction=previous] {
-    --fade:to bottom;--offset:-.35rem;
+    --fade:to bottom;--offset:-2.4rem;
     top:var(--pull-top);bottom:auto;padding:1rem 1rem 1.1rem;
   }
+  html.lesson-pulls:not(.zone-view) .lesson-pull[data-axis=vertical][data-direction=next] {
+    background:none;transform:none;
+  }
+  .lesson-pull[data-axis=vertical][data-direction=next] svg {visibility:hidden}
   .lesson-pull bdi {max-width:78vw;text-wrap:balance;overflow-wrap:anywhere}
   .lesson-pull svg {flex:none;color:var(--accent)}
   .lesson-pull[data-axis=vertical][data-direction=previous] svg {transform:rotate(180deg)}
@@ -39,10 +42,6 @@
   .lesson-pull[data-ready] :is(svg,bdi) {color:var(--heading)}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  /* Fade the link back only after a cancelled cue clears it. */
-  .main .lesson-tail .lesson-next {transition:color .2s ease-out,opacity .12s ease-out .12s}
-  body:has(.lesson-pull[data-active][data-direction=next]) .lesson-tail .lesson-next,
-  .lesson-step[data-departing] > .lesson-tail .lesson-next {transition:none}
   .lesson-pull {
     transform:translateY(calc(var(--offset) * (1 - var(--pull))));
     transition:opacity .12s,transform .12s ease-out,visibility .12s;

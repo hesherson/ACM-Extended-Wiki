@@ -682,7 +682,7 @@
   const tails = new Map();
   const groups = [...main.querySelectorAll(':scope > .topic-group')];
   main.classList.add('lesson-active');
-  let selected, turnFrame, arrival;
+  let selected, turnFrame, arrival, titleSlide;
   function displayLesson(section, outgoing) {
     selected = section;
     for (const step of sections) {
@@ -696,6 +696,7 @@
     cancelAnimationFrame(turnFrame);
     turnFrame = 0;
     arrival?.cancel();
+    titleSlide?.cancel();
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
@@ -710,7 +711,7 @@
   });
   listen(window, 'afterprint', () => { followLocation(); scheduleTracking(); });
 
-  function advance(link, next, destination, sideways = false) {
+  function advance(link, next, destination, sideways = false, shift = 0) {
     if (turnFrame) return;
     view.tools.remember();
     view.tools.syncReturn();
@@ -720,7 +721,7 @@
     revealSkill();
     const previous = selected;
     const reverse = sections.indexOf(next) < sections.indexOf(previous);
-    const origin = previous.getBoundingClientRect().top;
+    const origin = previous.getBoundingClientRect().top + shift;
     displayLesson(next, previous);
     // Prepending the prior topic changes the old topic's document position.
     // Hold the old frame steady before moving the viewport back up.
@@ -748,9 +749,20 @@
     }
     window.scrollTo({top:start,behavior:'instant'});
     const duration = 440;
+    // Hand the visible footer title to the incoming heading in place. Its
+    // natural position is farther down, beyond the footer and section gap.
+    const from = !reverse && previous.querySelector('.lesson-next strong')?.getBoundingClientRect();
+    const to = destination.getBoundingClientRect();
+    const aligned = from && from.top >= 0 && from.bottom <= innerHeight && to.top >= from.top;
     const began = performance.now();
-    arrival = next.animate?.([{opacity:0},{opacity:1}], {
-      duration, easing:'ease-out', id:'lesson-arrival'
+    if (aligned) {
+      const dx = from.left + from.width/2 - to.left - to.width/2;
+      titleSlide = destination.animate([{transform:'translateX('+dx+'px) scale(.92)'},{transform:'none'}],
+        {duration,easing:'cubic-bezier(.22,.72,.24,1)',id:'lesson-title'});
+    }
+    const startFrame = aligned ? {opacity:.68,transform:'translateY('+(from.top-to.top)+'px)'} : {opacity:0};
+    arrival = next.animate([startFrame,{opacity:1,transform:'none'}], {
+      duration, easing:'cubic-bezier(.3333,0,.6667,1)', id:'lesson-arrival'
     });
     function scroll(now) {
       const t = Math.min(1,Math.max(0,(now - began) / duration));
@@ -823,7 +835,7 @@
     if (other) {
       const heading = other.querySelector('.sec-head :is(h2,h3)[id]');
       const resume = back && view.tools.recalled('#'+heading.id,view.slug);
-      return {section:other,resume,label:heading.textContent.trim(),go:sideways => advance({hash:'#'+heading.id},other,heading,sideways)};
+      return {section:other,resume,label:heading.textContent.trim(),go:(sideways,shift) => advance({hash:'#'+heading.id},other,heading,sideways,shift)};
     }
     const link = back ? document.getElementById('previous-guide') : selected.querySelector('.lesson-next');
     if (!link) return null;
@@ -953,12 +965,42 @@
   watchReadingArea.observe(list,{attributes:true,attributeFilter:['hidden']});
   watchReadingArea.observe(main,{attributes:true,attributeFilter:['inert']});
   listen(document, 'close',scheduleTracking,true);
+  const titleWindow = create('span','topic-title-window');
+  label.before(titleWindow);
+  titleWindow.append(label);
+  // Only the live title belongs to the Contents button's accessible name.
+  // Clip the departing label to the same space, including two line titles.
+  let incoming;
+  function clearTitle() {
+    incoming?.cancel();
+    titleWindow.querySelector('[aria-hidden]')?.remove();
+  }
+  viewCleanup(clearTitle);
+  listen(motion,'change',clearTitle);
+  listen(wide,'change',clearTitle);
+  view.slideTitle = (from,direction) => {
+    clearTitle();
+    if (!direction || !from || from === label.textContent || wide.matches || !motion.matches) return;
+    const leaving = create('span','sb-cur',from);
+    leaving.setAttribute('aria-hidden','true');
+    leaving.translate = false;
+    titleWindow.append(leaving);
+    const timing = {duration:245,easing:'cubic-bezier(.22,.72,.24,1)'};
+    const shift = sign => 'translateY('+sign*direction*115+'%)';
+    const exit = leaving.animate([{transform:'none',opacity:1},{transform:shift(-1),opacity:0}],timing);
+    exit.onfinish = () => leaving.remove();
+    incoming = label.animate([{transform:shift(1),opacity:0},{transform:'none',opacity:1}],
+      {...timing,id:'topic-title'});
+  };
   let current = -1;
   let frame = 0;
   function mark(index) {
     const {heading,link} = stops[index];
+    const previousTitle = label.textContent;
+    const direction = current < 0 ? 0 : Math.sign(index-current);
     current = index;
     label.textContent = heading.textContent;
+    view.slideTitle(previousTitle,direction);
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
