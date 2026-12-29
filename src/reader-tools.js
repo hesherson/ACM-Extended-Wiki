@@ -140,6 +140,7 @@ function readerTools({side,library,pages,fileOf}) {
     for (const item of main.querySelectorAll('.item-slot[id]')) {
       addButton(item.querySelector('.item-links'),item.querySelector('.item-copy strong'),base+item.id);
     }
+    WikiCode.mount(view,main);
     syncReturn();
   }
 

@@ -252,6 +252,7 @@
     } else highlight();
     get('section').textContent = row.section;
     setting.textContent = row.title;
+    WikiCode.setting(setting,row.key);
     choices.querySelector('[aria-current]')?.removeAttribute('aria-current');
     choices.querySelectorAll('button')[index].setAttribute('aria-current','true');
     const text = get('text');

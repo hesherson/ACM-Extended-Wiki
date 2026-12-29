@@ -1276,65 +1276,570 @@ window.WikiMatch = (() => {
   return {normalize,expand,fields,rank,near};
 })();
 
-// Open a source file without leaving the article or loading the full bundle on every page.
+// Read only, offline lexer for the shipped SQF and Arma configs. Inspect the
+// original text, without resolving includes, expanding macros or running code.
 (() => {
   'use strict';
-  let pending;
+
+  const keywords = new Set('if then else exitwith switch do case default for from to step while foreach foreachreversed waituntil break breakout breakto continue scopename try catch throw private params param call spawn class enum delete'.split(' '));
+  const literals = new Set('true false nil objnull displaynull controlnull locationnull scriptnull grpnull tasknull confignull pi'.split(' '));
+  const commands = new Set(`
+    abs addEventHandler addGoggles addItemCargoGlobal addMagazineAmmoCargo addMissionEventHandler alive
+    allowDamage allPlayers allUnits and animateSource animationState append apply arrayIntersect
+    ASLToAGL attachedObjects attachedTo attachTo backpackContainer backpackItems boundingBoxReal
+    callExtension canAdd canSuspend ceil clientOwner closeDialog closeDisplay compile configClasses
+    configFile configName configOf configProperties controlsGroupCtrl cos count createDialog
+    createHashMap createHashMapFromArray createSimpleObject createSoundSource createVehicle
+    createVehicleLocal ctrlAddEventHandler ctrlCommit ctrlCreate ctrlDelete ctrlEnable ctrlIDC
+    ctrlParent ctrlPosition ctrlSetAngle ctrlSetBackgroundColor ctrlSetFade ctrlSetFont
+    ctrlSetFontHeight ctrlSetPosition ctrlSetStructuredText ctrlSetText ctrlSetTextColor ctrlSetTooltip
+    ctrlShow ctrlShown ctrlText ctrlWebBrowserAction currentWeapon cutRsc cutText damage deg deleteAt
+    deleteRange deleteVehicle detach diag_log diag_tickTime dialog disableCollisionWith
+    disableSerialization displayAddEventHandler displayCtrl displayRemoveEventHandler distance
+    distance2D exp eyePos find findDisplay findIf finite floor format gestureState get getArray getDir
+    getFatigue getMousePosition getNumber getOrDefault getPlayerUID getPos getPosASL getPosASLVisual
+    getPosATL getPosWorld getPosWorldVisual getTerrainHeightASL getText getUnitLoadout getUnitMovesInfo
+    getVariable goggles group hashValue hasInterface hideObject hideObjectGlobal in inputAction isClass
+    isEngineOn isEqualTo isEqualType isEqualTypeAll isKindOf isMultiplayer isNil isNotEqualTo isNull
+    isNumber isObjectHidden isPlayer isRemoteExecuted isServer isText itemCargo joinString keys lbAdd
+    lbClear lbCurSel lbData lbDelete lbSetColor lbSetCurSel lbSetData lbSetPicture lbSetPictureRight
+    lbSetText lbSetTooltip lbSetValue lbSize lbText lbValue lifeState linearConversion
+    lineIntersectsSurfaces ln local localize magazinesAmmoCargo max min missionNamespace mod
+    modelToWorld modelToWorldVisual modelToWorldVisualWorld modelToWorldWorld name nearEntities
+    nearestObjects netId not objectParent or owner parseNumber parseText pixelH pixelW player playSound
+    playSound3D positionCameraToWorld ppEffectAdjust ppEffectCommit ppEffectEnable
+    preprocessFileLineNumbers profileNamespace pushBack pushBackUnique random remoteExec remoteExecCall
+    remoteExecutedOwner removeEventHandler removeGoggles resize round safeZoneH safeZoneW safeZoneWAbs
+    safeZoneX safeZoneXAbs safeZoneY secondaryWeapon select selectionPosition selectMax selectMin
+    selectWeapon serverTime set setAnimSpeedCoef setDir setObjectTexture setPosASL setPosWorld
+    setUnitPos setVariable setVectorDirAndUp sin sleep sliderPosition sort splitString sqrt stance str
+    switchGesture switchMove time toArray toFixed toLower toLowerANSI toString toUpper toUpperANSI
+    typeName typeOf uiNamespace uiSleep uniformContainer uniformItems values vectorAdd
+    vectorCrossProduct vectorDiff vectorDir vectorDirVisual vectorDistance vectorDotProduct
+    vectorLinearConversion vectorMagnitude vectorModelToWorldVisual vectorMultiply vectorNormalized
+    vectorUp vectorUpVisual vehicle velocity vest vestContainer vestItems worldName worldToModel
+    worldToModelVisual
+  `.trim().toLowerCase().split(/\s+/));
+
+  function wordKind(word, config) {
+    if (word[0] === '#') return 'macro';
+    if (word[0] === '_') return 'variable';
+    const lower = word.toLowerCase();
+    if (keywords.has(lower)) return 'keyword';
+    if (literals.has(lower)) return 'literal';
+    if (lower.includes('_fnc_')) return 'function';
+    if (!config && commands.has(lower)) return 'command';
+    if (/^[A-Z][A-Z\d_]+$/.test(word)) return 'macro';
+    // Leave unrecognized identifiers in the base color.
+  }
+
+  const pairs = {'(':')', '[':']', '{':'}'};
+  const lexeme = /#[ \t]*(?:include|define|undef|ifdef|ifndef|if|elif|else|endif|pragma|line|error)\b|[a-z_]\w*|0x[\da-f]+|\$[\da-f]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|==|!=|>=|<=|&&|\|\||[=<>!&|+*/%#^:-]/iy;
+
+  function scanXml(lines,tokens) {
+    const xml = /<!--|-->|<\??\/?[\w:.-]+|"[^"<>]*"|'[^'<>]*'|[\w:.-]+(?=\s*=)|\??\/?>|&[\w#]+;/g;
+    let inTag = false, comment = false;
+    for (const [index,line] of lines.entries()) {
+      let start = 0;
+      while (start < line.length) {
+        if (comment || line.startsWith('<!--',start)) {
+          const at = line.indexOf('-->',start);
+          comment = at === -1;
+          const end = comment ? line.trimEnd().length : at + 3;
+          if (end > start) tokens[index].push([start,end,'comment']);
+          if (comment) break;
+          start = end;
+          continue;
+        }
+        xml.lastIndex = start;
+        const match = xml.exec(line);
+        if (!match) break;
+        const part = match[0];
+        if (part === '<!--') { start = match.index; continue; }
+        start = xml.lastIndex;
+        let kind;
+        if (part.startsWith('<')) { inTag = true; kind = 'keyword'; }
+        else if (part.endsWith('>')) { inTag = false; kind = 'keyword'; }
+        else if (part[0] === '&') kind = 'literal';
+        else if (inTag) kind = /^["']/.test(part) ? 'string' : 'variable';
+        if (kind) tokens[index].push([match.index,start,kind]);
+      }
+    }
+  }
+
+  function scan(path, text) {
+    const lines = text.replace(/\r\n?/g, '\n').match(/[^\n]*\n|[^\n]+$/g) || [''];
+    const tokens = lines.map(() => []), issues = [];
+    if (/\.xml$/i.test(path)) scanXml(lines,tokens);
+    if (!/\.(?:sqf|hpp|cpp|inc|ext|cfg)$/i.test(path)) return {tokens,issues};
+
+    const config = !/\.sqf$/i.test(path);
+    const stack = [], conditions = [];
+    let quoted = '', opened = 0;
+    for (const [index, line] of lines.entries()) {
+      const end = line.length - Number(line.endsWith('\n'));
+      let i = 0;
+      while (i < end) {
+        const start = i, ch = line[i];
+        if (!quoted && /\s/.test(ch)) { i++; continue; }
+        if (!quoted && line.startsWith('//',i)) {
+          tokens[index].push([start,end,'comment']);
+          break;
+        }
+        if (!quoted && (ch === '"' || ch === "'" || line.startsWith('/*',i))) {
+          quoted = ch === '/' ? '*/' : ch;
+          opened = index + 1;
+          i += quoted.length;
+        }
+        if (quoted) {
+          const kind = quoted === '*/' ? 'comment' : 'string';
+          while (i < end) {
+            const close = line.indexOf(quoted,i);
+            if (close < 0) { i = end; break; }
+            i = close + quoted.length;
+            // SQF escapes a quote by doubling it, including in single quoted text.
+            if (kind === 'string' && line[i] === quoted) { i++; continue; }
+            quoted = '';
+            break;
+          }
+          tokens[index].push([start,i,kind]);
+          continue;
+        }
+        if (ch === '*' && line[i+1] === '/') {
+          issues.push({line:index+1,message:'Unexpected end of block comment'});
+          i += 2;
+          continue;
+        }
+        if (pairs[ch]) stack.push({line:index+1, expected:pairs[ch]});
+        if (')]}'.includes(ch)) {
+          const open = stack.pop();
+          if (!open) issues.push({line:index+1,message:'Unexpected ' + ch});
+          else if (ch !== open.expected) issues.push({line:index+1,message:'Expected ' + open.expected + ' instead of ' + ch});
+        }
+        lexeme.lastIndex = i;
+        const match = lexeme.exec(line);
+        if (!match) { i++; continue; }
+        const value = match[0];
+        i = lexeme.lastIndex;
+        if (value.length > 1 && ch === '#' && !line.slice(0,start).trim()) {
+          const directive = value.slice(1).trim().toLowerCase();
+          if (directive.startsWith('if')) conditions.push({line:index+1});
+          else if (directive === 'endif') {
+            if (!conditions.pop()) issues.push({line:index+1,message:'Unexpected #endif'});
+          } else if (directive === 'else' || directive === 'elif') {
+            const branch = conditions.at(-1);
+            if (!branch || branch.hasElse) issues.push({line:index+1,message:'Unexpected ' + value});
+            else if (directive === 'else') branch.hasElse = true;
+          }
+        }
+        const kind = /^[\d.$]/.test(value) ? 'number' : /^[a-z_]|^#./i.test(value) ? wordKind(value,config) : 'operator';
+        if (kind) tokens[index].push([start,i,kind]);
+      }
+    }
+    if (quoted) issues.push({line:opened,message:quoted === '*/' ? 'Unclosed block comment' : 'Unclosed string'});
+    for (const open of conditions) issues.push({line:open.line,message:'Missing #endif'});
+    for (const open of stack) issues.push({line:open.line,message:'Missing ' + open.expected});
+    return {tokens,issues:issues.sort((a,b) => a.line-b.line)};
+  }
+
+  window.WikiSourceSyntax = {scan};
+})();
+
+// The explorer and the article share one immutable local source bundle.
+// Build directory children on demand, including on a phone opened from disk.
+function sourceExplorer(viewer, navigate, tr, topics) {
+  const get = selector => viewer.querySelector(selector);
+  const panel = get('.code-browser'), input = get('[data-code-filter]');
+  const results = get('.code-results'), related = get('.code-related'), tree = get('.code-tree');
+  const toggle = get('[data-code-files]');
+  const small = matchMedia('(max-width:800px)');
+  let files, paths, current, timer, matches, functions;
+  const topicLinks = new WeakMap();
+  let directory, language;
+  function guideEntries() {
+    if (directory && language===WikiLanguage.current) return directory;
+    language = WikiLanguage.current;
+    const titles = new Map(IDX.map(row=>[row.f.replace(/\.html$/,'')+'#'+row.a,row.h]));
+    directory = [];
+    for (const [slug, headings] of Object.entries(topics)) {
+      for (const [id,refs] of Object.entries(headings)) {
+        const title = titles.get(slug+'#'+id) || refs[0][2];
+        const label = tr(title);
+        directory.push({label,keys:[label,title].map(key=>key.toLowerCase()),refs});
+      }
+    }
+    return directory;
+  }
+  function node(tag, text) {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    return el;
+  }
+  function entry(path, line, label, excerpt, refs) {
+    const name = path.split('/').pop();
+    const button = node('button');
+    button.type = 'button';
+    button.dataset.file = path;
+    button.dataset.start = line || 1;
+    button.title = path + (line ? ' · L' + line : '');
+    if (refs) topicLinks.set(button,refs);
+    if (label) button.append(node('b',label));
+    const text = node('span', name);
+    text.dir = 'ltr';
+    button.append(text);
+    if (line) text.append(node('small','L'+line));
+    if (excerpt) {
+      const sub = node('small',excerpt);
+      sub.dir = 'ltr';
+      button.append(sub);
+    }
+    if (path === current?.path && (!line || line === current.start)) button.setAttribute('aria-current','true');
+    return button;
+  }
+  function branch(host, list, offset) {
+    const groups = new Map(), leaves = [];
+    for (const path of list) {
+      const slash = path.indexOf('/',offset);
+      if (slash < 0) { leaves.push(path); continue; }
+      const folder = path.slice(offset,slash);
+      if (!groups.has(folder)) groups.set(folder,[]);
+      groups.get(folder).push(path);
+    }
+    // The main functions folder holds over a thousand files. Give it an
+    // alphabetical index before rendering the requested range.
+    if (leaves.length > 180) {
+      for (const path of leaves.splice(0)) {
+        const letter = path.slice(offset).replace(/^fnc?_/, '')[0].toUpperCase();
+        if (!groups.has(letter)) groups.set(letter,[]);
+        groups.get(letter).push(path);
+      }
+    }
+    const fragment = document.createDocumentFragment();
+    for (const [name,items] of [...groups].sort(([a],[b]) => a.localeCompare(b))) {
+      const folder = node('details'), summary = node('summary',name);
+      summary.append(node('small',String(items.length)));
+      folder.append(summary);
+      folder.addEventListener('toggle', () => {
+        if (!folder.open || folder.childElementCount > 1) return;
+        const next = offset + name.length + 1;
+        if (items[0][next-1] === '/') branch(folder, items, next);
+        else folder.append(...items.map(path=>entry(path)));
+      });
+      fragment.append(folder);
+    }
+    for (const path of leaves) fragment.append(entry(path));
+    host.append(fragment);
+  }
+  function list(host, title, items) {
+    if (!items.length) return;
+    host.append(node('h3',tr(title)));
+    let i = 0;
+    const more = node('button');
+    more.className = 'code-more';
+    function batch() {
+      more.remove();
+      const stop = Math.min(i+50,items.length);
+      while (i<stop) host.append(entry(...items[i++]));
+      if (i<items.length) {
+        more.textContent = '+ '+Math.min(50,items.length-i)+'  ('+i+' / '+items.length+')';
+        host.append(more);
+      }
+    }
+    more.onclick = batch;
+    batch();
+  }
+  const compact = text => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+  function search() {
+    const query = input.value.trim().toLowerCase();
+    clearTimeout(timer);
+    results.replaceChildren();
+    results.hidden = !query;
+    tree.hidden = !!query;
+    related.hidden = !!query || !related.childElementCount;
+    panel.scrollTop = 0;
+    if (!query || !files) return;
+    // Topic names work in both English and the active wiki language.
+    const headings = guideEntries().filter(row=>row.keys.some(key=>key.includes(query)));
+    headings.sort((a,b)=>Number(b.keys.includes(query))-Number(a.keys.includes(query)) || a.label.length-b.label.length);
+    list(results,'Related code',headings.slice(0,6).map(({label,refs})=>[refs[0][0],refs[0][1],label,'',refs]));
+    const key = compact(query);
+    const names = paths.filter(path => path.toLowerCase().includes(query) || (key && compact(path).includes(key)));
+    const byName = path => compact(path.split('/').pop()).includes(key) ? 0 : 1;
+    names.sort((a,b) => byName(a)-byName(b));
+    list(results, 'File matches', names.map(path=>[path,0,'',path.slice(0,path.lastIndexOf('/'))]));
+    // Show a filename match immediately. Defer the full text pass until the
+    // user pauses, and retain only the first matching line from each file.
+    timer = setTimeout(()=>{
+      const hits = [];
+      if (!matches) matches = paths.map(path=>files[path].toLowerCase());
+      matches.forEach((text,i)=>{
+        const at = text.indexOf(query);
+        if (at < 0) return;
+        const start = text.lastIndexOf('\n',at)+1;
+        const end = text.indexOf('\n',at);
+        const excerpt = files[paths[i]].slice(Math.max(start,at-34),Math.min(end<0?Infinity:end,at+64)).trim();
+        let line = 1;
+        for (let n=0;n<start;n++) if (text.charCodeAt(n)===10) line++;
+        hits.push([paths[i],line,'',excerpt]);
+      });
+      list(results,'Code matches',hits);
+      if (!results.childElementCount) results.append(node('p',tr('No matches')));
+    },145);
+  }
+  function visible(open) {
+    panel.hidden = !open;
+    viewer.classList.toggle('files-open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    get('.code-editor').inert = small.matches && open;
+  }
+  function setCurrent(file) {
+    if (current?.refs!==file.refs) {
+      input.value = '';
+      related.replaceChildren();
+      list(related,'Related code',file.refs);
+      search();
+    }
+    current = file;
+    for (const b of panel.querySelectorAll('[data-file]')) {
+      if (b.dataset.file === file.path && (!b.querySelector('span small') || +b.dataset.start === file.start)) {
+        b.setAttribute('aria-current','true');
+      } else b.removeAttribute('aria-current');
+    }
+  }
+  function initialize(bundle) {
+    files = bundle;
+    paths = Object.keys(files).sort((a,b) => a.localeCompare(b));
+    functions = new Map();
+    for (const path of paths) {
+      const match = /^addons\/([^/]+)\/functions\/fn(c?)_(.+)\.sqf$/i.exec(path);
+      if (!match) continue;
+      const [,addon,base,name] = match;
+      const prefix = base ? 'ACM_'+addon : addon === 'acme_sked_ace' ? 'acme_sked' : 'ACME';
+      const identifier = (prefix+'_fnc_'+name).toLowerCase();
+      functions.set(identifier,functions.has(identifier) ? null : path);
+    }
+    branch(tree,paths,0);
+    const addons = tree.querySelector('details');
+    if (addons) addons.open = true;
+  }
+  function open(bundle,browserOnly) {
+    if (!files) initialize(bundle);
+    current = null;
+    visible(!small.matches || browserOnly);
+    panel.scrollTop = 0;
+  }
+  get('[data-code-reset]').onclick = ()=>{
+    input.value = '';
+    search();
+    input.focus();
+  };
+  input.addEventListener('input',search);
+  input.addEventListener('keydown',event=>{
+    if (event.key === 'Enter' && input.value.trim()) results.querySelector('[data-file]')?.click();
+  });
+  toggle.onclick = ()=>{
+    visible(panel.hidden);
+    if (!panel.hidden && !small.matches) input.focus();
+  };
+  small.addEventListener('change',()=>visible(!small.matches));
+  panel.addEventListener('click',event=>{
+    const b = event.target.closest('button[data-file]');
+    if (!b) return;
+    const refs = topicLinks.get(b);
+    navigate(b.dataset.file,+b.dataset.start,refs?.map(([path,line,label])=>[path,line,tr(label)]));
+    if (refs && !small.matches) input.focus({preventScroll:true});
+    if (small.matches) { visible(false); get('pre').focus({preventScroll:true}); }
+  });
+  return {open,visible,setCurrent, lookup:name=>functions?.get(name.toLowerCase()),
+    reset(){ clearTimeout(timer); results.replaceChildren(); related.replaceChildren(); visible(false); }};
+}
+
+// Stats for Nerds owns a single read only source workspace across guide changes.
+const WikiCode = (() => {
+  'use strict';
+  const topics = {"medications":{"find-a-medication":[["addons/acm_extended/functions/fn_initMedicationRegistry.sqf",8,"Medication Registry"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",4,"Medication Kinetics"]],"medication-cards":[["addons/acm_extended/functions/fn_medicationKinetics.sqf",4,"Medication Kinetics"],["addons/acm_extended/functions/fn_medicationKineticEffect.sqf",4,"Medication Kinetic Effect"],["addons/circulation/functions/fnc_getMedicationEffect.sqf",28,"Medication Effect"]],"delivery-and-addon-options":[["addons/acm_extended/functions/fn_medicationLineFraction.sqf",5,"Medication Line Fraction"],["addons/acm_extended/functions/fn_medicationTransportFlow.sqf",3,"Medication Transport Flow"],["addons/acm_extended/functions/fn_medicationSuggestedPushSec.sqf",5,"Medication Suggested Push Sec"]],"other-osmotherapy-presentations":[["addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf",10,"TBI Apply Osmotherapy"],["addons/acm_extended/functions/fn_tbiOsmoBolus.sqf",4,"Osmotherapy bolus"]],"interaction-quick-reference":[["addons/acm_extended/functions/fn_medicationInteractions.sqf",8,"Medication Interactions"],["addons/acm_extended/functions/fn_medicationToxicityTick.sqf",4,"Medication Toxicity"],["addons/acm_extended/functions/fn_syringeMixWarning.sqf",9,"Syringe Mix Warning"]],"d-paracetamol":[["addons/core/ACM_Medication.hpp",34,"Paracetamol"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",27,"Kinetics"]],"d-adenosine":[["addons/acm_extended/config.cpp",11572,"Adenosine IV"],["addons/acm_extended/functions/fn_adenosineTick.sqf",5,"Adenosine"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",5,"Kinetics"]],"d-amiodarone":[["addons/acm_extended/config.cpp",11711,"Amiodarone IV"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",12,"Kinetics"]],"d-ammonia-inhalant":[["addons/core/ACM_Medication.hpp",70,"Ammonia Inhalant"],["addons/circulation/functions/fnc_handleMed_AmmoniaInhalantLocal.sqf",18,"Ammonia Inhalant"]],"d-atropine":[["addons/core/ACM_Medication.hpp",164,"Atropine IV"],["addons/core/ACM_Medication.hpp",333,"Atropine"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",10,"Kinetics"]],"d-calcium-chloride":[["addons/acm_extended/config.cpp",11681,"Calcium Chloride IV"],["addons/acm_extended/functions/fn_administerCalcium.sqf",6,"Administer Calcium"],["addons/acm_extended/functions/fn_applyCalciumCredit.sqf",2,"Apply Calcium Credit"]],"d-calcium-gluconate":[["addons/acm_extended/config.cpp",11692,"Calcium Gluconate IV"],["addons/acm_extended/functions/fn_administerCalcium.sqf",6,"Administer Calcium"],["addons/acm_extended/functions/fn_applyCalciumCredit.sqf",2,"Apply Calcium Credit"]],"d-ceftriaxone":[["addons/acm_extended/config.cpp",11616,"Ceftriaxone IV"],["addons/acm_extended/config.cpp",11617,"Ceftriaxone"],["addons/infection/functions/fnc_getAntibioticLevel.sqf",10,"Antibiotic Level"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",24,"Kinetics"]],"d-epinephrine":[["addons/acm_extended/config.cpp",11826,"Epinephrine IV"],["addons/core/ACM_Medication.hpp",314,"Epinephrine"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",6,"Kinetics"]],"d-epinephrine-cardiac-vial":[["addons/acm_extended/config.cpp",11838,"Epinephrine Cardiac IV"],["addons/acm_extended/functions/fn_epinephrineRecipe.sqf",4,"Epinephrine Recipe"],["addons/acm_extended/functions/fn_epinephrinePushStored.sqf",3,"Epinephrine Push Stored"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",7,"Kinetics"]],"d-ertapenem":[["addons/core/ACM_Medication.hpp",260,"Ertapenem IV"],["addons/core/ACM_Medication.hpp",406,"Ertapenem"],["addons/infection/functions/fnc_getAntibioticLevel.sqf",10,"Antibiotic Level"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",25,"Kinetics"]],"d-esketamine":[["addons/acm_extended/config.cpp",11859,"Esketamine"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",16,"Kinetics"]],"d-esmolol":[["addons/acm_extended/config.cpp",11806,"Esmolol IV"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",9,"Kinetics"]],"d-fentanyl":[["addons/core/ACM_Medication.hpp",217,"Fentanyl IV"],["addons/core/ACM_Medication.hpp",375,"Fentanyl"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",14,"Kinetics"]],"d-fentanyl-lozenge":[["addons/core/ACM_Medication.hpp",454,"Fentanyl BUC"]],"d-hyaluronidase":[["addons/acm_extended/config.cpp",11611,"Hyaluronidase"]],"d-hypertonic-saline-3":[["addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf",16,"Sodium limit"],["addons/acm_extended/functions/fn_tbiOsmoBolus.sqf",4,"Osmotherapy bolus"],["addons/acm_extended/config.cpp",1451,"HTS Bag"]],"d-ketamine":[["addons/acm_extended/config.cpp",11590,"Ketamine IV"],["addons/acm_extended/config.cpp",11576,"Ketamine"],["addons/acm_extended/functions/fn_ketamineSedationTick.sqf",5,"Ketamine Sedation"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",15,"Kinetics"]],"d-lidocaine":[["addons/acm_extended/config.cpp",11849,"Lidocaine IV"],["addons/core/ACM_Medication.hpp",352,"Lidocaine"],["addons/acm_extended/functions/fn_lidoToxTick.sqf",17,"Lido Tox"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",11,"Kinetics"]],"d-magnesium-sulfate":[["addons/acm_extended/config.cpp",11784,"Magnesium IV"],["addons/acm_extended/functions/fn_administerMagnesium.sqf",7,"Administer Magnesium"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",30,"Kinetics"]],"d-mannitol":[["addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf",16,"Sodium limit"],["addons/acm_extended/functions/fn_tbiOsmoBolus.sqf",4,"Osmotherapy bolus"],["addons/acm_extended/config.cpp",1546,"Mannitol Bag"]],"d-midazolam":[["addons/acm_extended/config.cpp",11729,"Midazolam IV"],["addons/acm_extended/config.cpp",11563,"Midazolam"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",17,"Kinetics"]],"d-morphine":[["addons/core/ACM_Medication.hpp",132,"Morphine IV"],["addons/core/ACM_Medication.hpp",296,"Morphine"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",13,"Kinetics"]],"d-naloxone":[["addons/core/ACM_Medication.hpp",89,"Naloxone"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",21,"Kinetics"]],"d-norepinephrine":[["addons/acm_extended/config.cpp",11772,"Norepinephrine IV"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",8,"Kinetics"]],"d-ondansetron":[["addons/core/ACM_Medication.hpp",236,"Ondansetron IV"],["addons/core/ACM_Medication.hpp",394,"Ondansetron"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",22,"Kinetics"]],"d-penthrox":[["addons/core/ACM_Medication.hpp",77,"Penthrox"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",28,"Kinetics"]],"d-phentolamine":[["addons/acm_extended/config.cpp",11606,"Phentolamine"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",29,"Kinetics"]],"d-propofol":[["addons/acm_extended/config.cpp",11752,"Propofol IV"],["addons/acm_extended/functions/fn_propofolOnBoard.sqf",5,"Propofol On Board"],["addons/acm_extended/functions/fn_sedationPhysiology.sqf",6,"Sedation Physiology"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",18,"Kinetics"]],"d-rocuronium":[["addons/acm_extended/config.cpp",11647,"Rocuronium IV"],["addons/acm_extended/config.cpp",11666,"Rocuronium"],["addons/acm_extended/functions/fn_rocuroniumTick.sqf",17,"Rocuronium"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",19,"Kinetics"]],"d-sugammadex":[["addons/acm_extended/config.cpp",11620,"Sugammadex IV"],["addons/acm_extended/functions/fn_sugammadexTick.sqf",6,"Sugammadex"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",20,"Kinetics"]],"d-tranexamic-acid-txa":[["addons/core/ACM_Medication.hpp",193,"TXA IV"],["addons/acm_extended/functions/fn_txaWindow.sqf",27,"TXA Window"],["addons/circulation/functions/fnc_handleMed_TXALocal.sqf",18,"TXA"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",23,"Kinetics"]]},"access":{"gauge-selection":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",39,"Base flow by gauge"],["addons/acm_extended/config.cpp",2037,"IV 18g"],["addons/acm_extended/functions/fn_ivVeinCatalog.sqf",37,"IV Vein Catalog"]],"what-changes-actual-flow":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",63,"Bag height"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",74,"Maximum flow"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",86,"Delivered flow"]],"pressure-and-site-difficulty":[["addons/acm_extended/functions/fn_ivSiteDifficulty.sqf",9,"IV Site Difficulty"],["addons/acm_extended/functions/fn_ivVeinCatalog.sqf",37,"IV Vein Catalog"],["addons/acm_extended/functions/fn_pressureLevel.sqf",6,"Pressure Level"]],"iv-catheter-slideshow":[["addons/acm_extended/functions/fn_ivMinigameClick.sqf",1,"Mouse controls"],["addons/acm_extended/functions/fn_ivMinigameScroll.sqf",6,"Needle movement"],["addons/acm_extended/functions/fn_ivMinigameInsertAdvance.sqf",8,"Catheter advancement"],["addons/acm_extended/functions/fn_ivFinishPlan.sqf",4,"Placement checks"]],"ej-access":[["addons/acm_extended/functions/fn_selectEJTransfusionSite.sqf",2,"Select EJ Transfusion Site"],["addons/acm_extended/functions/fn_updateEJTransfusionMenu.sqf",1,"Update EJ Transfusion Menu"],["addons/acm_extended/functions/fn_removeEJ.sqf",9,"Remove EJ"]],"field-iv":[["addons/acm_extended/functions/fn_ivFinishPlan.sqf",4,"Placement checks"],["addons/acm_extended/functions/fn_lineTension.sqf",13,"Line Tension"],["addons/acm_extended/functions/fn_ivLinePulled.sqf",3,"IV Line Pulled"],["addons/acm_extended/functions/fn_ivLineSnap.sqf",18,"IV Line Snap"]],"io-access":[["addons/acm_extended/functions/fn_ioPainResponse.sqf",12,"IO Pain Response"],["addons/circulation/functions/fnc_setIVLocal.sqf",22,"Set IV"]]},"iv-sets":{"y-set":[["addons/acm_extended/functions/fn_ySalineSetup.sqf",4,"Y Saline Setup"],["addons/acm_extended/functions/fn_yFlushTick.sqf",26,"Y Flush"],["addons/acm_extended/functions/fn_yAutoWarmer.sqf",2,"Y Auto Warmer"]],"hang-bag":[["addons/acm_extended/functions/fn_hangBagStart.sqf",3,"Hang Bag Start"],["addons/acm_extended/functions/fn_hangBagTick.sqf",56,"hangBagTick \u00b7 L56"],["addons/acm_extended/functions/fn_hangBagStop.sqf",90,"hangBagStop \u00b7 L90"],["addons/acm_extended/functions/fn_bothHandsCare.sqf",19,"bothHandsCare \u00b7 L19"]],"line-snag":[["addons/acm_extended/functions/fn_lineTension.sqf",13,"Line Tension"],["addons/acm_extended/functions/fn_ivLinePulled.sqf",3,"IV Line Pulled"],["addons/acm_extended/functions/fn_ivLineSnap.sqf",18,"IV Line Snap"]]},"fluids":{"topic-blood-products":[["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",509,"Blood compatibility"],["addons/circulation/functions/fnc_isBloodTypeCompatible.sqf",32,"Is Blood Type Compatible"],["addons/circulation/functions/fnc_generateFreshBloodEntry.sqf",26,"Generate Fresh Blood Entry"]],"topic-crystalloids":[["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",480,"PlasmaLyte-A"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",494,"Saline"],["addons/acm_extended/functions/fn_salineAcidosisTrack.sqf",2,"Saline Acidosis Track"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",745,"Plasma limit"]],"topic-medicated-fluids":[["addons/acm_extended/functions/fn_infusionDeliver.sqf",3,"Infusion Deliver"],["addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf",10,"TBI Apply Osmotherapy"],["addons/acm_extended/functions/fn_administerMagnesium.sqf",7,"Administer Magnesium"]],"topic-transfusion":[["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",716,"Fluid conversion"],["addons/acm_extended/functions/fn_applyCalciumCredit.sqf",2,"Apply Calcium Credit"],["addons/circulation/functions/fnc_handleHemolyticReaction.sqf",18,"Handle Hemolytic Reaction"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",412,"Circulating and effective volume"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",745,"Which fluid stays at the 6 L limit"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",775,"Which fluid stays at the 6 L limit"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",455,"Fluid types and exceptions"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",470,"Fluid types and exceptions"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",524,"Fluid types and exceptions"]]},"descriptors":{"breathing-findings":[["addons/acm_extended/functions/fn_breathingQuality.sqf",8,"Breathing Quality"],["addons/acm_extended/functions/fn_respirationStop.sqf",2,"Respiration Stop"]],"skin-findings":[["addons/acm_extended/functions/fn_skinSigns.sqf",10,"Skin Signs"],["addons/acm_extended/functions/fn_feelSkin.sqf",5,"Feel Skin"]],"pupils":[["addons/acm_extended/functions/fn_tbiAssessPupils.sqf",10,"TBI Assess Pupils"]],"capillary-refill":[["addons/circulation/functions/fnc_checkCapillaryRefillLocal.sqf",20,"Check Capillary Refill"],["addons/acm_extended/functions/fn_capillaryStop.sqf",3,"Capillary Stop"]],"fracture-inspection":[["addons/acm_extended/functions/fn_inspectForFracture.sqf",6,"Inspect For Fracture"],["addons/disability/functions/fnc_handleFracture.sqf",19,"Handle Fracture"],["addons/disability/functions/fnc_canPerformFractureRealignment.sqf",22,"Realignment"],["addons/disability/functions/fnc_splintLocal.sqf",41,"SAM splint"],["addons/disability/functions/fnc_wrapSplintLocal.sqf",22,"Elastic Wrap"]],"response-pulse-chest-and-airway":[["addons/circulation/functions/fnc_feelPulse.sqf",8,"Feel Pulse"],["addons/breathing/functions/fnc_inspectChestLocal.sqf",19,"Inspect Chest"],["addons/airway/functions/fnc_checkAirway.sqf",19,"Check Airway"]],"complete-shared-wording-catalog":[["addons/acm_extended/functions/fn_descriptorSelfTest.sqf",5,"Descriptor Self Test"],["addons/acm_extended/functions/fn_breathingQuality.sqf",8,"Breathing Quality"],["addons/acm_extended/functions/fn_skinSigns.sqf",10,"Skin Signs"]]},"items":{"item-cat-tourniquet":[["addons/core/ACE_Medical_Treatment_Actions.hpp",308,"Apply Tourniquet"],["addons/core/overrides/fnc_tourniquetRemove.sqf",21,"Tourniquet Remove"]],"item-pressure-bandage":[["addons/damage/CfgWeapons.hpp",5,"Pressure Bandage"]],"item-emergency-trauma-dressing":[["addons/damage/CfgWeapons.hpp",18,"Emergency Trauma Dressing"]],"item-elastic-wrap":[["addons/damage/CfgWeapons.hpp",26,"Elastic Wrap"]],"item-combat-gauze":[["addons/acm_extended/config.cpp",2157,"Combat Gauze"]],"item-xstat-30":[["addons/acm_extended/config.cpp",2213,"XStat 30"]],"item-aajt-s":[["addons/acm_extended/config.cpp",2192,"NAR AAJT-S"]],"item-surgical-kit":[["addons/core/ACE_Medical_Treatment_Actions.hpp",265,"Surgical Kit"]],"item-suture":[["addons/core/ACE_Medical_Treatment_Actions.hpp",270,"Surgical Kit Suture"]],"item-sam-splint":[["addons/disability/CfgWeapons.hpp",10,"SAM Splint"]],"item-hpmk-i":[["addons/acm_extended/config.cpp",2127,"NAR HPMK"]],"item-opa":[["addons/airway/CfgWeapons.hpp",5,"OPA"]],"item-npa":[["addons/airway/CfgWeapons.hpp",27,"NPA"]],"item-igel":[["addons/airway/CfgWeapons.hpp",18,"i-gel"]],"item-disposable-suction-bag":[["addons/airway/CfgWeapons.hpp",36,"Emergency Disposable Suction Bag"]],"item-accuvac":[["addons/airway/CfgWeapons.hpp",45,"ACCUVAC"]],"item-laryngoscope":[["addons/acm_extended/config.cpp",1513,"Laryngoscope"]],"item-endotracheal-tube":[["addons/acm_extended/config.cpp",1523,"Endotracheal Tube"]],"item-cric-kit":[["addons/airway/CfgWeapons.hpp",54,"Cric Kit"]],"item-pocket-bvm":[["addons/breathing/CfgWeapons.hpp",75,"Pocket BVM (Stored)"],["addons/breathing/CfgWeapons.hpp",63,"Pocket BVM"]],"item-bag-valve-mask":[["addons/breathing/CfgWeapons.hpp",97,"Bag-Valve-Mask"]],"item-nonrebreather-mask":[["addons/acm_extended/config.cpp",2115,"Non-Rebreather Mask"]],"item-oxygen-tank":[["addons/breathing/CfgMagazines.hpp",24,"Oxygen Tank (M9)"],["addons/breathing/CfgMagazines.hpp",4,"Oxygen Tank (D)"]],"item-empty-oxygen-tank":[["addons/breathing/CfgWeapons.hpp",121,"Oxygen Tank (M9, Empty)"],["addons/breathing/CfgWeapons.hpp",108,"Oxygen Tank (D, Empty)"]],"item-ventway-sparrow":[["addons/acm_extended/config.cpp",1487,"Ventway Sparrow Robust"]],"item-ventway-battery":[["addons/acm_extended/config.cpp",1501,"Ventway Sparrow Battery"]],"item-ventway-mixer-circuit":[["addons/acme_ventway/config.cpp",119,"Ventway Sparrow Robust, FiO2 Mixer, Patient Circuit"]],"item-chest-seal":[["addons/breathing/CfgWeapons.hpp",5,"Chest Seal"]],"item-ncd-kit":[["addons/breathing/CfgWeapons.hpp",36,"NCD Kit"]],"item-nar-spear":[["addons/acm_extended/config.cpp",2172,"NAR SPEAR"]],"item-thoracostomy-kit":[["addons/breathing/CfgWeapons.hpp",54,"Thoracostomy Kit"]],"item-chest-tube-kit":[["addons/breathing/CfgWeapons.hpp",45,"Chest Tube Kit"]],"item-stethoscope":[["addons/breathing/CfgWeapons.hpp",27,"Stethoscope"]],"item-pulse-oximeter":[["addons/breathing/CfgWeapons.hpp",18,"Pulse Oximeter"]],"item-pressure-cuff":[["addons/circulation/CfgWeapons.hpp",18,"Pressure Cuff"]],"item-suretemp-plus-690":[["addons/acm_extended/config.cpp",2101,"SureTemp Plus 690"]],"item-emma-capnograph":[["addons/acm_extended/config.cpp",2141,"EMMA Capnograph"]],"item-aed":[["addons/circulation/CfgWeapons.hpp",5,"Automated External Defibrillator"]],"item-tempus-pro":[["addons/acme_tempus/config.cpp",99,"Tempus Pro Monitor"]],"item-tempus-pro-mount":[["addons/acme_equipment/config.cpp",86,"Tempus Pro Field Mount"]],"item-tempus-ls":[["addons/acme_tempusls/config.cpp",119,"Tempus LS Defibrillator"]],"item-tempus-ls-mount":[["addons/acme_equipment/config.cpp",98,"Tempus LS Field Mount"]],"item-iv-start-kit":[["addons/acm_extended/config.cpp",1877,"IV Start Kit (14G)"],["addons/acm_extended/config.cpp",1882,"IV Start Kit (16G)"],["addons/acm_extended/config.cpp",1864,"IV Start Kit (18G)"],["addons/acm_extended/config.cpp",1887,"IV Start Kit (20G)"]],"item-14g-iv-catheter":[["addons/acm_extended/config.cpp",2064,"14g IV"]],"item-16g-iv-catheter":[["addons/acm_extended/config.cpp",2059,"16g IV"]],"item-18g-iv-catheter":[["addons/acm_extended/config.cpp",2037,"18g IV"]],"item-20g-iv-catheter":[["addons/acm_extended/config.cpp",2072,"20g IV"]],"item-boa-band":[["addons/acm_extended/config.cpp",1960,"NAR BOA Constricting Band"]],"item-alcohol-prep-pad":[["addons/acm_extended/config.cpp",1836,"Alcohol Prep Pad"]],"item-saline-lock":[["addons/acm_extended/config.cpp",1851,"Saline Lock"]],"item-iv-extension-set":[["addons/acm_extended/config.cpp",1826,"IV Extension Set"]],"item-tegaderm":[["addons/acm_extended/config.cpp",1841,"Tegaderm (Transparent IV Dressing)"]],"item-saline-flush":[["addons/acm_extended/config.cpp",2086,"Saline Flush (10ml)"]],"item-ez-io":[["addons/circulation/CfgWeapons.hpp",58,"EZ-IO"]],"item-fast1-io":[["addons/circulation/CfgWeapons.hpp",49,"FAST1 IO"]],"item-iv-line":[["addons/acm_extended/config.cpp",1894,"IV Line (Administration Set) (QTTS)"]],"item-y-blood-tubing":[["addons/acm_extended/config.cpp",1909,"Y-Type Blood Tubing Set (QTTS)"]],"item-pressure-infuser":[["addons/acm_extended/config.cpp",1943,"Pressure Infuser Bag"]],"item-lifewarmer-quantum":[["addons/acm_extended/config.cpp",1926,"LifeWarmer Quantum"]],"item-prepared-iv-set":[["addons/acm_extended/config.cpp",876,"Prepared IV Set"]],"item-unspiked-fluid-bag":[["addons/acm_extended/config.cpp",939,"Fluid Bag (IV Line Required)"]],"item-iv-stand":[["addons/acm_extended/functions/fn_ivStandFlowing.sqf",2,"IV Stand Flowing"]],"item-talon-iv-pole":[["addons/acme_sked_ace/config.cpp",519,"NAR adjustable IV pole"]],"item-normal-saline":[["addons/acm_extended/config.cpp",1596,"Saline IV (50mL)"],["addons/acm_extended/config.cpp",1606,"Saline IV (100mL)"]],"item-plasmalyte-a":[["addons/acm_extended/config.cpp",1586,"Plasma-Lyte A (100mL)"],["addons/acm_extended/config.cpp",1579,"Plasma-Lyte A (250mL)"],["addons/acm_extended/config.cpp",1572,"Plasma-Lyte A (500mL)"],["addons/acm_extended/config.cpp",1561,"Plasma-Lyte A (1000mL)"]],"item-plasma":[["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",476,"Plasma"]],"item-hypertonic-saline-3":[["addons/acm_extended/config.cpp",1451,"Hypertonic Saline 3% (250mL)"]],"item-mannitol-20-bag":[["addons/acm_extended/config.cpp",1546,"Mannitol 20% (500mL)"]],"item-magnesium-sulfate-bag":[["addons/acm_extended/config.cpp",1533,"Magnesium Sulfate (2g / 50mL)"]],"item-esmolol-bag":[["addons/acm_extended/config.cpp",1986,"Esmolol 2500mg/250ml (10mg/ml)"]],"item-stored-whole-blood":[["addons/circulation/CfgWeapons_Blood.hpp",44,"Blood Bag O- (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",66,"Blood Bag O- (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",22,"Blood Bag O- (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",33,"Blood Bag O+ (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",55,"Blood Bag O+ (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",6,"Blood Bag O+ (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",46,"Blood Bag A- (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",68,"Blood Bag A- (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",24,"Blood Bag A- (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",45,"Blood Bag A+ (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",67,"Blood Bag A+ (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",23,"Blood Bag A+ (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",48,"Blood Bag B- (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",70,"Blood Bag B- (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",26,"Blood Bag B- (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",47,"Blood Bag B+ (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",69,"Blood Bag B+ (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",25,"Blood Bag B+ (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",50,"Blood Bag AB- (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",72,"Blood Bag AB- (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",28,"Blood Bag AB- (1000ml)"],["addons/circulation/CfgWeapons_Blood.hpp",49,"Blood Bag AB+ (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",71,"Blood Bag AB+ (250ml)"],["addons/circulation/CfgWeapons_Blood.hpp",27,"Blood Bag AB+ (1000ml)"]],"item-field-blood-transfusion-kit":[["addons/circulation/CfgWeapons.hpp",263,"Field Blood Transfusion Kit (500ml)"],["addons/circulation/CfgWeapons.hpp",277,"Field Blood Transfusion Kit (250ml)"]],"item-fresh-whole-blood":[["addons/circulation/CfgWeapons_Blood.hpp",84,"Fresh Blood Bag (500ml)"],["addons/circulation/CfgWeapons_Blood.hpp",101,"Fresh Blood Bag (250ml)"]],"item-spoiled-blood":[["addons/acm_extended/config.cpp",2230,"Blood Bag (SPOILED)"],["addons/acm_extended/config.cpp",2242,"Spoiled Blood (250 mL)"],["addons/acm_extended/config.cpp",2243,"Spoiled Blood (500 mL)"],["addons/acm_extended/config.cpp",2244,"Spoiled Blood (1000 mL)"]],"item-1u-blood-cooler":[["addons/acm_extended/config.cpp",2257,"Golden Hour CSWB-1U"]],"item-2u-blood-cooler":[["addons/acm_extended/config.cpp",2274,"Golden Minute CSWB-2U"]],"item-4u-blood-cooler":[["addons/acm_extended/config.cpp",2291,"Golden Hour CSWB-4U"]],"item-blood-fridge":[["addons/acm_extended/config.cpp",8846,"Blood Fridge"]],"item-empty-syringe":[["addons/circulation/CfgWeapons.hpp",95,"Syringe (1ml)"],["addons/circulation/CfgWeapons.hpp",87,"Syringe (3ml)"],["addons/circulation/CfgWeapons.hpp",79,"Syringe (5ml)"],["addons/circulation/CfgWeapons.hpp",67,"Syringe (10ml)"]],"item-prepared-syringe":[["addons/acm_extended/config.cpp",995,"Prepared Syringe (1 mL)"],["addons/acm_extended/config.cpp",996,"Prepared Syringe (3 mL)"],["addons/acm_extended/config.cpp",997,"Prepared Syringe (5 mL)"],["addons/acm_extended/config.cpp",998,"Prepared Syringe (10 mL)"]],"item-1-ml-drawn-syringe":[["addons/acm_extended/config.cpp",1353,"Syringe (1ml) [CalciumGluconate]"],["addons/acm_extended/config.cpp",1429,"Syringe (1ml) [Ceftriaxone]"],["addons/acm_extended/config.cpp",1082,"Syringe (1 mL) [Epinephrine 1:10,000]"],["addons/acm_extended/config.cpp",1201,"Syringe (1ml) [Hyaluronidase]"],["addons/acm_extended/config.cpp",1238,"Syringe (1ml) [Midazolam]"],["addons/acm_extended/config.cpp",1119,"Syringe (1ml) [Norepinephrine]"],["addons/acm_extended/config.cpp",1160,"Syringe (1ml) [Phentolamine]"],["addons/acm_extended/config.cpp",1392,"Syringe (1ml) [Propofol]"],["addons/acm_extended/config.cpp",1275,"Syringe (1ml) [Rocuronium]"],["addons/acm_extended/config.cpp",1316,"Syringe (1ml) [Sugammadex]"]],"item-3-ml-drawn-syringe":[["addons/acm_extended/config.cpp",1344,"Syringe (3ml) [CalciumGluconate]"],["addons/acm_extended/config.cpp",1420,"Syringe (3ml) [Ceftriaxone]"],["addons/acm_extended/config.cpp",1073,"Syringe (3 mL) [Epinephrine 1:10,000]"],["addons/acm_extended/config.cpp",1192,"Syringe (3ml) [Hyaluronidase]"],["addons/acm_extended/config.cpp",1229,"Syringe (3ml) [Midazolam]"],["addons/acm_extended/config.cpp",1110,"Syringe (3ml) [Norepinephrine]"],["addons/acm_extended/config.cpp",1151,"Syringe (3ml) [Phentolamine]"],["addons/acm_extended/config.cpp",1383,"Syringe (3ml) [Propofol]"],["addons/acm_extended/config.cpp",1266,"Syringe (3ml) [Rocuronium]"],["addons/acm_extended/config.cpp",1307,"Syringe (3ml) [Sugammadex]"]],"item-5-ml-drawn-syringe":[["addons/acm_extended/config.cpp",1335,"Syringe (5ml) [CalciumGluconate]"],["addons/acm_extended/config.cpp",1411,"Syringe (5ml) [Ceftriaxone]"],["addons/acm_extended/config.cpp",1064,"Syringe (5 mL) [Epinephrine 1:10,000]"],["addons/acm_extended/config.cpp",1183,"Syringe (5ml) [Hyaluronidase]"],["addons/acm_extended/config.cpp",1220,"Syringe (5ml) [Midazolam]"],["addons/acm_extended/config.cpp",1101,"Syringe (5ml) [Norepinephrine]"],["addons/acm_extended/config.cpp",1142,"Syringe (5ml) [Phentolamine]"],["addons/acm_extended/config.cpp",1374,"Syringe (5ml) [Propofol]"],["addons/acm_extended/config.cpp",1257,"Syringe (5ml) [Rocuronium]"],["addons/acm_extended/config.cpp",1298,"Syringe (5ml) [Sugammadex]"]],"item-10-ml-drawn-syringe":[["addons/acm_extended/config.cpp",1326,"Syringe (10ml) [CalciumGluconate]"],["addons/acm_extended/config.cpp",1402,"Syringe (10ml) [Ceftriaxone]"],["addons/circulation/CfgMagazines.hpp",56,"Syringe (10ml) [Epinephrine]"],["addons/acm_extended/config.cpp",1055,"Syringe (10 mL) [Epinephrine 1:10,000]"],["addons/acm_extended/config.cpp",1174,"Syringe (10ml) [Hyaluronidase]"],["addons/acm_extended/config.cpp",1211,"Syringe (10ml) [Midazolam]"],["addons/acm_extended/config.cpp",1092,"Syringe (10ml) [Norepinephrine]"],["addons/acm_extended/config.cpp",1133,"Syringe (10ml) [Phentolamine]"],["addons/acm_extended/config.cpp",1365,"Syringe (10ml) [Propofol]"],["addons/acm_extended/config.cpp",1248,"Syringe (10ml) [Rocuronium]"],["addons/acm_extended/config.cpp",1289,"Syringe (10ml) [Sugammadex]"]],"item-atna-autoinjector":[["addons/cbrn/CfgWeapons.hpp",32,"ATNA Autoinjector"]],"item-acetaminophen":[["addons/acm_extended/config.cpp",1017,"Acetaminophen"]],"item-adenosine-vial":[["addons/circulation/CfgWeapons.hpp",118,"Adenosine Vial (12mg/4ml)"]],"item-amiodarone-vial":[["addons/circulation/CfgWeapons.hpp",163,"Amiodarone Vial (150mg/3ml)"]],"item-ammonia-inhalant":[["addons/circulation/CfgMagazines.hpp",41,"Ammonia Inhalant"]],"item-atropine-vial":[["addons/circulation/CfgWeapons.hpp",172,"Atropine Vial (1mg/1ml)"]],"item-burn-cream":[["addons/burns/ACE_Medical_Treatment_Actions.hpp",18,"Burn Cream"]],"item-calcium-chloride-vial":[["addons/circulation/CfgWeapons.hpp",199,"Calcium Chloride Vial (1g/10ml)"]],"item-calcium-gluconate-vial":[["addons/acm_extended/config.cpp",1764,"Calcium Gluconate (5g/50ml)"]],"item-ceftriaxone-vial":[["addons/acm_extended/config.cpp",1747,"Ceftriaxone (1g/10ml)"]],"item-dimercaprol-ampule":[["addons/circulation/CfgWeapons.hpp",246,"Dimercaprol Ampule (300mg/3ml)"]],"item-epinephrine-1-10-000-vial":[["addons/acm_extended/config.cpp",1641,"Epinephrine 1:10,000 (1 mg / 10 mL)"]],"item-epinephrine-autoinjector":[["addons/core/ACM_Medication.hpp",314,"Epinephrine"]],"item-epinephrine-vial":[["addons/circulation/CfgWeapons.hpp",104,"Epinephrine Vial (1mg/1ml)"]],"item-ertapenem-vial":[["addons/circulation/CfgWeapons.hpp",208,"Ertapenem Vial (1g/3.2ml)"]],"item-esketamine-atomizer":[["addons/acm_extended/config.cpp",1622,"Esketamine Atomizer (IN, 50mg)"]],"item-esmolol-vial":[["addons/circulation/CfgWeapons.hpp",217,"Esmolol Vial (100mg/10ml)"]],"item-fentanyl-vial":[["addons/acm_extended/config.cpp",1811,"Fentanyl (500mcg/10ml)"]],"item-fentanyl-lozenge":[["addons/circulation/CfgWeapons.hpp",236,"Fentanyl Lozenge"]],"item-hyaluronidase-vial":[["addons/acm_extended/config.cpp",1690,"Hyaluronidase (150U/1ml)"]],"item-hypertonic-saline-23-4":[["addons/acm_extended/config.cpp",1465,"Hypertonic Saline 23.4% (30mL)"]],"item-ketamine-vial":[["addons/circulation/CfgWeapons.hpp",136,"Ketamine Vial (500mg/10ml)"]],"item-lidocaine-vial":[["addons/circulation/CfgWeapons.hpp",145,"Lidocaine Vial (100mg/5ml)"]],"item-mannitol-20-push":[["addons/acm_extended/config.cpp",1477,"Mannitol 20% (50g Push)"]],"item-midazolam-vial":[["addons/acm_extended/config.cpp",1798,"Midazolam (5mg/5ml)"]],"item-midazolam-autoinjector":[["addons/cbrn/CfgWeapons.hpp",45,"Midazolam Autoinjector"]],"item-morphine-autoinjector":[["addons/circulation/CfgWeapons.hpp",289,"Morphine Autoinjector"]],"item-morphine-vial":[["addons/circulation/CfgWeapons.hpp",127,"Morphine Vial (10mg/2ml)"]],"item-moxifloxacin-tablets":[["addons/infection/CfgMagazines.hpp",4,"Moxifloxacin (400mg x5)"]],"item-naloxone-nasal-spray":[["addons/circulation/CfgWeapons.hpp",226,"Naloxone Nasal Spray"]],"item-norepinephrine-vial":[["addons/acm_extended/config.cpp",1655,"Norepinephrine (4mg/4ml)"]],"item-ondansetron-vial":[["addons/circulation/CfgWeapons.hpp",190,"Ondansetron Vial (4mg/2ml)"]],"item-penthrox-inhaler":[["addons/circulation/CfgMagazines.hpp",48,"Penthrox Inhaler"]],"item-phentolamine-vial":[["addons/acm_extended/config.cpp",1672,"Phentolamine (5mg/1ml)"]],"item-propofol-vial":[["addons/acm_extended/config.cpp",1781,"Propofol (500mg/50ml)"]],"item-rocuronium-bromide-vial":[["addons/acm_extended/config.cpp",1710,"Rocuronium Bromide (100mg/10ml)"]],"item-sugammadex-vial":[["addons/acm_extended/config.cpp",1729,"Sugammadex (500mg/5ml)"]],"item-txa-vial":[["addons/circulation/CfgWeapons.hpp",154,"TXA Vial (1g/10ml)"]],"item-acetaminophen-pack":[["addons/acm_extended/config.cpp",1450,"Acetaminophen (Single Pack)"],["addons/acm_extended/config.cpp",1031,"Acetaminophen (Double Pack)"]],"item-moxifloxacin-tablet":[["addons/infection/CfgWeapons.hpp",5,"Moxifloxacin 400mg"]],"item-silver-nylon-dressing":[["addons/burns/ACE_Medical_Treatment_Actions.hpp",9,"Silver Nylon Dressing"]],"item-eye-shield":[["addons/ophthalmology/CfgWeapons.hpp",5,"Eye Shield"]],"item-eye-washer":[["addons/ophthalmology/CfgMagazines.hpp",4,"Eye Washer"]],"item-water-bottle":[["addons/ophthalmology/functions/fnc_treatmentAdvanced_eyewashWater.sqf",17,"Treatment Advanced eyewash Water"]],"item-canteen":[["addons/ophthalmology/functions/fnc_treatmentAdvanced_eyewashWater.sqf",17,"Treatment Advanced eyewash Water"]],"item-nitrile-gloves":[["addons/acme_gloves/config.cpp",141,"Nitrile Gloves (Blue)"],["addons/acme_gloves/config.cpp",1221,"Nitrile Gloves (Black)"],["addons/acme_gloves/config.cpp",2301,"Nitrile Gloves (Gray)"],["addons/acme_gloves/config.cpp",1761,"Nitrile Gloves (Khaki)"],["addons/acme_gloves/config.cpp",681,"Nitrile Gloves (Purple)"]],"item-drag-straps":[["addons/acme_sked_ace/config.cpp",361,"Drag Straps"]],"item-sked-rescue-stretcher":[["addons/acme_sked/config.cpp",34,"SKED Rescue Stretcher"]],"item-sked-carry-bag":[["addons/acme_sked_ace/config.cpp",343,"SKED Rescue Stretcher Bag"]],"item-open-sked":[["addons/acme_sked/config.cpp",116,"SKED (laid out)"]],"item-folded-talon-ii":[["addons/acme_sked_ace/config.cpp",350,"Talon II (folded)"]],"item-talon-ii-carry-bag":[["addons/acme_sked_ace/config.cpp",318,"NAR Talon\u00ae II 90C Bag"]],"item-talon-ii-litter":[["addons/acme_sked_ace/Talon.hpp",41,"Talon II (deployed)"]],"item-wheeled-litter-carrier":[["addons/acme_sked_ace/WheelCarrier.hpp",1,"NAR Wheeled Litter Carrier"]],"item-litter-carrier-case":[["addons/acme_sked_ace/WheelCarrier.hpp",159,"NAR Wheeled Litter Carrier (transport case)"]],"item-body-bag":[["addons/core/overrides/fnc_placeInBodyBag.sqf",23,"Place In Body Bag"]],"item-cbrn-suit":[["addons/core/CfgVehicles.hpp",178,"Supply crate"]],"item-air-purifying-respirator":[["addons/cbrn/functions/fnc_replaceFilter.sqf",22,"Replace Filter"]],"item-gas-mask-filter":[["addons/cbrn/CfgWeapons.hpp",20,"Gas Mask Filter"]],"item-chemical-detector":[["addons/cbrn/functions/fnc_detectorPFH.sqf",26,"Detector PFH"]],"item-cs-grenade":[["addons/cbrn/CfgMagazines.hpp",3,"CS Grenade"]],"item-cs-grenade-shell":[["addons/cbrn/CfgMagazines.hpp",16,"CS Grenade Shell"]],"item-cs-mortar-shells":[["addons/cbrn/CfgMagazines.hpp",28,"Chemical Payload Shell (CS)"]],"item-chlorine-mortar-shells":[["addons/cbrn/CfgMagazines.hpp",35,"Chemical Payload Shell (Chlorine Gas)"]],"item-lewisite-mortar-shells":[["addons/cbrn/CfgMagazines.hpp",45,"Chemical Payload Shell (Lewisite)"]],"item-sarin-mortar-shells":[["addons/cbrn/CfgMagazines.hpp",40,"Chemical Payload Shell (Sarin Gas)"]],"item-medical-chest-full-stock":[["addons/acm_extended/MedicalChestVehicles.hpp",87,"Medical Chest (Full Stock)"],["addons/acm_extended/MedicalChestVehicles.hpp",131,"Medical Chest 01 (MED CHEST 1)"],["addons/acm_extended/MedicalChestVehicles.hpp",132,"Medical Chest 02 (Field Markings)"],["addons/acm_extended/MedicalChestVehicles.hpp",134,"Medical Chest 04 (MED)"],["addons/acm_extended/MedicalChestVehicles.hpp",139,"Medical Chest 09 (Black Cross)"],["addons/acm_extended/MedicalChestVehicles.hpp",140,"Medical Chest 10 (Red Cross)"],["addons/acm_extended/MedicalChestVehicles.hpp",141,"Medical Chest 11 (Black Lid)"]],"item-medical-chest-03-or":[["addons/acm_extended/MedicalChestVehicles.hpp",133,"Medical Chest 03 (OR)"]],"item-medical-chest-05-pad":[["addons/acm_extended/MedicalChestVehicles.hpp",135,"Medical Chest 05 (PAD)"]],"item-medical-chest-06-iv-fluids":[["addons/acm_extended/MedicalChestVehicles.hpp",136,"Medical Chest 06 (IV FLUIDS)"]],"item-medical-chest-07-airway":[["addons/acm_extended/MedicalChestVehicles.hpp",137,"Medical Chest 07 (AIRWAY)"]],"item-medical-chest-08-blood":[["addons/acm_extended/MedicalChestVehicles.hpp",138,"Medical Chest 08 (BLOOD)"]],"item-basic-medical-supply-crate":[["addons/core/CfgVehicles.hpp",44,"[ACM] Basic Medical Supply Crate"]],"item-advanced-medical-supply-crate":[["addons/core/CfgVehicles.hpp",79,"[ACM] Advanced Medical Supply Crate"]],"item-cbrn-ppe-supply-crate":[["addons/core/CfgVehicles.hpp",175,"[ACM] CBRN PPE Supply Crate"]],"item-cbrn-supply-crate":[["addons/core/CfgVehicles.hpp",156,"[ACM] CBRN Supply Crate"]],"item-personal-aid-kit":[["addons/core/CfgVehicles.hpp",148,"Supply crate"]],"item-first-aid-kit":[["addons/core/CfgReplacementItems.hpp",5,"First Aid Kit contents"]],"item-medikit":[["addons/core/CfgReplacementItems.hpp",12,"Medikit contents"]]},"troubleshooting":{"iv-no-flow":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",75,"Roller clamp"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",103,"Flow during arrest"],["addons/acm_extended/functions/fn_ivInfiltrated.sqf",14,"IV Infiltrated"]],"iv-volume-flat":[["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",455,"Delivered volume"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",775,"Excess volume"]],"transfusion-reaction":[["addons/circulation/functions/fnc_isBloodTypeCompatible.sqf",32,"Is Blood Type Compatible"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",509,"Blood compatibility"],["addons/circulation/functions/fnc_handleHemolyticReaction.sqf",18,"Handle Hemolytic Reaction"]],"pressure-dropping":[["addons/acm_extended/functions/fn_circHandle.sqf",254,"Calcium deficit"],["addons/acm_extended/functions/fn_pressorVolumeTell.sqf",13,"Pressor Volume Tell"],["addons/acm_extended/functions/fn_bpCompute.sqf",37,"BP Compute"]],"tempus-signal":[["addons/acme_tempus/functions/fn_tempusConnect.sqf",2,"Tempus Connect"],["addons/acme_tempus/functions/fn_tempusFeed.sqf",3,"Tempus Feed"],["addons/breathing/functions/fnc_handlePulseOximeter.sqf",19,"Handle Pulse Oximeter"]],"ventway-alarms":[["addons/acm_extended/functions/fn_ventAlarmTick.sqf",10,"Vent Alarm"],["addons/acm_extended/functions/fn_ventAlarmSeverity.sqf",7,"Vent Alarm Severity"],["addons/acm_extended/functions/fn_ventAlarmSilence.sqf",2,"Vent Alarm Silence"]],"bleeding-restarts":[["addons/acm_extended/functions/fn_rebleedWatch.sqf",40,"Rebleed Watch"],["addons/acm_extended/functions/fn_clotPopTick.sqf",27,"Clot Pop"]],"no-chest-rise":[["addons/acm_extended/functions/fn_airwayConflict.sqf",25,"Airway Conflict"],["addons/airway/functions/fnc_getAirwayState.sqf",15,"Airway State"],["addons/acm_extended/functions/fn_ettObstructTick.sqf",18,"ETT Obstruct"]]},"transport":{"load-casualty":[["addons/acme_sked_ace/functions/fn_strapIn.sqf",7,"Strap In"],["addons/acme_sked_ace/functions/fn_canStrapIn.sqf",6,"Can Strap In"],["addons/acme_sked_ace/functions/fn_deployInventoryLitter.sqf",3,"Deploy Inventory Litter"]],"drag-straps":[["addons/acme_sked_ace/functions/fn_dragStart.sqf",5,"Drag Start"],["addons/acme_sked_ace/functions/fn_dragPace.sqf",15,"Drag Straps"],["addons/acme_sked_ace/functions/fn_dragEquipment.sqf",3,"Drag Straps"]],"team-lift":[["addons/acme_sked_ace/functions/fn_canSideLift.sqf",16,"Can Side Lift"],["addons/acme_sked_ace/functions/fn_bearerLimits.sqf",3,"Bearer Limits"],["addons/acme_sked_ace/functions/fn_srvLift.sqf",8,"Lift"]],"carrier":[["addons/acme_sked_ace/functions/fn_carrierCan.sqf",2,"Carrier Can"],["addons/acme_sked_ace/functions/fn_carrierMount.sqf",3,"Carrier Mount"],["addons/acme_sked_ace/functions/fn_carrierRoll.sqf",12,"Carrier Roll"]],"care-in-motion":[["addons/acm_extended/functions/fn_patientInteractionDistance.sqf",12,"Patient Interaction Distance"]],"vehicle":[["addons/acme_sked_ace/functions/fn_vehicleLitterActions.sqf",8,"Vehicle Litter Actions"],["addons/acme_sked_ace/functions/fn_srvVehicleLitter.sqf",14,"Vehicle Litter"],["addons/acme_sked_ace/functions/fn_vehicleLitterSpot.sqf",18,"Vehicle Litter Spot"]],"evacuate":[["addons/evacuation/functions/fnc_pointCasualties.sqf",29,"Point Casualties"]],"body-bag":[["addons/core/overrides/fnc_placeInBodyBag.sqf",23,"Place In Body Bag"],["addons/core/ACE_Medical_Treatment_Actions.hpp",26,"Body Bag"]]},"monitors":{"tempus-tour":[["addons/acme_tempus/functions/fn_tempusPowerKey.sqf",13,"Power button"],["addons/acme_tempus/functions/fn_tempusPower.sqf",3,"Tempus Pro power"],["addons/acme_tempus/functions/fn_tempusUiMessage.sqf",37,"Monitor controls"],["addons/acme_tempus/functions/fn_tempusScreen.sqf",4,"Monitor screen"],["addons/acme_tempusls/functions/fn_tempusLsPower.sqf",3,"Tempus LS power"],["addons/acme_tempusls/functions/fn_tempusLsKey.sqf",2,"Tempus LS controls"]],"connect":[["addons/acme_tempus/functions/fn_tempusConnect.sqf",2,"Tempus Connect"],["addons/acme_tempus/functions/fn_tempusCanUse.sqf",2,"Tempus Can Use"],["addons/acme_tempusls/functions/fn_tempusLsConnect.sqf",2,"Tempus LS Connect"],["addons/acme_tempusls/functions/fn_tempusLsPair.sqf",3,"Tempus LS Pair"]],"field-mounts":[["addons/acme_equipment/functions/fn_equipmentMountMenu.sqf",5,"Mount selection"]],"tempus-pro":[["addons/acme_tempus/functions/fn_tempusVitals.sqf",2,"Tempus Vitals"],["addons/acme_tempus/functions/fn_tempusWaveforms.sqf",3,"Tempus Waveforms"],["addons/acme_tempus/functions/fn_tempusTrend.sqf",6,"Tempus Trend"],["addons/acme_tempus/functions/fn_tempusNibpAuto.sqf",18,"Automatic cuff cycles"]],"records":[["addons/acme_tempus/functions/fn_tempusUiMessage.sqf",64,"History"],["addons/acme_tempus/functions/fn_tempusTrend.sqf",6,"Tempus Trend"]],"tempus-ls":[["addons/acme_tempusls/functions/fn_tempusLsKey.sqf",2,"Tempus LS controls"],["addons/acme_tempusls/functions/fn_tempusLsCharge.sqf",4,"Tempus LS Charge"],["addons/acme_tempusls/functions/fn_tempusLsShock.sqf",3,"Tempus LS Shock"],["addons/acme_tempusls/functions/fn_tempusLsPace.sqf",2,"Tempus LS Pace"]],"spot-checks":[["addons/acme_tempus/functions/fn_tempusSpot.sqf",1,"Tempus Spot"],["addons/acme_tempusls/functions/fn_tempusLsSpot.sqf",1,"Tempus LS Spot"]],"lifepak":[["addons/circulation/functions/fnc_displayAEDMonitor.sqf",20,"Display AED Monitor"],["addons/circulation/functions/fnc_AED_AnalyzeRhythm.sqf",9,"AED Analyze Rhythm"],["addons/circulation/functions/fnc_AED_AdministerShock.sqf",3,"AED Administer Shock"]]},"injuries":{"burns":[["addons/burns/functions/fnc_applyBurnWound.sqf",22,"Apply Burn Wound"],["addons/burns/functions/fnc_canTreatBurnCream.sqf",18,"Can Treat Burn Cream"],["addons/acm_extended/functions/fn_airwayHasFacialBurn.sqf",5,"Airway Has Facial Burn"]],"infection":[["addons/infection/functions/fnc_getInfectionRisk.sqf",29,"Infection Risk"],["addons/infection/functions/fnc_handleInfectionPFH.sqf",6,"Handle Infection PFH"],["addons/infection/functions/fnc_getAntibioticLevel.sqf",10,"Antibiotic Level"]],"eyes":[["addons/ophthalmology/functions/fnc_effectEyeInjury.sqf",16,"Effect Eye Injury"],["addons/ophthalmology/functions/fnc_treatmentAdvanced_eyeShield.sqf",7,"Treatment Advanced eye Shield"],["addons/ophthalmology/functions/fnc_treatmentAdvanced_eyewash.sqf",15,"Treatment Advanced eyewash"]]},"ventilator":{"ventway-tour":[["addons/acm_extended/functions/fn_ventBootStart.sqf",33,"Startup sequence"],["addons/acm_extended/functions/fn_ventPanelOpen.sqf",23,"Open the panel"],["addons/acm_extended/functions/fn_ventPanelNavClick.sqf",2,"Menu selection"],["addons/acm_extended/functions/fn_ventPanelKnob.sqf",2,"Rotary dial"],["addons/acm_extended/functions/fn_ventPanelRefresh.sqf",3,"Screen and controls"]],"start-and-reassess":[["addons/acm_extended/functions/fn_ventCanAttach.sqf",3,"Vent Can Attach"],["addons/acm_extended/functions/fn_ventConnectPatient.sqf",3,"Vent Connect Patient"],["addons/acm_extended/functions/fn_ventEffectiveSettings.sqf",5,"Vent Effective Settings"],["addons/acm_extended/functions/fn_ventAlarmTick.sqf",10,"Vent Alarm"]],"battery-and-vehicle-power":[["addons/acm_extended/functions/fn_ventBatteryTick.sqf",16,"Vent Battery"],["addons/acm_extended/functions/fn_ventBatteryCharge.sqf",4,"Vent Battery Charge"],["addons/acm_extended/functions/fn_swapVentBattery.sqf",2,"Swap Vent Battery"],["addons/acm_extended/functions/fn_ventLeashTick.sqf",1,"Ventway transport"],["addons/acm_extended/functions/fn_ventOxygenState.sqf",10,"Cylinder connection"],["addons/acm_extended/functions/fn_ventRecoveryNear.sqf",4,"Cylinder range"]],"ventilation-modes":[["addons/acm_extended/functions/fn_ventDriveTick.sqf",130,"Supported modes"],["addons/acm_extended/functions/fn_ventEffectiveSettings.sqf",5,"Vent Effective Settings"],["addons/acm_extended/functions/fn_ventModeTitle.sqf",12,"Vent Mode Title"]],"controls-and-measurements":[["addons/acm_extended/functions/fn_ventPanelFieldClick.sqf",2,"Vent Panel Field Click"],["addons/acm_extended/functions/fn_ventPanelSetValue.sqf",9,"Vent Panel Set Value"],["addons/acm_extended/functions/fn_ventPanelValueFields.sqf",15,"Vent Panel Value Fields"]],"panel-icons":[["addons/acm_extended/functions/fn_ventPanelRefresh.sqf",3,"Screen and controls"],["addons/acm_extended/functions/fn_ventAlarmSeverity.sqf",7,"Vent Alarm Severity"],["addons/acm_extended/functions/fn_ventAlarmSilence.sqf",2,"Vent Alarm Silence"]],"screen-brightness-amp-night-mode":[["addons/acm_extended/functions/fn_ventPanelListClick.sqf",171,"Brightness control"],["addons/acm_extended/functions/fn_ventPanelKnob.sqf",84,"Brightness level"],["addons/acm_extended/functions/fn_ventPanelTick.sqf",253,"Display brightness"]],"waveform-reference":[["addons/acm_extended/functions/fn_ventPanelLiveRefresh.sqf",9,"Vent Panel Live Refresh"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",371,"Breathing cycle"]],"lung-mechanics-and-pressure":[["addons/acm_extended/functions/fn_ventDriveTick.sqf",194,"Lung compliance"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",253,"Peak pressure"]],"choosing-support-for-the-injury":[["addons/acm_extended/functions/fn_ventCanAttach.sqf",3,"Vent Can Attach"],["addons/acm_extended/functions/fn_ventNivEligible.sqf",4,"Vent NIV Eligible"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",173,"Vent Drive"]],"oxygenation-and-shunt":[["addons/acm_extended/functions/fn_ventOxygenation.sqf",22,"Shunt components"],["addons/acm_extended/functions/fn_ventOxygenation.sqf",31,"Combined shunt"],["addons/acm_extended/functions/fn_ventShuntCommit.sqf",8,"Vent Shunt Commit"]],"gas-trapping":[["addons/acm_extended/functions/fn_ventDriveTick.sqf",376,"Auto PEEP"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",393,"Air trapping"]],"barotrauma-and-volume-related-injury":[["addons/acm_extended/functions/fn_ventDriveTick.sqf",454,"Pressure injury"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",197,"Accumulated injury"]],"ketamine-sedation-and-nystagmus":[["addons/acm_extended/functions/fn_ketamineSedationTick.sqf",5,"Ketamine Sedation"],["addons/acm_extended/functions/fn_sedationPhysiology.sqf",6,"Sedation Physiology"]]},"airway":{"quick-assessment":[["addons/airway/functions/fnc_checkAirway.sqf",19,"Check Airway"],["addons/airway/functions/fnc_handleAirwayCollapse.sqf",13,"Handle Airway Collapse"],["addons/airway/functions/fnc_beginHeadTiltChinLift.sqf",20,"Begin Head Tilt Chin Lift"],["addons/airway/functions/fnc_performHeadTurn.sqf",19,"Perform Head Turn"],["addons/airway/functions/fnc_setRecoveryPosition.sqf",6,"Set Recovery Position"]],"suction-controls-and-sweep":[["addons/acm_extended/functions/fn_laryngoSuction.sqf",17,"Suction controls"],["addons/acm_extended/functions/fn_suctionPhysiologyTick.sqf",6,"Suction effects"],["addons/airway/functions/fnc_handleSuctionLocal.sqf",18,"Handle Suction"]],"airway-adjuncts":[["addons/airway/functions/fnc_insertAirwayItem.sqf",21,"Insert Airway Item"],["addons/airway/functions/fnc_removeAirwayItem.sqf",20,"Remove Airway Item"],["addons/acm_extended/functions/fn_airwayVomitOPA.sqf",13,"Airway Vomit OPA"],["addons/acm_extended/config.cpp",9475,"Insert OPA"],["addons/acm_extended/config.cpp",9497,"Insert NPA"],["addons/acm_extended/config.cpp",9508,"Insert I Gel"]],"endotracheal-tube-checks":[["addons/acm_extended/functions/fn_laryngoClick.sqf",10,"Intubation controls"],["addons/acm_extended/functions/fn_laryngoTick.sqf",2,"Tube placement"],["addons/acm_extended/functions/fn_laryngoCuffDeflate.sqf",10,"Cuff deflation"],["addons/acm_extended/functions/fn_laryngoExtubate.sqf",4,"Tube removal"],["addons/acm_extended/functions/fn_ettMigrate.sqf",16,"Tube displacement"],["addons/acm_extended/functions/fn_ettObstructTick.sqf",18,"Fluid after suction"]],"surgical-airway":[["addons/airway/functions/fnc_canEstablishSurgicalAirway.sqf",19,"Can Establish Surgical Airway"],["addons/airway/functions/fnc_establishSurgicalAirway.sqf",20,"Establish Surgical Airway"],["addons/airway/functions/fnc_SurgicalAirway_action.sqf",19,"Surgical Airway action"],["addons/airway/functions/fnc_secureSurgicalAirway.sqf",19,"Secure Surgical Airway"]]},"breathing":{"breathing-assessment":[["addons/acm_extended/functions/fn_breathingQuality.sqf",8,"Breathing Quality"],["addons/acm_extended/functions/fn_respirationRate.sqf",5,"Respiration Rate"],["addons/breathing/functions/fnc_useStethoscope.sqf",23,"Use Stethoscope"]],"positive-pressure-and-circulation":[["addons/breathing/functions/fnc_useBVM.sqf",24,"Use BVM"],["addons/breathing/functions/fnc_canUseBVM.sqf",20,"Can Use BVM"],["addons/acm_extended/functions/fn_bvmVentTick.sqf",6,"BVM Vent"],["addons/acm_extended/functions/fn_airwayConflict.sqf",25,"Airway Conflict"],["addons/acm_extended/functions/fn_laryngoInit.sqf",10,"Airway view"]],"capnography-explorer":[["addons/acm_extended/functions/fn_capnoMorph.sqf",18,"Capnography waveform"],["addons/acm_extended/functions/fn_emmaAirwayKind.sqf",3,"EMMA Airway Kind"]]},"chest":{"chest-seals-and-thoracostomy":[["addons/acm_extended/functions/fn_chestSealApply.sqf",4,"Chest Seal Apply"],["addons/acm_extended/functions/fn_chestSealEffectLocal.sqf",4,"Chest Seal Effect"],["addons/acm_extended/functions/fn_ptxContext.sqf",5,"PTX Context"]],"burping-a-chest-seal":[["addons/acm_extended/functions/fn_chestSealBurp.sqf",3,"Chest Seal Burp"],["addons/acm_extended/functions/fn_chestSealBurpReady.sqf",4,"Chest Seal Burp Ready"],["addons/acm_extended/functions/fn_chestSealScroll.sqf",3,"Chest Seal Scroll"]],"needle-decompression":[["addons/acm_extended/functions/fn_chestSealApplyNCD.sqf",3,"Chest Seal Apply NCD"],["addons/breathing/functions/fnc_performNCDLocal.sqf",5,"Perform NCD"],["addons/acm_extended/functions/fn_ncdAirLeakTick.sqf",25,"NCD Air Leak"]],"thoracostomy":[["addons/breathing/functions/fnc_Thoracostomy_startLocal.sqf",20,"Thoracostomy start"],["addons/breathing/functions/fnc_Thoracostomy_drainLocal.sqf",22,"Thoracostomy drain"],["addons/breathing/functions/fnc_Thoracostomy_insertChestTubeLocal.sqf",5,"Thoracostomy insert Chest Tube"],["addons/acm_extended/functions/fn_ptxCanClose.sqf",4,"PTX Can Close"]],"how-pneumothorax-improves":[["addons/acm_extended/functions/fn_ptxStep.sqf",5,"PTX Step"],["addons/acm_extended/functions/fn_ptxCanClose.sqf",4,"PTX Can Close"],["addons/acm_extended/functions/fn_ncdAirLeakTick.sqf",25,"NCD Air Leak"]]},"warming":{"hypothermia-amp-active-rewarming-hpmk":[["addons/acm_extended/functions/fn_hpmkTick.sqf",8,"HPMK-I"],["addons/acm_extended/functions/fn_hpmkDress.sqf",16,"HPMK-I Dress"],["addons/acm_extended/functions/fn_lineWarmer.sqf",5,"Line Warmer"]],"temperature-and-recovery":[["addons/acm_extended/functions/fn_hypothermiaTick.sqf",82,"Hypothermia"],["addons/acm_extended/functions/fn_applyHardcore.sqf",149,"Hardcore settings"]]},"shock":{"stroke-volume-and-resistance":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",65,"Stroke volume"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",105,"Heart rate and oxygen delivery"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",122,"Heart rate and oxygen delivery"],["addons/circulation/functions/fnc_bloodLossArrest.sqf",4,"Arrest checks"]],"permissive-hypotension-amp-map-targets":[["addons/acm_extended/functions/fn_permHypoBleedMult.sqf",23,"Bleeding multiplier"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",89,"External and internal bleeding"],["addons/acm_extended/functions/fn_tbiGetMAP.sqf",15,"Mean arterial pressure"]],"oxygen-delivery-during-resuscitation":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",65,"Effective volume"],["addons/acm_extended/functions/fn_cprQuality.sqf",9,"CPR Quality"],["addons/circulation/functions/fnc_roscEligibility.sqf",12,"ROSC Eligibility"]],"restore-circulation":[["addons/circulation/functions/fnc_attemptROSC.sqf",9,"Attempt ROSC"],["addons/circulation/functions/fnc_roscEligibility.sqf",12,"ROSC Eligibility"],["addons/circulation/functions/fnc_updateCirculationState.sqf",9,"Update Circulation State"]]},"blood":{"choose-blood":[["addons/circulation/functions/fnc_isBloodTypeCompatible.sqf",32,"Is Blood Type Compatible"],["addons/main/script_macros.hpp",389,"Blood groups"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",509,"Blood volume and platelets"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",427,"Blood collection"]],"cold-chain":[["addons/acm_extended/functions/fn_bloodColdChainTick.sqf",15,"Blood Cold Chain"],["addons/acm_extended/functions/fn_coolerColdChainTime.sqf",3,"Cooler Cold Chain Time"],["addons/acm_extended/functions/fn_bloodWarmLimit.sqf",4,"Blood Warm Limit"],["addons/acm_extended/functions/fn_bloodFridgeExpire.sqf",3,"Blood Fridge Expire"]]},"infusions":{"slow-and-incremental-medication-pushes":[["addons/acm_extended/functions/fn_medicationSuggestedPushSec.sqf",5,"Medication Suggested Push Sec"],["addons/acm_extended/functions/fn_hardcorePushStart.sqf",3,"Hardcore Push Start"],["addons/acm_extended/functions/fn_hardcorePushTick.sqf",2,"Hardcore Push"],["addons/acm_extended/functions/fn_hardcoreMedicationRateEffect.sqf",5,"Hardcore Medication Rate Effect"]],"body-map":[["addons/acm_extended/functions/fn_skInjectSite.sqf",6,"Inject Site"],["addons/acm_extended/functions/fn_selectTransfusionAccess.sqf",7,"Select Transfusion Access"]],"preparing-and-flushing-medication":[["addons/acm_extended/functions/fn_transfusionFlushLine.sqf",3,"Transfusion Flush Line"],["addons/acm_extended/functions/fn_salineFlush.sqf",9,"Saline Flush"],["addons/acm_extended/functions/fn_medicationLineLocal.sqf",79,"Medication Line"],["addons/circulation/functions/fnc_setIVLocal.sqf",22,"Catheter removal"]],"medication-mixtures-and-preparation":[["addons/acm_extended/functions/fn_syringeMixWarning.sqf",9,"Syringe Mix Warning"],["addons/acm_extended/functions/fn_skCompoundCommit.sqf",6,"Compound Commit"],["addons/acm_extended/functions/fn_skCompoundLabel.sqf",12,"Compound Label"],["addons/acm_extended/functions/fn_epinephrineRecipe.sqf",4,"Epinephrine Recipe"],["addons/acm_extended/functions/fn_registerPreparedBag.sqf",3,"Prepared Bag"]],"infusion-rates":[["addons/acm_extended/functions/fn_infusionFlow.sqf",9,"Infusion Flow"],["addons/acm_extended/functions/fn_infusionDeliver.sqf",3,"Infusion Deliver"]],"infusion-dose-ranges":[["addons/acm_extended/functions/fn_infusionDeliver.sqf",3,"Infusion Deliver"],["addons/acm_extended/functions/fn_medicationKinetics.sqf",4,"Medication Kinetics"],["addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",12,"Drug Physiology Config"]],"full-infusion-list":[["addons/acm_extended/functions/fn_initMedicationRegistry.sqf",17,"Medication Registry"],["addons/acm_extended/functions/fn_initInfusionConfig.sqf",3,"Infusion Config"]],"medications-without-infusion-support":[["addons/acm_extended/functions/fn_initMedicationRegistry.sqf",17,"Medication Registry"],["addons/acm_extended/functions/fn_canMedicateBagContext.sqf",5,"Can Medicate Bag Context"]]},"drip":{"choose-fluids":[["addons/acm_extended/functions/fn_transfusionCardData.sqf",3,"Transfusion Card Data"],["addons/acm_extended/functions/fn_transfusionSpikeOrAdd.sqf",13,"Transfusion Spike Or Add"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",39,"Base flow by gauge"]],"pfc-and-tfc":[["addons/acm_extended/functions/fn_transfusionFlowToggleCommit.sqf",33,"Transfusion Flow Toggle Commit"],["addons/acm_extended/functions/fn_adjustDripRate.sqf",2,"Adjust Drip Rate"],["addons/acm_extended/functions/fn_transfusionCardFlow.sqf",1,"Pause a bag"]],"drip-calculator":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",75,"Roller clamp"],["addons/acm_extended/functions/fn_infusionFlow.sqf",9,"Infusion Flow"],["addons/acm_extended/functions/fn_initInfusionConfig.sqf",22,"Infusion Config"]],"fluid-loss-at-a-compromised-site":[["addons/acm_extended/functions/fn_ivInfiltrated.sqf",14,"IV Infiltrated"],["addons/acm_extended/functions/fn_medicationLineFraction.sqf",5,"Medication Line Fraction"]]},"cbrn":{"cbrn":[["addons/cbrn/functions/fnc_replaceFilter.sqf",22,"Replace Filter"],["addons/cbrn/functions/fnc_detectorPFH.sqf",26,"Detector PFH"],["addons/cbrn/functions/fnc_updateExposureEffects.sqf",19,"Update Exposure Effects"]]},"oxygen":{"spo2-and-poor-perfusion":[["addons/acm_extended/functions/fn_nrbApply.sqf",10,"NRB Apply"],["addons/acm_extended/functions/fn_nrbGiveBottle.sqf",3,"NRB Give Bottle"],["addons/acm_extended/functions/fn_oxygenTankCarried.sqf",17,"Cylinder selection"]],"pulse-oximeter-game-behavior":[["addons/breathing/functions/fnc_getSpO2.sqf",19,"Oxygen saturation"],["addons/breathing/functions/fnc_handlePulseOximeter.sqf",19,"Handle Pulse Oximeter"]],"oxygen-delivery-do2":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",126,"Oxygen delivery"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",69,"Stroke volume"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",105,"Heart rate"]],"hemorrhage-examples":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",31,"Volume and dilution"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",40,"Volume and dilution"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",65,"Stroke volume"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",105,"Heart rate and oxygen delivery"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",122,"Heart rate and oxygen delivery"]],"delivery-calculator":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",126,"Oxygen delivery"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",69,"Stroke volume"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",105,"Heart rate"]],"positive-pressure-and-preload":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",82,"Positive pressure and PEEP"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",65,"Stroke volume"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",105,"Heart rate and oxygen delivery"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",122,"Heart rate and oxygen delivery"]],"cardiology-and-delivery":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",82,"Positive pressure"],["addons/core/overrides/fnc_getCardiacOutput.sqf",9,"Cardiac Output"]],"tissue-delivery-and-brain-injury":[["addons/acm_extended/functions/fn_tbiHandle.sqf",129,"Mean arterial pressure"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",122,"Cardiac output"]]},"bleeding":{"hemorrhage-classes":[["addons/core/ACE_Medical_Treatment_Actions.hpp",308,"Apply Tourniquet"],["addons/core/ACE_Medical_Treatment_Actions.hpp",108,"Pressure Bandage"],["addons/core/ACE_Medical_Treatment_Actions.hpp",135,"Emergency Trauma Dressing"],["addons/core/overrides/fnc_tourniquetRemove.sqf",21,"Tourniquet Remove"]],"direct-pressure-over-a-fracture":[["addons/acm_extended/functions/fn_directPressureTick.sqf",189,"Direct pressure timer"],["addons/acm_extended/functions/fn_directPressureLimb.sqf",5,"Limb pressure"],["addons/acm_extended/functions/fn_directPressureTorso.sqf",5,"Torso pressure"],["addons/core/overrides/fnc_updateWoundBloodLoss.sqf",143,"Limb bleeding"],["addons/acm_extended/functions/fn_bothHandsCare.sqf",13,"Two hands"],["addons/core/overrides/fnc_progressBar.sqf",31,"Treatment time"],["addons/acm_extended/functions/fn_registerProviderStanceReleaseRuntime.sqf",29,"Treatment pauses"],["addons/acm_extended/functions/fn_directPressureTick.sqf",149,"Pressure timer"]],"junctional-haemorrhage-amp-aajt-s":[["addons/acm_extended/functions/fn_junctionalStartBleed.sqf",9,"Junctional Start Bleed"],["addons/acm_extended/functions/fn_junctionalPackDone.sqf",9,"Junctional Pack Done"],["addons/acm_extended/functions/fn_junctionalWrapDone.sqf",7,"Junctional Wrap Done"],["addons/acm_extended/functions/fn_aajtApply.sqf",5,"AAJT-S Apply"],["addons/acm_extended/functions/fn_xstatApply.sqf",13,"XStat Apply"]],"triad-legs-at-a-glance":[["addons/acm_extended/functions/fn_circHandle.sqf",254,"Calcium deficit"],["addons/acm_extended/functions/fn_coagulationTick.sqf",39,"Coagulation"],["addons/acm_extended/functions/fn_hypothermiaTick.sqf",82,"Hypothermia"]],"control-hemorrhage":[["addons/core/ACE_Medical_Treatment_Actions.hpp",308,"Apply Tourniquet"],["addons/acm_extended/functions/fn_junctionalPackDone.sqf",9,"Junctional Pack Done"],["addons/acm_extended/functions/fn_junctionalWrapDone.sqf",7,"Junctional Wrap Done"],["addons/acm_extended/functions/fn_directPressureTick.sqf",149,"Direct Pressure"]]},"clotting":{"read-the-wound-list":[["addons/core/functions/fnc_getBleedSeverity.sqf",18,"Bleed Severity"],["addons/acm_extended/functions/fn_bleedStatusRelabel.sqf",28,"Bleed Status Relabel"],["addons/damage/functions/fnc_setWoundState.sqf",7,"Set Wound State"]],"how-clots-form":[["addons/acm_extended/functions/fn_hemostasis.sqf",29,"MAP limits"],["addons/damage/functions/fnc_handleCoagulationPFH.sqf",68,"External wounds"],["addons/damage/functions/fnc_clotWoundsOnBodyPart.sqf",115,"Partial clots"],["addons/damage/functions/fnc_handleIBCoagulationPFH.sqf",74,"Internal bleeding"]],"direct-pressure":[["addons/acm_extended/functions/fn_initPressureAndAuscultationConfig.sqf",22,"Limb bleeding"],["addons/acm_extended/functions/fn_directPressureTick.sqf",189,"Pressure timer"]],"secure-a-clot":[["addons/acm_extended/functions/fn_rebleedWatch.sqf",40,"Pressure changes"],["addons/acm_extended/functions/fn_clotPopTick.sqf",27,"Fluid checks"],["addons/damage/functions/fnc_wrapBodyPartLocal.sqf",35,"Wrapping"],["addons/damage/functions/fnc_canStitch.sqf",28,"Stitching"]],"clot-strength":[["addons/acm_extended/functions/fn_coagulationTick.sqf",39,"Platelets and dilution"],["addons/acm_extended/functions/fn_coagulationBase.sqf",20,"Calcium, temperature and acidosis"],["addons/acm_extended/functions/fn_txaWindow.sqf",27,"TXA timing"]],"clotting-settings":[["addons/acm_extended/functions/fn_initPressureAndAuscultationConfig.sqf",22,"Pressure And Auscultation Config"],["addons/acm_extended/functions/fn_applyHardcore.sqf",13,"Apply Hardcore"]]},"circulation":{"choose-the-treatment-path":[["addons/circulation/functions/fnc_hasPulse.sqf",20,"Has Pulse"],["addons/circulation/functions/fnc_AED_AnalyzeRhythm.sqf",9,"AED Analyze Rhythm"],["addons/acm_extended/functions/fn_rhythmGet.sqf",3,"Rhythm Get"]],"sinus":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",199,"EKG waveform"],["addons/core/overrides/fnc_getCardiacOutput.sqf",9,"Cardiac Output"]],"sinus-bradycardia":[["addons/acm_extended/functions/fn_rhythmThresholdTick.sqf",10,"Rhythm Threshold"],["addons/core/functions/fnc_handleCriticalVitals.sqf",19,"Handle Critical Vitals"]],"sinus-tachycardia":[["addons/acm_extended/functions/fn_rhythmThresholdTick.sqf",10,"Rhythm Threshold"],["addons/acm_extended/functions/fn_rhythmNativeHighHRFloorCommit.sqf",9,"Rhythm Native High HR Floor Commit"]],"atrial-fibrillation":[["addons/acm_extended/functions/fn_rhythmAFib.sqf",6,"Rhythm AFib"],["addons/acm_extended/functions/fn_genRhythmEKG.sqf",270,"EKG waveform"]],"afib-rvr":[["addons/acm_extended/functions/fn_rhythmAFibRVR.sqf",4,"Rhythm AFib RVR"],["addons/acm_extended/functions/fn_genRhythmEKG.sqf",271,"EKG waveform"]],"atrial-tachycardia":[["addons/acm_extended/functions/fn_rhythmAtrialTach.sqf",4,"Rhythm Atrial Tach"],["addons/acm_extended/functions/fn_genRhythmEKG.sqf",292,"EKG waveform"]],"svt":[["addons/acm_extended/functions/fn_rhythmSVT.sqf",9,"Rhythm SVT"],["addons/acm_extended/functions/fn_genRhythmEKG.sqf",384,"EKG waveform"],["addons/acm_extended/functions/fn_adenosineTick.sqf",5,"Adenosine"]],"vt-with-pulse":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",194,"EKG waveform"],["addons/circulation/functions/fnc_hasPulse.sqf",20,"Has Pulse"],["addons/acm_extended/functions/fn_syncCardiovert.sqf",3,"Sync Cardiovert"]],"pulseless-vt":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",193,"EKG waveform"],["addons/circulation/functions/fnc_hasPulse.sqf",20,"Has Pulse"],["addons/circulation/functions/fnc_AED_AdministerShock.sqf",3,"AED Administer Shock"]],"vf":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",103,"EKG waveform"],["addons/circulation/functions/fnc_AED_AdministerShock.sqf",3,"AED Administer Shock"]],"torsades":[["addons/acm_extended/functions/fn_rhythmTorsades.sqf",6,"Rhythm Torsades"],["addons/acm_extended/functions/fn_genRhythmEKG.sqf",310,"EKG waveform"],["addons/acm_extended/functions/fn_administerMagnesium.sqf",7,"Administer Magnesium"]],"pea":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",185,"EKG waveform"],["addons/circulation/functions/fnc_hasPulse.sqf",20,"Has Pulse"],["addons/circulation/functions/fnc_handleReversibleCardiacArrest.sqf",5,"Handle Reversible Cardiac Arrest"]],"asystole":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",100,"EKG waveform"],["addons/circulation/functions/fnc_handleCardiacArrest.sqf",18,"Handle Cardiac Arrest"]],"transition-timing":[["addons/acm_extended/functions/fn_rhythmThresholdTick.sqf",10,"Rhythm Threshold"],["addons/acm_extended/functions/fn_initRhythmThresholdRuntime.sqf",2,"Rhythm Threshold"],["addons/acm_extended/functions/fn_rhythmTick.sqf",5,"Rhythm"]],"critical-vitals-progression":[["addons/core/functions/fnc_handleCriticalVitals.sqf",19,"Handle Critical Vitals"],["addons/circulation/functions/fnc_handleCardiacArrest.sqf",18,"Handle Cardiac Arrest"]],"monitor-transients-and-artifacts":[["addons/circulation/functions/fnc_displayAEDMonitor_generateEKG.sqf",180,"EKG waveform"],["addons/circulation/functions/fnc_AED_MotionDetected.sqf",19,"AED Motion Detected"]],"cardioversion-and-defibrillation":[["addons/acm_extended/functions/fn_syncCardiovert.sqf",3,"Sync Cardiovert"],["addons/acm_extended/functions/fn_shockLocal.sqf",3,"Shock"],["addons/circulation/functions/fnc_AED_AdministerShock.sqf",3,"AED Administer Shock"]],"rosc-and-reversible-causes":[["addons/circulation/functions/fnc_roscEligibility.sqf",12,"ROSC Eligibility"],["addons/circulation/functions/fnc_handleReversibleCardiacArrest.sqf",5,"Handle Reversible Cardiac Arrest"],["addons/circulation/functions/fnc_attemptROSC.sqf",9,"Attempt ROSC"]],"addon-options-and-scenario-testing":[["addons/acm_extended/functions/fn_initRhythmTriggerConfig.sqf",6,"Rhythm Trigger Config"],["addons/acm_extended/functions/fn_megacodeSetRhythm.sqf",3,"Megacode Set Rhythm"]]},"tbi":{"assessment-priorities":[["addons/acm_extended/functions/fn_tbiAssessPupils.sqf",10,"TBI Assess Pupils"],["addons/acm_extended/functions/fn_tbiApplyVitals.sqf",17,"TBI Apply Vitals"]],"pupil-findings":[["addons/acm_extended/functions/fn_tbiAssessPupils.sqf",10,"TBI Assess Pupils"]],"positioning-treatment-and-transport":[["addons/acm_extended/functions/fn_registerHeadElevationTreatmentRuntime.sqf",13,"Head Elevation Treatment"],["addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf",16,"Sodium limit"],["addons/acm_extended/functions/fn_tbiVolumeFraction.sqf",11,"TBI Volume Fraction"]],"tbi-and-junctional-bleeding":[["addons/acm_extended/functions/fn_tbiHandle.sqf",109,"Autonomic integrity"],["addons/acm_extended/functions/fn_junctionalStartBleed.sqf",9,"Junctional Start Bleed"]],"recovery-and-persistent-injury":[["addons/acm_extended/functions/fn_tbiHandle.sqf",349,"Pressure threshold"],["addons/acm_extended/functions/fn_initTbiProgressionConfig.sqf",8,"TBI Progression Config"]],"icp-and-brain-perfusion":[["addons/acm_extended/functions/fn_tbiHandle.sqf",132,"Cerebral perfusion pressure"],["addons/acm_extended/functions/fn_tbiGetMAP.sqf",5,"TBI Get MAP"]],"acute-and-structural-injury":[["addons/acm_extended/functions/fn_tbiHandle.sqf",44,"Intracranial pressure"],["addons/acm_extended/functions/fn_headInjuryTBI.sqf",15,"Head Injury TBI"]],"pressure-and-recovery-gates":[["addons/acm_extended/functions/fn_tbiHandle.sqf",349,"Pressure threshold"],["addons/acm_extended/functions/fn_tbiHandle.sqf",363,"Minimum MAP"],["addons/acm_extended/functions/fn_tbiHandle.sqf",366,"Minimum CPP"]],"autoregulation-and-autonomic-tone":[["addons/acm_extended/functions/fn_tbiHandle.sqf",61,"Autoregulation"],["addons/acm_extended/functions/fn_tbiHandle.sqf",92,"Autonomic tone"],["addons/acm_extended/functions/fn_tbiHandle.sqf",144,"Pressure limits"]],"progression-timing":[["addons/acm_extended/functions/fn_tbiHandle.sqf",25,"Update interval"],["addons/acm_extended/functions/fn_tbiHandle.sqf",317,"Progression threshold"],["addons/acm_extended/functions/fn_initTbiProgressionConfig.sqf",8,"TBI Progression Config"],["addons/acm_extended/functions/fn_registerHeadElevationTreatmentRuntime.sqf",13,"Head elevation"]]},"obtunded":{"what-the-player-experiences":[["addons/acm_extended/functions/fn_obtundedApply.sqf",6,"Obtunded Apply"],["addons/acm_extended/functions/fn_obtundedInputLock.sqf",5,"Obtunded Input Lock"],["addons/acm_extended/functions/fn_obtundedVoice.sqf",8,"Obtunded Voice"]],"assessment-and-treatment":[["addons/acm_extended/functions/fn_obtundedTick.sqf",12,"Obtunded"],["addons/acm_extended/functions/fn_obtundedTransition.sqf",5,"Obtunded Transition"]],"automatic-entry-and-recovery":[["addons/acm_extended/functions/fn_obtundedAuto.sqf",9,"Obtunded Auto"],["addons/acm_extended/functions/fn_initConsciousnessConfig.sqf",12,"Consciousness Config"]],"ammonia-and-fracture-pressure-awakening":[["addons/circulation/functions/fnc_handleMed_AmmoniaInhalantLocal.sqf",18,"Ammonia Inhalant"],["addons/acm_extended/functions/fn_directPressureFracturePain.sqf",5,"Direct Pressure Fracture Pain"]]},"blast":{"what-is-simulated":[["addons/acm_extended/functions/fn_blastDetonated.sqf",12,"Blast Detonated"],["addons/acm_extended/functions/fn_blastCharge.sqf",19,"Blast Charge"],["addons/acm_extended/functions/fn_blastSolve.sqf",111,"Scaled distance"]],"distance-cover-and-enclosure":[["addons/acm_extended/functions/fn_blastSolve.sqf",111,"Scaled distance"],["addons/acm_extended/functions/fn_blastSolve.sqf",153,"Enclosure"],["addons/acm_extended/functions/fn_blastSolve.sqf",189,"Repeated exposure"]],"default-injury-thresholds":[["addons/acm_extended/functions/fn_initBlastOverpressureRuntime.sqf",17,"Blast Overpressure"],["addons/acm_extended/functions/fn_blastApply.sqf",16,"Blast Apply"]],"breachers-syndrome":[["addons/acm_extended/functions/fn_blastApply.sqf",83,"Brain injury"],["addons/acm_extended/functions/fn_tbiBlast.sqf",11,"TBI Blast"]],"delayed-blast-lung":[["addons/acm_extended/functions/fn_blastLungTick.sqf",12,"Blast Lung"],["addons/acm_extended/functions/fn_blastLungInflict.sqf",13,"Blast Lung Inflict"],["addons/acm_extended/functions/fn_initBlastLungConfig.sqf",16,"Blast Lung Config"]],"ards-and-evacuation":[["addons/acm_extended/functions/fn_blastLungArdsCommit.sqf",14,"Blast Lung ARDS Commit"],["addons/acm_extended/functions/fn_blastLungTick.sqf",12,"Blast Lung"],["addons/acm_extended/functions/fn_ventOxygenation.sqf",4,"Vent Oxygenation"]]},"flight":{"flight-reference":[["addons/acm_extended/functions/fn_flightExposure.sqf",29,"Flight Exposure"],["addons/acm_extended/functions/fn_altitudeTick.sqf",50,"Altitude"],["addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf",22,"Altitude Oxygen Ceiling"]],"pre-flight-checks":[["addons/acm_extended/functions/fn_flightChill.sqf",36,"Flight Chill"],["addons/acm_extended/functions/fn_ptxAmbientChange.sqf",14,"PTX Ambient Change"],["addons/acm_extended/functions/fn_ventOxygenUse.sqf",7,"Vent Oxygen Use"]],"barometric-pressure-amp-pao2-at-altitude":[["addons/acm_extended/functions/fn_pressureAtAltitude.sqf",21,"Pressure At Altitude"],["addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf",22,"Altitude Oxygen Ceiling"],["addons/acm_extended/functions/fn_altitudeTick.sqf",50,"Altitude"]],"hemorrhage-and-flight":[["addons/acm_extended/functions/fn_altitudeTick.sqf",79,"Altitude"],["addons/acm_extended/functions/fn_altitudeTick.sqf",103,"Altitude"],["addons/core/overrides/fnc_updatePeripheralResistance.sqf",26,"Update Peripheral Resistance"]],"poiseuille":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",41,"Catheter sizes"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",63,"Bag height"]],"altitude-derivation-amp-sea-level-datum":[["addons/acm_extended/functions/fn_altitudeTrue.sqf",14,"Altitude True"],["addons/acm_extended/functions/fn_altitudeDatum.sqf",31,"Altitude Datum"]]},"menu":{"acme-functions":[["addons/core/CfgVehicles.hpp",206,"ACME Functions"],["addons/acm_extended/config.cpp",8470,"Medications"],["addons/core/overrides/fnc_compileMenuSelfAction.sqf",85,"Compile Menu Self Action"]],"examine":[["addons/acm_extended/functions/fn_menuExamineGroups.sqf",4,"Menu Examine Groups"],["addons/core/overrides/fnc_checkPulseLocal.sqf",7,"Check Pulse"],["addons/card/functions/fnc_setData.sqf",34,"TCCC card"],["addons/card/functions/fnc_receiveData.sqf",27,"TCCC card"]],"expand-treatments-in-place":[["addons/acm_extended/functions/fn_menuDropdownState.sqf",14,"Menu Dropdown State"],["addons/acm_extended/functions/fn_menuActionInfo.sqf",5,"Menu Action Info"]],"choose-colors-and-alignment":[["addons/acm_extended/functions/fn_menuLeftAlignTick.sqf",6,"Menu Left Align"],["addons/acm_extended/functions/fn_initMedicalMenuConfig.sqf",20,"Medical Menu Config"]],"gloves":[["addons/acme_gloves/functions/fn_examGlovesWear.sqf",3,"examGlovesWear \u00b7 L3"],["addons/acme_gloves/functions/fn_examGlovesOn.sqf",35,"examGlovesOn \u00b7 L35"]],"diagnostic-display":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",402,"Vitals"],["addons/acm_extended/functions/fn_debugDumpToClipboard.sqf",62,"Vitals report"]]},"accessibility":{"medical-menu-options":[["addons/acm_extended/functions/fn_initMedicalMenuConfig.sqf",20,"Medical Menu Config"],["addons/acm_extended/functions/fn_menuDropdownState.sqf",14,"Menu Dropdown State"]],"color-vision-modes":[["addons/acm_extended/functions/fn_a11yColor.sqf",6,"Color vision modes"]]},"settings":{"where-to-find-an-option":[["addons/acm_extended/functions/fn_applyHardcore.sqf",13,"Apply Hardcore"]],"hardcore-settings":[["addons/acm_extended/functions/fn_applyHardcore.sqf",13,"Apply Hardcore"],["addons/acm_extended/functions/fn_hardcorePushStart.sqf",3,"Hardcore Push Start"],["addons/acm_extended/functions/fn_hcVentTick.sqf",14,"HC Vent"]],"circulation-and-medication":[["addons/acm_extended/functions/fn_initResuscitationConfig.sqf",9,"Resuscitation Config"],["addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf",12,"Drug Physiology Config"]],"access-and-optional-systems":[["addons/acm_extended/functions/fn_initInfusionConfig.sqf",3,"Infusion Config"],["addons/acm_extended/functions/fn_initAirwayProcedureConfig.sqf",10,"Airway Procedure Config"]],"personal-display-and-testing":[["addons/acm_extended/functions/fn_initMedicalMenuConfig.sqf",20,"Medical Menu Config"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",402,"Vitals"]],"transport-options":[["addons/acme_sked_ace/functions/fn_bearerLimits.sqf",3,"Bearer Limits"],["addons/acm_extended/functions/fn_flightExposure.sqf",9,"Flight Exposure"]],"older-presets":[["addons/acm_extended/functions/fn_applyHardcore.sqf",13,"Apply Hardcore"]],"ACME_menuPoseEnabled":[["addons/acm_extended/XEH_preInit.sqf",35,"Crouch when opening the medical menu"]],"ACME_ptx_stableSec":[["addons/acm_extended/XEH_preInit.sqf",42,"Pneumothorax stability interval"]],"ACME_ptx_leakSettleSec":[["addons/acm_extended/XEH_preInit.sqf",45,"Pneumothorax leak settling time"]],"ACME_ptx_resolveSec":[["addons/acm_extended/XEH_preInit.sqf",48,"Pneumothorax residual air clearance"]],"ACME_vent_simpleMode":[["addons/acm_extended/XEH_preInit.sqf",51,"Simple Ventilator Mode"]],"ACME_hc_descriptors":[["addons/acm_extended/XEH_preInit.sqf",72,"[HARDCORE] Clinical Descriptors"]],"ACME_sys_junc":[["addons/acm_extended/XEH_preInit.sqf",87,"Junctional Wounds"]],"ACME_interventionAnimations":[["addons/acm_extended/XEH_preInit.sqf",88,"Intervention Animations"]],"ACME_sys_dp":[["addons/acm_extended/XEH_preInit.sqf",91,"Direct Pressure"]],"ACME_sys_chestSeal":[["addons/acm_extended/XEH_preInit.sqf",92,"Chest Seal Mini-game"]],"ACME_sys_hang":[["addons/acm_extended/XEH_preInit.sqf",93,"Hang Bag"]],"ACME_sys_tbi":[["addons/acm_extended/XEH_preInit.sqf",94,"TBI model"]],"ACME_hc_junc":[["addons/acm_extended/XEH_preInit.sqf",96,"[HARDCORE] Junctional Wounds"]],"ACME_hc_dp":[["addons/acm_extended/XEH_preInit.sqf",97,"[HARDCORE] Direct Pressure"]],"ACME_hc_chestSeal":[["addons/acm_extended/XEH_preInit.sqf",98,"[HARDCORE] Chest Seal Mini-game"]],"ACME_hc_hpmk":[["addons/acm_extended/XEH_preInit.sqf",99,"[HARDCORE] Rewarming"]],"ACME_hc_tbi":[["addons/acm_extended/XEH_preInit.sqf",100,"[HARDCORE] TBI"]],"ACME_hc_circ":[["addons/acm_extended/XEH_preInit.sqf",101,"[HARDCORE] Shock"]],"ACME_hc_medications":[["addons/acm_extended/XEH_preInit.sqf",102,"[HARDCORE] Medications"]],"ACME_hc_rhythm":[["addons/acm_extended/XEH_preInit.sqf",105,"[HARDCORE] Cardiac Rhythms"]],"ACME_hc_nrb":[["addons/acm_extended/XEH_preInit.sqf",108,"[HARDCORE] NRB Oxygen"]],"ACME_hc_blastLung":[["addons/acm_extended/XEH_preInit.sqf",111,"[HARDCORE] Blast Lung / ARDS"]],"ACME_hc_vent":[["addons/acm_extended/XEH_preInit.sqf",114,"[HARDCORE] Ventilation"]],"ACME_hc_burns":[["addons/acm_extended/XEH_preInit.sqf",118,"[HARDCORE] Major Burns"]],"ACME_hc_infection":[["addons/acm_extended/XEH_preInit.sqf",121,"[HARDCORE] Infection / Sepsis"]],"ACME_hc_ophthalmology":[["addons/acm_extended/XEH_preInit.sqf",124,"[HARDCORE] Ocular Trauma"]],"ACME_infusion_defaultDropSet":[["addons/acm_extended/XEH_preInit.sqf",130,"Default drop set"]],"ACME_infusion_maxDropsPerMinute":[["addons/acm_extended/XEH_preInit.sqf",136,"Max drip rate"]],"ACME_infusion_clampCurve":[["addons/acm_extended/XEH_preInit.sqf",142,"Clamp response curve"]],"ACME_iv_uiScaleV3":[["addons/acm_extended/XEH_preInit.sqf",153,"IV panel: panel size"]],"ACME_iv_bruiseMaxAlpha":[["addons/acm_extended/XEH_preInit.sqf",159,"IV panel: bruise maximum opacity"]],"ACME_iv_bruiseBoost14":[["addons/acm_extended/XEH_preInit.sqf",165,"IV panel: 14g bruise size"]],"ACME_iv_prepMarksToClean":[["addons/acm_extended/XEH_preInit.sqf",171,"IV panel: scrub coverage to prep"]],"ACME_iv_palpModel":[["addons/acm_extended/XEH_preInit.sqf",180,"IV panel: palpation feel"]],"ACME_iv_phenotypeForce":[["addons/acm_extended/XEH_preInit.sqf",186,"Venous phenotype"]],"ACME_iv_dotSize":[["addons/acm_extended/XEH_preInit.sqf",192,"IV panel: palpation dot size"]],"ACME_iv_prepDabAlpha":[["addons/acm_extended/XEH_preInit.sqf",198,"Alcohol redness opacity"]],"ACME_iv_prepDabSize":[["addons/acm_extended/XEH_preInit.sqf",204,"Alcohol pad footprint"]],"ACME_iv_prepHoldSec":[["addons/acm_extended/XEH_preInit.sqf",210,"IV panel: antiseptic hold time"]],"ACME_iv_prepFadeSec":[["addons/acm_extended/XEH_preInit.sqf",216,"IV panel: antiseptic fade time"]],"ACME_iv_fossaSpread":[["addons/acm_extended/XEH_preInit.sqf",222,"IV panel: fossa vein spread"]],"ACME_infusion_clampScrollStep":[["addons/acm_extended/XEH_preInit.sqf",230,"Scroll step"]],"ACME_infusion_clampScrollInvert":[["addons/acm_extended/XEH_preInit.sqf",236,"Invert scroll direction"]],"ACME_infusion_clampSfxEnabled":[["addons/acm_extended/XEH_preInit.sqf",242,"Clamp sounds"]],"ACME_autoBP_interval":[["addons/acm_extended/XEH_preInit.sqf",250,"Auto BP interval"]],"ACME_tbi_applyVitals":[["addons/acm_extended/XEH_preInit.sqf",258,"TBI affects vitals"]],"ACME_tbi_cppTarget":[["addons/acm_extended/XEH_preInit.sqf",264,"CPP target floor"]],"ACME_tbi_volumeAdequateFloor":[["addons/acm_extended/XEH_preInit.sqf",270,"Volume-adequate floor"]],"ACME_tbi_volumeEmptyFloor":[["addons/acm_extended/XEH_preInit.sqf",276,"Volume-empty floor"]],"ACME_tbi_cushingICP":[["addons/acm_extended/XEH_preInit.sqf",282,"Cushing ICP"]],"ACME_tbi_herniationICP":[["addons/acm_extended/XEH_preInit.sqf",288,"Herniation ICP"]],"ACME_tbi_herniationStageSeconds":[["addons/acm_extended/XEH_preInit.sqf",294,"Herniation stage length"]],"ACME_tbi_pressorMAPcap":[["addons/acm_extended/XEH_preInit.sqf",300,"Pressor MAP cap"]],"ACME_tbi_pressorMAPperMcgMin":[["addons/acm_extended/XEH_preInit.sqf",306,"Pressor response"]],"ACME_tbi_sodiumCeiling":[["addons/acm_extended/XEH_preInit.sqf",312,"Sodium ceiling"]],"ACME_tbi_progressThreshold":[["addons/acm_extended/XEH_preInit.sqf",318,"TBI progression threshold"]],"ACME_circ_shockFloorMAP":[["addons/acm_extended/XEH_preInit.sqf",326,"Peri-arrest shock floor MAP"]],"ACME_circ_pushDoseMAPperMcg":[["addons/acm_extended/XEH_preInit.sqf",332,"Push-dose response"]],"ACME_circ_ichMAPThreshold":[["addons/acm_extended/XEH_preInit.sqf",338,"ICH overshoot MAP"]],"ACME_iv18gFlowFactor":[["addons/acm_extended/XEH_preInit.sqf",344,"18G flow"]],"ACME_iv20gFlowFactor":[["addons/acm_extended/XEH_preInit.sqf",350,"20G flow"]],"ACME_debug_enabled":[["addons/acm_extended/XEH_preInit.sqf",358,"Debug menu"]],"ACME_sys_obtunded":[["addons/acm_extended/XEH_preInit.sqf",385,"1. Obtundation [BETA]"]],"ACME_obtunded_autoEnable":[["addons/acm_extended/XEH_preInit.sqf",391,"2. Automatic entry from vitals"]],"ACME_confused_autoEnable":[["addons/acm_extended/XEH_preInit.sqf",397,"2a. Confusion from vitals"]],"ACME_conscBabel":[["addons/acm_extended/XEH_preInit.sqf",403,"2b. Garbled speech"]],"ACME_obtunded_dwellEnter":[["addons/acm_extended/XEH_preInit.sqf",409,"3. Entry: seconds below threshold"]],"ACME_obtunded_hardSpO2":[["addons/acm_extended/XEH_preInit.sqf",415,"4. Entry: immediate SpO2"]],"ACME_obtunded_hardMAP":[["addons/acm_extended/XEH_preInit.sqf",421,"5. Entry: immediate MAP"]],"ACME_obtunded_refractory":[["addons/acm_extended/XEH_preInit.sqf",427,"6. Entry: grace after recovery"]],"ACME_obtunded_dwellReEnter":[["addons/acm_extended/XEH_preInit.sqf",433,"7. Entry: seconds to re-enter"]],"ACME_ko_systemEnable":[["addons/acm_extended/XEH_preInit.sqf",439,"8. Black-screen cap"]],"ACME_ko_mercySeconds":[["addons/acm_extended/XEH_preInit.sqf",445,"9. Longest black screen"]],"ACME_ko_mercyHoldSeconds":[["addons/acm_extended/XEH_preInit.sqf",451,"10. Mercy hold"]],"ACME_ko_wakeFloorSpO2":[["addons/acm_extended/XEH_preInit.sqf",457,"11. Wake-floor SpO2"]],"ACME_seizure_animEnabled":[["addons/acm_extended/XEH_preInit.sqf",470,"Seizure body motion"]],"ACME_sys_vesicant":[["addons/acm_extended/XEH_preInit.sqf",478,"Extravasation / vesicant injury"]],"ACME_sys_blastLung":[["addons/acm_extended/XEH_preInit.sqf",481,"[BETA] Blast lung / ARDS"]],"ACME_sys_blastOverpressure":[["addons/acm_extended/XEH_preInit.sqf",484,"[BETA] Blast overpressure"]],"ACME_sys_hypothermia":[["addons/acm_extended/XEH_preInit.sqf",487,"Hypothermia model"]],"ACME_sys_bloodChain":[["addons/acm_extended/XEH_preInit.sqf",490,"Blood cold chain"]],"ACME_sys_permHypo":[["addons/acm_extended/XEH_preInit.sqf",493,"Permissive hypotension"]],"ACME_sys_flight":[["addons/acm_extended/XEH_preInit.sqf",496,"Flight physiology"]],"ACME_hc_vesicant":[["addons/acm_extended/XEH_preInit.sqf",504,"[HARDCORE] Extravasation"]],"ACME_hc_hypothermia":[["addons/acm_extended/XEH_preInit.sqf",507,"[HARDCORE] Hypothermia"]],"ACME_hc_flight":[["addons/acm_extended/XEH_preInit.sqf",510,"[HARDCORE] Flight Physiology"]],"ACME_hang_useRope":[["addons/acm_extended/XEH_preInit.sqf",515,"IV line: draw the line"]],"ACME_perf_tubePhysics":[["addons/acm_extended/XEH_preInit.sqf",523,"Tubing physics"]],"ACME_perf_tubeBudgetMs":[["addons/acm_extended/XEH_preInit.sqf",530,"Tubing script budget per frame"]],"ACME_allowThoracostomy":[["addons/acm_extended/XEH_preInit.sqf",543,"Allow New Thoracostomies"]],"ACME_allowChestTubes":[["addons/acm_extended/XEH_preInit.sqf",545,"Allow Chest Tubes"]],"ACME_thora_allowSurgicalKit":[["addons/acm_extended/XEH_preInit.sqf",547,"Allow Surgical Kit use for Thoracostomy"]],"ACME_allowNCD":[["addons/acm_extended/XEH_preInit.sqf",549,"Allow Needle Decompression"]],"ACME_allowIntubation":[["addons/acm_extended/XEH_preInit.sqf",551,"Allow Endotracheal Intubation"]],"ACME_allowVentilator":[["addons/acm_extended/XEH_preInit.sqf",553,"Allow Ventilator Connections"]],"ACME_allowPushDoseAction":[["addons/acm_extended/XEH_preInit.sqf",555,"Allow Push-Dose Epinephrine Action"]],"ACME_allowHTSBolus":[["addons/acm_extended/XEH_preInit.sqf",557,"Allow Osmotherapy Bolus Actions"]],"ACME_skillChestTube":[["addons/acm_extended/XEH_preInit.sqf",559,"Chest Tubes: Required Training"]],"ACME_skillThoracostomySeal":[["addons/acm_extended/XEH_preInit.sqf",561,"Seal Thoracostomy: Required Training"]],"ACME_skillIntubation":[["addons/acm_extended/XEH_preInit.sqf",563,"Endotracheal Intubation: Required Training"]],"ACME_skillVentilator":[["addons/acm_extended/XEH_preInit.sqf",565,"Ventilator: Required Training"]],"ACME_skillMedicationPreparation":[["addons/acm_extended/XEH_preInit.sqf",567,"Patient Narc Box: Required Training"]],"ACME_skillMedicationBolus":[["addons/acm_extended/XEH_preInit.sqf",569,"Dedicated Bolus Actions: Required Training"]],"ACME_bloodSpoilEnabled":[["addons/acm_extended/XEH_settings.hpp",26,"Blood spoilage"]],"ACME_flushReqEnabled":[["addons/acm_extended/XEH_settings.hpp",37,"Require saline flush after push"]],"ACME_coldBloodHypothermia":[["addons/acm_extended/XEH_settings.hpp",50,"Cold blood causes hypothermia"]],"ACME_cooler_tempDropPerLiter":[["addons/acm_extended/XEH_settings.hpp",60,"Cold blood cooling"]],"ACME_hang_removeWeapon":[["addons/acm_extended/XEH_settings.hpp",75,"Stow weapons off-body while holding bag"]],"ACME_a11y_colorblindMode":[["addons/acm_extended/XEH_settings.hpp",87,"Colorblind mode"]],"ACME_bvmWatch":[["addons/acm_extended/XEH_settings.hpp",115,"Watch during CPR and bagging"]],"ACME_a11y_bvmVentCircle":[["addons/acm_extended/XEH_settings.hpp",127,"BVM ventilation visual cue"]],"ACME_a11y_bvmVentInflateSec":[["addons/acm_extended/XEH_settings.hpp",138,"BVM cue: inflate time"]],"ACME_a11y_menuLeftAlign":[["addons/acm_extended/XEH_settings.hpp",150,"Left-align medical menu"]],"ACME_menuNestEnabled":[["addons/acm_extended/XEH_settings.hpp",168,"Group medical menu into dropdowns"]],"ACME_vent_batteryEnabled":[["addons/acm_extended/XEH_settings.hpp",190,"Ventilator battery drains"]],"ACME_menuColorHeaders":[["addons/acm_extended/XEH_settings.hpp",201,"Use separate colors for medical menu sections"]],"ACME_a11y_colorblindStrength":[["addons/acm_extended/XEH_settings.hpp",212,"Colorblind correction strength"]],"ACME_junctionalBleedMult":[["addons/acm_extended/XEH_settings.hpp",227,"Junctional bleed rate"]],"ACME_junctionalFreqMult":[["addons/acm_extended/XEH_settings.hpp",249,"Junctional appearance frequency"]],"ACME_bloodTypeLock":[["addons/acm_extended/XEH_settings.hpp",272,"Lock blood type"]],"ACME_bf_defOPos":[["addons/acm_extended/XEH_settings.hpp",290,"Blood fridge: default O+ units"]],"ACME_bf_defONeg":[["addons/acm_extended/XEH_settings.hpp",298,"Blood fridge: default O- units"]],"ACME_bf_defOther":[["addons/acm_extended/XEH_settings.hpp",306,"Blood fridge: default units"]],"ACME_bf_regenHours":[["addons/acm_extended/XEH_settings.hpp",319,"Blood fridge: regen interval"]],"ACME_bf_regenMinutes":[["addons/acm_extended/XEH_settings.hpp",327,"Blood fridge: regen interval"]],"ACME_ket_induceThreshold":[["addons/acm_extended/XEH_settings.hpp",339,"Ketamine: induction threshold"]],"ACME_ket_maintainThreshold":[["addons/acm_extended/XEH_settings.hpp",347,"Ketamine: maintenance threshold"]],"ACME_roc_blockThreshold":[["addons/acm_extended/XEH_settings.hpp",360,"Rocuronium: paralysis threshold"]],"ACME_roc_onsetSeconds":[["addons/acm_extended/XEH_settings.hpp",368,"Rocuronium: onset"]],"ACME_vent_scrollCooldown":[["addons/acm_extended/XEH_settings.hpp",382,"Ventilator: scroll rate cap"]],"ACME_motion_enable":[["addons/acm_extended/XEH_settings.hpp",396,"Enable cabin motion"]],"ACME_motion_maxSpeed":[["addons/acm_extended/XEH_settings.hpp",405,"Full-shake airspeed"]],"ACME_motion_vibAmplitude":[["addons/acm_extended/XEH_settings.hpp",414,"Vibration strength"]],"ACME_motion_vibTau":[["addons/acm_extended/XEH_settings.hpp",423,"Vibration ramp"]],"ACME_motion_taperSpeed":[["addons/acm_extended/XEH_settings.hpp",432,"Taper below"]],"ACME_motion_rotorIdle":[["addons/acm_extended/XEH_settings.hpp",441,"Rotors-idling hum"]],"ACME_motion_manAmplitude":[["addons/acm_extended/XEH_settings.hpp",450,"Bank strength"]],"ACME_motion_manTau":[["addons/acm_extended/XEH_settings.hpp",459,"Bank ramp"]],"ACME_motion_envMin":[["addons/acm_extended/XEH_settings.hpp",468,"Lull floor"]],"ACME_motion_envRateA":[["addons/acm_extended/XEH_settings.hpp",477,"Swell rate A"]],"ACME_motion_envRateB":[["addons/acm_extended/XEH_settings.hpp",486,"Swell rate B"]],"ACME_motion_bumpAmp":[["addons/acm_extended/XEH_settings.hpp",495,"Bump strength"]],"ACME_motion_bumpDur":[["addons/acm_extended/XEH_settings.hpp",504,"Bump duration"]],"ACME_motion_burstMax":[["addons/acm_extended/XEH_settings.hpp",513,"Max bumps per burst"]],"ACME_motion_burstGapMin":[["addons/acm_extended/XEH_settings.hpp",522,"Gap within a burst, min"]],"ACME_motion_burstGapMax":[["addons/acm_extended/XEH_settings.hpp",531,"Gap within a burst, max"]],"ACME_motion_bumpCooldownMin":[["addons/acm_extended/XEH_settings.hpp",540,"Cooldown after a burst, min"]],"ACME_motion_bumpCooldownMax":[["addons/acm_extended/XEH_settings.hpp",549,"Cooldown after a burst, max"]],"ACME_motion_interpolate":[["addons/acm_extended/XEH_settings.hpp",559,"Smooth vehicle shake"]],"ACME_motion_interpolationTime":[["addons/acm_extended/XEH_settings.hpp",565,"Vehicle shake smoothing"]],"ACME_minigameNV_focusBlur":[["addons/acm_extended/XEH_settings.hpp",571,"NV scene focus blur"]],"ACME_darkness_enable":[["addons/acm_extended/XEH_settings.hpp",582,"Enable minigame darkness"]],"ACME_darkness_maxAlpha":[["addons/acm_extended/XEH_settings.hpp",591,"Darkness intensity"]],"ACME_darkness_cabinRelief":[["addons/acm_extended/XEH_settings.hpp",600,"Closed-cabin relief"]],"ACME_darkness_beamScale":[["addons/acm_extended/XEH_settings.hpp",609,"Torch beam width"]],"ACME_darkness_boost":[["addons/acm_extended/XEH_settings.hpp",618,"Darkness boost"]],"ACME_clinicalTimeBasis":[["addons/acm_extended/XEH_settings.hpp",627,"Drug and blood clock"]],"ACME_medicationTimeScale":[["addons/acm_extended/XEH_settings.hpp",630,"Medication half-life multiplier"]],"ACME_bloodRealTime":[["addons/acm_extended/XEH_settings.hpp",633,"Real-time blood storage"]],"ACME_persistentCooler1Hours":[["addons/acm_extended/XEH_settings.hpp",641,"1U cooler cooling hours"]],"ACME_persistentCooler2Hours":[["addons/acm_extended/XEH_settings.hpp",643,"2U cooler cooling hours"]],"ACME_persistentCooler4Hours":[["addons/acm_extended/XEH_settings.hpp",645,"4U cooler cooling hours"]],"ACME_bloodStoredWarmHours":[["addons/acm_extended/XEH_settings.hpp",647,"Stored whole blood out of controlled storage"]],"ACME_bloodFreshHours":[["addons/acm_extended/XEH_settings.hpp",649,"Fresh whole blood from collection"]],"ACME_bloodSpikedHours":[["addons/acm_extended/XEH_settings.hpp",651,"Spiked whole blood use window"]],"ACME_bloodFridgeDays":[["addons/acm_extended/XEH_settings.hpp",653,"Refrigerated CPD whole blood stock"]],"ACME_perf_aiLod":[["addons/acm_extended/XEH_settings.hpp",660,"Slower updates for far AI casualties"]],"ACME_perf_hotRadius":[["addons/acm_extended/XEH_settings.hpp",669,"Full-rate radius around players"]],"ACME_perf_sliceBudgetMs":[["addons/acm_extended/XEH_settings.hpp",678,"Clinical script budget per frame"]],"ACME_ui_helpText":[["addons/acm_extended/XEH_settings.hpp",689,"Show step hints in procedure windows"]],"ACME_pose_lookCam":[["addons/acm_extended/XEH_settings.hpp",698,"Mouse look during CPR"]],"ACME_pose_freeLook":[["addons/acm_extended/XEH_settings.hpp",707,"Medics stay free during CPR and bagging"]],"ACME_bvm_walkBeside":[["addons/acm_extended/XEH_settings.hpp",716,"Bag beside a moving litter"]],"ACME_downedNoPush":[["addons/acm_extended/XEH_settings.hpp",725,"Downed casualties can't be pushed"]],"ACME_equipmentCableVisuals":[["addons/acme_equipment/functions/fn_equipmentPreInit.sqf",1,"Show equipment cables"]],"ACME_examGloves_enabled":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",6,"Nitrile gloves"]],"ACME_examGloves_color":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",17,"Glove color"]],"ACME_examGloves_hideOwn":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",39,"Take off uniform gloves"]],"ACME_examGloves_overGloved":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",50,"Nitrile gloves over built-in gloves"]],"ACME_examGloves_gestures":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",61,"Glove gestures"]],"ACME_examGloves_tearActions":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",72,"Treatments until gloves tear"]],"ACME_examGloves_linger":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",83,"Keep gloves on"]],"ACME_examGloves_freshPerPatient":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",94,"New pair for each casualty"]],"ACME_examGloves_bloodRate":[["addons/acme_gloves/functions/fn_examGlovesPreInit.sqf",105,"Blood on gloves"]],"acme_sked_bearersRequired":[["addons/acme_sked_ace/XEH_preInit.sqf",3,"Rescuers to lift"]],"acme_sked_allowConscious":[["addons/acme_sked_ace/XEH_preInit.sqf",8,"Strap in conscious casualties"]],"acme_sked_strip":[["addons/acme_sked_ace/XEH_preInit.sqf",13,"Undress casualties on a litter"]],"acme_drag_maxMass":[["addons/acme_sked_ace/XEH_preInit.sqf",18,"Drag: heaviest thing"]],"acme_drag_onto":[["addons/acme_sked_ace/XEH_preInit.sqf",23,"Drag: onto a litter loads the casualty"]],"acme_slide":[["addons/acme_sked_ace/XEH_preInit.sqf",28,"Casualties slide on steep slopes"]],"acme_slide_angle":[["addons/acme_sked_ace/XEH_preInit.sqf",33,"Slide: from this slope"]],"acme_drag_jog":[["addons/acme_sked_ace/XEH_preInit.sqf",38,"Transport: faster pace with the sprint key"]],"acme_drag_jogPace":[["addons/acme_sked_ace/XEH_preInit.sqf",43,"Transport: faster pace"]],"acme_drag_jogDuty":[["addons/acme_sked_ace/XEH_preInit.sqf",48,"Drag: jog effort"]],"acme_drag_strapRope":[["addons/acme_sked_ace/XEH_preInit.sqf",53,"Drag: lift SKED tow handle"]],"acme_drag_dust":[["addons/acme_sked_ace/XEH_preInit.sqf",58,"Drag: dust"]],"acme_drag_sound":[["addons/acme_sked_ace/XEH_preInit.sqf",63,"Drag: sound"]],"acme_drag_limp":[["addons/acme_sked_ace/XEH_preInit.sqf",68,"Drag: limp casualty"]],"acme_sked_patientAnim":[["addons/acme_sked_ace/XEH_preInit.sqf",73,"Casualty pose"]],"acme_sked_liftHeight":[["addons/acme_sked_ace/XEH_preInit.sqf",78,"Carry height"]],"acme_sked_hpmkSqueeze":[["addons/acme_sked_ace/XEH_preInit.sqf",83,"Squeeze the HPMK-I shell"]],"acme_sked_vehicleLitterClasses":[["addons/acme_sked_ace/XEH_preInit.sqf",89,"Vehicles that take litters on the floor"]],"acme_sked_debug":[["addons/acme_sked_ace/XEH_preInit.sqf",103,"Medical transport diagnostics"]],"ACM_airway_enable":[["addons/airway/XEH_preInit.sqf",13,"Enable Airway"]],"ACM_airway_airwayCollapseChance":[["addons/airway/XEH_preInit.sqf",22,"Airway Collapse Chance Multiplier"]],"ACM_airway_airwayObstructionBloodChance":[["addons/airway/XEH_preInit.sqf",31,"Airway Obstruction"]],"ACM_airway_airwayObstructionVomitChance":[["addons/airway/XEH_preInit.sqf",40,"Airway Obstruction"]],"ACM_airway_allowSuctionBag":[["addons/airway/XEH_preInit.sqf",51,"Allow Suction Bag"]],"ACM_airway_allowACCUVAC":[["addons/airway/XEH_preInit.sqf",60,"Allow ACCUVAC"]],"ACM_airway_allowSurgicalAirway":[["addons/airway/XEH_preInit.sqf",71,"Allow Surgical Airway"]],"ACM_airway_treatmentTimeOPA":[["addons/airway/XEH_preInit.sqf",82,"OPA Time"]],"ACM_airway_treatmentTimeNPA":[["addons/airway/XEH_preInit.sqf",91,"NPA Time"]],"ACM_airway_treatmentTimeSGA":[["addons/airway/XEH_preInit.sqf",100,"i-gel Time"]],"ACM_airway_allowOPA":[["addons/airway/XEH_preInit.sqf",109,"Allow OPA"]],"ACM_airway_allowNPA":[["addons/airway/XEH_preInit.sqf",118,"Allow NPA"]],"ACM_airway_allowSGA":[["addons/airway/XEH_preInit.sqf",127,"Allow i-gel"]],"ACM_breathing_altitudeAffectOxygen":[["addons/breathing/XEH_preInit.sqf",12,"Altitude Affect Oxygen"]],"ACM_breathing_showCyanosisSeverity":[["addons/breathing/XEH_preInit.sqf",22,"Show Cyanosis Severity"]],"ACM_breathing_pneumothoraxEnabled":[["addons/breathing/XEH_preInit.sqf",33,"Pneumothorax Enabled"]],"ACM_breathing_chestInjuryChance":[["addons/breathing/XEH_preInit.sqf",42,"Chest Injury Severity Multiplier"]],"ACM_breathing_hemothoraxChance":[["addons/breathing/XEH_preInit.sqf",51,"Hemothorax Chance"]],"ACM_breathing_Hardcore_HemothoraxBleeding":[["addons/breathing/XEH_preInit.sqf",60,"[HARDCORE] Hemothorax Bleeding"]],"ACM_breathing_allowInspectChest":[["addons/breathing/XEH_preInit.sqf",71,"Allow Inspect Chest"]],"ACM_breathing_treatmentTimeInspectChest":[["addons/breathing/XEH_preInit.sqf",80,"Inspect Chest Time"]],"ACM_breathing_allowNCD":[["addons/breathing/XEH_preInit.sqf",91,"Needle Decompression: Required Training"]],"ACM_breathing_allowThoracostomy":[["addons/breathing/XEH_preInit.sqf",100,"Thoracostomy: Required Training"]],"ACM_breathing_locationThoracostomy":[["addons/breathing/XEH_preInit.sqf",109,"Locations Thoracostomy"]],"ACM_burns_burnsEnabled":[["addons/burns/XEH_preInit.sqf",11,"Enable Burn System"]],"ACM_burns_sourcesEnabled":[["addons/burns/XEH_preInit.sqf",20,"Enable Burn Sources"]],"ACM_burns_igniteChanceMul":[["addons/burns/XEH_preInit.sqf",29,"Explosion Burn Chance Multiplier"]],"ACM_burns_burn3PainlessChance":[["addons/burns/XEH_preInit.sqf",38,"3rd-Degree Painless Chance"]],"ACM_burns_headBurnAirwayChance":[["addons/burns/XEH_preInit.sqf",47,"Head Burn Airway Injury Chance"]],"ACM_burns_fieldRecoveryMinutes":[["addons/burns/XEH_preInit.sqf",56,"Systemic burn recovery time"]],"ACM_burns_hardcoreEvacBurden":[["addons/burns/XEH_preInit.sqf",64,"[HARDCORE] Major burn threshold"]],"ACM_cbrn_enable":[["addons/cbrn/XEH_preInit.sqf",13,"Enable CBRN"]],"ACM_cbrn_customPPEList_gasmask":[["addons/cbrn/XEH_preInit.sqf",26,"Gas Mask List"]],"ACM_cbrn_customPPEList_suit":[["addons/cbrn/XEH_preInit.sqf",37,"CBRN Suit List"]],"ACM_cbrn_customVehicleList_CBRN":[["addons/cbrn/XEH_preInit.sqf",50,"CBRN Protected Vehicle List"]],"ACM_cbrn_customVehicleList_sealed":[["addons/cbrn/XEH_preInit.sqf",61,"Sealed Vehicle List"]],"ACM_cbrn_allowATNAAutoinjector":[["addons/cbrn/XEH_preInit.sqf",74,"Allow ATNA Autoinjector"]],"ACM_cbrn_allowMidazolamAutoinjector":[["addons/cbrn/XEH_preInit.sqf",83,"Allow Midazolam Autoinjector"]],"ACM_cbrn_chemicalAffectAI":[["addons/cbrn/XEH_preInit.sqf",94,"Chemical Agents Affect AI"]],"ACM_cbrn_chemicalAffectAISkill":[["addons/cbrn/XEH_preInit.sqf",105,"Chemical Agents Affect AI Skill"]],"ACM_cbrn_CSCauseBlindness":[["addons/cbrn/XEH_preInit.sqf",118,"CS Exposure Cause Blindness"]],"ACM_cbrn_chlorineCauseBlindness":[["addons/cbrn/XEH_preInit.sqf",131,"Chlorine Exposure Cause Blindness"]],"ACM_cbrn_sarinIsColorless":[["addons/cbrn/XEH_preInit.sqf",144,"Colorless Sarin Gas"]],"ACM_cbrn_lewisiteCauseBlindness":[["addons/cbrn/XEH_preInit.sqf",157,"Lewisite Exposure Cause Blindness"]],"ACM_cbrn_lewisiteIsColorless":[["addons/cbrn/XEH_preInit.sqf",168,"Colorless Lewisite"]],"ACM_circulation_cardiacArrestBleedRate":[["addons/circulation/XEH_preInit.sqf",13,"Cardiac Arrest Bleed Rate"]],"ACM_circulation_coagulationClotting":[["addons/circulation/XEH_preInit.sqf",24,"Enable Clotting"]],"ACM_circulation_coagulationClottingAffectAI":[["addons/circulation/XEH_preInit.sqf",33,"Clotting for AI"]],"ACM_circulation_bloodLossArrestChance":[["addons/circulation/XEH_preInit.sqf",44,"Blood Loss Cardiac Arrest Chance"]],"ACM_circulation_bloodLossArrestThreshold":[["addons/circulation/XEH_preInit.sqf",53,"Blood Loss Cardiac Arrest Threshold"]],"ACM_circulation_cardiacArrestChance":[["addons/circulation/XEH_preInit.sqf",62,"Critical Damage Cardiac Arrest Chance"]],"ACM_circulation_cardiacArrestDeteriorationRate":[["addons/circulation/XEH_preInit.sqf",71,"Rhythm Deterioration Multiplier"]],"ACM_circulation_Hardcore_PostCardiacArrest":[["addons/circulation/XEH_preInit.sqf",80,"[HARDCORE] Post Cardiac Arrest Complications"]],"ACM_circulation_allowAED":[["addons/circulation/XEH_preInit.sqf",91,"Allow AED"]],"ACM_circulation_AEDDistanceLimit":[["addons/circulation/XEH_preInit.sqf",100,"AED Distance Limit"]],"ACM_circulation_CPREffectiveness":[["addons/circulation/XEH_preInit.sqf",111,"CPR Effectiveness Multiplier"]],"ACM_circulation_cprFatigueEnabled":[["addons/circulation/XEH_preInit.sqf",120,"CPR fatigue"]],"ACM_circulation_cprDrainStamina":[["addons/circulation/XEH_preInit.sqf",129,"Drain stamina during CPR"]],"ACM_circulation_cprStaminaRate":[["addons/circulation/XEH_preInit.sqf",138,"CPR stamina drain per minute"]],"ACM_circulation_cprEnduranceSeconds":[["addons/circulation/XEH_preInit.sqf",147,"CPR endurance"]],"ACM_circulation_cprRecoverySeconds":[["addons/circulation/XEH_preInit.sqf",156,"CPR recovery"]],"ACM_circulation_cprFatigueFloor":[["addons/circulation/XEH_preInit.sqf",165,"CPR effectiveness at exhaustion"]],"ACM_circulation_cprRoleLimits":[["addons/circulation/XEH_preInit.sqf",174,"Limit CPR by medical qualification"]],"ACM_circulation_cprQualityMultiplier":[["addons/circulation/XEH_preInit.sqf",183,"CPR quality multiplier"]],"ACM_circulation_cprQualityFloor":[["addons/circulation/XEH_preInit.sqf",192,"Minimum CPR quality"]],"ACM_circulation_IVComplications":[["addons/circulation/XEH_preInit.sqf",203,"Enable IV Complications"]],"ACM_circulation_IVComplicationsDeteriorate":[["addons/circulation/XEH_preInit.sqf",212,"Enable IV Complication Deterioration"]],"ACM_circulation_allowIV":[["addons/circulation/XEH_preInit.sqf",221,"Allow IV"]],"ACM_circulation_allowIO":[["addons/circulation/XEH_preInit.sqf",230,"Allow IO"]],"ACM_circulation_treatmentTimeIV_16":[["addons/circulation/XEH_preInit.sqf",239,"16g IV Time"]],"ACM_circulation_treatmentTimeIV_14":[["addons/circulation/XEH_preInit.sqf",248,"14g IV Time"]],"ACM_circulation_treatmentTimeIO_FAST1":[["addons/circulation/XEH_preInit.sqf",257,"FAST1 IO Time"]],"ACM_circulation_selfIV":[["addons/circulation/XEH_preInit.sqf",266,"Allow Self IV"]],"ACM_circulation_selfIO":[["addons/circulation/XEH_preInit.sqf",275,"Allow Self IO"]],"ACM_circulation_reusableSyringe":[["addons/circulation/XEH_preInit.sqf",286,"Reusable Syringes"]],"ACM_circulation_allowSyringe":[["addons/circulation/XEH_preInit.sqf",295,"Allow Syringe"]],"ACM_circulation_allowAmmoniaInhalant":[["addons/circulation/XEH_preInit.sqf",304,"Allow Ammonia Inhalant"]],"ACM_circulation_allowFentanylLozenge":[["addons/circulation/XEH_preInit.sqf",313,"Allow Fentanyl Lozenge"]],"ACM_circulation_customBloodTypeList_enable":[["addons/circulation/XEH_preInit.sqf",339,"Use Custom List"]],"ACM_core_Dogtag_ShowWeight":[["addons/core/XEH_preInit.sqf",15,"Dogtag list weight"]],"ACM_core_ignoreIncompatibleAddonWarning":[["addons/core/XEH_preInit.sqf",26,"Ignore Incompatible Addon Warning"]],"ACM_core_MedicAI_AllowIntermediateTreatment":[["addons/core/XEH_preInit.sqf",35,"Medic AI Allow Intermediate Treatment"]],"ACM_core_treatmentTimeTakeOffTourniquet":[["addons/core/XEH_preInit.sqf",46,"Take Off Tourniquet Time"]],"ACM_core_allowWrap":[["addons/core/XEH_preInit.sqf",64,"Allow Wrapping"]],"ACM_core_treatmentTimeWrappedStitch":[["addons/core/XEH_preInit.sqf",73,"Wrapped Stitch Time"]],"ACM_core_treatmentTimeSutureStitch":[["addons/core/XEH_preInit.sqf",82,"Suture Stitch Time Multiplier"]],"ACM_damage_enable":[["addons/damage/XEH_preInit.sqf",13,"Enable Damage Addon"]],"ACM_damage_headTraumaDeathThreshold":[["addons/damage/XEH_preInit.sqf",22,"Head Trauma Death Threshold"]],"ACM_damage_bodyTraumaDeathThreshold":[["addons/damage/XEH_preInit.sqf",31,"Torso Trauma Death Threshold"]],"ACM_damage_headTraumaCardiacArrestThreshold":[["addons/damage/XEH_preInit.sqf",40,"Head Trauma Cardiac Arrest Threshold"]],"ACM_damage_bodyTraumaCardiacArrestThreshold":[["addons/damage/XEH_preInit.sqf",49,"Torso Trauma Cardiac Arrest Threshold"]],"ACM_damage_internalBleedingChanceMultiplier":[["addons/damage/XEH_preInit.sqf",58,"Internal Bleeding Chance Multiplier"]],"ACM_damage_headTraumaDeathThresholdAI":[["addons/damage/XEH_preInit.sqf",76,"AI Head Trauma Death Threshold"]],"ACM_damage_bodyTraumaDeathThresholdAI":[["addons/damage/XEH_preInit.sqf",85,"AI Torso Trauma Death Threshold"]],"ACM_damage_headTraumaCardiacArrestThresholdAI":[["addons/damage/XEH_preInit.sqf",94,"AI Head Trauma Cardiac Arrest Threshold"]],"ACM_damage_bodyTraumaCardiacArrestThresholdAI":[["addons/damage/XEH_preInit.sqf",103,"AI Torso Trauma Cardiac Arrest Threshold"]],"ACM_damage_AIStayDownChance":[["addons/damage/XEH_preInit.sqf",112,"AI Stay Down Chance"]],"ACM_disability_tourniquetImpactLimbs":[["addons/disability/XEH_preInit.sqf",11,"Tourniquet Impact Limbs"]],"ACM_disability_enableFractureSeverity":[["addons/disability/XEH_preInit.sqf",20,"Enable Fracture Severity"]],"ACM_disability_allowInspectForFracture":[["addons/disability/XEH_preInit.sqf",29,"Allow Inspecting For Fracture"]],"ACM_disability_allowFractureRealignment":[["addons/disability/XEH_preInit.sqf",38,"Allow Performing Fracture Realignment"]],"ACM_disability_Hardcore_ComplexFracture":[["addons/disability/XEH_preInit.sqf",47,"[HARDCORE] Complex Fractures"]],"ACM_disability_treatmentTimeSAMSplint":[["addons/disability/XEH_preInit.sqf",56,"SAM Splint Time"]],"ACM_disability_treatmentTimeWrapSplint":[["addons/disability/XEH_preInit.sqf",65,"Wrap Splint Time"]],"ACM_disability_splintFallOffTime":[["addons/disability/XEH_preInit.sqf",74,"Splint minimum fall off time"]],"ACM_evacuation_enable":[["addons/evacuation/XEH_preInit.sqf",10,"Enable Evacuation Addon"]],"ACM_evacuation_clearCasualtyLoadout":[["addons/evacuation/XEH_preInit.sqf",21,"Clear Casualty Loadout"]],"ACM_evacuation_requireAntibiotics":[["addons/evacuation/XEH_preInit.sqf",30,"Require Antibiotics"]],"ACM_evacuation_ticketCountRespawn":[["addons/evacuation/XEH_preInit.sqf",39,"Respawn Ticket Count"]],"ACM_evacuation_ticketCountCasualty":[["addons/evacuation/XEH_preInit.sqf",50,"Casualty Ticket Count"]],"ACM_evacuation_convertedCasualtyDeathPenalty":[["addons/evacuation/XEH_preInit.sqf",61,"Converted Casualty Death Ticket Penalty"]],"ACM_evacuation_allowConvert":[["addons/evacuation/XEH_preInit.sqf",70,"Allow Converting Casualties"]],"ACM_evacuation_locationConvert":[["addons/evacuation/XEH_preInit.sqf",79,"Converting Casualty Location"]],"ACM_gui_showInactiveStatuses":[["addons/gui/XEH_preInit.sqf",12,"Show inactive vitals statuses"]],"ACM_gui_showExactPainAmount":[["addons/gui/XEH_preInit.sqf",22,"Show Pain Amount"]],"ACM_gui_showFracture":[["addons/gui/XEH_preInit.sqf",32,"Show Fracture"]],"ACM_gui_showActionItemIcons":[["addons/gui/XEH_preInit.sqf",42,"Show Action Item Icons"]],"ACM_gui_overlayBodyPart":[["addons/gui/XEH_preInit.sqf",54,"Show overlay for selected body part"]],"ACM_gui_showPatientSideLabels":[["addons/gui/XEH_preInit.sqf",64,"Show patient side labels"]],"ACM_infection_infectionEnabled":[["addons/infection/XEH_preInit.sqf",13,"Enable Infection System"]],"ACM_infection_infectionStageTime":[["addons/infection/XEH_preInit.sqf",22,"Infection Stage Time"]],"ACM_infection_infectionRiskMultiplier":[["addons/infection/XEH_preInit.sqf",31,"Infection Risk Multiplier"]],"ACM_infection_antibioticCourseMinutes":[["addons/infection/XEH_preInit.sqf",39,"Antibiotic course length"]],"ACM_infection_hardcoreSepsisEvacMinutes":[["addons/infection/XEH_preInit.sqf",48,"[HARDCORE] Sepsis evacuation threshold"]],"ACM_infection_feverWarmPerMin":[["addons/infection/XEH_preInit.sqf",57,"Fever rise rate"]],"ACM_ophthalmology_enable":[["addons/ophthalmology/initSettings.inc.sqf",3,"Enable eye injuries"]],"ACM_ophthalmology_goggles_name_fallback":[["addons/ophthalmology/initSettings.inc.sqf",13,"Read eyewear names"]],"ACM_ophthalmology_probability_dust":[["addons/ophthalmology/initSettings.inc.sqf",23,"Probability to get eye injury"]],"ACM_ophthalmology_probability_dust_heavy":[["addons/ophthalmology/initSettings.inc.sqf",33,"Probability to get heavy eye injury"]],"ACM_ophthalmology_probability_treatment_dust":[["addons/ophthalmology/initSettings.inc.sqf",43,"Chance a blink clears extra eye irritation"]],"ACM_ophthalmology_dustClearMinutes":[["addons/ophthalmology/initSettings.inc.sqf",53,"Eye irritation clear time"]],"ACM_ophthalmology_eyewash_treatment_time":[["addons/ophthalmology/initSettings.inc.sqf",63,"Treatment time of Eye Wash"]],"ACM_ophthalmology_eyewash_medic_required":[["addons/ophthalmology/initSettings.inc.sqf",73,"Medic required to Eye Wash"]],"ACM_ophthalmology_eyeshield_treatment_time":[["addons/ophthalmology/initSettings.inc.sqf",83,"Treatment time for eye shield"]],"ACM_ophthalmology_eyeshield_medic_required":[["addons/ophthalmology/initSettings.inc.sqf",94,"Medic required for eye shield"]],"ACM_ophthalmology_structuralRecoveryMinutes":[["addons/ophthalmology/initSettings.inc.sqf",107,"Structural eye recovery time"]],"acme_sked_offsetX":[["addons/acme_sked_ace/XEH_preInit.sqf",97,"Casualty offset X (m)"],["addons/acme_sked_ace/functions/fn_align.sqf",29,"Offset"]],"acme_sked_offsetY":[["addons/acme_sked_ace/XEH_preInit.sqf",97,"Casualty offset Y (m)"],["addons/acme_sked_ace/functions/fn_align.sqf",30,"Offset"]],"acme_sked_offsetZ":[["addons/acme_sked_ace/XEH_preInit.sqf",97,"Casualty offset Z (m)"],["addons/acme_sked_ace/functions/fn_align.sqf",34,"Offset"]],"ACM_circulation_BloodType_Ratio_O":[["addons/circulation/XEH_preInit.sqf",327,"O+ Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",49,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_ON":[["addons/circulation/XEH_preInit.sqf",327,"O- Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",50,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_A":[["addons/circulation/XEH_preInit.sqf",327,"A+ Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",51,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_AN":[["addons/circulation/XEH_preInit.sqf",327,"A- Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",52,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_B":[["addons/circulation/XEH_preInit.sqf",327,"B+ Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",53,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_BN":[["addons/circulation/XEH_preInit.sqf",327,"B- Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",54,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_AB":[["addons/circulation/XEH_preInit.sqf",327,"AB+ Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",55,"Blood type frequency"]],"ACM_circulation_BloodType_Ratio_ABN":[["addons/circulation/XEH_preInit.sqf",327,"AB- Ratio"],["addons/circulation/functions/fnc_generateBloodTypeList.sqf",56,"Blood type frequency"]]},"zeus":{"injury-modules-junctional-obtundation-amp-tbi":[["addons/acm_extended/functions/fn_zeusInflictJunctional.sqf",6,"Zeus Inflict Junctional"],["addons/acm_extended/functions/fn_zeusInduceObtundation.sqf",4,"Zeus Induce Obtundation"],["addons/acm_extended/functions/fn_zeusInflictTBI.sqf",7,"Zeus Inflict TBI"]],"logistics-modules-blood-fridge-amp-resupply":[["addons/acm_extended/functions/fn_bloodFridgeModuleInit.sqf",9,"Blood Fridge Module Init"],["addons/acm_extended/functions/fn_bloodFridgeSpawn.sqf",7,"Blood Fridge Spawn"],["addons/acm_extended/functions/fn_bloodFridgeStockTick.sqf",2,"Blood Fridge Stock"]],"scenario-modules":[["addons/acm_extended/functions/fn_megacodeWatch.sqf",71,"Megacode Watch"],["addons/acm_extended/functions/fn_megacodeSetRhythm.sqf",3,"Megacode Set Rhythm"]],"acm-modules":[["addons/zeus/functions/fnc_inflictCardiacArrest.sqf",18,"Inflict Cardiac Arrest"],["addons/zeus/functions/fnc_setOxygen.sqf",18,"Set Oxygen"]],"resetting-a-scenario":[["addons/acm_extended/functions/fn_zeusClearTBI.sqf",5,"Zeus Clear TBI"],["addons/acm_extended/functions/fn_junctionalFullHeal.sqf",7,"Junctional Full Heal"]]},"debug":{"header-and-tracking":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",340,"Patient ownership"]],"vitals-and-fluid-compartments":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",402,"Vitals"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",412,"Blood volume"]],"tbi-icp-and-infusions":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",530,"Brain injury"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",768,"Infusions"]],"systems-and-perfusion":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",431,"Perfusion"]],"pressor-response":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",439,"Pressor response"],["addons/acm_extended/functions/fn_circHandle.sqf",334,"Pressor effect"]],"acidosis-and-carbon-dioxide":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",506,"Metabolism"]],"coagulation":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",566,"Hemostasis"],["addons/acm_extended/functions/fn_coagulationTick.sqf",39,"Coagulation"]],"rhythm-and-aed":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",545,"Rhythm"]],"automatic-blood-pressure":[["addons/acme_tempus/functions/fn_tempusNibpAuto.sqf",18,"Tempus NIBP Auto"],["addons/circulation/functions/fnc_AED_MeasureBP.sqf",19,"AED Measure BP"]],"network-diagnostics":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",351,"Network"],["addons/acm_extended/functions/fn_debugMenuNetwork.sqf",2,"Debug Menu Network"]],"acm-states-core-and-airway":[["addons/acm_extended/functions/fn_debugDumpToClipboard.sqf",75,"Airway report"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",445,"Airway state"]],"acm-states-breathing-and-chest":[["addons/acm_extended/functions/fn_debugDumpToClipboard.sqf",120,"Chest report"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",491,"Airway and chest"]],"acm-states-circulation-clotting-and-disability":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",431,"Perfusion"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",566,"Hemostasis"]],"additional-blocks-that-appear-during-treatment":[["addons/acm_extended/functions/fn_debugMenuClinical.sqf",633,"Medications"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",646,"Sedation"],["addons/acm_extended/functions/fn_debugMenuClinical.sqf",768,"Infusions"]],"use-the-overlay-to-troubleshoot":[["addons/acm_extended/functions/fn_debugDumpToClipboard.sqf",7,"Debug Dump To Clipboard"],["addons/acm_extended/functions/fn_debugMenuNetwork.sqf",2,"Debug Menu Network"]]},"physics":{"pressure-flow":[["addons/acm_extended/functions/fn_initHangBagRuntime.sqf",12,"Pressure difference (\u0394P)"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",74,"Pressure difference (\u0394P)"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",75,"Flow resistance (R)"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",86,"Flow resistance (R)"],["addons/acm_extended/functions/fn_initInfusionConfig.sqf",22,"Drop factor (gtt/mL)"],["addons/acm_extended/functions/fn_infusionFlow.sqf",9,"Drop factor (gtt/mL)"]],"iv-flow":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",39,"Flow through a catheter (Poiseuille\u2019s law)"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",63,"Pressure from bag height (hydrostatic pressure)"],["addons/acm_extended/functions/fn_pressureLevel.sqf",6,"Pressure from bag height (hydrostatic pressure)"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",386,"Pressure from bag height (hydrostatic pressure)"],["addons/acm_extended/functions/fn_initHangBagRuntime.sqf",12,"Energy in flowing fluid (Bernoulli\u2019s principle)"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",74,"Energy in flowing fluid (Bernoulli\u2019s principle)"]],"gas-laws":[["addons/acm_extended/functions/fn_pressureAtAltitude.sqf",12,"Barometric pressure (PB)"],["addons/acm_extended/functions/fn_flightExposure.sqf",31,"Barometric pressure (PB)"],["addons/acm_extended/functions/fn_altitudeTick.sqf",50,"Trapped gas volume (Boyle\u2019s law)"],["addons/acm_extended/functions/fn_ptxAmbientChange.sqf",14,"Trapped gas volume (Boyle\u2019s law)"],["addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf",22,"Partial pressures (Dalton\u2019s law)"]],"ventilation":[["addons/acm_extended/functions/fn_ventDriveTick.sqf",194,"Lung compliance (C)"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",255,"Lung compliance (C)"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",393,"Lung compliance (C)"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",371,"Gas trapping (dynamic hyperinflation)"],["addons/acm_extended/functions/fn_ventDriveTick.sqf",460,"Dead space volume (VD)"]],"gas-exchange":[["addons/acm_extended/functions/fn_ventOxygenUse.sqf",7,"Inspired oxygen fraction (FiO\u2082)"],["addons/acm_extended/functions/fn_ventOxygenation.sqf",22,"Pulmonary shunt fraction (Qs/Qt)"],["addons/acm_extended/functions/fn_ventOxygenation.sqf",31,"Pulmonary shunt fraction (Qs/Qt)"]],"circulation":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",67,"Filling and stroke volume (Frank Starling mechanism)"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",84,"Filling and stroke volume (Frank Starling mechanism)"],["addons/acm_extended/functions/fn_bpCompute.sqf",37,"Blood flow and resistance (Ohm\u2019s law)"],["addons/acm_extended/functions/fn_permHypoBleedMult.sqf",23,"Blood flow and resistance (Ohm\u2019s law)"]],"perfusion":[["addons/acm_extended/functions/fn_oxygenDelivery.sqf",32,"Red cell dilution (hemodilution)"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",55,"Red cell dilution (hemodilution)"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",122,"Oxygen delivery (DO\u2082)"],["addons/acm_extended/functions/fn_tbiHandle.sqf",129,"Cerebral perfusion pressure (CPP)"]],"clearance":[["addons/acm_extended/functions/fn_circHandle.sqf",524,"Drug elimination (exponential decay)"]],"blast":[["addons/acm_extended/functions/fn_blastSolve.sqf",111,"Scaled distance (Hopkinson Cranz scaling)"],["addons/acm_extended/functions/fn_blastSolve.sqf",153,"Scaled distance (Hopkinson Cranz scaling)"],["addons/acm_extended/functions/fn_blastSolve.sqf",189,"Repeated blasts (cumulative exposure)"]],"hoist":[["addons/acme_sked_ace/functions/fn_hoistSwing.sqf",20,"Litter swing (damped pendulum)"]]},"physics-flight":{"cabin-pressure":[["addons/acm_extended/functions/fn_flightEnclosed.sqf",7,"Cabin altitude (pressure altitude)"],["addons/acm_extended/functions/fn_flightExposure.sqf",29,"Cabin altitude (pressure altitude)"],["addons/acm_extended/functions/fn_flightExposure.sqf",47,"Cabin altitude (pressure altitude)"],["addons/acm_extended/functions/fn_altitudeTrue.sqf",14,"Altitude above sea level (ASL)"],["addons/acm_extended/functions/fn_altitudeDatum.sqf",31,"Altitude above sea level (ASL)"],["addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf",14,"Altitude above sea level (ASL)"]],"pressure-oxygen":[["addons/acm_extended/functions/fn_pressureAtAltitude.sqf",21,"Low oxygen at altitude (hypobaric hypoxia)"],["addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf",22,"Low oxygen at altitude (hypobaric hypoxia)"],["addons/acm_extended/functions/fn_ventOxygenation.sqf",31,"Low oxygen at altitude (hypobaric hypoxia)"],["addons/acm_extended/functions/fn_altitudeTick.sqf",50,"Air around the lung (pneumothorax)"],["addons/acm_extended/functions/fn_ptxAmbientChange.sqf",14,"Air around the lung (pneumothorax)"],["addons/acm_extended/functions/fn_ptxContext.sqf",82,"Air around the lung (pneumothorax)"]],"oxygen-supply":[["addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf",9,"Delivered oxygen fraction (FiO\u2082)"],["addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf",14,"Delivered oxygen fraction (FiO\u2082)"],["addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf",18,"Delivered oxygen fraction (FiO\u2082)"],["addons/acm_extended/functions/fn_ventOxygenFiO2.sqf",5,"Delivered oxygen fraction (FiO\u2082)"],["addons/acm_extended/functions/fn_preoxygenationTick.sqf",96,"Building an oxygen reserve (preoxygenation)"],["addons/acm_extended/functions/fn_preoxygenationTick.sqf",112,"Building an oxygen reserve (preoxygenation)"],["addons/acm_extended/functions/fn_preoxygenationTick.sqf",117,"Building an oxygen reserve (preoxygenation)"]],"blood-loss":[["addons/acm_extended/functions/fn_altitudeTick.sqf",79,"Climbs and turns (maneuver stress)"],["addons/acm_extended/functions/fn_altitudeTick.sqf",103,"Climbs and turns (maneuver stress)"],["addons/core/overrides/fnc_updatePeripheralResistance.sqf",26,"Climbs and turns (maneuver stress)"],["addons/acm_extended/functions/fn_altitudeTick.sqf",86,"Reduced blood volume (hypovolemia)"],["addons/acm_extended/functions/fn_applyHardcore.sqf",159,"Reduced blood volume (hypovolemia)"]],"cooling-noise":[["addons/acm_extended/functions/fn_vehicleOpenness.sqf",18,"Cooling from airflow (forced convection)"],["addons/acm_extended/functions/fn_flightChill.sqf",39,"Cooling from airflow (forced convection)"],["addons/acm_extended/functions/fn_hypothermiaTick.sqf",121,"Cooling from airflow (forced convection)"],["addons/acm_extended/functions/fn_flightChill.sqf",50,"Cooling with altitude (temperature lapse rate)"],["addons/acm_extended/functions/fn_hypothermiaTick.sqf",139,"Cooling with altitude (temperature lapse rate)"],["addons/breathing/functions/fnc_useStethoscope.sqf",56,"Sounds lost in noise (auditory masking)"],["addons/acm_extended/functions/fn_registerVentilatorAudioRuntime.sqf",249,"Sounds lost in noise (auditory masking)"]]},"ov_intro":{"start-with-the-patient":[["addons/airway/functions/fnc_checkAirway.sqf",19,"Check Airway"],["addons/acm_extended/functions/fn_breathingQuality.sqf",8,"Breathing Quality"],["addons/acm_extended/functions/fn_assessBleeding.sqf",4,"Assess Bleeding"]],"follow-delivery-and-response":[["addons/acm_extended/functions/fn_medicationTransportFlow.sqf",3,"Medication Transport Flow"],["addons/acm_extended/functions/fn_medicationKineticEffect.sqf",4,"Medication Kinetic Effect"]],"change-an-available-option":[["addons/acm_extended/functions/fn_applyHardcore.sqf",13,"Apply Hardcore"]]},"ov_bleeding":{"start-cpr":[["addons/circulation/functions/fnc_beginCPR.sqf",19,"Begin CPR"],["addons/breathing/functions/fnc_useBVM.sqf",24,"Use BVM"]],"cpr-fatigue":[["addons/circulation/functions/fnc_cprEffort.sqf",4,"CPR Effort"],["addons/circulation/functions/fnc_cprStamina.sqf",5,"CPR Stamina"],["addons/circulation/functions/fnc_handleCPR.sqf",19,"Handle CPR"],["addons/acm_extended/functions/fn_cprQuality.sqf",9,"CPR Quality"]]},"ov_oxygen":{"read-the-measurements-together":[["addons/breathing/functions/fnc_getSpO2.sqf",19,"Oxygen saturation"],["addons/acm_extended/functions/fn_oxygenDelivery.sqf",65,"Effective volume"]],"choose-the-next-assessment":[["addons/acm_extended/functions/fn_breathingQuality.sqf",8,"Breathing Quality"],["addons/breathing/functions/fnc_handlePulseOximeter.sqf",19,"Handle Pulse Oximeter"],["addons/breathing/functions/fnc_inspectChestLocal.sqf",19,"Inspect Chest"]],"transport-and-settings":[["addons/acm_extended/functions/fn_flightExposure.sqf",9,"Flight Exposure"],["addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf",22,"Altitude Oxygen Ceiling"]]},"ov_circ":{"treatment-choices":[["addons/circulation/functions/fnc_AED_AnalyzeRhythm.sqf",9,"AED Analyze Rhythm"],["addons/acm_extended/functions/fn_syncCardiovert.sqf",3,"Sync Cardiovert"],["addons/acm_extended/functions/fn_shockLocal.sqf",3,"Shock"]],"medication-response":[["addons/acm_extended/functions/fn_medicationKineticEffect.sqf",4,"Medication Kinetic Effect"],["addons/circulation/functions/fnc_getCardiacMedicationEffects.sqf",18,"Cardiac Medication Effects"]],"scenario-options":[["addons/acm_extended/functions/fn_megacodeSetRhythm.sqf",3,"Megacode Set Rhythm"],["addons/acm_extended/functions/fn_megacodeArrest.sqf",3,"Megacode Arrest"]]},"ov_chest":{"before-ventilation":[["addons/airway/functions/fnc_getAirwayState.sqf",15,"Airway State"],["addons/breathing/functions/fnc_canUseBVM.sqf",20,"Can Use BVM"]],"match-support-to-respiratory-drive":[["addons/acm_extended/functions/fn_breathingQuality.sqf",8,"Breathing Quality"],["addons/acm_extended/functions/fn_bvmVentTick.sqf",6,"BVM Vent"],["addons/acm_extended/functions/fn_ventCanAttach.sqf",3,"Vent Can Attach"]],"use-the-available-cues":[["addons/acm_extended/functions/fn_breathSoundsStart.sqf",19,"Breath Sounds Start"],["addons/breathing/functions/fnc_inspectChestLocal.sqf",19,"Inspect Chest"],["addons/acm_extended/functions/fn_capnoMorph.sqf",18,"Capnography waveform"]]},"ov_tbi":{"recognize-deterioration":[["addons/acm_extended/functions/fn_tbiAssessPupils.sqf",10,"TBI Assess Pupils"],["addons/acm_extended/functions/fn_tbiApplyVitals.sqf",17,"TBI Apply Vitals"]],"check-the-available-options":[["addons/acm_extended/functions/fn_initTbiCoreConfig.sqf",1,"TBI Core Config"],["addons/acm_extended/functions/fn_initTbiProgressionConfig.sqf",8,"TBI Progression Config"]],"choose-the-correct-product":[["addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf",16,"Sodium limit"],["addons/acm_extended/functions/fn_tbiOsmoBolus.sqf",4,"Osmotherapy bolus"]]},"ov_access":{"access-and-clamp-formulas":[["addons/circulation/functions/fnc_getIVFlowRate.sqf",39,"Base flow by gauge"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",74,"Maximum flow"],["addons/circulation/functions/fnc_getIVFlowRate.sqf",86,"Delivered flow"]],"fluid-conversion":[["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",716,"Fluid conversion"],["addons/circulation/functions/fnc_getBloodVolumeChange.sqf",745,"Plasma limit"]]}};
+  const revision = 'bd740b4a290a';
+  const tr = text => WikiLanguage.text(text);
+  const icon = d=>'<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+  const glyph = icon('M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16');
+  let pending, slug;
   function sources() {
     if (window.ACMESources) return Promise.resolve(window.ACMESources);
     if (!pending) {
-      pending = new Promise((resolve, reject) => {
+      pending = new Promise((resolve,reject) => {
         const script = document.createElement('script');
-        script.src = 'game-sources.js';
+        script.src = 'game-sources.js' + (location.protocol==='file:' ? '' : '?v='+revision);
         script.onload = () => window.ACMESources ? resolve(window.ACMESources) : reject();
         script.onerror = () => reject();
         document.head.append(script);
-      }).catch(() => { pending = null; });
+      }).catch(()=>{ pending = null; });
     }
     return pending;
   }
-
+  function shortcut(key, sidebar = false) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = sidebar ? 'browse-code' : 'view-code';
+    button.dataset.sourceTopic = key;
+    button.setAttribute('aria-haspopup','dialog');
+    button.innerHTML = glyph+'<span>'+(sidebar ? 'Source code' : 'View code')+'</span>';
+    return button;
+  }
+  document.querySelector('.side .shortcuts')?.append(shortcut('',true));
+  function mount(view,main) {
+    slug = view.slug;
+    const index = topics[slug] || {};
+    for (const key of Object.keys(index)) {
+      const target = document.getElementById(key);
+      if (!target || !main.contains(target)) continue;
+      const host = target.closest('.sec-head') || target.querySelector('.item-links,.med-identity');
+      if (!host || host.querySelector('.view-code')) continue;
+      const button = shortcut(key);
+      host.insertBefore(button,host.querySelector(':scope > .reader-save'));
+    }
+    view.cleanup(()=>{ if (viewer.open) viewer.close(); });
+  }
+  function setting(button,key) {
+    const info = button.closest('#opt-browser').querySelector('.opt-info');
+    info.querySelector('.view-code')?.remove();
+    if (topics.settings?.[key]) info.append(shortcut(key));
+  }
+  function context(button) {
+    const section = button.closest('.lesson-step') || document.querySelector('.lesson-step:not([hidden])');
+    const key = button.dataset.sourceTopic || button.closest('.drug,.item-slot')?.id ||
+      section?.querySelector('.sec-head :is(h2,h3)[id]')?.id;
+    const refs = [];
+    const add = ([path,line,label])=>{
+      if (!refs.some(r=>r[0]===path && r[1]===line)) refs.push([path,line,tr(label)]);
+    };
+    if (button.dataset.codePath) add([button.dataset.codePath,+button.dataset.codeLine||1,button.closest('.nerd-code')?.querySelector('summary')?.textContent || button.textContent.trim()]);
+    for (const ref of topics[slug]?.[key] || []) add(ref);
+    if (section && !topics[slug]?.[key]) {
+      for (const b of section.querySelectorAll('[data-code-path]')) {
+        const title = b.closest('.nerd-code')?.querySelector('summary')?.textContent || b.textContent;
+        add([b.dataset.codePath,+b.dataset.codeLine||1,title.trim()]);
+      }
+    }
+    return refs;
+  }
   const viewer = document.createElement('dialog');
   viewer.id = 'codeView';
   viewer.className = 'code-view';
+  viewer.translate = false;
   viewer.setAttribute('aria-labelledby', 'codeName');
-  // Only fixed controls are markup. File names, code and search results are text nodes.
-  viewer.innerHTML = '<header><div><strong id="codeName"></strong><div class="code-path"></div></div>' +
-    '<button type="button" data-code-close autofocus>Close</button></header>' +
-    '<div class="code-tools" role="search" aria-label="Search source">' +
-    '<label><input type="search" aria-label="Find in file" placeholder="Find in file" autocomplete="off" spellcheck="false">' +
-    '<output aria-live="polite"></output></label>' +
-    '<button type="button" data-code-prev aria-label="Previous match" title="Previous match">' +
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg></button>' +
-    '<button type="button" data-code-next aria-label="Next match" title="Next match">' +
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>' +
-    '<button type="button" data-code-wrap aria-pressed="false">Wrap</button></div>' +
-    '<div class="code-status" role="status"></div>' +
-    '<pre tabindex="0" aria-label="Source code" translate="no"><code></code></pre>';
+  const button = (key,label,path,caption=false) =>
+    '<button type="button" data-code-'+key+' data-label="'+label+'">'+icon(path)+
+    (caption ? '<span></span>' : '')+'</button>';
+  viewer.innerHTML =
+    '<header>'+button('files','Files','M2 6h8l2 2h10v12H2zM2 6V4h7l2 2',true)+
+    '<div class="code-title" dir="ltr"><strong id="codeName"></strong><div class="code-path"></div></div>'+
+    button('back','Back','M11 5l-7 7 7 7M4 12h16')+button('forward','Forward','M13 5l7 7-7 7M20 12H4')+
+    button('copy','Copy file','M9 9h11v12H9zM15 6V3H4v12h2')+
+    button('close','Close','M5 5l14 14M19 5L5 19')+'</header>'+
+    '<aside id="codeFiles" class="code-browser" hidden>'+
+      '<div class="code-filter"><input type="text" data-code-filter data-label="Search files and code" autocomplete="off" spellcheck="false">'+
+        button('reset','Close','M6 6l12 12M6 18L18 6')+'</div>' +
+      '<div class="code-related"></div><div class="code-results" hidden></div>'+
+      '<div class="code-tree"><h3 data-text="All files"></h3></div></aside>'+
+    '<section class="code-editor">'+
+      '<div class="code-tools" role="search">'+
+        '<label><input type="search" data-label="Find in file" autocomplete="off" spellcheck="false">'+
+        '<output aria-live="polite"></output></label>'+
+        button('prev','Previous match','M5 15l7-7 7 7')+button('next','Next match','M5 9l7 7 7-7')+
+        button('wrap','Wrap','M3 6h18M3 12h14a3 3 0 0 1 0 6h-5m3-3-3 3 3 3M3 18h4',true)+'</div>'+
+      '<div class="code-status" role="status"></div>'+
+      '<pre dir="ltr" tabindex="0" data-label="Source code"><code></code></pre>'+
+      '<div class="code-foot"><button type="button" data-code-check></button>'+
+        '<span class="code-format"></span><button type="button" data-code-origin data-label="Jump to reference">'+icon('M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-7 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0')+'</button>'+
+        '<label><span data-text="Line"></span><input type="number" min="1" inputmode="numeric" data-code-line-input data-label="Go to line"><span class="line-count"></span></label>'+
+      '</div><div class="code-diagnostics" hidden></div></section>';
   document.body.append(viewer);
   const get = selector => viewer.querySelector(selector);
-  const input = get('input'), result = get('output'), status = get('.code-status');
+  const input = get('input[type=search]'), result = get('output'), status = get('.code-status');
   const prev = get('[data-code-prev]'), next = get('[data-code-next]'), wrap = get('[data-code-wrap]');
-  const pane = get('pre'), code = get('code');
-  let serial = 0, matches = [], position = 0, selected, start = 0, lines = [];
+  const pane = get('pre'), code = get('code'), lineInput = get('[data-code-line-input]');
+  const back = get('[data-code-back]'), forward = get('[data-code-forward]'), copy = get('[data-code-copy]');
+  const check = get('[data-code-check]'), diagnostics = get('.code-diagnostics');
+  const explorer = sourceExplorer(viewer, navigate, tr, topics);
+  wrap.setAttribute('aria-pressed','false');
+  get('[data-code-files]').setAttribute('aria-controls','codeFiles');
+  function localize() {
+    for (const el of viewer.querySelectorAll('[data-label]')) {
+      const text = tr(el.dataset.label);
+      el.setAttribute('aria-label',text);
+      if (el.matches('input:not([type=number])')) el.placeholder = text;
+      else el.title = text;
+      const label = el.querySelector('span');
+      if (label) label.textContent = text;
+    }
+    for (const el of viewer.querySelectorAll('[data-text]')) el.textContent = tr(el.dataset.text);
+    get('.code-browser').setAttribute('aria-label',tr('Files'));
+    get('.code-tools').setAttribute('aria-label',tr('Find in file'));
+  }
+  let serial = 0, matches = [], position = 0, selected, lines = [], tokens, current;
+  let history = [], cursor = -1, copied;
+  // Rebuild only the selected line for a search hit. It may cross several
+  // tokens. Never inject game text as markup or add line numbers to a copy.
+  function paint(row, at = -1) {
+    const index = +row.dataset.line-1, text = lines[index];
+    const frag = document.createDocumentFragment();
+    let offset = 0;
+    function token(end,kind) {
+      if (offset>=end) return;
+      const part = text.slice(offset,end);
+      offset = end;
+      if (!kind) return frag.append(part);
+      const el = document.createElement(kind==='hit' ? 'mark' : 'span');
+      el.textContent = part;
+      el.className = 'tok-'+kind;
+      if (kind==='function') {
+        const target = explorer.lookup(part);
+        if (target) {
+          el.dataset.definition = target;
+          el.title = tr('Open file')+' · '+target.split('/').pop();
+          el.setAttribute('role','link');
+          el.tabIndex = 0;
+        }
+      }
+      frag.append(el);
+    }
+    for (const [start,end,kind] of tokens[index]||[]) {
+      if (at>=offset && at<end) {
+        token(Math.min(start,at));
+        token(at,kind);
+        token(at+input.value.length,'hit');
+      }
+      token(start);
+      token(end,kind);
+    }
+    if (at>=offset) {token(at);token(at+input.value.length,'hit');}
+    token(text.length);
+    row.replaceChildren(frag);
+  }
+  const color = new IntersectionObserver(entries=>{
+    for (const entry of entries) if (entry.isIntersecting && entry.target.parentNode===code) {
+      color.unobserve(entry.target);
+      if (entry.target!==selected) paint(entry.target);
+    }
+  },{root:pane,rootMargin:'350px 0px'});
   function clear() {
     if (selected) {
       selected.classList.remove('current');
-      if (selected.firstElementChild) selected.textContent = lines[Number(selected.dataset.line) - 1];
+      if (selected.querySelector('mark')) paint(selected);
       selected = null;
     }
   }
-  function show(line, at = -1) {
+  function show(line, at=-1, scroll=true) {
     clear();
     selected = code.children[line];
     if (!selected) return;
     selected.classList.add('current');
+    lineInput.value = line+1;
+    color.unobserve(selected);
+    paint(selected,at);
+    if (!scroll) return;
     if (at !== -1) {
-      const mark = document.createElement('mark');
-      const text = lines[line], end = at + input.value.length;
-      mark.textContent = text.slice(at, end);
-      selected.replaceChildren(text.slice(0, at), mark, text.slice(end));
-      mark.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      selected.querySelector('mark')?.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
     } else {
       pane.scrollLeft = 0;
       pane.scrollTop = selected.offsetTop - pane.clientHeight / 3;
@@ -1351,96 +1856,237 @@ window.WikiMatch = (() => {
     matches = [];
     position = 0;
     if (query) {
-      lines.forEach((line, i) => {
+      lines.forEach((line,i)=>{
         const lower = line.toLowerCase();
-        for (let at = lower.indexOf(query); at >= 0; at = lower.indexOf(query, at + query.length)) matches.push([i, at]);
+        for (let at=lower.indexOf(query); at>=0; at=lower.indexOf(query,at+query.length)) matches.push([i,at]);
       });
     }
     prev.disabled = next.disabled = !matches.length;
     if (matches.length) return move(0);
     clear();
-    result.textContent = query ? 'No matches' : '';
-    if (!query && lines.length) show(start);
+    result.textContent = query ? tr('No matches') : '';
+    if (!query && lines.length) show(current.start-1);
+  }
+  function lint(path,issues) {
+    const supported = /\.(sqf|hpp|cpp|inc|ext|cfg)$/i.test(path);
+    diagnostics.hidden = true;
+    diagnostics.replaceChildren();
+    check.hidden = !supported;
+    check.title = tr('Check brackets, comments and quotes');
+    check.setAttribute('aria-expanded','false');
+    if (!supported) return;
+    check.classList.toggle('has-issues',!!issues.length);
+    check.textContent = issues.length ? tr('Checks')+' · '+issues.length : tr('No issues found');
+    diagnostics.append(document.createTextNode(check.title));
+    if (!issues.length) {
+      const ok = document.createElement('strong');
+      ok.textContent = tr('No issues found');
+      diagnostics.append(ok);
+    }
+    for (const issue of issues) {
+      const link = document.createElement('button');
+      link.textContent = tr('Line')+' '+issue.line+' · '+issue.message;
+      link.onclick = ()=>{ check.click(); jump(issue.line); };
+      diagnostics.append(link);
+      code.children[issue.line-1]?.classList.add('issue');
+    }
+  }
+  function display(entry) {
+    current = entry;
+    const path = entry.path, slash = path.lastIndexOf('/');
+    const text = window.ACMESources[path].replace(/\r\n?/g,'\n');
+    color.disconnect();
+    selected = null;
+    get('#codeName').textContent = path.slice(slash+1);
+    get('.code-path').textContent = path.slice(0,slash+1);
+    get('.code-title').title = path;
+    get('.code-format').textContent = path.split('.').pop().toUpperCase();
+    explorer.setCurrent(entry);
+    copy.classList.remove('copied');
+    copy.title = tr('Copy file');
+    copy.setAttribute('aria-label',copy.title);
+    back.disabled = !cursor;
+    forward.disabled = cursor+1>=history.length;
+    status.hidden = true;
+    pane.hidden = false;
+    const syntax = WikiSourceSyntax.scan(path,text);
+    tokens = syntax.tokens;
+    lines = text.match(/[^\n]*\n|[^\n]+$/g) || [''];
+    const fragment = document.createDocumentFragment();
+    lines.forEach((line,i)=>{
+      const row = document.createElement('span');
+      row.dataset.line = i+1;
+      row.textContent = line;
+      fragment.append(row);
+      // Keep large config files searchable and selectable in full without
+      // creating tens of thousands of syntax spans outside the viewport.
+      if (lines.length>380) color.observe(row);
+      else paint(row);
+    });
+    code.style.setProperty('--digits',String(lines.length).length);
+    code.replaceChildren(fragment);
+    lint(path,syntax.issues);
+    lineInput.max = lines.length;
+    get('.line-count').textContent = '/ '+lines.length;
+    entry.start = Math.max(1,Math.min(entry.start || 1, lines.length));
+    input.value = entry.query || '';
+    search();
+    if (entry.position && entry.position<matches.length) move(entry.position);
+    if (entry.line && !input.value) show(entry.line-1);
+    if (entry.top!=null) { pane.scrollTop = entry.top; pane.scrollLeft = entry.left; }
+  }
+  function remember() {
+    if (current) Object.assign(current,{top:pane.scrollTop,left:pane.scrollLeft,
+      query:input.value,position,line:+lineInput.value});
+  }
+  function navigate(path,start,refs=current?.refs) {
+    if (!window.ACMESources || !Object.hasOwn(window.ACMESources,path)) return;
+    remember();
+    history.splice(++cursor,Infinity,{path,start,refs});
+    display(history[cursor]);
+  }
+  function travel(step) {
+    if (!history[cursor+step]) return;
+    remember();
+    cursor += step;
+    display(history[cursor]);
+  }
+  function jump(line) {
+    if (!lines.length) return;
+    input.value = '';
+    result.textContent = '';
+    matches = [];
+    prev.disabled = next.disabled = true;
+    show(Math.max(0,Math.min(lines.length-1,Math.floor(line||1)-1)));
   }
   async function open(button) {
     const token = ++serial;
-    const path = button.dataset.codePath, slash = path.lastIndexOf('/');
-    get('#codeName').textContent = path.slice(slash + 1);
-    get('.code-path').textContent = path.slice(0, slash + 1);
-    input.value = '';
-    input.disabled = true;
-    wrap.disabled = true;
-    status.textContent = 'Loading source…';
+    const refs = context(button);
+    const browse = !refs.length;
+    localize();
+    history = [];
+    cursor = -1;
+    current = null;
+    get('#codeName').textContent = tr('Source code');
+    get('.code-path').textContent = '';
+    status.textContent = '';
     status.hidden = false;
     pane.hidden = true;
-    search();
-    viewer.showModal();
+    viewer.classList.add('pending');
+    if (!viewer.open) viewer.showModal();
     const files = await sources();
-    if (!viewer.open || token !== serial) return;
-    if (!files || !Object.hasOwn(files, path) || typeof files[path] !== 'string') {
-      status.textContent = 'This source file is unavailable in the local guide.';
+    if (!viewer.open || token!==serial) return;
+    if (!files || (!browse && !Object.hasOwn(files,refs[0][0]))) {
+      status.textContent = tr('Source unavailable');
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = tr('Try again');
+      retry.onclick = ()=>open(button);
+      status.append(retry);
       return;
     }
-    // Preserve newlines in the actual text, with line numbers drawn only in CSS.
-    const text = files[path].replace(/\r\n?/g, '\n');
-    lines = text.match(/[^\n]*\n|[^\n]+$/g) || [''];
-    const fragment = document.createDocumentFragment();
-    lines.forEach((line, i) => {
-      const row = document.createElement('span');
-      row.dataset.line = i + 1;
-      row.textContent = line;
-      fragment.append(row);
-    });
-    code.style.setProperty('--digits', String(lines.length).length);
-    code.replaceChildren(fragment);
-    start = Math.min(lines.length - 1, Math.max(0, (parseInt(button.dataset.codeLine, 10) || 1) - 1));
-    input.disabled = wrap.disabled = false;
-    status.hidden = true;
-    pane.hidden = false;
-    show(start);
+    viewer.classList.remove('pending');
+    explorer.open(files,browse);
+    const [path,line] = refs[0] || ['README.md',1];
+    navigate(path,line,refs);
+    if (browse && matchMedia('(pointer:fine)').matches) get('[data-code-filter]').focus();
+    else get('[data-code-close]').focus({preventScroll:true});
   }
-
-  input.addEventListener('input', search);
-  prev.onclick = () => move(-1);
-  next.onclick = () => move(1);
-  wrap.onclick = () => {
-    wrap.setAttribute('aria-pressed', String(pane.classList.toggle('wrap')));
-    selected?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  function definition(event) {
+    const link = event.target.closest('[data-definition]');
+    if (!link) return;
+    const keyboard = event.type==='keydown';
+    event.preventDefault();
+    navigate(link.dataset.definition,1);
+    if (keyboard) pane.focus({preventScroll:true});
+  }
+  code.addEventListener('click',definition);
+  code.addEventListener('keydown',event=>{ if (event.key==='Enter') definition(event); });
+  input.addEventListener('input',search);
+  prev.onclick = ()=>move(-1);
+  next.onclick = ()=>move(1);
+  back.onclick = ()=>travel(-1);
+  forward.onclick = ()=>travel(1);
+  lineInput.addEventListener('focus',()=>lineInput.select());
+  lineInput.onchange = ()=>jump(+lineInput.value);
+  get('[data-code-origin]').onclick = ()=>jump(current.start);
+  wrap.onclick = ()=>{
+    wrap.setAttribute('aria-pressed',String(pane.classList.toggle('wrap')));
+    selected?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
   };
-  viewer.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
+  check.onclick = ()=>{
+    diagnostics.hidden = !diagnostics.hidden;
+    check.setAttribute('aria-expanded',String(!diagnostics.hidden));
+  };
+  copy.onclick = async()=>{
+    if (!current) return;
+    const entry = current;
+    let success = false;
+    try { await navigator.clipboard.writeText(lines.join('')); success=true; }
+    catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(code);
+      try { success = document.execCommand('copy'); } catch {}
+      if (success) selection.removeAllRanges();
+    }
+    if (!viewer.open || current!==entry) return;
+    clearTimeout(copied);
+    copy.classList.toggle('copied',success);
+    copy.title = tr(success ? 'Copied' : 'Select all');
+    copy.setAttribute('aria-label',copy.title);
+    copied = setTimeout(()=>{
+      copy.classList.remove('copied');
+      copy.title = tr('Copy file');
+      copy.setAttribute('aria-label',copy.title);
+    },1600);
+  };
+  viewer.addEventListener('keydown',event=>{
+    event.stopPropagation();
+    if (event.key==='Escape') {
       event.preventDefault();
-      event.stopPropagation();
       viewer.close();
-    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+    } else if (event.altKey && ['ArrowLeft','ArrowRight'].includes(event.key)) {
       event.preventDefault();
-      input.focus();
-      input.select();
-    } else if (event.target === input && event.key === 'Enter') {
+      travel(event.key==='ArrowLeft' ? -1 : 1);
+    } else if ((event.ctrlKey || event.metaKey) && ['f','g'].includes(event.key.toLowerCase())) {
+      event.preventDefault();
+      const all = event.shiftKey && event.key.toLowerCase()==='f';
+      if (all || matchMedia('(max-width:800px)').matches) explorer.visible(all);
+      const focus = all ? get('[data-code-filter]') : event.key.toLowerCase()==='f' ? input : lineInput;
+      focus.focus();
+      focus.select();
+    } else if (event.target===input && event.key==='Enter') {
       event.preventDefault();
       move(event.shiftKey ? -1 : 1);
+    } else if (event.target===lineInput && event.key==='Enter') {
+      event.preventDefault();
+      jump(+lineInput.value);
+      pane.focus({preventScroll:true});
     }
   });
-  get('[data-code-close]').onclick = () => viewer.close();
-  viewer.addEventListener('click', event => {
-    if (event.target !== viewer) return;
+  get('[data-code-close]').onclick = ()=>viewer.close();
+  viewer.addEventListener('click',event=>{
+    if (event.target!==viewer) return;
     const r = viewer.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) viewer.close();
+    if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) viewer.close();
   });
-  viewer.addEventListener('close', () => {
+  viewer.addEventListener('close',()=>{
     if (viewer.open) return;
     ++serial;
-    selected = null;
-    lines = matches = [];
+    color.disconnect();
+    explorer.reset();
+    current = selected = null;
+    lines = tokens = matches = history = [];
     code.replaceChildren();
   });
-  document.addEventListener('click', event => {
-    const button = event.target.closest('button[data-code-path]');
+  document.addEventListener('click', event=>{
+    const button = event.target.closest('button[data-code-path],button[data-source-topic]');
     if (button && !viewer.open) {
       event.preventDefault();
       open(button);
     }
   });
+  return {mount,setting,warm:sources};
 })();
 
 // Only the last reading position is shared between visits. A tab's own
@@ -2201,6 +2847,7 @@ function readerTools({side,library,pages,fileOf}) {
     for (const item of main.querySelectorAll('.item-slot[id]')) {
       addButton(item.querySelector('.item-links'),item.querySelector('.item-copy strong'),base+item.id);
     }
+    WikiCode.mount(view,main);
     syncReturn();
   }
 
@@ -6482,6 +7129,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   function show(enabled) {
     for (const panel of panels) panel.open = enabled;
     root.classList.toggle('show-stats', enabled);
+    if (enabled) WikiCode.warm();
     button.setAttribute('aria-pressed', String(enabled));
   }
 
@@ -7843,6 +8491,7 @@ if (view.slug === 'settings') {
     } else highlight();
     get('section').textContent = row.section;
     setting.textContent = row.title;
+    WikiCode.setting(setting,row.key);
     choices.querySelector('[aria-current]')?.removeAttribute('aria-current');
     choices.querySelectorAll('button')[index].setAttribute('aria-current','true');
     const text = get('text');

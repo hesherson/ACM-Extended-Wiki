@@ -61,7 +61,10 @@ jobs:
           node --check src/blood-match.js
           node --check src/stats.js
           node --check src/stats-toggle.js
+          node --check src/code-syntax.js
+          node --check src/code-explorer.js
           node --check src/code-view.js
+          node scripts/check_code_syntax.mjs
           node --check src/handbook.js
           node --check src/capnography.js
           node --check src/language-loader.js
@@ -93,6 +96,7 @@ jobs:
           node scripts/check_guide_style.mjs
           node scripts/check_browser.mjs
           node scripts/check_code_view.mjs
+          node scripts/check_source_explorer.mjs
           node scripts/check_compare.mjs
           node scripts/check_continuous.mjs
           node scripts/check_lesson_flow.mjs

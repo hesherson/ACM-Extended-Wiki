@@ -23,6 +23,7 @@
   function show(enabled) {
     for (const panel of panels) panel.open = enabled;
     root.classList.toggle('show-stats', enabled);
+    if (enabled) WikiCode.warm();
     button.setAttribute('aria-pressed', String(enabled));
   }
 

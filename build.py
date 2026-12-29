@@ -40,6 +40,7 @@ from handbook import next_guide, sidebar_outline, MEDICATIONS, connect_lessons, 
 from stats import render_stats
 from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
+from topic_sources import build_index
 from reading_layout import reading_blocks, group_sections, fold_source_notes, heading_marks, plain
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -600,7 +601,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "term-search", "language-search", "matching", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
+    permanent = scripts("abbreviations", "languages", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
@@ -785,6 +786,10 @@ def build():
             target.write(data)
         return filename + "?v=" + hashlib.sha256(data).hexdigest()[:12]
 
+    # Keep the small topic map available without loading a single source file.
+    topics = json.dumps(build_index(bodies), separators=(",", ":"))
+    reference_js = reference_js.replace("/*CODE_TOPICS*/{}", topics)
+    reference_js = reference_js.replace("/*CODE_REVISION*/''", repr(write_bundle(OUT)))
     style_url = shared("wiki.css", css)
     runtime_url = shared("wiki.js", RUNTIME.format(terms=terms_json, index=idx_json,
                                                    questions=questions_json, quick=quick_json, reference_js=reference_js))
@@ -850,7 +855,6 @@ def build():
         page = page.replace("</main>", "</main>" + zone, 1)
         open(os.path.join(OUT, fname), "w", encoding="utf-8").write(page)
 
-    write_bundle(OUT)
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
 
     print(f"built {len(bodies)} page(s), {len(index)} search records, {len(TERMS)} glossary terms")

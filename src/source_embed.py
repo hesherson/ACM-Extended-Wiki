@@ -1,4 +1,5 @@
 """Resolve each versioned game reference to a locally bundled source file."""
+import hashlib
 import json
 import re
 from html import escape, unescape
@@ -35,4 +36,6 @@ def embed_code(body):
 def write_bundle(out):
     # Classic script loading works under file:// with no server or network.
     data = json.dumps(FILES, ensure_ascii=True, separators=(",", ":"))
-    (Path(out) / "game-sources.js").write_text("window.ACMESources=" + data + ";\n", encoding="utf8")
+    bundle = ("window.ACMESources=" + data + ";\n").encode("utf8")
+    (Path(out) / "game-sources.js").write_bytes(bundle)
+    return hashlib.sha256(bundle).hexdigest()[:12]
