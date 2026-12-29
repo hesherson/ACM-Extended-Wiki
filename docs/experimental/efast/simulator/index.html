@@ -7,9 +7,9 @@
   <meta name="description" content="Move the probe across the chest to see a live eFAST simulation for ACM Extended (Arma 3).">
   <meta name="theme-color" content="#11151a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="zone.css">
-  <script defer src="usrender.js?v=10"></script>
-  <script defer src="simulator.js?v=10"></script>
+  <link rel="stylesheet" href="zone.css?v=11">
+  <script defer src="usrender.js?v=11"></script>
+  <script defer src="simulator.js?v=11"></script>
   <script defer src="bridge.js"></script>
 </head>
 <body>
@@ -86,7 +86,7 @@
         <div class="mapBox">
           <div class="mapArea">
             <span class="side" aria-hidden="true">R</span>
-            <canvas id="map" width="640" height="600" tabindex="0" role="application" aria-label="Front view of the neck and chest, with arrow keys to move the probe, 1 to 6 to select a scan point and plus or minus to rotate."></canvas>
+            <canvas id="map" width="640" height="600" tabindex="0" role="application" aria-label="Front view of the neck and chest, with arrow keys to move the probe, 1 to 7 to select a scan point and plus or minus to rotate."></canvas>
             <span class="side" aria-hidden="true">L</span>
           </div>
           <div class="mapKey" hidden id="mapKey">
@@ -145,7 +145,13 @@
           <div class="rhythmRow">
             <label for="rhythm">Rhythm</label>
             <span class="rhythmSelect"><select id="rhythm" aria-describedby="rhythmNote"></select></span>
-            <button id="showHeart" title="Show the mitral and tricuspid valves">View heart</button>
+          </div>
+          <div class="heartViews" role="group" aria-labelledby="heartLabel">
+            <span id="heartLabel">Heart view</span>
+            <div class="segment">
+              <button id="showFrontHeart" aria-pressed="false" aria-keyshortcuts="7" title="Parasternal view from the front (7)">Front</button>
+              <button id="showHeart" aria-pressed="false" aria-keyshortcuts="5" title="Subcostal view of the mitral and tricuspid valves (5)">Under ribs</button>
+            </div>
           </div>
           <p id="rhythmNote" hidden></p>
           <div class="sl"><label for="rr">Breaths</label><input type="range" id="rr" min="0" max="40" step="1" value="16"><output id="rrO" for="rr">16</output></div>
@@ -224,7 +230,9 @@
     </dl>
     <h3>Compare scans</h3>
     <dl>
-      <dt>Auto</dt><dd>The scan widens and deepens as you move the probe below the ribs.</dd>
+      <dt>Auto</dt><dd>The scan widens and deepens beside the lower breastbone on the patient’s left and below the ribs.</dd>
+      <dt>Front</dt><dd>Press 7 for the parasternal view between the patient’s left fifth and sixth ribs. The breastbone blocks the center of the chest.</dd>
+      <dt>Under ribs</dt><dd>Press 5 for the subcostal view looking up at the heart from below the ribs.</dd>
       <dt>B + M</dt><dd>The strip below the scan shows how the center line changes over time.</dd>
       <dt>Freeze</dt><dd>Pause the scan until you select Resume or change a setting.</dd>
     </dl>
@@ -238,13 +246,14 @@
       <dt>Tube depth</dt><dd>The diagram tracks the tip as you move it past the carina, where the trachea divides.</dd>
       <dt>Neck scan</dt><dd>Choose View tube for a lengthwise scan or press 6 for a cross-section of the neck.</dd>
       <dt>Mainstem</dt><dd>The map shows the deep tip while the scan shows the effect on lung sliding.</dd>
-      <dt>Rhythm</dt><dd>Select a rhythm and choose View heart to compare chamber and valve motion.</dd>
+      <dt>Rhythm</dt><dd>Select a rhythm in Vitals and switch heart views to compare chamber and valve motion.</dd>
       <dt>Cardiac arrest</dt><dd>Choose a pulseless rhythm and adjust Breaths to simulate assisted ventilation.</dd>
       <dt>Reset patient</dt><dd>Clear patient changes while keeping the probe in place.</dd>
     </dl>
     <h3>Shortcuts</h3>
     <dl>
-      <dt>1 – 6</dt><dd>Right lung, left lung, right flank, left flank, heart, neck</dd>
+      <dt>1 to 4</dt><dd>Right lung, left lung, right flank, left flank</dd>
+      <dt>5, 6, 7</dt><dd>Heart under the ribs, neck, heart from the front</dd>
       <dt>Shift</dt><dd>Hold while dragging or using arrow keys for finer movement.</dd>
       <dt>Arrow keys</dt><dd>Move on the focused map</dd>
       <dt>+ / −</dt><dd>Rotate the probe</dd>

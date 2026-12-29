@@ -8,7 +8,9 @@
   U.FONT = '"Roboto Condensed", "Arial Narrow", sans-serif';
   var frozen = false, savedBreaths = 16;
   var LUNG_EDGE = [[0, 15.5], [40, 17.4], [90, 21.9], [150, 27], [180, 27.5]];
-  var POINTS = [[35, 0.056], [-35, 0.056], [100, -0.135], [-100, -0.135], [-5, -0.070], [0, .153]];     // the eFAST points: both lungs, RUQ, LUQ, heart, airway
+  // Preserve the original six map shortcuts and add the left fifth space.
+  const FRONT = [-17, -.030], SUBCOSTAL = [-5, -.070];
+  const POINTS = [[35, .056], [-35, .056], [100, -.135], [-100, -.135], SUBCOSTAL, [0, .153], FRONT];
   function interp(t, a) { for (var i = 1; i < t.length; i++) if (a <= t[i][0]) { var f = (a - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return t[i - 1][1] + f * (t[i][1] - t[i - 1][1]); } return t[t.length - 1][1]; }
   function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
   function $(id) { return document.getElementById(id); }
@@ -116,7 +118,7 @@
     }
     button.onclick = () => list.hidden ? open() : close();
     button.addEventListener('keydown', e => {
-      if(list.hidden && /^[1-6+\-=]$/.test(e.key))return;
+      if(list.hidden && /^[1-7+\-=]$/.test(e.key))return;
       e.stopPropagation();
       if (e.key === 'Tab') {close(true); return}
       if (e.key === 'Escape') {close(); return}
@@ -193,6 +195,7 @@
   }
   $('rhythm').onchange = e => setRhythm(e.target.value);
   $('showHeart').onclick = viewHeart;
+  $('showFrontHeart').onclick = () => jumpTo(...FRONT);
   // Depth is measured from the carina in this model, not from the teeth.
   // The diagram retains the distal tip even when the neck slice only
   // intersects the shaft. Its distances come from the patient's tube model.
@@ -387,7 +390,7 @@
   let scanning = false, field = null;
   function targetField() {
     const p = U.costalProfile(pose.th, pose.v);
-    if (probePick === 'linear') return {fan:0,cardiac:0};
+    if (probePick === 'linear') return {fan:0,cardiac:0,front:0};
     if (probePick === 'curved') p.fan = 1;
     return p;
   }
@@ -400,12 +403,12 @@
     if (!field || !scanning || instant.matches || neck || lastRenderer?.inNeck) field = target;
     else {
       const step = Math.min(.22, dt / .27);
-      for (const axis of ['fan','cardiac']) {
+      for (const axis of ['fan','cardiac','front']) {
         const delta = target[axis] - field[axis];
         field[axis] = Math.abs(delta) <= step ? target[axis] : field[axis] + Math.sign(delta) * step;
       }
     }
-    scanning = field.fan !== target.fan || field.cardiac !== target.cardiac;
+    scanning = field.fan !== target.fan || field.cardiac !== target.cardiac || field.front !== target.front;
     const kind = field.fan ? 'curved' : 'linear';
     const key = (neck ? 'neck'+kind : 'trunk') + quality;
     const r = rend[key] ||= new U({probe:kind, depth:neck && kind==='linear'?56:undefined,
@@ -414,6 +417,7 @@
       if (Math.abs(r.curvature - field.fan) > .25) r.prev = null;
       r.setAperture(field.fan);
       r.pose.cardiacTilt = field.cardiac;
+      r.pose.frontTilt = field.front;
     }
     return r;
   }
@@ -762,8 +766,11 @@
     stopFollowing();
     pose.th = th; pose.v = v;
     mstrip = null;
-    // Anatomical presets use a transverse subcostal view and longitudinal lungs.
-    setPsi(v > .11 || (th === POINTS[4][0] && v === POINTS[4][1]) ? 90 : 0);
+    // Cardiac shortcuts request a deep transverse scan. Free movement
+    // still respects an explicitly selected linear probe.
+    const heart = [FRONT,SUBCOSTAL].some(([x,y])=>th===x && v===y);
+    if (heart && probePick==='linear') document.querySelector('[data-p=auto]').click();
+    setPsi(v > .11 || heart ? 90 : 0);
   }
   function setPsi(p) { pose.psi = ((p % 180) + 180) % 180; $('psi').value = pose.psi; $('psiO').textContent = pose.psi + '\u00b0'; changed(); }
   $('psi').addEventListener('input', function () { setPsi(+this.value); });
@@ -872,7 +879,7 @@
     if ($('guide').open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.tagName === 'SELECT') return;
     if(e.key==='6')showNeck();
-    else if (/^[1-5]$/.test(e.key)) {
+    else if (/^[1-57]$/.test(e.key)) {
       jumpTo(...POINTS[Number(e.key) - 1]);
     } else if (e.key === '+' || e.key === '=') setPsi(pose.psi + 15);
     else if (e.key === '-' || e.key === '_') setPsi(pose.psi - 15);
@@ -884,7 +891,18 @@
   });
 
   // ---------------------------------------------------------------- text
-  function caption(kind, view) {
+  // Use one window for the monitor, findings and view controls. The
+  // location previews the view until the first scan confirms the tissue.
+  function heartWindow(kind, view) {
+    if (kind !== 'curved' || Math.abs(pose.th) >= 30) return '';
+    const u = U.under(pose.th,pose.v);
+    if (u.view === 'bone') return '';
+    const profile = U.costalProfile(pose.th,pose.v);
+    if (profile.front >= .45 && (!view || view.frontHeart)) return 'front';
+    if (u.view === 'sub' || (view?.heart && profile.cardiac > .25)) return 'under';
+    return '';
+  }
+  function caption(kind, view, windowName) {
     var u = U.under(pose.th, pose.v), side = pose.th >= 0 ? 'right' : 'left', a = Math.abs(pose.th);
     if(u.view==='neck'){
       const long=Math.abs(Math.cos(pose.psi*RAD))>.88;
@@ -900,10 +918,10 @@
       : U.airView(st, pose, kind);
     const fluid = U.fluidOf(st, side === 'right') > 0.02;
     const flank = a >= 60 && (u.view === 'sub' || dcm >= 17);
-    if (u.view === 'bone') return ['Breastbone', 'The bright surface of the breastbone casts a dark shadow below it.'];
+    if (u.view === 'bone') return ['Breastbone', 'The breastbone blocks the scan. Select Vitals > Front to see the heart between the ribs.'];
     if (u.view === 'sub' && !deep) return ['Below the rib cage', 'The shallow view shows the abdominal wall below the ribs.'];
     const demo = st.rhythm && st.rhythm !== 'sinus' ? U.RHYTHMS[st.rhythm] : null;
-    if (deep && a < 30 && (u.view === 'sub' || (view?.heart && U.costalProfile(pose.th,pose.v).cardiac > .25))) {
+    if (windowName) {
       if (view && !view.heart) return ['Below the heart', 'Move the probe closer to the rib cage to bring the heart into view.'];
       if(st.tension) {
         const p=U.pressureState(st);
@@ -912,6 +930,7 @@
           'Pressure on both sides limits heart filling without a large sideways shift.'];
       }
       if (demo) return [demo.name, demo.text];
+      if (windowName === 'front') return ['Parasternal heart', 'The probe looks between the ribs on the patient’s left. Rotate it to change the slice through the chambers.'];
       if (st.hr === 0) return ['Heart from under the ribs', 'The heart walls and valves stay still.'];
       return ['Heart from under the ribs', 'The heart contracts inside its bright outer lining as the valves open and close.'];
     }
@@ -960,7 +979,10 @@
   }
   let visible = null;
   function describe(kind, view) {
-    const [heading, description] = caption(kind, view);
+    const windowName = heartWindow(kind, view);
+    $('showFrontHeart').setAttribute('aria-pressed', String(windowName==='front'));
+    $('showHeart').setAttribute('aria-pressed', String(windowName==='under'));
+    const [heading, description] = caption(kind, view, windowName);
     if ($('finding').textContent === heading && $('cap').textContent === description && view) return;
     $('finding').textContent = heading;
     $('cap').textContent = description;
@@ -981,8 +1003,13 @@
       streaks: f.streaks >= Math.max(2, open * 0.045), white: f.white > open * 0.45,
       solid: f.solid >= Math.max(3, open * 0.12), rough: f.rough > open * 0.18
     };
-    let update = !visible;
+    // A few lung rays at the sector edge must not hide the heart. Require
+    // actual myocardium in the slice, with hysteresis through contraction.
+    // Never latch this flag when a pressure shift moves the heart away.
+    const frontHeart = f.heart > samples * (visible?.frontHeart ? .012 : .02);
+    let update = !visible || visible.frontHeart !== frontHeart;
     if (!visible) visible = {};
+    visible.frontHeart = frontHeart;
     for (const key in signs) if (signs[key] && !visible[key]) {visible[key] = true; update = true;}
     if (update) describe(activeKind(), visible);
   }
@@ -1071,7 +1098,7 @@
     if (mMode) r.moverlay(sc, g, SW, Ht, mx, my, mw, mh);
     const below = U.under(pose.th, pose.v).view === 'sub', angle = Math.abs(pose.th);
     const preset = r.inNeck ? 'Airway' : kind === 'linear' ? 'Lung'
-      : angle < 30 && (below || field.cardiac > .25) ? 'Cardiac'
+      : heartWindow(kind, visible) ? 'Cardiac'
       : below || angle >= 60 ? 'Abdomen' : 'Lung';
     r.overlay(sc, g, SW, Ht, { fH: SH, fps: 1000 / Math.max(16, dtAvg), preset });
     drawTubeGuide(r,g,Ht);
@@ -1081,7 +1108,7 @@
     const id = location.hash.slice(1);
     const rhythm = id.startsWith('rhythm-') ? id.slice(7) : '';
     const cardiac = Object.prototype.hasOwnProperty.call(rhythms, rhythm);
-    if (!cardiac && !['lung-point', 'mainstem-right', 'mainstem-left', 'valves', 'airway', 'airway-long', 'airway-air', 'neck', 'tension-air', 'tension-blood'].includes(id)) return;
+    if (!cardiac && !['lung-point', 'mainstem-right', 'mainstem-left', 'valves', 'parasternal', 'airway', 'airway-long', 'airway-air', 'neck', 'tension-air', 'tension-blood'].includes(id)) return;
     $('reset').click();
     if(id==='tension-air'||id==='tension-blood'){
       $(id==='tension-air'?'ptxR':'hemL').checked=true;
@@ -1092,6 +1119,8 @@
     else if (id === 'lung-point') {
       $('ptxR').checked = true;
       jumpTo(59, 0.006);
+    } else if (id === 'parasternal') {
+      jumpTo(...FRONT);
     } else if (id === 'valves' || cardiac) {
       if (cardiac) setRhythm(rhythm);
       viewHeart();

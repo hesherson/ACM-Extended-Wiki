@@ -81,14 +81,70 @@ try {
   for (let i=0; i<12 && (await pixels()) === still; i++) await page.waitForTimeout(80);
   assert.notEqual(await pixels(), still, 'The scan did not resume');
 
-  // Six anatomical targets, continuous movement, rotation, probe and imaging modes.
+  // Seven anatomical targets, continuous movement, rotation, probe and imaging modes.
   for (const [key, where] of Object.entries({
     1:/Right intercostal space 2/, 2:/Left intercostal space 2/,
-    3:/Right intercostal space 9/, 4:/Left intercostal space 9/, 5:/heart/, 6:/neck.*transverse/i
+    3:/Right intercostal space 9/, 4:/Left intercostal space 9/, 5:/heart/, 6:/neck.*transverse/i,
+    7:/Left intercostal space 5/
   })) {
     await map.press(key);
     assert.match(await text('#where'), where);
   }
+  // Read complete acquisitions after Auto has finished changing depth. A
+  // correct location alone does not prove that the beam reached the heart.
+  async function checkScan(preset, depth, heading) {
+    const frames = await scan.evaluate((canvas, depth) => new Promise(resolve => {
+      const proto = window.USRender.prototype;
+      const overlay = proto.overlay;
+      const samples = [];
+      function finish() {
+        clearTimeout(timer);
+        proto.overlay = overlay;
+        resolve(samples);
+      }
+      const timer = setTimeout(finish, 5000);
+      proto.overlay = function(ctx, geometry, w, h, info) {
+        overlay.call(this, ctx, geometry, w, h, info);
+        if (ctx.canvas !== canvas || Math.round(this.depth) !== depth) return;
+        samples.push({preset:info.preset, heart:this.seen.heart,
+          heading:document.getElementById('finding').textContent});
+        if (samples.length === 4) finish();
+      };
+    }), depth);
+    assert.equal(frames.length, 4, 'Expected a stable ' + depth + 'mm field for ' + heading);
+    for (const frame of frames) {
+      assert.equal(frame.preset, preset);
+      assert.equal(frame.heading, heading);
+      if (preset === 'Cardiac') assert.ok(frame.heart > 0, 'No cardiac tissue visible');
+    }
+  }
+  async function checkFront(probe) {
+    assert.equal(await control('[data-p=' + probe + ']').getAttribute('aria-pressed'), 'true');
+    assert.match(await text('#where'), /Left intercostal space 5/);
+    assert.equal(await value('#psi'), '90');
+    await checkScan('Cardiac', 160, 'Parasternal heart');
+  }
+  await checkFront('auto');
+  await map.press('1');
+  await checkScan('Lung', 60, 'Normal lung sliding');
+
+  // Reproduce the same view by moving the probe manually. Rotating the
+  // slice can bring lung into its edge without losing the cardiac window.
+  await map.press('5');
+  for (let n=0; n<4; n++) await map.press('ArrowRight');
+  for (let n=0; n<8; n++) await map.press('ArrowUp');
+  await checkFront('auto');
+  for (let n=0; n<6; n++) await map.press('-');
+  assert.equal(await value('#psi'), '0');
+  await checkScan('Cardiac', 160, 'Parasternal heart');
+  await click('[data-p=curved]');
+  await map.press('2');
+  await click('#showFrontHeart');
+  await checkFront('curved');
+  await click('[data-p=auto]');
+  await click('#showHeart');
+  await checkScan('Cardiac', 160, 'Heart from under the ribs');
+
   await map.press('1');
   const initial = await text('#where');
   await map.press('ArrowDown');
@@ -146,8 +202,13 @@ try {
   };
   await choose('af');
   assert.equal(await value('#hr'), '84');
+  await click('#showFrontHeart');
+  assert.match(await text('#where'), /Left intercostal space 5/);
+  assert.equal(await value('#rhythm'), 'af');
+  await checkScan('Cardiac', 160, 'A-fib');
   await click('#showHeart');
   assert.match(await text('#where'), /heart/);
+  await checkScan('Cardiac', 160, 'A-fib');
   await choose('pea');
   assert.ok(await control('#arr').isChecked());
   assert.ok(await control('#hr').isDisabled());
@@ -227,6 +288,7 @@ try {
     assert.ok(await map.isVisible());
     await tab('vitals');
     assert.ok(await control('#patient').isVisible());
+    assert.ok(await control('#showFrontHeart').isVisible(), 'Front view at ' + width);
     await click('#rhythmButton');
     await checkFit('Rhythm picker at ' + width);
     await click('[data-value=sinus]');
@@ -280,6 +342,11 @@ try {
   await phone.locator('.zone-tabs a[href="#efast"]').tap();
   await chest.waitFor();
   assert.equal(await touch.locator('#psi').inputValue(), '15');
+  await touch.locator('[data-tab=vitals]').tap();
+  await touch.locator('#showFrontHeart').tap();
+  await touch.locator('#finding').filter({hasText:'Parasternal heart'}).waitFor({state:'attached'});
+  assert.match(await touch.locator('#where').textContent(), /Left intercostal space 5/);
+  assert.equal(await touch.locator('#psi').inputValue(), '90');
   assert.deepEqual(errors, []);
   console.log('Full eFAST simulator, scan map, controls, rhythm, injuries, airway, guide and responsive layout passed.');
 } finally {

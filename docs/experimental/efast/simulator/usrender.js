@@ -85,7 +85,12 @@ USRender.costalProfile = function (th, v) {
   const a = Math.abs(th), down = VN - v * 1000, below = down - marginCm(a) * 10;
   const edge = sstep(-38, 0, below);
   const flank = sstep(49, 71, a) * sstep(145, 195, down);
-  return { fan: Math.max(edge, flank), cardiac: sstep(-30, 0, below) * (1 - sstep(20, 40, a)) };
+  // The patient's left parasternal window sits beside the sternum. Ease
+  // the aperture back to the lung field on either side of the window.
+  const front = sstep(7, 14, -th) * (1 - sstep(23, 33, -th)) *
+    sstep(82, 108, down) * (1 - sstep(154, 179, down));
+  return { fan: Math.max(edge, flank, front), front,
+    cardiac: sstep(-30, 0, below) * (1 - sstep(20, 40, a)) };
 };
 
 // ------------------------------------------------------------------ tissues
@@ -816,10 +821,16 @@ USRender.prototype.render = function () {
   // under the xiphoid the curved probe lies almost flat on the belly and is aimed up under the ribs at the heart
   // (toward the left shoulder), looking through the left lobe of the liver: the subxiphoid (subcostal) view
   let hA = null;
-  const tilt = lin ? 0 : P.cardiacTilt ?? USRender.costalProfile(th0, P.v).cardiac;
-  if (tilt > 0) {
-    // about 40 degrees up from the skin normal toward the head, turned a little toward the heart's side
-    const tu = 40 * tilt * Math.PI / 180, hxw = tilt * clamp((HC[0] - S0x) / 400, -0.25, 0.25);
+  const profile = USRender.costalProfile(th0, P.v);
+  const tilt = lin ? 0 : P.cardiacTilt ?? profile.cardiac;
+  const front = lin ? 0 : P.frontTilt ?? profile.front;
+  if (tilt > 0 || front > 0) {
+    // The subcostal beam tilts up 40 degrees. Through the front, steer
+    // gently toward the ventricular plane at rest. Keep the probe fixed
+    // as pressure displaces the heart, and ray trace the full chest wall.
+    const pitch = clamp(Math.atan2(CH[0][1] - Y0, S0z - HC[2]), -.21, .21);
+    const tu = 40 * tilt * Math.PI / 180 + pitch * front;
+    const hxw = (tilt + front) * clamp((HC[0] - S0x) / 400, -0.25, 0.25);
     let cx = nx * Math.cos(tu) + hxw, cy = Math.sin(tu), cz = nz * Math.cos(tu); const cl = Math.hypot(cx, cy, cz); cx /= cl; cy /= cl; cz /= cl;
     let qx = eax * pA, qy = pY, qz = eaz * pA; const qd = qx * cx + qy * cy + qz * cz; qx -= qd * cx; qy -= qd * cy; qz -= qd * cz;
     const ql = Math.hypot(qx, qy, qz) || 1; qx /= ql; qy /= ql; qz /= ql;

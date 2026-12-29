@@ -102,9 +102,22 @@ aside {
 aside:not(.compact) [data-tab=probe] {display:none}
 #patient {min-width:0;min-height:0;overflow:visible;padding:12px var(--pad)}
 #rhythmNote {margin:3px 0;line-height:1.2}
-.rhythmRow {grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:5px}
-.rhythmRow label {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.rhythmSelect,#showHeart {grid-area:auto}
+.rhythmRow,.heartViews {
+  display:grid;grid-template-columns:5rem minmax(0,1fr);gap:8px;align-items:center;
+  margin-bottom:5px;color:var(--ink);font:500 1rem/1.2 "Roboto Condensed",sans-serif
+}
+.rhythmRow label {position:static;clip-path:none;width:auto;height:auto;overflow:visible}
+.rhythmSelect,.heartViews #showHeart {grid-area:auto}
+.heartViews .segment {padding:3px}
+.heartViews .segment button {
+  min-width:0;min-height:var(--row);padding:0 2px;white-space:nowrap;
+  color:var(--ink);font:550 1rem/1.1 "Roboto Condensed",sans-serif
+}
+.heartViews .segment button[aria-pressed=true] {background:var(--amber);color:#211d0c}
+@container panel (max-width:350px) {
+  .heartViews,.rhythmRow {grid-template-columns:4.25rem minmax(0,1fr);gap:4px}
+  .heartViews .segment button {font-size:.94rem}
+}
 .sl {min-height:var(--row);gap:8px;grid-template-columns:4.65rem minmax(0,1fr) 3.7rem}
 input[type=range] {height:var(--row)}
 .line {display:flex;align-items:center;gap:8px;min-height:var(--row)}
