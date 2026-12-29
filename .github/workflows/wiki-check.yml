@@ -19,6 +19,7 @@ jobs:
       - name: Check browser script syntax
         run: |
           node --check src/page-entry.js
+          node --check src/climb-study.js
           node --check src/navigation.js
           node --check src/reader.js
           node --check src/reading-place.js

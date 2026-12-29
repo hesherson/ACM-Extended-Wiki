@@ -48,7 +48,7 @@ OUT = os.path.join(ROOT, "docs")
 
 VERSION = "1.5.0.1 (B456)"
 PUBLIC_URL = "https://hesherson.github.io/ACM-Extended-Wiki/"
-REVIEWED = {"physics", "breathing", "chest", "warming", "shock", "blood", "infusions", "drip", "cbrn", "troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
+REVIEWED = {"physics", "physics-flight", "breathing", "chest", "warming", "shock", "blood", "infusions", "drip", "cbrn", "troubleshooting", "clotting", "items", "iv-sets", "transport", "monitors", "injuries", "quick-reference", "airway", "ventilator", "accessibility", "zeus", "glossary", "ov_tbi", "ov_chest", "ov_oxygen", "ov_bleeding", "tbi", "obtunded", "blast", "index", "access", "medications", "descriptors", "fluids", "ov_access", "circulation", "settings", "menu", "ov_intro", "ov_circ", "oxygen", "flight", "bleeding", "debug"}
 
 # slug, filename, nav title, nav group.
 # The directory in handbook.py determines reading order.
@@ -83,13 +83,14 @@ PAGES = [
     ("tbi", "tbi.html", "Traumatic brain injury", "Systems"),
     ("obtunded", "obtunded.html", "Confusion and response", "Systems"),
     ("blast", "blast.html", "Blast overpressure", "Systems"),
-    ("flight", "flight.html", "Flight physiology", "Systems"),
+    ("flight", "flight.html", "Care in flight", "Systems"),
     ("menu", "menu.html", "Medical menu", "Interface"),
     ("accessibility", "accessibility.html", "Accessibility", "Interface"),
     ("settings", "settings.html", "Addon options", "Reference"),
     ("zeus", "zeus.html", "Zeus modules", "Reference"),
     ("debug", "debug.html", "Debug menu", "Reference"),
-    ("physics", "physics.html", "Physics in ACME", "Further reference"),
+    ("physics", "physics.html", "Core principles", "Physics in ACME"),
+    ("physics-flight", "physics-flight.html", "Flight physiology", "Physics in ACME"),
     ("ov_intro", "ov_intro.html", "How systems connect", "Further reference"),
     ("ov_bleeding", "ov_bleeding.html", "CPR", "Further reference"),
     ("ov_oxygen", "ov_oxygen.html", "Check oxygen readings", "Further reference"),
@@ -599,6 +600,7 @@ def build():
                       "mixture-guide", "print-reference", "screens", "menu-photos", "handbook",
                       "search", "search-history", "stats", "stats-toggle")
     features = {
+        "physics-flight": ("climb-study",),
         "index": ("home",), "items": ("items",), "blood": ("blood-match",), "settings": ("options",),
         "monitors": ("tempus/hover", "tempus/tour"),
         "ventilator": ("ventway/fields", "ventway/live", "ventway/graph", "ventway/guide"),

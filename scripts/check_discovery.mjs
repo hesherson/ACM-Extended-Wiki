@@ -19,7 +19,11 @@ try {
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
   await visit('index.html');
   const links = page.locator('#panel-start-here .task-link');
-  assert.equal(await links.count(),7);
+  const lessons = ['physics','menu','bleeding','airway','breathing','monitors','ov_bleeding','ov_intro'];
+  assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.getAttribute('href').split('.')[0])),lessons);
+  assert.equal(await links.first().getAttribute('href'),'physics.html?learn=1#pressure-flow');
+  assert.equal(await links.first().locator('strong').innerText(),'Physics in ACME');
+  assert.equal(await links.first().locator('span').innerText(),'Pressure and flow');
   for (const [width,height] of [[320,568],[390,844],[820,800],[980,780],[1024,768],[1200,800],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await fits();
@@ -27,9 +31,12 @@ try {
     const photos = page.locator('#panel-start-here .start-photos');
     if (await photos.isVisible()) {
       await links.first().focus();
-      await links.nth(5).hover();
+      const firstPhoto = photos.locator('[data-preview]:visible');
+      assert.equal(await firstPhoto.getAttribute('href'),'physics.html?learn=1#pressure-flow');
+      assert.equal(await firstPhoto.locator('img').getAttribute('src'),'img/game/field-hospital-550-cord.png');
+      await page.locator('#panel-start-here [data-scene="cpr"]').hover();
       assert.equal(await photos.locator('[data-preview]:visible').getAttribute('data-preview'),'cpr');
-      await links.nth(1).focus();
+      await page.locator('#panel-start-here [data-scene="bandages"]').focus();
       assert.equal(await photos.locator('[data-preview]:visible').getAttribute('data-preview'),'bandages');
     } else {
       assert(await links.first().evaluate(a => a.offsetWidth > a.closest('.home-guides').clientWidth*.93),
@@ -85,9 +92,14 @@ try {
   await page.locator('#panel-symptoms').waitFor();
   await page.locator('#tab-start-here').click();
   await links.first().click();
-  for (let i=1; i<=7; i++) {
-    const lesson = page.locator('.lesson-nav:visible');
-    assert.equal((await lesson.locator('bdi').textContent()).trim(),i+' / 7');
+  for (const [i,slug] of lessons.entries()) {
+    const lesson = page.locator('main.page-'+slug+' .lesson-nav:visible');
+    assert.equal((await lesson.locator('bdi').textContent()).trim(),(i+1)+' / '+lessons.length);
+    if (slug === 'physics') {
+      assert.equal(await lesson.getAttribute('data-previous'),'index.html#start-here');
+      assert.equal(await lesson.locator('a[rel="next"]').getAttribute('data-next-section'),'Assessment');
+    }
+    if (slug === 'menu') assert.equal(await lesson.getAttribute('data-previous'),'physics.html?learn=1#pressure-flow');
     await fits();
     await lesson.locator('a[rel="next"]').click();
   }

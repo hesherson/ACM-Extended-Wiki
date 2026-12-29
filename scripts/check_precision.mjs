@@ -7,6 +7,12 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECU
 const issues = [];
 const base = new URL('../docs/',import.meta.url);
 const expected = {
+  'physics in ACME':'physics.html#pressure-flow',
+  'flight physiology':'physics-flight.html#cabin-pressure',
+  'altitude calculator':'physics-flight.html#study-climb',
+  'oxygen reserve in flight':'physics-flight.html#oxygen-reserve',
+  'rotor noise':'physics-flight.html#sound-masking',
+  'care in flight':'flight.html#pre-flight-checks',
   'Poiseuilles':'physics.html#poiseuille',
   'Bernoulli’s principle':'physics.html#bernoulli',
   'gas laws':'physics.html#gas-laws',

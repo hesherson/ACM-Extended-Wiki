@@ -152,14 +152,14 @@ try {
     const lesson = page.locator('.lesson-nav:visible');
     const forward = lesson.locator('a[rel="next"]');
     assert.equal(await page.locator('.sec:has(.lesson-nav:visible) .lesson-next').count(),1);
-    assert.equal(await lesson.locator('bdi').textContent(),'3 / 7');
+    assert.equal(await lesson.locator('bdi').textContent(),'4 / 8');
     assert.equal(await forward.getAttribute('data-next-section'),'Breathing');
     await checkLink(forward,2);
     assert.equal(await forward.locator('strong').textContent(),'Continue on to Breathing');
     await activate(forward);
     await waitForGuide(page, 'breathing.html?learn=1#breathing-assessment');
     await current('breathing-assessment');
-    assert.equal(await lesson.locator('bdi').textContent(),'4 / 7');
+    assert.equal(await lesson.locator('bdi').textContent(),'5 / 8');
 
     // The compact buttons and the desktop outline follow the same order.
     const prev = page.locator('.lesson-controls .topic-prev');
@@ -167,7 +167,33 @@ try {
     await activate(prev);
     await waitForGuide(page,'airway.html?learn=1#quick-assessment');
     await current('quick-assessment');
-    assert.equal(await lesson.locator('bdi').textContent(),'3 / 7');
+    assert.equal(await lesson.locator('bdi').textContent(),'4 / 8');
+
+    // Start here goes straight to the examination after its introduction.
+    // The regular guides finish Physics, including Flight, before Assessment.
+    await visit('menu.html?learn=1#examine');
+    await activate(prev);
+    await waitForGuide(page,'physics.html?learn=1#pressure-flow');
+    await current('pressure-flow');
+    assert.equal(await lesson.locator('bdi').textContent(),'1 / 8');
+    await activate(nextButton);
+    await waitForGuide(page,'menu.html?learn=1#examine');
+    await visit('physics.html#pressure-flow');
+    await current('pressure-flow');
+    assert(await prev.isDisabled());
+    assert.equal(await page.locator('#next-guide').getAttribute('href'),'physics-flight.html');
+    assert.equal(await page.locator('#next-guide').getAttribute('data-next-section'),null);
+    await visit('physics-flight.html');
+    const lastPhysics = await page.locator('main .sec-head :is(h2,h3)[id]').last().getAttribute('id');
+    await visit('physics-flight.html#'+lastPhysics);
+    await current(lastPhysics);
+    assert.equal(await page.locator('.lesson-next:visible').getAttribute('data-next-section'),'Assessment');
+    await activate(nextButton);
+    await waitForGuide(page,'menu.html');
+    await activate(prev);
+    await waitForGuide(page,'physics-flight.html#'+lastPhysics);
+    await current(lastPhysics);
+
     await visit('breathing.html#breathing-assessment');
     assert.match(await prev.getAttribute('aria-label'),/Surgical airway/);
     await activate(prev);

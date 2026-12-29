@@ -100,12 +100,14 @@ async function checkNavigation(page, width) {
   const menu = side.locator('.shortcuts a, .nav .guide-row a');
   assert.deepEqual(await targets(menu), files, 'Each guide needs a single direct link in the sidebar');
   const topics = await groups.locator('summary .topic-label').allTextContents();
-  assert.deepEqual(topics, ['Assessment', 'Bleeding', 'Airway', 'Breathing', 'Circulation',
+  assert.deepEqual(topics, ['Physics in ACME', 'Assessment', 'Bleeding', 'Airway', 'Breathing', 'Circulation',
     'Hypothermia', 'Head injuries', 'Monitoring', 'Vascular access', 'Fluids and blood',
     'Medication delivery', 'Other injuries', 'Transport', 'Setup', 'Training'], 'Topic reading order');
   const guides = topic => targets(groups.filter({
     has:page.locator('summary').getByText(topic, {exact:true})
   }).locator('.guide-row a'));
+  assert.deepEqual(await guides('Physics in ACME'), ['physics-flight.html', 'physics.html']);
+  assert.deepEqual(await guides('Training'), ['debug.html', 'zeus.html']);
   assert.deepEqual(await guides('Airway'), ['airway.html']);
   assert.deepEqual(await guides('Bleeding'), ['bleeding.html', 'clotting.html']);
   const breathing = await guides('Breathing');

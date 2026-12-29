@@ -21,18 +21,29 @@ try {
     }
     await open('physics','poiseuille');
     await checkGuideLayout(page);
-    assert.equal(await page.locator('main .sec').count(),7);
+    const checkPrinciples = async (sections,principles) => {
+      assert.equal(await page.locator('main .sec').count(),sections);
+      assert.equal(await page.locator('main .study-facts').count(),principles);
+      const rows = await page.locator('main .study-facts').evaluateAll(blocks => blocks.map(block =>
+        [...block.querySelectorAll('dt')].map(dt=>dt.textContent.trim())));
+      for(const row of rows) {
+        assert.equal(row.length,3);
+        if(lang==='en') assert.deepEqual(row,['What it is','Why it’s used','How it’s used']);
+        else assert(!row.includes('What it is'));
+      }
+      assert.equal(await page.locator('main .sec:not(:has(.law-links a))').count(),0);
+      const refs = page.locator('main .law-source');
+      assert.equal(await refs.count(),principles);
+      for (const law of await refs.all()) {
+        assert(await law.locator('button[data-code-line][data-code-path]').count());
+        assert(await law.evaluate(el=>el.hasAttribute('data-extra-stats')));
+      }
+    };
+    await checkPrinciples(10,23);
     assert.equal(await page.locator('.law-source:visible').count(),0);
-    assert.equal(await page.locator('main .sec:not(:has(.law-links a))').count(),0);
-    const links = page.locator('main .law-source');
-    assert.equal(await links.count(),18);
-    for (const law of await links.all()) {
-      assert(await law.locator('button[data-code-line][data-code-path]').count());
-      assert(await law.evaluate(el=>el.hasAttribute('data-extra-stats')));
-    }
     if (lang !== 'en') assert.notEqual(await page.locator('#poiseuille').innerText(),'Poiseuille’s law');
     if (lang === 'en') {
-      assert.match(await page.locator('main').innerText(),/fixed boost/);
+      assert.match(await page.locator('main').innerText(),/1\.75/);
       const next = page.locator('main .lesson-next:visible');
       await next.click();
       await waitForGuide(page,'physics.html#gas-laws');
@@ -41,7 +52,7 @@ try {
       await page.locator('#poiseuille').waitFor();
     }
     await page.locator('#statsToggle').evaluate(el=>el.click());
-    const source = links.first().locator('[data-code-path$="fnc_getIVFlowRate.sqf"]');
+    const source = page.locator('main .law-source:visible [data-code-path$="fnc_getIVFlowRate.sqf"]').first();
     await source.click();
     const code = page.locator('#codeView[open] pre code');
     await code.waitFor();
@@ -52,6 +63,39 @@ try {
     assert(await page.locator('main [data-code-path$="fn_altitudeTick.sqf"]').isVisible());
     assert.equal(await page.locator('main #poiseuille').isVisible(),false);
     assert.match(await page.locator('.law-source bdi:visible').first().innerText(),/P₁ \/ P₂/);
+    await open('physics-flight','pressure-oxygen');
+    await checkGuideLayout(page);
+    await checkPrinciples(5,11);
+    const panel=page.locator('.climb-study');
+    await panel.waitFor();
+    const results=()=>panel.locator('dd').allTextContents();
+    const outside=await results();
+    if (lang==='en') assert.deepEqual(outside,['74.3%','87%','134.6%']);
+    await panel.locator('input[value="30"]').check();
+    const extra=await results();
+    assert.equal(extra[0],outside[0]);
+    assert.notEqual(extra[1],outside[1]);
+    assert.equal(extra[2],outside[2]);
+    await panel.locator('input[value="sea"]').check();
+    const cabin=await results();
+    assert.equal(cabin[0],cabin[2]);
+    assert.equal(cabin[1],extra[1]);
+    await panel.locator('input[value="21"]').check();
+    assert.deepEqual(await results(),cabin);
+    await panel.locator('input[value="ambient"]').check();
+    const range=panel.locator('input[type=range]');
+    await range.press('Home');
+    assert.deepEqual(await results(),cabin);
+    await range.press('End');
+    if (lang==='en') {
+      assert.equal(await range.inputValue(),'16000');
+      const low=await results();
+      assert(Number.parseFloat(low[1])<78 && Number.parseFloat(low[2])>180);
+    }
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await panel.locator('button').click();
+    assert.deepEqual(await results(),outside);
+    assert.equal(await range.inputValue(),'8000');
     await open('menu','tccc-card');
     const form = page.locator('main .menu-frame img[src$="/tccc.png"]');
     await form.evaluate(img=>img.decode());

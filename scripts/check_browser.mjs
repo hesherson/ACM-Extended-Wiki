@@ -31,7 +31,7 @@ try {
       assert.equal(await page.locator('a[href*="ov_traps"]').count(), 0, file + ": removed page remains linked");
       assert(await page.locator(".brand-logo").evaluate(el => el.complete && el.naturalWidth > 0), file + ": logo failed to load");
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "img/acme-favicon.png");
-      assert.equal(await page.locator('.nav a[href="flight.html"]').textContent(), "Flight physiology");
+      assert.equal(await page.locator('.nav a[href="flight.html"]').textContent(), "Care in flight");
       if (file !== "index.html") {
         const name = await page.locator('.side nav a[href="' + file + '"]').first().textContent();
         assert.equal((await page.locator('main h1').first().textContent()).trim(), name.trim(), file + " guide title");

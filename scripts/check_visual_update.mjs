@@ -76,7 +76,7 @@ async function checkChartPointer(figure, { x = 0.5, y = 0.5 } = {}) {
 }
 
 try {
-  assert.equal(htmlPages.length, 44, 'Expected the complete 44 page build');
+  assert.equal(htmlPages.length, 45, 'Expected the complete 45 page build');
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   await page.addInitScript(() => { if (window.top === window) localStorage.setItem('pillarStats', '1'); });
   monitor(page);

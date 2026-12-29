@@ -50,7 +50,7 @@ try{
   }
   console.log(`Checked ${files.length} pages and expanded table rows at ${width}px`);
  }
- for(const file of ['access.html','physics.html','infusions.html','drip.html','medications.html','ventilator.html','quick-reference.html','debug.html','tbi.html','settings.html','accessibility.html','troubleshooting.html']){
+ for(const file of ['access.html','physics.html','physics-flight.html','infusions.html','drip.html','medications.html','ventilator.html','quick-reference.html','debug.html','tbi.html','settings.html','accessibility.html','troubleshooting.html']){
   await page.setViewportSize({width:390,height:844});
   await checkExpandedPage(page,file,'must reflow with 200% root text sizing',true);
  }

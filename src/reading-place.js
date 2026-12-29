@@ -46,7 +46,7 @@ function readingPlace({side,library,pages,fileOf}) {
       file: fileOf(current), hash: current.hash, learn: current.searchParams.get('learn') === '1',
       practice:current.searchParams.get('practice') === '1',
       y:window.scrollY, side:side.scrollTop, top:library.scrollTop,
-      topics:opened(topics),
+      topicVersion:2, topics:opened(topics),
       expanded:branches.filter(el=>el.getAttribute('aria-expanded')==='true').map(el=>el.getAttribute('aria-controls')),
       outline:opened(outline()), rail:list?.scrollTop || 0,
       disclosures:details().map(el=>el.open),
@@ -92,7 +92,15 @@ function readingPlace({side,library,pages,fileOf}) {
     root.setAttribute('data-resuming','');
     library.setAttribute('data-restoring','');
     if (Array.isArray(resume.topics)) {
-      for (const el of topics) el.open = resume.topics.includes(id(el));
+      const saved = new Set(resume.topics);
+      // Groups use their first guide as the key. Physics previously led
+      // Training, so keep Training open and carry over any expanded physics.
+      if (!resume.topicVersion && saved.delete('page-physics')) {
+        saved.add('page-zeus');
+        if (file === 'physics.html' || file === 'physics-flight.html' ||
+            resume.expanded?.includes('sections-physics')) saved.add('page-physics');
+      }
+      for (const el of topics) el.open = saved.has(id(el));
     }
     if (Array.isArray(resume.expanded)) {
       for (const button of branches) {

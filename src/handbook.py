@@ -17,6 +17,7 @@ def skill_name(text):
 
 
 DIRECTORY = {
+    'Physics in ACME': ['physics', 'physics-flight'],
     'Assessment': ['menu', 'descriptors', 'obtunded', 'ov_intro'],
     'Bleeding': ['bleeding', 'clotting'],
     'Airway': ['airway'],
@@ -31,7 +32,7 @@ DIRECTORY = {
     'Other injuries': ['injuries', 'blast', 'cbrn'],
     'Transport': ['transport', 'flight'],
     'Setup': ['settings', 'accessibility'],
-    'Training': ['physics', 'zeus', 'debug'],
+    'Training': ['zeus', 'debug'],
 }
 SHORTCUTS = {'index': 'Home', 'medications': 'Medications', 'quick-reference': 'Charts', 'glossary': 'Glossary', 'items': 'Items', 'troubleshooting': 'Troubleshooting'}
 

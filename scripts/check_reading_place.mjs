@@ -163,6 +163,33 @@ try {
       assert.equal(new URL(linked.url()).hash, '#' + anchor);
       await linked.close();
     }
+    if (!phone) {
+      // Before Physics had its own topic, page-physics identified Training.
+      // Preserve both open branches and respect later independent choices.
+      for (const expanded of [false,true]) {
+        const legacy = await context.newPage();
+        await legacy.addInitScript(expanded => {
+          if (location.pathname !== '/wiki/') return;
+          localStorage.setItem('acm.reader.1:/wiki/',JSON.stringify({
+            file:'menu.html',hash:'',learn:false,topics:['page-physics','page-airway'],
+            expanded:expanded ? ['sections-physics'] : []
+          }));
+        },expanded);
+        await legacy.goto(base,dom);
+        const restored = legacy.locator('html:not([data-preparing],[data-resuming]) main.page-menu');
+        await restored.waitFor();
+        const before = await snapshot(legacy,false);
+        assert.deepEqual(before.topics,expanded ? ['page-physics','page-airway','page-zeus'] : ['page-airway','page-zeus']);
+        assert.equal(before.branches.includes('sections-physics'),expanded);
+        if (expanded) {
+          await legacy.locator('.library details:has(#page-zeus) > summary').click();
+          await legacy.reload(dom);
+          await restored.waitFor();
+          assert.deepEqual((await snapshot(legacy,false)).topics,['page-physics','page-airway']);
+        }
+        await legacy.close();
+      }
+    }
     await context.close();
     console.log('Verified refresh, return and explicit bookmarks at', viewport.width);
   }
