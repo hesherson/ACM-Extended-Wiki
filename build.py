@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src
 from glossary_terms import TERMS
 from guide_facts import fact_list
 from gear import equipment, inventory_actions
+from body_map import body_marks
 from option_browser import option_records, render_options
 from locale_build import write_languages
 from procedures import format_procedures
@@ -735,7 +736,7 @@ def build():
         body = responsive_tables(body)
         body = reading_blocks(slug, illustrate_controls(format_actions(body)))
         body = format_procedures(slug, body)
-        body = embed_code(body)
+        body = body_marks(embed_code(body))
         bodies[slug] = body
         records = index_page(slug, fname, title, body)
         if slug in PREVIOUS_LABELS:

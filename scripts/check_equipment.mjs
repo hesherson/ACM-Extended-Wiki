@@ -26,7 +26,7 @@ async function checkWoundMarks(wound, texture) {
   const icons = await wound.locator('img').evaluateAll(async nodes => {
     await Promise.all(nodes.map(node => node.decode()));
     const words = document.createRange();
-    words.selectNodeContents(nodes[0].closest('a,b').firstChild);
+    words.selectNodeContents(nodes[0].closest('.junctional-link,b').firstChild);
     const last = Array.from(words.getClientRects()).at(-1);
     return nodes.map(node => {
       const box = node.getBoundingClientRect();
@@ -45,7 +45,7 @@ async function checkWoundMarks(wound, texture) {
 async function checkJunctionalTreatments(page) {
   const section = page.locator('main .sec:has(#junctional-haemorrhage-amp-aajt-s)');
   await revealSection(section);
-  const states = section.locator('b:has(> .wound-marks)');
+  const states = section.locator('b:has(> .map-mark .wound-marks)');
   assert.deepEqual(await states.allTextContents(), ['[packed]', '[Wrapped]', '[XStat]']);
   await checkWoundMarks(states.nth(0), 'junctionalwound_packed');
   await checkWoundMarks(states.nth(1), 'junctionalwrap');

@@ -5359,10 +5359,40 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
 /* Body map, arm then leg. As in fn_updateJunctionalImage, only packed gauze
    overlays the open wound. The wrap uses the default tint and XStat stands alone. */
 .procedure-facts dd:has(.junctional-link) {text-wrap:balance}
-b:has(> .wound-marks), .wound-marks {white-space:nowrap}
+b:has(> .map-mark), .wound-marks {white-space:nowrap}
 .wound-marks::before {content:"\2060"} /* Join both marks to the last word of the link. */
 .wound-marks img {height:1.12em;width:auto;vertical-align:-.22em;margin-inline-start:.12em;pointer-events:none}
 .wound-marks img:first-child {margin-inline-start:.28em}
+
+.main .action-mark {display:inline-flex;max-width:100%;align-items:center;vertical-align:middle}
+.main .action-mark > .game-action {min-width:0}
+.main .action-mark > .map-mark {flex:none}
+.main.page-menu .procedure-facts:has(dt .map-mark) {--fact-label:max(11em,30%)}
+
+/* Keep the map art at text size. Only the enlarged view loads the full body. */
+.main a.map-mark[href] {
+  display:inline;position:relative;white-space:nowrap;line-height:inherit;
+  text-decoration:none!important;cursor:zoom-in
+}
+.map-mark::before {content:"\2060"}
+.main .map-mark > img {
+  display:inline-block;vertical-align:-.26em;height:1.2em;width:auto;max-width:none;
+  margin-inline-start:.32em;object-fit:contain;pointer-events:none
+}
+.main .map-mark:is([data-mark=opa],[data-mark=npa],[data-mark=lozenge]) > img {
+  height:.83em;vertical-align:-.05em
+}
+.main .map-mark:is([data-mark^=hpmk],[data-mark=outline],[data-mark=im],[data-mark=fracture],
+    [data-mark=splint],[data-mark=damage],[data-mark=bleeding]) > img {
+  height:1.6em;vertical-align:-.43em
+}
+.main .map-mark:is([data-mark=bag],[data-mark=secondary]) > img {height:1.68em;vertical-align:-.44em}
+.main .map-mark:is([data-mark=cat],[data-mark=bruising]) > img {height:1.32em;vertical-align:-.32em}
+.main .map-mark::after {content:"";position:absolute;inset:-.14em 0}
+.main a.map-mark:is(:hover,:focus-visible) img {filter:brightness(1.25)}
+.main .sec ul.map-states {display:flex;flex-wrap:wrap;gap:.35rem 1.75rem;margin:.4rem 0 .7rem;padding:0;list-style:none}
+.main .sec ul.map-states > li {list-style:none;padding:0;margin:0;border:0;font-weight:600}
+.main .sec ul.map-states > li::before,.main .sec ul.map-states > li::after {content:none}
 
 /* A placement menu sits beside the instructions when both fit. */
 @media screen {

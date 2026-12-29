@@ -1050,5 +1050,8 @@
   listen(window, 'pageshow',scheduleTracking);
   new ResizeObserver(scheduleTracking).observe(main);
   listen(wide, 'change',() => { current = -1; scheduleTracking(); });
-  track();
+  // The first mention of an abbreviation can expand a heading during
+  // language setup. Read its final text before showing the contents title.
+  view.afterMount(track);
+  listen(window,'wiki-language-change',() => { if (view.ready) track(); });
 })();

@@ -99,7 +99,7 @@
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoSuction.sqf">Suction controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_suctionPhysiologyTick.sqf">Suction effects</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="airway-adjuncts">Airway adjuncts</h2></div>
-<article class="item-entry" data-gear="ACME_OPA"><div class="item-line"><h3 id="opa">OPA</h3>
+<article class="item-entry" data-gear="ACME_OPA"><div class="item-line"><h3 id="opa" data-map="opa">OPA</h3>
 <div class="item-actions" data-no-glossary><b>Insert OPA</b><b>Remove OPA</b></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>An OPA keeps the airway open without a head tilt.</dd>
@@ -110,7 +110,7 @@
 <dt>Limit</dt><dd>Use it for mild airway collapse in an unconscious casualty.</dd>
 </dl>
 </article>
-<article class="item-entry" data-gear="ACME_NPA"><div class="item-line"><h3 id="npa">NPA</h3>
+<article class="item-entry" data-gear="ACME_NPA"><div class="item-line"><h3 id="npa" data-map="npa">NPA</h3>
 <div class="item-actions" data-no-glossary><b>Insert NPA</b><b>Remove NPA</b></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>On an unconscious casualty, an NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</dd>
@@ -118,7 +118,7 @@
 <dt>Limit</dt><dd>Neither an OPA nor an NPA helps once collapse becomes moderate or severe.</dd>
 </dl>
 </article>
-<article class="item-entry" data-gear="ACME_IGel"><div class="item-line"><h3 id="i-gel">i-gel</h3>
+<article class="item-entry" data-gear="ACME_IGel"><div class="item-line"><h3 id="i-gel" data-map="igel">i-gel</h3>
 <div class="item-actions" data-no-glossary><b>Insert i-gel</b><b>Remove i-gel</b></div></div>
 <p>Use a BVM or ventilator for assisted breaths.</p>
 <dl class="procedure-facts">
@@ -159,6 +159,10 @@
 <li>Select the syringe and hold LMB on the pilot balloon to inflate the cuff.</li>
 <li>Line up the collar over the tube and press LMB, then select <span class="game-action" data-no-glossary>Done</span>.</li></ol>
 <div data-phase="confirmation" data-step="confirm-intubation"></div>
+<ul class="map-states">
+<li>Tube without a collar<!--map:ett--></li>
+<li>Tube secured with a collar<!--map:ett-secure--></li>
+</ul>
 <p>Use <span class="game-action" data-no-glossary>Inspect Chest</span> and confirm both sides rise.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>The inflated cuff keeps blood and vomit out of the trachea.</dd>
@@ -226,6 +230,10 @@
 </div>
 <div data-phase="confirmation"></div>
 <p>Check that the stylet is out, the cuff is inflated and the strap is secure.</p>
+<ul class="map-states">
+<li>Loose strap<!--map:cric--></li>
+<li>Secured strap<!--map:cric-secure--></li>
+</ul>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Creates an airway through the neck when the upper airway is blocked.</dd>
 <dt>Disadvantage</dt><dd>A loose strap reduces airflow.</dd>

@@ -28,7 +28,8 @@ class GuideKeys(HTMLParser):
             or (tag in ("h2", "h3", "h4", "h5") and
                 outer.intersection({"sec-head", "item-line", "item-entry"}))
         )
-        if parts is not None:
+        # Same decorative links excluded from sentence slots in languages.js.
+        if parts is not None and "map-mark" not in classes:
             if tag in INLINE:
                 parts.append(f"[{len(parts)}]")
                 if tag in ("a", "b", "em", "strong", "i", "button", "span"):

@@ -1,7 +1,7 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Bleeding control</h1><p class="lede">Select the injured area in the medical menu. Recheck after treatment, movement or pressure changes.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><h2 id="hemorrhage-classes">Tourniquet and dressings</h2></div>
 <article class="item-entry" data-gear="ACE_tourniquet">
-<div class="item-line"><h3 id="item-limb-tourniquet">Tourniquet (CAT)</h3>
+<div class="item-line"><h3 id="item-limb-tourniquet" data-map="cat">Tourniquet (CAT)</h3>
 <div class="item-actions" data-no-glossary><b>Apply Tourniquet</b></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Stops bleeding below the tourniquet on an arm or leg.</dd>
@@ -109,7 +109,7 @@
 </article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="junctional-haemorrhage-amp-aajt-s">Junctional bleeding</h2></div>
-<ul class="fact-list"><li>Select the injured limb.</li> <li>With <b>Clinical Descriptors</b> on, <b>Junctional Wound</b> appears as <b>Axillary Wound</b> on an arm or <b>Inguinal Wound</b> on a leg.</li></ul>
+<ul class="fact-list"><li>Select the injured limb.</li> <li>With <b>Clinical Descriptors</b> on, <b>Junctional Wound</b><!--map:junction-open--> appears as <b>Axillary Wound</b> on an arm or <b>Inguinal Wound</b> on a leg.</li></ul>
 <article class="item-entry" data-gear="ACME_CombatGauze">
 <div class="item-line"><h3 id="item-pack-and-dress">Combat Gauze</h3>
 <div class="item-actions" data-no-glossary><b>Pack Wound (Combat Gauze)</b><b>Dress Junctional Wound</b></div></div>
@@ -117,10 +117,10 @@
 <p>Only open junctional wounds can be packed.</p>
 <div data-phase="procedure"></div>
 <ol class="fact-list"><li>Pack the open wound for 10 seconds.</li>
-<li>Once <b dir="ltr" translate="no" data-no-glossary><span>[packed]</span><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_packed_rightarm_ca.png" width="95" height="78" alt=""><img src="img/mod/junctionalwound_packed_leftleg_ca.png" width="95" height="78" alt=""></span></b> appears, dress it for 10 seconds with a Pressure Bandage or Elastic Wrap.</li></ol>
+<li>Once <b dir="ltr" translate="no" data-no-glossary><span>[packed]</span><!--map:junction-packed--></b> appears, dress it for 10 seconds with a Pressure Bandage or Elastic Wrap.</li></ol>
 <!-- photos: junction packed -->
 <div data-phase="confirmation"></div>
-<p>Check for <b dir="ltr" translate="no" data-no-glossary><span>[Wrapped]</span><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwrap_rightarm_ca.png" width="324" height="239" alt=""><img src="img/mod/junctionalwrap_leftleg_ca.png" width="364" height="365" alt=""></span></b> to confirm the junctional bleeding has stopped.</p>
+<p>Check for <b dir="ltr" translate="no" data-no-glossary><span>[Wrapped]</span><!--map:junction-wrapped--></b> to confirm the junctional bleeding has stopped.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Packing cuts bleeding in half.</dd>
 <dt>Disadvantage</dt><dd>Bleeding resumes if you release pressure before dressing the wound.</dd>
@@ -137,7 +137,7 @@
 <div class="item-line"><h3 id="item-xstat-30">XStat 30</h3>
 <div class="item-actions" data-no-glossary><b>Insert XStat 30</b></div></div>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>After <b dir="ltr" translate="no" data-no-glossary><span>[XStat]</span><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_xstat_rightarm_ca.png" width="95" height="71" alt=""><img src="img/mod/junctionalwound_xstat_leftleg_ca.png" width="95" height="71" alt=""></span></b> appears, bleeding falls to zero over 12 seconds.</dd>
+<dt>Advantage</dt><dd>After <b dir="ltr" translate="no" data-no-glossary><span>[XStat]</span><!--map:junction-xstat--></b> appears, bleeding falls to zero over 12 seconds.</dd>
 <dt>Disadvantage</dt><dd>Only an inguinal placement forces the casualty to walk.</dd>
 <dt>Limit</dt><dd><ul class="fact-list">
 <li>Select an open axillary or inguinal wound before packing it or applying an AAJT-S.</li>
@@ -152,9 +152,9 @@
 <article class="item-entry" data-gear="ACME_AAJT_S">
 <div class="item-line"><h3 id="item-aajt-s">NAR AAJT-S</h3></div>
 <div class="scroll" tabindex="0" role="region" aria-label="AAJT-S placement and coverage"><table class="t"><thead><tr><th scope="col">Select</th><th scope="col">Action</th><th scope="col">Coverage</th></tr></thead><tbody>
-<tr><th scope="row">Arm</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Axilla)</b></div></td><td>Selected arm</td></tr>
-<tr><th scope="row">Leg</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Inguinal)</b></div></td><td>Selected leg</td></tr>
-<tr><th scope="row">Torso</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Zone 3 REBOA)</b></div></td><td>Both legs</td></tr>
+<tr><th scope="row">Arm</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Axilla)</b></div></td><td>Selected arm<!--map:axilla-r--><!--map:axilla-l--></td></tr>
+<tr><th scope="row">Leg</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Inguinal)</b></div></td><td>Selected leg<!--map:inguinal--></td></tr>
+<tr><th scope="row">Torso</th><td><div class="item-actions" data-no-glossary><b>Apply AAJT-S (Zone 3 REBOA)</b></div></td><td>Both legs<!--map:zone3--></td></tr>
 </tbody></table></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Stops bleeding at the armpit or groin.</dd>
@@ -188,7 +188,7 @@
 </ol></dd>
 <dt>Junctional wound</dt><dd><ol class="fact-list">
 <li>Select <span class="game-action" data-no-glossary>Pack Wound (Combat Gauze)</span>, then <span class="game-action" data-no-glossary>Dress Junctional Wound</span>.</li>
-<li>Check for <b>[Wrapped]</b>.</li>
+<li>Check for <b dir="ltr" translate="no">[Wrapped]<!--map:junction-wrapped--></b>.</li>
 </ol>
 <p>See <a href="#junctional-haemorrhage-amp-aajt-s">XStat and AAJT-S placement</a>.</p></dd>
 <dt>While waiting for supplies</dt><dd>Select <a href="#direct-pressure-over-a-fracture"><span class="game-action" data-no-glossary>Apply Direct Pressure</span></a> and stay with the casualty to maintain pressure.</dd>

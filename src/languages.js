@@ -114,7 +114,11 @@
   function sentence(el) {
     if(!el.childElementCount||packs.english(active)||
        !el.matches('p,li,dt,dd,figcaption,td,th,h2,h3,h4,h5,.table-value,.gd,.reading-label,.lede'))return false;
-    const nodes=[...el.childNodes], slots=[null], pieces=[''];
+    // A body marker illustrates the adjacent words. It never occupies a
+    // translation slot or moves a game action to a different sentence.
+    const nodes=[...el.childNodes].filter(n=>!n.matches?.('.map-mark'));
+    const controls=nodes.filter(n=>n.nodeType===1);
+    const slots=[null], pieces=[''];
     // Translate the lead of a step separately from its nested list. The
     // list stays in place and visit() handles each of its rows in order.
     if(el.matches('li') && el.lastElementChild.matches('ol,ul')){
@@ -140,7 +144,7 @@
     if(parts.length!==slots.length)return false;
     for(let j=0;j<parts.length;j++){
       if(!slots[j] && !parts[j])continue;
-      const node=slots[j]||el.insertBefore(document.createTextNode(''),el.children[j]||null);
+      const node=slots[j]||el.insertBefore(document.createTextNode(''),controls[j]||null);
       update(node,'',pieces[j],parts[j]);
     }
     return true;

@@ -18,7 +18,7 @@
   // item previews can use the viewer without a wrapper that changes layout.
   const links = 'a.shot-view,figure > a[href^="img/"]:has(img)';
   const photos = [...document.querySelectorAll(links)];
-  const illustrations = 'figure > img,.item-preview img,img.med-vial,img.item-art,.premix-thumb,.iv-art,.seal-stage';
+  const illustrations = 'a.map-mark,figure > img,.item-preview img,img.med-vial,img.item-art,.premix-thumb,.iv-art,.seal-stage';
   function prepare(el) {
     if (el.closest('summary,button,.med-picker') || (!el.matches('a') && el.closest('a'))) return;
     el.classList.add('photo-trigger');
@@ -40,6 +40,10 @@
     return el.querySelector('.frame-active') || el.querySelector('img');
   }
   function caption(el,img) {
+    if (el.matches('.map-mark')) {
+      const label = el.previousElementSibling?.matches('.game-action') ? el.previousElementSibling : el.parentElement;
+      return label.textContent.trim() || el.getAttribute('aria-label');
+    }
     if (el.matches('.iv-art')) return el.closest('figure').querySelector('h4')?.textContent || img.alt;
     if (el.matches('.seal-stage')) return el.getAttribute('aria-label');
     return (el.closest('figure')?.querySelector('figcaption')?.textContent ||
@@ -66,6 +70,11 @@
     hint.classList.toggle('compact',r.width < 220 || r.height < 90);
     hint.hidden = false;
     if (hint.offsetWidth > r.width - 10) hint.classList.add('compact');
+    if (el.matches('.map-mark')) {
+      hint.style.left = Math.max(2,Math.min(innerWidth-hint.offsetWidth-2,r.left+(r.width-hint.offsetWidth)/2))+'px';
+      hint.style.top = (r.top > hint.offsetHeight+8 ? r.top-hint.offsetHeight-5 : r.bottom+5)+'px';
+      return;
+    }
     hint.style.left = Math.max(2,Math.min(innerWidth,r.right) - hint.offsetWidth - 5) + 'px';
     hint.style.top = Math.max(4,r.top+5) + 'px';
   }
@@ -165,7 +174,8 @@
     dialog.querySelector('p').textContent = caption(el,source);
     scale = 1; x = y = width = height = 0;
     const css = getComputedStyle(el);
-    crop = el.matches('.menu-frame') ? ['mx','my','mw','mh'].map(k=>parseFloat(css.getPropertyValue('--'+k))) : null;
+    crop = el.dataset.focus ? el.dataset.focus.split(' ').map(Number) :
+      el.matches('.menu-frame') ? ['mx','my','mw','mh'].map(k=>parseFloat(css.getPropertyValue('--'+k))) : null;
     if (!dialog.isConnected) document.body.append(dialog);
     if (!dialog.open) dialog.showModal();
     layout();

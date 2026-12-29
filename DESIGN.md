@@ -78,6 +78,7 @@ A player should be able to recognize an item, find its control and understand th
 
 * Name the action exactly. Use `<span class="game-action" data-no-glossary>Open Airway View</span>`. Omit brackets. Set actions in bold white Roboto Condensed on black at 108.5% of the surrounding text size. Mark keys with `kbd`. Use LMB, RMB and MMB with the corresponding mouse icon.
 * Pair instructions with the matching game menu close up. Show the selected row and enough context to locate it. Keep the original available for enlargement. Capture missing views in a memory capped session. Record the source build and verify reused images still match the control.
+* Put body map markers beside the matching item, action or finding. Use the release textures, default colors and layer order. Use `data-map="opa"` on an equipment title or `<!--map:opa-->` after an action or finding. Register its inline dimensions and initial zoom area in `src/body-map.json`. Keep the map view separate from the action screenshot. Verify both targets with touch and a keyboard.
 * Set real image dimensions before first paint. Show the final selected content on entry with a subtle fade. Never reveal a previous selection while preparing the next one.
 * The globe changes language in place and remembers the choice in this browser. Use native language names. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
 
