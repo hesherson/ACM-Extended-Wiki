@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
@@ -16,7 +16,7 @@ if(location.hash){const moved={"stroke-volume-and-resistance":"shock.html","stat
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -109,8 +109,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -213,8 +213,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="topic-group" aria-labelledby="topic-bleeding-control"><h2 id="topic-bleeding-control" class="topic-anchor">Bleeding control</h2>
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="hemorrhage-classes">Tourniquet and dressings</h3></div>
 <article class="item-entry" data-gear="ACE_tourniquet">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/tourniquet_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-limb-tourniquet"><span translate="no" dir="ltr">Tourniquet (CAT)</span><a class="map-mark" data-mark="cat" data-no-glossary data-focus="16 108 518 596" href="img/map/cat.webp" aria-label="Body map"><img src="img/map/cat.png" width="139" height="84" alt=""></a></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">45g · 0.10lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Tourniquet</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/tourniquet_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-limb-tourniquet"><span translate="no" dir="ltr">Tourniquet (CAT)</span><a class="map-mark" data-mark="cat" data-no-glossary data-focus="16 108 518 596" href="img/map/cat.webp" aria-label="Body map"><img src="img/map/cat.png" width="139" height="84" alt=""></a></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(45g/1)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/items/tourniquet_ca.png)">Apply Tourniquet</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Stops bleeding below the tourniquet on an arm or leg.</dd>
 <dt>Disadvantage</dt><dd><ul class="fact-list">
@@ -225,8 +225,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 </div></article>
 <article class="item-entry" data-gear="ACME_PressureBandage">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressurebandage.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-pressure-bandage"><span translate="no" dir="ltr">Pressure Bandage</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">27g · 0.06lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229">Pressure Bandage</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressurebandage.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-pressure-bandage"><span translate="no" dir="ltr">Pressure Bandage</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(27g/0.6)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/pressurebandage.png)">Pressure Bandage</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>You can dress your own wound.</dd>
 <dt>Disadvantage</dt><dd>Large wounds reopen more often than with an ETD.</dd>
@@ -234,8 +234,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 </div></article>
 <article class="item-entry" data-gear="ACME_EmergencyTraumaDressing">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/etd.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-trauma-dressing"><span translate="no" dir="ltr">Emergency Trauma Dressing (ETD)</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">91g · 0.20lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229">Emergency Trauma Dressing</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/etd.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-trauma-dressing"><span translate="no" dir="ltr">Emergency Trauma Dressing (ETD)</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(91g/2)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/etd.png)">Emergency Trauma Dressing</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>One dressing covers several wounds and reduces the chance that large wounds reopen.</dd>
 <dt>Disadvantage</dt><dd>For one wound, a Pressure Bandage is faster.</dd>
@@ -243,8 +243,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 </div></article>
 <article class="item-entry" data-gear="ACME_ElasticWrap">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/elasticbandage_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-clots-that-reopen"><span translate="no" dir="ltr">Elastic Wrap</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">14g · 0.03lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary>Wrap Bandaged Wounds</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151">Wrap Clotted Wounds</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/elasticbandage_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-clots-that-reopen"><span translate="no" dir="ltr">Elastic Wrap</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(14g/0.3)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/elasticbandage_ca.png)">Wrap Bandaged Wounds</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/elasticbandage_ca.png)">Wrap Clotted Wounds</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>One wrap secures all bandages or all clots on one body part.</dd>
 <dt>Disadvantage</dt><dd>Bandages and clots need separate wraps.</dd>
@@ -252,8 +252,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 </div></article>
 <article class="item-entry" data-gear="ACE_surgicalKit">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/surgicalkit_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-surgical-kit"><span translate="no" dir="ltr">Surgical Kit</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">680g · 1.50lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary>Use Surgical Kit</span><span class="game-action" data-no-glossary>Use Surgical Kit (Wrapped)</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333">Use Surgical Kit (Clotted)</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/surgicalkit_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-surgical-kit"><span translate="no" dir="ltr">Surgical Kit</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(680g/15)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit (Wrapped)</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit (Clotted)</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Stitched wounds no longer contribute to infection risk.</dd>
 <dt>Disadvantage</dt><dd>The kit stitches one wound at a time.</dd>
@@ -261,8 +261,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 </div></article>
 <article class="item-entry" data-gear="ACE_suture">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/suture_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-suture"><span translate="no" dir="ltr">Suture</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">5g · 0.01lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary>Use Surgical Kit With Sutures</span><span class="game-action" data-no-glossary>Use Surgical Kit With Sutures (Wrapped)</span><span class="game-action" data-no-glossary>Use Surgical Kit With Sutures (Clotted)</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/suture_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-suture"><span translate="no" dir="ltr">Suture</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(5g/0.1)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit With Sutures</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit With Sutures (Wrapped)</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit With Sutures (Clotted)</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>By default, optional sutures halve stitching time.</dd>
 <dt>Disadvantage</dt><dd>Each wound uses one suture.</dd>
@@ -273,7 +273,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="direct-pressure-over-a-fracture">Direct Pressure</h3></div>
 <article class="item-entry">
-<div class="info-body"><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Direct Pressure</span><span class="game-action" data-no-glossary data-menu-src="img/game/pressure.webp" data-menu-box="927 657 241 74">Stop Direct Pressure</span></div>
+<div class="info-body"><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/actions/icon_patient_cpr.png)">Apply Direct Pressure</span><span class="game-action" data-no-glossary data-menu-src="img/game/pressure.webp" data-menu-box="927 657 241 74" data-action-icon="action" style="--action-icon:url(img/actions/icon_patient_cpr.png)">Stop Direct Pressure</span></div>
 <p>Open the bandage menu on the bleeding body part.</p>
 <ul class="fact-list">
 <li>Think of pressure on an arm or leg as “putting a knee into the bleed” so you have one hand free.</li>
@@ -293,7 +293,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <li>Dragging or carrying the casualty ends the hold.</li>
 <li>Moving more than 2.7m away ends the hold (3.2m for torso wounds).</li>
 </ul></dd>
-<dt>Release</dt><dd>Select <span class="game-action" data-no-glossary data-menu-src="img/game/pressure.webp" data-menu-box="927 657 241 74">Stop Direct Pressure</span> or press <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> or <abbr class="mouse-key" title="Middle mouse button" data-no-glossary>MMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M10 4h4v7h-4Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#d63623"/></g></svg></abbr>.</dd>
+<dt>Release</dt><dd>Select <span class="game-action" data-no-glossary data-menu-src="img/game/pressure.webp" data-menu-box="927 657 241 74" data-action-icon="action" style="--action-icon:url(img/actions/icon_patient_cpr.png)">Stop Direct Pressure</span> or press <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> or <abbr class="mouse-key" title="Middle mouse button" data-no-glossary>MMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M10 4h4v7h-4Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#d63623"/></g></svg></abbr>.</dd>
 <dt>[HARDCORE] Direct Pressure</dt><dd><ul class="fact-list">
 <li>External bleeding on an arm or leg drops by 20%.</li>
 <li>By default, the first clot check takes 25s of pressure.</li>
@@ -316,7 +316,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dl class="procedure-facts">
 <dt>Limit</dt><dd><ul class="fact-list">
 <li>Pressure cannot overcome deep sedation.</li>
-<li>A player who wakes from unconsciousness stays down until they choose <span class="game-action" data-no-glossary>Get Up</span>.</li>
+<li>A player who wakes from unconsciousness stays down until they choose <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/patient_ca.png)">Get Up</span>.</li>
 </ul></dd>
 </dl>
 </div></article>
@@ -325,8 +325,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="junctional-haemorrhage-amp-aajt-s">Junctional bleeding</h3></div>
 <div class="info-body"><ul class="fact-list"><li>Select the injured limb.</li> <li>With <b>Clinical Descriptors</b> on, <b>Junctional Wound</b><a class="map-mark" data-mark="junction-open" data-no-glossary data-focus="41 109 452 541" href="img/map/junction-open.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_rightarm_ca.png" width="64" height="78" alt=""><img src="img/mod/junctionalwound_leftleg_ca.png" width="64" height="78" alt=""></span></a> appears as <b>Axillary Wound</b> on an arm or <b>Inguinal Wound</b> on a leg.</li></ul>
 </div><article class="item-entry" data-gear="ACME_CombatGauze">
-<div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/combat_gauze_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-pack-and-dress"><span translate="no" dir="ltr">Combat Gauze</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">23g · 0.05lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177">Pack Wound (Combat Gauze)</span><span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151">Dress Junctional Wound</span></div></div>
+<div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/combat_gauze_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-pack-and-dress"><span translate="no" dir="ltr">Combat Gauze</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(23g/0.5)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/items/combat_gauze_ca.png)">Pack Wound (Combat Gauze)</span><span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/pressurebandage.png)">Dress Junctional Wound</span></div></div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Only open junctional wounds can be packed.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
@@ -348,8 +348,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </details>
 </div></article>
 <article class="item-entry" data-gear="ACME_XStat">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/xstat_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-xstat-30"><span translate="no" dir="ltr">XStat 30</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">71g · 0.16lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177">Insert XStat 30</span></div></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/xstat_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-xstat-30"><span translate="no" dir="ltr">XStat 30</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(71g/1.56)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/items/xstat_ca.png)">Insert XStat 30</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>After <b dir="ltr" translate="no" data-no-glossary><span>[XStat]</span><a class="map-mark" data-mark="junction-xstat" data-no-glossary data-focus="37 112 465 533" href="img/map/junction-xstat.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_xstat_rightarm_ca.png" width="95" height="71" alt=""><img src="img/mod/junctionalwound_xstat_leftleg_ca.png" width="95" height="71" alt=""></span></a></b> appears, bleeding falls to zero over 12 seconds.</dd>
 <dt>Disadvantage</dt><dd>Only an inguinal placement forces the casualty to walk.</dd>
@@ -364,11 +364,11 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </dl>
 </div></article>
 <article class="item-entry" data-gear="ACME_AAJT_S">
-<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/aajt-s_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-aajt-s"><span translate="no" dir="ltr">NAR AAJT-S</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">363g · 0.80lb</bdi></span></div>
+<div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/aajt-s_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-aajt-s"><span translate="no" dir="ltr">NAR AAJT-S</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(363g/8)</bdi></span></div>
 <div class="scroll" tabindex="0" role="region" aria-label="AAJT-S placement and coverage"><table role="table" class="t"><thead><tr><th scope="col">Select</th><th scope="col">Action</th><th scope="col">Coverage</th></tr></thead><tbody role="rowgroup">
-<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Arm</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Action</span><div class="table-value"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177">Apply AAJT-S (Axilla)</span></div></div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Coverage</span><div class="table-value">Selected arm<a class="map-mark" data-mark="axilla-r" data-no-glossary data-focus="59 77 431 373" href="img/map/axilla-r.webp" aria-label="Body map"><img src="img/map/axilla-r.png" width="176" height="124" alt=""></a><a class="map-mark" data-mark="axilla-l" data-no-glossary data-focus="86 78 431 373" href="img/map/axilla-l.webp" aria-label="Body map"><img src="img/map/axilla-l.png" width="176" height="123" alt=""></a></div></td></tr>
-<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Leg</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Action</span><div class="table-value"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151">Apply AAJT-S (Inguinal)</span></div></div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Coverage</span><div class="table-value">Selected leg<a class="map-mark" data-mark="inguinal" data-no-glossary data-focus="84 346 440 320" href="img/map/inguinal.webp" aria-label="Body map"><img src="img/map/inguinal.png" width="176" height="72" alt=""></a></div></td></tr>
-<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Torso</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Action</span><div class="table-value"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151">Apply AAJT-S (Zone 3 REBOA)</span></div></div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Coverage</span><div class="table-value">Both legs<a class="map-mark" data-mark="zone3" data-no-glossary data-focus="100 245 375 295" href="img/map/zone3.webp" aria-label="Body map"><img src="img/map/zone3.png" width="176" height="74" alt=""></a></div></td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Arm</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Action</span><div class="table-value"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/items/aajt-s_ca.png)">Apply AAJT-S (Axilla)</span></div></div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Coverage</span><div class="table-value">Selected arm<a class="map-mark" data-mark="axilla-r" data-no-glossary data-focus="59 77 431 373" href="img/map/axilla-r.webp" aria-label="Body map"><img src="img/map/axilla-r.png" width="176" height="124" alt=""></a><a class="map-mark" data-mark="axilla-l" data-no-glossary data-focus="86 78 431 373" href="img/map/axilla-l.webp" aria-label="Body map"><img src="img/map/axilla-l.png" width="176" height="123" alt=""></a></div></td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Leg</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Action</span><div class="table-value"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/aajt-s_ca.png)">Apply AAJT-S (Inguinal)</span></div></div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Coverage</span><div class="table-value">Selected leg<a class="map-mark" data-mark="inguinal" data-no-glossary data-focus="84 346 440 320" href="img/map/inguinal.webp" aria-label="Body map"><img src="img/map/inguinal.png" width="176" height="72" alt=""></a></div></td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Select</span><div class="table-value">Torso</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Action</span><div class="table-value"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/aajt-s_ca.png)">Apply AAJT-S (Zone 3 REBOA)</span></div></div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Coverage</span><div class="table-value">Both legs<a class="map-mark" data-mark="zone3" data-no-glossary data-focus="100 245 375 295" href="img/map/zone3.webp" aria-label="Body map"><img src="img/map/zone3.png" width="176" height="74" alt=""></a></div></td></tr>
 </tbody></table></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Stops bleeding at the armpit or groin.</dd>
@@ -399,15 +399,15 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="control-hemorrhage">Hemorrhage control</h3></div>
 <div class="info-body"><dl class="procedure-facts">
 <dt>Open limb wound</dt><dd><ol class="fact-list">
-<li>Select the limb and use <span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Tourniquet</span>.</li>
+<li>Select the limb and use <span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/items/tourniquet_ca.png)">Apply Tourniquet</span>.</li>
 <li>Dress the wounds and check for <a href="troubleshooting.html#bleeding-restarts">renewed bleeding</a> when you release the tourniquet.</li>
 </ol></dd>
 <dt>Junctional wound</dt><dd><ol class="fact-list">
-<li>Select <span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177">Pack Wound (Combat Gauze)</span>, then <span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151">Dress Junctional Wound</span>.</li>
+<li>Select <span class="game-action" data-no-glossary data-menu-src="img/menus/junction.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/items/combat_gauze_ca.png)">Pack Wound (Combat Gauze)</span>, then <span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/pressurebandage.png)">Dress Junctional Wound</span>.</li>
 <li>Check for <b dir="ltr" translate="no">[Wrapped]<a class="map-mark" data-mark="junction-wrapped" data-no-glossary data-focus="47 39 490 696" href="img/map/junction-wrapped.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwrap_rightarm_ca.png" width="324" height="239" alt=""><img src="img/mod/junctionalwrap_leftleg_ca.png" width="364" height="365" alt=""></span></a></b>.</li>
 </ol>
 <p>See <a href="#junctional-haemorrhage-amp-aajt-s">XStat and AAJT-S placement</a>.</p></dd>
-<dt>While waiting for supplies</dt><dd>Select <a href="#direct-pressure-over-a-fracture"><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Direct Pressure</span></a> and stay with the casualty to maintain pressure.</dd>
+<dt>While waiting for supplies</dt><dd>Select <a href="#direct-pressure-over-a-fracture"><span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/actions/icon_patient_cpr.png)">Apply Direct Pressure</span></a> and stay with the casualty to maintain pressure.</dd>
 </dl>
 <p>Find <b>Junctional Wounds</b> and <b>Direct Pressure</b> under <b>ACME: Systems &gt; Systems</b>. Harder variants appear under <b>Hardcore</b>.</p>
 </div></section>
@@ -496,6 +496,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

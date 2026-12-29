@@ -18,6 +18,11 @@ for (const [name,{path,box:[x,y,w,h]}] of Object.entries(source)) {
   if (path.endsWith('.png')) assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],[1920,1080],name);
 }
 
+const icons = JSON.parse(readFileSync(resolve(root,'src/action-icons.json'),'utf8'));
+for (const file of new Set(Object.values(icons))) {
+  assert(readFileSync(resolve(root,'docs',file)).equals(readFileSync(resolve(root,'src',file))), file);
+}
+
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 try {
   for (const width of [390,1440]) {
@@ -33,6 +38,26 @@ try {
       assert.equal(await page.locator('main h2').first().getAttribute('id'),id);
       assert.equal(await page.locator('#sbList [data-a]').first().getAttribute('data-a'),id);
       assert(await page.locator('main .tp-guide').first().isVisible());
+    }
+    for (const [file,labels] of [
+      ['ventilator.html#start-and-reassess',['Advanced Treatments','Connect Airway > Ventilator','Connect CPAP Mask']],
+      ['menu.html#acme-functions',['ACME Functions','Medications','Blood and IV','Monitors and Devices']]
+    ]) {
+      await open(file);
+      for (const name of labels) {
+        const action = page.locator('main .sec:visible .game-action').filter({hasText:name}).first();
+        const info = await action.evaluate(async a => {
+          const icon = getComputedStyle(a,'::before');
+          const image = new Image();
+          image.src = icon.backgroundImage.slice(5,-2);
+          await image.decode();
+          return [a.textContent,image.src,icon.display,parseFloat(icon.width),a.dataset.menuSrc];
+        });
+        assert.equal(info[0],name);
+        assert(info[1].endsWith('/'+icons[name]) && info[2]==='inline-block' && info[3]>12,name);
+        if (name==='Advanced Treatments') assert.equal(info[4],'img/menus/ventway-connect.png');
+      }
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file);
     }
     await open('breathing.html#bvm-controls');
     assert.deepEqual(await page.locator('.breath-inputs dt .mouse-key').allTextContents(),['Left mouse button (LMB)','Right mouse button (RMB)','Middle mouse button (MMB)']);

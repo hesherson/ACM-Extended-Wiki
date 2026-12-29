@@ -114,9 +114,9 @@
   function sentence(el) {
     if(!el.childElementCount||packs.english(active)||
        !el.matches('p,li,dt,dd,figcaption,td,th,h2,h3,h4,h5,.table-value,.gd,.reading-label,.lede'))return false;
-    // A body marker illustrates the adjacent words. It never occupies a
-    // translation slot or moves a game action to a different sentence.
-    const nodes=[...el.childNodes].filter(n=>!n.matches?.('.map-mark'));
+    // Decorative markers and video controls do not occupy translation
+    // slots or move an action into a different sentence.
+    const nodes=[...el.childNodes].filter(n=>!n.matches?.('.map-mark,.step-seek'));
     const controls=nodes.filter(n=>n.nodeType===1);
     const slots=[null], pieces=[''];
     // Translate the lead of a step separately from its nested list. The

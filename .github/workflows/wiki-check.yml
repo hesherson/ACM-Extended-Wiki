@@ -52,6 +52,8 @@ jobs:
           node --check src/ventway/graph.js
           node --check src/ventway/guide.js
           node --check src/slideshow.js
+          node --check src/procedure-video.js
+          node --check src/topic-peek.js
           node --check src/chart-readouts.js
           node --check src/suction-guide.js
           node --check src/term-search.js

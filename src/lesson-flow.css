@@ -271,28 +271,46 @@
    cannot move its own scroll threshold or a bookmarked paragraph. */
 .lesson-title-bar {display:none}
 @media screen {
-  main.lesson-active>h1 {transform-origin:top left}
-  main.title-compact>h1 {opacity:0;transform:scale(.66)}
+  main:is(.title-compact,.moving-title)>h1 {opacity:0}
+  .lesson-title-flight {
+    position:fixed;left:0;z-index:65;pointer-events:none;transform-origin:top left;
+    font:800 1rem/1.08 var(--title-face);color:var(--heading);letter-spacing:-.012em;
+    text-transform:uppercase;text-wrap:balance;hyphens:none;overflow-wrap:anywhere;
+    width:max-content;
+  }
+  /* Mask text passing behind the moving title on a long wheel tick. */
+  .lesson-title-flight::before {
+    content:"";position:absolute;inset:-.06em -.12em;z-index:-1;
+    background:var(--page-bg);box-shadow:0 0 .24em .1em var(--page-bg);
+    animation:title-mask .245s ease both
+  }
+  @keyframes title-mask {0%,72% {opacity:1} to {opacity:0}
+  }
+  html.zone-view .lesson-title-flight {display:none}
+  .lesson-title-bar [data-docking],
+  :is(.mbar-home,.sb-lab)[data-docking][data-lesson-title]::after {visibility:hidden}
 }
 @media screen and (min-width:1200px) {
   .main.lesson-active {--compact-inset:2rem}
   .main .lesson-title-bar {
-    display:block;position:sticky;top:0;z-index:18;height:0;
+    display:block;position:sticky;top:0;z-index:18;height:2.55rem;margin-top:-2.55rem;
     margin-inline:calc(-1 * var(--gutter));pointer-events:none
   }
   .lesson-title-bar>div {
     display:flex;align-items:center;height:2.6rem;padding-inline:var(--gutter);
     background:var(--panel-bg);color:var(--heading);
     font:800 1.15rem/1.2 var(--title-face);text-transform:uppercase;
-    opacity:0;transform:translateY(-.5rem);overflow:hidden;
+    opacity:0;overflow:hidden;letter-spacing:-.012em;
   }
-  .title-compact .lesson-title-bar>div {opacity:1;transform:none}
+  .title-compact .lesson-title-bar>div {opacity:1}
+  .lesson-title-bar span {visibility:hidden}
+  .title-compact .lesson-title-bar span:not([data-docking]) {visibility:visible}
   body .shell>.main.lesson-active :is([id],.sec,.topic-group) {scroll-margin-top:3.5rem}
 }
 @media screen and (min-width:820px) and (max-width:1199px) {
   .shell>.guide-rail .sb-lab[data-lesson-title] {font-size:0;max-width:37%;letter-spacing:0}
   .guide-rail .sb-lab[data-lesson-title]::after {
-    content:attr(data-lesson-title);font:700 .96rem/1.18 var(--label-face);text-align:start
+    content:attr(data-lesson-title);font:800 .96rem/1.18 var(--title-face);text-align:start;letter-spacing:-.012em
   }
 }
 @media screen and (max-width:819px) {
@@ -303,12 +321,11 @@
     content:attr(data-lesson-title);display:-webkit-box;
     -webkit-box-orient:vertical;-webkit-line-clamp:2;
     font:800 1.04rem/1.12 var(--title-face);white-space:normal;overflow-wrap:anywhere;
+    text-transform:uppercase;letter-spacing:-.012em;
   }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .lesson-title-bar>div,main.lesson-active>h1 {
-    transition:opacity .14s ease,transform .19s cubic-bezier(.25,.72,.25,1)
-  }
-  :is(.mbar-home,.sb-lab)[data-lesson-title]::after {animation:compact-in .16s ease-out}
-  @keyframes compact-in {from {opacity:0;transform:translateY(.25rem)}}
+  .lesson-title-bar>div {transition:opacity .18s ease-out}
+  :is(.sb-lab,.mbar-home)[data-docking]:not([data-lesson-title]) {animation:restore-dock .15s .08s ease both}
+  @keyframes restore-dock {from {opacity:0}}
 }

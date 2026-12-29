@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -226,7 +226,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec"><div class="sec-head"><h2 id="assessment-and-treatment">Assess the casualty</h2></div>
 <div class="info-body"><ol class="steps">
-<li>Check <span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281">Response</span> on the head, then check pulse, blood pressure, SpO₂ and airway. Use <span class="game-action" data-no-glossary data-menu-src="img/menus/breathing.png" data-menu-box="510 301 307 229">Measure Respirations</span> on the head or torso.</li>
+<li>Check <span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/response_ca.png)">Response</span> on the head, then check pulse, blood pressure, SpO₂ and airway. Use <span class="game-action" data-no-glossary data-menu-src="img/menus/breathing.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/actions/measure_respirations_ca.png)">Measure Respirations</span> on the head or torso.</li>
 <li>Recheck vitals after controlling bleeding or restoring airflow.</li>
 <li>If responses worsen or pupils differ, check for <a href="tbi.html">head injury</a>.</li>
 </ol>
@@ -259,8 +259,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h2 id="ammonia-and-fracture-pressure-awakening">Temporary awakening</h2></div>
 <div class="info-body"><p>With stable vitals, stimulation can briefly restore alertness. Forced unconsciousness takes priority.</p>
 <ul>
-<li>Select the head and open <b>Medication &gt; Inhaled</b> (<b>IN</b> with Clinical Descriptors). <span class="game-action" data-no-glossary data-menu-src="img/menus/neck-access.png" data-menu-box="510 301 307 229">Use Ammonia Inhalant</span> can clear automatic obtundation and prevent its return for 20 seconds.</li>
-<li>On a fractured limb, <span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Direct Pressure</span> causes severe pain and may wake an obtunded or unconscious casualty.<ul class="fact-list"><li>Higher SpO₂ increases the chance.</li> <li>Each limb has an eight second cooldown.</li> <li>A successful attempt also prevents automatic obtundation for eight seconds.</li></ul></li>
+<li>Select the head and open <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/medication.png)">Medication</span> &gt; Inhaled</b> (<b>IN</b> with Clinical Descriptors). <span class="game-action" data-no-glossary data-menu-src="img/menus/neck-access.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/inhalant_ammonia_ca.png)">Use Ammonia Inhalant</span> can clear automatic obtundation and prevent its return for 20 seconds.</li>
+<li>On a fractured limb, <span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/actions/icon_patient_cpr.png)">Apply Direct Pressure</span> causes severe pain and may wake an obtunded or unconscious casualty.<ul class="fact-list"><li>Higher SpO₂ increases the chance.</li> <li>Each limb has an eight second cooldown.</li> <li>A successful attempt also prevents automatic obtundation for eight seconds.</li></ul></li>
 </ul>
 <p>Recheck vitals when the effect fades.</p>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_obtundedAuto.sqf" aria-haspopup="dialog">Automatic impairment</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_initConsciousnessConfig.sqf" aria-haspopup="dialog">Consciousness defaults</button> · <button type="button" data-code-path="addons/acm_extended/XEH_preInit.sqf" aria-haspopup="dialog">Addon Options</button></p></details>
@@ -348,6 +348,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

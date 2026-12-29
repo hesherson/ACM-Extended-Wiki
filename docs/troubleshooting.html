@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -252,7 +252,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div>
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="pressure-dropping">Blood pressure keeps dropping</h2></div>
-<div class="info-body"><p data-no-glossary>To check the carotid pulse, select the head &gt; <b translate="no">Examine</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281">Feel Pulse</span>.</p>
+<div class="info-body"><p data-no-glossary>To check the carotid pulse, select the head &gt; <span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/examine_patient.png)">Examine</span> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/feel_pulse_ca.png)">Feel Pulse</span>.</p>
 <dl class="procedure-facts" data-no-glossary>
 <dt>No pulse</dt><dd><a href="ov_bleeding.html#start-cpr">Start CPR</a>.</dd>
 <dt><a href="#bleeding-restarts">Blood loss</a></dt><dd>Recheck each injured area on the body map for wounds that have reopened.</dd>
@@ -262,7 +262,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <li>Compare chest rise and breath sounds on the left and right.</li>
 </ul></dd>
 <dt><a href="ventilator.html#gas-trapping">Ventway</a></dt><dd>If <b translate="no">GAS TRAPPING</b> appears, allow more time to exhale.</dd>
-<dt><a href="monitors.html#tempus-pro">Tempus Pro</a></dt><dd><p>For a fresh reading with the cuff attached, select the right arm &gt; <b translate="no">Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm-active.png" data-menu-box="510 301 307 229">Measure NIBP (Tempus Pro)</span>.</p>
+<dt><a href="monitors.html#tempus-pro">Tempus Pro</a></dt><dd><p>For a fresh reading with the cuff attached, select the right arm &gt; <b translate="no"><span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="tab" style="--action-icon:url(img/actions/ace/advanced_treatment.png)">Advanced Treatments</span> &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm-active.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Measure NIBP (Tempus Pro)</span>.</p>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:229;--limit:390px"><a href="img/menus/pro-arm-active.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the cuff attached, Measure NIBP starts a reading."><img src="img/menus/pro-arm-active.png" width="1920" height="1080" alt="With the cuff attached, Measure NIBP starts a reading." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the cuff attached, Measure NIBP starts a reading.</figcaption></figure></dd>
 </dl>
 </div></section>
@@ -271,32 +271,32 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="fault-group" data-no-glossary>
 <details class="wiki-disclosure fault"><summary><h3 id="tempus-ecg">ECG</h3></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:478;--mw:307;--mh:105;--limit:390px"><a href="img/menus/pro-ecg-attach.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Attach the ECG leads to the torso."><img src="img/menus/pro-ecg-attach.png" width="1920" height="1080" alt="Attach the ECG leads to the torso." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Attach the ECG leads to the torso.</figcaption></figure>
-<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-ecg-attach.png" data-menu-box="510 478 307 105">Attach ECG Leads (Tempus Pro)</span></div><ul class="fact-list">
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-ecg-attach.png" data-menu-box="510 478 307 105" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Attach ECG Leads (Tempus Pro)</span></div><ul class="fact-list">
 <li>HR comes from the ECG. The oximeter supplies PR when you select Pulse or no ECG leads are attached.</li>
 </ul><p class="fault-result">Check the ECG trace and feel for a pulse.</p></div></div>
 </details>
 <details class="wiki-disclosure fault"><summary><h3 id="tempus-co2">EtCO₂</h3></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:400;--mw:307;--mh:83;--limit:390px"><a href="img/menus/pro-co2-attach.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Attach the EtCO₂ line at the head."><img src="img/menus/pro-co2-attach.png" width="1920" height="1080" alt="Attach the EtCO₂ line at the head." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Attach the EtCO₂ line at the head.</figcaption></figure>
-<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-co2-attach.png" data-menu-box="510 400 307 83">Attach EtCO2 Line (Tempus Pro)</span></div><ul class="fact-list">
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-co2-attach.png" data-menu-box="510 400 307 83" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Attach EtCO2 Line (Tempus Pro)</span></div><ul class="fact-list">
 <li>Check which side moves during a breath.</li>
 </ul><p class="fault-result">Check for a CO₂ waveform with each breath.</p></div></div>
 </details>
 <details class="wiki-disclosure fault"><summary><h3 id="tempus-nibp">No cuff / NIBP failed</h3></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:229;--limit:390px"><a href="img/menus/pro-arm-active.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the cuff attached, Measure NIBP starts a reading."><img src="img/menus/pro-arm-active.png" width="1920" height="1080" alt="With the cuff attached, Measure NIBP starts a reading." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the cuff attached, Measure NIBP starts a reading.</figcaption></figure>
-<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm-active.png" data-menu-box="510 301 307 229">Measure NIBP (Tempus Pro)</span></div><ul class="fact-list">
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm-active.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Measure NIBP (Tempus Pro)</span></div><ul class="fact-list">
 <li>Check the right arm for the cuff.</li>
 <li>The reading fails if systolic pressure is below 40mmHg or the heart rate is zero.</li>
 </ul><p class="fault-result">Check the time of the last completed reading.</p></div></div>
 </details>
 <details class="wiki-disclosure fault"><summary><h3 id="tempus-spo2">SpO₂</h3></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:203;--limit:390px"><a href="img/menus/pro-arm.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. On the arm, attach the SpO₂ sensor and blood pressure cuff."><img src="img/menus/pro-arm.png" width="1920" height="1080" alt="On the arm, attach the SpO₂ sensor and blood pressure cuff." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>On the arm, attach the SpO₂ sensor and blood pressure cuff.</figcaption></figure>
-<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm.png" data-menu-box="510 301 307 203">Attach SpO2 Sensor (Tempus Pro)</span></div><ul class="fact-list">
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm.png" data-menu-box="510 301 307 203" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Attach SpO2 Sensor (Tempus Pro)</span></div><ul class="fact-list">
 <li>A tourniquet on the right arm, a heart rate below 20 or systolic pressure below 80 mmHg can prevent a reading.</li>
 </ul><p class="fault-result">Check for a pulse waveform and an SpO₂ value.</p></div></div>
 </details>
 <details class="wiki-disclosure fault"><summary><h3 id="tempus-shock">Tempus LS · Shock not delivered</h3></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:333;--limit:390px"><a href="img/menus/tempus-ls.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Open Tempus LS on the torso for ECG leads and defibrillator pads."><img src="img/menus/tempus-ls.png" width="1920" height="1080" alt="Open Tempus LS on the torso for ECG leads and defibrillator pads." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open Tempus LS on the torso for ECG leads and defibrillator pads.</figcaption></figure>
-<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-ls.png" data-menu-box="510 301 307 333">Attach Defibrillator Pads (Tempus LS)</span></div><ul class="fact-list">
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-ls.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/tempusls_icon_ca.png)">Attach Defibrillator Pads (Tempus LS)</span></div><ul class="fact-list">
 <li>The charge lasts 20 seconds once ready.</li>
 <li>With <b>SYNC</b> on, hold the shock key until delivery.</li>
 <li>The LS needs an ECG signal and a suitable R wave.</li>
@@ -444,14 +444,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>No letter</dt><dd>The wound is open. <a href="bleeding.html#hemorrhage-classes">Bandage</a> the open portion even if another line shows a clot.</dd>
 <dt>[C]</dt><dd><ul class="fact-list">
 <li>The clot can reopen.</li>
-<li>Once all open wounds on that body part are dressed, use <span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151">Wrap Clotted Wounds</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333">Use Surgical Kit (Clotted)</span>.</li>
+<li>Once all open wounds on that body part are dressed, use <span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/elasticbandage_ca.png)">Wrap Clotted Wounds</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit (Clotted)</span>.</li>
 <li>Look for <a href="clotting.html#secure-a-clot">[W] or [S]</a>.</li>
 </ul></dd>
-<dt translate="no">[packed]<a class="map-mark" data-mark="junction-packed" data-no-glossary data-focus="35 109 469 541" href="img/map/junction-packed.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_packed_rightarm_ca.png" width="95" height="78" alt=""><img src="img/mod/junctionalwound_packed_leftleg_ca.png" width="95" height="78" alt=""></span></a></dt><dd>Packing is in place on the <a href="bleeding.html#junctional-haemorrhage-amp-aajt-s">junctional wound</a>. Use <span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151">Dress Junctional Wound</span> and check for <b dir="ltr" translate="no">[Wrapped]<a class="map-mark" data-mark="junction-wrapped" data-no-glossary data-focus="47 39 490 696" href="img/map/junction-wrapped.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwrap_rightarm_ca.png" width="324" height="239" alt=""><img src="img/mod/junctionalwrap_leftleg_ca.png" width="364" height="365" alt=""></span></a></b>.</dd>
+<dt translate="no">[packed]<a class="map-mark" data-mark="junction-packed" data-no-glossary data-focus="35 109 469 541" href="img/map/junction-packed.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_packed_rightarm_ca.png" width="95" height="78" alt=""><img src="img/mod/junctionalwound_packed_leftleg_ca.png" width="95" height="78" alt=""></span></a></dt><dd>Packing is in place on the <a href="bleeding.html#junctional-haemorrhage-amp-aajt-s">junctional wound</a>. Use <span class="game-action" data-no-glossary data-menu-src="img/menus/packed.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/pressurebandage.png)">Dress Junctional Wound</span> and check for <b dir="ltr" translate="no">[Wrapped]<a class="map-mark" data-mark="junction-wrapped" data-no-glossary data-focus="47 39 490 696" href="img/map/junction-wrapped.webp" aria-label="Body map"><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwrap_rightarm_ca.png" width="324" height="239" alt=""><img src="img/mod/junctionalwrap_leftleg_ca.png" width="364" height="365" alt=""></span></a></b>.</dd>
 </dl>
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="no-chest-rise">Chest fails to rise after intubation</h2></div>
-<div class="info-body"><ol class="fact-list"><li>Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281">Inspect Chest</span>.</li> <li>Check which side moves during a breath.</li> <li>Press <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> to stop the BVM before starting another airway procedure.</li></ol>
+<div class="info-body"><ol class="fact-list"><li>Select the torso &gt; <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/inspect_chest_ca.png)">Inspect Chest</span>.</li> <li>Check which side moves during a breath.</li> <li>Press <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> to stop the BVM before starting another airway procedure.</li></ol>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:1580;--my:158;--mw:306;--mh:172;--limit:390px"><a href="img/menus/chest-result.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Inspect Chest reports no movement on the left."><img src="img/menus/chest-result.png" width="1920" height="1080" alt="Inspect Chest reports no movement on the left." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Inspect Chest reports no movement on the left.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:277.219;--mw:307;--mh:172.5621;--limit:390px"><a href="img/menus/airway-view.png" class="shot-view menu-frame" data-focus="510 301 307 125" aria-label="Enlarge screenshot. The two tube controls appear above the Airway group."><img src="img/menus/airway-view.png" width="1920" height="1080" alt="The two tube controls appear above the Airway group." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The two tube controls appear above the Airway group.</figcaption></figure></div>
 <details class="wiki-disclosure fault"><summary><h3 id="tube-placement">Tube placement</h3></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B451" style="--mx:796;--my:305;--mw:328;--mh:208;--limit:417px"><a href="img/game/scope.webp" class="shot-view menu-frame" aria-label="Enlarge screenshot. Endotracheal intubation"><img src="img/game/scope.webp" width="1920" height="1080" alt="Endotracheal intubation" loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Endotracheal intubation</figcaption></figure>
@@ -469,12 +469,12 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </ul></dd>
 <dt id="tube-too-deep">Only the right side moves</dt><dd><ul class="fact-list">
 <li>The tube may extend into the right bronchus even if EtCO₂ still registers.</li>
-<li>With a laryngoscope in your kit, select the head &gt; <b>Airway / Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/airway-view.png" data-menu-box="510 301 307 125">Open Airway View</span> and <a href="airway.html#tube-depth">check the tube marking at the lips</a>.</li>
+<li>With a laryngoscope in your kit, select the head &gt; <span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/airway-view.png" data-menu-box="510 301 307 125">Open Airway View</span> and <a href="airway.html#tube-depth">check the tube marking at the lips</a>.</li>
 </ul>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:648;--my:144;--mw:624;--mh:804;--limit:610px"><a href="img/menus/tube-deep.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. In this casualty the connector sits close to the lips and only the right lung inflates."><img src="img/menus/tube-deep.png" width="1920" height="1080" alt="In this casualty the connector sits close to the lips and only the right lung inflates." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>In this casualty the connector sits close to the lips and only the right lung inflates.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:648;--my:144;--mw:624;--mh:804;--limit:610px"><a href="img/menus/tube-back.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the tube pulled back, more of its markings show at the mouth."><img src="img/menus/tube-back.png" width="1920" height="1080" alt="With the tube pulled back, more of its markings show at the mouth." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the tube pulled back, more of its markings show at the mouth.</figcaption></figure></div></dd>
 <dt>One side still fails to rise</dt><dd><a href="breathing.html#chest-examination">Listen to each lung</a> with a stethoscope and check the torso for chest injuries.</dd>
 </dl>
-<p>Resume breaths and repeat <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281">Inspect Chest</span> to confirm both sides move.</p>
+<p>Resume breaths and repeat <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/inspect_chest_ca.png)">Inspect Chest</span> to confirm both sides move.</p>
 </div></section>
 
 <footer>
@@ -559,6 +559,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

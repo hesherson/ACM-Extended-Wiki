@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -257,7 +257,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">05</span><img alt="" class="clinical-icon" height="48" src="img/trauma/bvm.png" width="48"/><h3 data-wiki-nav="sub" id="delayed-blast-lung">Watch for delayed blast lung</h3></div>
 <div class="info-body"><p>Purple bruising can indicate blast lung, blood in the chest or internal bleeding in the torso.<a class="map-mark" data-mark="bruising" data-no-glossary data-focus="93 162 389 359" href="img/map/bruising.webp" aria-label="Body map"><img src="img/map/bruising.png" width="104" height="176" alt=""></a></p>
 <ul class="fact-list"><li>Off the ventilator, blast lung reduces oxygen exchange gradually over <b>150 seconds</b>.</li> <li>SpO₂ can fall after a normal first check.</li> <li>A ventilator calculates oxygenation separately.</li></ul>
-<ul class="fact-list"><li>Select the torso and open <b>Airway / Breathing &gt; Breathing</b>.</li> <li>Use <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281">Inspect Chest</span>.</li> <li>The blast can also cause a pneumothorax.</li> <li>A <a href="chest.html#chest-seals-and-thoracostomy">chest seal</a> treats a separate chest wound.</li></ul>
+<ul class="fact-list"><li>Select the torso and open <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; Breathing</b>.</li> <li>Use <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/inspect_chest_ca.png)">Inspect Chest</span>.</li> <li>The blast can also cause a pneumothorax.</li> <li>A <a href="chest.html#chest-seals-and-thoracostomy">chest seal</a> treats a separate chest wound.</li></ul>
 <div class="scroll" role="region" aria-label="Effect of breathing support on blast lung" tabindex="0"><table role="table" class="t"><thead><tr><th scope="col">Support</th><th scope="col">Change in severity</th></tr></thead><tbody role="rowgroup">
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Support</span><div class="table-value">Ventilator</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Change in severity</span><div class="table-value">Recovery is fastest when effective ventilation exceeds 60% of demand, delivered FiO₂ is at least 50% and peak pressure stays below 35 cmH₂O.</div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Support</span><div class="table-value">Dangerous ventilator pressure</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Change in severity</span><div class="table-value">At 35 cmH₂O or higher, severity increases at three times the base rate even with enough oxygen.</div></td></tr>
@@ -363,6 +363,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

@@ -54,6 +54,41 @@ try {
     await page.waitForFunction(()=>window.WikiGuides?.['items.html']);
     await page.evaluate(()=>{window.originalSidebar = document.getElementById('sideNav');});
     assert(!hits.has('experimental/efast/simulator/index.html'));
+    if (width===1440) {
+      const topic = page.locator('.library .nav-topic:has(#page-menu)');
+      const summary = topic.locator('summary');
+      const row = topic.locator('.guide-row:has(#page-menu)');
+      const peek = page.locator('.topic-peek:visible');
+      const position = () => page.locator('.side .library').evaluate(tree => [
+        scrollY, originalSidebar.scrollTop, tree.scrollTop, tree.scrollHeight, tree.querySelectorAll('details[open]').length
+      ]);
+      async function preview(target, labels) {
+        const before = await position();
+        await target.hover();
+        assert(await target.evaluate(el=>el.hasAttribute('data-peeking')));
+        assert.equal(await peek.count(),0,'Passing over a row should not flash a preview');
+        await peek.waitFor();
+        assert.equal(await peek.count(),1);
+        assert(await peek.evaluate(el=>['fixed','absolute'].includes(getComputedStyle(el).position)));
+        const text = await peek.textContent();
+        for (const label of labels) assert(text.includes(label),'Missing preview entry '+label);
+        assert.deepEqual(await position(),before,'Preview moved or expanded the sidebar');
+      }
+      await preview(summary,['Medical menu','Exam findings']);
+      await page.mouse.move(750,400);
+      await peek.waitFor({state:'hidden'});
+      await summary.hover();
+      await peek.waitFor();
+      await summary.click();
+      await peek.waitFor({state:'hidden'});
+      assert(await topic.evaluate(el=>el.open));
+      await topic.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(a=>a.finished)));
+      await preview(row,['Open ACME Functions','Examine and treat a casualty']);
+      assert.equal(await row.locator('button').getAttribute('aria-expanded'),'false');
+      await page.keyboard.press('Escape');
+      await peek.waitFor({state:'hidden'});
+      await summary.click();
+    }
     for (const name of ['medications','items','glossary']) {
       if (width<820) await page.locator('#navBtn').click();
       const nav = page.locator('.sidebar-tools .offline-download');

@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -232,7 +232,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats><button type="button" data-code-path="addons/acm_extended/functions/fn_hemostasis.sqf" data-code-line="29" aria-haspopup="dialog">MAP limits</button> · <button type="button" data-code-path="addons/damage/functions/fnc_handleCoagulationPFH.sqf" data-code-line="68" aria-haspopup="dialog">External wounds</button> · <button type="button" data-code-path="addons/damage/functions/fnc_clotWoundsOnBodyPart.sqf" data-code-line="115" aria-haspopup="dialog">Partial clots</button> · <button type="button" data-code-path="addons/damage/functions/fnc_handleIBCoagulationPFH.sqf" data-code-line="74" aria-haspopup="dialog">Internal bleeding</button></p></details>
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="direct-pressure">Direct Pressure</h2></div>
-<div class="info-body"><ul class="fact-list"><li>Select the injured area &gt; bandage icon &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177">Apply Direct Pressure</span>.</li> <li>Pressure immediately slows limb bleeding and lets large wounds clot even above 65 mmHg.</li></ul>
+<div class="info-body"><ul class="fact-list"><li>Select the injured area &gt; bandage icon &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/splint.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/actions/icon_patient_cpr.png)">Apply Direct Pressure</span>.</li> <li>Pressure immediately slows limb bleeding and lets large wounds clot even above 65 mmHg.</li></ul>
 <ul class="fact-list"><li>The first extra clotting check happens after <b>15 seconds</b>, or <b>25 seconds</b> with <a href="settings.html#hardcore-direct-pressure">Hardcore Direct Pressure</a>.</li> <li>Keep holding for another check every <b>2 seconds</b>.</li></ul>
 <p>See <a href="bleeding.html#direct-pressure-over-a-fracture">Direct Pressure</a> for actions that pause the clot timer.</p>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats><button type="button" data-code-path="addons/acm_extended/functions/fn_initPressureAndAuscultationConfig.sqf" data-code-line="22" aria-haspopup="dialog">Limb bleeding</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_directPressureTick.sqf" data-code-line="189" aria-haspopup="dialog">Pressure timer</button></p></details>
@@ -241,8 +241,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="info-body"><ul class="fact-list"><li>A sudden rise in blood pressure can reopen a fresh clot.</li> <li>After fluids, pressors or the return of a pulse, check <b>Overview</b> for <a href="troubleshooting.html#bleeding-restarts">renewed bleeding</a>.</li></ul>
 <p><a href="bleeding.html#hemorrhage-classes">Bandage</a> any remaining open wounds on that body part before wrapping or stitching.</p>
 <dl class="procedure-facts">
-<dt>Bandage icon</dt><dd><span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151">Wrap Clotted Wounds</span> secures all clots on that body part with an Elastic Wrap, marking them <b>[W]</b>.</dd>
-<dt>ECG icon</dt><dd><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333">Use Surgical Kit (Clotted)</span> stitches one wound at a time, marking it <b>[S]</b>.</dd>
+<dt>Bandage icon</dt><dd><span class="game-action" data-no-glossary data-menu-src="img/menus/wound.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/items/elasticbandage_ca.png)">Wrap Clotted Wounds</span> secures all clots on that body part with an Elastic Wrap, marking them <b>[W]</b>.</dd>
+<dt>ECG icon</dt><dd><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/surgicalkit_ca.png)">Use Surgical Kit (Clotted)</span> stitches one wound at a time, marking it <b>[S]</b>.</dd>
 </dl>
 <div class="shot-pair menu-pair">
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:126;--limit:390px"><a href="img/menus/wound.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The bandage menu lists wrapping below direct pressure."><img src="img/menus/wound.png" width="1920" height="1080" alt="The bandage menu lists wrapping below direct pressure." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The bandage menu lists wrapping below direct pressure.</figcaption></figure>
@@ -355,6 +355,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

@@ -116,3 +116,41 @@ b:has(> .map-mark), .wound-marks {white-space:nowrap}
   font:italic .95rem/1.4 Roboto,sans-serif;color:var(--muted);text-wrap:pretty
 }
 @media print {.main .sec figure.procedure-video {display:none!important}}
+
+/* Reuse the procedure's left gutter for the jump time. Untimed instructions
+   keep their normal marker, and the printed list has no playback controls. */
+@media screen {
+  .main .clip-frame {scroll-margin-top:calc(max(var(--bar),2.6rem) + 1rem)}
+  .main .sec :is(li,p):has(>.step-seek) {
+    position:relative;list-style:none;padding:.31rem .5rem .31rem 4.6rem;
+    min-height:2.2rem;text-wrap:pretty
+  }
+  .main .sec ol.fact-list>li[data-clip-step]:has(.step-seek)::before {content:none}
+  .main .sec .fact-list:has(>li>.step-seek) {padding-inline-start:0}
+  .main .sec .fact-list:has(>li>.step-seek)>li:not([data-clip-step]) {margin-inline-start:4.45rem}
+  .main .sec .fact-list:has(>li>.step-seek)>li+li {margin-block-start:.22rem}
+  .main .sec .step-seek {
+    display:inline-flex;align-items:center;justify-content:center;gap:.38rem;
+    min-height:2rem;width:4.25rem;border:0;padding:0;background:none;
+    cursor:pointer;color:var(--link-ink);direction:ltr;
+    font:650 .95rem/1.1 var(--label-face);font-variant-numeric:tabular-nums
+  }
+  .main .sec :is(p,li)>.step-seek {position:absolute;inset-block-start:.1rem;inset-inline-start:.08rem}
+  .main .sec .step-seek::before {
+    content:"";width:0;height:0;border-block:.3rem solid transparent;border-left:.43rem solid currentColor
+  }
+  .main .sec .step-seek::after {content:attr(data-clock)}
+  .main .sec .iv-slide .step-seek {float:inline-end;width:5rem;margin-inline-start:.32rem;background:var(--raised-bg)}
+  .main .sec [data-clip-step]:has(.step-seek) {cursor:pointer}
+  .main .sec [data-clip-step]:has(.step-seek):is(:hover,:focus-within) {background-color:var(--active-bg)}
+  .main .sec [data-clip-step].clip-current:has(.step-seek) {
+    color:var(--heading);background-color:rgba(var(--accent-rgb),.16);
+    box-shadow:inset 3px 0 var(--accent)
+  }
+  .main .sec .clip-current .step-seek {color:var(--heading)}
+  .main .sec .step-seek:focus-visible {outline:2px solid var(--accent);outline-offset:-1px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .main .sec [data-clip-step] {transition:background-color .12s,box-shadow .12s,color .12s}
+}
+@media print {.step-seek {display:none!important}}

@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -211,16 +211,16 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </nav></div><main class="main page-transport" id="mainContent" tabindex="-1"><h1>SKED &amp; Talon II</h1><p class="lede">Load a casualty, lift together and choose a destination.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><h2 id="load-casualty">Litters</h2></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div>
-<p>Open <b>ACE self interaction &gt; ACME Functions &gt; Litters and Transport</b>.</p>
-</div><article class="item-entry" data-gear="ACME_SKED_Item"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/sked_packed_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-sked"><span translate="no" dir="ltr">SKED Rescue Stretcher</span></h3><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">2.95kg · 6.50lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/litters.png" data-menu-box="998 466 335 301">Lay Out SKED</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285">Load Casualty</span></div></div>
+<p>Open <b translate="no">ACE self interaction &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/litter_ca.png)">Litters and Transport</span></b>.</p>
+</div><article class="item-entry" data-gear="ACME_SKED_Item"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/sked_packed_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-sked"><span translate="no" dir="ltr">SKED Rescue Stretcher</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(2.95kg/65)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/litters.png" data-menu-box="998 466 335 301" data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Lay Out SKED</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Can be towed by one player without wheels.</dd>
 <dt>Disadvantage</dt><dd>The SKED does not fit the wheeled carrier.</dd>
 <dt>Limit</dt><dd>Wraps around one casualty for dragging or lifting.</dd>
 </dl></div></article>
-<article class="item-entry" data-gear="ACME_TestZone_Talon"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/talon_folded.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-talon"><span translate="no" dir="ltr">Talon II (folded)</span></h3><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">3.86kg · 8.50lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/litters.png" data-menu-box="998 466 335 301">Place Folded Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/talon.png" data-menu-box="826 285 287 385">Deploy Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285">Load Casualty</span></div></div>
+<article class="item-entry" data-gear="ACME_TestZone_Talon"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/talon_folded.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-talon"><span translate="no" dir="ltr">Talon II (folded)</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(3.86kg/85)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/litters.png" data-menu-box="998 466 335 301" data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Place Folded Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/talon.png" data-menu-box="826 285 287 385" data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Deploy Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Supports a wheeled carrier and an IV pole.</dd>
 <dt>Disadvantage</dt><dd>The folded Talon II weighs more than the packed SKED.</dd>
@@ -231,17 +231,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <ul class="fact-list"><li>By default, awake casualties must lie down before loading.</li>
 <li>Keep the casualty within 3.5m of both you and the litter.</li></ul>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol class="fact-list"><li>Check the nearest casualty’s name on <span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285">Load Casualty</span>. Selecting it loads them immediately.</li>
-<li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary data-menu-src="img/menus/unstrap.png" data-menu-box="890 350 616 211">Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li></ol>
+<ol class="fact-list"><li>Check the nearest casualty’s name on <span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span>. Selecting it loads them immediately.</li>
+<li>Aim at the litter to wrap, transfer or <span class="game-action" data-no-glossary data-menu-src="img/menus/unstrap.png" data-menu-box="890 350 616 211" data-action-icon="action" style="--action-icon:url(img/actions/unstrap_ca.png)">Unstrap Casualty</span>. Aim at the casualty to examine or treat.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:952;--my:370;--mw:426;--mh:285;--limit:541px"><a href="img/menus/load.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Check the name beside Load Casualty before you select it."><img src="img/menus/load.png" width="1920" height="1080" alt="Check the name beside Load Casualty before you select it." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Check the name beside Load Casualty before you select it.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:871;--my:321.0035;--mw:423;--mh:282.993;--limit:541px"><a href="img/menus/sked.png" class="shot-view menu-frame" data-focus="871 357 423 211" aria-label="Enlarge screenshot. With the casualty loaded, use the SKED menu for towing, slings or transfer."><img src="img/menus/sked.png" width="1920" height="1080" alt="With the casualty loaded, use the SKED menu for towing, slings or transfer." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the casualty loaded, use the SKED menu for towing, slings or transfer.</figcaption></figure></div>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>Keep the casualty within 3.5m of both you and the litter.</p>
 <p><a href="#team-lift">Tow, lift and set down</a></p>
 </details>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_SKEDCarryBag"><img class="gear-icon" src="img/items/sked_bag_x_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">SKED Rescue Stretcher Bag</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">2.95kg · 6.50lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary>Sling SKED Over Shoulder</span><span class="game-action" data-no-glossary>Stow SKED in Inventory</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_SKEDCarryBag"><img class="gear-icon" src="img/items/sked_bag_x_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">SKED Rescue Stretcher Bag</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(2.95kg/65)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/pickup_ca.png)">Sling SKED Over Shoulder</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Stow SKED in Inventory</span></div></div>
 <p>Carries a packed SKED over the shoulder so your backpack stays free.</p>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_TalonCarryBag"><img class="gear-icon" src="img/items/talon_carry_bag_x_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">NAR Talon® II 90C Bag</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">4.31kg · 9.50lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary>Pack into Carry Bag</span><span class="game-action" data-no-glossary>Unpack Talon II from Carry Bag</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_TalonCarryBag"><img class="gear-icon" src="img/items/talon_carry_bag_x_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">NAR Talon® II 90C Bag</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(4.31kg/95)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/pickup_ca.png)">Pack into Carry Bag</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Unpack Talon II from Carry Bag</span></div></div>
 <p>Both carry bags use the launcher slot.</p>
 <figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/sked.webp" class="shot-view" aria-label="Enlarge screenshot. Strapped casualty on a SKED viewed from the head end."><img src="img/game/sked.webp" width="1920" height="1080" alt="Strapped casualty on a SKED viewed from the head end." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -249,8 +249,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 
 <section class="sec"><div class="sec-head"><h2 id="drag-straps">Casualty drag</h2></div>
-<article class="item-entry" data-gear="ACME_DragStraps"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/drag_straps_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-drag-straps"><span translate="no" dir="ltr">Drag Straps</span></h3><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">181g · 0.40lb</bdi></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/drag-straps.png" data-menu-box="899 563 268 130">Drag Behind You</span><span class="game-action" data-no-glossary>Let Go</span></div></div>
+<article class="item-entry" data-gear="ACME_DragStraps"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/drag_straps_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-drag-straps"><span translate="no" dir="ltr">Drag Straps</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(181g/4)</bdi></span>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/drag-straps.png" data-menu-box="899 563 268 130" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Drag Behind You</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/release_ca.png)">Let Go</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Align the casualty's chest over an empty, deployed SKED or Talon II while dragging to load them without a timer.</dd>
 <dt>Disadvantage</dt><dd>Movement breaks direct pressure.</dd>
@@ -267,22 +267,22 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="team-lift">Tow, lift and set down</h2></div>
 <article class="item-entry" data-gear="ACME_SKED_Open"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/sked_open.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-sked-open"><span translate="no" dir="ltr">SKED (laid out)</span></h3>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285">Grab Tow Handle</span><span class="game-action" data-no-glossary>Release Tow Handle</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Grab Tow Handle</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/release_ca.png)">Release Tow Handle</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>No partner is needed to tow a loaded SKED. You can also use ACE Carry.</dd>
 <dt>Limit</dt><dd>Staging the hoist slings disables the tow handle.</dd>
 <dt>SKED side lift</dt><dd><ol class="fact-list">
 <li>Release both end handles and remove the hoist slings before a side lift.</li>
-<li>Choose <span class="game-action" data-no-glossary>Lift Left Side (2 People)</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/lift.png" data-menu-box="834 664 381 196">Lift Right Side (2 People)</span>.</li>
-<li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/join.png" data-menu-box="826 663 318 169">Join Lift</span> opposite your partner to lift together.</li>
+<li>Choose <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Lift Left Side (2 People)</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/lift.png" data-menu-box="834 664 381 196" data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Lift Right Side (2 People)</span>.</li>
+<li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/join.png" data-menu-box="826 663 318 169" data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Join Lift</span> opposite your partner to lift together.</li>
 </ol></dd>
 <dt>SKED end carry</dt><dd><ol class="fact-list">
-<li>Aim at the handle and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/lift.png" data-menu-box="834 664 381 196">Grab Nearest Free Handle</span>.</li>
+<li>Aim at the handle and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/lift.png" data-menu-box="834 664 381 196" data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Grab Nearest Free Handle</span>.</li>
 <li>Take the opposite handle.</li>
 </ol></dd>
 </dl></div></article>
 <article class="item-entry" data-gear="ACME_Talon_Open"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/talon_open.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-talon-open"><span translate="no" dir="ltr">Talon II (deployed)</span></h3>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/unstrap.png" data-menu-box="890 350 616 211">Drag from Head</span><span class="game-action" data-no-glossary>Drag from Feet</span><span class="game-action" data-no-glossary>Join Carry at Free End</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/unstrap.png" data-menu-box="890 350 616 211" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Drag from Head</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Drag from Feet</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Join Carry at Free End</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Adjust your end of the Talon with <b>Page Up</b> and <b>Page Down</b>.</dd>
 <dt>Disadvantage</dt><dd>Grabbing an end handle stows your weapon.</dd>
@@ -298,13 +298,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="carrier">Wheeled transport</h2></div>
 <article class="item-entry" data-gear="ACME_WheeledLitterCarrier"><div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/gear/wheeledlittercarrier.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-carrier"><span translate="no" dir="ltr">NAR Wheeled Litter Carrier</span></h3>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/carrier.png" data-menu-box="856 436 332 245">Mount Talon on Carrier</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wheel.png" data-menu-box="965 471 385 281">Wheel Carrier</span><span class="game-action" data-no-glossary>Park and Brake</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/carrier.png" data-menu-box="856 436 332 245" data-action-icon="action" style="--action-icon:url(img/actions/litter_ca.png)">Mount Talon on Carrier</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wheel.png" data-menu-box="965 471 385 281" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Wheel Carrier</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Park and Brake</span></div></div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Place the deployed Talon II within 2.5m of the parked, empty carrier.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol class="fact-list"><li>At the head handles, select <span class="game-action" data-no-glossary data-menu-src="img/menus/wheel.png" data-menu-box="965 471 385 281">Wheel Carrier</span>.</li>
-<li>At the head handles, select <span class="game-action" data-no-glossary>Park and Brake</span>.</li>
-<li>At the center of the carrier, select <span class="game-action" data-no-glossary data-menu-src="img/menus/clamps.png" data-menu-box="1020 347 345 166">Release Clamps and Lift Talon</span>.</li></ol>
+<ol class="fact-list"><li>At the head handles, select <span class="game-action" data-no-glossary data-menu-src="img/menus/wheel.png" data-menu-box="965 471 385 281" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Wheel Carrier</span>.</li>
+<li>At the head handles, select <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Park and Brake</span>.</li>
+<li>At the center of the carrier, select <span class="game-action" data-no-glossary data-menu-src="img/menus/clamps.png" data-menu-box="1020 347 345 166" data-action-icon="action" style="--action-icon:url(img/actions/lift_ca.png)">Release Clamps and Lift Talon</span>.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:856;--my:436;--mw:332;--mh:245;--limit:438px"><a href="img/menus/carrier.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Mount the Talon from the carrier menu."><img src="img/menus/carrier.png" width="1920" height="1080" alt="Mount the Talon from the carrier menu." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Mount the Talon from the carrier menu.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1020;--my:302.7033;--mw:345;--mh:254.5934;--limit:438px"><a href="img/menus/clamps.png" class="shot-view menu-frame" data-focus="1020 347 345 166" aria-label="Enlarge screenshot. The mounted Talon offers a clamp release and a separate transfer action."><img src="img/menus/clamps.png" width="1920" height="1080" alt="The mounted Talon offers a clamp release and a separate transfer action." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The mounted Talon offers a clamp release and a separate transfer action.</figcaption></figure></div>
 <dl class="procedure-facts">
@@ -318,21 +318,21 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </details>
 </div></article>
 <article class="item-entry" data-gear="ACME_Talon_IVPole"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/talon_open.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-iv-pole"><span translate="no" dir="ltr">NAR adjustable IV pole</span></h3>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pole.png" data-menu-box="852 523 330 217">Attach IV Pole</span><span class="game-action" data-no-glossary>Adjust IV Pole Height</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/pole.png" data-menu-box="852 523 330 217" data-action-icon="action" style="--action-icon:url(img/actions/iv_hang_ca.png)">Attach IV Pole</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_hang_ca.png)">Adjust IV Pole Height</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Holds fluid bags on a Talon II during transport.</dd>
-<dt>Limit</dt><dd>Check the <a href="iv-sets.html#line-snag">line before moving</a> and choose <span class="game-action" data-no-glossary>Detach IV Pole (Lowers Its Bags)</span> before <span class="game-action" data-no-glossary data-menu-src="img/menus/talon-fold.png" data-menu-box="895 361 446 260">Fold Talon II</span>.</dd>
+<dt>Limit</dt><dd>Check the <a href="iv-sets.html#line-snag">line before moving</a> and choose <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_lower_ca.png)">Detach IV Pole (Lowers Its Bags)</span> before <span class="game-action" data-no-glossary data-menu-src="img/menus/talon-fold.png" data-menu-box="895 361 446 260" data-action-icon="action" style="--action-icon:url(img/actions/fold_ca.png)">Fold Talon II</span>.</dd>
 </dl></div></article>
 <article class="item-entry" data-gear="ACME_WheelCase"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/wheelcase.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-carrier-case"><span translate="no" dir="ltr">NAR Wheeled Litter Carrier (transport case)</span></h3>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary>Unlatch and Open Case</span><span class="game-action" data-no-glossary>Lift Folded Frame Out of Case</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Unlatch and Open Case</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Lift Folded Frame Out of Case</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Packs the carrier frame and both wheels for transport.</dd>
 <dt>Limit</dt><dd>Keep the frame less than 2.6m from the open case.</dd>
 </dl>
 <ol class="fact-list">
-<li><span class="game-action" data-no-glossary>Fit Left Wheel</span></li>
-<li><span class="game-action" data-no-glossary>Fit Right Wheel</span></li>
-<li><span class="game-action" data-no-glossary>Spread Frame and Lock Braces</span></li>
+<li><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/rig_setup_ca.png)">Fit Left Wheel</span></li>
+<li><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/rig_setup_ca.png)">Fit Right Wheel</span></li>
+<li><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Spread Frame and Lock Braces</span></li>
 </ol></div></article>
 <div class="info-body"><figure class="game-shot compact-shot" data-build="B451">
 <a href="img/game/carrier.webp" class="shot-view" aria-label="Enlarge screenshot. A Talon II litter secured on a wheeled carrier with the casualty strapped down."><img src="img/game/carrier.webp" width="1920" height="1080" alt="A Talon II litter secured on a wheeled carrier with the casualty strapped down." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
@@ -343,16 +343,16 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <ul class="fact-list"><li>You can reach a casualty in any seat in your vehicle. On a litter on the cabin floor, the casualty still has to be within reach.</li>
 <li>Movement breaks direct pressure.</li> <li>Secure a cric tube before dragging or carrying.<a class="map-mark" data-mark="cric-secure" data-no-glossary data-focus="122 54 314 272" href="img/map/cric-secure.webp" aria-label="Body map"><img src="img/map/cric-secure.png" width="39" height="18" alt=""></a></li> <li>Recheck the wound and <a href="monitors.html">monitor</a> readings afterward.</li></ul>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_patientInteractionDistance.sqf" data-code-line="12" aria-haspopup="dialog">patientInteractionDistance · L12</button></span></div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_HPMK"><img class="gear-icon" src="img/items/icon_hpmk_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">NAR HPMK (HPMK-I)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">680g · 1.50lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333">Prep HPMK</span><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255">Wrap in HPMK</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_HPMK"><img class="gear-icon" src="img/items/icon_hpmk_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">NAR HPMK (HPMK-I)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(680g/15)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Prep HPMK</span><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Wrap in HPMK</span></div></div>
 <p><a href="warming.html#hypothermia-amp-active-rewarming-hpmk">Warm with the HPMK-I</a><a class="map-mark" data-mark="hpmk-wrapped" data-no-glossary href="img/map/hpmk-wrapped.webp" aria-label="Body map"><img src="img/map/hpmk-wrapped.png" width="84" height="192" alt=""></a></p>
 </div></section>
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="vehicle">Choose a seat, cot or cabin floor</h2></div>
 <div class="info-body"><div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Use an occupied litter or field cot.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol><li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/sked.png" data-menu-box="871 357 423 211">Load into Vehicle or Move to Litter</span> on the occupied litter. On a field cot, use the casualty’s menu.</li>
+<ol><li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/sked.png" data-menu-box="871 357 423 211" data-action-icon="action" style="--action-icon:url(img/actions/transfer_ca.png)">Load into Vehicle or Move to Litter</span> on the occupied litter. On a field cot, use the casualty’s menu.</li>
 <li>Aim to preview the destination, then scroll between seats and the cabin floor or aim at a cot or empty litter.<ul class="fact-list"><li>Confirm the destination.</li> <li>A message explains unavailable choices.</li></ul></li>
-<li>Choose <span class="game-action" data-no-glossary>Unload Litter</span>, then select by name and triage. <b>All</b> includes seated casualties.</li></ol>
+<li>Choose <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/vehicle_unload_ca.png)">Unload Litter</span>, then select by name and triage. <b>All</b> includes seated casualties.</li></ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <p>Check the casualty’s name and destination.</p>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:871;--my:357;--mw:423;--mh:211;--limit:537px"><a href="img/menus/sked.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. With the casualty loaded, use the SKED menu for towing, slings or transfer."><img src="img/menus/sked.png" width="1920" height="1080" alt="With the casualty loaded, use the SKED menu for towing, slings or transfer." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With the casualty loaded, use the SKED menu for towing, slings or transfer.</figcaption></figure>
@@ -363,7 +363,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </details>
 </div></section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="evacuate">Hoist and evacuate</h2></div>
-<div class="info-body"><ul class="fact-list"><li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/sked.png" data-menu-box="871 357 423 211">Stage Lift Slings</span> on the SKED.</li> <li>Within 3 m, select <b>Hoist Slings</b> &gt; <span class="game-action" data-no-glossary>Clip to Rescue Hoist</span>.</li> <li>With a free helicopter seat, the crew can seat the casualty and stow the sled.</li> <li>Otherwise it stays at the door until landing.</li> <li>Check the crew message.</li></ul>
+<div class="info-body"><ul class="fact-list"><li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/sked.png" data-menu-box="871 357 423 211" data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Stage Lift Slings</span> on the SKED.</li> <li>Within 3 m, select <b>Hoist Slings</b> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/handle_ca.png)">Clip to Rescue Hoist</span>.</li> <li>With a free helicopter seat, the crew can seat the casualty and stow the sled.</li> <li>Otherwise it stays at the door until landing.</li> <li>Check the crew message.</li></ul>
 <ul class="fact-list"><li>After a player becomes an AI casualty, wait more than 5s before evacuation.</li>
 <li>Set the litter down inside the evacuation point and release it before you select <span class="game-action" data-no-glossary>Evacuate Casualties</span>.</li> <li>For cabin and altitude effects, see <a href="flight.html">Flight physiology</a>.</li></ul>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/evacuation/functions/fnc_pointCasualties.sqf" data-code-line="29" aria-haspopup="dialog">pointCasualties · L29</button></span></div>
@@ -372,8 +372,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>ACM Extended v1.5.0.1 (B456) · <button type="button" data-code-path="addons/acm_extended/stringtable.xml" aria-haspopup="dialog">Field Manual</button> · <button type="button" data-code-path="docs/patch-notes/1.5.0-b455-full.txt" aria-haspopup="dialog">Transport changes</button> · <button type="button" data-code-path="addons/acme_sked_ace/XEH_preInit.sqf" aria-haspopup="dialog">Litter settings and keys</button> · <button type="button" data-code-path="addons/acm_extended/XEH_settings.hpp" aria-haspopup="dialog">Moving BVM option</button></p></details>
 
 <section class="sec"><div class="sec-head"><h2 id="body-bag">Body bags</h2></div>
-<div class="info-body"><p>For a dead casualty, press <kbd>H</kbd> and select the torso &gt; <b>Advanced Treatments</b>.</p>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACE_bodyBag"><img class="gear-icon" src="img/items/bodybag_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Body Bag (Black)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">318g · 0.70lb</bdi></span></div><div class="gear-row" data-key="ACE_bodyBag_blue"><img class="gear-icon" src="img/items/bodybag_blue_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Body Bag (Blue)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">318g · 0.70lb</bdi></span></div><div class="gear-row" data-key="ACE_bodyBag_white"><img class="gear-icon" src="img/items/bodybag_white_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Body Bag (White)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">318g · 0.70lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/body-bag.png" data-menu-box="510 301 307 107">Place body in black bodybag</span><span class="game-action" data-no-glossary>Place body in blue bodybag</span><span class="game-action" data-no-glossary>Place body in white bodybag</span></div></div>
+<div class="info-body"><p>For a dead casualty, press <kbd>H</kbd> and select the torso &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="tab" style="--action-icon:url(img/actions/ace/advanced_treatment.png)">Advanced Treatments</span>.</p>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACE_bodyBag"><img class="gear-icon" src="img/items/bodybag_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Body Bag (Black)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(318g/7)</bdi></span></div><div class="gear-row" data-key="ACE_bodyBag_blue"><img class="gear-icon" src="img/items/bodybag_blue_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Body Bag (Blue)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(318g/7)</bdi></span></div><div class="gear-row" data-key="ACE_bodyBag_white"><img class="gear-icon" src="img/items/bodybag_white_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Body Bag (White)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(318g/7)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/body-bag.png" data-menu-box="510 301 307 107" data-action-icon="action" style="--action-icon:url(img/items/bodybag_ca.png)">Place body in black bodybag</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/bodybag_blue_ca.png)">Place body in blue bodybag</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/bodybag_white_ca.png)">Place body in white bodybag</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>You recover the casualty’s tourniquets, pulse oximeters and pressure cuffs.</dd>
 <dt>Limit</dt><dd>Unload the casualty from the vehicle first.</dd>
@@ -463,6 +463,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

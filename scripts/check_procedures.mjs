@@ -87,18 +87,49 @@ try {
     const track = await player.locator('track[kind=captions][srclang=en]').getAttribute('src');
     assert.match(track,/^data:text\/vtt;base64,/);
     assert.match(Buffer.from(track.split(',')[1],'base64').toString(),/^WEBVTT\s+00:/);
+    const section = page.locator('main .lesson-step:visible');
+    const rows = section.locator('[data-clip-step]');
+    const intervals = await rows.evaluateAll(els=>els.flatMap((row,i)=>row.dataset.clipStep.split(' ').map(range=>{
+      const [start,end] = range.split(',').map(Number);
+      return {i,start,end};
+    })).sort((a,b)=>a.start-b.start));
+    assert(intervals.length>=6);
+    assert(intervals.every(({start,end},i)=>start>=0 && end>start && (!i || intervals[i-1].end<=start)),
+      'Timed steps must have nonoverlapping intervals');
+    assert.equal(await rows.locator('.step-seek').count(),await rows.count());
+    assert.equal(await section.locator('.clip-current').count(),0);
+    assert(await rows.evaluateAll(list=>list.every(el=>!el.offsetWidth ||
+      (el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth+1))),
+      'Step controls fit the guide');
     // The bundled Chromium on some platforms lacks the H.264 codec.
     if (await player.evaluate(el=>!!el.canPlayType('video/mp4; codecs="avc1.64002a"'))) {
       await player.evaluate(el=>{ el.muted=true; el.textTracks[0].mode='showing'; });
-      await box.locator('button').press('Enter');
-      await page.waitForFunction(()=>[...document.querySelectorAll('video')].some(el=>
-        el.controls && !el.paused && el.currentTime>0 && el.textTracks[0].cues?.length));
       const handle = await player.elementHandle();
+      const target = intervals.find(c=>c.start>=20 && c.end-c.start>=3);
+      const jump = rows.nth(target.i);
+      if (name==='field-iv') await jump.click({position:{x:82,y:12}});
+      else await jump.locator('.step-seek').press('Enter');
+      await page.waitForFunction(({el,start})=>el.controls && !el.paused && !el.seeking &&
+        el.currentTime>=start-.01 && el.textTracks[0].cues?.length,{el:handle,start:target.start});
+      assert(await player.evaluate(el=>el.currentTime)<target.end);
+      await player.evaluate(el=>el.pause());
+      assert.equal(await jump.locator('.step-seek').getAttribute('aria-current'),'step');
+      for (const {i,start,end} of [...intervals].reverse()) {
+        assert(end<=await player.evaluate(el=>el.duration));
+        await player.evaluate((el,t)=>new Promise(resolve=>{
+          el.addEventListener('seeked',resolve,{once:true});
+          el.currentTime=t;
+        }),(start+end)/2);
+        assert.equal(await section.locator('.clip-current').count(),1);
+        assert.equal(await rows.nth(i).locator('.step-seek').getAttribute('aria-current'),'step');
+        assert(await rows.nth(i).isVisible(),'The IV slideshow follows the video');
+      }
+      await player.evaluate(el=>el.play());
       await page.evaluate(hash=>{location.hash=hash;},next);
       await page.waitForFunction(el=>el.paused,handle);
     }
     await page.emulateMedia({media:'print'});
-    assert.equal(await page.locator('.procedure-video:visible').count(),0);
+    assert.equal(await page.locator('.procedure-video:visible,.step-seek:visible').count(),0);
     await page.emulateMedia({media:'screen'});
   }
   assert.deepEqual(errors,[]);

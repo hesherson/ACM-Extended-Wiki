@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -241,7 +241,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 
 <section class="sec"><div class="sec-head"><h2 id="logistics-modules-blood-fridge-amp-resupply">Place Blood Fridge</h2></div>
-<div class="info-body"><p>Choose ACM Extended &gt; <span class="game-action" data-no-glossary>Place Blood Fridge</span>. Click the supply point, set stock and select <span class="game-action" data-no-glossary>Place</span>.</p><div class="quick-grid zeus-media-grid">
+<div class="info-body"><p>Choose ACM Extended &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/bloodiv_ca.png)">Place Blood Fridge</span>. Click the supply point, set stock and select <span class="game-action" data-no-glossary>Place</span>.</p><div class="quick-grid zeus-media-grid">
 <figure class="quick-card"><a href="img/zeus/place-blood-fridge.png"><img alt="Place Blood Fridge dialog showing six O positive units, two O negative units, zero of each other type and regeneration every 24 hours" class="zeus-screenshot" height="380" loading="lazy" src="img/zeus/place-blood-fridge.png" width="420"/></a><figcaption>Choose the stock and refill interval, then select <span class="game-action" data-no-glossary>Place</span>.</figcaption></figure>
 <figure class="quick-card"><a href="img/zeus/blood-fridge-contents.png"><img alt="Blood Fridge contents screen with eight units totaling 4000 milliliters, including two O negative and six O positive units" class="zeus-screenshot" height="442" loading="lazy" src="img/zeus/blood-fridge-contents.png" width="463"/></a><figcaption>Check Contents shows eight 500 mL units in this example.</figcaption></figure>
 </div>
@@ -258,14 +258,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </table></div>
 <p>Each fridge restores its configured stock on its own mission time interval. <b>Regenerates &gt; No</b> keeps stock finite.</p>
 </div><h3 id="using-the-fridge">Check and withdraw stock</h3>
-<div class="info-body"><ol class="steps"><li>Within 4 m, choose Blood Fridge &gt; <span class="game-action" data-no-glossary>Check Contents</span> in ACE interaction. Empty types appear gray. Reopen to refresh.</li>
-<li>Choose <span class="game-action" data-no-glossary>Take Blood Unit</span> and a type. Each action removes one 500 mL unit. If your inventory is full, check the ground.</li>
+<div class="info-body"><ol class="steps"><li>Within 4 m, choose Blood Fridge &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/report_ca.png)">Check Contents</span> in ACE interaction. Empty types appear gray. Reopen to refresh.</li>
+<li>Choose <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_lower_ca.png)">Take Blood Unit</span> and a type. Each action removes one 500 mL unit. If your inventory is full, check the ground.</li>
 <li>Keep the bag cold in a working cooler.</li></ol>
 <ul class="fact-list"><li>With <b>ACME: Systems &gt; Persistence &gt; Real time blood storage</b> on, fridge stock lasts 21 days from restocking.</li> <li>Stored blood lasts four hours outside refrigeration, fresh blood 24 hours from collection even if cooled, and spiked blood four hours.</li> <li>See <a href="blood.html#cold-chain">cold storage</a>.</li></ul>
 </div></section>
 
 <section class="sec"><div class="sec-head"><h2 id="scenario-modules">Spawn Megacode Kelly</h2></div>
-<div class="info-body"><ol class="fact-list"><li>Place the manikin and open <span class="game-action" data-no-glossary>Megacode Control Panel</span> on the instructor laptop.</li> <li>Set training values and injuries.</li></ol>
+<div class="info-body"><ol class="fact-list"><li>Place the manikin and open <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/screen_ca.png)">Megacode Control Panel</span> on the instructor laptop.</li> <li>Set training values and injuries.</li></ol>
 <p>Scheduled scenarios can override changes.</p><div aria-label="Megacode instructor controls" class="scroll" role="region" tabindex="0"><table role="table" class="t">
 <thead><tr><th scope="col">Tab or button</th><th scope="col">Available controls</th><th scope="col">How to use it</th></tr></thead>
 <tbody role="rowgroup">
@@ -409,6 +409,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

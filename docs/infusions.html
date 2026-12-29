@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -226,7 +226,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div><h4 id="push-duration-and-dose">Set the time for the actual contents</h4>
 <div class="info-body"><div class="push-instructions">
 <figure class="push-syringe-reference"><img src="img/syringes/syringe_10_ca.png" width="256" height="256" alt="Original 10 mL syringe inventory artwork" loading="lazy"><figcaption>Read the remaining mL and medication contents before starting.</figcaption></figure>
-<ol class="fact-list"><li>Select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/narc-box.png" data-menu-box="996 407 372 265">Open Narc Box</span> to prepare a syringe.</li> <li>On the casualty, select <span class="game-action" data-no-glossary data-menu-src="img/menus/oral.png" data-menu-box="510 301 307 281">Give Drawn Syringe</span> and choose the syringe and IV or IO site on <a href="infusions.html#body-map">Body Map</a>.</li> <li>Enter <b>1 to 300 seconds</b> in <b>Seconds to Push over:</b> or leave it blank for 3 seconds.</li> <li>The timer covers the remaining drug and saline. For measured epinephrine, select 1 mL, 2 mL or the full remaining volume.</li> <li>Press <span class="game-action" data-no-glossary>Push</span>. The syringe, timer and site lock during delivery. Watch the remaining volume.</li></ol>
+<ol class="fact-list"><li>Select <b translate="no"><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/syringe_ca.png)">Medications</span></b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/narc-box.png" data-menu-box="996 407 372 265" data-action-icon="action" style="--action-icon:url(img/actions/narc_box_ca.png)">Open Narc Box</span> to prepare a syringe.</li> <li>On the casualty, select <span class="game-action" data-no-glossary data-menu-src="img/menus/oral.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/narc_box_ca.png)">Give Drawn Syringe</span> and choose the syringe and IV or IO site on <a href="infusions.html#body-map">Body Map</a>.</li> <li>Enter <b>1 to 300 seconds</b> in <b>Seconds to Push over:</b> or leave it blank for 3 seconds.</li> <li>The timer covers the remaining drug and saline. For measured epinephrine, select 1 mL, 2 mL or the full remaining volume.</li> <li>Press <span class="game-action" data-no-glossary>Push</span>. The syringe, timer and site lock during delivery. Watch the remaining volume.</li></ol>
 </div>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:1032;--my:225;--mw:273;--mh:75;--limit:347px"><a href="img/menus/epi.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The push selector shows the volume and the matching epinephrine dose."><img src="img/menus/epi.png" width="1920" height="1080" alt="The push selector shows the volume and the matching epinephrine dose." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The push selector shows the volume and the matching epinephrine dose.</figcaption></figure>
 <div class="formula push-rate-example"><strong>Example: 5.00 mL over 30 seconds</strong><div class="math-row"><span class="math-term"><small>Selected volume</small><strong>5.00 mL</strong></span><span aria-hidden="true">÷</span><span class="math-term"><small>Selected time</small><strong>30 s</strong></span><span aria-hidden="true">=</span><span class="math-term"><small>Solution rate</small><strong>0.167 mL/s</strong></span></div><p>After 15 s, 2.50 mL has left the syringe and 2.50 mL remains. Press <span class="game-action" data-no-glossary>Stop Push</span> to keep the rest.</p></div>
@@ -253,11 +253,11 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="body-map">Give a syringe and check the flush</h3></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_PreparedSyringe_3"><img class="gear-icon" src="img/items/syringe_10_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Prepared Syringe" translate="no"><option value="ACME_PreparedSyringe_1" data-weight="23g · 0.05lb" data-img="img/items/syringe_10_ca.png">Prepared Syringe (1 mL)</option><option value="ACME_PreparedSyringe_3" data-weight="27g · 0.06lb" data-img="img/items/syringe_10_ca.png" selected>Prepared Syringe (3 mL)</option><option value="ACME_PreparedSyringe_5" data-weight="32g · 0.07lb" data-img="img/items/syringe_10_ca.png">Prepared Syringe (5 mL)</option><option value="ACME_PreparedSyringe_10" data-weight="41g · 0.09lb" data-img="img/items/syringe_10_ca.png">Prepared Syringe (10 mL)</option></select><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">27g · 0.06lb</bdi></span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_PreparedSyringe_3"><img class="gear-icon" src="img/items/syringe_10_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Prepared Syringe" translate="no"><option value="ACME_PreparedSyringe_1" data-weight="(23g/0.5)" data-img="img/items/syringe_10_ca.png">Prepared Syringe (1 mL)</option><option value="ACME_PreparedSyringe_3" data-weight="(27g/0.6)" data-img="img/items/syringe_10_ca.png" selected>Prepared Syringe (3 mL)</option><option value="ACME_PreparedSyringe_5" data-weight="(32g/0.7)" data-img="img/items/syringe_10_ca.png">Prepared Syringe (5 mL)</option><option value="ACME_PreparedSyringe_10" data-weight="(41g/0.9)" data-img="img/items/syringe_10_ca.png">Prepared Syringe (10 mL)</option></select><span class="gear-weight"><bdi translate="no" dir="ltr">(27g/0.6)</bdi></span></div></div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Use an IV or IO site for a push.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol class="fact-list"><li>Select <span class="game-action" data-no-glossary data-menu-src="img/menus/oral.png" data-menu-box="510 301 307 281">Give Drawn Syringe</span> on the casualty.</li> <li>Check the syringe label and IV or IO site on the body map.</li></ol>
+<ol class="fact-list"><li>Select <span class="game-action" data-no-glossary data-menu-src="img/menus/oral.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/narc_box_ca.png)">Give Drawn Syringe</span> on the casualty.</li> <li>Check the syringe label and IV or IO site on the body map.</li></ol>
 <p>A mixing warning still allows the push.</p>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:255;--limit:390px"><a href="img/menus/iv-push.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The limb with access now offers fluids, drawn syringes and direct pushes."><img src="img/menus/iv-push.png" width="1920" height="1080" alt="The limb with access now offers fluids, drawn syringes and direct pushes." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The limb with access now offers fluids, drawn syringes and direct pushes.</figcaption></figure>
 <ul class="fact-list">
@@ -291,7 +291,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec mixture-guide" id="medication-mixtures" data-mixture-guide>
 <div class="sec-head"><h3 data-wiki-nav="sub" id="medication-mixtures-and-preparation">Medication mixtures and preparation</h3></div>
-<div class="info-body"><ol class="fact-list"><li>Hold <kbd>Ctrl + Left Windows</kbd> and select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/narc-box.png" data-menu-box="996 407 372 265">Open Narc Box</span>.</li> <li>Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</li></ol>
+<div class="info-body"><ol class="fact-list"><li>Hold <kbd>Ctrl + Left Windows</kbd> and select <b translate="no"><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/syringe_ca.png)">Medications</span></b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/narc-box.png" data-menu-box="996 407 372 265" data-action-icon="action" style="--action-icon:url(img/actions/narc_box_ca.png)">Open Narc Box</span>.</li> <li>Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</li></ol>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:996;--my:371.9062;--mw:372;--mh:335.1875;--limit:488px"><a href="img/menus/narc-box.png" class="shot-view menu-frame" data-focus="996 407 372 265" aria-label="Enlarge screenshot. Open the narc box under Medications."><img src="img/menus/narc-box.png" width="1920" height="1080" alt="Open the narc box under Medications." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open the narc box under Medications.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1533;--my:298;--mw:384;--mh:346;--limit:488px"><a href="img/menus/vial.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The selected vial shows its concentration, remaining volume and stock."><img src="img/menus/vial.png" width="1920" height="1080" alt="The selected vial shows its concentration, remaining volume and stock." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The selected vial shows its concentration, remaining volume and stock.</figcaption></figure></div>
 <div class="infusion-mode-note"><ul class="fact-list"><li>For a mixture, the gray suggestion is the longest time among its ingredients.</li> <li>Type <b>30 seconds</b> to use the Ketofol suggestion.</li> <li>A blank timer gives 3 seconds with <a href="settings.html#hardcore-medications">Hardcore Medications</a> on or off.</li></ul>
 See <a href="#slow-medication-pushes">push timing and stopping a partial syringe</a>.</div>
@@ -776,6 +776,6 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

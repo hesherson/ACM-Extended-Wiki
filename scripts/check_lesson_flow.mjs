@@ -134,16 +134,34 @@ try {
     await page.locator('#menu-keys').waitFor();
     // Only the heading's original position controls expansion. A short
     // reverse scroll down the article must keep the compact title in place.
-    for (const top of [180,115,0]) {
+    await page.evaluate(() => {
+      window.titleTurns = [];
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (frames, options) {
+        if (options?.id === 'lesson-title-dock') {
+          const transforms = frames.map(key => new DOMMatrix(key.transform));
+          titleTurns.push({start:transforms[0].a,end:transforms.at(-1).a,dy:transforms[0].f});
+        }
+        return animate.call(this,frames,options);
+      };
+    });
+    for (const top of [0,180,115,0]) {
       await page.evaluate(top => scrollTo({top,behavior:'instant'}),top);
       await page.waitForFunction(top => document.querySelector('main').classList.contains('title-compact') === !!top,top);
+      await page.waitForSelector('.lesson-title-flight',{state:'detached'});
       const bar = width >= 1200 ? '.lesson-title-bar>div' : phone ? '#mbar .mbar-home' : '#sbNow .sb-lab';
       if (top) {
         const label = await page.locator(bar).evaluate(el => el.dataset.lessonTitle || el.textContent);
         assert.equal(label,(await page.locator('main>h1').textContent()).trim());
       }
     }
+    if (!motion) assert.equal(await page.evaluate(() => titleTurns.length),0);
     if (width >= 1200) {
+      const turns = await page.evaluate(() => titleTurns.slice(-2));
+      assert.equal(turns.length,2,'Morph the title in and out of the compact bar');
+      assert(turns[0].start > turns[0].end && turns[0].dy > 0,'Heading moves up and shrinks');
+      assert(turns[1].start < turns[1].end && turns[1].dy < 0,'Returning to the heading expands it');
+      assert.equal(await page.locator('.lesson-title-bar>div').evaluate(el=>getComputedStyle(el).opacity),'0');
       const edge = await page.locator('#sbList').boundingBox();
       assert.equal(edge.y+edge.height,844,'Extend the outline divider to the bottom of a short guide');
       await visit('settings.html');

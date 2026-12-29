@@ -33,14 +33,14 @@ def weight(key):
     lb = mass / 10
     kg = lb / 2.2046
     metric = f"{kg:.2f}kg" if kg >= 1 else f"{kg*1000:.0f}g"
-    return f"{metric} · {lb:.2f}lb"
+    return f"({metric}/{mass:g})"
 
 
 def load_label(key):
     value = weight(key)
     if not value:
         return ""
-    return f'<span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">{value}</bdi></span>'
+    return f'<span class="gear-weight"><bdi translate="no" dir="ltr">{value}</bdi></span>'
 
 
 def icon(key):

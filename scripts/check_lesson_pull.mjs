@@ -44,11 +44,14 @@ try {
       const inset = gutter ? 22 : 80;
       const x = direction > 0 ? width - inset : left + inset;
       const y = await page.evaluate(x => {
+        // Chromium may target a nearby control instead of the exact point.
+        // Keep the contact clear of controls even when fonts wrap differently.
+        const blocked = 'figure,button,a,img,video,iframe,input,select,textarea,summary,canvas,.item-actions,' +
+          '.scroll,[role=button],[role=link],[role=slider],.gl,.lesson-tail,.slideshow,.photo-trigger';
         for (let y=260;y<700;y+=20) {
           const el = document.elementFromPoint(x,y);
-          if (el?.closest('main') && [-14,0,14].every(dx =>
-              [-14,0,14].every(dy => !document.elementFromPoint(x+dx,y+dy)?.closest(
-                'figure,button,a,img,.item-actions,.scroll,[role=button],[role=link],.gl,.lesson-tail')))) return y;
+          if (el?.closest('main') && [-18,0,18].every(dx =>
+              [-18,0,18].every(dy => !document.elementFromPoint(x+dx,y+dy)?.closest(blocked)))) return y;
         }
       },x);
       assert(y,'Expected a free area of text to swipe');
@@ -254,12 +257,24 @@ try {
     // Horizontal navigation works in the middle of both articles. The
     // system edge gutter and short swipes must not change topic.
     await middle();
+    const saved = await reading();
     await swipe(1,164,true);
     assert.equal(await cue.getAttribute('data-active'),null);
     assert.equal(await page.locator('.swipe-neighbor').count(),0);
     await touch('End');
+    // Chromium owns the edge gesture. Its final touchend can arrive before
+    // compositor scrolling has stopped, swallowing the next short swipe.
+    // Wait for a quiet interval, then verify the article never moved.
+    await page.waitForFunction(async () => {
+      const since = performance.now(), y = scrollY;
+      do {
+        await new Promise(requestAnimationFrame);
+        if (scrollY !== y || document.querySelector('main.reading-scroll')) return false;
+      } while (performance.now() - since < 200);
+      return true;
+    });
     await current(first);
-    const saved = await reading();
+    assert.deepEqual(await reading(),saved,'A browser edge swipe must leave the reading position intact');
     await drag(1,48,await name(next));
     const retreat = await releaseAndTrack();
     if (motion === 'no-preference') {

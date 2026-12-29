@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -222,15 +222,15 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <p><a href="fluids.html#blood-mismatch">Incompatible blood</a> triggers a reaction, lowers platelets and counts as saline.</p>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats><button type="button" data-code-path="addons/main/script_macros.hpp" data-code-line="389" aria-haspopup="dialog">Blood groups</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_isBloodTypeCompatible.sqf" data-code-line="32" aria-haspopup="dialog">Compatibility check</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_getBloodVolumeChange.sqf" data-code-line="509" aria-haspopup="dialog">Blood volume and platelets</button></p></details>
 </div><h3 id="blood-stock">Find a stored unit</h3>
-<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_BloodCooler_CSWB1U"><img class="gear-icon" src="img/items/icon_bloodcooler1u_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Golden Hour CSWB-1U</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">907g · 2.00lb</bdi></span></div><div class="gear-row" data-key="ACME_BloodCooler_CSWB2U"><img class="gear-icon" src="img/items/icon_bloodcooler2u_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Golden Minute CSWB-2U</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">1.36kg · 3.00lb</bdi></span></div><div class="gear-row" data-key="ACME_BloodCooler_CSWB4U"><img class="gear-icon" src="img/items/icon_bloodcooler4u_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Golden Hour CSWB-4U</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">2.27kg · 5.00lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/blood-iv.png" data-menu-box="990 305 366 254">Open Blood Cooler</span><span class="game-action" data-no-glossary>Take Blood Unit</span></div></div>
+<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_BloodCooler_CSWB1U"><img class="gear-icon" src="img/items/icon_bloodcooler1u_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Golden Hour CSWB-1U</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(907g/20)</bdi></span></div><div class="gear-row" data-key="ACME_BloodCooler_CSWB2U"><img class="gear-icon" src="img/items/icon_bloodcooler2u_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Golden Minute CSWB-2U</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(1.36kg/30)</bdi></span></div><div class="gear-row" data-key="ACME_BloodCooler_CSWB4U"><img class="gear-icon" src="img/items/icon_bloodcooler4u_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Golden Hour CSWB-4U</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(2.27kg/50)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/blood-iv.png" data-menu-box="990 305 366 254" data-action-icon="action" style="--action-icon:url(img/actions/box_ca.png)">Open Blood Cooler</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_lower_ca.png)">Take Blood Unit</span></div></div>
 <ul>
-<li><b>Self interaction</b> &gt; <a href="menu.html#acme-functions">ACME Functions</a> &gt; <b>Blood and IV</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/blood-iv.png" data-menu-box="990 305 366 254">Open Blood Cooler</span>. Each slot shows the type and remaining volume.</li>
-<li><b>Fridge</b> &gt; <span class="game-action" data-no-glossary>Take Blood Unit</span>. The number beside each type shows how many <a href="zeus.html#using-the-fridge">500 mL bags remain</a>.</li>
+<li><b>Self interaction</b> &gt; <a href="menu.html#acme-functions">ACME Functions</a> &gt; <b>Blood and IV</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/blood-iv.png" data-menu-box="990 305 366 254" data-action-icon="action" style="--action-icon:url(img/actions/box_ca.png)">Open Blood Cooler</span>. Each slot shows the type and remaining volume.</li>
+<li><b>Fridge</b> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_lower_ca.png)">Take Blood Unit</span>. The number beside each type shows how many <a href="zeus.html#using-the-fridge">500 mL bags remain</a>.</li>
 </ul>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:990;--my:257.8137;--mw:366;--mh:348.3726;--limit:610px"><a href="img/menus/blood-iv.png" class="shot-view menu-frame" data-focus="990 305 366 254" aria-label="Enlarge screenshot. Blood and IV contains the cooler and 550 cord."><img src="img/menus/blood-iv.png" width="1920" height="1080" alt="Blood and IV contains the cooler and 550 cord." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Blood and IV contains the cooler and 550 cord.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:565;--my:164;--mw:789;--mh:751;--limit:610px"><a href="img/menus/cooler.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Each cooler slot shows the unit’s blood type and remaining volume."><img src="img/menus/cooler.png" width="1920" height="1080" alt="Each cooler slot shows the unit’s blood type and remaining volume." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Each cooler slot shows the unit’s blood type and remaining volume.</figcaption></figure></div>
 </div><h3 id="fresh-collection">Blood collection</h3>
 <div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_FieldBloodTransfusionKit_500"><img class="gear-icon" src="img/items/fieldbloodtransfusionkit_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Field Blood Transfusion Kit" translate="no"><option value="ACME_FieldBloodTransfusionKit_500" data-weight="45g · 0.10lb" data-img="img/items/fieldbloodtransfusionkit_ca.png" selected>Field Blood Transfusion Kit (500ml)</option><option value="ACME_FieldBloodTransfusionKit_250" data-weight="23g · 0.05lb" data-img="img/items/fieldbloodtransfusionkit_ca.png">Field Blood Transfusion Kit (250ml)</option></select><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">45g · 0.10lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Hang Bag</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_FieldBloodTransfusionKit_500"><img class="gear-icon" src="img/items/fieldbloodtransfusionkit_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Field Blood Transfusion Kit" translate="no"><option value="ACME_FieldBloodTransfusionKit_500" data-weight="(45g/1)" data-img="img/items/fieldbloodtransfusionkit_ca.png" selected>Field Blood Transfusion Kit (500ml)</option><option value="ACME_FieldBloodTransfusionKit_250" data-weight="(23g/0.5)" data-img="img/items/fieldbloodtransfusionkit_ca.png">Field Blood Transfusion Kit (250ml)</option></select><span class="gear-weight"><bdi translate="no" dir="ltr">(45g/1)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Hang Bag</span></div></div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>The donor needs an IV.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
@@ -351,6 +351,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

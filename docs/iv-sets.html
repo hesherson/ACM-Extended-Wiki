@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
@@ -16,7 +16,7 @@ if(location.hash){const moved={"choose-blood":"blood.html","blood-stock":"blood.
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -109,8 +109,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -207,11 +207,11 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </nav></div><main class="main page-iv-sets" id="mainContent" tabindex="-1"><h1>IV sets</h1>
 <section class="sec"><div class="sec-head"><h2 id="y-set">Blood tubing</h2></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_YTubing"><img class="gear-icon" src="img/items/y_tubing_qtts_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Y-Type Blood Tubing Set (QTTS)</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">9g · 0.02lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/spike.png" data-menu-box="1254 510 447 57">Spike Y tubing</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_YTubing"><img class="gear-icon" src="img/items/y_tubing_qtts_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Y-Type Blood Tubing Set (QTTS)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(9g/0.2)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/spike.png" data-menu-box="1254 510 447 57">Spike Y tubing</span></div></div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Use a blood bag and saline for the flush reserve.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol><li>At the <a href="access.html#gauge-selection">access site</a>, open <span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/iv-push.png" data-menu-box="510 301 307 255">Transfuse Fluids</span><a class="map-mark" data-mark="selected" data-no-glossary data-focus="36 176 292 306" href="img/map/selected.webp" aria-label="Body map"><img src="img/map/selected.png" width="28" height="35" alt=""></a></span> and select the blood bag.</li>
+<ol><li>At the <a href="access.html#gauge-selection">access site</a>, open <span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/iv-push.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/items/salineiv_ca.png)">Transfuse Fluids</span><a class="map-mark" data-mark="selected" data-no-glossary data-focus="36 176 292 306" href="img/map/selected.webp" aria-label="Body map"><img src="img/map/selected.png" width="28" height="35" alt=""></a></span> and select the blood bag.</li>
 <li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/spike.png" data-menu-box="1254 510 447 57">Spike Y tubing</span> and select saline for the flush reserve. Esc cancels setup.</li>
 <li>Open <span class="game-action" data-no-glossary data-menu-src="img/menus/prepared.png" data-menu-box="1250 165 456 407">Prepared IV sets</span> and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/prepared.png" data-menu-box="1250 165 456 407">Hang Set</span>. The newest set is highlighted.</li>
 <li>Select <span class="game-action" data-no-glossary data-menu-src="img/menus/prime.png" data-menu-box="220 165 448 405">Prime Line (25 mL)</span>.</li></ol>
@@ -249,11 +249,11 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h2 id="hang-bag">IV flow and warming</h2></div>
 <div class="info-body"><dl class="procedure-facts">
 <dt><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Hang Bag</span></dt><dd><ul class="fact-list"><li>Raises a running bag by hand.</li> <li>Hold up to two bags for one casualty.</li> <li>Press <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> or <kbd>Esc</kbd> to lower a bag.</li> <li>Starting treatment lowers the second bag.</li> <li>Rolling or intubating a casualty takes both hands. You automatically lower any bags you’re holding.</li></ul></dd>
-<dt><span class="game-action" data-no-glossary>Hang IV Bag</span></dt><dd><ul class="fact-list"><li>Transfers a raised bag to the IV pole or 550 cord you aim at.</li> <li>A <a href="transport.html#carrier">Talon II</a> can carry its own pole.</li> <li>Keep cord anchors within 11.7 m of each other.</li></ul></dd>
-<dt><span class="game-action" data-no-glossary>Stage IV Bag</span></dt><dd><ul class="fact-list"><li>Leaves a spiked bag on a pole or cord.</li> <li>Fluid starts flowing when you connect the line.</li></ul></dd>
+<dt><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_hang_ca.png)">Hang IV Bag</span></dt><dd><ul class="fact-list"><li>Transfers a raised bag to the IV pole or 550 cord you aim at.</li> <li>A <a href="transport.html#carrier">Talon II</a> can carry its own pole.</li> <li>Keep cord anchors within 11.7 m of each other.</li></ul></dd>
+<dt><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_stage_ca.png)">Stage IV Bag</span></dt><dd><ul class="fact-list"><li>Leaves a spiked bag on a pole or cord.</li> <li>Fluid starts flowing when you connect the line.</li></ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_hangBagTick.sqf" data-code-line="56" aria-haspopup="dialog">hangBagTick · L56</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_hangBagStop.sqf" data-code-line="90" aria-haspopup="dialog">hangBagStop · L90</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_bothHandsCare.sqf" data-code-line="19" aria-haspopup="dialog">bothHandsCare · L19</button></span></div>
-</div><article class="item-entry" data-gear="ACME_PressureInfuser"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressure_infuser_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="pressure-infuser"><span translate="no" dir="ltr">Pressure Infuser Bag</span></h3><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">18g · 0.04lb</bdi></span>
+</div><article class="item-entry" data-gear="ACME_PressureInfuser"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressure_infuser_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="pressure-infuser"><span translate="no" dir="ltr">Pressure Infuser Bag</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(18g/0.4)</bdi></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Pressure Infuse</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Lets you pump the cuff around the bag to <a href="access.html#what-changes-actual-flow">increase flow</a> without raising it.</dd>
@@ -274,7 +274,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Prepared set</dt><dd><span class="game-action" data-no-glossary>Add to Piggyback</span> uses the attached line.</dd>
 </dl>
 <p>The primary bag pauses until the secondary bag empties.</p>
-</div><article class="item-entry" data-gear="ACME_BloodWarmer"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/quantum_bloodwarmer_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="lifewarmer"><span translate="no" dir="ltr">LifeWarmer Quantum</span></h3><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">227g · 0.50lb</bdi></span>
+</div><article class="item-entry" data-gear="ACME_BloodWarmer"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/quantum_bloodwarmer_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="lifewarmer"><span translate="no" dir="ltr">LifeWarmer Quantum</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Add Fluid Warmer</span></div></div>
 <p>Green lights on the battery and controller confirm that the warmer is running.</p>
 <dl class="procedure-facts">
@@ -386,6 +386,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

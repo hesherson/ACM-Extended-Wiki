@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -208,17 +208,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="topic-group" aria-labelledby="topic-warming-and-recovery"><h2 id="topic-warming-and-recovery" class="topic-anchor">Warming and recovery</h2>
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="hypothermia-amp-active-rewarming-hpmk">Hypothermia</h3></div>
-<article class="item-entry" data-gear="ACME_HPMK"><div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/icon_hpmk_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-hpmk"><span translate="no" dir="ltr">NAR HPMK (HPMK-I)</span></h4><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">680g · 1.50lb</bdi></span>
+<article class="item-entry" data-gear="ACME_HPMK"><div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/icon_hpmk_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="item-hpmk"><span translate="no" dir="ltr">NAR HPMK (HPMK-I)</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(680g/15)</bdi></span>
 </div>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <ul class="fact-list"><li>Select the torso of a casualty who is lying down or unconscious. Wrapping starts warming.</li>
 </ul>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
-<ol class="fact-list"><li>Select <span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333">Prep HPMK</span><a class="map-mark" data-mark="hpmk-prepped" data-no-glossary href="img/map/hpmk-prepped.webp" aria-label="Body map"><img src="img/map/hpmk-prepped.png" width="84" height="192" alt=""></a></span>, then <span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255">Wrap in HPMK</span><a class="map-mark" data-mark="hpmk-wrapped" data-no-glossary href="img/map/hpmk-wrapped.webp" aria-label="Body map"><img src="img/map/hpmk-wrapped.png" width="84" height="192" alt=""></a></span>.</li></ol>
+<ol class="fact-list"><li>Select <span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Prep HPMK</span><a class="map-mark" data-mark="hpmk-prepped" data-no-glossary href="img/map/hpmk-prepped.webp" aria-label="Body map"><img src="img/map/hpmk-prepped.png" width="84" height="192" alt=""></a></span>, then <span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Wrap in HPMK</span><a class="map-mark" data-mark="hpmk-wrapped" data-no-glossary href="img/map/hpmk-wrapped.webp" aria-label="Body map"><img src="img/map/hpmk-wrapped.png" width="84" height="192" alt=""></a></span>.</li></ol>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:255;--limit:390px"><a href="img/menus/hpmk-ready.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. After preparation, select the torso to wrap the casualty."><img src="img/menus/hpmk-ready.png" width="1920" height="1080" alt="After preparation, select the torso to wrap the casualty." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>After preparation, select the torso to wrap the casualty.</figcaption></figure>
 <ol class="fact-list">
-<li><span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-wrapped.png" data-menu-box="510 301 307 99">Partially Expose Chest</span><a class="map-mark" data-mark="hpmk-exposed" data-no-glossary href="img/map/hpmk-exposed.webp" aria-label="Body map"><img src="img/map/hpmk-exposed.png" width="84" height="192" alt=""></a></span> lets you treat the torso and left arm while the kit warms at 80% of its usual rate. <span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-exposed.png" data-menu-box="510 301 307 255">Cover Chest</span> closes the kit.</li>
-<li><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-wrapped.png" data-menu-box="510 301 307 99">Unwrap HPMK</span> restores full access and stops warming. <span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255">Remove HPMK</span> retrieves the kit.</li>
+<li><span class="action-mark"><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-wrapped.png" data-menu-box="510 301 307 99" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Partially Expose Chest</span><a class="map-mark" data-mark="hpmk-exposed" data-no-glossary href="img/map/hpmk-exposed.webp" aria-label="Body map"><img src="img/map/hpmk-exposed.png" width="84" height="192" alt=""></a></span> lets you treat the torso and left arm while the kit warms at 80% of its usual rate. <span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-exposed.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Cover Chest</span> closes the kit.</li>
+<li><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-wrapped.png" data-menu-box="510 301 307 99" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Unwrap HPMK</span> restores full access and stops warming. <span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Remove HPMK</span> retrieves the kit.</li>
 </ol>
 <div class="skill-phase" data-phase="confirmation">Confirmation</div>
 <p>Outside arrest, warming reaches 0.6 °C/min with HR ≥ 20 and MAP ≥ 60.</p>
@@ -251,13 +251,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="temperature-and-recovery">Temperature and recovery</h3></div>
 <div class="info-body"><ul class="fact-list">
-<li>For the HPMK-I, choose <span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333">Prep HPMK</span> on the torso, then <a href="#hypothermia-amp-active-rewarming-hpmk"><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255">Wrap in HPMK</span></a>.</li>
+<li>For the HPMK-I, choose <span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Prep HPMK</span> on the torso, then <a href="#hypothermia-amp-active-rewarming-hpmk"><span class="game-action" data-no-glossary data-menu-src="img/menus/hpmk-ready.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/HPMK_ca.png)">Wrap in HPMK</span></a>.</li>
 <li>A casualty with a core temperature above 30°C can warm up without an HPMK-I once bleeding is controlled and MAP reaches 55mmHg.</li>
 <li>With <b>[HARDCORE] Hypothermia</b>, the casualty needs active warming at 32°C or below.</li>
 <li>The log records recovery at 36.9 °C.</li>
 <li><b>[HARDCORE] Rewarming</b> limits warming to 0.36 °C/min and removes the log entry.</li>
 </ul>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_BloodWarmer"><img class="gear-icon" src="img/items/quantum_bloodwarmer_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">LifeWarmer Quantum</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">227g · 0.50lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Add Fluid Warmer</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_BloodWarmer"><img class="gear-icon" src="img/items/quantum_bloodwarmer_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">LifeWarmer Quantum</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Add Fluid Warmer</span></div></div>
 <ul class="fact-list"><li>A LifeWarmer prevents cooling from cold blood.</li><li>See <b>ACME: IV &amp; Blood &gt; Blood &gt; Cold blood causes hypothermia</b>.</li></ul>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_hypothermiaTick.sqf" data-code-line="82" aria-haspopup="dialog">Hypothermia</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_applyHardcore.sqf" data-code-line="149" aria-haspopup="dialog">Hardcore settings</button></p></details>
 </div></section>
@@ -346,6 +346,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

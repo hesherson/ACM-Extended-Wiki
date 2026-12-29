@@ -25,9 +25,9 @@ def mouse_key(match):
             '</svg></abbr>')
 
 
-def illustrate_controls(body):
+def illustrate_controls(body, slug=""):
     # Preserve attributes, including the accessible names of the IV controls.
-    return re.sub(r'<[^>]+>|\b([LMR]MB)\b', mouse_key, show_menus(body))
+    return re.sub(r'<[^>]+>|\b([LMR]MB)\b', mouse_key, show_menus(body, slug))
 
 
 # Store native frames once. A CSS viewport shows the relevant controls at text size.
@@ -73,16 +73,46 @@ def menu_group(match):
     return f'<div class="shot-pair menu-pair">{content}</div>'
 
 
-def preview(match):
+# Only promote actual menu paths. A word like "Medication" in an addon
+# setting or a chapter heading is not a button.
+ICONS = {label.casefold(): path for label, path in json.loads(
+    Path(__file__).with_name("action-icons.json").read_text(encoding="utf-8")).items()}
+TABS = {"Advanced Treatments", "Examine", "Airway / Breathing", "ACME Functions",
+        "Monitors and Devices", "Medication", "Gas Mask"}
+
+
+def menu_path(match):
+    parts = match[1].split(" &gt; ")
+    if parts[0].startswith(("ACME:", "Addon Options")) or TABS.isdisjoint(parts):
+        return match[0]
+    controls = [
+        f'<span class="game-action" data-no-glossary>{part}</span>'
+        if part in TABS or "ACME Functions" in parts and part.casefold() in ICONS
+        else part for part in parts
+    ]
+    if len(controls) == 1:
+        return controls[0]
+    # Preserve a single slot for the entire path in translated sentences.
+    return '<b translate="no">' + ' &gt; '.join(controls) + '</b>'
+
+
+def preview(match, slug):
     label = unescape(match[2]).strip().casefold()
     photo = ACTIONS.get(label)
-    if not photo:
-        return match[0]
-    x, y, w, h = photo["box"]
-    props = f' data-menu-src="{photo["path"]}" data-menu-box="{x} {y} {w} {h}"'
+    context = "menu" if " data-self" in match[1] else slug
+    icon = ICONS.get(f"{context}:{label}", ICONS.get(label))
+    props = ""
+    if photo:
+        x, y, w, h = photo["box"]
+        props += f' data-menu-src="{photo["path"]}" data-menu-box="{x} {y} {w} {h}"'
+    if icon:
+        kind = "tab" if icon.startswith("img/actions/ace/") else "action"
+        props += f' data-action-icon="{kind}" style="--action-icon:url({icon})"'
     return f'{match[1]}{props}>{match[2]}</span>'
 
 
-def show_menus(body):
+def show_menus(body, slug=""):
     body = re.sub(r'<!-- photos: ([\w -]+) -->', menu_group, body)
-    return re.sub(r'(<span class="game-action"[^>]*)>([^<]+?)</span>', preview, body)
+    body = re.sub(r'<b(?: translate="no")?>([^<]+)</b>', menu_path, body)
+    return re.sub(r'(<span class="game-action"[^>]*)>([^<]+?)</span>',
+                  lambda m: preview(m, slug), body)

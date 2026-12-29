@@ -423,3 +423,32 @@
   .shell>.long-outline .sb-list {--row-pad:clamp(.14rem,calc(1.24dvh - .37rem),.29rem)}
   .shell .long-outline .sb-list a[data-a] {font-size:.95rem}
 }
+
+/* The separator is the next group's top border. Use the same one pixel
+   fill on the bottom edge of a nested row or the final topic. */
+@property --peek-fill {syntax:"<percentage>";inherits:false;initial-value:100%}
+@media screen and (min-width:820px) and (any-hover:hover) {
+  .shell :is(.library,.sb-list) .nav-topic:has(>summary[data-peeking]) + .nav-topic {
+    border-image:linear-gradient(90deg,var(--accent) var(--peek-fill),var(--rule) var(--peek-fill)) 1
+  }
+  .shell :is(.side .library,.guide-rail .sb-list) :is(.nav-topic:not(:has(+.nav-topic))>summary,.guide-row,.skill-branch)[data-peeking] {
+    background-image:linear-gradient(var(--accent),var(--accent));
+    background-repeat:no-repeat;background-position:left bottom;background-size:var(--peek-fill) 1px
+  }
+  .topic-peek {
+    position:fixed;z-index:420;pointer-events:none;box-sizing:border-box;margin:0;
+    width:max-content;max-width:min(19rem,38vw);max-height:calc(100vh - 20px);overflow:hidden;
+    padding:.55rem 1rem .55rem 1.75rem;list-style:disc;
+    background:var(--panel-bg);color:var(--text);border:1px solid var(--rule-2);
+    box-shadow:0 .35rem 1.2rem #0003;font:450 .92rem/1.35 Roboto,sans-serif;overflow-wrap:anywhere
+  }
+  .topic-peek li {padding:.22rem 0}
+  .topic-peek li::marker {color:var(--accent);font-size:.8em}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  [data-peeking],.nav-topic:has(>summary[data-peeking]) + .nav-topic {animation:peek-fill .47s linear}
+  .topic-peek {animation:peek-in .14s ease-out}
+  @keyframes peek-fill {from {--peek-fill:0%}}
+  @keyframes peek-in {from {opacity:0;transform:translateX(var(--peek-shift))}}
+}
+@media print {.topic-peek {display:none}}

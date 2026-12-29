@@ -618,9 +618,9 @@ def build():
     # and device audio inside mountGuide ends when its article is replaced.
     permanent = scripts("abbreviations", "languages", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
-    article = scripts("reference", "slideshow", "chart-readouts", "suction-guide", "capnography",
+    article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
-                      "mixture-guide", "print-reference", "screens", "menu-photos", "handbook",
+                      "mixture-guide", "print-reference", "screens", "menu-photos", "topic-peek", "handbook",
                       "search", "search-history", "stats", "stats-toggle")
     features = {
         "physics-flight": ("climb-study",),
@@ -755,7 +755,7 @@ def build():
             body = fold_source_notes(body)
         body = render_stats(body)
         body = responsive_tables(body)
-        body = reading_blocks(slug, illustrate_controls(format_actions(body)))
+        body = reading_blocks(slug, illustrate_controls(format_actions(body), slug))
         body = format_procedures(slug, body)
         body = body_marks(embed_code(body))
         body = re.sub(r'<!-- video: ([a-z-]+) (\d+:\d{2}) (.+?) -->', procedure_video, body)

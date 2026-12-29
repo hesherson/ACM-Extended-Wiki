@@ -121,6 +121,14 @@
       schedule();
       window.dispatchEvent(new Event('scroll'));
     }
+    // During the recorded insertion, the clip drives the six stages. Keep
+    // the reader's all stages view open if they chose it.
+    root.addEventListener('clip-stage', event => {
+      if (showAll) return;
+      paused = true;
+      const scene = slides.indexOf(event.detail);
+      if (scene >= 0) change(scene, false, 0, 0);
+    });
     slider.addEventListener('input', () => {
       const {scene, frame} = timeline[slider.valueAsNumber];
       paused = true;

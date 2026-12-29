@@ -5,21 +5,6 @@
   if (new URLSearchParams(location.search).get('learn') === '1') {
     main.querySelectorAll('.lesson-nav').forEach(nav => { nav.hidden = false; });
   }
-  // Avoid an empty duration or a loading spinner on an idle clip. The
-  // browser handles seeking, captions, volume and fullscreen once started.
-  main.querySelectorAll('.clip-frame').forEach(frame => {
-    const clip = frame.querySelector('video');
-    const play = frame.querySelector('.clip-play');
-    clip.controls = false;
-    play.hidden = false;
-    play.addEventListener('click', () => {
-      play.hidden = true;
-      clip.controls = true;
-      clip.focus({preventScroll:true});
-      // On playback failure, leave native controls available for a retry.
-      clip.play().catch(() => {});
-    });
-  });
   // Each bag or kit size has its own inventory image and weight.
   main.addEventListener('change', event => {
     const field = event.target;
@@ -1068,24 +1053,93 @@
   const strip = create('div','lesson-title-bar');
   strip.setAttribute('aria-hidden','true');
   const compactTitle = create('div');
+  const compactText = create('span');
   compactTitle.translate = false;
+  compactTitle.append(compactText);
   strip.append(compactTitle);
   heading?.before(strip);
   const phoneTitle = document.querySelector('#mbar .mbar-home');
   const contents = picker.querySelector('.sb-lab');
+  let wasCompact, previousTop, flight;
+  function stopFlight() {
+    if (!flight) return;
+    flight.animation.cancel();
+    flight.copy.remove();
+    flight.dock.removeAttribute('data-docking');
+    main.classList.remove('moving-title');
+    flight = null;
+  }
   function compactHeading(inset) {
     if (!heading) return;
-    const collapsed = heading.getBoundingClientRect().top < inset;
+    const rect = heading.getBoundingClientRect();
+    const collapsed = rect.top < inset;
     const title = heading.textContent.trim();
-    if (compactTitle.textContent !== title) compactTitle.textContent = title;
+    const first = wasCompact === undefined;
+    if (compactText.textContent !== title) {
+      stopFlight();
+      compactText.textContent = title;
+      // A language change can replace the heading without crossing the bar.
+      if (wasCompact && collapsed) {
+        for (const el of [phoneTitle,contents]) if (el) el.dataset.lessonTitle = title;
+      }
+    }
+    if (wasCompact === collapsed) {
+      previousTop = rect.top;
+      if (flight && !collapsed) flight.copy.style.top = rect.top+'px';
+      return;
+    }
+    const dock = wide.matches ? compactText : desktop.matches ? contents : phoneTitle;
+    const animate = !first && dock && motion.matches && heading.animate &&
+      !document.documentElement.matches('[data-preparing],[data-resuming],[data-guide-turn],[data-swipe-commit]');
+    // Read the last painted position, even when a wheel moves the entire
+    // heading offscreen in one frame or a gesture reverses halfway through.
+    const flying = flight?.copy.getBoundingClientRect();
+    const scale = flying && flying.width / flight.copy.offsetWidth;
+    const startY = previousTop;
+    previousTop = rect.top;
+    wasCompact = collapsed;
+    stopFlight();
+    const smallBox = () => {
+      const r = dock.getBoundingClientRect();
+      const size = parseFloat(getComputedStyle(dock,wide.matches ? null : '::after').fontSize);
+      return {x:r.left,y:r.top + (r.height - size*1.08)/2,scale:size / parseFloat(getComputedStyle(heading).fontSize)};
+    };
+    const source = animate && !collapsed && smallBox();
     main.classList.toggle('title-compact',collapsed);
     for (const el of [phoneTitle,contents]) {
       if (!el) continue;
-      if (!collapsed) el.removeAttribute('data-lesson-title');
-      else if (el.dataset.lessonTitle !== title) el.dataset.lessonTitle = title;
+      if (collapsed) el.dataset.lessonTitle = title;
+      else el.removeAttribute('data-lesson-title');
     }
+    if (!animate || !rect.width) return;
+    const small = source || smallBox();
+    const large = {x:rect.left,y:collapsed ? startY : rect.top,scale:1};
+    const from = flying ? {x:flying.left,y:flying.top,scale} : collapsed ? large : small;
+    const to = collapsed ? small : large;
+    // One temporary text layer crosses the sticky controls. Neither the
+    // original heading nor the compact label ever changes the article flow.
+    const copy = create('span','lesson-title-flight',title);
+    copy.translate = false;
+    copy.setAttribute('aria-hidden','true');
+    Object.assign(copy.style,{maxWidth:rect.width+'px',fontSize:getComputedStyle(heading).fontSize,top:to.y+'px'});
+    main.classList.add('moving-title');
+    dock.setAttribute('data-docking','');
+    document.body.append(copy);
+    const move = (x,y,scale) => 'translate('+x+'px,'+y+'px) scale('+scale+')';
+    const animation = copy.animate([
+      {transform:move(from.x,from.y-to.y,from.scale),easing:'cubic-bezier(.22,.7,.25,1)'},
+      {transform:move(to.x,0,to.scale*(collapsed ? .95 : 1.025)),offset:.78,easing:'ease-out'},
+      {transform:move(to.x,0,to.scale)}
+    ],{id:'lesson-title-dock',duration:245,fill:'both'});
+    flight = {copy,dock,animation};
+    animation.onfinish = () => { if (flight?.animation === animation) stopFlight(); };
   }
-  viewCleanup(() => phoneTitle?.removeAttribute('data-lesson-title'));
+  listen(window,'resize',stopFlight);
+  listen(motion,'change', stopFlight);
+  viewCleanup(() => {
+    stopFlight();
+    phoneTitle?.removeAttribute('data-lesson-title');
+  });
   let current = -1;
   let frame = 0;
   function mark(index) {

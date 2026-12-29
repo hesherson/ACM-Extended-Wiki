@@ -52,3 +52,17 @@
   }
   .main .game-action[data-menu-src]:is(:hover,:focus-visible,[aria-expanded=true])::after {background:white}
 }
+
+/* Reserve the icon slot even before the local texture is decoded. */
+@media screen {
+  .main .game-action[data-action-icon]::before {
+    content:"";display:inline-block;width:1.22em;height:1.06em;
+    vertical-align:-.2em;margin-inline-end:.34em;
+    background:var(--action-icon) center/contain no-repeat
+  }
+  .main .game-action[data-action-icon="tab"]::before {
+    /* A file URL in a CSS mask is blocked in extracted offline copies.
+       Tint the original white ACE glyph on its transparent background. */
+    filter:brightness(0) invert(47%) sepia(85%) saturate(1050%) hue-rotate(359deg) brightness(84%) contrast(93%)
+  }
+}

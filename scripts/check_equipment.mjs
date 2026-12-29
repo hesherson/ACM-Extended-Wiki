@@ -10,16 +10,16 @@ const masses = JSON.parse(source('item-weights.json'));
 const variants = Object.values(JSON.parse(source('items.json'))).flat().flatMap(item => item.variants);
 const images = new Map(variants.map(v => [v.key,v.image]));
 const firstAid = [
-  ['ACE_tourniquet','Tourniquet (CAT)','45g · 0.10lb','Apply Tourniquet'],
-  ['ACME_PressureBandage','Pressure Bandage','27g · 0.06lb','Pressure Bandage'],
-  ['ACME_EmergencyTraumaDressing','Emergency Trauma Dressing (ETD)','91g · 0.20lb','Emergency Trauma Dressing']
+  ['ACE_tourniquet','Tourniquet (CAT)','(45g/1)','Apply Tourniquet'],
+  ['ACME_PressureBandage','Pressure Bandage','(27g/0.6)','Pressure Bandage'],
+  ['ACME_EmergencyTraumaDressing','Emergency Trauma Dressing (ETD)','(91g/2)','Emergency Trauma Dressing']
 ];
 
 function weight(key) {
   assert(Number.isFinite(masses[key]),'Missing mass for ' + key);
   const lb = masses[key] / 10;
   const kg = lb / 2.2046;
-  return (kg >= 1 ? kg.toFixed(2)+'kg' : Math.round(kg*1000)+'g') + ' · ' + lb.toFixed(2) + 'lb';
+  return '(' + (kg >= 1 ? kg.toFixed(2)+'kg' : Math.round(kg*1000)+'g') + '/' + masses[key] + ')';
 }
 
 async function checkWoundMarks(wound, texture) {
@@ -96,6 +96,12 @@ async function checkGuides(page) {
         // Test the actual images, including lazy images far below the fold.
         for (const icon of el.querySelectorAll('.gear-icon')) {
           icon.scrollIntoView({block:'center',behavior:'instant'});
+          // Let the browser schedule a lazily loaded image after a section change.
+          if (!icon.complete) await new Promise((resolve,reject) => {
+            const timeout = setTimeout(()=>reject(new Error('Image did not load: '+icon.src)),4000);
+            icon.addEventListener('load',()=>{clearTimeout(timeout);resolve();},{once:true});
+            icon.addEventListener('error',()=>reject(new Error(icon.src)),{once:true});
+          });
           await icon.decode();
         }
         return [...el.querySelectorAll('.item-line:has(> .gear-icon),.gear-row')].map(row => {

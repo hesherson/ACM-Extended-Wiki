@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -279,15 +279,15 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="topic-group" aria-labelledby="topic-ventilator-setup"><h2 id="topic-ventilator-setup" class="topic-anchor">Setup</h2>
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><h3 data-wiki-nav="sub" id="start-and-reassess">Ventilator setup</h3></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment">Equipment</div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_Ventilator"><img class="gear-icon" src="img/items/icon_ventway_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Ventway Sparrow Robust</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">1.32kg · 2.90lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151">Connect Airway &gt; Ventilator</span><span class="game-action" data-no-glossary data-menu-src="img/menus/cpap.png" data-menu-box="510 301 307 151">Connect CPAP Mask</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_Ventilator"><img class="gear-icon" src="img/items/icon_ventway_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Ventway Sparrow Robust</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(1.32kg/29)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_icon_ca.png)">Connect Airway &gt; Ventilator</span><span class="game-action" data-no-glossary data-menu-src="img/menus/cpap.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_icon_ca.png)">Connect CPAP Mask</span></div></div>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#ventilator-chart">Printable ventilator chart</a></p>
 <div class="skill-phase" data-phase="requirements">Requirements</div>
 <p>Stay within 2.5 m and in the same cabin for startup.</p>
 <div class="skill-phase" data-phase="procedure">Procedure</div>
 <ol class="steps">
-<li>Select the casualty’s head and open <b>Advanced Treatments</b>.<ul class="fact-list"><li>Cancel the recovery position first.</li> <li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151">Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway.</li></ul></li>
-<li>For an awake casualty breathing spontaneously, remove any oxygen mask and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/cpap.png" data-menu-box="510 301 307 151">Connect CPAP Mask</span> instead. The mask cannot deliver timed breaths.</li>
-<li>Select the head and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-open.png" data-menu-box="510 301 307 177">Open Ventilator</span>.</li>
+<li>Select the casualty’s head and open <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="tab" style="--action-icon:url(img/actions/ace/advanced_treatment.png)">Advanced Treatments</span>.<ul class="fact-list"><li>Cancel the recovery position first.</li> <li>Choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_icon_ca.png)">Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway.</li></ul></li>
+<li>For an awake casualty breathing spontaneously, remove any oxygen mask and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/cpap.png" data-menu-box="510 301 307 151" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_icon_ca.png)">Connect CPAP Mask</span> instead. The mask cannot deliver timed breaths.</li>
+<li>Select the head and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-open.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_icon_ca.png)">Open Ventilator</span>.</li>
 </ol>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:177.0;--limit:390px"><a href="img/menus/ventway-connect.png" class="shot-view menu-frame" data-focus="510 301 307 151" aria-label="Enlarge screenshot. Select the head in Advanced Treatments to connect the ventilator."><img src="img/menus/ventway-connect.png" width="1920" height="1080" alt="Select the head in Advanced Treatments to connect the ventilator." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select the head in Advanced Treatments to connect the ventilator.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:177;--limit:390px"><a href="img/menus/ventway-open.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Once connected, the same menu lets you open or disconnect the Ventway."><img src="img/menus/ventway-open.png" width="1920" height="1080" alt="Once connected, the same menu lets you open or disconnect the Ventway." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Once connected, the same menu lets you open or disconnect the Ventway.</figcaption></figure></div>
 <h4 id="ventway-startup" class="skill-phase" data-phase="procedure">Ventway startup</h4>
@@ -311,13 +311,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </details>
 <dl class="procedure-facts">
 <dt>Presets</dt><dd><ul class="fact-list">
-<li>To configure a carried device, go to <b>self interaction &gt; ACME Functions &gt; Monitors and Devices</b> and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-open.png" data-menu-box="510 301 307 177">Open Ventilator</span>.</li>
+<li>To configure a carried device, go to <b translate="no">self interaction &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/screen_ca.png)">Monitors and Devices</span></b> and choose <span class="game-action" data-no-glossary data-self data-menu-src="img/menus/ventway-open.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_ca.png)">Open Ventilator</span>.</li>
 <li>A preset alone cannot ventilate a casualty.</li>
 </ul></dd>
 <dt>Pause or remove</dt><dd><ul class="fact-list">
 <li>Use <b>MENU &gt; STOP VENT</b> to pause delivery and <b>START VENT</b> to resume.</li>
 <li>The device travels with the casualty.</li>
-<li>To remove the circuit, select the head and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-open.png" data-menu-box="510 301 307 177">Disconnect Ventilator</span>.</li>
+<li>To remove the circuit, select the head and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-open.png" data-menu-box="510 301 307 177" data-action-icon="action" style="--action-icon:url(img/ventway_sparrow_robust_icon_ca.png)">Disconnect Ventilator</span>.</li>
 </ul></dd>
 </dl>
 <figure class="game-shot vent-shot" data-build="B451">
@@ -344,7 +344,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec"><div class="sec-head"><span class="sec-num">11</span><span aria-hidden="true" class="legacy-anchor" id="battery-endurance-amp-power"></span><h3 data-wiki-nav="sub" id="battery-and-vehicle-power">Ventilator power and oxygen</h3></div>
 <div class="reading-block"><p class="reading-label">Oxygen supply</p>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_OxygenTank_255"><img class="gear-icon" src="img/items/oxygentank_m9_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Oxygen Tank" translate="no"><option value="ACME_OxygenTank_255" data-weight="680g · 1.50lb" data-img="img/items/oxygentank_m9_ca.png" selected>Oxygen Tank (M9)</option><option value="ACME_OxygenTank_425" data-weight="907g · 2.00lb" data-img="img/items/oxygentank_ca.png">Oxygen Tank (D)</option></select><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">680g · 1.50lb</bdi></span></div></div><ul class="fact-list"><li>Open <b>MENU &gt; VENT. PARAMS &gt; O2 ENRICHMENT</b> and choose <span class="game-action" data-no-glossary>ATTACH OXYGEN</span>.</li> <li>Wait for the M9 or D cylinder and remaining liters to appear, then set FiO₂.</li> <li>Higher FiO₂ and larger breaths consume oxygen faster.</li></ul><ul class="fact-list"><li>The Ventway keeps running when you walk away.</li> <li>If the Ventway draws oxygen from your cylinder, stay within 5m of the casualty or in the same vehicle.</li> <li>If the cylinder empties or the carrier leaves range, <b>O2 SUPPLY</b> can sound.</li> <li>The Ventway tries the casualty’s cylinder if ACE allows shared equipment.</li> <li>Without a usable source the device continues on room air at 21%.</li> <li>Choosing <span class="game-action" data-no-glossary>DISCONNECT OXYGEN</span> prevents automatic switching.</li></ul></div><div class="info-body"><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table role="table" class="t">
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_OxygenTank_255"><img class="gear-icon" src="img/items/oxygentank_m9_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Oxygen Tank" translate="no"><option value="ACME_OxygenTank_255" data-weight="(680g/15)" data-img="img/items/oxygentank_m9_ca.png" selected>Oxygen Tank (M9)</option><option value="ACME_OxygenTank_425" data-weight="(907g/20)" data-img="img/items/oxygentank_ca.png">Oxygen Tank (D)</option></select><span class="gear-weight"><bdi translate="no" dir="ltr">(680g/15)</bdi></span></div></div><ul class="fact-list"><li>Open <b>MENU &gt; VENT. PARAMS &gt; O2 ENRICHMENT</b> and choose <span class="game-action" data-no-glossary>ATTACH OXYGEN</span>.</li> <li>Wait for the M9 or D cylinder and remaining liters to appear, then set FiO₂.</li> <li>Higher FiO₂ and larger breaths consume oxygen faster.</li></ul><ul class="fact-list"><li>The Ventway keeps running when you walk away.</li> <li>If the Ventway draws oxygen from your cylinder, stay within 5m of the casualty or in the same vehicle.</li> <li>If the cylinder empties or the carrier leaves range, <b>O2 SUPPLY</b> can sound.</li> <li>The Ventway tries the casualty’s cylinder if ACE allows shared equipment.</li> <li>Without a usable source the device continues on room air at 21%.</li> <li>Choosing <span class="game-action" data-no-glossary>DISCONNECT OXYGEN</span> prevents automatic switching.</li></ul></div><div class="info-body"><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table role="table" class="t">
 <thead><tr><th>Settings</th><th>Load</th><th>Runtime</th></tr></thead>
 <tbody role="rowgroup">
 <tr role="row"><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Settings</span><div class="table-value">PEEP 5, RR 12, PIP 20</div></td><td class="mono" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Load</span><div class="table-value">1.02x</div></td><td class="mono" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Runtime</span><div class="table-value">54 min</div></td></tr>
@@ -353,7 +353,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <tr role="row"><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Settings</span><div class="table-value">PEEP 20, RR 35, PIP 50</div></td><td class="mono" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Load</span><div class="table-value">2.46x</div></td><td class="mono" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Runtime</span><div class="table-value">22 min</div></td></tr>
 </tbody>
 </table></div></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_VentBattery"><img class="gear-icon" src="img/items/ventway_sparrow_robust_battery_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Ventway Sparrow Battery</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">227g · 0.50lb</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary>Replace Ventilator Battery</span></div></div><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><div class="info-body"><figure>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_VentBattery"><img class="gear-icon" src="img/items/ventway_sparrow_robust_battery_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Ventway Sparrow Battery</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary>Replace Ventilator Battery</span></div></div><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><div class="info-body"><figure>
 <img width="1200" height="1200" alt="Ventway Sparrow Robust" src="img/ventway_sparrow_robust_ca.png"/>
 <figcaption>Ventway Sparrow Robust with dial, display and circuit.</figcaption>
 </figure>
@@ -392,7 +392,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </ul></dd>
 <dt>ENDOBRONCHIAL TUBE</dt><dd><ul class="fact-list">
 <li>The tube has entered the right bronchus.</li>
-<li>Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281">Inspect Chest</span>.</li>
+<li>Select the torso &gt; <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/inspect_chest_ca.png)">Inspect Chest</span>.</li>
 <li>If the left side of the chest stays still, <a href="airway.html#tube-depth">adjust the tube depth</a>.</li>
 </ul></dd>
 <dt>HIGH AIRWAY PRESSURE</dt><dd><ul class="fact-list">
@@ -629,7 +629,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </section>
 <section class="topic-group" aria-labelledby="topic-ventilator-complications"><h2 id="topic-ventilator-complications" class="topic-anchor">Troubleshooting</h2>
 <section class="sec"><div class="sec-head"><span class="sec-num">07</span><h3 data-wiki-nav="sub" id="oxygenation-and-shunt">If SpO₂ stops rising</h3></div>
-<div class="info-body"><ul class="fact-list"><li>PEEP can improve oxygenation in edema, blast lung and aspiration injury.</li> <li>If SpO₂ stops rising, select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281">Inspect Chest</span>.</li> <li>Air or blood trapped around a lung causes a fixed shunt that higher PEEP cannot clear.</li></ul>
+<div class="info-body"><ul class="fact-list"><li>PEEP can improve oxygenation in edema, blast lung and aspiration injury.</li> <li>If SpO₂ stops rising, select the torso &gt; <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/chest.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/inspect_chest_ca.png)">Inspect Chest</span>.</li> <li>Air or blood trapped around a lung causes a fixed shunt that higher PEEP cannot clear.</li></ul>
 <ul class="fact-list"><li>Recruitment rises from PEEP 4 to 15 cmH₂O.</li> <li>Overdistension starts above 16 cmH₂O and peaks at 24.</li> <li>Residual shunt limits FiO₂ benefit.</li></ul>
 <p>Compare <a href="oxygen.html">oxygen delivery</a> with SpO₂. Altitude may lower oxygenation in <a href="flight.html">flight</a>.</p>
 </div></section>
@@ -661,7 +661,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h3 data-wiki-nav="sub" id="ketamine-sedation-and-nystagmus">Check for ketamine nystagmus</h3></div>
-<div class="info-body"><p><span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281">Assess Pupils</span> reports rapid, involuntary eye movement. Clinical Descriptors adds <b>Nystagmus</b>.</p>
+<div class="info-body"><p><span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/assess_pupils_ca.png)">Assess Pupils</span> reports rapid, involuntary eye movement. Clinical Descriptors adds <b>Nystagmus</b>.</p>
 <ul class="fact-list"><li>The casualty must be unconscious, not in cardiac arrest and free of rocuronium paralysis.</li> <li>Ketamine must reach induction strength and outweigh propofol and midazolam combined.</li></ul>
 <p>Other sedatives or paralysis can hide this sign. Review <a href="medications.html">medication effects</a> and breathing.</p>
 </div></section>
@@ -752,6 +752,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>

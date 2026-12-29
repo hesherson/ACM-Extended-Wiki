@@ -8,14 +8,14 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=1c1fa075dcf2" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=99c536dcfc06" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"c9a71e5c0f46","es":"261071e0a357","fr":"ce04071e5f57","it":"b0b05e332aa5","nl":"4a182b9b112a","pl":"2fbfdfe389dc","pt":"528183c15778","tr":"cb6f306c9a6f","ru":"d8980923b6e0","uk":"9a863eb8a05e","ar":"0818629652a6","zh-CN":"822c9db0e40e","ja":"4691484e52c8","ko":"55f9a88975c3"};
+  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -108,8 +108,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=18be5c024daf">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=bdf570e0a38d" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -203,10 +203,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <a href="#cbrn" data-a="cbrn">Gas masks, detectors and vehicle contamination</a>
 </nav></div><main class="main page-cbrn" id="mainContent" tabindex="-1"><h1>CBRN</h1>
 <section class="sec"><div class="sec-head"><h2 id="cbrn">Gas masks, detectors and vehicle contamination</h2></div>
-<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="G_AirPurifyingRespirator_02_black_F"><img class="gear-icon" src="img/items/icon_g_airpurifyingrespirator_02_black_f_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">APR (Black) [CSAT]</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">363g · 0.80lb</bdi></span></div><div class="gear-row" data-key="ACME_GasMaskFilter"><img class="gear-icon" src="img/items/gasmaskfilter_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Gas Mask Filter</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">136g · 0.30lb</bdi></span></div><div class="gear-row" data-key="ChemicalDetector_01_watch_F"><img class="gear-icon" src="img/items/gear_chemicaldetector_01_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Chemical Detector</bdi></strong><span class="gear-weight"><span>Weight</span> <bdi translate="no" dir="ltr">91g · 0.20lb</bdi></span></div></div>
-<p>In <b>ACME: Systems &gt; Systems</b>, <b>Enable CBRN</b> defaults to off. With it on, open self interaction &gt; <b>ACME Functions &gt; CBRN</b>.</p>
+<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="G_AirPurifyingRespirator_02_black_F"><img class="gear-icon" src="img/items/icon_g_airpurifyingrespirator_02_black_f_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">APR (Black) [CSAT]</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(363g/8)</bdi></span></div><div class="gear-row" data-key="ACME_GasMaskFilter"><img class="gear-icon" src="img/items/gasmaskfilter_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Gas Mask Filter</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(136g/3)</bdi></span></div><div class="gear-row" data-key="ChemicalDetector_01_watch_F"><img class="gear-icon" src="img/items/gear_chemicaldetector_01_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Chemical Detector</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(91g/2)</bdi></span></div></div>
+<p>In <b>ACME: Systems &gt; Systems</b>, <b>Enable CBRN</b> defaults to off. With it on, open self interaction &gt; <b translate="no"><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/Icon_Gasmask_ca.png)">CBRN</span></b>.</p>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:1012;--my:380.162;--mw:356;--mh:329.6761;--limit:452px"><a href="img/menus/cbrn.png" class="shot-view menu-frame" data-focus="1012 426 356 238" aria-label="Enlarge screenshot. With CBRN enabled, open ACME Functions and select CBRN."><img src="img/menus/cbrn.png" width="1920" height="1080" alt="With CBRN enabled, open ACME Functions and select CBRN." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>With CBRN enabled, open ACME Functions and select CBRN.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1182;--my:508;--mw:284;--mh:263;--limit:452px"><a href="img/menus/mask-on.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Select Put On under Gas Mask."><img src="img/menus/mask-on.png" width="1920" height="1080" alt="Select Put On under Gas Mask." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Select Put On under Gas Mask.</figcaption></figure></div>
-<ul><li>Under <b>Gas Mask</b>, choose <span class="game-action" data-no-glossary data-menu-src="img/menus/mask-on.png" data-menu-box="1182 508 284 263">Put On</span>, <span class="game-action" data-no-glossary data-menu-src="img/menus/filter.png" data-menu-box="1182 508 284 263">Replace Filter</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/filter.png" data-menu-box="1182 508 284 263">Take Off</span>.</li>
+<ul><li>Under <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/Icon_Gasmask_ca.png)">Gas Mask</span>, choose <span class="game-action" data-no-glossary data-menu-src="img/menus/mask-on.png" data-menu-box="1182 508 284 263">Put On</span>, <span class="game-action" data-no-glossary data-menu-src="img/menus/filter.png" data-menu-box="1182 508 284 263">Replace Filter</span> or <span class="game-action" data-no-glossary data-menu-src="img/menus/filter.png" data-menu-box="1182 508 284 263">Take Off</span>.</li>
 <li>Equip a Chemical Detector in the watch slot, then choose <b>Chemical Detector</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/detector.png" data-menu-box="1188 411 294 247">Turn On</span>.</li></ul>
 <div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:1182;--my:508;--mw:284;--mh:263;--limit:373px"><a href="img/menus/filter.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. A spare filter adds Replace Filter to the mask menu."><img src="img/menus/filter.png" width="1920" height="1080" alt="A spare filter adds Replace Filter to the mask menu." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>A spare filter adds Replace Filter to the mask menu.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1188;--my:398.3697;--mw:294;--mh:272.2606;--limit:373px"><a href="img/menus/detector.png" class="shot-view menu-frame" data-focus="1188 411 294 247" aria-label="Enlarge screenshot. Turn On starts the detector. Enable Alarm controls its warning sound."><img src="img/menus/detector.png" width="1920" height="1080" alt="Turn On starts the detector. Enable Alarm controls its warning sound." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Turn On starts the detector. Enable Alarm controls its warning sound.</figcaption></figure></div>
 <ul class="fact-list">
@@ -301,6 +301,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=1c1fa075dcf2"></script>
+<script src="wiki.js?v=99c536dcfc06"></script>
 </body>
 </html>
