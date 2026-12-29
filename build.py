@@ -76,7 +76,7 @@ PAGES = [
     ("infusions", "infusions.html", "Syringes and infusions", "Systems"),
     ("drip", "drip.html", "Fluids and drip rates", "Systems"),
     ("cbrn", "cbrn.html", "CBRN", "Systems"),
-    ("oxygen", "oxygen.html", "Oxygen delivery", "Systems"),
+    ("oxygen", "oxygen.html", "Oxygen delivery (DO₂)", "Systems"),
     ("bleeding", "bleeding.html", "Bleeding control", "Systems"),
     ("clotting", "clotting.html", "Clotting", "Systems"),
     ("circulation", "circulation.html", "Cardiac rhythms", "Systems"),

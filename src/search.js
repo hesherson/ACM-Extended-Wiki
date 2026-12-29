@@ -5,7 +5,7 @@
   function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   // Keep short action names such as IV and IO distinct from word fragments.
   function normalize(text){
-    return text.toLowerCase().replace(/₂/g,'2').replace(/æ/g,'ae')
+    return text.toLowerCase().replace(/₂/g,'2').replace(/δ/g,'delta ').replace(/æ/g,'ae')
       .replace(/haem/g,'hem').replace(/volaem/g,'volem').replace(/oedem/g,'edem')
       .replace(/['’]s\b/g,'').replace(/\bkey bind\b/g,'keybind')
       .replace(/[^a-z0-9]+/g,' ').trim();

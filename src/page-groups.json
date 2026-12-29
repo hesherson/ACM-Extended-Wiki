@@ -126,7 +126,7 @@
     },
     {
       "id": "oxygen-delivery-model",
-      "title": "Oxygen delivery",
+      "title": "Oxygen delivery (DO₂)",
       "sections": [
         "oxygen-delivery-do2",
         "hemorrhage-examples",

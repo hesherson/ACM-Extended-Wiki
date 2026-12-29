@@ -1,4 +1,4 @@
-<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Oxygen delivery</h1><p class="lede">A casualty can lose enough blood to reduce oxygen delivery while the monitor still reads 97% SpO₂. Check their pulse and blood pressure as well.</p><div class="rule"></div>
+<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Oxygen delivery (DO₂)</h1><p class="lede">A casualty can lose enough blood to reduce oxygen delivery while the monitor still reads 97% SpO₂. Check their pulse and blood pressure as well.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><span class="sec-num">01</span><h2 id="spo2-and-poor-perfusion">Check the oximeter</h2></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Finding, Next check"><table class="t"><thead><tr><th scope="col">Finding</th><th scope="col">Next check</th></tr></thead><tbody>
 <tr><th scope="row">High SpO₂, weak pulse</th><td>Check <a href="bleeding.html#hemorrhage-classes">blood loss</a> and blood pressure.</td></tr>
@@ -23,15 +23,19 @@
 </tbody></table></div><ul class="fact-list"><li>Without random variation, the probe reading can rise from <b>82% to 97%</b> as systolic pressure falls from 90 to 80 mmHg.</li> <li>This assumes 4 L of blood, a detectable pulse and both actual and target oxygen at 97%.</li></ul><p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_getSpO2.sqf">SpO₂ calculation</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_handlePulseOximeter.sqf">Fingertip device</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="oxygen-delivery-do2">What determines delivery</h2></div>
-<p><b>100% oxygen delivery (DO₂)</b> assumes 6 L of blood, 75 BPM, 97% oxygen and no positive pressure.</p><dl class="procedure-facts">
-<dt>Oxygen content</dt><dd><ul class="fact-list">
-<li>This depends on the casualty’s actual saturation and the fraction of circulating fluid that carries red cells.</li>
+<p>ACME sets 100% delivery at 6L of blood, a heart rate of 75bpm and 97% SpO₂ without positive pressure ventilation.</p><dl class="procedure-facts">
+<dt>Arterial oxygen content (CaO₂)</dt><dd><ul class="fact-list">
+<li>ACME estimates oxygen content from hemoglobin (Hb) and oxygen saturation (SpO₂).</li>
 <li>The game uses the underlying saturation even when the probe reading is inaccurate.</li>
 </ul></dd>
-<dt>Blood flow</dt><dd>This depends on how fast the heart beats and how much blood it pumps with each beat.</dd>
-<dt>Oxygen delivery</dt><dd><ul class="fact-list">
-<li>Multiply blood flow by oxygen content.</li>
+<dt>Cardiac output (CO)</dt><dd>Cardiac output is heart rate (HR) multiplied by stroke volume (SV).</dd>
+<dt>Oxygen delivery (DO₂)</dt><dd><ul class="fact-list">
+<li>Oxygen delivery depends on cardiac output (CO) and arterial oxygen content (CaO₂).</li>
 <li>A rise in blood pressure alone doesn’t tell you whether delivery has improved.</li>
+</ul></dd>
+<dt>Oxygen consumption (VO₂)</dt><dd><ul class="fact-list">
+<li>Fick’s principle relates oxygen consumption to cardiac output and the difference in oxygen content between arterial and mixed venous blood.</li>
+<li>ACME estimates oxygen delivery as a percentage of normal. It does not calculate oxygen consumption.</li>
 </ul></dd>
 </dl>
 </section>
@@ -39,7 +43,7 @@
 <ul class="fact-list"><li>A liter of saline and a liter of whole blood can raise stroke volume by the same amount.</li> <li>Whole blood delivers more oxygen because it also replaces lost red cells.</li></ul>
 <!-- STATS fluids -->
 <p>At 97% SpO₂ without added fluids or positive pressure, blood loss reduces stroke volume and delivery.</p><div class="scroll" tabindex="0" role="region" aria-label="Blood loss and oxygen delivery">
-<table class="t"><thead><tr><th scope="col">Blood loss</th><th scope="col">Blood</th><th scope="col">HR (BPM)</th><th scope="col">Stroke volume</th><th scope="col">DO₂</th></tr></thead><tbody>
+<table class="t"><thead><tr><th scope="col">Blood loss</th><th scope="col">Blood</th><th scope="col">HR (BPM)</th><th scope="col">Stroke volume (SV)</th><th scope="col">DO₂</th></tr></thead><tbody>
 <tr><th scope="row">None</th><td>6.0 L</td><td>75</td><td>100%</td><td>100%</td></tr>
 <tr><th scope="row">20%</th><td>4.8 L</td><td>110</td><td>70%</td><td>83%</td></tr>
 <tr><th scope="row">35%</th><td>3.9 L</td><td>130</td><td>50.2%</td><td>64.9%</td></tr>
@@ -47,7 +51,7 @@
 </tbody></table></div>
 <p><b>At 35% loss</b> and 130 BPM, change one input at a time.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Changes at 35% blood loss">
-<table class="t"><thead><tr><th scope="col">Change</th><th scope="col">Stroke volume</th><th scope="col">DO₂</th></tr></thead><tbody>
+<table class="t"><thead><tr><th scope="col">Change</th><th scope="col">Stroke volume (SV)</th><th scope="col">DO₂</th></tr></thead><tbody>
 <tr><th scope="row">Add 1 L saline</th><td>72.3%</td><td>74.4%</td></tr>
 <tr><th scope="row">Add 1 L blood (4.9 L total)</th><td>72.3%</td><td>93.5%</td></tr>
 <tr><th scope="row">PPV at PEEP 5 cmH₂O</th><td>44.4%</td><td>57.5%</td></tr>
@@ -56,7 +60,7 @@
 </tbody></table></div><p>The 45% example holds HR at 140 BPM past the default <a href="settings.html#blood-loss-arrest">arrest threshold</a> to isolate volume loss. See also <a href="flight.html">flight effects</a>.</p>
 <!-- /STATS -->
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="delivery-calculator">Oxygen delivery calculator</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="delivery-calculator">Oxygen delivery calculator (DO₂)</h2></div>
 <form class="ref-calculator" data-do2-calculator=""><div class="ref-fields">
 <label>Blood (L)<input max="6.6" min="0.1" name="blood" required="" step="0.1" type="number" value="3.9"/></label>
 <label>Saline (L)<input max="6" min="0" name="saline" required="" step="0.1" type="number" value="0"/></label>
@@ -65,7 +69,7 @@
 <label>SpO₂ (%)<input max="100" min="1" name="saturation" required="" step="1" type="number" value="97"/></label>
 <label>Breathing support<select name="support"><option value="none">No positive pressure</option><option value="bvm">Active BVM</option><option value="vent">Active ventilator</option></select></label>
 <label>Ventilator PEEP (cmH₂O)<input max="20" min="0" name="peep" required="" step="1" type="number" value="5"/></label>
-</div><output aria-live="polite" class="ref-results"><span>Stroke volume<strong data-do2-result="sv">50.2%</strong></span><span>Flow<strong data-do2-result="co">64.9%</strong></span><span>Relative hemoglobin<strong data-do2-result="hb">100%</strong></span><span>Oxygen delivery<strong data-do2-result="delivery">64.9%</strong></span></output><p class="ref-error" data-do2-result="error" hidden=""></p><p>Enter circulating volumes.</p>
+</div><output aria-live="polite" class="ref-results"><span>Stroke volume (SV)<strong data-do2-result="sv">50.2%</strong></span><span>Cardiac output (CO)<strong data-do2-result="co">64.9%</strong></span><span>Relative hemoglobin (Hb)<strong data-do2-result="hb">100%</strong></span><span>Oxygen delivery (DO₂)<strong data-do2-result="delivery">64.9%</strong></span></output><p class="ref-error" data-do2-result="error" hidden=""></p><p>Enter circulating volumes.</p>
 <ul class="fact-list"><li>The calculator assumes fresh saline and no loss of effective volume from burns or sepsis.</li> <li>PEEP is adjustable for the ventilator and fixed at 5 for BVM.</li></ul><noscript><p>Enable JavaScript to adjust inputs or use the examples above.</p></noscript></form><details class="dd"><summary><span class="dd-mark"></span><span class="dd-name">Calculation and limits</span></summary><div class="dd-body"><ul class="fact-list"><li>For stroke volume, the game subtracts any volume deficit from burns or sepsis before dividing the remaining volume by 6 L.</li> <li>Cap the ratio at 1.1 and raise it to 1.6.</li></ul><p>Rate factor = 1 + 0.4 × (HR ÷ 75 − 1), bounded between 0.3 and 1.35. With low volume, filling worsens from 150 to 220 BPM.</p><ul class="fact-list"><li>Relative hemoglobin = blood ÷ (blood + effective saline dilution + plasma), capped at 1.</li> <li>Delivery = relative hemoglobin × estimated stroke volume × rate factor × (SpO₂ ÷ 97).</li></ul><p>Saline dilution halves every 20 minutes independently of <a href="fluids.html">volume conversion</a>. Plasma dilution persists.</p><p>The game handles cuff pressure, rhythm and arrest separately.</p></div></details>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="positive-pressure-and-preload">Recheck after starting positive pressure</h2></div>

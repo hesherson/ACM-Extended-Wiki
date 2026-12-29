@@ -290,7 +290,8 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     "diaphoretic":"diaphoretic","cyanotic":"cyanosis","obtunded":"obtundation","obtundation":"obtundation",
     "tachypneic":"tachypnea","tachypnoea":"tachypnea","bradypneic":"bradypnea","apneic":"apnea","apnoea":"apnea",
     "agonal":"agonal","jaundiced":"jaundice","pinpoint":"miosis","mottling":"mottled",
-    "arterial oxygen content":"oxygen-delivery","ionized calcium":"ionised-calcium",
+    "dead space":"dead-space","Fick's principle":"fick-principle","FiO2":"fio2",
+    "CaO2":"oxygen-content","VO2":"oxygen-consumption","ionized calcium":"ionised-calcium",
     "coronary perfusion pressure":"coronary-perfusion","cerebral perfusion pressure":"cpp","intracranial pressure":"icp",
     "mean arterial pressure":"map","tidal volumes":"tidal-volume","VTi":"vti","VTe":"vte","MV":"minute-ventilation","RR":"respiratory-rate",
     "positive pressure ventilation":"ppv","positive-pressure ventilation":"ppv","bag valve mask":"bvm","bagging":"bvm",
@@ -316,7 +317,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     if(!TERMS[slug]||!label)return;
     entries.set(label.toLowerCase(),{slug,exact:/^[A-Z][A-Z0-9₂]*$/.test(label)?label:null});
   }
-  Object.entries(TERMS).forEach(([slug,value])=>{add(value[0],slug);const short=value[0].match(/^(.+?) \(([A-Za-z0-9]+)\)$/);if(short){add(short[1],slug);add(short[2],slug);}});
+  Object.entries(TERMS).forEach(([slug,value])=>{add(value[0],slug);const short=value[0].match(/^(.+?) \(([A-Za-z0-9₂]+)\)$/);if(short){add(short[1],slug);add(short[2],slug);}});
   Object.entries(aliases).forEach(([label,slug])=>add(label,slug));
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
   // Glossary shortcuts split sentences into text nodes. Put the original

@@ -215,7 +215,7 @@
     status.setAttribute('role','status');
     controls.append(search, status);
     main.querySelector('.glist').before(controls);
-    const normalize = value => value.toLowerCase().trim().replace(/[\s-]+/g,'');
+    const normalize = value => value.normalize('NFKC').toLowerCase().trim().replace(/[\s-]+/g,'');
     function filter() {
       const q = normalize(search.value);
       const count = items.filter(item => {

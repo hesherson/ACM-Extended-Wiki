@@ -24,6 +24,16 @@ try {
     const checkPrinciples = async (sections,principles) => {
       assert.equal(await page.locator('main .sec').count(),sections);
       assert.equal(await page.locator('main .study-facts').count(),principles);
+      const headings = page.locator('main h3[id]:has(+ .info-body .study-facts),main h3[id]:has(+ .study-facts)');
+      const titles = await headings.evaluateAll(els => els.map(h => {
+        const link = document.querySelector('.skill-links a[href="#'+h.id+'"]');
+        return {title:h.textContent,side:link?.textContent};
+      }));
+      assert.equal(titles.length,principles);
+      for (const {title,side} of titles) {
+        assert.match(title,/[（(].+[）)]$/, 'Every principle needs a term or symbol');
+        assert.equal(side,title,'Article and topic tree must agree');
+      }
       const rows = await page.locator('main .study-facts').evaluateAll(blocks => blocks.map(block =>
         [...block.querySelectorAll('dt')].map(dt=>dt.textContent.trim())));
       for(const row of rows) {
@@ -96,6 +106,30 @@ try {
     await panel.locator('button').click();
     assert.deepEqual(await results(),outside);
     assert.equal(await range.inputValue(),'8000');
+    await open('physics','oxygen-delivery');
+    assert.match(await page.locator('#oxygen-delivery').textContent(),/DO₂/);
+    assert.match(await page.locator('#brain-perfusion').textContent(),/CPP/);
+    await page.locator('.law-links a[href="oxygen.html#oxygen-delivery-do2"]').click();
+    await page.locator('#oxygen-delivery-do2').waitFor();
+    assert.match(await page.locator('#topic-oxygen-delivery-model').textContent(),/DO₂/);
+    assert.match(await page.locator('#page-oxygen').textContent(),/DO₂/);
+    const terms = await page.locator('main .lesson-step:visible dt').allTextContents();
+    for (const abbreviation of ['CaO₂','CO','DO₂','VO₂']) {
+      assert(terms.some(text=>text.includes(abbreviation)),abbreviation);
+    }
+    await open('oxygen','delivery-calculator');
+    for (const [key,symbol] of Object.entries({sv:'SV',co:'CO',hb:'Hb',delivery:'DO₂'})) {
+      const result = page.locator('strong[data-do2-result="'+key+'"]');
+      assert((await result.evaluate(el=>el.parentElement.textContent)).includes(symbol));
+    }
+    await open('glossary','term-oxygen-delivery');
+    const filter=page.locator('.term-filter input');
+    await filter.fill(await page.evaluate(()=>WikiLanguage.text('Fick’s principle')));
+    await page.locator('#term-fick-principle').waitFor();
+    for (const [key,slug] of [['DO2','delivery'],['VO₂','consumption'],['CaO2','content']]) {
+      await filter.fill(key);
+      await page.locator('#term-oxygen-'+slug).waitFor();
+    }
     await open('menu','tccc-card');
     const form = page.locator('main .menu-frame img[src$="/tccc.png"]');
     await form.evaluate(img=>img.decode());

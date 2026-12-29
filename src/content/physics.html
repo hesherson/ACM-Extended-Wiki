@@ -1,20 +1,20 @@
 <h1>Core principles</h1>
 <section class="sec"><div class="sec-head"><h2 id="pressure-flow">Pressure and flow</h2></div>
-<h3 id="pressure-gradient">Pressure gradient</h3>
+<h3 id="pressure-gradient">Pressure difference (ΔP)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>A difference in pressure drives fluid from higher pressure to lower pressure.</dd>
 <dt>Why it’s used</dt><dd>A pressure difference lets gravity move fluid through an IV without a pump.</dd>
 <dt>How it’s used</dt><dd>Raising an IV bag increases the pressure available to move fluid through the line.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">ΔP = P₁ − P₂</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initHangBagRuntime.sqf#L12">initHangBagRuntime · L12</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L74">getIVFlowRate · L74</a></span></div>
-<h3 id="resistance">Flow resistance</h3>
+<h3 id="resistance">Flow resistance (R)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Resistance is how much a tube or vessel opposes flow.</dd>
 <dt>Why it’s used</dt><dd>At the same pressure, a narrower opening lets less fluid through.</dd>
 <dt>How it’s used</dt><dd>Closing the roller clamp slows the drip even with a large catheter.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">Q = ΔP / R</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L75">getIVFlowRate · L75</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L86">getIVFlowRate · L86</a></span></div>
-<h3 id="drop-factor">Drop factor</h3>
+<h3 id="drop-factor">Drop factor (gtt/mL)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The drop factor tells you how many drops make up 1mL.</dd>
 <dt>Why it’s used</dt><dd>The same drip count can deliver different volumes through different sets.</dd>
@@ -25,7 +25,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="iv-flow">IV flow</h2></div>
-<h3 id="poiseuille">Poiseuille’s law</h3>
+<h3 id="poiseuille">Flow through a catheter (Poiseuille’s law)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>In steady laminar flow, a wider tube offers much less resistance.</dd>
 <dt>Why it’s used</dt><dd>Doubling the inner radius can increase flow sixteenfold if pressure, length and viscosity stay constant.</dd>
@@ -35,7 +35,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span>Ideal flow</span> <bdi translate="no" dir="ltr">Q = πr⁴ΔP / (8ηL)</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L39">getIVFlowRate · L39</a></span></div>
-<h3 id="hydrostatic-pressure">Hydrostatic pressure</h3>
+<h3 id="hydrostatic-pressure">Pressure from bag height (hydrostatic pressure)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The taller the column of fluid above the IV site, the more pressure it creates.</dd>
 <dt>Why it’s used</dt><dd>Raising the bag increases the pressure driving the fluid. If the roller clamp already limits the rate, raising the bag won’t speed up the drip.</dd>
@@ -45,7 +45,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">ΔP = ρgΔh</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getIVFlowRate.sqf#L63">getIVFlowRate · L63</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_pressureLevel.sqf#L6">pressureLevel · L6</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf#L386">getBloodVolumeChange · L386</a></span></div>
-<h3 id="bernoulli">Bernoulli’s principle</h3>
+<h3 id="bernoulli">Energy in flowing fluid (Bernoulli’s principle)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>In ideal flow, pressure, speed and height can trade off along a flow path.</dd>
 <dt>Why it’s used</dt><dd>It explains how lifting a bag can give fluid more energy to move.</dd>
@@ -56,14 +56,14 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="gas-laws">Gas laws in flight</h2></div>
-<h3 id="barometric-pressure">Barometric pressure</h3>
+<h3 id="barometric-pressure">Barometric pressure (PB)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Air pressure comes from the weight of the air above you.</dd>
 <dt>Why it’s used</dt><dd>As you climb, less air presses down on you.</dd>
 <dt>How it’s used</dt><dd>ACME uses cabin pressure when the aircraft provides it. Otherwise the casualty experiences outside pressure.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_pressureAtAltitude.sqf#L12">pressureAtAltitude · L12</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightExposure.sqf#L31">flightExposure · L31</a></span></div>
-<h3 id="boyle">Boyle’s law</h3>
+<h3 id="boyle">Trapped gas volume (Boyle’s law)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>At constant temperature, a sealed volume of gas expands as pressure falls.</dd>
 <dt>Why it’s used</dt><dd>As cabin pressure falls, air trapped around the lung expands. A working drain can let that air escape.</dd>
@@ -73,7 +73,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">V₂ = V₁ × P₁ / P₂</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L50">altitudeTick · L50</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxAmbientChange.sqf#L14">ptxAmbientChange · L14</a></span></div>
-<h3 id="dalton">Dalton’s law</h3>
+<h3 id="dalton">Partial pressures (Dalton’s law)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Each gas contributes part of the total pressure in a mixture.</dd>
 <dt>Why it’s used</dt><dd>At altitude, room air still contains 21% oxygen, but its oxygen pressure is lower.</dd>
@@ -84,21 +84,21 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="ventilation">Ventilation</h2></div>
-<h3 id="compliance">Lung compliance</h3>
+<h3 id="compliance">Lung compliance (C)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Compliance describes how much the lungs expand for a given increase in pressure.</dd>
 <dt>Why it’s used</dt><dd>A stiff lung takes more pressure to fill. In volume control, peak pressure rises as the Ventway tries to deliver the set volume.</dd>
 <dt>How it’s used</dt><dd>In pressure control, the same pressure delivers a smaller breath.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L194">ventDriveTick · L194</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L255">ventDriveTick · L255</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L393">ventDriveTick · L393</a></span></div>
-<h3 id="gas-trapping">Gas trapping</h3>
+<h3 id="gas-trapping">Gas trapping (dynamic hyperinflation)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Air stays in the lungs when there is too little time to exhale.</dd>
 <dt>Why it’s used</dt><dd>If the next breath starts before the lungs empty, trapped air raises pressure between breaths.</dd>
 <dt>How it’s used</dt><dd>If the flow curve hasn’t returned to zero before the next breath, check the rate and I:E ratio.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">Tₑ = 60 / RR − Tᵢ</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventDriveTick.sqf#L371">ventDriveTick · L371</a></span></div>
-<h3 id="dead-space">Dead space</h3>
+<h3 id="dead-space">Dead space volume (VD)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Some air stays in the conducting airways and never reaches the air sacs.</dd>
 <dt>Why it’s used</dt><dd>Rapid, shallow breaths can move plenty of air but deliver little of it to the air sacs.</dd>
@@ -109,16 +109,16 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="gas-exchange">Gas exchange</h2></div>
-<h3 id="oxygen-mixing">Oxygen mixing</h3>
+<h3 id="oxygen-mixing">Inspired oxygen fraction (FiO₂)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>FiO₂ is the percentage of oxygen in each breath.</dd>
 <dt>Why it’s used</dt><dd>A higher FiO₂ uses more cylinder oxygen for the same breath size.</dd>
 <dt>How it’s used</dt><dd>The Ventway mixes oxygen with room air. If the supply runs out, it can keep delivering breaths at 21% oxygen.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenUse.sqf#L7">ventOxygenUse · L7</a></span></div>
-<h3 id="shunt">Pulmonary shunt</h3>
+<h3 id="shunt">Pulmonary shunt fraction (Qs/Qt)</h3>
 <dl class="procedure-facts study-facts">
-<dt>What it is</dt><dd>Some blood passes through the lungs without picking up enough oxygen.</dd>
+<dt>What it is</dt><dd>The shunt fraction is the share of blood that passes through the lungs without exchanging gas.</dd>
 <dt>Why it’s used</dt><dd>Increasing FiO₂ may have little effect if air cannot reach parts of the lung.</dd>
 <dt>How it’s used</dt><dd>In ACME, PEEP can reopen some collapsed air sacs. It cannot remove air or blood pressing on the lung.</dd>
 </dl>
@@ -127,14 +127,14 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="circulation">Circulation and perfusion</h2></div>
-<h3 id="frank-starling">Frank Starling mechanism</h3>
+<h3 id="frank-starling">Filling and stroke volume (Frank Starling mechanism)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Within limits, the heart pumps more blood per beat when it fills more fully.</dd>
 <dt>Why it’s used</dt><dd>After blood loss, less blood returns to the heart. Each beat pumps less, even if the pulse is fast.</dd>
 <dt>How it’s used</dt><dd>Positive pressure from the BVM or Ventway can reduce that return further.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">SV / SV₀ = min(V / V₀, 1.1)<sup>1.6</sup></bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L67">oxygenDelivery · L67</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L84">oxygenDelivery · L84</a></span></div>
-<h3 id="ohm">Ohm’s law in circulation</h3>
+<h3 id="ohm">Blood flow and resistance (Ohm’s law)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Blood flow depends on the pressure difference across the vessels and their resistance.</dd>
 <dt>Why it’s used</dt><dd>Blood pressure depends on flow and vascular resistance. Narrowed vessels can keep pressure up while blood flow falls.</dd>
@@ -145,32 +145,32 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="perfusion">Blood and oxygen</h2></div>
-<h3 id="dilution">Hemodilution</h3>
+<h3 id="dilution">Red cell dilution (hemodilution)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Adding fluid without red cells lowers the concentration of hemoglobin.</dd>
 <dt>Why it’s used</dt><dd>A casualty can regain blood pressure while each liter of blood still carries less oxygen.</dd>
 <dt>How it’s used</dt><dd>ACME counts saline and plasma toward volume. Compatible blood also replaces red cells.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L32">oxygenDelivery · L32</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L55">oxygenDelivery · L55</a></span></div>
-<h3 id="oxygen-delivery">Oxygen delivery</h3>
+<h3 id="oxygen-delivery">Oxygen delivery (DO₂)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Oxygen delivery is how much oxygen the blood carries to the tissues each minute.</dd>
 <dt>Why it’s used</dt><dd>SpO₂ shows how much of the available hemoglobin carries oxygen. It can stay high while blood loss reduces oxygen delivery.</dd>
-<dt>How it’s used</dt><dd>Compare SpO₂ with blood loss and cardiac output in the oxygen delivery calculator.</dd>
+<dt>How it’s used</dt><dd>ACME multiplies relative cardiac output (CO) by relative arterial oxygen content (CaO₂).</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">DO₂ (%) = 100 × (Hb / Hb₀) × (SpO₂ / 97%) × (CO / CO₀)</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L55">oxygenDelivery · L55</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenDelivery.sqf#L122">oxygenDelivery · L122</a></span></div>
-<h3 id="brain-perfusion">Brain perfusion</h3>
+<h3 id="brain-perfusion">Cerebral perfusion pressure (CPP)</h3>
 <dl class="procedure-facts study-facts">
-<dt>What it is</dt><dd>The pressure driving blood through the brain is mean arterial pressure minus pressure inside the skull.</dd>
+<dt>What it is</dt><dd>Subtract intracranial pressure (ICP) from mean arterial pressure (MAP) to find cerebral perfusion pressure (CPP).</dd>
 <dt>Why it’s used</dt><dd>Rising pressure inside the skull leaves less pressure to drive blood through the brain, even if the cuff reading stays the same.</dd>
 <dt>How it’s used</dt><dd>At a MAP of 80mmHg and an ICP of 20mmHg, cerebral perfusion pressure is 60mmHg.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">CPP = MAP − ICP</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_tbiHandle.sqf#L129">tbiHandle · L129</a></span></div>
-<nav class="law-links"><strong>See also</strong><a href="shock.html#permissive-hypotension-amp-map-targets">Recheck wounds as pressure rises</a><a href="oxygen.html#delivery-calculator">Oxygen delivery calculator</a><a href="tbi.html#icp-and-brain-perfusion">Blood flow to the brain</a></nav>
+<nav class="law-links"><strong>See also</strong><a href="shock.html#permissive-hypotension-amp-map-targets">Recheck wounds as pressure rises</a><a href="oxygen.html#delivery-calculator">Oxygen delivery calculator (DO₂)</a><a href="oxygen.html#oxygen-delivery-do2">Fick’s principle</a><a href="tbi.html#icp-and-brain-perfusion">Blood flow to the brain</a></nav>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="clearance">Drug clearance</h2></div>
-<h3 id="exponential-decay">Exponential decay</h3>
+<h3 id="exponential-decay">Drug elimination (exponential decay)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>With exponential decay, the same fraction disappears in each equal interval.</dd>
 <dt>Why it’s used</dt><dd>Lidocaine stays in circulation after you stop the infusion. Shock slows its clearance.</dd>
@@ -181,7 +181,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="blast">Blast pressure</h2></div>
-<h3 id="hopkinson-cranz">Hopkinson Cranz scaling</h3>
+<h3 id="hopkinson-cranz">Scaled distance (Hopkinson Cranz scaling)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Scaled distance relates your distance from a blast to the size of the charge.</dd>
 <dt>Why it’s used</dt><dd>The same distance offers less protection from a larger explosion.</dd>
@@ -191,7 +191,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_blastSolve.sqf#L111">blastSolve · L111</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_blastSolve.sqf#L153">blastSolve · L153</a></span></div>
-<h3 id="repeated-exposure">Repeated exposure</h3>
+<h3 id="repeated-exposure">Repeated blasts (cumulative exposure)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>ACME keeps a running total of recent blast exposure.</dd>
 <dt>Why it’s used</dt><dd>Another blast can add to the effects of the previous one even after the pressure wave passes.</dd>
@@ -202,7 +202,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="hoist">Hoist movement</h2></div>
-<h3 id="pendulum">Damped pendulum</h3>
+<h3 id="pendulum">Litter swing (damped pendulum)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>A suspended load swings around its attachment point and gradually loses energy.</dd>
 <dt>Why it’s used</dt><dd>When the hook accelerates sideways, the suspended litter swings behind it. The swing settles as the hook moves steadily.</dd>

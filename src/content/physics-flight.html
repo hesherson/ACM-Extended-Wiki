@@ -1,6 +1,6 @@
 <h1>Flight physiology</h1>
 <section class="sec"><div class="sec-head"><h2 id="cabin-pressure">Cabin pressure</h2></div>
-<h3 id="cabin-altitude">Cabin altitude</h3>
+<h3 id="cabin-altitude">Cabin altitude (pressure altitude)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Cabin altitude is the altitude that matches the air pressure inside the aircraft.</dd>
 <dt>Why it’s used</dt><dd>Two casualties at the same flight altitude can breathe air at different pressures.</dd>
@@ -10,7 +10,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightEnclosed.sqf#L7">flightEnclosed · L7</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightExposure.sqf#L29">flightExposure · L29</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightExposure.sqf#L47">flightExposure · L47</a></span></div>
-<h3 id="altitude-datum">Altitude above sea level</h3>
+<h3 id="altitude-datum">Altitude above sea level (ASL)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>ACME measures altitude from the map’s corrected sea level.</dd>
 <dt>Why it’s used</dt><dd>A helicopter hovering just above a mountain can already be high enough for an oxygen penalty.</dd>
@@ -21,7 +21,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="pressure-oxygen">Pressure and oxygen</h2></div>
-<h3 id="hypobaric-hypoxia">Hypobaric hypoxia</h3>
+<h3 id="hypobaric-hypoxia">Low oxygen at altitude (hypobaric hypoxia)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Lower air pressure reduces the oxygen pressure in each breath.</dd>
 <dt>Why it’s used</dt><dd>At 8000ft in an unpressurized cabin, room air limits SpO₂ to about 87% in ACME.</dd>
@@ -49,7 +49,7 @@
 <small>Air pressure and trapped gas volume are relative to sea level. The example assumes no gas escapes.</small>
 </div>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">PᵢO₂ ∝ FiO₂ × P</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_pressureAtAltitude.sqf#L21">pressureAtAltitude · L21</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeOxygenCeiling.sqf#L22">altitudeOxygenCeiling · L22</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenation.sqf#L31">ventOxygenation · L31</a></span></div>
-<h3 id="pleural-expansion">Trapped gas in the chest</h3>
+<h3 id="pleural-expansion">Air around the lung (pneumothorax)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Gas between the lung and chest wall can expand when cabin pressure falls.</dd>
 <dt>Why it’s used</dt><dd>Losing cabin pressure at a constant altitude can expand trapped gas just like a climb.</dd>
@@ -63,7 +63,7 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="oxygen-supply">Oxygen supply and reserve</h2></div>
-<h3 id="delivered-oxygen">Delivered oxygen</h3>
+<h3 id="delivered-oxygen">Delivered oxygen fraction (FiO₂)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Delivered FiO₂ is the oxygen fraction that actually reaches the casualty.</dd>
 <dt>Why it’s used</dt><dd>A connected mask or a Ventway setting alone does not confirm oxygen delivery.</dd>
@@ -74,7 +74,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf#L9">flightDeliveredFiO2 · L9</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf#L14">flightDeliveredFiO2 · L14</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightDeliveredFiO2.sqf#L18">flightDeliveredFiO2 · L18</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenFiO2.sqf#L5">ventOxygenFiO2 · L5</a></span></div>
-<h3 id="oxygen-reserve">Oxygen reserve</h3>
+<h3 id="oxygen-reserve">Building an oxygen reserve (preoxygenation)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The reserve is the oxygen available during a pause in breathing.</dd>
 <dt>Why it’s used</dt><dd>A casualty can use up that reserve faster at altitude while SpO₂ still looks normal.</dd>
@@ -84,11 +84,11 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><bdi translate="no" dir="ltr">FiO₂ &gt; 22% · SpO₂ ≥ 92% · (FiO₂ / 21%) × (P / P₀) ≥ 0.55</bdi><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_preoxygenationTick.sqf#L96">preoxygenationTick · L96</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_preoxygenationTick.sqf#L112">preoxygenationTick · L112</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_preoxygenationTick.sqf#L117">preoxygenationTick · L117</a></span></div>
-<nav class="law-links"><strong>See also</strong><a href="physics.html#oxygen-mixing">Oxygen mixing</a><a href="ventilator.html#waveform-reference">Read pressure and flow</a></nav>
+<nav class="law-links"><strong>See also</strong><a href="physics.html#oxygen-mixing">Inspired oxygen fraction (FiO₂)</a><a href="ventilator.html#waveform-reference">Read pressure and flow</a></nav>
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="blood-loss">Blood loss in flight</h2></div>
-<h3 id="maneuver-load">Climbs and banked turns</h3>
+<h3 id="maneuver-load">Climbs and turns (maneuver stress)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>ACME estimates the strain of a maneuver from upward speed and aircraft tilt.</dd>
 <dt>Why it’s used</dt><dd>After blood loss, a steep climb or turn can reduce vascular resistance and lower blood pressure.</dd>
@@ -98,7 +98,7 @@
 </ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L79">altitudeTick · L79</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_altitudeTick.sqf#L103">altitudeTick · L103</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_updatePeripheralResistance.sqf#L26">updatePeripheralResistance · L26</a></span></div>
-<h3 id="volume-deficit">Blood loss and sensitivity</h3>
+<h3 id="volume-deficit">Reduced blood volume (hypovolemia)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>The blood deficit is the difference between normal and remaining blood volume.</dd>
 <dt>Why it’s used</dt><dd>The same turn can affect a casualty with blood loss more than one with normal blood volume.</dd>
@@ -109,21 +109,21 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="cooling-noise">Heat loss and noise</h2></div>
-<h3 id="convection">Convection</h3>
+<h3 id="convection">Cooling from airflow (forced convection)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Moving air can carry heat away from the casualty.</dd>
 <dt>Why it’s used</dt><dd>With an open door, rotor wash can increase cooling even before takeoff.</dd>
 <dt>How it’s used</dt><dd>ACME uses the stronger of rotor wash and wind from forward speed. Closing the doors reduces this cooling.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_vehicleOpenness.sqf#L18">vehicleOpenness · L18</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightChill.sqf#L39">flightChill · L39</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hypothermiaTick.sqf#L121">hypothermiaTick · L121</a></span></div>
-<h3 id="lapse-rate">Temperature lapse rate</h3>
+<h3 id="lapse-rate">Cooling with altitude (temperature lapse rate)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Air generally gets colder as altitude increases.</dd>
-<dt>Why it’s used</dt><dd>The flight cooling calculation uses height above the ground. The pressure calculation uses altitude above sea level.</dd>
+<dt>Why it’s used</dt><dd>The flight cooling calculation uses height above ground (AGL). The pressure calculation uses altitude above sea level (ASL).</dd>
 <dt>How it’s used</dt><dd>Every 1000m above terrain lowers the effective air temperature by 6.5°C. The casualty’s core temperature does not drop by that amount.</dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_flightChill.sqf#L50">flightChill · L50</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hypothermiaTick.sqf#L139">hypothermiaTick · L139</a></span></div>
-<h3 id="sound-masking">Sound masking</h3>
+<h3 id="sound-masking">Sounds lost in noise (auditory masking)</h3>
 <dl class="procedure-facts study-facts">
 <dt>What it is</dt><dd>Engine and rotor noise can drown out quieter sounds.</dd>
 <dt>Why it’s used</dt><dd>A Ventway alarm can be hard to hear while the red bell and alarm count remain visible.</dd>
