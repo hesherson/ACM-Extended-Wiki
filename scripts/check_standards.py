@@ -124,8 +124,13 @@ def card_values(text):
 card_labels = json.loads(read(SRC / "locales" / "medication-cards.json"))
 packs = sorted((DOCS / "locales").glob("*.js"))
 require(packs, "Missing language packs")
+vocabulary = json.loads(read(SRC / "locales" / "abbreviations.json"))
+require(set(vocabulary) == {p.stem for p in packs}, "Missing abbreviation vocabulary")
 for pack in packs:
-    entries = json.loads(read(pack).split(",", 1)[1].rstrip()[:-1])
+    payload = read(pack).strip().removeprefix("window.WikiPacks.install(").removesuffix(")")
+    language, entries, names = json.loads("[" + payload + "]")
+    require(language == pack.stem and names == vocabulary[language],
+            f"{pack.stem}: check first use terminology in the offline pack")
     check_points(pack.stem, entries, points)
     # Clotting symbols belong to the in game display, including screenshot descriptions.
     for label, translated in entries.items():

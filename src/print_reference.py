@@ -7,6 +7,12 @@ from guide_facts import fact_list
 import re
 
 ROOT = Path(__file__).parent
+TERMS = json.loads((ROOT / 'abbreviations.json').read_text(encoding='utf-8'))
+# Keep the original labels in translated cells. Plural IVs and device labels
+# with ordinary digits share their canonical entries. Skip mod names.
+SHEET_ALIASES = {'IVs': 'IV', 'FiO2': 'FiO₂', 'SpO2': 'SpO₂', 'EtCO2': 'EtCO₂'}
+SHEET_CODES = (TERMS.keys() | SHEET_ALIASES.keys()) - {'ACM', 'ACME', 'ACE', 'CBA'}
+TERM_PATTERN = re.compile(r'\b(?:' + '|'.join(map(re.escape, sorted(SHEET_CODES))) + r')\b')
 
 
 def text(value):
@@ -22,10 +28,30 @@ def table(headings, rows, widths=None, css=''):
             + '</tbody></table></div>')
 
 
+def sheet_terms(content):
+    """Collect the terms a reader encounters on this sheet, even when printed alone."""
+    # The monitor figures print as traces only. Their hidden captions, SVG
+    # labels and inspection controls must not add entries to the key.
+    visible = re.sub(r'<figure\b.*?</figure>|</?[a-zA-Z][^>]*>', ' ', content, flags=re.S)
+    first_use = {}
+    for match in TERM_PATTERN.finditer(visible):
+        code = SHEET_ALIASES.get(match[0], match[0])
+        # Medication names such as Tranexamic acid (TXA) already introduce the term.
+        if code not in first_use:
+            first_use[code] = not visible[:match.start()].lower().endswith(TERMS[code].lower() + ' (')
+    codes = sorted((k for k, needed in first_use.items() if needed), key=str.casefold)
+    if not codes:
+        return ''
+    key = ' · '.join(f'{TERMS[k][0].upper()}{TERMS[k][1:]} ({k})' for k in codes)
+    return (f'<span class="print-terms" data-terms="{escape(" ".join(codes))}" '
+            f'data-no-glossary translate="no">{escape(key)}</span>')
+
+
 def sheet(title, code, body, footer):
+    terms = sheet_terms(body + ' ' + footer)
     return (f'<article class="print-sheet" data-sheet="{code}">'
             f'<header class="print-sheet-header"><div><p>ACM EXTENDED</p><h3>{title}</h3></div>'
-            f'<span class="sheet-code">{code}</span></header>{body}'
+            f'<span class="sheet-code">{code}</span></header>{terms}{body}'
             f'<footer class="print-sheet-footer">{footer}<span>ACM Extended Wiki · v1.5.0.1 (B456)</span></footer></article>')
 
 
@@ -53,8 +79,7 @@ def render_print_reference():
         for row in group['rows']:
             name = f'<a href="medications.html#d-{row["id"]}">{escape(row["name"])}</a>'
             rows.append([name] + [text(row[k]) for k in ('use','route','stock','dose','watch')])
-        legend = ('<div class="print-legend"><b>IV</b> intravenous · <b>IO</b> intraosseous · <b>IM</b> intramuscular · '
-                  '<b>IN</b> intranasal · <b>INH</b> inhaled · <b>PO</b> oral · <b>BUC</b> buccal '
+        legend = ('<div class="print-legend">'
                   '<ul class="fact-list"><li><b>Game reference only. Check the selected dose and route.</b></li> '
                   '<li>Weight examples use 83 kg.</li> '
                   '<li>Check <a href="infusions.html#slow-medication-pushes">Hardcore push timing</a>, breathing and pressure before repeating.</li></ul></div>')
@@ -65,8 +90,7 @@ def render_print_reference():
                         '<li>Mannitol 20%, 50 g push item: about 0.8 mmHg ICP reduction, no sodium rise.</li> '
                         '<li>Both complete in 6 s and share the sodium ceiling gate; 160 mEq/L by default, 155 with Hardcore TBI.</li></ul></div>')
         footer = ('Read the <a href="medications.html">full medication cards</a> and '
-                  '<a href="infusions.html#infusion-dose-ranges">infusion rate / accumulation limits</a>. '
-                  'HR = heart rate; BP = blood pressure; AT = atrial tachycardia; RVR = rapid ventricular response.')
+                  '<a href="infusions.html#infusion-dose-ranges">infusion rate / accumulation limits</a>.')
         medication_sheets.append(sheet(group['title'], f'M{index} / 3', compact_units(content), footer))
     out.append(pack('medications','Medication chart','Select any of the 32 medication names to open its full card.', ''.join(medication_sheets)))
 
@@ -84,7 +108,6 @@ def render_print_reference():
     for title, facts in [
         ('Read delivered ventilation', [
             'VTi = target inspiratory tidal volume; VTe = delivered exhaled volume.',
-            'MV = minute ventilation.',
             'Example: 0.5 L × 12 breaths/min = 6 L/min before delivery limitations.',
         ]),
         ('Sedation before paralysis', [
@@ -159,7 +182,7 @@ def render_print_reference():
     figures = dict(re.findall(r'<figure class="rhythm-monitor"[^>]*data-rhythm="([^"]+)"[^>]*>(.*?)</figure>',article,re.S))
     rhythms = ('<div class="print-legend"><ul class="fact-list"><li><b>Check the pulse:</b> a monitor trace cannot prove perfusion.</li> '
                '<li>Each game example covers six seconds. The traces are uncalibrated.</li> '
-               '<li>SYNC = synchronized cardioversion.</li></ul></div><div class="print-rhythm-grid">')
+               '<li>Synchronized cardioversion (SYNC).</li></ul></div><div class="print-rhythm-grid">')
     for key, (name, note) in rhythm_notes.items():
         figure = figures[key]
         figure = re.sub(r'\b(id|aria-labelledby)="([^"]+)"', lambda m: f'{m[1]}="'+ ' '.join('print-'+v for v in m[2].split())+'"',figure)
@@ -213,6 +236,6 @@ def render_print_reference():
             '<li>At 4.35 L the game allows half the effect.</li> '
             '<li>Low calcium, cold and acidosis can reduce it further.</li></ul></div>')
     out.append(pack('tbi','TBI chart','Structural injury, recovery gates and the link between autonomic failure and hemorrhage.',
-                    sheet('TBI recovery & autonomic response','T1 / 1',tbi,
+                    sheet('Head injury','T1 / 1',tbi,
                           'ACM Extended v1.5 · <a href="tbi.html">Head injury</a> · <a href="circulation.html#pressor-volume">Pressors</a> · <a href="debug.html">Debug fields</a>.')))
     return '\n'.join(out)

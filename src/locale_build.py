@@ -29,6 +29,8 @@ def write_languages(output, languages):
                 raise ValueError(f'{name}: conflicting labels for {key}')
             ui[key] = translations
 
+    english = read(here.parent / 'abbreviations.json')
+    vocabulary = read(here / 'abbreviations.json')
     versions = {}
     for i, code in enumerate(codes):
         entries = read(here / 'guides' / (code + '.json'))
@@ -43,7 +45,12 @@ def write_languages(output, languages):
             if not text.strip() or re.findall(r'\[\d+\]', key) != re.findall(r'\[\d+\]', text):
                 raise ValueError(f'{code}: invalid translation for {key!r}')
         data = json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
-        bundle = f'window.WikiPacks.install("{code}",{data})\n'
+        words = vocabulary[code]
+        if (words['terms'].keys() != english.keys() or not all(words['terms'].values())
+                or not set(words['aliases'].values()) <= english.keys()):
+            raise ValueError(f'{code}: incomplete first use terminology')
+        names = json.dumps(words, ensure_ascii=False, separators=(',', ':'))
+        bundle = f'window.WikiPacks.install("{code}",{data},{names})\n'
         (target / (code + '.js')).write_text(bundle, encoding='utf-8', newline='\n')
         versions[code] = hashlib.sha256(bundle.encode()).hexdigest()[:12]
     return json.dumps(versions, separators=(',', ':'))

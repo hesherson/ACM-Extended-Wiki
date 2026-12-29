@@ -4,6 +4,10 @@ A player should be able to recognize an item, find its control and understand th
 
 ## Write for the player
 
+* Spell out each technical term at first use in a section and put its abbreviation in parentheses. Use only the abbreviation after that. A heading counts. The page title and introduction belong to the first section. Start over for a new topic, medication card, item description or independently opened explanation. A closed panel must never be the only definition for the text outside it.
+* Keep game actions, menu paths, inventory names, device labels, formulas, units and doses exact. Introduce their terms in the surrounding explanation. Use a compact key for medication routes and each printable sheet. Keep navigation labels short.
+* Add terminology to src/abbreviations.json and its translations to src/locales/abbreviations.json. Check the term in the context of its device and in a full sentence. Keep airway pressure, oxygen saturation, oxygen delivery and oxygen consumption distinct. Check direct links, language changes, the first row on mobile and offline use.
+
 * Name the subject in the heading. Use Direct Pressure or Junctional bleeding. Put action names in the instructions. For item entries, use the inventory icon and exact game name, including Emergency Trauma Dressing (ETD). Place the labeled action row below the name. Show carried weight from the release config, using the Arsenal conversion and the selected variant. Never infer a weight for placed objects. Give each advantage, disadvantage and hard limit its own place. Keep restrictions specific and omit empty rows.
 * Start with the fact the player came for. Name the item, its purpose and the outcome. Give the exact control and location when the player needs to act.
 * Explain what the player can see or hear, how to check it and what to do next. Name the body part, device, reading and condition. Replace “check depth” with the full name of the tube, where its marking appears and which action opens that view.

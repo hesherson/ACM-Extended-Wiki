@@ -2,7 +2,7 @@
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
   const versions = /*LANGUAGES*/{};
-  const cache = new Map(), pending = new Map();
+  const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
   const valid = code => english(code) || Object.hasOwn(versions,code);
@@ -34,7 +34,11 @@ window.WikiPacks = (() => {
     pending.set(code,request);
     return request;
   }
-  function install(code,data){if(valid(code))cache.set(code,data);}
-  return {key,initial,load,install,remember,saved,valid,english};
+  function install(code,data,vocabulary){
+    if(!valid(code))return;
+    cache.set(code,data);
+    abbreviations.set(code,vocabulary);
+  }
+  return {key,initial,load,install,abbreviations,remember,saved,valid,english};
 })();
 window.WikiPacks.load(window.WikiPacks.initial);

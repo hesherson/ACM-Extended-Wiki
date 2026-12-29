@@ -1,14 +1,11 @@
 .main .mouse-key {
-  display:inline-flex;
-  align-items:center;
-  gap:.18em;
-  vertical-align:middle;
-  white-space:nowrap;
+  display:inline;
+  white-space:normal;
   font:700 1em/1.1 "Roboto Condensed",Roboto,sans-serif;
   text-decoration:none;
   color:inherit;
 }
-.main .mouse-key svg {display:block;width:1.12em;height:1.4em;color:var(--accent)}
+.main .mouse-key svg {display:inline-block;vertical-align:middle;margin-inline-start:.18em;width:1.12em;height:1.4em;color:var(--accent)}
 @media print {.main .mouse-key svg {color:currentColor}}
 
 @media screen {
@@ -40,7 +37,7 @@
 @media print {.menu-preview {display:none!important}}
 
 .main .breath-inputs {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem}
-.main .breath-inputs dl {flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:auto 1fr;gap:1em .8em;margin:.7rem 0}
+.main .breath-inputs dl {flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:fit-content(36%) 1fr;gap:1em .8em;margin:.7rem 0}
 .main .breath-inputs :is(dd,dt) {font:inherit;margin:0;padding:0;line-height:1.54;min-width:0}
 .main .breath-inputs dt .mouse-key {font-size:1.05em}
 .main .breath-inputs .mouse-key svg {width:1.2em;height:1.5em}

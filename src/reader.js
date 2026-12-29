@@ -100,7 +100,7 @@ function startReader(mountGuide, startShell) {
     view.resuming = initial && !!place.resume;
     mountGuide(view);
     tools.mount(view);
-    if (!initial || view.virtual) WikiLanguage.mount(window.WikiGuides[file].title);
+    WikiLanguage.mount(initial && !view.virtual ? undefined : window.WikiGuides[file].title);
     view.finish();
   }
 

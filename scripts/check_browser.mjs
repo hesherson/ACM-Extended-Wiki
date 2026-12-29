@@ -8,6 +8,19 @@ import { chromium } from "playwright";
 const root = resolve(import.meta.dirname, "..");
 const files = (await readdir(resolve(root, "docs"))).filter(f => f.endsWith(".html"));
 const medicationData = JSON.parse(await readFile(resolve(root,'src/medication_cards.json'),'utf8'));
+// Validate the displayed indications independently of the rendering code.
+const firstUse = {
+  'Low heart rate':'Low heart rate (HR)', 'Low blood pressure':'Low blood pressure (BP)',
+  'IV leak':'Intravenous (IV) leak', 'Raised ICP':'Raised intracranial pressure (ICP)',
+  'Regular SVT':'Regular supraventricular tachycardia (SVT)',
+  'VF or pulseless VT':'Ventricular fibrillation (VF) or pulseless ventricular tachycardia (VT)',
+  'VT with a pulse, VF or pulseless VT':'Ventricular tachycardia (VT) with a pulse, ventricular fibrillation (VF) or pulseless VT',
+  'AFib with RVR, atrial tachycardia or SVT':'Atrial fibrillation (AFib) with rapid ventricular response (RVR), atrial tachycardia or supraventricular tachycardia (SVT)'
+};
+for (const card of Object.values(medicationData)) for (const indication of card.indications) {
+  const key = Object.keys(firstUse).find(key => indication.use.startsWith(key));
+  if (key) indication.use = indication.use.replace(key, firstUse[key]);
+}
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 let disclosures = 0;
 try {
@@ -33,7 +46,15 @@ try {
       assert.equal(await page.locator('link[rel="icon"]').getAttribute("href"), "img/acme-favicon.png");
       assert.equal(await page.locator('.nav a[href="flight.html"]').textContent(), "Care in flight");
       if (file !== "index.html") {
-        const name = await page.locator('.side nav a[href="' + file + '"]').first().textContent();
+        const link = await page.locator('.side nav a[href="' + file + '"]').first().textContent();
+        const name = ({
+          'access.html':'Intravenous (IV) and intraosseous (IO) access',
+          'iv-sets.html':'Intravenous (IV) sets',
+          'fluids.html':'Intravenous (IV) fluids',
+          'cbrn.html':'Chemical, biological, radiological and nuclear (CBRN)',
+          'tbi.html':'Traumatic brain injury (TBI)',
+          'ov_bleeding.html':'Cardiopulmonary resuscitation (CPR)'
+        })[file] || link;
         assert.equal((await page.locator('main h1').first().textContent()).trim(), name.trim(), file + " guide title");
       }
       if (!["medications.html", "circulation.html", "settings.html", "menu.html", "bleeding.html", "shock.html", "warming.html", "infusions.html", "drip.html", "chest.html", "breathing.html", "airway.html", "oxygen.html", "flight.html", "access.html", "ventilator.html", "accessibility.html"].includes(file)) continue;
@@ -241,7 +262,7 @@ try {
     assert(Math.abs(Number(await time.inputValue())-3.75)<.001);
     await selectMedication(page,"d-atropine");
     const groups=page.locator("#d-atropine .med-indication");
-    assert.deepEqual(await groups.locator(".med-use").allTextContents(),["Low heart rate","Sarin exposure"]);
+    assert.deepEqual(await groups.locator(".med-use").allTextContents(),["Low heart rate (HR)","Sarin exposure"]);
     assert.equal(await groups.count(),1, "Identical doses share a single route list");
     for(const group of await groups.all()){
       assert.deepEqual(await group.locator(".med-route").allTextContents(),["IV / IO","IM"]);

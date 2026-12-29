@@ -8,15 +8,15 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=d91bf9fb0bcf" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=61b117867622" as="script" fetchpriority="high">
 <script>
 /* Restore night mode before the first paint. */
 try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"8396010234a6","es":"e7035583fd76","fr":"f923fe6feee9","it":"1b8dd5659738","nl":"92283a05bae5","pl":"b5425a3f78ee","pt":"8a20f464772f","tr":"4958566cf1ca","ru":"61ab4a544450","uk":"5f85c477cd60","ar":"650239aa71da","zh-CN":"5edf8d723e00","ja":"6be7af4b9d7a","ko":"68a199e426aa"};
-  const cache = new Map(), pending = new Map();
+  const versions = {"de":"e67375dd8db1","es":"701ef11588af","fr":"237014071c84","it":"2b5b2dd6e591","nl":"efb8157fe2bc","pl":"153b091d0586","pt":"0d20bc62ce1b","tr":"5492ede56f54","ru":"7428fe640876","uk":"84209a8737c3","ar":"0aaf8c51d51a","zh-CN":"8fec3a3b6eb3","ja":"e17bfae27210","ko":"86a3c9181259"};
+  const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
   const valid = code => english(code) || Object.hasOwn(versions,code);
@@ -48,8 +48,12 @@ window.WikiPacks = (() => {
     pending.set(code,request);
     return request;
   }
-  function install(code,data){if(valid(code))cache.set(code,data);}
-  return {key,initial,load,install,remember,saved,valid,english};
+  function install(code,data,vocabulary){
+    if(!valid(code))return;
+    cache.set(code,data);
+    abbreviations.set(code,vocabulary);
+  }
+  return {key,initial,load,install,abbreviations,remember,saved,valid,english};
 })();
 window.WikiPacks.load(window.WikiPacks.initial);
 
@@ -107,8 +111,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=059c22894989">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=709f976fa6c5" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=b176162de110">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=5219f76c7667" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -4882,6 +4886,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=d91bf9fb0bcf"></script>
+<script src="wiki.js?v=61b117867622"></script>
 </body>
 </html>

@@ -374,7 +374,6 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   }
   const english=entries;
   window.WikiGlossary={restore,link};
-  link();
   listen(document, "keydown",event=>{
     if(event.target.matches('.gl[role="button"]')&&["Enter"," "].includes(event.key)){event.preventDefault();event.target.click();}
   });

@@ -65,6 +65,7 @@ jobs:
           node --check src/capnography.js
           node --check src/language-loader.js
           node --check src/languages.js
+          node --check src/abbreviations.js
           node --check src/rhythm-waveforms.js
           node --check src/chest-seal.js
           node --check src/infusion-guide.js
@@ -100,6 +101,7 @@ jobs:
           node scripts/check_reader_tools.mjs
           node scripts/check_precision.mjs
           node scripts/check_physics.mjs
+          node scripts/check_abbreviations.mjs
           node scripts/check_procedures.mjs
           node scripts/check_troubleshooting.mjs
           node scripts/check_practice.mjs

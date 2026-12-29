@@ -146,6 +146,11 @@
     return true;
   }
   function visit(el) {
+    if(el.matches('.mouse-key')) {
+      const key=el.firstChild;
+      if(key?.nodeType===3)update(key,'',source(key),source(key));
+      return;
+    }
     if(el.matches(skip))return;
     // Missing value attributes normally inherit their visible label.
     if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.value=el.value;
@@ -163,24 +168,38 @@
       }
     }
   }
+  // Keep the source sentence in the same record as its translation so a
+  // language switch always starts from the original, even after expansion.
+  function introduce(root) {
+    WikiAbbreviations.apply(root,active,textFor,(node,shown)=>update(node,'',source(node),shown));
+  }
+  function finishArticle() {
+    introduce(document.getElementById('mainContent'));
+    window.WikiGlossary?.link(textFor);
+  }
   const observer=new MutationObserver(changes=>{
-    const pending=new Set();
+    const pending=new Set(), explanations=new Set();
     for(const change of changes){
       const target=change.target.nodeType===1?change.target:change.target.parentElement;
       if(!target?.isConnected||target.closest(skip))continue;
       // A translated preview is already complete. Attaching it should not
       // trigger a second translation of the whole document during a drag.
       if(change.type==='childList' && [...change.addedNodes].every(node=>node.nodeType===1 && node.matches('[translate="no"]')))continue;
+      const live=target.closest(WikiAbbreviations.live);
+      if(live)explanations.add(live);
       pending.add(target);
     }
     if(!pending.size)return;
     observer.disconnect();
     try {
       for(const node of pending)if(!pending.has(node.parentElement))visit(node);
+      for(const note of explanations)introduce(note);
     } finally {observe();}
   });
   function observe(){
     if(active!=='en-US')observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:labels});
+    else for(const note of document.querySelectorAll(WikiAbbreviations.live))
+      observer.observe(note,{subtree:true,childList:true,characterData:true});
   }
   function describe(){
     for(const button of buttons){
@@ -246,7 +265,7 @@
       if(previous!==active){
         window.WikiGlossary?.restore();
         visit(document.body);
-        window.WikiGlossary?.link(textFor);
+        finishArticle();
       }
       document.title=initialTitle.split(' | ').map(textFor).join(' | ');
       window.dispatchEvent(new CustomEvent('wiki-language-change',{detail:active}));
@@ -257,17 +276,18 @@
     }
   }
   function mount(title) {
-    initialTitle = title;
-    document.title = title.split(' | ').map(textFor).join(' | ');
-    if (active !== 'en-US') {
-      observer.disconnect();
-      try {
-        window.WikiGlossary?.restore();
+    observer.disconnect();
+    try {
+      if (title) {
+        initialTitle = title;
+        document.title = title.split(' | ').map(textFor).join(' | ');
+      }
+      if (active !== 'en-US') {
         for (const node of document.querySelectorAll('#secbar,main,.tb-wrap,.med-picker')) visit(node);
-        window.WikiGlossary?.link(textFor);
-      } finally { observe(); }
-    }
-    window.dispatchEvent(new CustomEvent('wiki-language-change',{detail:active}));
+      }
+      finishArticle();
+      if (title) window.dispatchEvent(new CustomEvent('wiki-language-change',{detail:active}));
+    } finally { observe(); }
   }
   function carryLanguage(url) {
     if (url.protocol==='file:' && (active!=='en-US' || packs.saved())) {
@@ -275,7 +295,7 @@
     }
   }
   window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;},
-    preview(el){if(active!=='en-US')visit(el);}
+    preview(el){if(active!=='en-US')visit(el);introduce(el);}
   };
   picker.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!picker.open)return;

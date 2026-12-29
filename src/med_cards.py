@@ -6,6 +6,8 @@ import re
 
 
 CARDS = json.loads(Path(__file__).with_name('medication_cards.json').read_text(encoding='utf8'))
+_terms = json.loads(Path(__file__).with_name('abbreviations.json').read_text(encoding='utf8'))
+ROUTE_TERMS = {key: _terms[key].capitalize() for key in ('IV', 'IO', 'IM')}
 
 
 # Apply to rendered reference text only, never chart geometry or menu labels.
@@ -42,7 +44,15 @@ def render_card(key):
         else:
             regimens.append(([indication["use"]], routes))
 
-    out = ['<div class="med-indications" data-no-glossary>']
+    # Explain each abbreviated route once, without changing the dose rows.
+    route_words = {word for _, routes in regimens for row in routes
+                   for word in re.findall(r'\b[A-Z]+\b', row["route"])}
+    codes = [code for code in ROUTE_TERMS if code in route_words]
+    out = []
+    if codes:
+        legend = ' · '.join(f'{ROUTE_TERMS[code]} ({code})' for code in codes)
+        out.append(f'<div class="med-route-key" data-terms="{" ".join(codes)}" data-no-glossary>{legend}</div>')
+    out.append('<div class="med-indications" data-no-glossary>')
     for index, (uses, routes) in enumerate(regimens):
         label = f'{key}-use-{index}'
         title = ' <span class="med-or">or</span> '.join(

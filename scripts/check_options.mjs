@@ -247,7 +247,9 @@ try {
       assert(frame.rows.some(([i])=>i===index),title+' missing from '+frame.file);
       assert.equal(await el('photo').locator('img').getAttribute('src'),'img/options/'+frame.file+'?build=B456');
       assert.equal(await light.getAttribute('data-row'),String(index));
-      assert.equal(await el('text').textContent(),circulation.items[index].info);
+      const explanation = circulation.items[index].info.replace('EtCO₂','end tidal carbon dioxide (EtCO₂)')
+          .replace('CPR','cardiopulmonary resuscitation (CPR)');
+        assert.equal(await el('text').textContent(),explanation);
       assert.deepEqual(await el('meta').locator('span').allTextContents(),['Default '+initial,'Server or Mission']);
       assert.equal(await el('val').textContent(),initial);
       // Exercise the real tap and click targets as well as keyboard search.

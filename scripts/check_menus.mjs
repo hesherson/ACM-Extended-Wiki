@@ -35,7 +35,7 @@ try {
       assert(await page.locator('main .tp-guide').first().isVisible());
     }
     await open('breathing.html#bvm-controls');
-    assert.deepEqual(await page.locator('.breath-inputs dt .mouse-key').allTextContents(),['LMB','RMB','MMB']);
+    assert.deepEqual(await page.locator('.breath-inputs dt .mouse-key').allTextContents(),['Left mouse button (LMB)','Right mouse button (RMB)','Middle mouse button (MMB)']);
     assert.equal(await page.locator('.breath-inputs dt svg').count(),3);
     const anchor=page.locator('#bvm-controls');
     const top=await anchor.evaluate(e=>e.getBoundingClientRect().top);
