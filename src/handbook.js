@@ -95,7 +95,7 @@
     });
   }
 
-  // The arrow expands a guide independently. Its name remains a direct link.
+  // Arrows toggle just one level without changing the article.
   function expandBranch(branch, open) {
     const button = branch.querySelector('button');
     button.setAttribute('aria-expanded', String(open));
@@ -930,6 +930,31 @@
     }
   }
   const jumps = new Map([...menu.querySelectorAll('[data-jump]')].map(a => [a.dataset.jump,a]));
+  // A parent label opens its whole subtree. Leaf links, search and history
+  // keep the reader's exact destination and the rest of the tree untouched.
+  view.expandSelection = link => {
+    const jump = list.contains(link) ? jumps.get(link.dataset.a) : link;
+    const row = jump?.closest('.guide-row');
+    const children = (row || jump)?.nextElementSibling;
+    if (!children?.matches('.guide-jumps,.jump-children,.skill-links')) return;
+
+    const scope = children.matches('.skill-links') ? jump.parentElement : children;
+    if (menu.contains(link)) {
+      if (row) expandBranch(row.parentElement,true);
+      for (const links of scope.querySelectorAll('.skill-links')) {
+        expandBranch(links.parentElement,true);
+      }
+    }
+    // Pin the matching entries in Contents so progress tracking won't fold
+    // the other skills as soon as the first heading comes into view.
+    if (row) for (const group of list.querySelectorAll('.nav-topic')) group.open = true;
+    for (const part of parts) {
+      if (!scope.contains(jumps.get(part.owner.dataset.a))) continue;
+      part.button.dataset.manual = '';
+      part.setOpen(true);
+      revealTopic(part.owner);
+    }
+  };
   const stops = [...list.querySelectorAll('[data-a]')].map(link => ({
     link, heading:document.getElementById(link.dataset.a)
   })).filter(item => item.heading);

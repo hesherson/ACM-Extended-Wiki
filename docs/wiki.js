@@ -3634,7 +3634,7 @@ function startReader(mountGuide, startShell) {
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
-  function navigate(url, name, fromHistory, direction = 0, entry = null) {
+  function navigate(url, name, fromHistory, direction = 0, entry = null, branchLink = null) {
     cancelGuideTurn();
     const id = pending, origin = location.href;
     const current = () => pending === id && location.href === origin;
@@ -3645,6 +3645,8 @@ function startReader(mountGuide, startShell) {
       const swap = () => {
         if (direction < 0) tools.setPrevious(resume);
         display(url,name,fromHistory,direction,entry);
+        // Use the new guide's outline only after the requested navigation wins.
+        if (branchLink) view.expandSelection?.(branchLink);
       };
       if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
           root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -3697,7 +3699,12 @@ function startReader(mountGuide, startShell) {
   document.addEventListener('click',event=>{
     if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
     const link = event.target.closest('a[href]');
-    if (!link || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const branchLink = library.contains(link) || link.matches('#sbList a[data-a]') ? link : null;
+    if (link.getAttribute('href').startsWith('#')) {
+      if (branchLink) view.expandSelection?.(branchLink);
+      return;
+    }
     const url = new URL(link.href);
     if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
     const name = fileOf(url);
@@ -3713,7 +3720,7 @@ function startReader(mountGuide, startShell) {
     const direction = link.matches('.lesson-next') ? 1 :
       link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
     const entry = link.hasAttribute('data-continue-reading') && place.latest();
-    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null);
+    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null,branchLink);
   });
   function begin() {
     const virtual = place.file !== file;
@@ -6285,7 +6292,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     });
   }
 
-  // The arrow expands a guide independently. Its name remains a direct link.
+  // Arrows toggle just one level without changing the article.
   function expandBranch(branch, open) {
     const button = branch.querySelector('button');
     button.setAttribute('aria-expanded', String(open));
@@ -7120,6 +7127,31 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     }
   }
   const jumps = new Map([...menu.querySelectorAll('[data-jump]')].map(a => [a.dataset.jump,a]));
+  // A parent label opens its whole subtree. Leaf links, search and history
+  // keep the reader's exact destination and the rest of the tree untouched.
+  view.expandSelection = link => {
+    const jump = list.contains(link) ? jumps.get(link.dataset.a) : link;
+    const row = jump?.closest('.guide-row');
+    const children = (row || jump)?.nextElementSibling;
+    if (!children?.matches('.guide-jumps,.jump-children,.skill-links')) return;
+
+    const scope = children.matches('.skill-links') ? jump.parentElement : children;
+    if (menu.contains(link)) {
+      if (row) expandBranch(row.parentElement,true);
+      for (const links of scope.querySelectorAll('.skill-links')) {
+        expandBranch(links.parentElement,true);
+      }
+    }
+    // Pin the matching entries in Contents so progress tracking won't fold
+    // the other skills as soon as the first heading comes into view.
+    if (row) for (const group of list.querySelectorAll('.nav-topic')) group.open = true;
+    for (const part of parts) {
+      if (!scope.contains(jumps.get(part.owner.dataset.a))) continue;
+      part.button.dataset.manual = '';
+      part.setOpen(true);
+      revealTopic(part.owner);
+    }
+  };
   const stops = [...list.querySelectorAll('[data-a]')].map(link => ({
     link, heading:document.getElementById(link.dataset.a)
   })).filter(item => item.heading);

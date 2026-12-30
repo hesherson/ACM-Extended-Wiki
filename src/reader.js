@@ -212,7 +212,7 @@ function startReader(mountGuide, startShell) {
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
-  function navigate(url, name, fromHistory, direction = 0, entry = null) {
+  function navigate(url, name, fromHistory, direction = 0, entry = null, branchLink = null) {
     cancelGuideTurn();
     const id = pending, origin = location.href;
     const current = () => pending === id && location.href === origin;
@@ -223,6 +223,8 @@ function startReader(mountGuide, startShell) {
       const swap = () => {
         if (direction < 0) tools.setPrevious(resume);
         display(url,name,fromHistory,direction,entry);
+        // Use the new guide's outline only after the requested navigation wins.
+        if (branchLink) view.expandSelection?.(branchLink);
       };
       if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
           root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -275,7 +277,12 @@ function startReader(mountGuide, startShell) {
   document.addEventListener('click',event=>{
     if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
     const link = event.target.closest('a[href]');
-    if (!link || link.target || link.hasAttribute('download') || link.getAttribute('href').startsWith('#')) return;
+    if (!link || link.target || link.hasAttribute('download')) return;
+    const branchLink = library.contains(link) || link.matches('#sbList a[data-a]') ? link : null;
+    if (link.getAttribute('href').startsWith('#')) {
+      if (branchLink) view.expandSelection?.(branchLink);
+      return;
+    }
     const url = new URL(link.href);
     if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
     const name = fileOf(url);
@@ -291,7 +298,7 @@ function startReader(mountGuide, startShell) {
     const direction = link.matches('.lesson-next') ? 1 :
       link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
     const entry = link.hasAttribute('data-continue-reading') && place.latest();
-    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null);
+    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null,branchLink);
   });
   function begin() {
     const virtual = place.file !== file;

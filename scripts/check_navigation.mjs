@@ -169,8 +169,54 @@ try {
     await verifyTree(first);
     await page.goForward();
     await verifyTree(second);
+    // A guide name opens every skill in just that guide without moving
+    // the library or treating the first nested step as the destination.
+    expected.branches = await page.locator('.library button[aria-controls]').evaluateAll(buttons =>
+      buttons.filter(b => b.ariaExpanded === 'true' || b.closest('#sections-breathing'))
+        .map(b => b.getAttribute('aria-controls')));
     await page.evaluate(()=>document.getElementById('page-breathing').click());
     await verifyTree('breathing.html');
+    assert.equal(await page.evaluate(()=>scrollY),0);
+    assert.equal(await page.locator('#sbList .parts-toggle[aria-expanded=false]').count(),0);
+    assert.equal(await page.locator('#sections-breathing [inert]').count(),0);
+
+    // A grouped entry opens only its own children, even across guides.
+    await page.locator('#page-fluids').evaluate(a=>a.closest('details').open=true);
+    await page.locator('button[aria-controls="sections-fluids"]').click();
+    assert.equal(page.url(),base+'breathing.html');
+    const products = page.locator('#jump-fluids-topic-blood-products');
+    await products.click();
+    await page.waitForURL(base+'fluids.html#topic-blood-products');
+    const group = page.locator('#jump-fluids-topic-blood-products + .jump-children');
+    assert.equal(await group.locator('button[aria-expanded=true]').count(),3);
+    assert.equal(await page.locator('#sections-fluids button[aria-expanded=true]').count(),3);
+    assert.equal(await page.locator('#sbList .parts-toggle[aria-expanded=true]').count(),3);
+    assert.equal(await page.locator('#sections-breathing [inert]').count(),0);
+    if (width<820) assert.equal(await page.locator('#navBtn').getAttribute('aria-expanded'),'false');
+
+    // Reopen a collapsed skill by name. Selecting its parent again
+    // returns to the start, including when the fragment hasn't changed.
+    await drawer();
+    const stored = page.locator('#jump-fluids-stored-blood');
+    const toggle = group.locator('button').first();
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    assert.equal(page.url(),base+'fluids.html#topic-blood-products');
+    await stored.click();
+    await page.waitForURL(base+'fluids.html#stored-blood');
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await drawer();
+    await products.click();
+    await page.waitForURL(base+'fluids.html#topic-blood-products');
+    await page.waitForTimeout(450);
+    await page.evaluate(()=>scrollTo({top:700,behavior:'instant'}));
+    await drawer();
+    await products.click();
+    await page.waitForFunction(()=>{
+      const heading=document.getElementById('topic-blood-products').getBoundingClientRect();
+      return heading.top>=0 && heading.top<180;
+    });
+    await drawer();
     await page.locator('.zone-link').click();
     assert(await page.locator('#mainContent').isHidden());
     assert(await page.locator('#previewContent').isVisible());
