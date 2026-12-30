@@ -57,6 +57,12 @@
 <dt>Limit</dt><dd>If the mission requires sutures, the kit uses them automatically.</dd>
 </dl>
 </article>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list">
+<li><a href="troubleshooting.html#bleeding-restarts">Bleeding starts again</a></li>
+<li><a href="settings.html#opt-wrap-training">Allow Wrapping</a></li>
+</ul>
+</details>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="direct-pressure-over-a-fracture">Direct Pressure</h2></div>
 <article class="item-entry">
@@ -69,19 +75,19 @@
 <li>Pressure on the chest or abdomen takes both hands, so starting any timed treatment pauses it.</li>
 </ul>
 <dl class="procedure-facts">
-<dt>Effect</dt><dd><ul class="fact-list">
+<dt data-rule-off="hardcore-direct-pressure">Effect</dt><dd data-rule-off="hardcore-direct-pressure"><ul class="fact-list">
 <li>Pressure immediately reduces external bleeding by 28% on arms and legs only.</li>
 <li>Clot checks start after 15s of active pressure and repeat every 2s, including on the head and torso.</li>
 </ul></dd>
 <dt>Limit</dt><dd><ul class="fact-list">
-<li>Holding pressure on a limb or the head uses one hand, so timed actions take 60% longer.</li>
+<li data-rule-off="hardcore-direct-pressure">Holding pressure on a limb or the head uses one hand, so timed actions take 60% longer.</li>
 <li>Have a teammate check the pulse and breathing so you can keep pressure on the wound.</li>
 <li>CPR or bagging pauses your hold if you stay with this casualty and ends it if you switch casualties.</li>
 <li>Dragging or carrying the casualty ends the hold.</li>
 <li>Moving more than 2.7m away ends the hold (3.2m for torso wounds).</li>
 </ul></dd>
 <dt>Release</dt><dd>Select <span class="game-action" data-no-glossary>Stop Direct Pressure</span> or press RMB or MMB.</dd>
-<dt>[HARDCORE] Direct Pressure</dt><dd><ul class="fact-list">
+<dt data-rule-on="hardcore-direct-pressure">[HARDCORE] Direct Pressure</dt><dd data-rule-on="hardcore-direct-pressure"><ul class="fact-list">
 <li>External bleeding on an arm or leg drops by 20%.</li>
 <li>By default, the first clot check takes 25s of pressure.</li>
 <li>With one hand on the wound, other timed actions take twice as long.</li>
@@ -121,13 +127,15 @@
 <!-- photos: junction packed -->
 <div data-phase="confirmation"></div>
 <p>Check for <b dir="ltr" translate="no" data-no-glossary><span>[Wrapped]</span><!--map:junction-wrapped--></b> to confirm the junctional bleeding has stopped.</p>
+<div class="map-comparison"><figure><img loading="lazy" width="576" height="1024" data-state="junction-packed" alt="Packed wound" src="img/map/junction-packed.webp"><figcaption>Packed wound</figcaption></figure><figure><img loading="lazy" width="576" height="1024" data-state="junction-wrapped" alt="Wrapped wound" src="img/map/junction-wrapped.webp"><figcaption>Wrapped wound</figcaption></figure></div>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>Packing cuts bleeding in half.</dd>
+<dt data-rule-off="hardcore-junctional">Advantage</dt><dd data-rule-off="hardcore-junctional">Packing cuts bleeding in half.</dd>
 <dt>Disadvantage</dt><dd>Bleeding resumes if you release pressure before dressing the wound.</dd>
-<dt>[HARDCORE] Junctional Wounds</dt><dd><ul class="fact-list">
+<dt data-rule-on="hardcore-junctional">[HARDCORE] Junctional Wounds</dt><dd data-rule-on="hardcore-junctional"><ul class="fact-list">
 <li>Packing slows bleeding to 65% of the original rate.</li>
 <li>Holding pressure over the gauze lowers it to 10% of the original rate.</li>
 </ul></dd>
+<dt class="skill-restriction" id="restrictions-packing">Restrictions</dt><dd>Packing the wound blocks XStat placement.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p><a href="troubleshooting.html#bleeding-restarts">Bleeding starts again</a></p>

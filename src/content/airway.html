@@ -13,7 +13,8 @@
 <article class="item-entry"><div class="item-line"><h3 id="recovery-position">Recovery position</h3>
 <div class="item-actions" data-no-glossary><b>Establish Recovery Position</b><b>Cancel Recovery Position</b></div></div>
 <p>Select the head or torso of an unconscious casualty outside a vehicle.</p>
-<ul class="fact-list"><li>The recovery position prevents collapse without tying up your hands.</li> <li>Dragging, carrying, CPR or bagging ends the position.</li> <li>Cancel the position before intubation or connecting a ventilator.</li></ul>
+<p>The recovery position prevents collapse without tying up your hands.</p>
+<dl class="procedure-facts"><dt class="skill-restriction" id="restrictions-recovery-position">Restrictions</dt><dd><ul class="fact-list"><li>Dragging, carrying, CPR or bagging ends the position.</li> <li>Cancel the position before intubation or connecting a ventilator.</li></ul></dd></dl>
 </article>
 <article class="item-entry"><div class="item-line"><h3 id="airway-swelling">Airway swelling</h3>
 <div class="item-actions" data-no-glossary><b>Check Airway</b></div></div>
@@ -61,6 +62,8 @@
 <li>Suction continues while you use the scope.</li>
 <li>Press MMB again to remove the tip.</li>
 </ul></dd>
+<dt class="skill-restriction" id="restrictions-accuvac">Restrictions</dt><dd><ul class="fact-list"><li><a href="settings.html#opt-accuvac-training">Requires a medic or doctor by default.</a></li>
+<li>Awake casualties need blood or vomit in the airway for suction to appear.</li></ul></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>Keep the tip in the mouth and reverse direction to clear fluid.</p>
@@ -72,18 +75,18 @@
 <div data-phase="requirements"></div>
 <p>Place the tip in the mouth.</p>
 <div data-phase="procedure"></div>
-<ol class="fact-list"><li>Press LMB to draw up to 50 mL.</li> <li>Wait for the bulb to reopen before the next squeeze.</li></ol>
+<ol class="fact-list"><li>Press LMB to draw up to 50 mL.</li> </ol>
 <!-- photos: suction -->
 <div data-phase="confirmation"></div>
 <p>Repeat <span class="game-action" data-no-glossary>Check Airway</span> to check for blood or vomit.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>You can keep the tip still while squeezing the bulb.</dd>
 <dt>Disadvantage</dt><dd>It cannot be parked or run continuously.</dd>
+<dt class="skill-restriction" id="restrictions-suction-bag">Restrictions</dt><dd><ul class="fact-list"><li>The bag stops drawing at 1,000mL.</li>
+<li><a href="settings.html#opt-manual-suction-training">Awake casualties need blood or vomit in the airway for suction to appear.</a></li></ul></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<dl class="procedure-facts">
-<dt>Limit</dt><dd>The bag stops drawing at 1,000mL.</dd>
-</dl>
+<p>Wait for the bulb to reopen before the next squeeze.</p>
 <p><a href="#accuvac">ACCUVAC</a></p>
 </details>
 </article>
@@ -108,6 +111,7 @@
 <li>Check the airway again before replacing it.</li>
 </ul></dd>
 <dt>Limit</dt><dd>Use it for mild airway collapse in an unconscious casualty.</dd>
+<dt class="skill-restriction" id="restrictions-opa">Restrictions</dt><dd>An endotracheal tube or surgical airway blocks insertion.</dd>
 </dl>
 </article>
 <article class="item-entry" data-gear="ACME_NPA"><div class="item-line"><h3 id="npa" data-map="npa">NPA</h3>
@@ -116,6 +120,7 @@
 <dt>Advantage</dt><dd>On an unconscious casualty, an NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</dd>
 <dt>Disadvantage</dt><dd>Blood or vomit can still block the airway.</dd>
 <dt>Limit</dt><dd>Neither an OPA nor an NPA helps once collapse becomes moderate or severe.</dd>
+<dt class="skill-restriction" id="restrictions-npa">Restrictions</dt><dd>An endotracheal tube or surgical airway blocks insertion.</dd>
 </dl>
 </article>
 <article class="item-entry" data-gear="ACME_IGel"><div class="item-line"><h3 id="i-gel" data-map="igel">i-gel</h3>
@@ -131,8 +136,17 @@
 <li>Serious swelling prevents insertion.</li>
 <li>If airflow falls, recheck for blood or vomit.</li>
 </ul></dd>
+<dt class="skill-restriction" id="restrictions-i-gel">Restrictions</dt><dd><a href="settings.html#opt-igel-training">Requires a medic or doctor by default.</a></dd>
 </dl>
 </article>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<p>The casualty must be unconscious to insert an airway adjunct.</p>
+<ul class="fact-list">
+<li><a href="settings.html#opt-opa-training">Allow OPA</a></li>
+<li><a href="settings.html#opt-npa-training">Allow NPA</a></li>
+<li><a href="settings.html#opt-igel-training">Allow i-gel</a></li>
+</ul>
+</details>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="endotracheal-tube-checks">Endotracheal intubation</h2></div>
 <article class="item-entry" data-gear="ACME_Laryngoscope ACME_ETTube"><div class="item-line"><h3>Laryngoscope and Endotracheal Tube</h3>
@@ -159,14 +173,15 @@
 <li>Select the syringe and hold LMB on the pilot balloon to inflate the cuff.</li>
 <li>Line up the collar over the tube and press LMB, then select <span class="game-action" data-no-glossary>Done</span>.</li></ol>
 <div data-phase="confirmation" data-step="confirm-intubation"></div>
-<ul class="map-states">
-<li>Tube without a collar<!--map:ett--></li>
-<li>Tube secured with a collar<!--map:ett-secure--></li>
+<ul class="map-states map-comparison">
+<li><figure><img loading="lazy" width="576" height="1024" data-state="ett" alt="Tube without a collar" src="img/map/ett.webp"><figcaption>Tube without a collar<!--map:ett--></figcaption></figure></li>
+<li><figure><img loading="lazy" width="576" height="1024" data-state="ett-secure" alt="Tube secured with a collar" src="img/map/ett-secure.webp"><figcaption>Tube secured with a collar<!--map:ett-secure--></figcaption></figure></li>
 </ul>
 <p>Use <span class="game-action" data-no-glossary>Inspect Chest</span> and confirm both sides rise.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>The inflated cuff keeps blood and vomit out of the trachea.</dd>
 <dt>Disadvantage</dt><dd>Turning the head or moving the casualty can pull the tube out slightly.</dd>
+<dt class="skill-restriction" id="restrictions-intubation">Restrictions</dt><dd><a href="settings.html#opt-intubation-training">Requires a medic or doctor by default.</a></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <ul class="fact-list"><li><a href="troubleshooting.html#tube-too-deep">Only the right side moves</a></li>
@@ -179,6 +194,9 @@
 <ul class="fact-list"><li>The correct insertion depth varies by casualty.</li> <li>Stop scrolling when the tube seats and let it settle before you check the marking.</li>
 <li>Secure the collar and compare the marking at the lips before and after transport.</li>
 <li>If blood or vomit returns after suction, check the tube marking at the lips. The cuff may have slipped back to the vocal cords.</li></ul>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-tube-depth">Restrictions</dt><dd>A secured tube stays locked until you release the collar.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt>Check both lungs</dt><dd><ul class="fact-list">
@@ -210,8 +228,8 @@
 <li>An attached Ventway disconnects automatically.</li>
 </ul></dd>
 <dt>Availability</dt><dd><ul class="fact-list">
-<li>Under <b>ACME: Airway &amp; Breathing &gt; Intubation &amp; RSI</b>, <b>Allow Endotracheal Intubation</b> controls new placements.</li>
-<li><b>Endotracheal Intubation: Required Training</b> also applies to existing tube care.</li>
+<li>Under <b>ACME: Airway &amp; Breathing &gt; Intubation &amp; RSI</b>, <a href="settings.html#opt-intubation-enabled">Allow Endotracheal Intubation</a> controls new placements.</li>
+<li><a href="settings.html#opt-intubation-training">Endotracheal Intubation: Required Training</a> also applies to existing tube care.</li>
 </ul></dd>
 </dl>
 </article>
@@ -230,13 +248,14 @@
 </div>
 <div data-phase="confirmation"></div>
 <p>Check that the stylet is out, the cuff is inflated and the strap is secure.</p>
-<ul class="map-states">
-<li>Loose strap<!--map:cric--></li>
-<li>Secured strap<!--map:cric-secure--></li>
+<ul class="map-states map-comparison">
+<li><figure><img loading="lazy" width="576" height="1024" data-state="cric" alt="Loose strap" src="img/map/cric.webp"><figcaption>Loose strap<!--map:cric--></figcaption></figure></li>
+<li><figure><img loading="lazy" width="576" height="1024" data-state="cric-secure" alt="Secured strap" src="img/map/cric-secure.webp"><figcaption>Secured strap<!--map:cric-secure--></figcaption></figure></li>
 </ul>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Creates an airway through the neck when the upper airway is blocked.</dd>
 <dt>Disadvantage</dt><dd>A loose strap reduces airflow.</dd>
+<dt class="skill-restriction" id="restrictions-surgical-airway">Restrictions</dt><dd><a href="settings.html#opt-surgical-airway-training">Requires a medic or doctor by default.</a></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>If the strap is still loose after you close the window, use <span class="game-action" data-no-glossary>Secure Surgical Airway Strap</span> on the head.</p>

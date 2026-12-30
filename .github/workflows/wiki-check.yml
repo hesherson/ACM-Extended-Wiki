@@ -26,6 +26,10 @@ jobs:
           node --check src/reading-place.js
           node --check src/reader-tools.js
           node --check src/practice.js
+          node --check src/casualty-practice.js
+          node --check src/map-reference.js
+          node --check src/field-tools.js
+          node --check src/related-preview.js
           node --check src/swipe.js
           node --check src/lesson-pull.js
           node --check docs/guides.js
@@ -119,6 +123,10 @@ jobs:
           node scripts/check_procedures.mjs
           node scripts/check_troubleshooting.mjs
           node scripts/check_practice.mjs
+          node scripts/check_field_tools.mjs
+          node scripts/check_indications.mjs
+          node scripts/check_map_reference.mjs
+          node scripts/check_procedure_help.mjs
           node scripts/check_search.mjs
           node scripts/check_discovery.mjs
           node scripts/check_language_search.mjs

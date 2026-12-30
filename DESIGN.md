@@ -16,7 +16,7 @@ A player should be able to recognize an item, find its control and understand th
 * Write lists in the source using `ul.fact-list` or `ol.fact-list`. Keep the label in `dt` and put the list inside its `dd`. In option descriptions and glossary definitions use a newline between separate points.
 * Match English headings, labels, bullets, nested lists and ordered steps in every language. Translate each point separately in `src/locales/facts` when the guide dictionary lacks it. Keep each condition, exception, number, unit and control with its original point. Preserve the order of numbered placeholders for links and actions. Never infer list boundaries from punctuation or merge steps to reuse an older paragraph.
 * Teach the prerequisite first. For vascular access cover sizes, flow and tradeoffs, placement, verification, then fluids.
-* Separate a fluid’s purpose, its contribution to the game’s volume and any conditions that change it. Explain delivery in the procedure guide. Link directly to it.
+* For each fluid, state its purpose, how much immediately counts toward circulating and effective blood volume, what converts to blood and at what rate. Name exceptions such as rejected blood. Use the same retained volume for comparisons and keep calculations in Stats for Nerds. Explain delivery in the procedure guide. Link directly to it.
 * Match the release, including exceptions, settings and failure conditions. Never infer game behavior from real medicine or from base ACM. Confirm the actual function and test unusual cases against it. Move internal variable names, equations, optional plots and embedded source into **Stats for Nerds**.
 * With Stats for Nerds on, keep View code beside each skill, medication, item and selected option. Map the primary behavior to its exact release file and line in `src/topic_sources.py`. Put related functions below it in reading order. Keep the source explorer searchable by topic, file and code offline. Never change the code when highlighting, wrapping or copying it. Keep structural checks distinct from the release build. Verify the source snapshot against the release and run HEMTT when the release changes.
 * Use natural words without discretionary hyphens. Preserve exact names such as AAJT-S, HPMK-I and PlasmaLyte-A, literal game text, code and signs in blood types. Use `>` between menu levels. No arrow characters.
@@ -34,6 +34,15 @@ A player should be able to recognize an item, find its control and understand th
 * Place the matching screenshot beside the steps it illustrates or directly after them at narrow widths. Keep text alternatives for small controls at least 44px tall. Balance short captions.
 
 * Keep View all searchable down to the individual skill. Group results by topic and show the guide and section under each match. Search should leave the sidebar branches as the reader set them.
+
+## Match the server and recognize the result
+
+* Keep the standard view complete. A server profile is a local reading preference. Build its switches from Addon Options. When a rule changes an outcome, pair the normal and Hardcore lines with the same setting ID. Preserve the other rules and saved reading position. Test a mixed profile after a reload.
+* Give each procedure a short Restrictions row that names the specific blocker. Put recovery steps in Troubleshooting beside that procedure. Link straight to the setting or skill that resolves it.
+* Keep the body map reference in sync with the marker inventory. Give each marker a body part, visible meaning, actual game image and direct guide link. Match the crop across state comparisons. Captions should say which action, access or effect changed.
+* Keep medications alphabetical. An indication filter should highlight only applicable doses and routes. For equipment comparisons, emphasize different values without relying on color alone.
+* Use the game rules and real visual states in casualty scenarios. A decision changes the next finding or available action. Allow recovery, restart and a link to the matching guide.
+* For each release, name the previous build and the current build in Build changes. Verify each change against the release notes and link to its guide. Recheck filters, state comparisons, profiles, compact view, translations and the offline copy.
 
 ## Read, return and practice
 

@@ -1489,7 +1489,7 @@
   "Fluids": [
     {
       "title": "Normal Saline",
-      "use": "Replaces fluid, flushes lines and carries mixed medication. Large volumes can worsen acidosis.",
+      "use": "Replaces fluid, carries medication and flushes lines. Only the portion ACME converts to blood counts toward effective blood volume.",
       "guide": "fluids.html#normal-saline",
       "tags": "0.9% sodium chloride crystalloid normal saline",
       "variants": [
@@ -1555,7 +1555,7 @@
     },
     {
       "title": "PlasmaLyte-A",
-      "use": "Replaces fluid and reduces metabolic acidosis. The game counts its volume as saline.",
+      "use": "Reduces metabolic acidosis. ACME counts the fluid as saline and converts it to blood over time.",
       "guide": "fluids.html#plasmalyte-a",
       "tags": "balanced crystalloid plasmalyte",
       "variants": [
@@ -1608,7 +1608,7 @@
     },
     {
       "title": "Plasma",
-      "use": "Restores volume and supplies platelets to help wounds clot. It contains no red cells.",
+      "use": "Adds platelets and restores volume. ACME counts 30% of the plasma immediately and the rest as it converts to blood.",
       "guide": "fluids.html#plasma",
       "variants": [
         {
@@ -1727,7 +1727,7 @@
   "Blood & storage": [
     {
       "title": "Stored Whole Blood",
-      "use": "Compatible blood replaces lost volume and red cells as soon as it enters circulation.",
+      "use": "Compatible blood replaces red cells and counts in full toward effective blood volume immediately.",
       "guide": "blood.html#choose-blood",
       "tags": "transfusion blood type packed blood bag blood bag whole blood",
       "variants": [
@@ -2022,7 +2022,7 @@
     },
     {
       "title": "Fresh Whole Blood",
-      "use": "Replaces volume and red cells. Fresh blood can speed up conversion of plasma and saline to blood.",
+      "use": "Compatible fresh blood counts in full immediately and can double the rate at which plasma and saline convert to blood.",
       "guide": "fluids.html#fresh-blood",
       "variants": [
         {

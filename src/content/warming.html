@@ -13,23 +13,24 @@
 <li><span class="game-action" data-no-glossary>Unwrap HPMK</span> restores full access and stops warming. <span class="game-action" data-no-glossary>Remove HPMK</span> retrieves the kit.</li>
 </ol>
 <div data-phase="confirmation"></div>
-<p>Outside arrest, warming reaches 0.6 °C/min with HR ≥ 20 and MAP ≥ 60.</p>
+<p data-rule-off="hardcore-rewarming">Outside arrest, warming reaches 0.6 °C/min with HR ≥ 20 and MAP ≥ 60.</p>
+<p data-profile-only data-rule-on="hardcore-rewarming">The HPMK-I operates at 60% of the usual rate (0.36°C/min at defaults).</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>You can wrap a casualty on a SKED or Talon. The kit stays on while you drag or carry them and drops when they stand.</dd>
 <dt>Disadvantage</dt><dd>A fully wrapped casualty can receive head treatments only.</dd>
+<dt class="skill-restriction" id="restrictions-hpmk">Restrictions</dt><dd>You cannot prepare or wrap the kit during CPR.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<p>You cannot prepare the kit during CPR.</p>
 <p><a href="transport.html#care-in-motion">Care in transit</a></p>
 </details>
 </article>
 <div class="figpair hpmk-views"><figure>
 <img width="576" height="1024" alt="Body map visible through the HPMK-I with the chest exposed" src="img/map/hpmk-exposed.webp"/>
-<figcaption>With the chest exposed, you can treat the head, torso and left arm.</figcaption>
+<figcaption><b>Chest exposed</b><span>Access to the head, torso and left arm.</span><strong>80%</strong> <span>Warming rate</span></figcaption>
 </figure>
 <figure>
 <img width="576" height="1024" alt="Body map visible through the closed HPMK-I" src="img/map/hpmk-wrapped.webp"/>
-<figcaption>Casualty fully wrapped in the HPMK-I</figcaption>
+<figcaption><b>Fully wrapped</b><span>Access to the head only.</span><strong>100%</strong> <span>Warming rate</span></figcaption>
 </figure></div>
 <p>The tape on the TCCC card shows the casualty’s triage color.</p>
 <div class="shot-pair">
@@ -43,10 +44,10 @@
 <section class="sec"><div class="sec-head"><h2 id="temperature-and-recovery">Temperature and recovery</h2></div>
 <ul class="fact-list">
 <li>For the HPMK-I, choose <span class="game-action" data-no-glossary>Prep HPMK</span> on the torso, then <a href="#hypothermia-amp-active-rewarming-hpmk"><span class="game-action" data-no-glossary>Wrap in HPMK</span></a>.</li>
-<li>A casualty with a core temperature above 30°C can warm up without an HPMK-I once bleeding is controlled and MAP reaches 55mmHg.</li>
-<li>With <b>[HARDCORE] Hypothermia</b>, the casualty needs active warming at 32°C or below.</li>
-<li>The log records recovery at 36.9 °C.</li>
-<li><b>[HARDCORE] Rewarming</b> limits warming to 0.36 °C/min and removes the log entry.</li>
+<li data-rule-off="hardcore-hypothermia">A casualty with a core temperature above 30°C can warm up without an HPMK-I once bleeding is controlled and MAP reaches 55mmHg.</li>
+<li data-rule-on="hardcore-hypothermia">With <b>[HARDCORE] Hypothermia</b>, the casualty needs active warming at 32°C or below.</li>
+<li data-rule-off="hardcore-rewarming">The log records recovery at 36.9 °C.</li>
+<li data-rule-on="hardcore-rewarming"><b>[HARDCORE] Rewarming</b> limits warming to 0.36 °C/min and removes the log entry.</li>
 </ul>
 <div data-equipment="ACME_BloodWarmer" data-actions="Add Fluid Warmer"></div>
 <ul class="fact-list"><li>A LifeWarmer prevents cooling from cold blood.</li><li>See <b>ACME: IV &amp; Blood &gt; Blood &gt; Cold blood causes hypothermia</b>.</li></ul>

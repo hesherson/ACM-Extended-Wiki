@@ -137,6 +137,9 @@ for pack in packs:
     check_points(pack.stem, entries, points)
     # Clotting symbols belong to the in game display, including screenshot descriptions.
     for label, translated in entries.items():
+        if "saline" in label.lower() and "sarin" not in label.lower():
+            require(not re.search(r"サリン|沙林|萨林|사린|\b(?:sarin|зарин)\b", translated, re.I),
+                    f"{pack.stem}: saline translated as sarin in {label!r}")
         markers = re.findall(r"\[[CWS]\]", label)
         if markers:
             require(re.findall(r"\[[CWS]\]", translated) == markers,

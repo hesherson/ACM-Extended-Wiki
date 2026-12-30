@@ -64,6 +64,9 @@
 <p>To disconnect the sampling line, select the head &gt; <b>Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary>Remove EtCO2 Line (Tempus Pro)</span>.</p>
 <div data-phase="confirmation"></div>
 <p>Choose <span class="game-action" data-no-glossary>View Tempus Pro</span> or <span class="game-action" data-no-glossary>View Tempus LS</span> in the medical menu, or <span class="game-action" data-no-glossary>Use Screen</span> on the unit.</p>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-tempus">Restrictions</dt><dd>Each casualty can have one Tempus Pro and one Tempus LS.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <ul class="fact-list"><li>Two dashes mean a sensor is missing or has no reading yet.</li> <li>Turning off <b>ACME: Systems &gt; Performance &gt; Tubing physics</b> hides the cables.</li></ul>
 <p><a href="troubleshooting.html#tempus-signal">Tempus readings</a></p>
@@ -88,6 +91,9 @@
 <!-- photos: mount-pro mount-ls -->
 <div data-phase="confirmation"></div>
 <p>Check that the numbered unit is on its mount.</p>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-mounts">Restrictions</dt><dd>Stay within 3m of both the monitor and its mount.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>If the list is empty, check that the device is deployed, close enough and free of another mount.</p>
 </details>
@@ -100,7 +106,7 @@
 <tr><th scope="row">No cuff / NIBP failed</th><td>Check the right arm for the cuff. A reading fails if systolic pressure is below 40 mmHg or the heart rate is zero. Auto continues with the screen closed.</td></tr>
 <tr><th scope="row">Alarms</th><td>The status line flags missing sensors and disabled alarms. Warnings rotate and highlight crossed limits. Settings stay on the unit.</td></tr>
 <tr><th scope="row">Rhythm and breathing</th><td>The Pro flags asystole, VF, VT, missed breaths and detached sensors. Check the casualty, connections and <a href="circulation.html">rhythm trace</a>.</td></tr>
-<tr><th scope="row">SpHb</th><td>SpHb needs a valid SpO₂ reading. Large saline volumes can lower estimated hemoglobin even as blood volume rises.</td></tr>
+<tr><th scope="row">SpHb</th><td>SpHb needs a valid SpO₂ reading. Large saline volumes can lower estimated hemoglobin even as circulating volume rises.</td></tr>
 </tbody></table></div>
 <ul class="fact-list"><li>For a single cuff cycle, select the torso or right arm &gt; <b>Advanced Treatments &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary>Measure NIBP (Tempus Pro)</span>.</li> <li>The cuff deflates in steps.</li> <li>Rapid Cuff waits 30s after each reading before starting the next.</li> <li>Check the time of the last completed reading.</li></ul>
 <ul class="fact-list"><li><b>Display &gt; High contrast</b> improves visibility.</li> <li>Both units show mission time and pacing.</li> <li>A paired LS reports shocks to the Pro.</li></ul>
@@ -152,6 +158,12 @@
 <dt>Limit</dt><dd>Keep the thermometer available for all 8 seconds.</dd></dl>
 </article>
 <!-- photos: limb torso -->
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list">
+<li><a href="troubleshooting.html#tempus-nibp">No cuff / NIBP failed</a></li>
+<li><a href="oxygen.html#spo2-and-poor-perfusion">Check the oximeter</a></li>
+</ul>
+</details>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="lifepak">LifePak and EMMA handoff</h2></div>
 <p>Open <b>Advanced Treatments &gt; LP15</b> on the casualty.</p>

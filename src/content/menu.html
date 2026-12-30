@@ -26,7 +26,7 @@
 <li>On the left, open <b>Examine</b> and choose <span class="game-action" data-no-glossary>Attempt To Shake Awake</span> or <span class="game-action" data-no-glossary>Attempt To Slap Awake</span>.</li>
 <li>Check the activity log. <span class="game-action" data-no-glossary>Measure Respirations</span> records breathing quality after a few breaths. See <a href="descriptors.html">examination wording</a>.</li></ol>
 <h3 id="body-map-key">Body map</h3>
-<p>Select a marker to see its position on the body map.</p>
+<p><a href="#body-map-reference">Body map reference</a></p>
 <dl class="procedure-facts">
 <dt>Open wounds<!--map:bleeding--></dt><dd>Yellow turns red as bleeding increases.</dd>
 <dt>Tissue damage<!--map:damage--></dt><dd>When open wounds stop bleeding, darker blue indicates more damage.</dd>
@@ -55,17 +55,44 @@
 <!-- photos: tccc-action tccc -->
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/card/functions/fnc_setData.sqf#L34">setData · L34</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/card/functions/fnc_receiveData.sqf#L27">receiveData · L27</a></span></div>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="expand-treatments-in-place">Expand treatments in place</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">03</span><h2 id="body-map-reference">Body map reference</h2></div>
+<p>Select a body part, then a marker to see what it means.</p>
+<div class="map-reference" data-no-glossary translate="no">
+  <div class="map-parts" role="group" aria-labelledby="body-map-reference"></div>
+  <div class="map-layout">
+    <div class="map-stage">
+      <figure class="map-body">
+        <img src="img/map/opa.webp" alt="Body map" width="576" height="1024" loading="lazy">
+        <span data-zone="H" aria-hidden="true"></span>
+        <span data-zone="T" aria-hidden="true"></span>
+        <span data-zone="A" aria-hidden="true"></span>
+        <span data-zone="A" aria-hidden="true"></span>
+        <span data-zone="L" aria-hidden="true"></span>
+      </figure>
+      <bdi class="map-position" aria-hidden="true"></bdi>
+    </div>
+    <div class="map-detail" aria-live="polite" aria-atomic="true">
+      <strong></strong>
+      <span></span>
+      <a href="airway.html#opa"></a>
+      <button type="button" class="map-zoom"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6M5 8h6M8 5v6"/></svg><span></span></button>
+    </div>
+    <div class="map-markers" role="group" aria-labelledby="body-map-reference"></div>
+  </div>
+</div>
+<p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/gui/functions/fnc_updateBodyImage.sqf#L23">Body map</a></p>
+</section>
+<section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="expand-treatments-in-place">Expand treatments in place</h2></div>
 <ul class="fact-list"><li><b>ACME: Interface &gt; Medical menu &gt; Group medical menu into dropdowns</b> defaults to on.</li> <li>Click a heading to toggle its rows.</li> <li>Single actions appear directly.</li> <li>Gear, training and casualty state determine availability.</li></ul>
 <p>Head medications show <b>PO / IN / BUC</b> or <b>By Mouth / Inhaled / Buccal</b> depending on <a href="settings.html#hardcore-descriptors">Clinical Descriptors</a>.</p>
 <p>Hover over an action with a picture icon or tap it to see the menu.</p>
 <!-- photos: airway breathing -->
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">04</span><h2 id="choose-colors-and-alignment">Colors, alignment and step hints</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="choose-colors-and-alignment">Colors, alignment and step hints</h2></div>
 <ul class="fact-list"><li>Groups already align left, so <b>Left align medical menu</b> applies only when grouping is off.</li> <li><b>Use separate colors for medical menu sections</b> changes the cream headings.</li> <li>Adjust procedure colors and BVM cues in <a href="accessibility.html">accessibility options</a>.</li></ul>
 <ul class="fact-list"><li><b>Show step hints in procedure windows</b> defaults to on.</li> <li>Hints cover intubation, suction, IV steps after needle placement and raised bags.</li> <li>Changes apply next time you open a window or raise a bag.</li> <li>Ventilator keys always show.</li></ul>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="gloves">Nitrile gloves</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="gloves">Nitrile gloves</h2></div>
 <div data-equipment="ACME_ExamGloves_Blue_0"></div>
 <p>Choose gloves in ACE Arsenal or set their color under <b>ACME: Equipment &gt; Nitrile gloves</b>.</p>
 <ul class="fact-list"><li>During treatment, gloves temporarily replace facewear unless you wear a gas mask.</li> <li>A pulse check causes half as much glove wear as a completed treatment.</li> <li>By default, you change gloves when you switch casualties.</li></ul>
@@ -75,7 +102,7 @@
 <a href="img/game/gloves.webp" class="shot-view" aria-label="Enlarge screenshot. Torn blue nitrile gloves visible while treating a leg wound."><img src="img/game/gloves.webp" width="1920" height="1080" alt="Torn blue nitrile gloves visible while treating a leg wound." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Check bloody fingertips for tears.</figcaption></figure>
 </section>
-<section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="diagnostic-display">Diagnostic display</h2></div>
+<section class="sec"><div class="sec-head"><span class="sec-num">07</span><h2 id="diagnostic-display">Diagnostic display</h2></div>
 <p>Enable <b>ACME: Systems &gt; Diagnostics &gt; Debug menu</b>. Compare the <a href="debug.html">overlay</a> with the examination log before and after treatment.</p>
 </section>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Field Manual</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/CfgVehicles.hpp#L200-L295">Self interaction groups</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp#L8470-L8546">Carried equipment actions</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_preInit.sqf">Systems</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Interface options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">Menu and equipment changes</a></p>

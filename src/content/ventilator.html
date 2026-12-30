@@ -23,11 +23,15 @@
 </ol>
 <div data-phase="confirmation"></div>
 <p>On the live display, compare the rate, exhaled volume (VTe), minute volume (MV), airway pressure and <a href="breathing.html#capnography-explorer">EtCO₂</a> over several breaths.</p>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-ventilator">Restrictions</dt><dd><ul class="fact-list"><li><a href="settings.html#opt-ventilator-training">Requires a medic or doctor by default.</a></li>
+<li>Paralysis or cardiac arrest blocks Ventway mask ventilation.</li></ul></dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt>Availability</dt><dd><ul class="fact-list">
-<li>Under <b>ACME: Airway &amp; Breathing &gt; Ventilator</b>, <b>Allow Ventilator Connections</b> controls new connections.</li>
-<li><b>Ventilator: Required Training</b> also applies to existing devices.</li>
+<li>Under <b>ACME: Airway &amp; Breathing &gt; Ventilator</b>, <a href="settings.html#opt-ventilator-enabled">Allow Ventilator Connections</a> controls new connections.</li>
+<li><a href="settings.html#opt-ventilator-training">Ventilator: Required Training</a> also applies to existing devices.</li>
 </ul></dd>
 </dl>
 <p><a href="troubleshooting.html#ventway-alarms">Ventway alarms</a></p>
@@ -331,7 +335,7 @@
 <tr><td>Pneumothorax roll</td><td class="mono">55%</td><td>The chance of pneumothorax rises to <b>100% if one already exists</b>.</td></tr>
 <tr><td>Pain</td><td class="mono">+0.25</td><td>Each event adds pain.</td></tr>
 </tbody>
-</table></div><div class="reference-note note-caution"><p class="reading-label">Volume injury</p><ul class="fact-list"><li>Above 8 mL/kg, stretch injury can occur below 0.80 compliance.</li> <li><b>[HARDCORE] Ventilation</b> adds cumulative injury above 8 mL/kg at any compliance.</li> <li>Disabling it stops further accumulation but leaves existing injury.</li></ul></div>
+</table></div><div class="reference-note note-caution"><p class="reading-label">Volume injury</p><ul class="fact-list"><li>Above 8 mL/kg, stretch injury can occur below 0.80 compliance.</li> <li data-rule-on="hardcore-ventilation"><b>[HARDCORE] Ventilation</b> adds cumulative injury above 8 mL/kg at any compliance.</li> <li data-rule-on="hardcore-ventilation">Disabling it stops further accumulation but leaves existing injury.</li></ul></div>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">10</span><h2 id="gas-trapping">Check gas trapping</h2></div>
 <ul class="fact-list"><li><b>GAS TRAPPING</b> appears at 4 cmH₂O of auto PEEP.</li> <li>Extend exhalation with I:E or lower the rate.</li> <li>Recheck PIP, VTe and MV.</li></ul>
@@ -353,6 +357,12 @@
 <figcaption>Ventway Sparrow Robust with dial, display and circuit.</figcaption>
 </figure>
 <p class="source-note">B456 · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventLeashTick.sqf#L1">Ventway transport</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventOxygenState.sqf#L10">Cylinder connection</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ventRecoveryNear.sqf#L4">Cylinder range</a></p>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<ul class="fact-list">
+<li><a href="troubleshooting.html#vent-battery-critical"><span translate="no">BATTERY CRITICAL</span></a></li>
+<li><a href="troubleshooting.html#vent-oxygen-supply"><span translate="no">O2 SUPPLY</span></a></li>
+</ul>
+</details>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">12</span><h2 id="screen-brightness-amp-night-mode">Set brightness and night mode</h2></div>
 <p>Open <b>MENU &gt; ADV. SETTINGS &gt; BRIGHTNESS</b>. Turn the dial and confirm.</p><div aria-label="Ventilator reference" class="scroll" role="region" tabindex="0"><table class="t"><thead><tr><th scope="col">Panel level</th><th scope="col">Output</th><th scope="col">Behavior</th></tr></thead><tbody><tr><th scope="row">1 / Night</th><td>5.5%</td><td>The display is dim without goggles. Image intensifiers raise output to 85%.</td></tr><tr><th scope="row">2</th><td>45%</td><td>Reduced brightness</td></tr><tr><th scope="row">3</th><td>72%</td><td>Startup default</td></tr><tr><th scope="row">4</th><td>100%</td><td>Full brightness</td></tr></tbody></table></div><div class="reference-note note-game"><p class="reading-label">Night mode and sound</p><p>Entering night mode sets alarm volume to 1. Adjust it separately afterward.</p></div>

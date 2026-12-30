@@ -53,6 +53,9 @@
 <div data-phase="confirmation"></div>
 <ul class="fact-list"><li>Compare the breathing rate and chest rise with the casualty’s <a href="#capnography-explorer">EtCO₂</a>.</li>
 <li>Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support.</li></ul>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-bvm">Restrictions</dt><dd>Only one player can operate the bag at a time.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <ul class="fact-list"><li>If the bag feels hard and the chest does not rise, press RMB to stop.</li> <li>Select the head &gt; <b>Airway / Breathing &gt; Airway</b> &gt; <span class="game-action" data-no-glossary>Check Airway</span>.</li></ul>
 </details>
@@ -67,9 +70,9 @@
 <dt>Advantage</dt><dd>The mask supplies oxygen during spontaneous breathing and works with an OPA or NPA.</dd>
 <dt>Disadvantage</dt><dd>The mask cannot deliver breaths.</dd>
 <dt>Limit</dt><dd><ul class="fact-list">
-<li>By default, you need a charged M9 or D cylinder.</li>
+<li data-rule-off="hardcore-nrb">By default, you need a charged M9 or D cylinder.</li>
 <li>It cannot fit over an i-gel, endotracheal tube, surgical airway or ventilator mask.</li>
-<li>Under <b>ACME: Systems &gt; Hardcore</b>, <b>[HARDCORE] NRB Oxygen</b> allows placement without a cylinder.</li>
+<li data-rule-on="hardcore-nrb">Under <b>ACME: Systems &gt; Hardcore</b>, <b>[HARDCORE] NRB Oxygen</b> allows placement without a cylinder.</li>
 <li>An empty mask delivers no oxygen.</li>
 </ul></dd>
 </dl>
@@ -79,8 +82,8 @@
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Supplies oxygen to a mask, BVM or Ventway.</dd>
 <dt>Disadvantage</dt><dd><ul class="fact-list">
-<li>At the default flow of 15 L/min, a full M9 lasts about 17 minutes and a D lasts about 28.</li>
-<li>Hardcore raises consumption to 25 L/min.</li>
+<li data-rule-off="hardcore-nrb">At the default flow of 15 L/min, a full M9 lasts about 17 minutes and a D lasts about 28.</li>
+<li data-rule-on="hardcore-nrb">Hardcore raises consumption to 25 L/min.</li>
 </ul></dd>
 <dt>Limit</dt><dd>The mask comes off if the cylinder leaves the casualty’s cabin or moves more than 6 m away.</dd>
 <dt>Handoff</dt><dd><ul class="fact-list">
@@ -102,6 +105,9 @@
 <!-- photos: emma-igel emma-ett -->
 <div data-phase="confirmation"></div>
 <p>Measures exhaled CO₂ and breathing rate at the airway.</p>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-emma">Restrictions</dt><dd>Direct attachment requires an i-gel or endotracheal tube.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt>Disadvantage</dt><dd><ul class="fact-list">

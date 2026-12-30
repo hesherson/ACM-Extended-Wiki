@@ -150,19 +150,42 @@ html:has(#item-detail[open]) {overflow:hidden}
 .item-panel .item-alternate h3 {margin:0}
 .page-items .item-panel .item-alternate p {margin-top:.24rem}
 .item-links {font-weight:550}
+/* All labels describe the item directly above them. Shared values stay out
+   of the comparison strip even if the reader changes variants. */
+.page-items .item-panel .item-differences {
+  display:grid;align-self:stretch;align-content:start;gap:.5rem;
+  padding:.58rem .8rem;background:var(--active-bg);
+  border-inline-start:2px solid var(--accent);font:500 1rem/1.28 var(--label-face)
+}
+.item-differences > div {display:flex;flex-wrap:wrap;gap:.16rem .7rem;justify-content:space-between}
+.item-differences span {color:var(--link-ink)}
+.item-differences strong {color:var(--heading);font-variant-numeric:tabular-nums}
+.item-panel .weight-difference {font-weight:650;color:var(--link-ink)}
+.page-items .item-panel li.item-distinct {font-weight:650;color:var(--heading)}
+.item-panel .item-distinct::marker {color:var(--accent)}
+.page-items .item-panel p.item-distinct {padding-inline-start:.6rem;border-inline-start:2px solid var(--accent)}
 /* Shared rows keep the purpose, locations and available alternatives aligned. */
 .is-pair .item-view {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem;row-gap:.7rem}
-.is-pair .item-panel {grid-row:1 / span 7;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:inherit}
+.is-pair .item-panel {grid-row:1 / span 9;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:inherit}
 .is-pair .item-panel > * {grid-column:1}
 .is-pair .item-panel > :first-child {grid-row:1}
 .is-pair .item-panel .item-preview {grid-row:2;height:8.5rem}
 .is-pair .item-preview img {max-height:7.7rem}
 .is-pair .item-preview.is-photo img {max-height:8.5rem;object-fit:contain}
 .is-pair .item-panel > :nth-child(3) {grid-row:3}
+.is-pair .item-panel .item-identity {display:flex;flex-direction:column;align-self:stretch}
+.is-pair .item-panel .item-identity .item-picker {margin-top:auto}
+.is-pair .item-panel .item-identity h2 {margin-bottom:.4rem}
 .is-pair .item-panel > :nth-child(4) {grid-row:4}
 .is-pair .item-panel > :nth-child(5) {grid-row:5}
 .is-pair .item-panel > :nth-child(6) {grid-row:6}
 .is-pair .item-panel > :nth-child(7) {grid-row:7}
+.is-pair .item-panel > :nth-child(8) {grid-row:8}
+.is-pair .item-panel > :nth-child(9) {grid-row:9}
+@media screen and (max-width:600px) {
+  .page-items .item-panel .item-differences {padding:.46rem .53rem}
+  .item-differences > div {display:grid}
+}
 .page-items .item-panel select {font:550 1.02rem/1.2 var(--label-face);height:2.65rem;background:var(--page-bg)}
 @media screen and (max-width:819px) {
   .item-tools {top:58px}
@@ -205,7 +228,7 @@ html:has(#item-detail[open]) {overflow:hidden}
   .item-panel .item-preview {grid-column:1;grid-row:1;height:4.6rem}
   .item-preview img {height:100%;max-height:4.6rem}
   .item-panel .item-identity {grid-column:2;align-self:center}
-  .is-pair .item-panel .item-identity {grid-column:1;align-self:start}
+  .is-pair .item-panel .item-identity {grid-column:1}
   .is-pair .item-view {column-gap:.72rem;row-gap:.6rem;padding:0 .62rem 1rem}
   .is-pair .item-panel .item-preview {height:5.6rem}
   .is-pair .item-preview img {width:auto;max-height:5rem}

@@ -1,27 +1,45 @@
 <h1 id="where-each-fluid-goes">IV fluids</h1>
 <section class="sec"><div class="sec-head"><h2 id="topic-blood-products">Blood and plasma</h2></div>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="conversion-rates">Effective blood volume</h3>
+<p>Circulating volume includes all the blood, plasma and saline the casualty retains.</p>
+<p>ACME uses effective blood volume to calculate oxygen uptake and the effects of blood loss.</p>
+<p class="volume-sample"><b>Initial contribution from 500mL</b></p>
+<dl class="procedure-facts">
+<dt>Compatible whole blood</dt><dd><b translate="no">500mL</b> counts immediately (100%).</dd>
+<dt>Plasma</dt><dd><b translate="no">150mL</b> counts immediately (30%).</dd>
+<dt>Saline or PlasmaLyte-A</dt><dd><b translate="no">0mL</b> counts until conversion begins.</dd>
+</dl>
+<p>Below 6L of blood, ACME converts plasma and saline to blood at the same time. Total circulating volume stays the same.</p>
+<p>ACME subtracts fluid overload from effective blood volume.</p>
+</article>
+<!-- STATS conversion -->
+<p id="why-blood-loss-wording-can-lag-behind-a-bag"><span class="game-action" data-no-glossary>Feel Skin</span> tracks blood alone, so the result can stay the same even after plasma or saline improves circulation.</p>
+<p id="conservation-at-the-iv-site">A <a href="drip.html#fluid-loss-at-a-compromised-site">leaking IV</a> loses fluid and medication in the same proportion.</p>
+<ul class="fact-list"><li>At the 6 L limit the game keeps blood first, then plasma, then saline.</li> <li>Fresh blood effectiveness above 0.83 doubles both conversion rates.</li></ul>
+<figure class="reference-chart" data-extra-stats><svg viewBox="0 0 720 320" role="img" aria-labelledby="fluid-graph-title fluid-graph-desc"><title id="fluid-graph-title">How much of a retained liter has become blood</title><desc id="fluid-graph-desc">Plasma converts linearly at 180 milliliters per minute, reaching one liter after about 5.56 minutes. Saline converts at 42 milliliters per minute, reaching one liter after about 23.81 minutes. No losses or blood capacity limit are included.</desc><g fill="none" stroke="#536171"><path d="M65 30V260H680"/><path d="M65 40H680M65 150H680" stroke-dasharray="4 5"/></g><path d="M65 260L199.6 40H670" fill="none" stroke="#55a9fa" stroke-width="4"/><path d="M65 260L641.2 40H670" fill="none" stroke="#e5be73" stroke-width="4"/><g fill="currentColor" font-size="15"><text x="5" y="44">1,000</text><text x="27" y="154">500</text><text x="45" y="264">0</text><text x="65" y="285">0</text><text x="180" y="285">5</text><text x="301" y="285">10</text><text x="422" y="285">15</text><text x="543" y="285">20</text><text x="657" y="285">25</text><text x="280" y="314">Minutes after fluid is present</text><text x="75" y="21">Converted volume (mL)</text><text x="240" y="68" fill="#55a9fa">Plasma</text><text x="360" y="205" fill="#e5be73">Saline</text></g></svg><figcaption>Converting 1 L of plasma or saline to blood leaves total volume unchanged.</figcaption></figure><!-- /STATS -->
 <article class="item-entry"><h3 data-wiki-nav="sub" id="stored-blood">Stored whole blood</h3>
 <div data-equipment="ACME_BloodBag_ON_500"></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Whole blood replaces lost fluid and the red cells that carry oxygen.</dd>
-<dt>Effect</dt><dd>Compatible blood counts toward effective blood volume as soon as it enters circulation, even without <a href="#calcium-during-transfusion">calcium</a>.</dd>
-<dt>Limit</dt><dd><a href="#blood-mismatch">Incompatible blood</a> triggers a reaction, lowers platelets and counts as saline.</dd>
+<dt>Effect</dt><dd>Compatible blood counts in full immediately, even without <a href="#calcium-during-transfusion">calcium</a>.</dd>
+<dt>Limit</dt><dd><a href="#blood-mismatch">Incompatible blood</a> counts as saline and lowers the platelet count.</dd>
 </dl>
 </article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="fresh-blood">Fresh whole blood</h3>
 <div data-equipment="ACME_FreshBloodBag_500"></div>
 <dl class="procedure-facts">
 <dt>Use</dt><dd>Blood collected from a donor with a <a href="blood.html#fresh-collection">fresh blood transfusion kit</a> replaces lost fluid and red cells.</dd>
-<dt>Advantage</dt><dd>During transfusion, a fresh unit can double the rate at which plasma and saline convert to blood.</dd>
-<dt>Limit</dt><dd>Blood from an <a href="blood.html#choose-blood">incompatible donor</a> or a donor who was dead at collection counts as saline, lowers platelets and triggers a reaction.</dd>
+<dt>Effect</dt><dd>Compatible blood counts in full immediately, even without <a href="#calcium-during-transfusion">calcium</a>.</dd>
+<dt>Advantage</dt><dd>While compatible fresh blood is running, plasma and saline convert twice as fast if the blood is less than about 18mins old.</dd>
+<dt>Limit</dt><dd><ul class="fact-list"><li><a href="#blood-mismatch">Incompatible blood</a> counts as saline and lowers the platelet count.</li><li>If the donor was dead when the blood was collected, ACME also counts that blood as saline and lowers the platelet count.</li></ul></dd>
 </dl>
 </article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="plasma">Plasma</h3>
 <div data-equipment="ACE_plasmaIV_500"></div>
 <p>Plasma is the liquid part of blood.</p>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>In ACM, it restores volume and adds platelets to help wounds clot, but it contains no red cells.</dd>
-<dt>Limit</dt><dd>ACM counts <b>30%</b> of the plasma toward effective blood volume right away and converts plasma to blood at <b>180 mL/min</b>.</dd>
+<dt>Effect</dt><dd>Plasma restores volume and adds platelets without replacing red cells.</dd>
+<dt>Conversion</dt><dd>ACME converts plasma to blood at <b translate="no">180mL/min</b>. Each 100mL converted adds 70mL to effective blood volume.</dd>
 </dl>
 </article>
 <!-- photos: bags -->
@@ -31,20 +49,20 @@
 <div data-equipment="ACE_salineIV_500"></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>A 0.9% sodium chloride solution used to replace fluid, mix medication and flush lines.</dd>
+<dt>Conversion</dt><dd>ACME converts saline to blood at <b translate="no">42mL/min</b>. Only the converted portion counts toward effective blood volume.</dd>
 <dt>Disadvantage</dt><dd>Large volumes can worsen metabolic acidosis.</dd>
-<dt>Limit</dt><dd>Saline adds to circulating volume immediately, but only counts toward effective blood volume as it converts to blood at <b>42 mL/min</b>.</dd>
 </dl>
 </article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="plasmalyte-a">PlasmaLyte-A</h3>
 <div data-equipment="ACME_PlasmaLyteBag_500"></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>A balanced electrolyte solution that replaces lost fluid and reduces metabolic acidosis.</dd>
-<dt>Limit</dt><dd>ACM treats it as saline, so it converts to blood at <b>42 mL/min</b> and supplies no plasma or platelets.</dd>
+<dt>Conversion</dt><dd>PlasmaLyte-A adds to circulating volume as saline and converts to blood at <b translate="no">42mL/min</b>.</dd>
 </dl>
 </article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="topic-medicated-fluids">Medication bags</h2></div>
-<p>ACME counts the fluid in a premixed bag as saline and applies the drug separately.</p>
+<p>ACME counts the fluid in each premixed bag as <a href="#normal-saline">saline</a> and applies the drug separately.</p>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="hypertonic-saline"><a href="medications.html#d-hypertonic-saline-3">Hypertonic saline 3%</a></h3>
 <div data-equipment="ACME_HTSBag"></div>
 <p>After a head injury, the 250mL bag lowers pressure inside the skull and raises sodium.</p>
@@ -72,8 +90,12 @@
 <div id="calcium-first-and-fourth-unit"><ul class="fact-list"><li>The game tracks how much blood the casualty has received without calcium.</li> <li>Each 500 mL on this counter lowers the target heart rate by 10 BPM.</li> <li>Above 2 L, low calcium can also lower blood pressure and increase bleeding.</li></ul></div>
 <p><a href="medications.html#d-calcium-chloride+d-calcium-gluconate">Calcium chloride or gluconate</a> clears up to 300 mL/min from that counter. The blood stays in circulation.</p>
 </article>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="blood-mismatch">Incompatible blood</h3>
-<p>Blood from an <a href="blood.html#choose-blood">incompatible donor</a> or a donor who was dead at collection counts as saline, lowers platelets and triggers a reaction.</p>
+<article class="item-entry"><h3 data-wiki-nav="sub" id="blood-mismatch">Hemolytic reaction</h3>
+<ul class="fact-list">
+<li><a href="blood.html#choose-blood">Incompatible blood</a> triggers a hemolytic reaction and lowers the platelet count.</li>
+<li>ACME treats only the incompatible blood that enters circulation as saline.</li>
+<li>That volume counts toward effective blood volume as it converts to blood at <a href="#normal-saline" translate="no">42mL/min</a>.</li>
+</ul>
 </article>
 <article class="item-entry"><h3 data-wiki-nav="sub" id="fluid-clots">Saline and unsecured clots</h3>
 <p>Below 5.1 L of blood, normal saline or PlasmaLyte-A can partially reopen an <a href="bleeding.html#item-clots-that-reopen">unsecured clot</a>.</p>
@@ -90,14 +112,5 @@
 <h4 id="calcium-burden-clearance">Time to clear the counter</h4>
 <ul class="fact-list"><li>The first gram of calcium chloride equivalent adds 2.5 points.</li> <li>Later grams add 2 each, up to 3 total.</li> <li>Clearance uses up to 0.005 points per second while the counter is positive.</li></ul>
 <div class="scroll" role="region" tabindex="0" aria-label="Uncleared volume, Blood stopped, Blood entering at 100 mL/min"><table class="t"><thead><tr><th scope="col">Uncleared volume</th><th scope="col">Blood stopped</th><th scope="col">Blood entering at 100 mL/min</th></tr></thead><tbody><tr><td>500 mL</td><td>1 min 40 s</td><td>2 min 30 s</td></tr><tr><td>2 L</td><td>6 min 40 s</td><td>10 min</td></tr></tbody></table></div></div></details>
-<article class="item-entry"><h3 data-wiki-nav="sub" id="conversion-rates">Effective blood volume</h3>
-<p>Circulating volume includes all retained fluid. Effective blood volume counts all blood and 30% of plasma, minus overload.</p>
-<p>When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.</p>
-</article>
-<!-- STATS conversion -->
-<p id="why-blood-loss-wording-can-lag-behind-a-bag"><span class="game-action" data-no-glossary>Feel Skin</span> tracks blood alone, so the result can stay the same even after plasma or saline improves circulation.</p>
-<p id="conservation-at-the-iv-site">A <a href="drip.html#fluid-loss-at-a-compromised-site">leaking IV</a> loses fluid and medication in the same proportion.</p>
-<ul class="fact-list"><li>At the 6 L limit the game keeps blood first, then plasma, then saline.</li> <li>Fresh blood effectiveness above 0.83 doubles both conversion rates.</li></ul>
-<figure class="reference-chart" data-extra-stats><svg viewBox="0 0 720 320" role="img" aria-labelledby="fluid-graph-title fluid-graph-desc"><title id="fluid-graph-title">How much of a retained liter has become blood</title><desc id="fluid-graph-desc">Plasma converts linearly at 180 milliliters per minute, reaching one liter after about 5.56 minutes. Saline converts at 42 milliliters per minute, reaching one liter after about 23.81 minutes. No losses or blood capacity limit are included.</desc><g fill="none" stroke="#536171"><path d="M65 30V260H680"/><path d="M65 40H680M65 150H680" stroke-dasharray="4 5"/></g><path d="M65 260L199.6 40H670" fill="none" stroke="#55a9fa" stroke-width="4"/><path d="M65 260L641.2 40H670" fill="none" stroke="#e5be73" stroke-width="4"/><g fill="currentColor" font-size="15"><text x="5" y="44">1,000</text><text x="27" y="154">500</text><text x="45" y="264">0</text><text x="65" y="285">0</text><text x="180" y="285">5</text><text x="301" y="285">10</text><text x="422" y="285">15</text><text x="543" y="285">20</text><text x="657" y="285">25</text><text x="280" y="314">Minutes after fluid is present</text><text x="75" y="21">Converted volume (mL)</text><text x="240" y="68" fill="#55a9fa">Plasma</text><text x="360" y="205" fill="#e5be73">Saline</text></g></svg><figcaption>Converting 1 L of plasma or saline to blood leaves total volume unchanged.</figcaption></figure><!-- /STATS -->
 </section>
-<details class="dd"><summary><span class="dd-mark"></span><span class="dd-name">Game files · v1.5.0.1 (B456)</span></summary><div class="dd-body"><ul><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_getBloodVolumeChange.sqf">Fluid delivery and conversion</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_medicationLineFraction.sqf">Site admission fractions</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_skinSigns.sqf">Skin findings and blood volume</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initMedicationRegistry.sqf">Premixed bag identities</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_handleUnitVitals.sqf">Native HR adjustment</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf">Admitted blood, clearance and warmer flow</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_handleMed_CalciumChlorideLocal.sqf">Native calcium credit</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initResuscitationConfig.sqf">Deficit defaults</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_circHandle.sqf">Circulation and excess model</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf">Toxicity defaults</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initInfusionConfig.sqf">Salt equivalence and flushing</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_applyCalciumCredit.sqf">Calcium dose credit</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_medicationDriveAdd.sqf">Manual push rate</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_updateTransfusionControls.sqf#L946">Bag actions by line type</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_generateFreshBloodEntry.sqf#L26">Fresh blood donor check</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_clotPopTick.sqf#L8">Saline and PlasmaLyte-A clot checks</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_yFlushTick.sqf#L57">Y tubing flush volume</a></li></ul></div></details>
+<details class="dd"><summary><span class="dd-mark"></span><span class="dd-name">Game files · v1.5.0.1 (B456)</span></summary><div class="dd-body"><ul><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf#L716">Fluid delivery and conversion</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_medicationLineFraction.sqf">Site admission fractions</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_skinSigns.sqf">Skin findings and blood volume</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initMedicationRegistry.sqf">Premixed bag identities</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_handleUnitVitals.sqf">Native HR adjustment</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf#L509">Admitted blood, clearance and warmer flow</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_handleMed_CalciumChlorideLocal.sqf">Native calcium credit</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initResuscitationConfig.sqf">Deficit defaults</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_circHandle.sqf">Circulation and excess model</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf">Toxicity defaults</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initInfusionConfig.sqf">Salt equivalence and flushing</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_applyCalciumCredit.sqf">Calcium dose credit</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_medicationDriveAdd.sqf">Manual push rate</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_updateTransfusionControls.sqf#L946">Bag actions by line type</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_generateFreshBloodEntry.sqf#L26">Fresh blood donor check</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_clotPopTick.sqf#L8">Saline and PlasmaLyte-A clot checks</a></li><li><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_yFlushTick.sqf#L57">Y tubing flush volume</a></li></ul></div></details>

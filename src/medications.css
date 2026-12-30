@@ -3,6 +3,30 @@
   .med-rail .med-index {scrollbar-gutter:stable;overflow-anchor:none;scroll-padding-block:.3rem}
   .med-rail .med-search {min-width:0}
   .med-rail .med-search input {text-overflow:ellipsis}
+  /* Wrap long translated indications without shrinking the menu or its touch target. */
+  .med-filter {
+    min-width:0;position:relative;display:flex;align-items:center;
+    min-height:2.78rem;padding:.46rem .62rem .46rem 2rem;box-sizing:border-box;
+    border:1px solid var(--control-edge);color:var(--heading);background:var(--panel-bg);
+    font:550 1rem/1.28 var(--label-face);overflow-wrap:break-word
+  }
+  .med-filter select {
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;
+    font:inherit;cursor:pointer;color:var(--heading);background:var(--panel-bg)
+  }
+  .med-filter::after {
+    content:"";position:absolute;left:.66rem;pointer-events:none;
+    width:.94rem;height:.94rem;clip-path:polygon(11% 27%,89% 27%,50% 74%);
+    background:var(--accent);transform:rotate(-90deg)
+  }
+  .med-filter:has(select:open)::after {transform:none}
+  .med-filter:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+  .med-filter:has(option:checked:not([value=""])),.med-filter:hover {background:var(--active-bg);color:var(--link-ink)}
+  .main:not(.comparing) .drug .med-use.med-match {
+    background:var(--active-bg);box-shadow:0 0 0 .12em var(--active-bg);
+    color:var(--heading);box-decoration-break:clone
+  }
+  .main:not(.comparing) .med-caption:has(.med-match)+.med-routes {border-color:var(--accent)}
   .shell>.secbar .med-index>a:not([hidden]),.main .med-index>a {
     display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.58rem;align-items:center;
     min-height:2.78rem;padding:.38rem .45rem;line-height:1.3;text-indent:0
@@ -17,6 +41,10 @@
   .shell:has(.page-medications)>.secbar:not(.med-rail) {display:none}
 }
 
+@media screen and (prefers-reduced-motion:no-preference) {
+  .med-filter::after {transition:transform .16s ease}
+  .med-filter {transition:background-color .16s ease,color .16s ease}
+}
 /* List shared indications separately. Keep the conjunction in the table name
    for readers that announce the heading as a single string. */
 .med-caption:has(.med-or) .med-use {display:list-item;margin-inline-start:.82em}

@@ -15,7 +15,10 @@
 <div><dt>AB-</dt><dd>AB-, A-, B-, O-</dd></div>
 </dl></div>
 </div>
-<p><a href="fluids.html#blood-mismatch">Incompatible blood</a> triggers a reaction, lowers platelets and counts as saline.</p>
+<ul class="fact-list">
+<li><a href="fluids.html#blood-mismatch">Incompatible blood</a> triggers a hemolytic reaction and lowers the platelet count.</li>
+<li>ACME treats only the incompatible blood that enters circulation as saline.</li>
+</ul>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/main/script_macros.hpp#L389">Blood groups</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_isBloodTypeCompatible.sqf#L32">Compatibility check</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_getBloodVolumeChange.sqf#L509">Blood volume and platelets</a></p>
 <h3 id="blood-stock">Find a stored unit</h3>
 <div data-equipment="ACME_BloodCooler_CSWB1U ACME_BloodCooler_CSWB2U ACME_BloodCooler_CSWB4U" data-actions="Open Blood Cooler|Take Blood Unit"></div>
@@ -35,6 +38,9 @@
 <div data-phase="confirmation"></div>
 <ul class="fact-list"><li>The kit draws blood and platelets from the donor. Check the <a href="fluids.html#fresh-blood">filled bag</a> for the donor’s blood type before handing it off.</li>
 <li>Once the transfusion starts, the bag shows the casualty’s name, type and remaining volume. Reconnect it only to that casualty.</li></ul>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-blood-collection">Restrictions</dt><dd>Blood collection requires a free IV site.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <ul class="fact-list"><li>If the kit fills slowly, check the donor’s IV site for leaks.</li>
 <li><a href="drip.html#fluid-loss-at-a-compromised-site">Check a leaking site</a></li>

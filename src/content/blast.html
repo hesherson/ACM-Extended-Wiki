@@ -50,8 +50,8 @@
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">06</span><img alt="" class="clinical-icon" height="48" src="img/trauma/stethoscope.png" width="48"/><h2 id="ards-and-evacuation">Recognize ARDS</h2></div>
 <ul class="fact-list"><li>Acute respiratory distress syndrome (ARDS) starts when severity stays at or above the threshold for the full interval.</li> <li>Dropping below it resets the timer.</li></ul>
 <div class="scroll" role="region" aria-label="ARDS onset" tabindex="0"><table class="t"><thead><tr><th scope="col">Mode</th><th scope="col">Severity</th><th scope="col">Continuous time</th></tr></thead><tbody>
-<tr><th scope="row">Default</th><td>0.85</td><td>60 seconds</td></tr>
-<tr><th scope="row">[HARDCORE] Blast Lung / ARDS</th><td>0.70</td><td>40 seconds</td></tr>
+<tr data-rule-off="hardcore-blast-lung"><th scope="row">Default</th><td>0.85</td><td>60 seconds</td></tr>
+<tr data-rule-on="hardcore-blast-lung"><th scope="row">[HARDCORE] Blast Lung / ARDS</th><td>0.70</td><td>40 seconds</td></tr>
 </tbody></table></div>
 <p>With ARDS, recovery slows to 35% and deterioration speeds up to 1.5×. Ordinary support cannot lower severity below 0.35.</p>
 <p>During evacuation, monitor <a href="ventilator.html#controls-and-measurements">delivered breaths and pressure</a> along with <a href="oxygen.html">oxygen delivery</a>.</p>

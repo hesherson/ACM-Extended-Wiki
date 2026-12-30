@@ -11,6 +11,42 @@ _terms = json.loads(Path(__file__).with_name('abbreviations.json').read_text(enc
 ROUTE_TERMS = {key: _terms[key].capitalize() for key in ('IV', 'IO', 'IM')}
 
 
+# Tag each actual indication, not the drug class. This lets the same vial
+# appear under several uses without implying that every dose applies.
+INDICATIONS = {
+    "AFib with RVR, atrial tachycardia or SVT": "Arrhythmias",
+    "Cardiac arrest": "Cardiac arrest",
+    "External or internal bleeding": "Bleeding",
+    "IV leak of calcium, amiodarone, magnesium, esmolol, hypertonic saline or mannitol": "IV leaks",
+    "IV leak of epinephrine or norepinephrine": "IV leaks",
+    "Induction at 83kg": "Sedation",
+    "Induction with ketamine alone": "Sedation",
+    "Low blood pressure": "Low blood pressure",
+    "Low blood pressure after dilution to 10mcg/mL": "Low blood pressure",
+    "Low calcium during transfusion": "Low calcium",
+    "Low heart rate": "Arrhythmias",
+    "Low heart rate or slow breathing": "Arrhythmias",
+    "Nausea from medication": "Nausea",
+    "Needle pain": "Pain relief",
+    "Ongoing sedation": "Sedation",
+    "Opioid reversal": "Opioid reversal",
+    "Pain relief": "Pain relief",
+    "Pain while awake": "Pain relief",
+    "Paralysis for intubation or procedures": "Paralysis",
+    "Raised ICP after a head injury": "Raised intracranial pressure",
+    "Regular SVT with a pulse": "Arrhythmias",
+    "Reversal of rocuronium paralysis": "Paralysis reversal",
+    "Sarin exposure": "Sarin exposure",
+    "Sedation": "Sedation",
+    "Seizures from head injury, sarin or lidocaine toxicity": "Seizures|Sarin exposure",
+    "Torsades de pointes": "Arrhythmias",
+    "Unconscious with stable vital signs": "Unconsciousness",
+    "VF or pulseless VT": "Cardiac arrest|Arrhythmias",
+    "VT with a pulse, VF or pulseless VT": "Cardiac arrest|Arrhythmias",
+    "Wound infection": "Wound infection"
+}
+
+
 # Apply to rendered reference text only, never chart geometry or menu labels.
 QUANTITY = re.compile(r'(?<![\w.])(\d+(?:\.\d+)?)\s+(min|s|h|ms|mL|mcg|mg|kg|g|mmHg|mEq|mmol|L)\b')
 
@@ -57,7 +93,7 @@ def render_card(key):
     for index, (uses, routes) in enumerate(regimens):
         label = f'{key}-use-{index}'
         title = ' <span class="med-or">or</span> '.join(
-            f'<span class="med-use">{escape(use)}</span>' for use in uses)
+            f'<span class="med-use" data-effects="{escape(INDICATIONS[use])}">{escape(use)}</span>' for use in uses)
         out.append(f'<div class="med-indication">'
                    f'<div class="med-caption" role="heading" aria-level="3" id="{label}">{title}</div>'
                    f'<div role="table" aria-labelledby="{label}" class="med-routes">'

@@ -417,7 +417,14 @@
     clear.type = 'button';
     const resultBar = create('div', 'result-bar');
     resultBar.append(status, clear);
-    fields.append(input, resultBar);
+    const selector = create('label','med-filter');
+    const indication = create('select');
+    indication.setAttribute('aria-label','Filter by indication');
+    const selectedUse = create('span');
+    selectedUse.setAttribute('aria-hidden','true');
+    selectedUse.translate = false;
+    selector.append(indication,selectedUse);
+    fields.append(input,selector,resultBar);
     list.replaceChildren(list.querySelector('.outline-head'), list.querySelector('.med-views'), fields, index);
     rail.classList.add('med-rail');
     const indications = card => [...card.querySelectorAll('.med-use')].map(use => use.textContent);
@@ -437,10 +444,24 @@
       stock.before(supply);
       supply.append(create('span','supply-label','Supplied as'), stock);
       const names = WikiMatch.normalize([name.textContent, data.aliases].join(' ')).split(' ');
+      const uses = [...card.querySelectorAll('.med-use')].map(node =>
+        ({node, effects:node.dataset.effects.split('|')}));
+      const filters = new Set(uses.flatMap(use => use.effects));
       const descriptions = WikiMatch.normalize([data.class, data.category,
-        ...indications(card)].join(' ')).split(' ');
-      return {link, card, name, data, names, descriptions};
+        ...indications(card), ...filters].join(' ')).split(' ');
+      return {link, card, name, data, names, descriptions, uses, filters};
     });
+    // English keys stay stable across language changes. Sort only the labels.
+    const filterKeys = [...new Set(entries.flatMap(entry => [...entry.filters]))];
+    indication.append(new Option('All indications',''), ...filterKeys.map(key => new Option(key,key)));
+    function sortIndications() {
+      const chosen = indication.value;
+      const order = new Intl.Collator(document.documentElement.lang, {sensitivity:'base'});
+      const labels = [...indication.options].slice(1);
+      indication.append(...labels.sort((a,b) => order.compare(a.label, b.label)));
+      indication.value = chosen;
+    }
+    sortIndications();
     const sections = [...main.querySelectorAll(':scope > .sec')];
     sections[0].classList.add('med-source-index');
     sections[1].classList.add('med-sheet');
@@ -477,9 +498,19 @@
       const name = WikiMatch.expand(query);
       return name && matches.find(entry => WikiMatch.normalize(entry.name.textContent) === name);
     }
+    function exactIndication(query) {
+      const term = query.trim().toLowerCase();
+      if (term === 'pain' || term === 'pain management') return 'Pain relief';
+      if (term === 'blood pressure') return 'Low blood pressure';
+      if (term === 'intracranial pressure') return 'Raised intracranial pressure';
+      return term && filterKeys.find(key =>
+        key.toLowerCase() === term || WikiLanguage.text(key).toLowerCase() === term);
+    }
     function matchingDrugs(query) {
       const typed = query.trim().toLowerCase();
       if (!typed) return entries;
+      const effect = exactIndication(typed);
+      if (effect) return entries.filter(entry => entry.filters.has(effect));
       const words = WikiMatch.expand(typed).split(' ').filter(Boolean);
       // A named medicine can occur in another drug's description. For example,
       // phentolamine mentions epinephrine but should not appear as an adrenaline vial.
@@ -500,10 +531,17 @@
       return WikiLanguage.text(count ? count + (count === 1 ? ' medication' : ' medications') : 'No matches');
     }
     function filter(update = true) {
-      const matches = matchingDrugs(input.value);
-      for (const entry of entries) entry.link.hidden = !matches.includes(entry);
+      const effect = indication.value || exactIndication(input.value);
+      const matches = matchingDrugs(input.value).filter(entry => !effect || entry.filters.has(effect));
+      selectedUse.textContent = WikiLanguage.text(indication.value || 'All indications');
+      for (const entry of entries) {
+        entry.link.hidden = !matches.includes(entry);
+        // Highlight the applicable heading, leaving other uses and cautions readable.
+        for (const use of entry.uses) use.node.classList.toggle('med-match',
+          !!effect && !entry.link.hidden && use.effects.includes(effect));
+      }
       status.textContent = countText(matches.length);
-      clear.hidden = !input.value;
+      clear.hidden = !input.value && !indication.value;
       index.scrollTop = 0;
       if (!update || !wide.matches) return;
       const current = entries.find(entry => entry.link.matches('.on'));
@@ -518,7 +556,7 @@
       }
       window.scrollTo({top:0,behavior:'instant'});
     }
-    function reset(update = true) { input.value = ''; filter(update); }
+    function reset(update = true) { input.value = indication.value = ''; filter(update); }
     // A comparison reuses the actual cards and chart controls. The order in
     // the fragment is the visual order, independent of alphabetical order.
     const byId = new Map(entries.map(entry => [entry.card.id, entry]));
@@ -785,11 +823,13 @@
       });
     }
     input.addEventListener('input', () => filter());
+    indication.addEventListener('change', () => filter());
     listen(window, 'wiki-language-change', () => {
+      sortIndications();
       for (const entry of entries) {
-        const {data,card} = entry;
+        const {data,card,filters} = entry;
         entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
-          ...indications(card)].join(' ').toLowerCase();
+          ...indications(card), ...Array.from(filters,key => WikiLanguage.text(key))].join(' ').toLowerCase();
       }
       filter(false);
       if (trigger) updateChoices();

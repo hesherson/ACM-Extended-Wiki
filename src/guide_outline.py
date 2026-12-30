@@ -59,7 +59,7 @@ class GuideOutline(HTMLParser):
                         'data-hardcore-setting' in p or 'data-capno-pattern-note' in p and tag == 'h5'
                         for _,_,p,_ in self.stack):
                     info = (key,pos,tag in ('h5','h6'))
-            elif 'skill-phase' in classes:
+            elif classes & {'skill-phase', 'skill-restriction'}:
                 info = (key,pos,True)
             elif tag == 'summary' and self.stack:
                 parent = self.stack[-1][2]

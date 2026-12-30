@@ -415,6 +415,42 @@
     }
   });
 
+  // Use both selected variants, even when two sizes belong to one item.
+  // Never present a missing capability or weight as a known zero.
+  function comparePair() {
+    const pair = [first,right].map(side => {
+      const {features,mass,note,places} = side.variant.selectedOptions[0].dataset;
+      return {section:side.section, fields:JSON.parse(features || '{}'), mass:Number(mass),
+        note, places:places.split('|')};
+    });
+    const fields = Object.keys(pair[0].fields).filter(key =>
+      Object.hasOwn(pair[1].fields,key) && pair[0].fields[key] !== pair[1].fields[key]);
+    const shared = pair[0].places.some(value => pair[1].places.includes(value));
+    pair.forEach(({section,fields:values,mass,note,places},index) => {
+      const other = pair[1-index];
+      const summary = section.querySelector('.item-differences');
+      summary.hidden = !fields.length;
+      summary.replaceChildren(...fields.map(key => {
+        const row = document.createElement('div');
+        const name = document.createElement('span'), value = document.createElement('strong');
+        name.textContent = key;
+        value.textContent = values[key];
+        row.append(name,value);
+        return row;
+      }));
+      const rating = section.querySelector('.weight-difference');
+      const comparable = Number.isFinite(mass) && Number.isFinite(other.mass) && mass !== other.mass;
+      rating.hidden = !comparable;
+      rating.textContent = comparable ? (mass < other.mass ? 'Lighter' : 'Heavier') : '';
+      const variantNote = section.querySelector('p[id$="note"]');
+      variantNote.classList.toggle('item-distinct', !!note && note !== other.note && !fields.length);
+      // When some locations overlap, mark just the additional sources.
+      section.querySelectorAll('ul li').forEach((li,i) => {
+        li.classList.toggle('item-distinct',shared && !other.places.includes(places[i]));
+      });
+    });
+  }
+
   function setPair() {
     for (const side of [first,right]) {
       for (const option of side.variant.options) option.label = sizeLabel(option.text);
@@ -423,6 +459,7 @@
       const other = side === first ? right : first;
       alternate.hidden = !side.entry.alternative || side.entry.alternative === other.entry.id;
     }
+    comparePair();
   }
   function partner(entry) {
     return visible.find(i => i !== entry && i.group.section.open && i.disclosure.open) ||

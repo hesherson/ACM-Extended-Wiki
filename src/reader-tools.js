@@ -159,7 +159,7 @@ function readerTools({side,library,pages,fileOf}) {
     const file = [...main.classList].find(c=>c.startsWith('page-')).slice(5)+'.html';
     const entry = {
       top:h.getBoundingClientRect().top, width:innerWidth, language:WikiLanguage.current,
-      open:[...section.querySelectorAll('details')].map(el=>el.open)
+      open:[...section.querySelectorAll('details:not(.profile-rules)')].map(el=>el.open)
     };
     positions.set(memoryKey(h.id,file),entry);
     write('sessionStorage',positionKey,Object.fromEntries(positions));
@@ -171,7 +171,7 @@ function readerTools({side,library,pages,fileOf}) {
   }
   function restore(section,h,entry) {
     if (!entry || !section) return false;
-    section.querySelectorAll('details').forEach((el,i) => {
+    section.querySelectorAll('details:not(.profile-rules)').forEach((el,i) => {
       if (typeof entry.open?.[i] === 'boolean') el.open = entry.open[i];
     });
     scrollTo({top:scrollY+h.getBoundingClientRect().top-entry.top,behavior:'instant'});

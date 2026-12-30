@@ -1,9 +1,10 @@
 """Render the B456 inventory, detail viewer and shared search records."""
 from html import escape
+import json
 from pathlib import Path
 import re
 
-from gear import GROUPS, weight
+from gear import GROUPS, MASSES, weight
 
 SRC = Path(__file__).parent
 
@@ -28,6 +29,50 @@ FAN_ITEMS = {
     "Syringes": ("1 mL Drawn Syringe", "3 mL Drawn Syringe", "5 mL Drawn Syringe", "10 mL Drawn Syringe"),
     "Transport": ("Drag Straps", "SKED Rescue Stretcher", "NAR Talon® II 90C Bag", "Body Bag"),
 }
+
+
+# Only compare an attribute when both selected items have a documented value.
+# An absent attribute says nothing about the item's capabilities.
+COMPARISON_FIELDS = {
+    "Self treatment": {"Pressure Bandage": "Yes", "Emergency Trauma Dressing (ETD)": "No"},
+    "Secures a splint": {"Elastic Wrap": "Yes", "Surgical Kit": "No"},
+    "Needs a covering dressing": {"Combat Gauze": "Yes", "XStat 30": "No", "NAR AAJT-S": "No"},
+    "Stays in during vomiting": {"OPA": "No", "NPA": "Yes", "i-gel": "Yes"},
+    "Inflatable cuff": {"i-gel": "No", "Endotracheal Tube": "Yes", "Cric Kit": "Yes", "NPA": "No", "OPA": "No"},
+    "Continuous suction": {"Emergency Disposable Suction Bag": "No", "ACCUVAC": "Yes"},
+    "Automatic breaths": {"Bag-Valve-Mask": "No", "Pocket BVM": "No", "Ventway Sparrow Robust": "Yes"},
+    "Pacing": {"Automated External Defibrillator": "No", "Tempus LS Defibrillator": "Yes"},
+    "Base flow": {"14g IV": "375mL/min", "16g IV": "250mL/min", "18g IV": "137.5mL/min", "20g IV": "87.5mL/min", "EZ-IO": "137.5mL/min", "FAST1 IO": "162.5mL/min"},
+    "Extension tubing": {"Saline Lock": "No", "IV Extension Set": "Yes"},
+    "Saline reserve": {"IV Line (Administration Set) (QTTS)": "No", "Y-Type Blood Tubing Set (QTTS)": "Yes"},
+    "Fits a Talon II": {"IV Stand (Empty)": "No", "NAR adjustable IV pole": "Yes"},
+    "Custom medication mixtures": {"Normal Saline": "Yes", "PlasmaLyte-A": "No"},
+    "Immediate effective volume": {"Plasma": "30%", "Normal Saline": "0%", "PlasmaLyte-A": "0%", "Stored Whole Blood": "100% if accepted", "Fresh Whole Blood": "100% if accepted"},
+    "Can speed up fluid conversion": {"Stored Whole Blood": "No", "Fresh Whole Blood": "Yes"},
+    "Blood capacity": {"Golden Hour CSWB-1U": "500mL", "Golden Minute CSWB-2U": "1000mL", "Golden Hour CSWB-4U": "2000mL"},
+    "Uses drinking water": {"Eye Washer": "No", "Canteen": "Yes", "Water Bottle": "Yes"},
+    "IV access supplies": {"Basic Medical Supply Crate": "No", "Advanced Medical Supply Crate": "Yes"},
+    "Wheeled carrier after setup": {"SKED Rescue Stretcher": "No", "SKED (laid out)": "No", "Talon II (deployed)": "Yes", "Talon II (folded)": "Yes"},
+}
+
+
+def comparison_data(title, variant):
+    fields = {key: values[title] for key, values in COMPARISON_FIELDS.items() if title in values}
+    if title == "IV Start Kit":
+        gauge = re.search(r"\((\d+)G\)", variant["name"])[1]
+        fields["Base flow"] = COMPARISON_FIELDS["Base flow"][f"{gauge}g IV"]
+    if title == "Oxygen Tank":
+        fields["Oxygen capacity"] = {"ACME_OxygenTank_255": "255L", "ACME_OxygenTank_425": "425L"}[variant["key"]]
+    if title == "Pocket BVM":
+        fields["Opens on first use"] = "Yes" if "(Stored)" in variant["name"] else "No"
+    if title == "Bag-Valve-Mask":
+        fields["Opens on first use"] = "No"
+    attrs = ""
+    if fields:
+        attrs += f' data-features="{escape(json.dumps(fields, separators=(",", ":")))}"'
+    if variant["key"] in MASSES:
+        attrs += f' data-mass="{MASSES[variant["key"]]:g}"'
+    return attrs
 
 
 def item_fan(group, items):
@@ -104,7 +149,7 @@ def item_row(item, sources, keys, titles, priority):
         options.append(
             f'<option value="{escape(key)}" data-weight="{weight(key)}" data-src="{escape(image)}" '
             f'data-places="{escape("|".join(locations))}" data-stock="{escape(stock)}" '
-            f'data-note="{escape(variant.get("note", ""))}">{escape(name)}</option>'
+            f'data-note="{escape(variant.get("note", ""))}"{comparison_data(title, variant)}>{escape(name)}</option>'
         )
     first = item["variants"][0]
     visual = " is-photo" if not first["image"].startswith("img/items/") else ""
@@ -174,7 +219,9 @@ def detail_panel(second=False):
 <div class="item-identity"><h2 id="{prefix}title"></h2>
 <span id="{prefix}name"></span>
 <label class="item-picker"><select id="{prefix}variant" aria-label="{'Second item' if second else 'Item'} variant"></select></label></div>
-<div><div class="gear-weight" id="{prefix}weight" hidden><bdi translate="no" dir="ltr"></bdi></div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
+<div class="item-differences" id="{prefix}differences" hidden></div>
+<div class="gear-weight" id="{prefix}weight" hidden><bdi translate="no" dir="ltr"></bdi><span class="weight-difference" hidden></span></div>
+<div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
 <div class="item-links"><a id="{prefix}guide"></a><button type="button" id="{prefix}stock">View contents</button></div>
 <div><h3>Where to find it</h3><ul id="{prefix}places"></ul></div>
 <div id="{prefix}alternative" class="item-alternate"><h3>Alternative</h3><button type="button"></button><p></p></div>
@@ -186,6 +233,9 @@ def build_catalog():
     sources = {place for group in groups.values() for item in group
                for variant in item["variants"] for place in variant["where"]}
     titles = {item["title"] for group in groups.values() for item in group}
+    for field, values in COMPARISON_FIELDS.items():
+        if unknown := values.keys() - titles:
+            raise ValueError(f"Unknown items in {field}: {sorted(unknown)}")
     keys = set()
     records = [dict(p="Items", f="items.html", a="", h="Items",
                     t="Pictures, uses and locations of equipment and supplies.",

@@ -6,6 +6,7 @@
 </section>
 <section class="sec" data-hardcore-settings>
 <div class="sec-head"><span class="sec-num">02</span><h2 id="hardcore-settings">Hardcore settings</h2></div>
+<button class="profile-launch" type="button" data-open-profile>Server profile</button>
 <p><b>ACME: Systems &gt; Hardcore</b> has 21 settings, all off by default.</p>
 <ul><li>The server controls 20 settings. Only <b>Clinical Descriptors</b> changes the wording for you alone.</li>
 <li>Changing difficulty preserves existing injuries and treatments. Other features have separate <a href="#system-switches">system switches</a>.</li></ul>
@@ -305,5 +306,22 @@
 <div id="native-chest-injuries"><ul class="fact-list"><li>The former <b>Hardcore Chest Injuries</b> switch is gone.</li> <li>Check <b>ACME: Airway &amp; Breathing &gt; Pneumothorax</b> and <a href="#native-hemothorax">[HARDCORE] Hemothorax Bleeding</a>.</li></ul></div>
 <p id="native-internal-bleeding"><b>Internal bleeding</b> still requires assessment even without a separate Hardcore setting.</p>
 <ul class="fact-list"><li>Keep server, headless clients, players and equipment addons on the same build.</li> <li>A player sees a version mismatch warning when joining.</li> <li>The host and admins who are logged in get a chat alert when ACME is missing or the version or build differs.</li></ul>
+</section>
+<section class="sec"><div class="sec-head"><h2 id="build-changes">Build changes</h2></div>
+<div class="build-range" translate="no">v1.5.0 (B455) &gt; v1.5.0.1 (B456)</div>
+<dl class="procedure-facts">
+<dt><a href="#cpr-fatigue">CPR fatigue</a></dt><dd><ul class="fact-list">
+<li>Compressions now cost 25% stamina per minute by default.</li>
+<li>At 65% effectiveness, ACME prompts you to switch medics.</li>
+<li>Fatigue lowers EtCO₂ and the chance of restoring circulation.</li>
+</ul></dd>
+<dt><a href="#medication-options">CPR settings</a></dt><dd><ul class="fact-list">
+<li>Servers can now adjust stamina use, endurance, recovery and CPR quality or disable role limits.</li>
+<li>The new 50% minimum for monitored CPR quality cannot exceed the medic’s maximum.</li>
+</ul></dd>
+<dt><a href="menu.html#narc-box">Drawn syringes</a></dt><dd>Saving a new syringe now keeps the correct syringe selected.</dd>
+<dt><a href="iv-sets.html#y-set">Y tubing</a></dt><dd>After a bag change, another medic can now add a bag without the line staying busy.</dd>
+<dt><a href="airway.html#i-gel">EFAK</a></dt><dd>Treatments such as inserting an i-gel now recognize items inside the kit.</dd>
+</dl>
 </section>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_preInit.sqf">Addon Options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Interface and storage</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_applyHardcore.sqf">Hardcore rules</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/blood-loss-arrest.md">Arrest settings and preset</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/XEH_preInit.sqf">Damage options</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/XEH_preInit.sqf">Circulation</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/XEH_preInit.sqf">Chest procedures</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_sked_ace/XEH_preInit.sqf">Litters</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acme_gloves/functions/fn_examGlovesPreInit.sqf">Gloves</a></p>

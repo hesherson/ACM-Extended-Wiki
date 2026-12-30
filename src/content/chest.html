@@ -12,6 +12,7 @@
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Covers a hole in the chest wall to stop air entering through the wound.</dd>
 <dt>Disadvantage</dt><dd>Pressure can still rise inside the chest after sealing the wound.</dd>
+<dt class="skill-restriction" id="restrictions-chest-seal">Restrictions</dt><dd>Placing a seal away from a revealed wound wastes the seal.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
@@ -71,6 +72,9 @@
 </ol>
 <div data-phase="confirmation"></div>
 <p>Compare chest rise and breath sounds on the left and right, then recheck delivered breaths and blood pressure.</p>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-venting">Restrictions</dt><dd>Move the pointer off the seal before switching corners.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p>A full lift reopens the outlet and can clear tension. Even if SpO₂ improves, a leak or residual collapse can remain.</p>
 <p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
@@ -94,11 +98,12 @@
 <dt>Advantage</dt><dd>Releases trapped air without an incision.</dd>
 <dt>Disadvantage</dt><dd>Needling an unaffected chest can cause pneumothorax.</dd>
 <dt>Limit</dt><dd>From the third needle onward, an extra air leak worsens until you place a chest tube.</dd>
+<dt class="skill-restriction" id="restrictions-needle">Restrictions</dt><dd><a href="settings.html#opt-needle-training">Requires a medic or doctor by default.</a></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt>Availability</dt><dd><ul class="fact-list">
-<li>Check <b>Allow Needle Decompression</b> and <b>Needle Decompression: Required Training</b>.</li>
+<li>Check <a href="settings.html#opt-needle-enabled">Allow Needle Decompression</a> and <a href="settings.html#opt-needle-training">Needle Decompression: Required Training</a>.</li>
 <li>Find both in <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</li>
 </ul></dd>
 </dl>
@@ -110,7 +115,7 @@
 <article class="item-entry" data-gear="ACME_ThoracostomyKit"><div class="item-line"><h3>Thoracostomy Kit</h3>
 <div class="item-actions" data-no-glossary><b>Perform Thoracostomy</b><b>Adjust Thoracostomy</b></div></div>
 <div data-phase="requirements"></div>
-<ul class="fact-list"><li>A reusable Surgical Kit works only if <b>Allow Surgical Kit use for Thoracostomy</b> is enabled.</li>
+<ul class="fact-list"><li>A reusable Surgical Kit works only if <a href="settings.html#opt-thoracostomy-surgical-kit">Allow Surgical Kit use for Thoracostomy</a> is enabled.</li>
 <li>Existing tracts still allow aftercare.</li></ul>
 <!-- video: finger-thoracostomy 1:11 Finger thoracostomy on both sides of the chest. -->
 <div data-phase="procedure"></div>
@@ -121,11 +126,12 @@
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Opens the chest wall to release trapped air and allow chest tube placement.</dd>
 <dt>Disadvantage</dt><dd>A completed side uses one Thoracostomy Kit.</dd>
+<dt class="skill-restriction" id="restrictions-thoracostomy">Restrictions</dt><dd><a href="settings.html#opt-thoracostomy-training">Requires a medic or doctor by default.</a></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt>Availability</dt><dd><ul class="fact-list">
-<li>Check <b>Allow New Thoracostomies</b> and <b>Thoracostomy: Required Training</b>.</li>
+<li>Check <a href="settings.html#opt-thoracostomy-enabled">Allow New Thoracostomies</a> and <a href="settings.html#opt-thoracostomy-training">Thoracostomy: Required Training</a>.</li>
 <li>Find both in <b>ACME: Airway &amp; Breathing &gt; Chest procedures</b>.</li>
 </ul></dd>
 </dl>
@@ -147,6 +153,8 @@
 <dt>Disadvantage</dt><dd>A suture blocks removal.</dd>
 <dt>Limit</dt><dd><ul class="fact-list"><li>Blood can collect again because drainage does not stop the internal bleed.</li>
 <li>Pressing RMB near the incision removes an unsutured tube.</li></ul></dd>
+<dt class="skill-restriction" id="restrictions-chest-tube">Restrictions</dt><dd><ul class="fact-list"><li><a href="settings.html#opt-chest-tube-training">Requires a doctor by default.</a></li>
+<li><a href="settings.html#opt-chest-tube-enabled">The server can disable chest tube placement.</a></li></ul></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
@@ -155,10 +163,12 @@
 <article class="item-entry"><div class="item-line"><h3 id="fluid-drainage">Fluid drainage</h3>
 <div class="item-actions" data-no-glossary><b>Drain Fluid (ACCUVAC)</b><b>Drain Fluid (Suction Bag)</b></div></div>
 <ul class="fact-list"><li>A finger sweep drains the blood already in the chest.</li> <li>Each tube then drains up to 120 mL/min.</li></ul><ul class="fact-list"><li>With a tube in place, either suction device empties the current collection.</li> <li>The ACCUVAC reports mL in Quick View.</li> <li>The suction bag reports an approximate amount.</li></ul>
+<dl class="procedure-facts"><dt class="skill-restriction" id="restrictions-fluid-drainage">Restrictions</dt><dd><a href="settings.html#opt-thoracostomy-training">Requires a medic or doctor by default.</a></dd></dl>
 </article>
 <article class="item-entry"><div class="item-line"><h3 id="incision-closure">Incision closure</h3>
 <div class="item-actions" data-no-glossary><b>Close Incision (Suture)</b></div></div>
 <ul class="fact-list"><li>Remove any chest tubes, cover all open wounds and wait for the leak to settle.</li> <li>Healing can continue under a vented seal.</li> <li>After a pneumothorax, the game also requires a stable observation period of 60 seconds by default.</li> <li>Closure affects both surgical openings and leaves traumatic wound seals in place.</li></ul>
+<dl class="procedure-facts"><dt class="skill-restriction" id="restrictions-incision-closure">Restrictions</dt><dd><a href="settings.html#opt-thoracostomy-training">Requires a medic or doctor by default.</a></dd></dl>
 </article>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="how-pneumothorax-improves">Pneumothorax reassessment</h2></div>

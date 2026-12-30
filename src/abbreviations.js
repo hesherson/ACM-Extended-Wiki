@@ -216,7 +216,13 @@ const WikiAbbreviations = (() => {
     for (let node; (node=walker.nextNode()); ) {
       const el = node.parentElement;
       const scope = el.closest(scopes) || root;
-      if (!states.has(scope)) states.set(scope,new Map());
+      if (!states.has(scope)) {
+        // A fix immediately under a skill can reuse its already visible terms.
+        // Never let words hidden in a disclosure suppress a later definition.
+        const parent = scope.matches('details.skill-help:not([id])')
+          ? scope.parentElement?.closest(scopes) : null;
+        states.set(scope,new Map(states.get(parent)));
+      }
       const seen = states.get(scope);
       const shown = format(node,seen,dict,vent);
       if (shown!==node.data) set(node,shown);

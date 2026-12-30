@@ -443,7 +443,7 @@
   .shell .guide-rail .sb-list .nav-topic>summary {
     min-height:2.1rem;padding-block:.34rem;padding-inline-end:.22rem
   }
-  .shell>.long-outline .sb-list {--row-pad:clamp(.18rem,calc(1.24dvh - .32rem),.44rem)}
+  .shell>.long-outline .sb-list {--row-pad:clamp(.15rem,calc(1.75dvh - .69rem),.44rem)}
   .shell .long-outline .sb-list a[data-a] {
     font-family:var(--label-face);font-size:.985rem;line-height:1.2
   }
@@ -453,7 +453,7 @@
   .shell .long-outline .sb-list .nav-topic[open] {padding-bottom:.05rem}
 }
 @media screen and (min-width:1200px) and (max-width:1365px) and (max-height:810px) {
-  .shell>.long-outline .sb-list {--row-pad:clamp(.14rem,calc(1.24dvh - .37rem),.29rem)}
+  .shell>.long-outline .sb-list {--row-pad:clamp(.14rem,calc(1.75dvh - .71rem),.29rem)}
   .shell .long-outline .sb-list a[data-a] {font-size:.95rem}
 }
 

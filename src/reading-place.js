@@ -41,7 +41,7 @@ function readingPlace({side,library,pages,fileOf}) {
   const id = el => el.querySelector('.guide-row a')?.id || el.querySelector('[data-a]')?.dataset.a;
   const opened = nodes => nodes.filter(el=>el.open).map(id);
   const outline = () => [...document.querySelectorAll('#sbList details.nav-topic')];
-  const details = () => [...document.querySelectorAll('main .sec details:not([data-extra-stats])')];
+  const details = () => [...document.querySelectorAll('main .sec details:not(.profile-rules,[data-extra-stats])')];
   let active = false, delayed, restoring = false;
   // The absolute offset is exact at the same width. A paragraph landmark
   // keeps the same lines in view when the reader rotates a phone or resizes.
@@ -89,7 +89,7 @@ function readingPlace({side,library,pages,fileOf}) {
     }
     return state;
   }
-  const panels = main => [...main.querySelectorAll('.sec details:not(.nerd-stats,[data-extra-stats])')];
+  const panels = main => [...main.querySelectorAll('.sec details:not(.profile-rules,.nerd-stats,[data-extra-stats])')];
   function restorePanels(main, open) {
     if (!Array.isArray(open)) return;
     const list = panels(main);

@@ -16,9 +16,11 @@
 <figure class="game-shot transfusion-shot" data-build="B451">
 <a href="img/game/y-set.webp" class="shot-view" aria-label="Enlarge screenshot. Transfusion menu showing blood and saline on a Y set and the left arm selected."><img src="img/game/y-set.webp" width="1920" height="1080" alt="Transfusion menu showing blood and saline on a Y set and the left arm selected." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>The expanded blood bag shows the saline reserve below it and the Y line status at bottom left.</figcaption></figure>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-y-set">Restrictions</dt><dd>During cardiac arrest, pausing chest compressions also pauses priming and flushing the Y set.</dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<ul class="fact-list"><li>During cardiac arrest, pausing chest compressions also pauses priming and flushing the Y set.</li>
-<li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
+<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
 <li><a href="troubleshooting.html#iv-volume-flat">Bag drains but blood volume stays flat</a></li></ul>
 </details>
 <dl class="procedure-facts">
@@ -58,16 +60,22 @@
 <a href="img/game/field-hospital-550-cord.png" class="shot-view" aria-label="Enlarge screenshot"><img src="img/game/field-hospital-550-cord.png" width="1920" height="1080" alt="Three IV lines connect a patient in the field hospital tent to bags on 550 cord." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>Saline, blood and plasma hang from 550 cord above a patient on a Talon II.</figcaption></figure>
 <h3 id="piggyback">Add a secondary bag</h3>
-<ul class="fact-list">
-<li>Y sets cannot take a secondary bag.</li>
-<li>Medicated saline and propofol require plain saline as the primary fluid.</li>
-</ul>
+
 <p>On a single unmedicated bag that still contains fluid, select <span class="game-action" data-no-glossary>Piggyback Fluid</span><!--map:secondary-->.</p>
 <dl class="procedure-facts">
 <dt>Loose bag</dt><dd><span class="game-action" data-no-glossary>Connect Piggyback</span> uses one IV line.</dd>
 <dt>Prepared set</dt><dd><span class="game-action" data-no-glossary>Add to Piggyback</span> uses the attached line.</dd>
 </dl>
 <p>The primary bag pauses until the secondary bag empties.</p>
+<div class="map-comparison"><figure><img loading="lazy" width="576" height="1024" data-state="bag" alt="Primary bag" src="img/map/bag.webp"><figcaption>Primary bag</figcaption></figure><figure><img loading="lazy" width="576" height="1024" data-state="secondary" alt="Secondary bag" src="img/map/secondary.webp"><figcaption>Secondary bag</figcaption></figure></div>
+
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-piggyback">Restrictions</dt><dd><ul class="fact-list">
+<li>Y sets cannot take a secondary bag.</li>
+<li>Medicated saline and propofol require plain saline as the primary fluid.</li>
+</ul></dd>
+</dl>
+
 <article class="item-entry" data-gear="ACME_BloodWarmer"><div class="item-line"><h3 id="lifewarmer">LifeWarmer Quantum</h3>
 <div class="item-actions" data-no-glossary><b>Add Fluid Warmer</b></div></div>
 <p>Green lights on the battery and controller confirm that the warmer is running.</p>
@@ -86,6 +94,13 @@
 <a href="img/game/warmer-battery.webp" class="shot-view" aria-label="Enlarge screenshot. Battery clipped beside the IV bag on a pole."><img src="img/game/warmer-battery.webp" width="1920" height="1080" alt="Battery clipped beside the IV bag on a pole." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
 <figcaption>LifeWarmer battery lights beside the bag.</figcaption></figure></div>
 <nav class="law-links"><strong>See also</strong><a href="physics.html#hydrostatic-pressure">Hydrostatic pressure</a></nav>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<p>A bag connected to a leaking IV can still drain.</p>
+<ul class="fact-list">
+<li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
+<li><a href="troubleshooting.html#iv-leak">Leaking IV</a></li>
+</ul>
+</details>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="line-snag">Line tension</h2></div>
 <ul class="fact-list"><li>If a stand warning appears, collect the bag before moving.</li> <li>Loading the casualty into a vehicle lowers the bag and leaves the IV in place.</li> <li>If the line snags, check what remains attached.</li></ul>

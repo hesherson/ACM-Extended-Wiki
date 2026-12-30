@@ -29,6 +29,9 @@
 <!-- photos: check-wound -->
 <div data-phase="confirmation"></div>
 <p>Watch for inflammation, then infection. A wound that feels hot to the touch signals sepsis. Shock and cooling can mask fever.</p>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-infection">Restrictions</dt><dd><a href="settings.html#opt-infection-enabled">The server must have the infection system enabled.</a></dd>
+</dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <ul class="fact-list"><li>Only the site where infection started shows signs.</li>
 <li>A repeat check updates Quick View and the triage card only when the result changes.</li></ul>
@@ -61,7 +64,7 @@
 <dt>Advantage</dt><dd>By default, full recovery takes up to 12 minutes with the shield. The uncovered eye heals at half speed.</dd>
 <dt>Disadvantage</dt><dd>The shield occupies the night vision slot.</dd>
 <dt>Limit</dt><dd>Only one shield fits at a time.</dd>
-<dt>Hardcore ocular trauma</dt><dd>Structural injury persists until evacuation. Washing still clears irritation.</dd>
+<dt data-rule-on="hardcore-eyes">Hardcore ocular trauma</dt><dd data-rule-on="hardcore-eyes">Structural injury persists until evacuation. Washing still clears irritation.</dd>
 </dl></article>
 <!-- photos: eye -->
 <p>Set recovery under <b>ACME: Trauma &gt; Eye injuries</b> and blinking under <b>Configure Addons &gt; ACME: Eye Injuries</b>.</p>

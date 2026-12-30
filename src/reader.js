@@ -102,6 +102,7 @@ function startReader(mountGuide, startShell) {
     view.resuming = !!entry;
     view.readingPlace = place.latest;
     mountGuide(view);
+    WikiField.mount(view);
     tools.mount(view);
     WikiLanguage.mount(initial && !view.virtual ? undefined : window.WikiGuides[file].title);
     view.finish();

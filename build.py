@@ -25,6 +25,7 @@ from glossary_terms import TERMS
 from guide_facts import fact_list
 from gear import equipment, inventory_actions
 from body_map import body_marks
+from field_guide import profile_options
 from option_browser import option_records, render_options
 from locale_build import write_languages
 from procedures import format_procedures
@@ -532,6 +533,9 @@ def masthead(current, outlines):
            '  <div class="side-head">',
            '    <a class="brand-text" href="index.html" aria-label="ACM Extended"><img class="brand-logo" src="img/acme-logo.png" width="112" height="112" alt="">'
            f'<span class="brand-name">ACM Extended</span><span class="ver">v{VERSION}</span></a>',
+           '    <button type="button" id="guidePreferences" title="Reader settings" aria-label="Reader settings" aria-haspopup="dialog">'
+           '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+           '<path d="M2 6h4m5 0h11M2 18h11m5 0h4"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="18" r="2.5"/></svg></button>',
            '  </div>',
            '  <div class="tb-wrap">',
            '    <input id="q" class="tb-q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off" spellcheck="false">',
@@ -594,7 +598,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -622,13 +626,15 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
+    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
+    permanent = permanent.replace("/*SERVER_RULES*/{}", profile_options(source("content/settings.html")))
     article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "topic-peek", "handbook",
                       "search", "search-history", "stats", "stats-toggle")
     features = {
+        "menu": ("map-reference",),
         "physics-flight": ("climb-study",),
         "index": ("home",), "items": ("items",), "blood": ("blood-match",), "settings": ("options",),
         "monitors": ("tempus/hover", "tempus/tour"),
@@ -638,7 +644,8 @@ def build():
         "device-player", "tempus/callout") + "\n}\n"
     for slug, names in features.items():
         article += f"if (view.slug === '{slug}') {{\n" + scripts(*names) + "\n}\n"
-    article += "\n" + scripts("practice")
+    article = article.replace("/*MAP_FOCUS*/{}", json.dumps({key: mark['focus'] for key, mark in json.loads(source("body-map.json")).items()}))
+    article += "\n" + scripts("practice", "casualty-practice", "related-preview")
     reference_js = (permanent + "\nwindow.WikiReaderReady = startReader(function mountGuide(view) {\n"
                     "const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, "
                     "setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;\n"

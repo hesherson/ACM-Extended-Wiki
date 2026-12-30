@@ -105,16 +105,16 @@
 <li>Connect tubing or select <a href="iv-sets.html#y-set"><span class="game-action" data-no-glossary>Hang Set</span></a> for a prepared set.</li>
 <li>Watch the bag volume to confirm flow.</li>
 </ol></dd>
+<dt class="skill-restriction" id="restrictions-peripheral-iv">Restrictions</dt><dd>Stay within medical menu range, 3m by default.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
-<dt>No blood return</dt><dd><ul class="fact-list">
-<li>If the flush meets resistance or the site bruises, change sites.</li>
-<li>Tubing can still attach to a catheter that missed the vein.</li>
-</ul></dd>
+<dt id="iv-insertion">Needle stops</dt><dd>Push the needle along its shaft. Sideways movement does nothing.</dd>
+<dt id="iv-missed-vein">Missed vein</dt><dd><ul class="fact-list"><li>The insertion animation can show blood even if the needle missed the vein.</li>
+<li>If the flush meets resistance or the site bruises, change sites.</li></ul></dd>
+<dt><a href="troubleshooting.html#iv-leak">Infiltration</a></dt><dd><a href="drip.html#fluid-loss-at-a-compromised-site">A missed or torn vein lets fluid leak into tissue.</a></dd>
+<dt><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></dt><dd>Check the tubing, roller clamp and limb for a blockage.</dd>
 </dl>
-<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
-<li><a href="troubleshooting.html#iv-leak">Leaking IV</a></li></ul>
 </details>
 </article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">IV access and tubing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameClick.sqf">Mouse controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivMinigameScroll.sqf">Threading</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ivFinishPlan.sqf">Connection and flush checks</a></p>
@@ -138,11 +138,15 @@
 <li>It can be easier to feel than a collapsed limb vein.</li>
 </ul></dd>
 <dt>Disadvantage</dt><dd>Low pressure still makes the vein harder to feel.</dd>
-<dt>Limit</dt><dd>The neck has no band option.</dd>
+<dt class="skill-restriction" id="restrictions-jugular-iv">Restrictions</dt><dd>The neck has no band option.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
-<li><a href="troubleshooting.html#iv-leak">Leaking IV</a></li></ul>
+<dl class="procedure-facts">
+<dt>Missed vein</dt><dd><ul class="fact-list"><li>The insertion animation can show blood even if the needle missed the vein.</li>
+<li>If the flush meets resistance or the site bruises, change sites.</li></ul></dd>
+<dt><a href="troubleshooting.html#iv-leak">Infiltration</a></dt><dd><a href="drip.html#fluid-loss-at-a-compromised-site">A missed or torn vein lets fluid leak into tissue.</a></dd>
+<dt><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></dt><dd>If the bag stops draining, check the tubing and roller clamp.</dd>
+</dl>
 </details>
 </article>
 </section>
@@ -170,10 +174,16 @@
 <li data-clip-step="0.9,17.9 57.9,73">If the outer set pulls free, the primary catheter, lock and dressing stay in place.</li>
 <li>Remove the outer catheter first when taking the line apart.</li>
 </ul></dd>
+<dt class="skill-restriction" id="restrictions-field-iv">Restrictions</dt><dd>Remove the extension and tubing before inserting the second catheter.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<ul class="fact-list"><li><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></li>
-<li><a href="#item-line-tension">Line tension</a></li></ul>
+<dl class="procedure-facts">
+<dt>Missed vein</dt><dd><ul class="fact-list"><li>The insertion animation can show blood even if the needle missed the vein.</li>
+<li>If the flush meets resistance or the site bruises, change sites.</li></ul></dd>
+<dt><a href="troubleshooting.html#iv-leak">Infiltration</a></dt><dd><a href="drip.html#fluid-loss-at-a-compromised-site">A missed or torn vein lets fluid leak into tissue.</a></dd>
+<dt><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></dt><dd>Check the tubing, roller clamp and limb for a blockage.</dd>
+</dl>
+<p><a href="#item-line-tension">Line tension</a></p>
 </details>
 </article>
 <article class="item-entry"><div class="item-line"><h3 id="item-line-tension">Line tension</h3></div>
@@ -206,6 +216,13 @@
 <dt>Disadvantage</dt><dd>Insertion causes at least moderate pain by default.</dd>
 <dt>Limit</dt><dd>Only one sternal site is available.</dd>
 </dl></article>
+<dl class="procedure-facts">
+<dt class="skill-restriction" id="restrictions-io">Restrictions</dt><dd><ul class="fact-list"><li><a href="settings.html#opt-io-training">Requires a medic or doctor by default.</a></li>
+<li><a href="settings.html#opt-io-self">Another player must remove the IO needle.</a></li></ul></dd>
+</dl>
+<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<p><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></p>
+</details>
 <article class="item-entry"><div class="item-line"><h3 id="item-io-pain">IO pain</h3></div>
 <ul class="fact-list"><li>Both devices bypass damaged veins and avoid IV leaks.</li> <li>Fluid or medication through an IO raises pain to maximum.</li> <li>If awake on first delivery, the casualty can pass out for 3 seconds.</li> <li>This can happen once per IO.</li></ul></article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/ACE_Medical_Treatment_Actions.hpp">IO actions</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp">FAST1 timing</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ioPainResponse.sqf">IO pain and loss of consciousness</a></p>

@@ -1,4 +1,7 @@
 {
+  "menu.html#body-map-reference": ["body map", "body map key", "body map reference"],
+  "fluids.html#normal-saline": ["saline", "0.9 saline", "normal saline", "saline iv"],
+  "settings.html#hardcore-settings": ["server profile", "server profiles", "profiles", "reader settings", "compact view", "compact mode"],
   "menu.html#tccc-card": ["tccc", "tccc card", "open tccc card", "save tccc card", "save a tccc card", "save the tccc card", "dd1380", "dd 1380", "casualty card", "handoff"],
   "airway.html#tube-depth": ["blood after suction", "vomit after suction", "tube slipped", "cuff slipped"],
   "breathing.html#bvm": ["close airway view", "bagging after intubation", "cpr and bvm"],
