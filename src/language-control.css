@@ -22,30 +22,47 @@
   .sidebar-tools :is(summary:hover,[open] > summary,button:hover,[aria-pressed="true"]) svg {color:inherit}
   .sidebar-tools .nightbtn[aria-pressed="true"] svg {fill:currentColor}
   .sidebar-tools :focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+  /* Keep open menus above the fixed search field on short screens. */
+  .shell .side .sidebar-tools:has([data-language-picker][open],#paletteBtn[aria-expanded=true]) {z-index:72}
   .sidebar-tools .language-options {
-    position:absolute;inset:auto 0 100%;z-index:5;
+    position:absolute;inset:auto auto calc(100% + .35rem) 0;z-index:5;
+    width:max(100%,19.5rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:.2rem;container:language-menu / inline-size;
     max-height:calc(100dvh - 7rem);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
-    padding:.35rem;background:var(--panel-bg);border:1px solid var(--control-edge);
-    box-shadow:0 .35rem 1.35rem rgb(var(--scrim-rgb),.42)
+    padding:.32rem;background:var(--panel-bg);border:1px solid var(--control-edge);
+    box-shadow:0 .45rem 1.8rem rgb(var(--scrim-rgb),.58)
   }
-  .language-options .language-list {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .12rem;margin-top:.25rem
+  .language-options .language-list {display:contents}
+  .side .sidebar-tools .language-options button {
+    gap:.48rem;padding:.4rem .45rem;
+    font:520 1rem/1.25 var(--label-face);color:var(--label);overflow-wrap:break-word
   }
-  .side .sidebar-tools .language-list button {
-    gap:.25rem;padding-inline:.4rem;font-size:.94rem;line-height:1.28
+  .side .sidebar-tools .language-options button[aria-pressed=true] {
+    color:var(--heading);font-weight:650;box-shadow:inset 2px 0 var(--accent)
   }
-  .side .sidebar-tools .language-list button:hover {color:var(--link-ink)}
-  .sidebar-tools .language-options [aria-pressed="true"]::after {
-    content:"";width:.55rem;height:.28rem;margin-left:auto;flex:none;
-    border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)
+  .sidebar-tools .language-options [aria-pressed=true]::after {
+    content:"";width:.58rem;height:.3rem;margin-left:auto;flex:none;
+    border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);
+    transform:translateY(-.08rem) rotate(-45deg)
+  }
+  @container language-menu (width < 17.25rem) {
+    .side .sidebar-tools .language-options button {font-size:.925rem;gap:.32rem;padding-inline:.36rem}
+    .sidebar-tools .language-options .language-flag {width:16px;height:12px}
+  }
+  @container language-menu (width < 16rem) {
+    .sidebar-tools .language-options [aria-pressed=true]::after {display:none}
+  }
+  @container language-menu (width < 13.75rem) {
+    .sidebar-tools .language-options button[data-language] {grid-column:1/-1}
   }
   .side .sidebar-tools button:disabled {cursor:default;color:var(--muted);font-weight:400}
   .sidebar-tools [data-language-note] {
-    margin:.3rem 0 0;padding:.7rem .62rem .4rem;border-top:1px solid var(--rule-2);
+    grid-column:1/-1;margin:.3rem 0 0;padding:.7rem .62rem .4rem;border-top:1px solid var(--rule-2);
     font:400 .84rem/1.4 Roboto,sans-serif;color:var(--label)
   }
 }
 @media screen and (max-width:819px) {
+  .sidebar-tools .language-options {width:calc(100% + 1.3rem);left:-.65rem}
   .shell .side:has(.sidebar-tools) {padding-bottom:0;scroll-padding-bottom:4.5rem}
   .shell .side .sidebar-tools {
     position:sticky;bottom:0;z-index:4;padding-bottom:max(.45rem,env(safe-area-inset-bottom))
@@ -99,28 +116,28 @@
   }
   .side .sidebar-tools #wiki-language {padding-inline:.28rem .1rem;gap:.35rem;container:language / inline-size}
   .side .sidebar-tools [data-language-current] {font-family:var(--label-face);font-size:1rem}
-  /* Tied to the active dictionary so a failed switch leaves the previous flag in place.
+  /* Each flag inherits its language from the option or the current document.
      Local 4:3 SVGs from flag-icons 7.10.0, see flags/LICENSE.txt. */
   .sidebar-tools .language-flag {
     flex:none;width:20px;height:15px;background:center / contain no-repeat;
     outline:1px solid rgb(255 255 255 / .14)
   }
-  html:lang(en-US) .language-flag {background-image:url("flags/us.svg")}
-  html:lang(en-GB) .language-flag {background-image:url("flags/gb.svg")}
-  html:lang(de) .language-flag {background-image:url("flags/de.svg")}
-  html:lang(es) .language-flag {background-image:url("flags/es.svg")}
-  html:lang(fr) .language-flag {background-image:url("flags/fr.svg")}
-  html:lang(it) .language-flag {background-image:url("flags/it.svg")}
-  html:lang(nl) .language-flag {background-image:url("flags/nl.svg")}
-  html:lang(pl) .language-flag {background-image:url("flags/pl.svg")}
-  html:lang(pt) .language-flag {background-image:url("flags/pt.svg")}
-  html:lang(tr) .language-flag {background-image:url("flags/tr.svg")}
-  html:lang(ru) .language-flag {background-image:url("flags/ru.svg")}
-  html:lang(uk) .language-flag {background-image:url("flags/ua.svg")}
-  html:lang(ar) .language-flag {background-image:url("flags/sa.svg")}
-  html:lang(zh-CN) .language-flag {background-image:url("flags/cn.svg")}
-  html:lang(ja) .language-flag {background-image:url("flags/jp.svg")}
-  html:lang(ko) .language-flag {background-image:url("flags/kr.svg")}
+  .language-flag:lang(en-US) {background-image:url("flags/us.svg")}
+  .language-flag:lang(en-GB) {background-image:url("flags/gb.svg")}
+  .language-flag:lang(de) {background-image:url("flags/de.svg")}
+  .language-flag:lang(es) {background-image:url("flags/es.svg")}
+  .language-flag:lang(fr) {background-image:url("flags/fr.svg")}
+  .language-flag:lang(it) {background-image:url("flags/it.svg")}
+  .language-flag:lang(nl) {background-image:url("flags/nl.svg")}
+  .language-flag:lang(pl) {background-image:url("flags/pl.svg")}
+  .language-flag:lang(pt) {background-image:url("flags/pt.svg")}
+  .language-flag:lang(tr) {background-image:url("flags/tr.svg")}
+  .language-flag:lang(ru) {background-image:url("flags/ru.svg")}
+  .language-flag:lang(uk) {background-image:url("flags/ua.svg")}
+  .language-flag:lang(ar) {background-image:url("flags/sa.svg")}
+  .language-flag:lang(zh-CN) {background-image:url("flags/cn.svg")}
+  .language-flag:lang(ja) {background-image:url("flags/jp.svg")}
+  .language-flag:lang(ko) {background-image:url("flags/kr.svg")}
   .shell a.offline-download {
     display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
     min-height:44px;min-width:44px;color:var(--label);text-decoration:none;
@@ -184,10 +201,15 @@
       rgb(var(--accent-rgb)) 40% 60%,var(--chart-compare) 60% 80%,var(--chart-other) 80%);
     box-shadow:inset 0 0 0 1px #ffffff24
   }
-  html.night #paletteMenu .palette-swatch {filter:brightness(.68)}
+  html.night :is(#paletteMenu .palette-swatch,.sidebar-tools .language-flag) {filter:brightness(.68)}
   html:lang(ar) :is(#paletteTitle,#paletteMenu button>span:nth-child(2)) {text-align:right;unicode-bidi:plaintext}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  #paletteMenu:not([hidden]) {animation:theme-open .16s ease-out}
+  #paletteMenu:not([hidden]),[data-language-picker][open] .language-options {
+    animation:theme-open .16s cubic-bezier(.2,.72,.24,1)
+  }
+  .sidebar-tools :is(.language-options,#paletteMenu) button {
+    transition:background-color .12s,color .12s
+  }
   @keyframes theme-open {from {opacity:0;transform:translateY(.4rem)}}
 }

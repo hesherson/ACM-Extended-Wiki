@@ -50,6 +50,7 @@
   function revealAnchor(event) {
     if (event?.isTrusted && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
       const url = location.href, y = history.state.guideY;
+      view.restorePanels(document.getElementById('mainContent'),history.state.guideOpen);
       requestAnimationFrame(() => {
         if (location.href === url) window.scrollTo({top:y,behavior:'instant'});
       });

@@ -26,7 +26,8 @@
     --rail:clamp(15.5rem,22vw,19rem);
     --gutter:clamp(1.2rem,3.6vw,4rem);
   }
-  html {scroll-behavior:auto}
+  /* Reserve the native scrollbar's space through short guides and modal scroll locks. */
+  html {scroll-behavior:auto;scrollbar-gutter:stable}
   .side .library,.side {overflow-anchor:none}
   .side .library [data-shortcut][hidden] {display:none}
   :focus-visible {outline:2px solid var(--accent);outline-offset:3px}

@@ -91,6 +91,8 @@ jobs:
           node scripts/check_entry.mjs
           node scripts/check_offline.mjs
           node scripts/check_navigation.mjs
+          node scripts/check_topic_directory.mjs
+          node scripts/check_reader_stability.mjs
           node scripts/check_palette.mjs
           node scripts/check_menus.mjs
           node scripts/check_options.mjs

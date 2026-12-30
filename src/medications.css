@@ -228,7 +228,8 @@
   .main.comparing .compare-first {grid-column:1}
   .main.comparing .compare-second {grid-column:2}
   .main.directory-ready.comparing .med-card-grid>.drug>header {
-    grid-row:1;position:sticky;z-index:5;top:0;min-width:0;padding:0;align-items:stretch;align-content:stretch;flex-wrap:nowrap
+    grid-row:1;position:sticky;z-index:5;top:0;min-width:0;padding:0;align-items:stretch;align-content:stretch;flex-wrap:nowrap;
+    container:med-card-head / inline-size
   }
   .main.comparing .med-identity {
     --art:3.65rem;--art-height:4.85rem;flex:1;position:relative;align-content:center;align-self:stretch;
@@ -295,14 +296,15 @@
   .main.comparing .med-details :is(.gl,.nowrap) {white-space:normal}
   .main.comparing .med-details .chart-inspector input {width:100%}
 }
-@media screen and (max-width:389px) {
+@container med-card-head (width < 11.4rem) {
   .main.comparing .med-identity {--art:1.35rem;column-gap:.22rem;padding-inline:.28rem}
   .main.directory-ready.comparing .drug .med-identity .dn {
-    font-size:clamp(1rem,4.85vw,1.07rem);letter-spacing:-.02em
+    font-size:clamp(1rem,10.45cqi,1.07rem);letter-spacing:-.02em
   }
 }
-@media screen and (max-width:339px) {
-  .main.comparing .med-identity {--art:1.25rem;column-gap:.14rem;padding-inline:.2rem}
+@container med-card-head (width < 10.1rem) {
+  .main.comparing .med-identity {--art:1.13rem;grid-template-columns:.6rem var(--art) minmax(0,1fr);column-gap:.14rem;padding-inline:.2rem}
+  .main.comparing .med-identity::after {width:.65rem;height:.65rem}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .med-identity,.main .med-add button,.main .compare-actions button {transition:background-color .16s,border-color .16s}

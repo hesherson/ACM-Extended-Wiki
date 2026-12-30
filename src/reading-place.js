@@ -61,22 +61,44 @@ function readingPlace({side,library,pages,fileOf}) {
     }
     return state;
   }
+  const panels = main => [...main.querySelectorAll('.sec details:not(.nerd-stats,[data-extra-stats])')];
+  function restorePanels(main, open) {
+    if (!Array.isArray(open)) return;
+    const list = panels(main);
+    if (list.length === open.length) list.forEach((panel,i) => { panel.open = open[i]; });
+  }
+  // Keep the current history entry fresh between clicks. Browser Back and
+  // Forward can leave without a final click or a pagehide event.
+  function rememberEntry(main, readingPlace) {
+    const state = history.state || {};
+    const guideOpen = main?.classList.contains('lesson-active') ? panels(main).map(el=>el.open) : undefined;
+    if (!readingPlace && state.guideY === scrollY && guideOpen?.length === state.guideOpen?.length &&
+        !guideOpen?.some((open,i)=>open !== state.guideOpen[i])) return;
+    const next = {...state,guideY:scrollY,guideOpen};
+    if (readingPlace) next.readingPlace = readingPlace;
+    try { history.replaceState(next,''); } catch {}
+  }
   function save(entry = false) {
     if (!active || restoring || root.hasAttribute('data-preparing')) return;
     clearTimeout(delayed);
+    const main = document.querySelector('main.lesson-active:not([hidden])');
+    if (main && (main.querySelector('[data-departing]') || root.matches('[data-guide-turn],[data-swipe-commit]'))) {
+      if (!entry) schedule();
+      return;
+    }
     const value = snapshot();
     try { localStorage.setItem(key,JSON.stringify(value)); } catch { /* Storage can be disabled. */ }
-    if (entry) {
+    if (main && !value.preview) rememberEntry(main,entry ? value : null);
+    else if (entry) {
       try { history.replaceState({...history.state,readingPlace:value},''); } catch {}
     }
   }
-  // Retain a position per entry as well as the most recent place. The Back
-  // button should restore the paragraph, even across two topics in one file.
   window.addEventListener('click',event => {
     if (event.button || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (!link?.hash || link.hash === location.hash || !document.querySelector('main.lesson-active:not([hidden])')) return;
-    history.replaceState({...history.state,guideY:scrollY},'');
+    if (!link?.hash || link.hash === location.hash) return;
+    const main = document.querySelector('main.lesson-active:not([hidden])');
+    if (main && !main.querySelector('[data-departing]')) rememberEntry(main);
   },true);
   function schedule() {
     if (!active || restoring || document.hidden) return;
@@ -168,5 +190,5 @@ function readingPlace({side,library,pages,fileOf}) {
   }
   document.addEventListener('visibilitychange',() => { if (document.hidden) save(true); });
   window.addEventListener('pagehide',()=>save(true));
-  return {file,boot,resume,prepare,ready,schedule};
+  return {file,boot,resume,prepare,ready,schedule,rememberEntry,restorePanels};
 }

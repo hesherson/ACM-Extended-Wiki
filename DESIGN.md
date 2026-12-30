@@ -33,6 +33,8 @@ A player should be able to recognize an item, find its control and understand th
 * Keep at least two complete shortcuts visible on a 390 × 844 phone. Show the search button in the phone header when the main search field scrolls away. Keep Start here in learning order, with the matching game image and a direct link to each skill. Show the next lesson only to readers following this path.
 * Place the matching screenshot beside the steps it illustrates or directly after them at narrow widths. Keep text alternatives for small controls at least 44px tall. Balance short captions.
 
+* Keep View all searchable down to the individual skill. Group results by topic and show the guide and section under each match. Search should leave the sidebar branches as the reader set them.
+
 ## Read, return and practice
 
 * A precise search should answer the question in one or two lines and open the exact step. Match the symptom and the equipment together. Keep broad searches, settings, comparisons and item lookups available. Test translated prompts against their intended destinations.
@@ -41,7 +43,7 @@ A player should be able to recognize an item, find its control and understand th
 * Keep Practice optional within the guide. Give one task at a time on the existing device, trace or procedure images. Let players retry, restart or leave. Keep training examples separate from normal startup. Use the same compact list on Home and one link under Training.
 * Let players save a topic, medication or item from its heading or action area. Keep Saved out of the sidebar until it has entries. Preserve their order in this browser and support dragging and keyboard reordering. Use translated names and stable destinations.
 * Keep partial progress distinct from a completed check. Update the position within the active topic as the reader scrolls. During a swipe, mark the commit threshold subtly and leave progress unchanged if the swipe returns.
-* Previous should restore the same paragraph and open details for the current window size and language. Offer a short return link after following a reference. Keep browser history working and respect explicit links, including direct links to a step inside a disclosure.
+* Previous should restore the same paragraph and open details for the current window size and language. Offer a short return link after following a reference. Restore the last settled position when going Back or Forward. A second navigation cancels a pending turn. Respect explicit links, including direct links to a step inside a disclosure.
 
 ## Build for scanning
 
@@ -52,7 +54,7 @@ A player should be able to recognize an item, find its control and understand th
 * Use a single vertical list as the default. Put the label on the left and align values to one column. Let the label sit above an indented value on small screens. Reserve columns for direct comparisons. Only use tables when readers benefit from comparing the same fields. Never break a short word to fit a column.
 * Give nested lists a thin tree in the marker gutter. Attach each branch to the first line and stop at the last visible child. Keep parent lines continuous through open groups. Align wrapped text, allow room for reading checks and highlight the active branch on hover or keyboard focus. Keep the same grouping in the compact sidebar and the full outline. Preserve ordinary bullets for independent facts and triangles for steps.
 * Reserve the Experimental Zone for features verified in a public development revision. Keep the release number on the regular guide and label the preview separately. Provide a direct link, translated instructions and a diagram or working example for each feature. Place the construction stripes outside the reading area and keep device colors intact. Exit restores the reader’s previous palette. Load expensive animations only when visible and respect reduced motion.
-* Keep the sidebar mounted when switching guides. Preserve every open and closed branch and the exact scroll position on desktop and phone. Update the selection, article and its outline in place, including when using Back or Forward.
+* Reserve space for desktop scrollbars so opening a dialog or turning a page keeps the columns still. Keep the sidebar mounted when switching guides. Preserve every open and closed branch and the exact scroll position on desktop and phone. Update the selection, article and its outline in place, including when using Back or Forward.
 * Fit collapsed topics and shortcuts in the desktop sidebar. Keep the outline divider at full viewport height, including on short guides. Allow longer translations, expanded lists and magnified text to scroll independently.
 * Move the guide title into the top bar and shrink it as the original heading passes. Fade the bar away when the title returns. Restore the large heading only when the reader reaches it again.
 * Remember the current article, topic, expanded branches and reading position in the browser. Restore them before showing the page after a refresh or return visit. Respect direct links and the Home command. Preserve a separate return point for each tab on refresh.
@@ -90,7 +92,7 @@ A player should be able to recognize an item, find its control and understand th
 * Give each filmed step a timestamp beside its text. Clicking the step seeks and plays the recording. Highlight only the step currently shown, including after seeking or changing playback speed. Keep steps without footage as plain instructions. Preserve links, keyboard access and the independent catheter slideshow.
 * Match the width and height of previews in each screenshot group. Keep the entire control in view by showing more of the original frame. Align captions and preserve the original zoom target.
 * Set real image dimensions before first paint. Briefly fade in the selected content on entry and on direct navigation, unless the reader prefers reduced motion. Never reveal a previous selection while preparing the next one.
-* Show a small country flag beside the selected language in the sidebar. Keep the native name accessible at every width. Change languages in place and remember the choice in this browser. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
+* Show the matching local flag beside each language in the menu and beside the selected language in the sidebar. Keep the native name accessible at every width. Change languages in place and remember the choice in this browser. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
 
 ## Translate the meaning
 

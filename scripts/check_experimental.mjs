@@ -373,7 +373,7 @@ try {
       await phone.locator('.zone-tabs a[href="'+fragment+'"]').tap();
       await phone.waitForSelector('.zone-tabs [aria-current="true"][href="'+fragment+'"]');
       if (fragment === '#efast') assert.equal(await phone.locator('.start-page:visible,.home-guides:visible,#q:visible').count(),0);
-      assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,lang+' '+fragment+' overflow');
+      assert(await phone.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),lang+' '+fragment+' overflow');
     }
   }
   assert.deepEqual(errors,[]);

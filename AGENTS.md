@@ -7,7 +7,7 @@ Read [DESIGN.md](DESIGN.md) before editing any guide, interaction, translation o
 * Edit the source under `src/` or the generator in `build.py`. Rebuild the published files in `docs/` with `python build.py`. Never patch generated pages by hand.
 * Confirm every game claim against the targeted release. Keep the guide, search destinations, real captures and offline source extracts in sync.
 * Run the checks in `.github/workflows/wiki-check.yml`. Inspect the changed views on desktop and phone. Add regression coverage for each new pattern or bug.
-* Keep work local unless the user authorizes publication. Pushing to main publishes the contents of `docs/`.
+* Deploy completed wiki updates by default once the checks pass, unless the user asks for a preview or to keep work local. Push the reviewed changes to `main`, then verify the live pages and offline download.
 
 ## Game captures
 

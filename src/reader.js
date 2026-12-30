@@ -96,6 +96,8 @@ function startReader(mountGuide, startShell) {
     view = guideLifetime(file,initial,fromHistory);
     view.virtual = virtual;
     view.tools = tools;
+    view.restorePanels = place.restorePanels;
+    view.cancelGuideTurn = cancelGuideTurn;
     view.previous = tools.takePrevious();
     view.resuming = initial && !!place.resume;
     mountGuide(view);
@@ -104,17 +106,13 @@ function startReader(mountGuide, startShell) {
     view.finish();
   }
 
-  const disclosures = main => main.querySelectorAll('.sec details:not(.nerd-stats,[data-extra-stats])');
   function installArticle(record,name,open) {
     const template = document.createElement('template');
     template.innerHTML = record.html;
     const main = template.content.querySelector('main');
     // Restore the exact history entry before layout so expanding a panel
     // cannot shift the paragraph after the saved scroll position is applied.
-    if (Array.isArray(open)) {
-      const panels = disclosures(main);
-      if (panels.length === open.length) panels.forEach((panel,i) => { panel.open = open[i]; });
-    }
+    place.restorePanels(main,open);
     document.getElementById('secbar')?.remove();
     main.append(footer);
     document.getElementById('mainContent').replaceWith(template.content);
@@ -135,8 +133,7 @@ function startReader(mountGuide, startShell) {
     const previous = document.getElementById('mainContent');
     const oldTitle = direction && document.getElementById('sbCur')?.textContent;
     if (!fromHistory) {
-      const guideOpen = previous.classList.contains('lesson-active') ? [...disclosures(previous)].map(el=>el.open) : undefined;
-      history.replaceState({...history.state,guideY:scrollY,guideOpen},'');
+      place.rememberEntry(previous);
       // Local documents can update their query and fragment, but the browser
       // does not permit pushState to change the path of an extracted file.
       if (offline) {
@@ -201,13 +198,24 @@ function startReader(mountGuide, startShell) {
     root.style.removeProperty('--guide-top');
     root.style.removeProperty('--guide-crop');
   }
+  function cancelGuideTurn() {
+    pending++;
+    stopTurn();
+  }
+  // A second click, Back, or a local topic jump can win while the browser
+  // is still taking the outgoing snapshot. Only the newest request may mount.
   function navigate(url, name, fromHistory, direction = 0) {
-    const id = ++pending;
+    cancelGuideTurn();
+    const id = pending, origin = location.href;
+    const current = () => pending === id && location.href === origin;
     const shift = view.turnShift || 0;
+    const resume = tools.takePrevious();
     const show = () => {
-      if (id !== pending) return;
-      stopTurn();
-      const swap = () => display(url,name,fromHistory,direction);
+      if (!current()) return;
+      const swap = () => {
+        if (direction < 0) tools.setPrevious(resume);
+        display(url,name,fromHistory,direction);
+      };
       if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
           root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return swap();
@@ -219,7 +227,7 @@ function startReader(mountGuide, startShell) {
       root.style.setProperty('--guide-top',inset+'px');
       root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
       const transition = turn = document.startViewTransition(() => {
-        if (id !== pending) return;
+        if (!current()) return;
         swap();
         // The browser places both captures at the incoming article's origin.
         // Offset the old one by the change in scroll and any unfinished pull.
@@ -227,6 +235,8 @@ function startReader(mountGuide, startShell) {
         root.style.setProperty('--guide-offset',(top-incoming)+'px');
         root.style.setProperty('--guide-crop',Math.max(0,inset-incoming)+'px');
       });
+      // An interrupted snapshot rejects ready even when the cancellation is intentional.
+      transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
       transition.finished.then(() => { if (turn === transition) stopTurn(); });
     };
     if (window.WikiGuides) show();
@@ -241,6 +251,16 @@ function startReader(mountGuide, startShell) {
     }
     const name = fileOf(url);
     if (name !== file && pages.has(name)) navigate(url,name,true);
+    else cancelGuideTurn();
+  },true);
+  // Settle a partly scrolled lesson before any shortcut or preview captures
+  // its return position. This must run before the link's own click handler.
+  window.addEventListener('click',event=>{
+    if (event.button || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    const intent = event.target.closest('a[href],.zone-link');
+    if (!intent || intent.target || intent.hasAttribute('download')) return;
+    cancelGuideTurn();
+    view.finishLesson?.();
   },true);
   // Run after menu handlers, including history capture on a search result.
   document.addEventListener('click',event=>{

@@ -2371,7 +2371,8 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     --rail:clamp(15.5rem,22vw,19rem);
     --gutter:clamp(1.2rem,3.6vw,4rem);
   }
-  html {scroll-behavior:auto}
+  /* Reserve the native scrollbar's space through short guides and modal scroll locks. */
+  html {scroll-behavior:auto;scrollbar-gutter:stable}
   .side .library,.side {overflow-anchor:none}
   .side .library [data-shortcut][hidden] {display:none}
   :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
@@ -2915,6 +2916,36 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     gap:clamp(.8rem,2.8vh,1.8rem) clamp(1rem,3.2vw,2.2rem);
     padding:0 var(--pad) clamp(1.1rem,3vh,2.25rem)
   }
+  html:has(.guide-index[open]) {overflow:hidden}
+  /* Keep the filter in place while a short result list contracts below it. */
+  .guide-index[open] {
+    display:flex;flex-direction:column;overflow:hidden;
+    margin-block:max(3dvh,calc(50dvh - 27rem)) auto;max-height:min(54rem,94dvh)
+  }
+  .guide-index .guide-filter {
+    flex:1;min-width:0;max-width:26rem;height:2.75rem;padding:.55rem .8rem;
+    background:var(--panel-bg);border:1px solid var(--control-edge);border-radius:0;
+    color:var(--text);font:400 1rem/1.4 Roboto,sans-serif
+  }
+  .guide-index .guide-filter::placeholder {color:var(--muted)}
+  .guide-index .guide-filter:focus {outline:2px solid var(--accent);outline-offset:-2px}
+  .guide-index .guide-empty:not(:empty) {padding:.8rem var(--pad);color:var(--label)}
+  .guide-index .guide-grid {
+    min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+    scrollbar-width:thin;align-content:start;scroll-padding-block:.5rem
+  }
+  .guide-index .guide-grid.guide-results {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))
+  }
+  .guide-index[open] .guide-results .guide-column {animation:none}
+  .guide-index .guide-results .guide-column a {
+    min-height:2.75rem;padding-block:.64rem;color:var(--heading);font-weight:550
+  }
+  .guide-index .guide-results .guide-column>a::after {--branch-y:calc(.64rem + .5lh)}
+  .guide-index .guide-results small {
+    display:block;margin-block-start:.18rem;text-indent:0;
+    color:var(--muted);font:400 .95rem/1.4 var(--label-face)
+  }
   .guide-column {border-top:1px solid var(--rule-2);min-width:0}
   .guide-column h3 {margin:clamp(.55rem,1.4vh,1rem) 0 .27rem;font-size:1rem;letter-spacing:.045em}
   .guide-index .guide-column a {
@@ -2971,6 +3002,9 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .topic-bar {order:2;padding-block:0;margin-bottom:-.75rem}
   .side .topic-bar button {min-height:2.75rem}
   .guide-index .guide-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide-index header {flex-wrap:wrap;gap:.58rem .85rem}
+  .guide-index header h2 {flex:1;overflow-wrap:anywhere}
+  .guide-index .guide-filter {order:1;flex-basis:100%;max-width:none}
   .guide-index .guide-column a {padding-block:.64rem}
   .guide-index header button {min-height:2.75rem}
 }
@@ -3930,7 +3964,8 @@ body .main .item-actions>.game-action {
   .main.comparing .compare-first {grid-column:1}
   .main.comparing .compare-second {grid-column:2}
   .main.directory-ready.comparing .med-card-grid>.drug>header {
-    grid-row:1;position:sticky;z-index:5;top:0;min-width:0;padding:0;align-items:stretch;align-content:stretch;flex-wrap:nowrap
+    grid-row:1;position:sticky;z-index:5;top:0;min-width:0;padding:0;align-items:stretch;align-content:stretch;flex-wrap:nowrap;
+    container:med-card-head / inline-size
   }
   .main.comparing .med-identity {
     --art:3.65rem;--art-height:4.85rem;flex:1;position:relative;align-content:center;align-self:stretch;
@@ -3997,14 +4032,15 @@ body .main .item-actions>.game-action {
   .main.comparing .med-details :is(.gl,.nowrap) {white-space:normal}
   .main.comparing .med-details .chart-inspector input {width:100%}
 }
-@media screen and (max-width:389px) {
+@container med-card-head (width < 11.4rem) {
   .main.comparing .med-identity {--art:1.35rem;column-gap:.22rem;padding-inline:.28rem}
   .main.directory-ready.comparing .drug .med-identity .dn {
-    font-size:clamp(1rem,4.85vw,1.07rem);letter-spacing:-.02em
+    font-size:clamp(1rem,10.45cqi,1.07rem);letter-spacing:-.02em
   }
 }
-@media screen and (max-width:339px) {
-  .main.comparing .med-identity {--art:1.25rem;column-gap:.14rem;padding-inline:.2rem}
+@container med-card-head (width < 10.1rem) {
+  .main.comparing .med-identity {--art:1.13rem;grid-template-columns:.6rem var(--art) minmax(0,1fr);column-gap:.14rem;padding-inline:.2rem}
+  .main.comparing .med-identity::after {width:.65rem;height:.65rem}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .med-identity,.main .med-add button,.main .compare-actions button {transition:background-color .16s,border-color .16s}
@@ -4080,7 +4116,7 @@ body .main .item-actions>.game-action {
   }
   .med-choice:hover {background:var(--raised-bg);color:var(--heading)}
 }
-@media screen and (max-width:600px),(min-width:820px) and (max-width:914px) {
+@media screen and (max-width:650px), screen and (min-width:820px) and (max-width:940px) {
   .main.comparing .med-identity:has(.drug-select[aria-expanded=true])::after {transform:none}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
@@ -4115,30 +4151,47 @@ body .main .item-actions>.game-action {
   .sidebar-tools :is(summary:hover,[open] > summary,button:hover,[aria-pressed="true"]) svg {color:inherit}
   .sidebar-tools .nightbtn[aria-pressed="true"] svg {fill:currentColor}
   .sidebar-tools :focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+  /* Keep open menus above the fixed search field on short screens. */
+  .shell .side .sidebar-tools:has([data-language-picker][open],#paletteBtn[aria-expanded=true]) {z-index:72}
   .sidebar-tools .language-options {
-    position:absolute;inset:auto 0 100%;z-index:5;
+    position:absolute;inset:auto auto calc(100% + .35rem) 0;z-index:5;
+    width:max(100%,19.5rem);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:.2rem;container:language-menu / inline-size;
     max-height:calc(100dvh - 7rem);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
-    padding:.35rem;background:var(--panel-bg);border:1px solid var(--control-edge);
-    box-shadow:0 .35rem 1.35rem rgb(var(--scrim-rgb),.42)
+    padding:.32rem;background:var(--panel-bg);border:1px solid var(--control-edge);
+    box-shadow:0 .45rem 1.8rem rgb(var(--scrim-rgb),.58)
   }
-  .language-options .language-list {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .12rem;margin-top:.25rem
+  .language-options .language-list {display:contents}
+  .side .sidebar-tools .language-options button {
+    gap:.48rem;padding:.4rem .45rem;
+    font:520 1rem/1.25 var(--label-face);color:var(--label);overflow-wrap:break-word
   }
-  .side .sidebar-tools .language-list button {
-    gap:.25rem;padding-inline:.4rem;font-size:.94rem;line-height:1.28
+  .side .sidebar-tools .language-options button[aria-pressed=true] {
+    color:var(--heading);font-weight:650;box-shadow:inset 2px 0 var(--accent)
   }
-  .side .sidebar-tools .language-list button:hover {color:var(--link-ink)}
-  .sidebar-tools .language-options [aria-pressed="true"]::after {
-    content:"";width:.55rem;height:.28rem;margin-left:auto;flex:none;
-    border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)
+  .sidebar-tools .language-options [aria-pressed=true]::after {
+    content:"";width:.58rem;height:.3rem;margin-left:auto;flex:none;
+    border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);
+    transform:translateY(-.08rem) rotate(-45deg)
+  }
+  @container language-menu (width < 17.25rem) {
+    .side .sidebar-tools .language-options button {font-size:.925rem;gap:.32rem;padding-inline:.36rem}
+    .sidebar-tools .language-options .language-flag {width:16px;height:12px}
+  }
+  @container language-menu (width < 16rem) {
+    .sidebar-tools .language-options [aria-pressed=true]::after {display:none}
+  }
+  @container language-menu (width < 13.75rem) {
+    .sidebar-tools .language-options button[data-language] {grid-column:1/-1}
   }
   .side .sidebar-tools button:disabled {cursor:default;color:var(--muted);font-weight:400}
   .sidebar-tools [data-language-note] {
-    margin:.3rem 0 0;padding:.7rem .62rem .4rem;border-top:1px solid var(--rule-2);
+    grid-column:1/-1;margin:.3rem 0 0;padding:.7rem .62rem .4rem;border-top:1px solid var(--rule-2);
     font:400 .84rem/1.4 Roboto,sans-serif;color:var(--label)
   }
 }
 @media screen and (max-width:819px) {
+  .sidebar-tools .language-options {width:calc(100% + 1.3rem);left:-.65rem}
   .shell .side:has(.sidebar-tools) {padding-bottom:0;scroll-padding-bottom:4.5rem}
   .shell .side .sidebar-tools {
     position:sticky;bottom:0;z-index:4;padding-bottom:max(.45rem,env(safe-area-inset-bottom))
@@ -4192,28 +4245,28 @@ body .main .item-actions>.game-action {
   }
   .side .sidebar-tools #wiki-language {padding-inline:.28rem .1rem;gap:.35rem;container:language / inline-size}
   .side .sidebar-tools [data-language-current] {font-family:var(--label-face);font-size:1rem}
-  /* Tied to the active dictionary so a failed switch leaves the previous flag in place.
+  /* Each flag inherits its language from the option or the current document.
      Local 4:3 SVGs from flag-icons 7.10.0, see flags/LICENSE.txt. */
   .sidebar-tools .language-flag {
     flex:none;width:20px;height:15px;background:center / contain no-repeat;
     outline:1px solid rgb(255 255 255 / .14)
   }
-  html:lang(en-US) .language-flag {background-image:url("flags/us.svg")}
-  html:lang(en-GB) .language-flag {background-image:url("flags/gb.svg")}
-  html:lang(de) .language-flag {background-image:url("flags/de.svg")}
-  html:lang(es) .language-flag {background-image:url("flags/es.svg")}
-  html:lang(fr) .language-flag {background-image:url("flags/fr.svg")}
-  html:lang(it) .language-flag {background-image:url("flags/it.svg")}
-  html:lang(nl) .language-flag {background-image:url("flags/nl.svg")}
-  html:lang(pl) .language-flag {background-image:url("flags/pl.svg")}
-  html:lang(pt) .language-flag {background-image:url("flags/pt.svg")}
-  html:lang(tr) .language-flag {background-image:url("flags/tr.svg")}
-  html:lang(ru) .language-flag {background-image:url("flags/ru.svg")}
-  html:lang(uk) .language-flag {background-image:url("flags/ua.svg")}
-  html:lang(ar) .language-flag {background-image:url("flags/sa.svg")}
-  html:lang(zh-CN) .language-flag {background-image:url("flags/cn.svg")}
-  html:lang(ja) .language-flag {background-image:url("flags/jp.svg")}
-  html:lang(ko) .language-flag {background-image:url("flags/kr.svg")}
+  .language-flag:lang(en-US) {background-image:url("flags/us.svg")}
+  .language-flag:lang(en-GB) {background-image:url("flags/gb.svg")}
+  .language-flag:lang(de) {background-image:url("flags/de.svg")}
+  .language-flag:lang(es) {background-image:url("flags/es.svg")}
+  .language-flag:lang(fr) {background-image:url("flags/fr.svg")}
+  .language-flag:lang(it) {background-image:url("flags/it.svg")}
+  .language-flag:lang(nl) {background-image:url("flags/nl.svg")}
+  .language-flag:lang(pl) {background-image:url("flags/pl.svg")}
+  .language-flag:lang(pt) {background-image:url("flags/pt.svg")}
+  .language-flag:lang(tr) {background-image:url("flags/tr.svg")}
+  .language-flag:lang(ru) {background-image:url("flags/ru.svg")}
+  .language-flag:lang(uk) {background-image:url("flags/ua.svg")}
+  .language-flag:lang(ar) {background-image:url("flags/sa.svg")}
+  .language-flag:lang(zh-CN) {background-image:url("flags/cn.svg")}
+  .language-flag:lang(ja) {background-image:url("flags/jp.svg")}
+  .language-flag:lang(ko) {background-image:url("flags/kr.svg")}
   .shell a.offline-download {
     display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
     min-height:44px;min-width:44px;color:var(--label);text-decoration:none;
@@ -4277,11 +4330,16 @@ body .main .item-actions>.game-action {
       rgb(var(--accent-rgb)) 40% 60%,var(--chart-compare) 60% 80%,var(--chart-other) 80%);
     box-shadow:inset 0 0 0 1px #ffffff24
   }
-  html.night #paletteMenu .palette-swatch {filter:brightness(.68)}
+  html.night :is(#paletteMenu .palette-swatch,.sidebar-tools .language-flag) {filter:brightness(.68)}
   html:lang(ar) :is(#paletteTitle,#paletteMenu button>span:nth-child(2)) {text-align:right;unicode-bidi:plaintext}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  #paletteMenu:not([hidden]) {animation:theme-open .16s ease-out}
+  #paletteMenu:not([hidden]),[data-language-picker][open] .language-options {
+    animation:theme-open .16s cubic-bezier(.2,.72,.24,1)
+  }
+  .sidebar-tools :is(.language-options,#paletteMenu) button {
+    transition:background-color .12s,color .12s
+  }
   @keyframes theme-open {from {opacity:0;transform:translateY(.4rem)}}
 }
 
@@ -6704,7 +6762,8 @@ html:is([data-palette=monochrome],[data-palette=colorblind]) .blood-options labe
 .opt-game{grid-area:1/1/3/2}
 .opt-picker{grid-area:1/2;position:relative;overflow-wrap:anywhere}
 .opt-inspector{grid-area:2/2}
-@container options (width > 37rem){
+/* Leave room for the desktop scrollbar at the 1200px guide breakpoint. */
+@container options (width > 36rem){
   .opt-stage:has(#opt-help:not([hidden])) .opt-picker{display:none}
 }
 .opt-bar #opt-category{font-weight:600;appearance:none;padding-inline-start:2.2rem;text-overflow:ellipsis}
@@ -6785,7 +6844,7 @@ html:is([data-palette=monochrome],[data-palette=colorblind]) .blood-options labe
   .opt-nav,.opt-example{gap:.4rem}
   .opt-nav button{min-width:2.4rem;padding-inline:.4rem}
 }
-@container options (max-width:37rem){
+@container options (max-width:36rem){
   .opt-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:.5rem}
   .opt-picker,.opt-game,.opt-inspector{grid-area:auto}
   #opt-section{margin-bottom:.2rem}

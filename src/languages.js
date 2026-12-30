@@ -302,9 +302,41 @@
   window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;},
     preview(el){if(active!=='en-US')visit(el);introduce(el);}
   };
+  // Scroll only the popup. Native focus scrolling can pull the entire phone drawer along.
+  const options=picker.querySelector('.language-options');
+  function showChoice(button,focus){
+    if(!button)return;
+    if(focus)button.focus({preventScroll:true});
+    const box=options.getBoundingClientRect(),row=button.getBoundingClientRect();
+    if(row.top<box.top+5)options.scrollTop+=row.top-box.top-5;
+    else if(row.bottom>box.bottom-5)options.scrollTop+=row.bottom-box.bottom+5;
+  }
+  picker.addEventListener('toggle',()=>{
+    if(!picker.open)return;
+    const focused=buttons.includes(document.activeElement) && document.activeElement;
+    if(!focused)options.scrollTop=0;
+    showChoice(focused || buttons.find(button=>button.dataset.language===active),false);
+  });
   picker.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||!picker.open)return;
-    event.preventDefault();event.stopPropagation();close();
+    if(event.altKey || event.ctrlKey || event.metaKey || event.isComposing)return;
+    const key=event.key;
+    if(key==='Escape' && picker.open){
+      event.preventDefault();event.stopPropagation();close();
+      return;
+    }
+    const i=buttons.indexOf(event.target);
+    if(i<0 && !['ArrowUp','ArrowDown'].includes(key))return;
+    if(!['Home','End','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
+    event.preventDefault();event.stopPropagation();
+    if(i<0){
+      picker.open=true;
+      showChoice(buttons.find(button=>button.dataset.language===active),true);
+      return;
+    }
+    const columns=buttons[0].offsetTop===buttons[1].offsetTop?2:1;
+    const next={Home:0,End:buttons.length-1,ArrowUp:i-columns,ArrowDown:i+columns,
+      ArrowLeft:i-1,ArrowRight:i+1}[key];
+    showChoice(buttons[next],true);
   });
   for(const button of buttons)button.addEventListener('click',()=>{
     close();choose(button.dataset.language,true);

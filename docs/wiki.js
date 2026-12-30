@@ -808,9 +808,41 @@ const WikiAbbreviations = (() => {
   window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;},
     preview(el){if(active!=='en-US')visit(el);introduce(el);}
   };
+  // Scroll only the popup. Native focus scrolling can pull the entire phone drawer along.
+  const options=picker.querySelector('.language-options');
+  function showChoice(button,focus){
+    if(!button)return;
+    if(focus)button.focus({preventScroll:true});
+    const box=options.getBoundingClientRect(),row=button.getBoundingClientRect();
+    if(row.top<box.top+5)options.scrollTop+=row.top-box.top-5;
+    else if(row.bottom>box.bottom-5)options.scrollTop+=row.bottom-box.bottom+5;
+  }
+  picker.addEventListener('toggle',()=>{
+    if(!picker.open)return;
+    const focused=buttons.includes(document.activeElement) && document.activeElement;
+    if(!focused)options.scrollTop=0;
+    showChoice(focused || buttons.find(button=>button.dataset.language===active),false);
+  });
   picker.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||!picker.open)return;
-    event.preventDefault();event.stopPropagation();close();
+    if(event.altKey || event.ctrlKey || event.metaKey || event.isComposing)return;
+    const key=event.key;
+    if(key==='Escape' && picker.open){
+      event.preventDefault();event.stopPropagation();close();
+      return;
+    }
+    const i=buttons.indexOf(event.target);
+    if(i<0 && !['ArrowUp','ArrowDown'].includes(key))return;
+    if(!['Home','End','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
+    event.preventDefault();event.stopPropagation();
+    if(i<0){
+      picker.open=true;
+      showChoice(buttons.find(button=>button.dataset.language===active),true);
+      return;
+    }
+    const columns=buttons[0].offsetTop===buttons[1].offsetTop?2:1;
+    const next={Home:0,End:buttons.length-1,ArrowUp:i-columns,ArrowDown:i+columns,
+      ArrowLeft:i-1,ArrowRight:i+1}[key];
+    showChoice(buttons[next],true);
   });
   for(const button of buttons)button.addEventListener('click',()=>{
     close();choose(button.dataset.language,true);
@@ -2226,22 +2258,44 @@ function readingPlace({side,library,pages,fileOf}) {
     }
     return state;
   }
+  const panels = main => [...main.querySelectorAll('.sec details:not(.nerd-stats,[data-extra-stats])')];
+  function restorePanels(main, open) {
+    if (!Array.isArray(open)) return;
+    const list = panels(main);
+    if (list.length === open.length) list.forEach((panel,i) => { panel.open = open[i]; });
+  }
+  // Keep the current history entry fresh between clicks. Browser Back and
+  // Forward can leave without a final click or a pagehide event.
+  function rememberEntry(main, readingPlace) {
+    const state = history.state || {};
+    const guideOpen = main?.classList.contains('lesson-active') ? panels(main).map(el=>el.open) : undefined;
+    if (!readingPlace && state.guideY === scrollY && guideOpen?.length === state.guideOpen?.length &&
+        !guideOpen?.some((open,i)=>open !== state.guideOpen[i])) return;
+    const next = {...state,guideY:scrollY,guideOpen};
+    if (readingPlace) next.readingPlace = readingPlace;
+    try { history.replaceState(next,''); } catch {}
+  }
   function save(entry = false) {
     if (!active || restoring || root.hasAttribute('data-preparing')) return;
     clearTimeout(delayed);
+    const main = document.querySelector('main.lesson-active:not([hidden])');
+    if (main && (main.querySelector('[data-departing]') || root.matches('[data-guide-turn],[data-swipe-commit]'))) {
+      if (!entry) schedule();
+      return;
+    }
     const value = snapshot();
     try { localStorage.setItem(key,JSON.stringify(value)); } catch { /* Storage can be disabled. */ }
-    if (entry) {
+    if (main && !value.preview) rememberEntry(main,entry ? value : null);
+    else if (entry) {
       try { history.replaceState({...history.state,readingPlace:value},''); } catch {}
     }
   }
-  // Retain a position per entry as well as the most recent place. The Back
-  // button should restore the paragraph, even across two topics in one file.
   window.addEventListener('click',event => {
     if (event.button || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
     const link = event.target.closest('a[href^="#"]');
-    if (!link?.hash || link.hash === location.hash || !document.querySelector('main.lesson-active:not([hidden])')) return;
-    history.replaceState({...history.state,guideY:scrollY},'');
+    if (!link?.hash || link.hash === location.hash) return;
+    const main = document.querySelector('main.lesson-active:not([hidden])');
+    if (main && !main.querySelector('[data-departing]')) rememberEntry(main);
   },true);
   function schedule() {
     if (!active || restoring || document.hidden) return;
@@ -2333,7 +2387,7 @@ function readingPlace({side,library,pages,fileOf}) {
   }
   document.addEventListener('visibilitychange',() => { if (document.hidden) save(true); });
   window.addEventListener('pagehide',()=>save(true));
-  return {file,boot,resume,prepare,ready,schedule};
+  return {file,boot,resume,prepare,ready,schedule,rememberEntry,restorePanels};
 }
 
 // Keep the live article mounted. A temporary, inert copy of its neighbor
@@ -3120,6 +3174,8 @@ function startReader(mountGuide, startShell) {
     view = guideLifetime(file,initial,fromHistory);
     view.virtual = virtual;
     view.tools = tools;
+    view.restorePanels = place.restorePanels;
+    view.cancelGuideTurn = cancelGuideTurn;
     view.previous = tools.takePrevious();
     view.resuming = initial && !!place.resume;
     mountGuide(view);
@@ -3128,17 +3184,13 @@ function startReader(mountGuide, startShell) {
     view.finish();
   }
 
-  const disclosures = main => main.querySelectorAll('.sec details:not(.nerd-stats,[data-extra-stats])');
   function installArticle(record,name,open) {
     const template = document.createElement('template');
     template.innerHTML = record.html;
     const main = template.content.querySelector('main');
     // Restore the exact history entry before layout so expanding a panel
     // cannot shift the paragraph after the saved scroll position is applied.
-    if (Array.isArray(open)) {
-      const panels = disclosures(main);
-      if (panels.length === open.length) panels.forEach((panel,i) => { panel.open = open[i]; });
-    }
+    place.restorePanels(main,open);
     document.getElementById('secbar')?.remove();
     main.append(footer);
     document.getElementById('mainContent').replaceWith(template.content);
@@ -3159,8 +3211,7 @@ function startReader(mountGuide, startShell) {
     const previous = document.getElementById('mainContent');
     const oldTitle = direction && document.getElementById('sbCur')?.textContent;
     if (!fromHistory) {
-      const guideOpen = previous.classList.contains('lesson-active') ? [...disclosures(previous)].map(el=>el.open) : undefined;
-      history.replaceState({...history.state,guideY:scrollY,guideOpen},'');
+      place.rememberEntry(previous);
       // Local documents can update their query and fragment, but the browser
       // does not permit pushState to change the path of an extracted file.
       if (offline) {
@@ -3225,13 +3276,24 @@ function startReader(mountGuide, startShell) {
     root.style.removeProperty('--guide-top');
     root.style.removeProperty('--guide-crop');
   }
+  function cancelGuideTurn() {
+    pending++;
+    stopTurn();
+  }
+  // A second click, Back, or a local topic jump can win while the browser
+  // is still taking the outgoing snapshot. Only the newest request may mount.
   function navigate(url, name, fromHistory, direction = 0) {
-    const id = ++pending;
+    cancelGuideTurn();
+    const id = pending, origin = location.href;
+    const current = () => pending === id && location.href === origin;
     const shift = view.turnShift || 0;
+    const resume = tools.takePrevious();
     const show = () => {
-      if (id !== pending) return;
-      stopTurn();
-      const swap = () => display(url,name,fromHistory,direction);
+      if (!current()) return;
+      const swap = () => {
+        if (direction < 0) tools.setPrevious(resume);
+        display(url,name,fromHistory,direction);
+      };
       if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
           root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return swap();
@@ -3243,7 +3305,7 @@ function startReader(mountGuide, startShell) {
       root.style.setProperty('--guide-top',inset+'px');
       root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
       const transition = turn = document.startViewTransition(() => {
-        if (id !== pending) return;
+        if (!current()) return;
         swap();
         // The browser places both captures at the incoming article's origin.
         // Offset the old one by the change in scroll and any unfinished pull.
@@ -3251,6 +3313,8 @@ function startReader(mountGuide, startShell) {
         root.style.setProperty('--guide-offset',(top-incoming)+'px');
         root.style.setProperty('--guide-crop',Math.max(0,inset-incoming)+'px');
       });
+      // An interrupted snapshot rejects ready even when the cancellation is intentional.
+      transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
       transition.finished.then(() => { if (turn === transition) stopTurn(); });
     };
     if (window.WikiGuides) show();
@@ -3265,6 +3329,16 @@ function startReader(mountGuide, startShell) {
     }
     const name = fileOf(url);
     if (name !== file && pages.has(name)) navigate(url,name,true);
+    else cancelGuideTurn();
+  },true);
+  // Settle a partly scrolled lesson before any shortcut or preview captures
+  // its return position. This must run before the link's own click handler.
+  window.addEventListener('click',event=>{
+    if (event.button || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    const intent = event.target.closest('a[href],.zone-link');
+    if (!intent || intent.target || intent.hasAttribute('download')) return;
+    cancelGuideTurn();
+    view.finishLesson?.();
   },true);
   // Run after menu handlers, including history capture on a search result.
   document.addEventListener('click',event=>{
@@ -3371,6 +3445,7 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
   function revealAnchor(event) {
     if (event?.isTrusted && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
       const url = location.href, y = history.state.guideY;
+      view.restorePanels(document.getElementById('mainContent'),history.state.guideOpen);
       requestAnimationFrame(() => {
         if (location.href === url) window.scrollTo({top:y,behavior:'instant'});
       });
@@ -5775,36 +5850,146 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     topicBar.append(create('strong','','Topics'),showDirectory);
     menu.before(topicBar);
   }
-  view.cleanup(() => document.querySelector('dialog.guide-index')?.remove());
+  const directory = () => document.querySelector('dialog.guide-index');
+  view.cleanup(() => directory()?.remove());
+  listen(window, 'wiki-language-change', () => directory()?.close());
   listen(showDirectory, 'click', () => {
     const overview = create('dialog','guide-index');
+    // These labels already reflect the active language, including inventory names.
+    overview.translate = false;
     overview.setAttribute('aria-labelledby','guide-index-title');
+    const text = WikiLanguage.text;
     const head = create('header');
-    const title = create('h2','','All guides');
+    const title = create('h2','',text('All guides'));
     title.id = 'guide-index-title';
-    const close = create('button','','Close');
+    const close = create('button','',text('Close'));
     close.type = 'button';
-    close.autofocus = true;
-    head.append(title, close);
+    const filter = create('input','guide-filter');
+    filter.type = 'search';
+    filter.autocomplete = 'off';
+    filter.placeholder = text('Search');
+    filter.setAttribute('aria-label',filter.placeholder);
+    filter.setAttribute('aria-controls','guide-index-list');
+    // Open the keyboard only on request when the reader is using touch.
+    if (matchMedia('(pointer:fine)').matches) filter.autofocus = true;
+    else close.autofocus = true;
+    head.append(title, filter, close);
     const grid = create('nav','guide-grid');
-    grid.setAttribute('aria-label', 'Guide directory');
-    function column(label, source) {
-      const group = create('div','guide-column');
-      group.style.setProperty('--order',grid.childElementCount);
-      group.append(create('h3','',label));
-      for (const link of source.querySelectorAll('.shortcuts a,.guide-row a')) {
-        const item = link.cloneNode(true);
-        item.querySelector('svg')?.remove();
-        group.append(item);
-      }
-      grid.append(group);
+    grid.id = 'guide-index-list';
+    grid.setAttribute('aria-label',text('Guide directory'));
+    const status = create('div','guide-empty');
+    status.setAttribute('role','status');
+
+    // Index the actual tree, including collapsed sections, without opening any branches.
+    const normalize = value => value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'')
+      .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const rows = [];
+    const aliases = new Map();
+    for (const record of IDX) {
+      if (record.phrases?.length) aliases.set(record.f+'#'+record.a,
+        new Set(record.phrases.flatMap(phrase => [normalize(phrase),normalize(text(phrase))])));
     }
-    column('Reference',document.querySelector('.shortcuts'));
-    for (const group of menu.querySelectorAll('.nav-topic')) column(group.querySelector('summary').textContent,group);
-    overview.append(head, grid);
+    function collect(source, topic) {
+      for (const link of source.querySelectorAll('a[href]')) {
+        const guide = link.closest('.guide-branch')?.querySelector('.guide-row a');
+        const shortcut = link.closest('[data-shortcut]')?.dataset.shortcut;
+        const chapter = link.closest('.jump-children')?.previousElementSibling;
+        const section = link.closest('.skill-links')?.previousElementSibling;
+        const nested = link.closest('.guide-jumps');
+        const path = nested ? [
+          guide?.textContent || side.querySelector('.shortcuts a[href="'+shortcut+'"]')?.textContent,
+          chapter?.textContent,section?.textContent
+        ].filter(Boolean) : [];
+        const label = link.textContent.trim();
+        const href = link.getAttribute('href');
+        const route = href.startsWith('#') ? view.slug+'.html'+href : href;
+        rows.push({topic, link, label, path, aliases:aliases.get(route),
+          page:link.matches('.shortcuts a,.guide-row a'), name:normalize(label),
+          parent:normalize(path.at(-1) || topic), context:normalize([topic,...path].join(' '))});
+      }
+    }
+    collect(side.querySelector('.shortcuts'),text('Reference'));
+    collect(menu.querySelector('[data-shortcut]'),text('Reference'));
+    for (const group of menu.querySelectorAll('.nav-topic')) collect(group,group.querySelector('summary').textContent);
+
+    // Short Latin terms are usually initials. ETT must not match the middle of 'settings'.
+    const includes = (name,word) => /^[a-z0-9]{1,3}$/.test(word)
+      ? (' '+name).includes(' '+word) : name.includes(word);
+    function render() {
+      const query = normalize(filter.value);
+      const words = query.split(' ');
+      const hits = [];
+      for (const row of rows) {
+        if (!query) {
+          if (row.page) hits.push(row);
+          continue;
+        }
+        // Keep exact aliases such as ETT. Avoid listing every descendant just
+        // because a word occurs somewhere in its guide title.
+        if (row.name === query || row.aliases?.has(query)) row.rank = 0;
+        else if (row.name.startsWith(query)) row.rank = 1;
+        else if (words.every(word => includes(row.name,word))) row.rank = 2;
+        else if (words.some(word => includes(row.name,word)) &&
+          words.every(word => includes(row.name,word) || includes(row.context,word))) row.rank = 3;
+        else if (row.parent === query) row.rank = 4;
+        else continue;
+        hits.push(row);
+      }
+      if (query) hits.sort((a,b) => a.rank - b.rank);
+      // The sidebar can mark a whole branch. Mark only its deepest visible result here.
+      const current = hits.filter(row => row.link.hasAttribute('aria-current'))
+        .sort((a,b) => b.path.length - a.path.length)[0]?.link;
+      const groups = new Map();
+      for (const {topic, link, label, path} of hits) {
+        if (!groups.has(topic)) {
+          const column = create('div','guide-column');
+          column.style.setProperty('--order',Math.min(groups.size,4));
+          column.append(create('h3','',topic));
+          groups.set(topic,column);
+        }
+        const item = create('a','',label);
+        item.setAttribute('href',link.getAttribute('href'));
+        if (link === current) {
+          item.setAttribute('aria-current',link.getAttribute('aria-current'));
+          item.classList.add('on');
+        }
+        if (path.length) item.append(create('small','',path.join(' > ')));
+        groups.get(topic).append(item);
+      }
+      grid.classList.toggle('guide-results',!!query);
+      grid.replaceChildren(...groups.values());
+      grid.scrollTop = 0;
+      status.textContent = hits.length ? '' : text('No matches. Try a shorter phrase.');
+    }
+    filter.addEventListener('input',render);
+    overview.addEventListener('keydown',event => {
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape' && filter.value) {
+        event.preventDefault();
+        filter.value = '';
+        render();
+        filter.focus({preventScroll:true});
+      } else if (event.target === filter && event.key === 'Enter' && normalize(filter.value)) {
+        event.preventDefault();
+        grid.querySelector('a')?.click();
+      } else if (['ArrowDown','ArrowUp'].includes(event.key) && event.target !== close) {
+        const links = [...grid.querySelectorAll('a')];
+        const next = links.indexOf(event.target) + (event.key === 'ArrowDown' ? 1 : -1);
+        event.preventDefault();
+        if (next < 0) filter.focus();
+        else links[next]?.focus();
+      }
+    });
+    render();
+    overview.append(head,status,grid);
     document.body.append(overview);
     close.addEventListener('click', () => overview.close());
-    overview.addEventListener('click', e => { if (e.target === overview || e.target.closest('a')) overview.close(); });
+    overview.addEventListener('click', event => {
+      if (event.target === overview) return overview.close();
+      if (!event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      overview.close();
+      if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
+    });
     overview.addEventListener('close', () => overview.remove(), {once:true});
     overview.showModal();
   });
@@ -6365,17 +6550,23 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     }
     for (const group of groups) group.hidden = !group.contains(section) && !group.contains(outgoing);
   }
-  function followLocation() {
-    if (target()?.closest('#experimental-zone') && selected) return;
+  function stopLessonMotion() {
+    view.finishLesson = null;
     cancelAnimationFrame(turnFrame);
     turnFrame = 0;
     arrival?.cancel();
     titleSlide?.cancel();
     departure?.cancel();
+  }
+  function followLocation(event) {
+    if (target()?.closest('#experimental-zone') && selected) return;
+    const previous = selected;
+    stopLessonMotion();
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
     displayLesson(section || sections[0]);
+    if (event?.type === 'hashchange' && selected !== previous) window.WikiPageEntry(selected);
   }
   // Unhide fragment destinations before other controls open and position them.
   followLocation();
@@ -6388,6 +6579,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
 
   function advance(link, next, destination, sideways = false, shift = 0) {
     if (turnFrame) return;
+    view.cancelGuideTurn();
     view.tools.remember();
     view.tools.syncReturn();
     const resume = sections.indexOf(next) < sections.indexOf(selected) && view.tools.recalled(link.hash,view.slug);
@@ -6404,17 +6596,17 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     const offset = resume ? resume.top : parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
     const end = Math.max(0,Math.min(scrollY + destination.getBoundingClientRect().top - offset,
       document.scrollingElement.scrollHeight - innerHeight));
-    function finish() {
-      turnFrame = 0;
+    function finish(focus = true) {
+      stopLessonMotion();
       displayLesson(next);
-      departure?.cancel();
       if (!view.tools.restore(next,destination,resume)) destination.scrollIntoView({block:'start',behavior:'instant'});
       destination.tabIndex = -1;
-      if (!sideways) destination.focus({preventScroll:true});
+      if (focus && !sideways) destination.focus({preventScroll:true});
       updateControls();
       scheduleTracking();
     }
     if (sideways || !motion.matches) return finish();
+    view.finishLesson = () => finish(false);
     // Limit the visible travel for distant jumps. Scroll only the first
     // screen and offset the incoming step by the remaining distance.
     const travel = Math.sign(end-start) * Math.min(Math.abs(end-start),innerHeight * 1.15);
@@ -6448,11 +6640,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     });
     function scroll(now) {
       const t = Math.min(1,Math.max(0,(now - began) / duration));
-      if (t === 1) {
-        arrival.cancel();
-        titleSlide?.cancel();
-        return finish();
-      }
+      if (t === 1) return finish();
       const eased = t * t * (3 - 2 * t);
       window.scrollTo({top:start + travel * eased,behavior:'instant'});
       turnFrame = requestAnimationFrame(scroll);
