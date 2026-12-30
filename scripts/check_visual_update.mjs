@@ -143,7 +143,7 @@ try {
   assert.equal(await page.locator('.drug').count(), 32);
   assert.equal(await page.locator('.med-vial').count(), 32);
   assert.equal(await page.locator('#q').getAttribute('placeholder'), 'Search the wiki');
-  assert.equal(await page.locator('h1').evaluate(element => getComputedStyle(element).color), 'rgb(232, 239, 241)');
+  assert.equal(await page.locator('h1').evaluate(element => getComputedStyle(element).color), 'rgb(238, 232, 213)');
   const first = page.locator('#d-paracetamol');
   assert(await first.isVisible(), 'Acetaminophen should be selected initially');
   await checkChartPointer(first.locator('figure.med-curve').first());
@@ -377,7 +377,7 @@ try {
   assert.deepEqual(await hoverTerm.evaluate(el => {
     const style = getComputedStyle(el);
     return [style.textDecorationStyle,style.textDecorationThickness,style.color,style.textDecorationColor === style.color];
-  }), ['solid','2px','rgb(153, 210, 205)',true]);
+  }), ['solid','2px','rgb(42, 161, 152)',true]);
   await motion.clock.runFor(800);
   assert(await motion.locator('#glpop').isHidden(), 'Definition should wait for the hover dwell');
   assert(await hoverTerm.evaluate(element => element.classList.contains('arming')));

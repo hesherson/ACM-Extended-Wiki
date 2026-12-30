@@ -43,7 +43,7 @@ try {
     await page.setViewportSize({ width, height: 1100 });
     await amio.scrollIntoViewIfNeeded();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Infusion overflow at ' + width);
-    assert(await amio.locator('.infusion-band :is(h3,h4)').evaluateAll(headings => headings.every(h => getComputedStyle(h).color === 'rgb(181, 200, 206)')));
+    assert(await amio.locator('.infusion-band :is(h3,h4)').evaluateAll(headings => headings.every(h => getComputedStyle(h).color === 'rgb(238, 232, 213)')));
     await capture(amio, 'infusion-amiodarone-' + width);
   }
   await page.setViewportSize({ width: 1905, height: 1100 });

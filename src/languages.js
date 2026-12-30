@@ -19,7 +19,7 @@
     ['millimeter','millimetre'],['millimeters','millimetres'],['hypocalcemia','hypocalcaemia'],
     ['hypokalemia','hypokalaemia'],['hyperkalemia','hyperkalaemia'],['hypernatremia','hypernatraemia'],
     ['hemodilution','haemodilution'],['hematocrit','haematocrit'],['hemostasis','haemostasis'],
-    ['color','colour'],['colors','colours'],['colored','coloured'],['coloring','colouring'],
+    ['color','colour'],['colorblind','colourblind'],['colors','colours'],['colored','coloured'],['coloring','colouring'],
     ['center','centre'],['centered','centred'],['centers','centres'],['fiber','fibre'],['fibers','fibres'],
     ['behavior','behaviour'],['behaviors','behaviours'],['analyze','analyse'],['analyzing','analysing'],
     ['visualize','visualise'],['visualized','visualised'],['visualization','visualisation'],
@@ -213,6 +213,7 @@
       if(code===active){
         current.textContent=button.textContent;
         current.lang=code;
+        trigger.querySelector('[data-language-short]').textContent=code.split('-')[0].toUpperCase();
       }
     }
     trigger.title=textFor('Choose language');

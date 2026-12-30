@@ -8,14 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=c7aa9fd20872" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=b8f8ff60059f" as="script" fetchpriority="high">
 <script>
-/* Restore night mode before the first paint. */
-try{if(localStorage.getItem('pillarNight')==='1'){document.documentElement.className='night';}}catch(e){}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"667750f85afe","es":"73fab00c9383","fr":"6a98eecc09a7","it":"2245a1a58222","nl":"66bfbe9e5710","pl":"daec7d6a8fe5","pt":"5099bdfae842","tr":"30ec29daf0ac","ru":"54ea1cdf83c1","uk":"5edb7147264e","ar":"c0a36745e19e","zh-CN":"abc8652eb132","ja":"ff43c2486494","ko":"c09d85082cab"};
+  const versions = {"de":"28fd387eb92d","es":"7470496fa060","fr":"cd27cd3e4263","it":"3affe171443b","nl":"e1c3df238f9d","pl":"ddd8f47bc69e","pt":"f8a7c83f8e03","tr":"c0eb2a6b6eb2","ru":"b89837d559b0","uk":"9544fc2c00d9","ar":"e82a4b8ee374","zh-CN":"bc04f6016348","ja":"383a12a79326","ko":"39513f51c3a4"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -62,6 +60,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 (() => {
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  // A blocked storage area or an obsolete name must still render Solarized.
+  let palette;
+  try {
+    palette = localStorage.getItem('acm.palette');
+    root.classList.toggle('night',localStorage.getItem('pillarNight') === '1');
+  } catch {}
+  root.dataset.palette = (["solarized", "monokai", "gruvbox", "monochrome", "colorblind"]).includes(palette) ? palette : 'solarized';
   // Set the palette before the first paint, including shared preview links.
   const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast|#wound-locations|#why-the-side-matters|#efast-controls)$/.test(location.hash);
   root.classList.toggle('experimental', zoneLink);
@@ -108,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=f314cbc02d80">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=c8307203fdee" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=323223474455">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=2c98d2fa4cf3" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -152,7 +157,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <details class="preferences notranslate" data-language-picker translate="no">
       <summary id="wiki-language" title="Choose language">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
-        <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span>
+        <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span><span data-language-short aria-hidden="true">EN</span>
       </summary>
       <div class="language-options" role="group" aria-label="Choose language">
         <button type="button" data-language="en-US" lang="en-US" disabled>English (US)</button>
@@ -177,6 +182,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
       </div>
     </details>
 <a class="offline-download" href="https://github.com/hesherson/ACM-Extended-Wiki/releases/download/offline/ACM-Extended-Wiki.zip" download="ACM-Extended-Wiki.zip" aria-label="Download wiki" title="Download wiki"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+<button type="button" id="paletteBtn" title="Color theme" aria-label="Color theme" aria-expanded="false" aria-haspopup="menu" aria-controls="paletteMenu" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5c1.9 0 2.82-1.66 1.94-3.12l-.73-1.2c-.73-1.26.08-2.72 1.63-2.72h2.22c3 0 4.69-1.9 4.69-4.64C21.75 5.81 17.04 2.25 12 2.25Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><g fill="currentColor"><circle cx="6.45" cy="12.4" r="1.34"/><circle cx="8.5" cy="8.03" r="1.34"/><circle cx="12.98" cy="6.75" r="1.34"/><circle cx="17.13" cy="9.1" r="1.34"/></g></svg></button><div id="paletteMenu" role="menu" aria-labelledby="paletteTitle" hidden><strong id="paletteTitle">Color theme</strong><button type="button" data-theme-choice="solarized" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="solarized"></span><span translate="no">Solarized</span></button><button type="button" data-theme-choice="monokai" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="monokai"></span><span translate="no">Monokai</span></button><button type="button" data-theme-choice="gruvbox" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="gruvbox"></span><span translate="no">Gruvbox 8</span></button><button type="button" data-theme-choice="monochrome" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="monochrome"></span><span>Monochrome</span></button><button type="button" data-theme-choice="colorblind" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="colorblind"></span><span>Colorblind friendly</span></button></div>
     <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">
       <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">
         <defs><mask id="theme-eclipse" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
@@ -432,6 +438,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=c7aa9fd20872"></script>
+<script src="wiki.js?v=b8f8ff60059f"></script>
 </body>
 </html>

@@ -6,7 +6,10 @@
     --tape:repeating-linear-gradient(-55deg,#121311 0 10px,var(--tape-yellow) 10px 20px);
   }
   html.night {--tape-yellow:#cd8b38}
-  html.experimental:not(.night) {
+  /* Keep the simulator enclosure and caution markings independent of the
+     reader controls. The sidebar still follows the selected palette. */
+  html.experimental:not(.night) #previewContent {
+    background:var(--page-bg);color:var(--text);--accent:rgb(var(--accent-rgb));
     --page-bg:#171817;
     --panel-bg:#20211f;
     --card-bg:#252623;

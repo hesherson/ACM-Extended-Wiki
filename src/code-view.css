@@ -183,17 +183,42 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   width:calc(var(--gutter) - 1.8rem);padding-right:.8rem;border-right:1px solid var(--rule);
   box-sizing:content-box;text-align:right;user-select:none;color:var(--muted);font-variant-numeric:tabular-nums
 }
-.code-view [data-line].current {background:rgba(var(--accent-rgb),.16);box-shadow:inset 3px 0 var(--accent)}
+/* Keep the active row dark so the syntax colors retain their contrast.
+   The gutter marks the selected line in every palette. */
+.code-view [data-line].current {
+  background:color-mix(in srgb,var(--page-bg),black 20%);box-shadow:inset 3px 0 var(--accent)
+}
 .code-view [data-line].current::before {color:var(--link-ink)}
+.night .code-view [data-line].current {background:rgba(var(--accent-rgb),.16)}
+
+/* Solarized Dark. The editor shares the guide's surfaces and UI colors. */
+.code-view {
+  --syntax-keyword:#859900;--syntax-function:#b58900;--syntax-value:#2aa198;
+  --syntax-string:#2aa198;--syntax-operator:#93a1a1
+}
+html[data-palette=monokai] .code-view {
+  --syntax-keyword:color-mix(in srgb,#f92672 80%,#f8f8f2);--syntax-function:#a6e22e;
+  --syntax-value:#ae81ff;--syntax-string:#e6db74;--syntax-operator:#66d9ef
+}
+html[data-palette=gruvbox] .code-view {
+  --syntax-keyword:color-mix(in srgb,#fb4934 85%,#fbf1c7);--syntax-function:#fabd2f;
+  --syntax-value:#d3869b;--syntax-string:#b8bb26;--syntax-operator:#8ec07c
+}
+html:is([data-palette=monochrome],[data-palette=colorblind]) .code-view {
+  --syntax-keyword:var(--heading);--syntax-function:var(--link-ink);--syntax-value:var(--warning);
+  --syntax-string:var(--label);--syntax-operator:var(--text)
+}
+html:is(.night,.experimental) .code-view {
+  --syntax-keyword:var(--chart-other);--syntax-function:var(--link-ink);--syntax-value:var(--warning);
+  --syntax-string:var(--chart-other);--syntax-operator:var(--muted)
+}
 .code-view .tok-variable {color:var(--heading)}
-.code-view :is(.tok-keyword,.tok-macro) {color:#d6b2ec}
-.code-view .tok-number,.code-view .tok-literal {color:var(--warning)}
-.code-view .tok-function,.code-view .tok-command {color:var(--link-ink)}
-.code-view .tok-string {color:#b9dca6}
-.code-view .tok-comment {color:#94a9b5;font-style:italic}
-.code-view .tok-operator {color:#a1c7ee}
-.night .code-view :is(.tok-keyword,.tok-macro,.tok-string) {color:var(--chart-other)}
-.night .code-view :is(.tok-comment,.tok-operator) {color:var(--muted)}
+.code-view :is(.tok-keyword,.tok-macro) {color:var(--syntax-keyword);font-weight:700}
+.code-view :is(.tok-number,.tok-literal) {color:var(--syntax-value)}
+.code-view :is(.tok-function,.tok-command) {color:var(--syntax-function)}
+.code-view .tok-string {color:var(--syntax-string)}
+.code-view .tok-comment {color:var(--muted);font-style:italic}
+.code-view .tok-operator {color:var(--syntax-operator)}
 .code-view [data-definition] {text-decoration:underline dotted 1px var(--link-dots);text-underline-offset:.2em;cursor:pointer}
 .code-view [data-definition]:is(:hover,:focus-visible) {color:var(--heading);text-decoration:underline solid 2px}
 .code-view mark {background:var(--accent);color:var(--page-bg);font:inherit;padding:0}

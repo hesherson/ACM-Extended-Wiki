@@ -1,34 +1,60 @@
 /* Screen colors only. The print sheets use their own paper palette. */
 @media screen {
-  :root, html.night {
-    color-scheme: dark;
-    --page-bg: #151e25;
-    --panel-bg: #1b262e;
-    --card-bg: #1b272f;
-    --raised-bg: #23323b;
-    --heading: #e8eff1;
-    --text: #cbd6dc;
-    --muted: #a0b2bc;
-    --label: #b5c8ce;
-    --accent-rgb: 131, 193, 187;
-    --accent: rgb(var(--accent-rgb));
-    --link-ink: #99d2cd;
-    --link-dots: color-mix(in srgb, currentColor 42%, transparent);
-    --active-bg: rgba(var(--accent-rgb), .10);
-    --rule: rgba(179, 205, 217, .15);
-    --rule-2: #40535e;
-    --control-edge: #607783;
-    --fill-rgb: 197, 218, 225;
-    --scrim-rgb: 5, 12, 16;
-
-    --safe: #91c4ae;
-    --warning: #daba8e;
-    --danger: #d9938b;
-    --bad-ink: #f0b3ab;
-    --chart-main: var(--accent);
-    --chart-compare: #a3b7e0;
-    --chart-other: #deb78b;
-    --chart-grid: #607682;
+  /* The sample strips use the same colors as the reader, independent of
+     the selected theme and the temporary night mode. Solarized Dark uses
+     the original base03, base02, base0, base1 and base2 values. */
+  :root,.palette-swatch {
+    --page-bg:#002b36; --panel-bg:#073642; --card-bg:#073642; --raised-bg:#002b36;
+    --heading:#eee8d5; --text:#93a1a1; --muted:#839496; --label:#eee8d5;
+    --accent-rgb:42,161,152; --link-ink:#2aa198;
+    --rule:rgba(131,148,150,.26); --rule-2:#586e75; --control-edge:#839496;
+    --fill-rgb:147,161,161; --scrim-rgb:0,43,54;
+    --safe:#859900; --warning:#b58900; --danger:#dc322f; --bad-ink:#eee8d5;
+    --chart-compare:#b58900; --chart-other:#268bd2; --chart-grid:#657b83;
+  }
+  :root:where([data-palette=monokai]),.palette-swatch[data-sample=monokai] {
+    --page-bg:#272822; --panel-bg:#1e1f1c; --card-bg:#1e1f1c; --raised-bg:#34352f;
+    --heading:#f8f8f2; --text:#e5e5db; --muted:#b5b4a5; --label:#66d9ef;
+    --accent-rgb:166,226,46; --link-ink:#a6e22e;
+    --rule:rgba(248,248,242,.15); --rule-2:#53554a; --control-edge:#919183;
+    --fill-rgb:248,248,242; --scrim-rgb:24,25,21;
+    --safe:#a6e22e; --warning:#fd971f; --danger:#f92672; --bad-ink:#ff7baa;
+    --chart-compare:#66d9ef; --chart-other:#f92672; --chart-grid:#75715e;
+  }
+  :root:where([data-palette=gruvbox]),.palette-swatch[data-sample=gruvbox] {
+    --page-bg:#282828; --panel-bg:#1d2021; --card-bg:#32302f; --raised-bg:#3c3836;
+    --heading:#fbf1c7; --text:#ebdbb2; --muted:#bdae93; --label:#8ec07c;
+    --accent-rgb:250,189,47; --link-ink:#fabd2f;
+    --rule:rgba(235,219,178,.16); --rule-2:#665c54; --control-edge:#a89984;
+    --fill-rgb:235,219,178; --scrim-rgb:29,32,33;
+    --safe:#b8bb26; --warning:#fe8019; --danger:#fb4934; --bad-ink:#ff967a;
+    --chart-compare:#8ec07c; --chart-other:#fe8019; --chart-grid:#928374;
+  }
+  :root:where([data-palette=monochrome]),.palette-swatch[data-sample=monochrome] {
+    --page-bg:#131313; --panel-bg:#1e1e1e; --card-bg:#1e1e1e; --raised-bg:#282828;
+    --heading:#fff; --text:#dedede; --muted:#aaa; --label:#c6c6c6;
+    --accent-rgb:242,242,242; --link-ink:#f2f2f2;
+    --rule:#383838; --rule-2:#555; --control-edge:#888;
+    --fill-rgb:222,222,222; --scrim-rgb:0,0,0;
+    --safe:#e8e8e8; --warning:#fff; --danger:#adadad; --bad-ink:#fff;
+    --chart-compare:#bdbdbd; --chart-other:#888; --chart-grid:#737373;
+  }
+  /* Blue and orange with distinct lightness and matching noncolor cues. */
+  :root:where([data-palette=colorblind]),.palette-swatch[data-sample=colorblind] {
+    --page-bg:#101925; --panel-bg:#192536; --card-bg:#192536; --raised-bg:#233245;
+    --heading:#fff; --text:#e4ecf6; --muted:#b9c7d7; --label:#ffcf78;
+    --accent-rgb:86,180,233; --link-ink:#84d4ff;
+    --rule:#3d5064; --rule-2:#60758c; --control-edge:#a2b3c5;
+    --fill-rgb:228,236,246; --scrim-rgb:6,14,25;
+    --safe:#84d4ff; --warning:#ffcf78; --danger:#e69f00; --bad-ink:#ffcf78;
+    --chart-compare:#e69f00; --chart-other:#f0e442; --chart-grid:#8396a7;
+  }
+  :root,html.night {
+    color-scheme:dark;
+    --accent:rgb(var(--accent-rgb));
+    --chart-main:var(--accent);
+    --link-dots:color-mix(in srgb,currentColor 42%,transparent);
+    --active-bg:rgba(var(--accent-rgb),.10);
 
     /* Component aliases for the original wiki templates. */
     --navy: var(--page-bg);
@@ -48,6 +74,30 @@
     accent-color: var(--accent);
     scrollbar-color: var(--control-edge) var(--page-bg);
   }
+  /* Keep the precise colored inks on base03. Small text on tinted
+     selection backgrounds needs the lighter Solarized neutrals. */
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) {
+    --active-bg:var(--panel-bg);
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
+    --muted:#93a1a1;--active-bg:#002b36
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side :is(.nav-topic>summary,.shortcuts a,.guide-row a):not(:hover,.on,[aria-current]) {
+    color:var(--heading)
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side .nav-topic[open]>summary {
+    color:var(--accent);background-color:var(--page-bg)
+  }
+  html:is([data-palette=monochrome],[data-palette=colorblind]) {
+    --link-dots:color-mix(in srgb,currentColor 66%,transparent)
+  }
+  html:is([data-palette=monochrome],[data-palette=colorblind]) :is(.library,.shortcuts,.sb-list) a.on {
+    box-shadow:inset 3px 0 var(--link-ink)
+  }
+  html:is([data-palette=monochrome],[data-palette=colorblind]) .reference-chart path[stroke="#e5be73"] {
+    stroke-dasharray:7 4
+  }
+
   /* Leave the main surfaces black. Separate controls with low red borders
      and reserve the lighter tones for headings and important readings. */
   html.night {
@@ -219,6 +269,8 @@
   svg :is([stroke="#cfaa65"],[stroke="#e5d6b8"],[stroke="#f08f94"]) { stroke: var(--chart-other); }
   svg :is([fill="#e5d6b8"],[fill="#f08f94"]) { fill: var(--chart-other); }
   svg :is([stroke="#748193"],[stroke="#536171"],[stroke="#667685"]) { stroke: var(--chart-grid); }
+  svg :is([stroke="#a8b8c5"],[stroke="#bdcbd9"],[stroke="#b5c6d6"],[stroke="#a8b7c3"]) { stroke:var(--muted); }
+  svg :is([stroke="#0d141c"],[stroke="#0c121a"],[stroke="#071015"]) { stroke:var(--page-bg); }
   svg [stroke="#203440"] { stroke: var(--rule-2); }
   svg :is([fill="#111c29"],[fill="#0e1925"]) { fill: var(--panel-bg); }
   svg [stroke="#8ac3fb"] { stroke: var(--accent); }

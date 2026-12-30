@@ -38,6 +38,12 @@
 .blood-options label input:checked + span,
 .blood-options label:hover input:checked + span {color:var(--page-bg);background:var(--accent);border-color:var(--accent)}
 .blood-options label[data-match="no"] input:checked + span {background:var(--danger);border-color:var(--danger)}
+/* Incompatibility is also visible by shape, even without color. */
+html:is([data-palette=monochrome],[data-palette=colorblind]) .blood-options label[data-match="no"] > span::before {
+  content:"";position:absolute;top:.4rem;right:.35rem;width:.55rem;height:.55rem;
+  background:linear-gradient(45deg,transparent 40%,currentColor 40% 60%,transparent 60%),
+             linear-gradient(-45deg,transparent 40%,currentColor 40% 60%,transparent 60%)
+}
 .blood-options label input:checked + span img {opacity:1}
 .blood-options label input:focus-visible + span {outline:2px solid var(--heading);outline-offset:2px}
 .blood-picker output {display:block;font-weight:600;color:var(--heading);line-height:1.4;min-height:1.4em}

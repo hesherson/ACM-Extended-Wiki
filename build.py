@@ -132,8 +132,6 @@ HEAD = """<!DOCTYPE html>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
 <link rel="preload" href="{runtime}" as="script" fetchpriority="high">
 <script>
-/* Restore night mode before the first paint. */
-try{{if(localStorage.getItem('pillarNight')==='1'){{document.documentElement.className='night';}}}}catch(e){{}}
 {page_entry}
 </script>
 <link rel="stylesheet" href="{css}">
@@ -251,27 +249,6 @@ var QUICK={quick};
   window.addEventListener('wiki:leave-preview',close);
   window.addEventListener('hashchange',close);
   window.addEventListener('wiki-language-change',close);
-
-  // Restore the saved palette immediately. Animate only intentional changes.
-  var nb=document.getElementById('nightBtn');
-  if(nb){{
-    var palette=document.documentElement, paletteTimer;
-    function nightSet(on){{
-      palette.classList.toggle('night',on);
-      nb.setAttribute('aria-pressed',on?'true':'false');
-    }}
-    nightSet(palette.classList.contains('night'));
-    nb.addEventListener('click',function(){{
-      var on=!palette.classList.contains('night');
-      clearTimeout(paletteTimer);
-      palette.classList.add('theme-changing');
-      paletteTimer=setTimeout(function(){{palette.classList.remove('theme-changing');}},850);
-      nightSet(on);
-      // Storage can be blocked entirely by browser settings. Losing the preference between pages is
-      // survivable, a thrown error that halts the rest of this script is not.
-      try{{ localStorage.setItem('pillarNight',on?'1':'0'); }}catch(e){{}}
-    }});
-  }}
 
   }})();
 
@@ -520,6 +497,34 @@ def offline_button(compact=False):
             f'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{label}</a>')
 
 
+PALETTES = {
+    "solarized": "Solarized",
+    "monokai": "Monokai",
+    "gruvbox": "Gruvbox 8",
+    "monochrome": "Monochrome",
+    "colorblind": "Colorblind friendly"
+}
+
+
+def palette_button():
+    choices = []
+    for key, label in PALETTES.items():
+        name = f'<span translate="no">{label}</span>' if key in ('solarized','monokai','gruvbox') else f'<span>{label}</span>'
+        choices.append(
+            f'<button type="button" data-theme-choice="{key}" role="menuitemradio" aria-checked="false" tabindex="-1">'
+            f'<span class="palette-swatch" aria-hidden="true" data-sample="{key}"></span>{name}</button>')
+    return (
+        '<button type="button" id="paletteBtn" title="Color theme" aria-label="Color theme" '
+        'aria-expanded="false" aria-haspopup="menu" aria-controls="paletteMenu" hidden>'
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">'
+        '<path d="M12 2.25a9.75 9.75 0 1 0 0 19.5c1.9 0 2.82-1.66 1.94-3.12l-.73-1.2c-.73-1.26.08-2.72 1.63-2.72h2.22c3 0 4.69-1.9 4.69-4.64C21.75 5.81 17.04 2.25 12 2.25Z" '
+        'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'
+        '<g fill="currentColor"><circle cx="6.45" cy="12.4" r="1.34"/><circle cx="8.5" cy="8.03" r="1.34"/>'
+        '<circle cx="12.98" cy="6.75" r="1.34"/><circle cx="17.13" cy="9.1" r="1.34"/></g></svg></button>'
+        '<div id="paletteMenu" role="menu" aria-labelledby="paletteTitle" hidden>'
+        '<strong id="paletteTitle">Color theme</strong>' + ''.join(choices) + '</div>')
+
+
 def masthead(current, outlines):
     """The same directory, settings and search feed the phone drawer."""
     out = ['<aside class="side" id="sideNav">',
@@ -538,7 +543,7 @@ def masthead(current, outlines):
            '    <details class="preferences notranslate" data-language-picker translate="no">',
            '      <summary id="wiki-language" title="Choose language">',
            '        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>',
-           '        <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span>',
+           '        <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span><span data-language-short aria-hidden="true">EN</span>',
            '      </summary>',
            '      <div class="language-options" role="group" aria-label="Choose language">',
            '        <button type="button" data-language="en-US" lang="en-US" disabled>English (US)</button>',
@@ -551,6 +556,7 @@ def masthead(current, outlines):
            '      </div>',
            '    </details>',
            offline_button(compact=True),
+           palette_button(),
            '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">',
            '      <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">',
            '        <defs><mask id="theme-eclipse" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">',
@@ -607,7 +613,7 @@ def build():
     css = ('@font-face{font-family:Roboto;src:url(data:font/woff2;base64,' + encoded
            + ') format("woff2");font-weight:100 900;font-style:normal;font-display:swap}\n' + css)
     with open(os.path.join(SRC, "page-entry.js"), encoding="utf-8") as script:
-        page_entry = script.read()
+        page_entry = script.read().replace("/*PALETTES*/[]", json.dumps(list(PALETTES)))
     versions = write_languages(OUT, LANGUAGES)
     with open(os.path.join(SRC, "language-loader.js"), encoding="utf-8") as script:
         page_entry = script.read().replace("/*LANGUAGES*/{}", versions) + "\n" + page_entry
@@ -616,7 +622,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
+    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",

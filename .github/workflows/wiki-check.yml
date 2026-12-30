@@ -19,6 +19,7 @@ jobs:
       - name: Check browser script syntax
         run: |
           node --check src/page-entry.js
+          node --check src/palette.js
           node --check src/climb-study.js
           node --check src/navigation.js
           node --check src/reader.js
@@ -90,6 +91,7 @@ jobs:
           node scripts/check_entry.mjs
           node scripts/check_offline.mjs
           node scripts/check_navigation.mjs
+          node scripts/check_palette.mjs
           node scripts/check_menus.mjs
           node scripts/check_options.mjs
           node scripts/check_items.mjs

@@ -1431,7 +1431,7 @@ kbd{font:inherit;font-size:.9em;padding:.1rem .4rem;border:1px solid var(--rule-
 .explorer-plot [data-extra-stats]{padding-bottom:1rem}
 .explorer-time{display:block;margin:0 0 .2rem;font-size:.87rem;color:var(--amber)}.explorer-time>span{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.explorer-time output{font-variant-numeric:tabular-nums;color:var(--cream)}
 .explorer-readout{font-size:.88rem;margin:.4rem 0 0;min-height:1.6em;font-variant-numeric:tabular-nums;color:var(--cream)}.explorer-meaning{font-size:.95rem;border-left:2px solid var(--amber-dim);padding-left:.9rem;margin:1.1rem 0}
-.explorer-boundaries{list-style:none;margin:1rem 0!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.6rem}.explorer-boundaries li{font-size:.86rem;line-height:1.6;padding:.6rem .8rem;border:1px solid var(--rule);border-radius:.25rem;margin:0}.explorer-boundaries li[data-reached=true]{border-color:var(--warning);background:rgba(212,146,126,.08)}.explorer-boundaries b{color:var(--cream)}
+.explorer-boundaries{list-style:none;margin:1rem 0!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.6rem}.explorer-boundaries li{font-size:.86rem;line-height:1.6;padding:.6rem .8rem;border:1px solid var(--rule);border-radius:.25rem;margin:0}.explorer-boundaries li[data-reached=true]{border-color:var(--warning);background:color-mix(in srgb,var(--warning) 8%,transparent)}.explorer-boundaries b{color:var(--cream)}
 .explorer-assumptions{font-size:.88rem;margin:1.2rem 0 .7rem;border-top:1px solid var(--rule);padding-top:.8rem}.explorer-assumptions summary{cursor:pointer;color:var(--amber)}.explorer-assumptions p{font-size:.88rem}.infusion-explorer .source-note{font-size:.78rem;margin-bottom:0}
 .infusion-target{display:block;font-size:.78rem;line-height:1.5;color:var(--cream-dim);margin-top:.4rem}.infusion-target b{font-weight:500;color:var(--amber)}.infusion-level-action{display:inline-flex;margin:0 0 1rem;font-size:.88rem;padding:.4rem .65rem;border:1px solid var(--rule-2);border-radius:.25rem;background:var(--navy);color:var(--cream);cursor:pointer;font-family:inherit}.infusion-level-action:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 @media(max-width:1000px){.explorer-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer-drug{grid-column:1/-1}.explorer-rate-track{grid-template-columns:minmax(0,1fr)}.explorer-metrics{grid-template-columns:1fr}.explorer-metrics>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.3rem .8rem}.explorer-metrics span{grid-column:1/-1}.explorer-plot{padding:.65rem}.explorer-metrics strong{font-size:1.1rem}}
@@ -2009,35 +2009,61 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
 
 /* Screen colors only. The print sheets use their own paper palette. */
 @media screen {
-  :root, html.night {
-    color-scheme: dark;
-    --page-bg: #151e25;
-    --panel-bg: #1b262e;
-    --card-bg: #1b272f;
-    --raised-bg: #23323b;
-    --heading: #e8eff1;
-    --text: #cbd6dc;
-    --muted: #a0b2bc;
-    --label: #b5c8ce;
-    --accent-rgb: 131, 193, 187;
-    --accent: rgb(var(--accent-rgb));
-    --link-ink: #99d2cd;
-    --link-dots: color-mix(in srgb, currentColor 42%, transparent);
-    --active-bg: rgba(var(--accent-rgb), .10);
-    --rule: rgba(179, 205, 217, .15);
-    --rule-2: #40535e;
-    --control-edge: #607783;
-    --fill-rgb: 197, 218, 225;
-    --scrim-rgb: 5, 12, 16;
-
-    --safe: #91c4ae;
-    --warning: #daba8e;
-    --danger: #d9938b;
-    --bad-ink: #f0b3ab;
-    --chart-main: var(--accent);
-    --chart-compare: #a3b7e0;
-    --chart-other: #deb78b;
-    --chart-grid: #607682;
+  /* The sample strips use the same colors as the reader, independent of
+     the selected theme and the temporary night mode. Solarized Dark uses
+     the original base03, base02, base0, base1 and base2 values. */
+  :root,.palette-swatch {
+    --page-bg:#002b36; --panel-bg:#073642; --card-bg:#073642; --raised-bg:#002b36;
+    --heading:#eee8d5; --text:#93a1a1; --muted:#839496; --label:#eee8d5;
+    --accent-rgb:42,161,152; --link-ink:#2aa198;
+    --rule:rgba(131,148,150,.26); --rule-2:#586e75; --control-edge:#839496;
+    --fill-rgb:147,161,161; --scrim-rgb:0,43,54;
+    --safe:#859900; --warning:#b58900; --danger:#dc322f; --bad-ink:#eee8d5;
+    --chart-compare:#b58900; --chart-other:#268bd2; --chart-grid:#657b83;
+  }
+  :root:where([data-palette=monokai]),.palette-swatch[data-sample=monokai] {
+    --page-bg:#272822; --panel-bg:#1e1f1c; --card-bg:#1e1f1c; --raised-bg:#34352f;
+    --heading:#f8f8f2; --text:#e5e5db; --muted:#b5b4a5; --label:#66d9ef;
+    --accent-rgb:166,226,46; --link-ink:#a6e22e;
+    --rule:rgba(248,248,242,.15); --rule-2:#53554a; --control-edge:#919183;
+    --fill-rgb:248,248,242; --scrim-rgb:24,25,21;
+    --safe:#a6e22e; --warning:#fd971f; --danger:#f92672; --bad-ink:#ff7baa;
+    --chart-compare:#66d9ef; --chart-other:#f92672; --chart-grid:#75715e;
+  }
+  :root:where([data-palette=gruvbox]),.palette-swatch[data-sample=gruvbox] {
+    --page-bg:#282828; --panel-bg:#1d2021; --card-bg:#32302f; --raised-bg:#3c3836;
+    --heading:#fbf1c7; --text:#ebdbb2; --muted:#bdae93; --label:#8ec07c;
+    --accent-rgb:250,189,47; --link-ink:#fabd2f;
+    --rule:rgba(235,219,178,.16); --rule-2:#665c54; --control-edge:#a89984;
+    --fill-rgb:235,219,178; --scrim-rgb:29,32,33;
+    --safe:#b8bb26; --warning:#fe8019; --danger:#fb4934; --bad-ink:#ff967a;
+    --chart-compare:#8ec07c; --chart-other:#fe8019; --chart-grid:#928374;
+  }
+  :root:where([data-palette=monochrome]),.palette-swatch[data-sample=monochrome] {
+    --page-bg:#131313; --panel-bg:#1e1e1e; --card-bg:#1e1e1e; --raised-bg:#282828;
+    --heading:#fff; --text:#dedede; --muted:#aaa; --label:#c6c6c6;
+    --accent-rgb:242,242,242; --link-ink:#f2f2f2;
+    --rule:#383838; --rule-2:#555; --control-edge:#888;
+    --fill-rgb:222,222,222; --scrim-rgb:0,0,0;
+    --safe:#e8e8e8; --warning:#fff; --danger:#adadad; --bad-ink:#fff;
+    --chart-compare:#bdbdbd; --chart-other:#888; --chart-grid:#737373;
+  }
+  /* Blue and orange with distinct lightness and matching noncolor cues. */
+  :root:where([data-palette=colorblind]),.palette-swatch[data-sample=colorblind] {
+    --page-bg:#101925; --panel-bg:#192536; --card-bg:#192536; --raised-bg:#233245;
+    --heading:#fff; --text:#e4ecf6; --muted:#b9c7d7; --label:#ffcf78;
+    --accent-rgb:86,180,233; --link-ink:#84d4ff;
+    --rule:#3d5064; --rule-2:#60758c; --control-edge:#a2b3c5;
+    --fill-rgb:228,236,246; --scrim-rgb:6,14,25;
+    --safe:#84d4ff; --warning:#ffcf78; --danger:#e69f00; --bad-ink:#ffcf78;
+    --chart-compare:#e69f00; --chart-other:#f0e442; --chart-grid:#8396a7;
+  }
+  :root,html.night {
+    color-scheme:dark;
+    --accent:rgb(var(--accent-rgb));
+    --chart-main:var(--accent);
+    --link-dots:color-mix(in srgb,currentColor 42%,transparent);
+    --active-bg:rgba(var(--accent-rgb),.10);
 
     /* Component aliases for the original wiki templates. */
     --navy: var(--page-bg);
@@ -2057,6 +2083,30 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
     accent-color: var(--accent);
     scrollbar-color: var(--control-edge) var(--page-bg);
   }
+  /* Keep the precise colored inks on base03. Small text on tinted
+     selection backgrounds needs the lighter Solarized neutrals. */
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) {
+    --active-bg:var(--panel-bg);
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
+    --muted:#93a1a1;--active-bg:#002b36
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side :is(.nav-topic>summary,.shortcuts a,.guide-row a):not(:hover,.on,[aria-current]) {
+    color:var(--heading)
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side .nav-topic[open]>summary {
+    color:var(--accent);background-color:var(--page-bg)
+  }
+  html:is([data-palette=monochrome],[data-palette=colorblind]) {
+    --link-dots:color-mix(in srgb,currentColor 66%,transparent)
+  }
+  html:is([data-palette=monochrome],[data-palette=colorblind]) :is(.library,.shortcuts,.sb-list) a.on {
+    box-shadow:inset 3px 0 var(--link-ink)
+  }
+  html:is([data-palette=monochrome],[data-palette=colorblind]) .reference-chart path[stroke="#e5be73"] {
+    stroke-dasharray:7 4
+  }
+
   /* Leave the main surfaces black. Separate controls with low red borders
      and reserve the lighter tones for headings and important readings. */
   html.night {
@@ -2228,6 +2278,8 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
   svg :is([stroke="#cfaa65"],[stroke="#e5d6b8"],[stroke="#f08f94"]) { stroke: var(--chart-other); }
   svg :is([fill="#e5d6b8"],[fill="#f08f94"]) { fill: var(--chart-other); }
   svg :is([stroke="#748193"],[stroke="#536171"],[stroke="#667685"]) { stroke: var(--chart-grid); }
+  svg :is([stroke="#a8b8c5"],[stroke="#bdcbd9"],[stroke="#b5c6d6"],[stroke="#a8b7c3"]) { stroke:var(--muted); }
+  svg :is([stroke="#0d141c"],[stroke="#0c121a"],[stroke="#071015"]) { stroke:var(--page-bg); }
   svg [stroke="#203440"] { stroke: var(--rule-2); }
   svg :is([fill="#111c29"],[fill="#0e1925"]) { fill: var(--panel-bg); }
   svg [stroke="#8ac3fb"] { stroke: var(--accent); }
@@ -4042,7 +4094,7 @@ body .main .item-actions>.game-action {
 /* The language menu opens above the fixed footer on both sidebar layouts. */
 @media screen {
   .side .sidebar-tools {
-    position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;
     align-items:center;gap:.25rem;flex:none;order:10;margin-top:auto;
     padding:.45rem 0;border-top:1px solid var(--rule-2);background:var(--panel-bg)
   }
@@ -4127,12 +4179,12 @@ body .main .item-actions>.game-action {
   html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* Keep the same three controls within one thumb's reach in the phone drawer. */
+/* Keep the footer controls in one row on both the site and the extracted copy. */
 @media screen {
   html:not(.local-copy):not(.zone-view) .side .sidebar-tools {
-    grid-template-columns:minmax(0,1fr) 44px 44px;gap:0;
+    grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:0;
   }
-  .side .sidebar-tools #wiki-language {padding-inline:.42rem .1rem;gap:.42rem}
+  .side .sidebar-tools #wiki-language {padding-inline:.28rem .1rem;gap:.35rem;container:language / inline-size}
   .side .sidebar-tools [data-language-current] {font-family:var(--label-face);font-size:1rem}
   .shell a.offline-download {
     display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
@@ -4152,6 +4204,58 @@ body .main .item-actions>.game-action {
   .local-copy a.offline-download,.zone-view a.offline-download {display:none}
 }
 @media print {a.offline-download {display:none}}
+
+@media screen {
+  .side .sidebar-tools :is(#paletteBtn,#paletteMenu)[hidden] {display:none}
+  .side .sidebar-tools #paletteBtn {justify-content:center;padding:0}
+  .side .sidebar-tools #paletteBtn[aria-expanded=true] {background:var(--active-bg)}
+  .sidebar-tools #paletteBtn[aria-expanded=true] svg {color:var(--link-ink)}
+  .sidebar-tools [data-language-short] {display:none}
+  @container language (max-width:6rem) {
+    .sidebar-tools [data-language-current] {
+      position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+    }
+    .sidebar-tools [data-language-short] {display:inline;font:600 1rem/1 var(--label-face)}
+  }
+  .sidebar-tools #paletteMenu {
+    position:absolute;inset:auto 0 calc(100% + .35rem);z-index:6;overflow:auto;
+    max-height:calc(100dvh - 6rem);overscroll-behavior:contain;scrollbar-width:thin;
+    background:var(--panel-bg);border:1px solid var(--control-edge);
+    box-shadow:0 .45rem 1.8rem rgb(var(--scrim-rgb),.58);padding:.32rem;
+  }
+  #paletteTitle {
+    display:block;color:var(--heading);text-transform:uppercase;
+    font:700 .94rem/1.3 var(--label-face);letter-spacing:.055em;
+    padding:.48rem .62rem .54rem
+  }
+  .side .sidebar-tools #paletteMenu button {
+    display:grid;grid-template-columns:2.5rem minmax(0,1fr) .75rem;gap:.48rem;
+    padding:.55rem .5rem;font:550 1rem/1.24 var(--label-face);text-wrap:balance;overflow-wrap:break-word
+  }
+  @media (min-width:820px) {
+    .side .sidebar-tools #paletteMenu {min-width:13.85rem}
+  }
+  .sidebar-tools #paletteMenu [aria-checked=true] {
+    background:var(--active-bg);color:var(--heading);font-weight:650
+  }
+  #paletteMenu [aria-checked=true]::after {
+    content:"";width:.64rem;height:.32rem;
+    border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);
+    transform:translateY(-.1rem) rotate(-45deg)
+  }
+  #paletteMenu .palette-swatch {
+    display:block;width:100%;height:1.06rem;
+    background:linear-gradient(90deg,var(--page-bg) 0 22%,var(--heading) 22% 40%,
+      rgb(var(--accent-rgb)) 40% 60%,var(--chart-compare) 60% 80%,var(--chart-other) 80%);
+    box-shadow:inset 0 0 0 1px #ffffff24
+  }
+  html.night #paletteMenu .palette-swatch {filter:brightness(.68)}
+  html:lang(ar) :is(#paletteTitle,#paletteMenu button>span:nth-child(2)) {text-align:right;unicode-bidi:plaintext}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #paletteMenu:not([hidden]) {animation:theme-open .16s ease-out}
+  @keyframes theme-open {from {opacity:0;transform:translateY(.4rem)}}
+}
 
 /* Connect children inside their existing marker gutters. Each row owns its
    part of the rail, so a wrapped line stays attached to the first line. */
@@ -4703,17 +4807,42 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
   width:calc(var(--gutter) - 1.8rem);padding-right:.8rem;border-right:1px solid var(--rule);
   box-sizing:content-box;text-align:right;user-select:none;color:var(--muted);font-variant-numeric:tabular-nums
 }
-.code-view [data-line].current {background:rgba(var(--accent-rgb),.16);box-shadow:inset 3px 0 var(--accent)}
+/* Keep the active row dark so the syntax colors retain their contrast.
+   The gutter marks the selected line in every palette. */
+.code-view [data-line].current {
+  background:color-mix(in srgb,var(--page-bg),black 20%);box-shadow:inset 3px 0 var(--accent)
+}
 .code-view [data-line].current::before {color:var(--link-ink)}
+.night .code-view [data-line].current {background:rgba(var(--accent-rgb),.16)}
+
+/* Solarized Dark. The editor shares the guide's surfaces and UI colors. */
+.code-view {
+  --syntax-keyword:#859900;--syntax-function:#b58900;--syntax-value:#2aa198;
+  --syntax-string:#2aa198;--syntax-operator:#93a1a1
+}
+html[data-palette=monokai] .code-view {
+  --syntax-keyword:color-mix(in srgb,#f92672 80%,#f8f8f2);--syntax-function:#a6e22e;
+  --syntax-value:#ae81ff;--syntax-string:#e6db74;--syntax-operator:#66d9ef
+}
+html[data-palette=gruvbox] .code-view {
+  --syntax-keyword:color-mix(in srgb,#fb4934 85%,#fbf1c7);--syntax-function:#fabd2f;
+  --syntax-value:#d3869b;--syntax-string:#b8bb26;--syntax-operator:#8ec07c
+}
+html:is([data-palette=monochrome],[data-palette=colorblind]) .code-view {
+  --syntax-keyword:var(--heading);--syntax-function:var(--link-ink);--syntax-value:var(--warning);
+  --syntax-string:var(--label);--syntax-operator:var(--text)
+}
+html:is(.night,.experimental) .code-view {
+  --syntax-keyword:var(--chart-other);--syntax-function:var(--link-ink);--syntax-value:var(--warning);
+  --syntax-string:var(--chart-other);--syntax-operator:var(--muted)
+}
 .code-view .tok-variable {color:var(--heading)}
-.code-view :is(.tok-keyword,.tok-macro) {color:#d6b2ec}
-.code-view .tok-number,.code-view .tok-literal {color:var(--warning)}
-.code-view .tok-function,.code-view .tok-command {color:var(--link-ink)}
-.code-view .tok-string {color:#b9dca6}
-.code-view .tok-comment {color:#94a9b5;font-style:italic}
-.code-view .tok-operator {color:#a1c7ee}
-.night .code-view :is(.tok-keyword,.tok-macro,.tok-string) {color:var(--chart-other)}
-.night .code-view :is(.tok-comment,.tok-operator) {color:var(--muted)}
+.code-view :is(.tok-keyword,.tok-macro) {color:var(--syntax-keyword);font-weight:700}
+.code-view :is(.tok-number,.tok-literal) {color:var(--syntax-value)}
+.code-view :is(.tok-function,.tok-command) {color:var(--syntax-function)}
+.code-view .tok-string {color:var(--syntax-string)}
+.code-view .tok-comment {color:var(--muted);font-style:italic}
+.code-view .tok-operator {color:var(--syntax-operator)}
 .code-view [data-definition] {text-decoration:underline dotted 1px var(--link-dots);text-underline-offset:.2em;cursor:pointer}
 .code-view [data-definition]:is(:hover,:focus-visible) {color:var(--heading);text-decoration:underline solid 2px}
 .code-view mark {background:var(--accent);color:var(--page-bg);font:inherit;padding:0}
@@ -4833,7 +4962,10 @@ dialog.code-view[open].files-open {grid-template-columns:clamp(16.5rem,23vw,22re
     --tape:repeating-linear-gradient(-55deg,#121311 0 10px,var(--tape-yellow) 10px 20px);
   }
   html.night {--tape-yellow:#cd8b38}
-  html.experimental:not(.night) {
+  /* Keep the simulator enclosure and caution markings independent of the
+     reader controls. The sidebar still follows the selected palette. */
+  html.experimental:not(.night) #previewContent {
+    background:var(--page-bg);color:var(--text);--accent:rgb(var(--accent-rgb));
     --page-bg:#171817;
     --panel-bg:#20211f;
     --card-bg:#252623;
@@ -6324,7 +6456,7 @@ html:has(#item-detail[open]) {overflow:hidden}
   max-height:92dvh;max-width:96vw;margin:auto;border:1px solid var(--rule-2);overscroll-behavior:contain
 }
 #item-detail.is-pair {width:min(52rem,96vw)}
-#item-detail::backdrop {background:rgba(2,6,9,.75)}
+#item-detail::backdrop {background:rgba(var(--scrim-rgb),.78)}
 .item-bar {display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;padding:.25rem .55rem .25rem 1.35rem;background:var(--panel-bg)}
 #item-detail .item-close {display:grid;place-items:center;width:2.55rem;height:2.55rem;padding:0;color:var(--heading)}
 #item-detail .item-close:hover {background:var(--raised-bg);color:var(--accent)}
@@ -6504,6 +6636,12 @@ html:has(#item-detail[open]) {overflow:hidden}
 .blood-options label input:checked + span,
 .blood-options label:hover input:checked + span {color:var(--page-bg);background:var(--accent);border-color:var(--accent)}
 .blood-options label[data-match="no"] input:checked + span {background:var(--danger);border-color:var(--danger)}
+/* Incompatibility is also visible by shape, even without color. */
+html:is([data-palette=monochrome],[data-palette=colorblind]) .blood-options label[data-match="no"] > span::before {
+  content:"";position:absolute;top:.4rem;right:.35rem;width:.55rem;height:.55rem;
+  background:linear-gradient(45deg,transparent 40%,currentColor 40% 60%,transparent 60%),
+             linear-gradient(-45deg,transparent 40%,currentColor 40% 60%,transparent 60%)
+}
 .blood-options label input:checked + span img {opacity:1}
 .blood-options label input:focus-visible + span {outline:2px solid var(--heading);outline-offset:2px}
 .blood-picker output {display:block;font-weight:600;color:var(--heading);line-height:1.4;min-height:1.4em}

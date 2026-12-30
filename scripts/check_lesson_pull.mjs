@@ -385,7 +385,7 @@ try {
     assert(await laptop.evaluate(direction => direction > 0 ?
       scrollY + innerHeight >= document.scrollingElement.scrollHeight - 1 : scrollY <= 1,direction));
   };
-  const atBottom = () => laptop.evaluate(() => scrollY + innerHeight >= document.scrollingElement.scrollHeight - 1);
+  const atBottom = () => scrollY + innerHeight >= document.scrollingElement.scrollHeight - 1;
   const vertical = async (dy,count=1) => {
     for (let n=0;n<count;n++) await laptop.mouse.wheel(0,dy);
   };
@@ -399,19 +399,19 @@ try {
   };
   await edge(-1);
   await vertical(125,9);
-  await laptop.waitForFunction(() => scrollY+innerHeight >= document.scrollingElement.scrollHeight-1);
+  await laptop.waitForFunction(atBottom);
   // Keep the coast running after the page itself has already come to rest.
   for (let i=0;i<5;i++) {
     await laptop.waitForTimeout(65);
     await vertical(75);
   }
   await current(first);
-  assert(await atBottom());
+  assert(await laptop.evaluate(atBottom));
   await edge(1);
   // Even a fresh burst over ordinary text at a resting edge stays put.
   await vertical(115,6);
   await current(first);
-  assert(await atBottom());
+  assert(await laptop.evaluate(atBottom));
   await edge(1);
   const hoverEnd = async () => {
     const box = await laptop.locator('main .lesson-tail:visible').boundingBox();
@@ -455,7 +455,8 @@ try {
   assert.equal(await cue.getAttribute('data-active'),'');
   await vertical(-85,6);
   await current(first);
-  assert(await atBottom(),'Previous restores the end of the previous topic');
+  // The heading can be visible before the browser settles the restored scroll position.
+  await laptop.waitForFunction(atBottom);
   await edge(1);
   const screen = await laptop.context().newCDPSession(laptop);
   for (const direction of [1,-1]) {
@@ -481,7 +482,7 @@ try {
   await hoverBack();
   await vertical(-110,12);
   await current('surgical-airway','airway.html#surgical-airway');
-  await laptop.waitForFunction(() => scrollY+innerHeight >= document.scrollingElement.scrollHeight-1);
+  await laptop.waitForFunction(atBottom);
   // Check wheels that report lines, and leave modified or interactive
   // events available to zoom and other native controls.
   await laptop.emulateMedia({reducedMotion:'reduce'});
@@ -507,7 +508,7 @@ try {
   await current('choose-colors-and-alignment');
   await laptop.waitForTimeout(360);
   const short = await laptop.locator('.lesson-next:visible').boundingBox();
-  assert(short.y + short.height <= 860 && !(await atBottom()));
+  assert(short.y + short.height <= 860 && !(await laptop.evaluate(atBottom)));
   await laptop.mouse.move(short.x+short.width/2,short.y+short.height/2);
   await vertical(100,2);
   await current('gloves');
