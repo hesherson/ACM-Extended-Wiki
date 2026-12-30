@@ -90,7 +90,7 @@ A player should be able to recognize an item, find its control and understand th
 * Give each filmed step a timestamp beside its text. Clicking the step seeks and plays the recording. Highlight only the step currently shown, including after seeking or changing playback speed. Keep steps without footage as plain instructions. Preserve links, keyboard access and the independent catheter slideshow.
 * Match the width and height of previews in each screenshot group. Keep the entire control in view by showing more of the original frame. Align captions and preserve the original zoom target.
 * Set real image dimensions before first paint. Briefly fade in the selected content on entry and on direct navigation, unless the reader prefers reduced motion. Never reveal a previous selection while preparing the next one.
-* The globe changes language in place and remembers the choice in this browser. Use native language names. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
+* Show a small country flag beside the selected language in the sidebar. Keep the native name accessible at every width. Change languages in place and remember the choice in this browser. Keep the same section, filters, open rows and comparisons. Bundle translations for offline use and identify automatic wording in the picker. Preserve exact game labels, code, values and units.
 
 ## Translate the meaning
 

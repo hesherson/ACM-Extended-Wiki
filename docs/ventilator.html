@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=b8f8ff60059f" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=350a6c92a777" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"28fd387eb92d","es":"7470496fa060","fr":"cd27cd3e4263","it":"3affe171443b","nl":"e1c3df238f9d","pl":"ddd8f47bc69e","pt":"f8a7c83f8e03","tr":"c0eb2a6b6eb2","ru":"b89837d559b0","uk":"9544fc2c00d9","ar":"e82a4b8ee374","zh-CN":"bc04f6016348","ja":"383a12a79326","ko":"39513f51c3a4"};
+  const versions = {"de":"c24f34feb73d","es":"e92d65fddc8a","fr":"89895efe9fcd","it":"04248f193de5","nl":"89b25f04db44","pl":"9086f61faf76","pt":"d65c571d2bcd","tr":"d048959bb35c","ru":"40d352f21fa3","uk":"c54789164bdc","ar":"06d1bfbde3c3","zh-CN":"96ad9485792b","ja":"39546dffead4","ko":"0de981cda40d"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=323223474455">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=2c98d2fa4cf3" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=87fa82329581">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=e2bedd912739" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -156,7 +156,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   <div class="sidebar-tools">
     <details class="preferences notranslate" data-language-picker translate="no">
       <summary id="wiki-language" title="Choose language">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+        <span class="language-flag" aria-hidden="true"></span>
         <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span><span data-language-short aria-hidden="true">EN</span>
       </summary>
       <div class="language-options" role="group" aria-label="Choose language">
@@ -758,6 +758,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=b8f8ff60059f"></script>
+<script src="wiki.js?v=350a6c92a777"></script>
 </body>
 </html>

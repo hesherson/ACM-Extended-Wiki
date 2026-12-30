@@ -19,7 +19,23 @@ const articleColors=()=>page.locator('main .lede').evaluate(text=>({
  background:getComputedStyle(document.body).backgroundColor,
  text:getComputedStyle(text).color
 }));
+const country={'en-US':'us','en-GB':'gb',uk:'ua',ar:'sa','zh-CN':'cn',ja:'jp',ko:'kr'};
+const checkFlag=async locale=>{
+ const flag=language.locator('.language-flag[aria-hidden="true"]');
+ assert(await flag.isVisible());
+ const expected='flags/'+(country[locale]||locale)+'.svg';
+ const src=await flag.evaluate(async el=>{
+  const image=new Image();
+  image.src=getComputedStyle(el).backgroundImage.slice(5,-2);
+  await image.decode();
+  return new URL(image.src).pathname;
+ });
+ assert(src.endsWith('/'+expected),locale+' should show '+expected);
+ const box=await flag.boundingBox();
+ assert(box && box.width===20 && box.height===15,'The flag must keep a fixed size');
+};
 const checkLanguage=async (locale,label)=>{
+ await checkFlag(locale);
  assert.equal(await currentLanguage.textContent(),label);
  assert.equal(await currentLanguage.getAttribute('lang'),locale);
  assert.equal(await page.locator('[data-language][aria-pressed="true"]').getAttribute('data-language'),locale);
@@ -32,11 +48,11 @@ const chooseLanguage=async locale=>{
  assert(!await languages.first().isVisible(),'Selecting a language closes the list immediately');
 };
 const checkFooter=async ()=>{
- const globe=await language.boundingBox(),moon=await night.boundingBox();
+ const pickerBox=await language.boundingBox(),moon=await night.boundingBox();
  const screen=page.viewportSize();
- assert(globe && moon && globe.x>=0 && moon.x+moon.width<=screen.width+1);
- assert(Math.abs(globe.y-moon.y)<2 && globe.x+globe.width<=moon.x+1,'Language and night mode must share a row');
- assert(globe.y>screen.height*.8 && globe.y+globe.height<=screen.height+1,'Language must stay at the foot of the sidebar');
+ assert(pickerBox && moon && pickerBox.x>=0 && moon.x+moon.width<=screen.width+1);
+ assert(Math.abs(pickerBox.y-moon.y)<2 && pickerBox.x+pickerBox.width<=moon.x+1,'Language and night mode must share a row');
+ assert(pickerBox.y>screen.height*.8 && pickerBox.y+pickerBox.height<=screen.height+1,'Language must stay at the foot of the sidebar');
 };
 const loadImages=async selector=>{
  for(const image of await page.locator(selector).all()){
@@ -59,7 +75,6 @@ try{
  assert(Math.max(...heartTerms)-Math.min(...heartTerms)<2,'Heart-rate glossary words must not become separate rows');
  await capture(page.locator('[data-do2-calculator]'),'review-calculator-fixed.png');
  await checkFooter();
- assert(await language.locator('svg').isVisible());
  assert(await night.locator('svg').isVisible());
  await checkLanguage('en-US','English (US)');
  await language.click();
@@ -120,6 +135,7 @@ try{
  await page.goto('https://wiki.example.test/oxygen.html#spo2-and-poor-perfusion');
  for(const locale of translations){
   await chooseLanguage(locale);
+  await checkFlag(locale);
   assert.equal(page.url(),'https://wiki.example.test/oxygen.html#spo2-and-poor-perfusion');
   assert.equal(await page.evaluate(()=>localStorage.getItem('acmWikiLanguage')),locale);
   assert.deepEqual(await page.evaluate(()=>window.__opened),[]);

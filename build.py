@@ -542,7 +542,7 @@ def masthead(current, outlines):
            '  <div class="sidebar-tools">',
            '    <details class="preferences notranslate" data-language-picker translate="no">',
            '      <summary id="wiki-language" title="Choose language">',
-           '        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>',
+           '        <span class="language-flag" aria-hidden="true"></span>',
            '        <span class="wiki-visually-hidden">Language</span><span data-language-current lang="en-US">English (US)</span><span data-language-short aria-hidden="true">EN</span>',
            '      </summary>',
            '      <div class="language-options" role="group" aria-label="Choose language">',
@@ -646,6 +646,7 @@ def build():
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "img"), exist_ok=True)
 
+    shutil.copytree(os.path.join(SRC, "flags"), os.path.join(OUT, "flags"), dirs_exist_ok=True)
     shutil.copy2(os.path.join(SRC, "fonts", "OFL.txt"), os.path.join(OUT, "Roboto-LICENSE.txt"))
 
     for asset in ("RobotoCondensed.woff2", "Barlow-ExtraBold.ttf", "Barlow-LICENSE.txt"):

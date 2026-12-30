@@ -1,6 +1,6 @@
 # Wiki languages
 
-Select the globe to switch languages. The picker saves the language code in this browser under `acmWikiLanguage`. Pages load the selected dictionary from the wiki, including when opened from disk. Missing translations fall back to the original text.
+Select the flag beside the current language to switch languages. The picker saves the language code in this browser under `acmWikiLanguage`. Pages load the selected dictionary from the wiki, including when opened from disk. Missing translations fall back to the original text.
 
 ## Editing a translation
 

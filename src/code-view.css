@@ -9,18 +9,18 @@
   text-decoration:underline solid currentColor 2px
 }
 /* A direct entry by the thing being studied. No layout cost with stats off. */
-.browse-code,.view-code {display:none!important}
+html:not(.show-stats) .side .browse-code,.view-code {display:none!important}
 @media screen {
-  html.show-stats .side .browse-code,
   html.show-stats .main .view-code {
     appearance:none;display:inline-flex!important;align-items:center;justify-content:center;gap:.4rem;
     width:fit-content;flex:none;cursor:pointer;text-transform:none;letter-spacing:0;
     font:600 1rem/1.25 var(--label-face);color:var(--link-ink);background:var(--active-bg);
     border:1px solid var(--rule-2);padding:.36rem .62rem;min-height:2.1rem
   }
-  html.show-stats .side .browse-code {
-    justify-content:flex-start;gap:.83rem;padding:.48rem .68rem;min-height:2.35rem;
-    width:100%;border:0;background:none;font:550 .96rem/1.35 Roboto,sans-serif
+  /* The last shortcut gets both columns. The shared shortcut rules set its type and spacing. */
+  .side .shortcuts .browse-code {
+    grid-column:1/-1;justify-self:stretch;text-align:start;appearance:none;
+    border:0;background:transparent;outline-offset:-2px
   }
   html.show-stats .main .sec-head:has(>.view-code) {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
   html.show-stats .main .sec-head>.view-code {margin-inline-start:auto}
@@ -28,13 +28,12 @@
   html.show-stats .main .med-identity>.view-code {position:relative;z-index:3;grid-column:1/-1;margin-top:.3rem}
   html.show-stats .main .item-links .view-code {margin-inline-start:0}
   html.show-stats .main .opt-info>.view-code {margin-top:.45rem}
-  html.show-stats .main .view-code:is(:hover,:focus-visible),html.show-stats .side .browse-code:is(:hover,:focus-visible) {
+  html.show-stats .main .view-code:is(:hover,:focus-visible) {
     border-color:var(--accent);background:var(--raised-bg);color:var(--heading)
   }
   .main .nerd-code button.stats-source {color:var(--link-ink);font-size:1rem}
 }
 @media screen and (max-width:819px) {
-  html.show-stats .side .browse-code {padding:.42rem;font-size:.915rem;min-height:44px}
   html.show-stats .main .view-code {min-height:44px}
   html.show-stats .main .sec-head>.view-code {margin-inline-start:0}
   html.show-stats .main .sec-head>.view-code+.reader-save {margin-inline-start:auto}

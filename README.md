@@ -4,7 +4,7 @@
 
 Read the [design and writing standard](DESIGN.md) and [editing instructions](AGENTS.md) before making changes. Run the [wiki checks](.github/workflows/wiki-check.yml) after rebuilding.
 
-Use the globe to switch languages without leaving the page. The wiki remembers the choice in this browser. US and UK English and 14 additional languages work offline. The other languages include automatic translations. [Translation files and editing guide](src/locales/README.md).
+Use the flag to switch languages without leaving the page. The wiki remembers the choice in this browser. US and UK English and 14 additional languages work offline. The other languages include automatic translations. [Translation files and editing guide](src/locales/README.md).
 
 Open `docs/index.html` in a browser for local review. Keep the images and audio alongside the pages. Search, animations, diagrams and printing work offline.
 
@@ -38,7 +38,7 @@ Edit categories, class labels and aliases in `src/medication_index.json`. Keep t
 
 The start page cycles through example questions. Add a complete question ending in a question mark or a phrase that follows “How do I” to `src/search_questions.json`. Give each entry an exact destination and alternate search phrases. Run `node scripts/check_search.mjs` to check results and keyboard navigation.
 
-Use the globe at the bottom of the sidebar to change language. In Items, open a category or search to expand matching categories. Select an item to see its purpose, variants and locations. Several categories and items can stay open together.
+Use the flag at the bottom of the sidebar to change language. In Items, open a category or search to expand matching categories. Select an item to see its purpose, variants and locations. Several categories and items can stay open together.
 
 ### Article layout
 

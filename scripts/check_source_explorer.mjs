@@ -22,6 +22,8 @@ async function checkExplorer(width) {
   const title = lesson.locator('#direct-pressure-over-a-fracture');
   await title.waitFor();
   assert.equal(await page.locator('main .view-code:visible').count(), 0, 'Code must stay optional');
+  const shortcut = page.locator('.shortcuts .browse-code');
+  assert(await shortcut.isHidden(), 'The sidebar shortcut requires Stats for Nerds');
   await page.evaluate(() => localStorage.setItem('pillarStats','1'));
   await page.reload();
   await title.waitFor();
@@ -114,6 +116,40 @@ async function checkExplorer(width) {
   await dialog.waitFor({ state:'hidden' });
   assert.equal(page.url(), url, 'Exploring code should preserve the original guide fragment');
   assert(await title.isVisible(), 'Closing the explorer should return to Direct Pressure');
+  if (phone) await page.locator('#navBtn').tap();
+  await shortcut.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert(await shortcut.evaluate(button => {
+    const row = button.getBoundingClientRect();
+    const group = button.closest('.shortcuts');
+    const item = group.querySelector('a[href="items.html"]');
+    const label = button.querySelector('span');
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    return range.getClientRects().length === 1 &&
+      Math.abs(row.width - group.clientWidth) <= 1 &&
+      Math.abs(row.height - item.getBoundingClientRect().height) <= 1 &&
+      Math.abs(button.querySelector('svg').getBoundingClientRect().left -
+        item.querySelector('svg').getBoundingClientRect().left) <= 1 &&
+      getComputedStyle(button).font === getComputedStyle(item).font;
+  }), 'Source code must match the other shortcuts and fit on one line at ' + width);
+  await shortcut.click();
+  await dialog.waitFor();
+  await dialog.locator('[data-code-close]').click();
+  await dialog.waitFor({state:'hidden'});
+  if (phone) {
+    await page.setViewportSize({width:320,height:640});
+    if (await page.locator('#navBtn').getAttribute('aria-expanded') !== 'true') {
+      await page.locator('#navBtn').tap();
+    }
+    for (const locale of ['es','pt','pl']) {
+      await page.locator('#wiki-language').tap();
+      await page.locator('button[data-language="'+locale+'"]').tap();
+      await page.waitForFunction(code => document.documentElement.lang === code,locale);
+      assert(await page.locator('.shortcuts').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+        'Shortcut text must fit in the drawer for ' + locale);
+    }
+  }
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width + 'px verified offline topic code, syntax, file and content search, line navigation and return');

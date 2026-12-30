@@ -82,7 +82,7 @@
   :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
     --muted:#93a1a1;--active-bg:#002b36
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side :is(.nav-topic>summary,.shortcuts a,.guide-row a):not(:hover,.on,[aria-current]) {
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side :is(.nav-topic>summary,.shortcuts :is(a,button),.guide-row a):not(:hover,.on,[aria-current]) {
     color:var(--heading)
   }
   :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side .nav-topic[open]>summary {

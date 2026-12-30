@@ -103,7 +103,7 @@
 @media screen and (max-width:819px) {
   /* The whole drawer scrolls on phones. */
   .shell .side {scrollbar-gutter:stable;scrollbar-width:thin}
-  .side .shortcuts a {display:flex;align-items:center;gap:.42rem;min-height:2.75rem}
+  .side .shortcuts :is(a,button) {display:flex;align-items:center;gap:.42rem;min-height:2.75rem}
   .side .shortcuts svg {width:1rem;height:1rem;flex:none}
   :root {--subentry:1rem;--hanging:.72rem}
   .side .topic-bar {order:2;padding-block:0;margin-bottom:-.75rem}
@@ -113,7 +113,7 @@
   .guide-index header button {min-height:2.75rem}
 }
 @media screen and (max-width:540px) {
-  .side .shortcuts a {padding-inline:.34rem;font-size:.915rem}
+  .side .shortcuts :is(a,button) {padding-inline:.34rem;font-size:.915rem}
   .guide-index {width:calc(100vw - 1.25rem);max-height:95dvh}
   .guide-index .guide-grid {grid-template-columns:minmax(0,1fr);gap:1.3rem}
 }
@@ -337,7 +337,7 @@
 }
 @media screen and (min-width:820px) and (min-height:581px) and (max-height:870px) {
   .side .side-head {padding-block:.75rem}
-  .side .shortcuts a {padding-block:.36rem}
+  .side .shortcuts :is(a,button) {padding-block:.36rem}
 }
 @media screen and (min-width:820px) and (max-width:1199px) {
   :root {--directory:clamp(14.4rem,26vw,16.5rem)}
@@ -351,7 +351,7 @@
     grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);
     margin-top:.38rem;padding-bottom:.38rem
   }
-  .side .shortcuts a {
+  .side .shortcuts :is(a,button) {
     gap:.34rem;min-height:2rem;padding:.28rem .3rem;
     font:550 .96rem/1.24 var(--label-face);overflow-wrap:anywhere
   }
@@ -377,7 +377,7 @@
 }
 @media screen and (min-width:820px) and (max-height:800px) {
   .side .side-head {padding-block:.4rem}
-  .side .shortcuts a {min-height:1.78rem;padding-block:.14rem}
+  .side .shortcuts :is(a,button) {min-height:1.78rem;padding-block:.14rem}
   .side .shortcuts {padding-bottom:.22rem;margin-top:.22rem}
   .side .nav.library>.nav-topic>summary {
     padding-block:.06rem;min-height:clamp(1.37rem,calc(100cqh / 16 - 1px),1.85rem)
@@ -386,7 +386,7 @@
 }
 
 @media screen and (min-width:820px) and (max-width:1360px) {
-  .side .shortcuts a {gap:.22rem;padding-inline:.16rem}
+  .side .shortcuts :is(a,button) {gap:.22rem;padding-inline:.16rem}
   .shell .side .zone-link::before,.shell .side .zone-link::after {flex-basis:1.08rem}
 }
 

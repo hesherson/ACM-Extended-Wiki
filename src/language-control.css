@@ -57,8 +57,8 @@
 
 /* Let longer translations wrap without moving the leading disclosure marker. */
 @media screen {
-  html:not(:lang(en)) .side .shortcuts a {min-width:0;overflow-wrap:break-word}
-  html:not(:lang(en)) .side .shortcuts a svg {flex:none}
+  html:not(:lang(en)) .side .shortcuts :is(a,button) {min-width:0;overflow-wrap:break-word}
+  html:not(:lang(en)) .side .shortcuts :is(a,button) svg {flex:none}
   html:not(:lang(en)) .main .med-fact dt {overflow-wrap:break-word;min-width:0}
   html:not(:lang(en)) #statsToggle {gap:.35rem}
   html:not(:lang(en)) #statsToggle>span:first-of-type {line-height:1.2}
@@ -82,8 +82,14 @@
   html:lang(ar) :is(.game-action,kbd,.mouse-key) {direction:ltr;unicode-bidi:isolate}
 }
 @media screen and (max-width:540px) {
-  html:not(:lang(en)) .side .shortcuts a {font-size:.87rem;gap:.35rem}
+  html:not(:lang(en)) .side .shortcuts :is(a,button) {font-size:.87rem;gap:.35rem}
   html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media screen and (max-width:360px) {
+  html:not(:lang(en)) .side .shortcuts :is(a,button) {
+    font-family:var(--label-face);padding-inline:.16rem;gap:.22rem;overflow-wrap:anywhere
+  }
 }
 
 /* Keep the footer controls in one row on both the site and the extracted copy. */
@@ -93,6 +99,28 @@
   }
   .side .sidebar-tools #wiki-language {padding-inline:.28rem .1rem;gap:.35rem;container:language / inline-size}
   .side .sidebar-tools [data-language-current] {font-family:var(--label-face);font-size:1rem}
+  /* Tied to the active dictionary so a failed switch leaves the previous flag in place.
+     Local 4:3 SVGs from flag-icons 7.10.0, see flags/LICENSE.txt. */
+  .sidebar-tools .language-flag {
+    flex:none;width:20px;height:15px;background:center / contain no-repeat;
+    outline:1px solid rgb(255 255 255 / .14)
+  }
+  html:lang(en-US) .language-flag {background-image:url("flags/us.svg")}
+  html:lang(en-GB) .language-flag {background-image:url("flags/gb.svg")}
+  html:lang(de) .language-flag {background-image:url("flags/de.svg")}
+  html:lang(es) .language-flag {background-image:url("flags/es.svg")}
+  html:lang(fr) .language-flag {background-image:url("flags/fr.svg")}
+  html:lang(it) .language-flag {background-image:url("flags/it.svg")}
+  html:lang(nl) .language-flag {background-image:url("flags/nl.svg")}
+  html:lang(pl) .language-flag {background-image:url("flags/pl.svg")}
+  html:lang(pt) .language-flag {background-image:url("flags/pt.svg")}
+  html:lang(tr) .language-flag {background-image:url("flags/tr.svg")}
+  html:lang(ru) .language-flag {background-image:url("flags/ru.svg")}
+  html:lang(uk) .language-flag {background-image:url("flags/ua.svg")}
+  html:lang(ar) .language-flag {background-image:url("flags/sa.svg")}
+  html:lang(zh-CN) .language-flag {background-image:url("flags/cn.svg")}
+  html:lang(ja) .language-flag {background-image:url("flags/jp.svg")}
+  html:lang(ko) .language-flag {background-image:url("flags/kr.svg")}
   .shell a.offline-download {
     display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
     min-height:44px;min-width:44px;color:var(--label);text-decoration:none;
