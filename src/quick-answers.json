@@ -1,5 +1,4 @@
 [
-  {"href": "index.html?practice=1#practice", "title": "Casualty scenarios", "match": ["casualty scenarios?|casualty practice|patient scenarios?|practice scenarios?|case studies|training scenarios?"]},
   {"href": "menu.html#body-map-reference", "title": "Body map reference", "match": ["body map markers?|body map indicators?|body map icons?|body map symbols?|bodymap|body markers?|map symbols?|map icons?|map indicators?|junctional symbols?"]},
   {"href": "settings.html#build-changes", "title": "Build changes", "match": ["build changes|patch notes|what changed|changes in b456|changelog|b455 vs b456"]},
   {"href": "menu.html#narc-box", "title": "Narc Box", "match": ["narc ?box", "open|access|where|find|which tab"], "answer": [["In the medical menu ([1]), select a body part and open the [2] tab.", "H", "Medication"], ["Select [1] to draw a new dose.", "Narc Box: Draw + Administer"]]},

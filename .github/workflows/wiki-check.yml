@@ -26,7 +26,6 @@ jobs:
           node --check src/reading-place.js
           node --check src/reader-tools.js
           node --check src/practice.js
-          node --check src/casualty-practice.js
           node --check src/map-reference.js
           node --check src/field-tools.js
           node --check src/related-preview.js

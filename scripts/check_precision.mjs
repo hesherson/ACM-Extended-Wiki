@@ -56,7 +56,6 @@ const expected = {
   'body map':'menu.html#body-map-reference',
   'saline':'fluids.html#normal-saline',
   'server profile':'settings.html#hardcore-settings',
-  'casualty scenarios':'index.html?practice=1#practice',
   'B456 patch notes':'settings.html#build-changes',
   'Tempus no waveform':'troubleshooting.html#tempus-signal',
   'VTe is low':'troubleshooting.html#vent-low-exhaled-volume',

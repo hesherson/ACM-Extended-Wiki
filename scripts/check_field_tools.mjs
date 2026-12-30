@@ -97,23 +97,17 @@ try {
     await phone.locator('#profileChoice').selectOption('custom');
     assert(await phone.locator('.field-settings').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await phone.locator('.field-close').click();
-    await open(phone,'index.html?wiki-language='+locale+'#practice');
-    await phone.locator('.case-study summary').click();
-    const stage=phone.locator('.case-stage');
-    for(const [idx,path] of [[0,[0,0,1,0]],[1,[0,1,0,0]],[2,[1,0,0,1]]]){
-      await phone.locator('.case-top select').selectOption(String(idx));
-      for (const n of path){
-        await stage.locator('button').nth(n).click();
-        await fit(phone);
-      }
-      await stage.locator('a').waitFor();
-      assert(!/\[\d\]/.test(await stage.innerText()));
-      assert(await stage.locator('img').evaluate(async el=>{await el.decode();return el.naturalWidth>0;}));
-    }
+    await open(phone,'index.html?practice=1&wiki-language='+locale+'#practice');
+    const practice=phone.locator('#practice');
+    assert.equal(await practice.locator('details, select, button').count(),0);
+    const links=practice.locator('.practice-links a');
+    assert.equal(await links.count(),4);
+    for(const link of await links.all()) assert(await link.isVisible());
+    await fit(phone);
     await phone.close();
   }
   assert.deepEqual(errors,[]);
-  console.log('Checked retained fluids, treatment preview, server profiles, compact view, release notes, warming and all casualty decisions.');
+  console.log('Checked retained fluids, treatment preview, server profiles, compact view, release notes, warming and practice links.');
 } finally {
   await browser.close();
 }

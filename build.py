@@ -645,7 +645,7 @@ def build():
     for slug, names in features.items():
         article += f"if (view.slug === '{slug}') {{\n" + scripts(*names) + "\n}\n"
     article = article.replace("/*MAP_FOCUS*/{}", json.dumps({key: mark['focus'] for key, mark in json.loads(source("body-map.json")).items()}))
-    article += "\n" + scripts("practice", "casualty-practice", "related-preview")
+    article += "\n" + scripts("practice", "related-preview")
     reference_js = (permanent + "\nwindow.WikiReaderReady = startReader(function mountGuide(view) {\n"
                     "const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, "
                     "setInterval, clearInterval, MutationObserver, ResizeObserver, IntersectionObserver} = view;\n"
