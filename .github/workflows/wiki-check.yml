@@ -124,6 +124,7 @@ jobs:
           node scripts/check_troubleshooting.mjs
           node scripts/check_practice.mjs
           node scripts/check_field_tools.mjs
+          node scripts/check_mechanics.mjs
           node scripts/check_indications.mjs
           node scripts/check_map_reference.mjs
           node scripts/check_procedure_help.mjs

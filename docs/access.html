@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=0dc7dbd1cfd5" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=faf8b242c7f4" as="script" fetchpriority="high">
 <script>
 if(location.hash){const moved={"choose-fluids":"drip.html","pfc-and-tfc":"drip.html","drip-calculator":"drip.html","fluid-loss-at-a-compromised-site":"drip.html","topic-fluid-delivery":"drip.html","slow-and-incremental-medication-pushes":"infusions.html","push-duration-and-dose":"infusions.html","push-default-times":"infusions.html","slow-push-adenosine":"infusions.html","slow-push-ketamine":"infusions.html","slow-push-calcium-chloride":"infusions.html","slow-push-calcium-gluconate":"infusions.html","slow-push-amiodarone":"infusions.html","slow-push-norepinephrine":"infusions.html","slow-push-esmolol":"infusions.html","slow-push-lidocaine":"infusions.html","slow-push-magnesium":"infusions.html","slow-push-propofol":"infusions.html","slow-push-midazolam":"infusions.html","slow-push-fentanyl":"infusions.html","slow-push-morphine":"infusions.html","slow-push-rocuronium":"infusions.html","push-stop-and-menus":"infusions.html","push-leash-and-flush":"infusions.html","preparing-and-flushing-medication":"infusions.html","medication-mixtures-and-preparation":"infusions.html","syringe-mix-warnings":"infusions.html","mixture-recipe-picker":"infusions.html","mixture-ketofol":"infusions.html","ketofol-step-1":"infusions.html","ketofol-step-2":"infusions.html","ketofol-step-3":"infusions.html","ketofol-step-4":"infusions.html","mixture-volume-ketofol":"infusions.html","mixture-push-epinephrine":"infusions.html","push-epinephrine-step-1":"infusions.html","push-epinephrine-step-2":"infusions.html","push-epinephrine-step-3":"infusions.html","push-epinephrine-step-4":"infusions.html","mixture-volume-push-epinephrine":"infusions.html","mixture-norepinephrine-bag":"infusions.html","norepinephrine-bag-step-1":"infusions.html","norepinephrine-bag-step-2":"infusions.html","norepinephrine-bag-step-3":"infusions.html","norepinephrine-bag-step-4":"infusions.html","mixture-flow-norepinephrine-bag":"infusions.html","mixture-epinephrine-bag":"infusions.html","epinephrine-bag-step-1":"infusions.html","epinephrine-bag-step-2":"infusions.html","epinephrine-bag-step-3":"infusions.html","epinephrine-bag-step-4":"infusions.html","mixture-flow-epinephrine-bag":"infusions.html","mixture-shared-pressors":"infusions.html","shared-pressors-step-1":"infusions.html","shared-pressors-step-2":"infusions.html","shared-pressors-step-3":"infusions.html","shared-pressors-step-4":"infusions.html","mixture-flow-shared-pressors":"infusions.html","infusion-rates":"infusions.html","infusion-dose-ranges":"infusions.html","infusion-explorer":"infusions.html","level-rate-slider":"infusions.html","level-chart-title":"infusions.html","level-chart-desc":"infusions.html","infusion-level-data":"infusions.html","infusion-filter":"infusions.html","infusion-risk-amiodarone":"infusions.html","infusion-risk-epinephrine":"infusions.html","infusion-risk-norepinephrine":"infusions.html","infusion-risk-lidocaine":"infusions.html","infusion-risk-ketamine":"infusions.html","infusion-risk-txa":"infusions.html","infusion-risk-fentanyl":"infusions.html","infusion-risk-morphine":"infusions.html","infusion-risk-midazolam":"infusions.html","infusion-risk-ondansetron":"infusions.html","infusion-risk-calcium-chloride":"infusions.html","infusion-risk-calcium-gluconate":"infusions.html","infusion-risk-ceftriaxone":"infusions.html","infusion-risk-propofol":"infusions.html","infusion-risk-esmolol":"infusions.html","infusion-risk-magnesium":"infusions.html","infusion-risk-hts3":"infusions.html","infusion-risk-mannitol":"infusions.html","full-infusion-list":"infusions.html","infusion-amiodarone":"infusions.html","infusion-epinephrine":"infusions.html","infusion-epinephrine-cardiac-vial":"infusions.html","infusion-norepinephrine":"infusions.html","infusion-lidocaine":"infusions.html","infusion-ketamine":"infusions.html","infusion-tranexamic-acid-txa":"infusions.html","infusion-fentanyl":"infusions.html","infusion-morphine":"infusions.html","infusion-midazolam":"infusions.html","infusion-ondansetron":"infusions.html","infusion-calcium-chloride":"infusions.html","infusion-calcium-gluconate":"infusions.html","infusion-ceftriaxone":"infusions.html","infusion-esmolol":"infusions.html","infusion-hypertonic-saline-3":"infusions.html","infusion-magnesium-sulfate":"infusions.html","infusion-mannitol":"infusions.html","infusion-propofol":"infusions.html","infusion-dimercaprol":"infusions.html","medications-without-infusion-support":"infusions.html","infusion-adenosine":"infusions.html","infusion-ammonia-inhalant":"infusions.html","infusion-atropine":"infusions.html","infusion-ertapenem":"infusions.html","infusion-esketamine":"infusions.html","infusion-fentanyl-lozenge":"infusions.html","infusion-hyaluronidase":"infusions.html","infusion-naloxone":"infusions.html","infusion-paracetamol":"infusions.html","infusion-penthrox":"infusions.html","infusion-phentolamine":"infusions.html","infusion-rocuronium":"infusions.html","infusion-sugammadex":"infusions.html","topic-medication-delivery":"infusions.html","slow-medication-pushes":"infusions.html","medication-mixtures":"infusions.html","topic-infusion-reference":"infusions.html"};const to=moved[location.hash.slice(1)];if(typeof to==='string')location.replace(to+location.search+location.hash);}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"1ce58f816705","es":"51694851da9e","fr":"1442580b5fd8","it":"61da00185722","nl":"16339e638aec","pl":"decf872d7c4d","pt":"17c1f1e2960a","tr":"fa40bbe3b8c5","ru":"c2637b6217ef","uk":"cc6536377322","ar":"af320534407c","zh-CN":"649596fd9f5e","ja":"67bdad22ab9d","ko":"46d8d63d9308"};
+  const versions = {"de":"7a369694ea7e","es":"fef6b0b2af55","fr":"6d2868063ffc","it":"c399f34da9ff","nl":"8074ed56a637","pl":"615fd2950ecb","pt":"f6600212f7bf","tr":"6417d09939c1","ru":"88dbaa23ef58","uk":"6f8a7d85fb3c","ar":"8e264df30edd","zh-CN":"0f308e89bd62","ja":"c38a64b1795a","ko":"ed1891e1b492"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -114,8 +114,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=19f0c0b49a2d">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=6fde89d59af7" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=1226d8d460a2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -252,7 +252,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>BOA band</dt><dd><ul class="fact-list"><li>Blocks IV flow on that limb while IO flow continues.</li><li>Press <kbd><abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr></kbd> on the band to remove it.</li></ul></dd>
 <dt>Limb tourniquet</dt><dd>Blocks IV and tibial IO flow on that limb while leaving humeral IO open.</dd>
 <dt>AAJT-S</dt><dd>Blocks IV and IO flow on the affected limb or in both legs in Zone 3.</dd>
-<dt>Cardiac arrest</dt><dd>Flow stops and resumes only partially during CPR compressions.</dd>
+<dt>Cardiac arrest</dt><dd>Without compressions, flow stops. During CPR, plain saline runs at 90% of its usual IV rate and 100% of its IO rate.</dd>
 </dl>
 <p>If the <a href="troubleshooting.html#iv-no-flow">bag stops draining</a>, check the tubing and <a href="drip.html#pfc-and-tfc">roller clamp</a> before changing sites.</p>
 <div data-extra-stats>
@@ -554,6 +554,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=0dc7dbd1cfd5"></script>
+<script src="wiki.js?v=faf8b242c7f4"></script>
 </body>
 </html>

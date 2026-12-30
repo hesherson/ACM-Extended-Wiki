@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=0dc7dbd1cfd5" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=faf8b242c7f4" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"1ce58f816705","es":"51694851da9e","fr":"1442580b5fd8","it":"61da00185722","nl":"16339e638aec","pl":"decf872d7c4d","pt":"17c1f1e2960a","tr":"fa40bbe3b8c5","ru":"c2637b6217ef","uk":"cc6536377322","ar":"af320534407c","zh-CN":"649596fd9f5e","ja":"67bdad22ab9d","ko":"46d8d63d9308"};
+  const versions = {"de":"7a369694ea7e","es":"fef6b0b2af55","fr":"6d2868063ffc","it":"c399f34da9ff","nl":"8074ed56a637","pl":"615fd2950ecb","pt":"f6600212f7bf","tr":"6417d09939c1","ru":"88dbaa23ef58","uk":"6f8a7d85fb3c","ar":"8e264df30edd","zh-CN":"0f308e89bd62","ja":"c38a64b1795a","ko":"ed1891e1b492"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=19f0c0b49a2d">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=6fde89d59af7" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=1226d8d460a2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -328,7 +328,11 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Display</span><div class="table-value">No cuff / NIBP failed</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>What to check</span><div class="table-value">Check the right arm for the cuff. A reading fails if systolic pressure is below 40 mmHg or the heart rate is zero. Auto continues with the screen closed.</div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Display</span><div class="table-value">Alarms</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>What to check</span><div class="table-value">The status line flags missing sensors and disabled alarms. Warnings rotate and highlight crossed limits. Settings stay on the unit.</div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Display</span><div class="table-value">Rhythm and breathing</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>What to check</span><div class="table-value">The Pro flags asystole, VF, VT, missed breaths and detached sensors. Check the casualty, connections and <a href="circulation.html">rhythm trace</a>.</div></td></tr>
-<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Display</span><div class="table-value">SpHb</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>What to check</span><div class="table-value">SpHb needs a valid SpO₂ reading. Large saline volumes can lower estimated hemoglobin even as circulating volume rises.</div></td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Display</span><div class="table-value">SpHb</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>What to check</span><div class="table-value"><ul class="fact-list">
+<li>SpHb requires a valid SpO₂ reading.</li>
+<li>Bleeding alone can leave hemoglobin concentration unchanged.</li>
+<li>Plasma and saline lower SpHb. By default, the dilution from retained saline halves every 20mins.</li>
+</ul></div></td></tr>
 </tbody></table></div>
 <ul class="fact-list"><li>For a single cuff cycle, select the torso or right arm &gt; <b translate="no"><span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="tab" style="--action-icon:url(img/actions/ace/advanced_treatment.png)">Advanced Treatments</span> &gt; Tempus Pro</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/pro-arm-active.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Measure NIBP (Tempus Pro)</span>.</li> <li>The cuff deflates in steps.</li> <li>Rapid Cuff waits 30s after each reading before starting the next.</li> <li>Check the time of the last completed reading.</li></ul>
 <ul class="fact-list"><li><b>Display &gt; High contrast</b> improves visibility.</li> <li>Both units show mission time and pacing.</li> <li>A paired LS reports shocks to the Pro.</li></ul>
@@ -345,6 +349,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <p>To <b>deliver a shock</b>, attach the LS pads, select the energy and charge.</p>
 <ul class="fact-list"><li>The charge lasts 20 seconds once ready.</li> <li>Stay within 3 m of the LS and within treatment range of the casualty.</li> <li>Keep the LS within 6 m of the casualty.</li></ul>
 <ul class="fact-list"><li>With <b>SYNC</b> on, hold the shock key until delivery.</li> <li>The LS needs an ECG signal and a suitable R wave.</li> <li>Starting CPR cancels a pending synchronized shock and stops AED analysis.</li></ul>
+<ul class="fact-list"><li>Defibrillation requires at least 120J in Adult mode or 50J in Child mode.</li><li>Synchronized cardioversion requires at least 50J in Adult mode or 10J in Child mode.</li></ul>
 <ul class="fact-list"><li>Check the activity log for energy and delivery.</li> <li>An <b>energy too low</b> entry counts as a shock but leaves the rhythm unchanged.</li> <li>Reassess the <a href="circulation.html">rhythm and pulse</a> after a shock.</li></ul>
 <p>For <b>pacing</b>, attach both LS pads and ECG leads.</p>
 <ul class="fact-list"><li>Capture requires a pulse, a patient rate below the set rate and enough current.</li> <li>The game assigns a threshold of 45 to 85 mA per casualty.</li> <li>The tour uses 60 mA.</li></ul>
@@ -354,7 +359,11 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <section class="sec"><div class="sec-head"><h2 id="spot-checks">Spot checks</h2></div>
 <div class="info-body"><p>Press <kbd>H</kbd> and open <span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/examine_patient.png)">Examine</span>.</p>
 <dl class="procedure-facts">
-<dt>Pulse</dt><dd><p data-no-glossary>To check the carotid pulse, select the head &gt; <span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/examine_patient.png)">Examine</span> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/feel_pulse_ca.png)">Feel Pulse</span>.</p></dd>
+<dt>Pulse</dt><dd><p data-no-glossary>To check the carotid pulse, select the head &gt; <span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/examine_patient.png)">Examine</span> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/head.png" data-menu-box="510 301 307 281" data-action-icon="action" style="--action-icon:url(img/actions/feel_pulse_ca.png)">Feel Pulse</span>.</p><ul class="fact-list">
+<li>In ACME, you need at least 60mmHg of systolic pressure to feel a pulse at the neck, 70mmHg at the groin and 80mmHg at the wrist.</li>
+<li>A pulse disappears at every site when systolic and diastolic pressure differ by less than 8mmHg.</li>
+<li>An irregular rhythm can produce fewer palpable beats than the ECG shows.</li>
+</ul></dd>
 </dl>
 </div><article class="item-entry" data-gear="ACME_PressureCuff"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressurecuff_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="bp-cuff"><span translate="no" dir="ltr">Pressure Cuff</span><a class="map-mark" data-mark="cuff" data-no-glossary data-focus="30 182 306 316" href="img/map/cuff.webp" aria-label="Body map"><img src="img/map/cuff.png" width="35" height="40" alt=""></a></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(181g/4)</bdi></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/limb.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/items/pressurecuff_ca.png)">Attach Pressure Cuff</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/pressurecuff_ca.png)">Measure Blood Pressure</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/stethoscope_ca.png)">Measure Blood Pressure (Stethoscope)</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/pressurecuff_ca.png)">Remove Pressure Cuff</span></div></div>
@@ -491,6 +500,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=0dc7dbd1cfd5"></script>
+<script src="wiki.js?v=faf8b242c7f4"></script>
 </body>
 </html>

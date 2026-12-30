@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=0dc7dbd1cfd5" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=faf8b242c7f4" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"1ce58f816705","es":"51694851da9e","fr":"1442580b5fd8","it":"61da00185722","nl":"16339e638aec","pl":"decf872d7c4d","pt":"17c1f1e2960a","tr":"fa40bbe3b8c5","ru":"c2637b6217ef","uk":"cc6536377322","ar":"af320534407c","zh-CN":"649596fd9f5e","ja":"67bdad22ab9d","ko":"46d8d63d9308"};
+  const versions = {"de":"7a369694ea7e","es":"fef6b0b2af55","fr":"6d2868063ffc","it":"c399f34da9ff","nl":"8074ed56a637","pl":"615fd2950ecb","pt":"f6600212f7bf","tr":"6417d09939c1","ru":"88dbaa23ef58","uk":"6f8a7d85fb3c","ar":"8e264df30edd","zh-CN":"0f308e89bd62","ja":"c38a64b1795a","ko":"ed1891e1b492"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=19f0c0b49a2d">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=6fde89d59af7" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=1226d8d460a2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -379,7 +379,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:333;--limit:390px"><a href="img/menus/chest-tube.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Open Breathing on the torso to drain fluid or reseal the chest tube."><img src="img/menus/chest-tube.png" width="1920" height="1080" alt="Open Breathing on the torso to drain fluid or reseal the chest tube." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open Breathing on the torso to drain fluid or reseal the chest tube.</figcaption></figure>
 <p>Check fluid drainage in Quick View after suction with the ACCUVAC.</p>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>Drains air and blood through an existing thoracostomy.</dd>
+<dt>Advantage</dt><dd><ul class="fact-list">
+<li>Drains air and blood through an existing thoracostomy.</li>
+<li>In a massive hemothorax, the chance of clotting on each attempt is 65% lower without a chest tube.</li>
+</ul></dd>
 <dt>Disadvantage</dt><dd>A suture blocks removal.</dd>
 <dt>Limit</dt><dd><ul class="fact-list"><li>Blood can collect again because drainage does not stop the internal bleed.</li>
 <li>Pressing <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> near the incision removes an unsutured tube.</li></ul></dd>
@@ -392,6 +395,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></article>
 <article class="item-entry"><div class="info-body"><div class="item-line"><h4 id="fluid-drainage">Fluid drainage</h4>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/chest-tube.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/actions/accuvac_ca.png)">Drain Fluid (ACCUVAC)</span><span class="game-action" data-no-glossary data-menu-src="img/menus/chest-tube.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/suctionbag_ca.png)">Drain Fluid (Suction Bag)</span></div></div>
+<ul class="fact-list">
+<li>Blood around the lung impairs breathing once it exceeds 300mL.</li>
+<li>With 1L of blood in the chest and no other injury, breathing effectiveness falls to 40%.</li>
+</ul>
 <ul class="fact-list"><li>A finger sweep drains the blood already in the chest.</li> <li>Each tube then drains up to 120 mL/min.</li></ul><ul class="fact-list"><li>With a tube in place, either suction device empties the current collection.</li> <li>The ACCUVAC reports mL in Quick View.</li> <li>The suction bag reports an approximate amount.</li></ul>
 <dl class="procedure-facts"><dt class="skill-restriction" id="restrictions-fluid-drainage">Restrictions</dt><dd><a href="settings.html#opt-thoracostomy-training">Requires a medic or doctor by default.</a></dd></dl>
 </div></article>
@@ -411,7 +418,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Intervention</span><div class="table-value">Full seal burp or NCD</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Effect</span><div class="table-value">Air escapes, but bleeding, a leak or an open wound can let pressure build again.</div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Intervention</span><div class="table-value">Completed finger thoracostomy</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Effect</span><div class="table-value">Drainage starts after the finger sweep.</div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Intervention</span><div class="table-value">Chest tube<a class="map-mark" data-mark="tube" data-no-glossary data-focus="78 166 420 358" href="img/map/tube.webp" aria-label="Body map"><img src="img/map/tube.png" width="157" height="176" alt=""></a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Effect</span><div class="table-value">A tube clears air faster, but pleural blood and blast lung can still impair breathing.</div></td></tr>
-<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Intervention</span><div class="table-value">BVM or ventilator</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Effect</span><div class="table-value">Positive pressure supports breathing but can force air through a leak.</div></td></tr>
+<tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Intervention</span><div class="table-value">BVM or ventilator</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Effect</span><div class="table-value"><ul class="fact-list"><li>A BVM breath increases airflow through an internal leak by 50% for up to 12s.</li><li>At a peak airway pressure of 30cmH₂O, the Ventway doubles the leak rate.</li></ul></div></td></tr>
 </tbody></table></div><details class="dd"><summary id="part-how-pneumothorax-improves-leak-and-recovery-timers">Leak and recovery timers</summary><div class="dd-body">
 <p>Open <b>ACME: Airway &amp; Breathing &gt; Pneumothorax</b>.</p><dl class="procedure-facts">
 <dt>Pneumothorax leak settling time</dt><dd><ul class="fact-list"><li>Defaults to 600 seconds for a full leak.</li> <li>Smaller leaks settle faster.</li> <li>Bleeding delays recovery.</li></ul></dd>
@@ -504,6 +511,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=0dc7dbd1cfd5"></script>
+<script src="wiki.js?v=faf8b242c7f4"></script>
 </body>
 </html>

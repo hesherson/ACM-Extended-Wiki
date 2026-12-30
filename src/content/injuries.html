@@ -16,7 +16,9 @@
 <dt>Limit</dt><dd>After a deep head burn, check the <a href="airway.html">airway</a> for <b>Airway Burned</b>. Swelling can continue after dressing the burn.</dd>
 </dl></article>
 <!-- photos: burn -->
-<ul class="fact-list"><li>Monitor temperature and pressure.</li> <li>Heat and fluid loss start to ease five minutes after the last deep burn.</li> <li>The default <b>Systemic burn recovery time</b> is 25 minutes for a full burn score.</li> <li>Smaller scores resolve sooner.</li> <li>Wounds and infection risk remain.</li></ul>
+<ul class="fact-list"><li>Severe burns can reduce the volume available to fill the heart by up to 2.2L without any blood loss.</li>
+<li>Heat loss and the volume deficit begin to ease five minutes after the last deep burn.</li>
+<li>The default <b>Systemic burn recovery time</b> is 25 minutes for a full burn score.</li> <li>Smaller scores resolve sooner.</li> <li>Wounds and infection risk remain.</li></ul>
 <p>With <a href="settings.html#hardcore-burns">Major Burns</a> enabled, lasting effects can require evacuation. The default threshold is a weighted burn score of 0.40.</p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="infection">Check wounds for infection</h2></div>
@@ -36,13 +38,17 @@
 <ul class="fact-list"><li>Only the site where infection started shows signs.</li>
 <li>A repeat check updates Quick View and the triage card only when the result changes.</li></ul>
 </details>
-<ul class="fact-list"><li>Routine infection checks begin about an hour after the first qualifying wound.</li> <li>Securing a clot or dressing with an Elastic Wrap lowers the risk of infection.</li> <li>Each suture closes one wound and removes it from the risk calculation.</li> <li>A chest incision without antiseptic adds to the risk.</li></ul>
+<ul class="fact-list"><li>Routine infection checks begin about an hour after the first qualifying wound.</li> <li>At the default settings, the hourly infection risk per wound is 10% for a clot, 8% for a bandage and 5% for an Elastic Wrap.</li>
+<li>Burns increase this risk. Full antibiotic coverage prevents new infections.</li>
+<li>Each suture closes one wound and removes it from the risk calculation.</li> <li>A chest incision without antiseptic adds to the risk.</li></ul>
 <ul class="fact-list"><li>By default, untreated infection advances one stage every 30 to 35 minutes.</li> <li>Full antibiotic coverage reverses about one stage every 10 minutes.</li></ul>
 <ul class="fact-list"><li>Once ertapenem, ceftriaxone or moxifloxacin reaches an effective level, coverage lasts <b>60 minutes</b> by default.</li> <li>Adjust <b>ACME: Trauma &gt; Infection &gt; Antibiotic course length</b>.</li></ul>
-<ul class="fact-list"><li>With <a href="settings.html#hardcore-infection">Infection / Sepsis</a> enabled, 10 continuous minutes of septic shock can leave lasting organ dysfunction.</li> <li>Report it at handoff.</li></ul>
+<ul class="fact-list"><li>Sepsis reduces the volume available to fill the heart by 630mL at first. After 15 minutes of sepsis, the deficit reaches 1.19L.</li>
+<li>With <a href="settings.html#hardcore-infection">Infection / Sepsis</a> enabled, 10 continuous minutes of septic shock can leave lasting organ dysfunction.</li> <li>Report it at handoff.</li></ul>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="eyes">Eye injuries</h2></div>
 <ul class="fact-list">
+<li>Any facewear keeps dust out of your eyes. Ballistic goggles also prevent eye injuries from blasts.</li>
 <li>Press <kbd>Shift + Ctrl + F</kbd> to blink. Each blink clears some grit.</li>
 <li>Light irritation clears on its own in up to two minutes by default.</li>
 <li>Heavy debris takes five times longer to clear on its own. Blinking only clears light irritation.</li>

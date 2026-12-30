@@ -49,7 +49,7 @@
   {"ask": "place an endotracheal tube", "href": "airway.html#endotracheal-tube-checks", "aliases": ["intubate a casualty", "insert an ETT", "use the laryngoscope"]},
   {"ask": "suction the airway", "href": "airway.html#suction-controls-and-sweep", "aliases": ["use ACCUVAC", "clear vomit", "clear blood from the airway", "park suction", "use a suction bag"]},
   {"ask": "burp a chest seal", "href": "chest.html#burping-a-chest-seal", "aliases": ["lift a seal corner", "vent a blocked chest seal", "scroll a chest seal", "chest seal not venting"]},
-  {"ask": "place a chest tube", "href": "chest.html#chest-seals-and-thoracostomy", "aliases": ["perform thoracostomy", "apply a chest seal", "insert a chest drain", "drain pleural blood", "drain a hemothorax"]},
+  {"ask": "place a chest tube", "href": "chest.html#chest-tube", "aliases": ["insert a chest drain", "insert a chest tube"]},
   {"ask": "use a BVM with oxygen", "href": "breathing.html#positive-pressure-and-circulation", "aliases": ["bag a casualty", "use a bag valve mask", "check BVM breaths", "enable the blue squeeze cue"]},
   {"ask": "read the EMMA waveform", "href": "breathing.html#capnography-explorer", "aliases": ["attach EMMA", "read EtCO2", "flat capnography trace", "shark fin waveform", "curare cleft"]},
   {"ask": "check what is blocking ROSC", "href": "circulation.html#rosc-and-reversible-causes", "aliases": ["no ROSC", "pulse missing after shock", "check reversible causes", "ROSC requirements", "arrest not resolving", "no pulse after defibrillation"]},

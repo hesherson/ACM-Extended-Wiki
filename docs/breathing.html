@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=0dc7dbd1cfd5" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=faf8b242c7f4" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"1ce58f816705","es":"51694851da9e","fr":"1442580b5fd8","it":"61da00185722","nl":"16339e638aec","pl":"decf872d7c4d","pt":"17c1f1e2960a","tr":"fa40bbe3b8c5","ru":"c2637b6217ef","uk":"cc6536377322","ar":"af320534407c","zh-CN":"649596fd9f5e","ja":"67bdad22ab9d","ko":"46d8d63d9308"};
+  const versions = {"de":"7a369694ea7e","es":"fef6b0b2af55","fr":"6d2868063ffc","it":"c399f34da9ff","nl":"8074ed56a637","pl":"615fd2950ecb","pt":"f6600212f7bf","tr":"6417d09939c1","ru":"88dbaa23ef58","uk":"6f8a7d85fb3c","ar":"8e264df30edd","zh-CN":"0f308e89bd62","ja":"c38a64b1795a","ko":"ed1891e1b492"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=19f0c0b49a2d">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=6fde89d59af7" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=1226d8d460a2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -260,6 +260,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Oxygen</dt><dd><ul class="fact-list">
 <li>At a medical facility, choose <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/pocketbvm_ca.png)">Use BVM with Oxygen</span>.</li>
 <li>Choose <b>Portable</b> for your cylinder or <b>Vehicle</b> for a medical vehicle.</li>
+<li>Each squeeze draws about 1.5L from your portable cylinder, even if the airway is blocked.</li>
 <li>If an NRB mask is supplying oxygen, the BVM moves it aside and uses the same supply.</li>
 </ul></dd>
 </dl>
@@ -276,7 +277,10 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <ul class="fact-list"><li>Compare the breathing rate and chest rise with the casualty’s <a href="#capnography-explorer">EtCO₂</a>.</li>
 <li>Recheck pulse and pressure after starting BVM or <a href="ventilator.html">Ventway</a> support.</li></ul>
 <dl class="procedure-facts">
-<dt class="skill-restriction" id="restrictions-bvm">Restrictions</dt><dd>Only one player can operate the bag at a time.</dd>
+<dt class="skill-restriction" id="restrictions-bvm">Restrictions</dt><dd><ul class="fact-list">
+<li>Only one player can operate the bag at a time.</li>
+<li>Bagging takes both hands, so you automatically lower any IV bags you’re holding.</li>
+</ul></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary id="part-positive-pressure-and-circulation-troubleshooting">Troubleshooting</summary>
 <ul class="fact-list"><li>If the bag feels hard and the chest does not rise, press <abbr class="mouse-key" title="Right mouse button" data-no-glossary>RMB<svg viewBox="0 0 24 30" width="20" height="25" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="28" rx="10" fill="#f6f7f7" stroke="#12171b" stroke-width="1.5"/><path fill="#d63623" d="M15 3a7 7 0 0 1 7 7v2h-7Z"/><g stroke="#12171b" stroke-width="1.4"><path d="M1 13h22M9 1v12M15 1v12"/><rect x="9" y="3" width="6" height="10" rx="3" fill="#eff1f1"/></g></svg></abbr> to stop.</li> <li>Select the head &gt; <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; Airway</b> &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/actions/check_airway_ca.png)">Check Airway</span>.</li></ul>
@@ -460,6 +464,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=0dc7dbd1cfd5"></script>
+<script src="wiki.js?v=faf8b242c7f4"></script>
 </body>
 </html>

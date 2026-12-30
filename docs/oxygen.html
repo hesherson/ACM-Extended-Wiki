@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=0dc7dbd1cfd5" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=faf8b242c7f4" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"1ce58f816705","es":"51694851da9e","fr":"1442580b5fd8","it":"61da00185722","nl":"16339e638aec","pl":"decf872d7c4d","pt":"17c1f1e2960a","tr":"fa40bbe3b8c5","ru":"c2637b6217ef","uk":"cc6536377322","ar":"af320534407c","zh-CN":"649596fd9f5e","ja":"67bdad22ab9d","ko":"46d8d63d9308"};
+  const versions = {"de":"7a369694ea7e","es":"fef6b0b2af55","fr":"6d2868063ffc","it":"c399f34da9ff","nl":"8074ed56a637","pl":"615fd2950ecb","pt":"f6600212f7bf","tr":"6417d09939c1","ru":"88dbaa23ef58","uk":"6f8a7d85fb3c","ar":"8e264df30edd","zh-CN":"0f308e89bd62","ja":"c38a64b1795a","ko":"ed1891e1b492"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=19f0c0b49a2d">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=6fde89d59af7" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=1226d8d460a2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -234,6 +234,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Finding</span><div class="table-value">No fingertip reading<a class="map-mark" data-mark="ox" data-no-glossary data-focus="-16 424 266 274" href="img/map/ox.webp" aria-label="Body map"><img src="img/map/ox.png" width="15" height="19" alt=""></a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Next check</span><div class="table-value">Check the selected arm for a tourniquet. The probe needs a detectable pulse of at least 30 BPM and systolic pressure of at least 80 mmHg.</div></td></tr>
 <tr role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Finding</span><div class="table-value">After treatment</div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Next check</span><div class="table-value">The probe updates about every 3 seconds. Recheck the pulse and breathing.</div></td></tr>
 </tbody></table></div>
+<p>With a pulse but no spontaneous or assisted breaths, oxygen reserves fall 2.4 times as fast at 2.5L of blood as at 5L.</p>
 
 </div><h4 id="nrb-mask">Apply a non rebreather mask (NRB)<a class="map-mark" data-mark="mask" data-no-glossary data-focus="141 -10 295 375" href="img/map/mask.webp" aria-label="Body map"><img src="img/map/mask.png" width="75" height="176" alt=""></a></h4>
 <div class="info-body"><ol><li>On the head, open <b translate="no"><span class="game-action" data-no-glossary data-action-icon="tab" style="--action-icon:url(img/actions/ace/airway_management.png)">Airway / Breathing</span> &gt; Breathing</b> and choose <span class="game-action" data-no-glossary data-menu-src="img/menus/breathing.png" data-menu-box="510 301 307 229" data-action-icon="action" style="--action-icon:url(img/items/nrbmask_ca.png)">Apply Non-Rebreather Mask</span>.<ul class="fact-list"><li data-rule-off="hardcore-nrb">By default, you need a charged M9 or D cylinder.</li> <li data-rule-on="hardcore-nrb">With <b>[HARDCORE] NRB Oxygen</b> enabled, you can fit the mask without a cylinder, but no oxygen flows.</li></ul></li>
@@ -475,6 +476,6 @@ private <span class="sqf-name">_do2</span> = (<span class="sqf-name">_hbConc</sp
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=0dc7dbd1cfd5"></script>
+<script src="wiki.js?v=faf8b242c7f4"></script>
 </body>
 </html>

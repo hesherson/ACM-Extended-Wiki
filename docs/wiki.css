@@ -3584,7 +3584,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 .main .procedure-facts>dd>p:only-child {margin:0}
 .main .procedure-facts:has(>dt:nth-of-type(4)),
 .main :is(.dd-body,.reading-block) .procedure-facts {--fact-label:25%}
-.main:is(.page-ventilator,.page-troubleshooting,.page-ov_intro,.page-ov_bleeding) .procedure-facts {--fact-label:30%}
+.main:is(.page-ventilator,.page-troubleshooting,.page-ov_intro,.page-ov_bleeding,.page-clotting) .procedure-facts {--fact-label:30%}
 .main .item-entry .procedure-facts {--fact-label:20%}
 @container procedure (max-width:34rem) {
   .main .procedure-facts {grid-template-columns:minmax(0,1fr);row-gap:.25rem}

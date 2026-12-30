@@ -30,7 +30,9 @@
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initPressureAndAuscultationConfig.sqf#L22">Limb bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_directPressureTick.sqf#L189">Pressure timer</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="secure-a-clot">Secure a clot</h2></div>
-<ul class="fact-list"><li>A sudden rise in blood pressure can reopen a fresh clot.</li> <li>After fluids, pressors or the return of a pulse, check <b>Overview</b> for <a href="troubleshooting.html#bleeding-restarts">renewed bleeding</a>.</li></ul>
+<ul class="fact-list"><li>A sudden rise in blood pressure can reopen up to 25% of one clotted wound.</li>
+<li>With less than 5.1L of blood, a saline or PlasmaLyte-A infusion can reopen up to 15% of one clotted wound.</li>
+<li>Wrapped or stitched wounds are exempt.</li> <li>After fluids, pressors or the return of a pulse, check <b>Overview</b> for <a href="troubleshooting.html#bleeding-restarts">renewed bleeding</a>.</li></ul>
 <p><a href="bleeding.html#hemorrhage-classes">Bandage</a> any remaining open wounds on that body part before wrapping or stitching.</p>
 <dl class="procedure-facts">
 <dt>Bandage icon</dt><dd><span class="game-action" data-no-glossary>Wrap Clotted Wounds</span> secures all clots on that body part with an Elastic Wrap, marking them <b>[W]</b>.</dd>
@@ -40,7 +42,7 @@
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:126;--limit:390px"><a href="img/menus/wound.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The bandage menu lists wrapping below direct pressure."><img src="img/menus/wound.png" width="1920" height="1080" alt="The bandage menu lists wrapping below direct pressure." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The bandage menu lists wrapping below direct pressure.</figcaption></figure>
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:126;--limit:390px"><a href="img/menus/tempus-pro.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The ECG menu lists the surgical kit below CPR."><img src="img/menus/tempus-pro.png" width="1920" height="1080" alt="The ECG menu lists the surgical kit below CPR." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The ECG menu lists the surgical kit below CPR.</figcaption></figure>
 </div>
-<div data-extra-stats><ul class="fact-list"><li>Below 5.1 L of blood, connecting saline or PlasmaLyte-A adds a small chance that an unsecured clot will reopen.</li> <li>Wrapped or stitched wounds are exempt.</li></ul></div>
+<div data-extra-stats><p>ACME checks for renewed bleeding when MAP rises more than 15mmHg above the pressure the clot has adapted to.</p></div>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_rebleedWatch.sqf#L40">Pressure changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_clotPopTick.sqf#L27">Fluid checks</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_wrapBodyPartLocal.sqf#L35">Wrapping</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/damage/functions/fnc_canStitch.sqf#L28">Stitching</a></p>
 </section>
 <section class="sec"><div class="sec-head"><h2 id="clot-strength">Clot stability</h2></div>

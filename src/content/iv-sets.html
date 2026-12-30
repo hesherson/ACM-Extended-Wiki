@@ -51,9 +51,10 @@
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hangBagTick.sqf#L56">hangBagTick · L56</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hangBagStop.sqf#L90">hangBagStop · L90</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_bothHandsCare.sqf#L19">bothHandsCare · L19</a></span></div>
 <article class="item-entry" data-gear="ACME_PressureInfuser"><div class="item-line"><h3 id="pressure-infuser">Pressure Infuser Bag</h3>
 <div class="item-actions" data-no-glossary><b>Pressure Infuse</b></div></div>
+<p>Each pump adds 25 percentage points to cuff pressure, up to 100%.</p>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Lets you pump the cuff around the bag to <a href="access.html#what-changes-actual-flow">increase flow</a> without raising it.</dd>
-<dt>Disadvantage</dt><dd>Pump again as the bag empties.</dd>
+<dt>Disadvantage</dt><dd>As a 500mL bag drains to 250mL, cuff pressure drops from 100% to 50%. Pump again to restore pressure.</dd>
 <dt>Limit</dt><dd>Blood has a separate limit of 300 mL/min before site losses.</dd>
 </dl></article>
 <figure class="game-shot" data-build="B456" id="field-hospital">
@@ -66,7 +67,7 @@
 <dt>Loose bag</dt><dd><span class="game-action" data-no-glossary>Connect Piggyback</span> uses one IV line.</dd>
 <dt>Prepared set</dt><dd><span class="game-action" data-no-glossary>Add to Piggyback</span> uses the attached line.</dd>
 </dl>
-<p>The primary bag pauses until the secondary bag empties.</p>
+<p>The primary bag stays paused while fluid remains in the secondary bag, even if you close the secondary clamp.</p>
 <div class="map-comparison"><figure><img loading="lazy" width="576" height="1024" data-state="bag" alt="Primary bag" src="img/map/bag.webp"><figcaption>Primary bag</figcaption></figure><figure><img loading="lazy" width="576" height="1024" data-state="secondary" alt="Secondary bag" src="img/map/secondary.webp"><figcaption>Secondary bag</figcaption></figure></div>
 
 <dl class="procedure-facts">
@@ -80,7 +81,7 @@
 <div class="item-actions" data-no-glossary><b>Add Fluid Warmer</b></div></div>
 <p>Green lights on the battery and controller confirm that the warmer is running.</p>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>Warms fluid in the line to limit cooling during a transfusion.</dd>
+<dt>Advantage</dt><dd>By default, each 500mL of warmed fluid that reaches circulation raises core temperature by 0.4°C, up to 37°C.</dd>
 <dt>Limit</dt><dd>The warmer limits normal saline to 200 mL/min and plasma to 100 mL/min.</dd>
 </dl></article>
 <div class="shot-pair">
