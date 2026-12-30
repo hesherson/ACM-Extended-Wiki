@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=04bc9c6a6b9c" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=75a6159164ef" as="script" fetchpriority="high">
 <script>
 if(location.hash){const moved={"cbrn":"cbrn.html"};const to=moved[location.hash.slice(1)];if(typeof to==='string')location.replace(to+location.search+location.hash);}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"f01d70f3fbd3","es":"f8c70848d867","fr":"da25e5029a94","it":"90e522ca7408","nl":"2528f3006fd7","pl":"d48f8edb4e08","pt":"e4f86eb13baf","tr":"abfa177febea","ru":"5adfea94cbc5","uk":"cfe57bfaba32","ar":"1cad5a799f66","zh-CN":"c61864fde667","ja":"24074ab6f122","ko":"7cca06914252"};
+  const versions = {"de":"731766c94800","es":"71555270ce78","fr":"889edb0b1e46","it":"38383fb772ea","nl":"75bf1c5750d5","pl":"8249057b3e01","pt":"ca9cfe27e9ec","tr":"3d51ff3f58ee","ru":"0ae1cc225b53","uk":"8e1aa7fa3769","ar":"8f43a02e580b","zh-CN":"a1ebbbf4fac7","ja":"bbe26ca93d7b","ko":"ab20d0fb3924"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -114,8 +114,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=99654317cae9">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=36148b95411b">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=04c9b11df07d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -220,13 +220,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <p>Hardcore settings can make some injuries persist until evacuation.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><h2 id="burns">Burns</h2></div>
 <div class="info-body"><p>Check the burn depth on each affected body part.</p>
-</div><article class="item-entry" data-gear="ACME_BurnCream"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/cream.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-burn-cream"><span translate="no" dir="ltr">Burn Cream</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(14g/0.3)</bdi></span>
+</div><article class="item-entry" data-gear="ACME_BurnCream"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/cream.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-burn-cream"><span translate="no" dir="ltr">Burn Cream</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">14g / 0.3MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229">Apply Burn Cream</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>You can treat your own burns.</dd>
 <dt>Limit</dt><dd>Burn cream only works on open first degree burns.</dd>
 </dl></div></article>
-<article class="item-entry" data-gear="ACME_SilverNylonDressing"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/silverdressing.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-silver-nylon"><span translate="no" dir="ltr">Silver Nylon Dressing</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(9g/0.2)</bdi></span>
+<article class="item-entry" data-gear="ACME_SilverNylonDressing"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/silverdressing.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-silver-nylon"><span translate="no" dir="ltr">Silver Nylon Dressing</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">9g / 0.2MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/burn.png" data-menu-box="510 301 307 229">Apply Silver Nylon Dressing</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Covers second and third degree burns without the extra pain of ordinary dressings.</dd>
@@ -271,17 +271,17 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <li>Light irritation clears on its own in up to two minutes by default.</li>
 <li>Heavy debris takes five times longer to clear on its own. Blinking only clears light irritation.</li>
 </ul>
-</div><article class="item-entry" data-gear="ACME_Eyewasher"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/icon_eyewasher.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-eye-washer"><span translate="no" dir="ltr">Eye Washer</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(45g/1)</bdi></span>
+</div><article class="item-entry" data-gear="ACME_Eyewasher"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/icon_eyewasher.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-eye-washer"><span translate="no" dir="ltr">Eye Washer</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">45g / 1MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/eye.png" data-menu-box="510 301 307 203">Wash eyes</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Rinses the eyes without using drinking water.</dd>
 <dt>Limit</dt><dd>Clears debris but cannot repair a structural injury.</dd>
 </dl></div></article>
-<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACE_salineIV_250" id="part-eyes-saline-iv-250ml"><img class="gear-icon" src="img/items/salineiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline IV (250ml)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(113g/2.5)</bdi></span></div><div class="gear-row" data-key="ACE_salineIV_500" id="part-eyes-saline-iv-500ml"><img class="gear-icon" src="img/items/salineiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline IV (500ml)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span></div><div class="gear-row" data-key="ACE_salineIV" id="part-eyes-saline-iv-1000ml"><img class="gear-icon" src="img/items/salineiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline IV (1000ml)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(454g/10)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/eye.png" data-menu-box="510 301 307 203">Wash eyes with saline</span></div></div>
+<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACE_salineIV_250" id="part-eyes-saline-iv-250ml"><img class="gear-icon" src="img/items/salineiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline IV (250ml)</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">113g / 2.5MU</bdi></span></span></div><div class="gear-row" data-key="ACE_salineIV_500" id="part-eyes-saline-iv-500ml"><img class="gear-icon" src="img/items/salineiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline IV (500ml)</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">227g / 5MU</bdi></span></span></div><div class="gear-row" data-key="ACE_salineIV" id="part-eyes-saline-iv-1000ml"><img class="gear-icon" src="img/items/salineiv_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Saline IV (1000ml)</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">454g / 10MU</bdi></span></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/eye.png" data-menu-box="510 301 307 203">Wash eyes with saline</span></div></div>
 <p>A saline wash consumes a bag, starting with the smallest available.</p>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACE_WaterBottle" id="part-eyes-water-bottle"><img class="gear-icon" src="img/items/item_waterbottle_full_co.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Water Bottle</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span></div><div class="gear-row" data-key="ACE_Canteen" id="part-eyes-canteen"><img class="gear-icon" src="img/items/item_canteen_co.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Canteen</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/eye.png" data-menu-box="510 301 307 203">Wash eyes with water</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACE_WaterBottle" id="part-eyes-water-bottle"><img class="gear-icon" src="img/items/item_waterbottle_full_co.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Water Bottle</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">227g / 5MU</bdi></span></span></div><div class="gear-row" data-key="ACE_Canteen" id="part-eyes-canteen"><img class="gear-icon" src="img/items/item_canteen_co.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Canteen</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">227g / 5MU</bdi></span></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/eye.png" data-menu-box="510 301 307 203">Wash eyes with water</span></div></div>
 <p>Each wash uses half a bottle or canteen.</p>
-</div><article class="item-entry" data-gear="ACME_EyeCover"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/icon_eyeshield.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-eye-shield"><span translate="no" dir="ltr">Eye Shield</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(9g/0.2)</bdi></span>
+</div><article class="item-entry" data-gear="ACME_EyeCover"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/icon_eyeshield.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-eye-shield"><span translate="no" dir="ltr">Eye Shield</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">9g / 0.2MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/eye.png" data-menu-box="510 301 307 203">Apply Eye Shield</span><span class="game-action" data-no-glossary>Remove Eye Shield</span></div></div>
 <p>The game covers the more injured eye automatically.</p>
 <dl class="procedure-facts">
@@ -377,6 +377,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=04bc9c6a6b9c"></script>
+<script src="wiki.js?v=75a6159164ef"></script>
 </body>
 </html>

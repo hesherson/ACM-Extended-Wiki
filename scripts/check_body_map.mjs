@@ -6,12 +6,11 @@ import { revealSection } from './reader.mjs';
 const docs = new URL('../docs/', import.meta.url);
 const sets = JSON.parse(readFileSync(new URL('../src/body-map.json',import.meta.url)));
 const expected = {
-  access: 'iv-arm iv-leg ej io fast',
-  airway: 'opa npa igel ett ett-secure cric cric-secure',
+  access: 'iv-arm iv-leg ej',
+  airway: 'ett ett-secure cric cric-secure',
   blast: 'bruising',
-  bleeding: 'cat junction-open junction-packed junction-wrapped junction-xstat axilla-r axilla-l inguinal zone3',
-  breathing: 'mask',
-  chest: 'seal tube bruising',
+  bleeding: 'junction-open junction-packed junction-wrapped junction-xstat axilla-r axilla-l inguinal zone3',
+  chest: 'tube bruising',
   clotting: 'bleeding',
   descriptors: 'fracture splint bruising',
   drip: 'selected hover bag',
@@ -19,7 +18,7 @@ const expected = {
   'iv-sets': 'selected secondary',
   medications: 'lozenge flush',
   menu: 'bleeding damage outline',
-  monitors: 'cuff ox pads lp-ox lp-cuff capno',
+  monitors: 'pads lp-ox lp-cuff capno',
   ov_intro: 'flush',
   oxygen: 'mask ox',
   transport: 'hpmk-wrapped cric-secure',
@@ -110,7 +109,9 @@ async function inspect(page, width, lang) {
       await dialog.waitFor({state:'hidden'});
     }
   }
-  assert.deepEqual([...tested].sort(),Object.keys(sets).sort());
+  // The full set is exercised in check_map_reference. These markers live there only.
+  const referenceOnly = ['io','fast','opa','npa','igel','seal','cuff'];
+  assert.deepEqual(Object.keys(sets).filter(key=>!tested.has(key)).sort(),referenceOnly.sort());
   console.log('Checked '+tested.size+' body map views across '+Object.keys(expected).length+' guides at '+width+'px in '+lang);
 }
 try {

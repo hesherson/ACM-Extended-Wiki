@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from gear import GROUPS, MASSES, weight
+from gear import GROUPS, MASSES, load_label, weight, weight_text
 
 SRC = Path(__file__).parent
 
@@ -173,7 +173,7 @@ def item_row(item, sources, keys, titles, priority):
     # with scripts disabled. Only the interactive version uses the variant picker.
     remaining = "".join(
         f'<li><img src="{v["image"]}" width="48" height="48" loading="lazy" alt="">'
-        f'<strong>{escape(v["name"])}</strong><bdi translate="no">{weight(v["key"])}</bdi>'
+        f'<strong>{escape(v["name"])}</strong>{load_label(v["key"])}'
         f'<span>{escape(v.get("note", ""))}</span>'
         f'<span>{escape(", ".join(v["where"]))}</span></li>'
         for v in item["variants"][1:]
@@ -191,7 +191,7 @@ def item_row(item, sources, keys, titles, priority):
 <span class="item-name"{' hidden' if first['name'] == title or title == first['name'] + ' (ETD)'  else ''}>{escape(first['name'])}</span>
 <label class="item-picker" hidden><select class="item-variant" aria-label="Item variant">{"".join(options)}</select></label>
 <!-- gear-actions:{first["key"]} -->
-<div class="gear-weight"{" hidden" if not weight(first['key']) else ""}><bdi dir="ltr" translate="no">{weight(first['key'])}</bdi></div>
+<div class="gear-weight"{" hidden" if not weight(first['key']) else ""}>{weight_text(weight(first['key']))}</div>
 <p class="item-use">{escape(item['use'])}</p>
 <p class="item-note"{' hidden' if not first.get('note') else ''}>{escape(first.get('note',''))}</p>
 <div class="item-links">
@@ -220,7 +220,7 @@ def detail_panel(second=False):
 <span id="{prefix}name"></span>
 <label class="item-picker"><select id="{prefix}variant" aria-label="{'Second item' if second else 'Item'} variant"></select></label></div>
 <div class="item-differences" id="{prefix}differences" hidden></div>
-<div class="gear-weight" id="{prefix}weight" hidden><bdi translate="no" dir="ltr"></bdi><span class="weight-difference" hidden></span></div>
+<div class="gear-weight" id="{prefix}weight" hidden>{weight_text()}<span class="weight-difference" hidden></span></div>
 <div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
 <div class="item-links"><a id="{prefix}guide"></a><button type="button" id="{prefix}stock">View contents</button></div>
 <div><h3>Where to find it</h3><ul id="{prefix}places"></ul></div>

@@ -33,14 +33,19 @@ def weight(key):
     lb = mass / 10
     kg = lb / 2.2046
     metric = f"{kg:.2f}kg" if kg >= 1 else f"{kg*1000:.0f}g"
-    return f"({metric}/{mass:g})"
+    return f"{metric} / {mass:g}MU"
+
+
+def weight_text(value=""):
+    """Keep the unit order fixed when the label is translated."""
+    return f'<span>Weight: <bdi translate="no" dir="ltr">{value}</bdi></span>'
 
 
 def load_label(key):
     value = weight(key)
     if not value:
         return ""
-    return f'<span class="gear-weight"><bdi translate="no" dir="ltr">{value}</bdi></span>'
+    return f'<span class="gear-weight">{weight_text(value)}</span>'
 
 
 def icon(key):

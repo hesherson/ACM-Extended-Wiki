@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=04bc9c6a6b9c" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=75a6159164ef" as="script" fetchpriority="high">
 <script>
 if(location.hash){const moved={"choose-blood":"blood.html","blood-stock":"blood.html","fresh-collection":"blood.html","cold-chain":"blood.html","storage-settings":"blood.html","body-map":"infusions.html"};const to=moved[location.hash.slice(1)];if(typeof to==='string')location.replace(to+location.search+location.hash);}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"f01d70f3fbd3","es":"f8c70848d867","fr":"da25e5029a94","it":"90e522ca7408","nl":"2528f3006fd7","pl":"d48f8edb4e08","pt":"e4f86eb13baf","tr":"abfa177febea","ru":"5adfea94cbc5","uk":"cfe57bfaba32","ar":"1cad5a799f66","zh-CN":"c61864fde667","ja":"24074ab6f122","ko":"7cca06914252"};
+  const versions = {"de":"731766c94800","es":"71555270ce78","fr":"889edb0b1e46","it":"38383fb772ea","nl":"75bf1c5750d5","pl":"8249057b3e01","pt":"ca9cfe27e9ec","tr":"3d51ff3f58ee","ru":"0ae1cc225b53","uk":"8e1aa7fa3769","ar":"8f43a02e580b","zh-CN":"a1ebbbf4fac7","ja":"bbe26ca93d7b","ko":"ab20d0fb3924"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -114,8 +114,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=99654317cae9">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=36148b95411b">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=04c9b11df07d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -217,7 +217,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </nav></div><main class="main page-iv-sets" id="mainContent" tabindex="-1"><h1>IV sets</h1>
 <section class="sec"><div class="sec-head"><h2 id="y-set">Blood tubing</h2></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-y-set-equipment">Equipment</div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_YTubing" id="part-y-set-y-type-blood-tubing-set-qtts"><img class="gear-icon" src="img/items/y_tubing_qtts_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Y-Type Blood Tubing Set (QTTS)</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(9g/0.2)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/spike.png" data-menu-box="1254 510 447 57">Spike Y tubing</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_YTubing" id="part-y-set-y-type-blood-tubing-set-qtts"><img class="gear-icon" src="img/items/y_tubing_qtts_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Y-Type Blood Tubing Set (QTTS)</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">9g / 0.2MU</bdi></span></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/spike.png" data-menu-box="1254 510 447 57">Spike Y tubing</span></div></div>
 <div class="skill-phase" data-phase="requirements" id="part-y-set-requirements">Requirements</div>
 <p>Use a blood bag and saline for the flush reserve.</p>
 <div class="skill-phase" data-phase="procedure" id="part-y-set-procedure">Procedure</div>
@@ -265,7 +265,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/iv_stage_ca.png)">Stage IV Bag</span></dt><dd><ul class="fact-list"><li>Leaves a spiked bag on a pole or cord.</li> <li>Fluid starts flowing when you connect the line.</li></ul></dd>
 </dl>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acm_extended/functions/fn_hangBagTick.sqf" data-code-line="56" aria-haspopup="dialog">hangBagTick · L56</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_hangBagStop.sqf" data-code-line="90" aria-haspopup="dialog">hangBagStop · L90</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_bothHandsCare.sqf" data-code-line="19" aria-haspopup="dialog">bothHandsCare · L19</button></span></div>
-</div><article class="item-entry" data-gear="ACME_PressureInfuser"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressure_infuser_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="pressure-infuser"><span translate="no" dir="ltr">Pressure Infuser Bag</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(18g/0.4)</bdi></span>
+</div><article class="item-entry" data-gear="ACME_PressureInfuser"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressure_infuser_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="pressure-infuser"><span translate="no" dir="ltr">Pressure Infuser Bag</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">18g / 0.4MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Pressure Infuse</span></div></div>
 <p>Each pump adds 25 percentage points to cuff pressure, up to 100%.</p>
 <dl class="procedure-facts">
@@ -293,7 +293,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </ul></dd>
 </dl>
 
-</div><article class="item-entry" data-gear="ACME_BloodWarmer"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/quantum_bloodwarmer_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="lifewarmer"><span translate="no" dir="ltr">LifeWarmer Quantum</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(227g/5)</bdi></span>
+</div><article class="item-entry" data-gear="ACME_BloodWarmer"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/quantum_bloodwarmer_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="lifewarmer"><span translate="no" dir="ltr">LifeWarmer Quantum</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">227g / 5MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/game/y-set.webp" data-menu-box="219 164 443 296">Add Fluid Warmer</span></div></div>
 <p>Green lights on the battery and controller confirm that the warmer is running.</p>
 <dl class="procedure-facts">
@@ -412,6 +412,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=04bc9c6a6b9c"></script>
+<script src="wiki.js?v=75a6159164ef"></script>
 </body>
 </html>

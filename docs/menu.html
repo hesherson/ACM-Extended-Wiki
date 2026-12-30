@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=04bc9c6a6b9c" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=75a6159164ef" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"f01d70f3fbd3","es":"f8c70848d867","fr":"da25e5029a94","it":"90e522ca7408","nl":"2528f3006fd7","pl":"d48f8edb4e08","pt":"e4f86eb13baf","tr":"abfa177febea","ru":"5adfea94cbc5","uk":"cfe57bfaba32","ar":"1cad5a799f66","zh-CN":"c61864fde667","ja":"24074ab6f122","ko":"7cca06914252"};
+  const versions = {"de":"731766c94800","es":"71555270ce78","fr":"889edb0b1e46","it":"38383fb772ea","nl":"75bf1c5750d5","pl":"8249057b3e01","pt":"ca9cfe27e9ec","tr":"3d51ff3f58ee","ru":"0ae1cc225b53","uk":"8e1aa7fa3769","ar":"8f43a02e580b","zh-CN":"a1ebbbf4fac7","ja":"bbe26ca93d7b","ko":"ab20d0fb3924"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=99654317cae9">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=36148b95411b">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=04c9b11df07d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -314,7 +314,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <ul class="fact-list"><li><b>Show step hints in procedure windows</b> defaults to on.</li> <li>Hints cover intubation, suction, IV steps after needle placement and raised bags.</li> <li>Changes apply next time you open a window or raise a bag.</li> <li>Ventilator keys always show.</li></ul>
 </div></section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="gloves">Nitrile gloves</h2></div>
-<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_ExamGloves_Blue_0" id="part-gloves-nitrile-gloves"><img class="gear-icon" src="img/items/exam_gloves_blue_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Nitrile Gloves" translate="no"><option value="ACME_ExamGloves_Blue_0" data-weight="(45g/1)" data-img="img/items/exam_gloves_blue_ca.png" selected>Nitrile Gloves (Blue)</option><option value="ACME_ExamGloves_Black_0" data-weight="(45g/1)" data-img="img/items/exam_gloves_black_ca.png">Nitrile Gloves (Black)</option><option value="ACME_ExamGloves_Grey_0" data-weight="(45g/1)" data-img="img/items/exam_gloves_grey_ca.png">Nitrile Gloves (Gray)</option><option value="ACME_ExamGloves_Khaki_0" data-weight="(45g/1)" data-img="img/items/exam_gloves_khaki_ca.png">Nitrile Gloves (Khaki)</option><option value="ACME_ExamGloves_Purple_0" data-weight="(45g/1)" data-img="img/items/exam_gloves_purple_ca.png">Nitrile Gloves (Purple)</option></select><span class="gear-weight"><bdi translate="no" dir="ltr">(45g/1)</bdi></span></div></div>
+<div class="info-body"><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_ExamGloves_Blue_0" id="part-gloves-nitrile-gloves"><img class="gear-icon" src="img/items/exam_gloves_blue_ca.png" alt="" loading="lazy" width="64" height="64"><select class="gear-variant" dir="ltr" aria-label="Nitrile Gloves" translate="no"><option value="ACME_ExamGloves_Blue_0" data-weight="45g / 1MU" data-img="img/items/exam_gloves_blue_ca.png" selected>Nitrile Gloves (Blue)</option><option value="ACME_ExamGloves_Black_0" data-weight="45g / 1MU" data-img="img/items/exam_gloves_black_ca.png">Nitrile Gloves (Black)</option><option value="ACME_ExamGloves_Grey_0" data-weight="45g / 1MU" data-img="img/items/exam_gloves_grey_ca.png">Nitrile Gloves (Gray)</option><option value="ACME_ExamGloves_Khaki_0" data-weight="45g / 1MU" data-img="img/items/exam_gloves_khaki_ca.png">Nitrile Gloves (Khaki)</option><option value="ACME_ExamGloves_Purple_0" data-weight="45g / 1MU" data-img="img/items/exam_gloves_purple_ca.png">Nitrile Gloves (Purple)</option></select><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">45g / 1MU</bdi></span></span></div></div>
 <p>Choose gloves in ACE Arsenal or set their color under <b>ACME: Equipment &gt; Nitrile gloves</b>.</p>
 <ul class="fact-list"><li>During treatment, gloves temporarily replace facewear unless you wear a gas mask.</li> <li>A pulse check causes half as much glove wear as a completed treatment.</li> <li>By default, you change gloves when you switch casualties.</li></ul>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acme_gloves/functions/fn_examGlovesWear.sqf" data-code-line="3" aria-haspopup="dialog">examGlovesWear · L3</button> · <button type="button" data-code-path="addons/acme_gloves/functions/fn_examGlovesOn.sqf" data-code-line="35" aria-haspopup="dialog">examGlovesOn · L35</button></span></div>
@@ -410,6 +410,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=04bc9c6a6b9c"></script>
+<script src="wiki.js?v=75a6159164ef"></script>
 </body>
 </html>

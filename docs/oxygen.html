@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=04bc9c6a6b9c" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=75a6159164ef" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"f01d70f3fbd3","es":"f8c70848d867","fr":"da25e5029a94","it":"90e522ca7408","nl":"2528f3006fd7","pl":"d48f8edb4e08","pt":"e4f86eb13baf","tr":"abfa177febea","ru":"5adfea94cbc5","uk":"cfe57bfaba32","ar":"1cad5a799f66","zh-CN":"c61864fde667","ja":"24074ab6f122","ko":"7cca06914252"};
+  const versions = {"de":"731766c94800","es":"71555270ce78","fr":"889edb0b1e46","it":"38383fb772ea","nl":"75bf1c5750d5","pl":"8249057b3e01","pt":"ca9cfe27e9ec","tr":"3d51ff3f58ee","ru":"0ae1cc225b53","uk":"8e1aa7fa3769","ar":"8f43a02e580b","zh-CN":"a1ebbbf4fac7","ja":"bbe26ca93d7b","ko":"ab20d0fb3924"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=99654317cae9">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=36148b95411b">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=04c9b11df07d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -476,6 +476,6 @@ private <span class="sqf-name">_do2</span> = (<span class="sqf-name">_hbConc</sp
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=04bc9c6a6b9c"></script>
+<script src="wiki.js?v=75a6159164ef"></script>
 </body>
 </html>

@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=04bc9c6a6b9c" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=75a6159164ef" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"f01d70f3fbd3","es":"f8c70848d867","fr":"da25e5029a94","it":"90e522ca7408","nl":"2528f3006fd7","pl":"d48f8edb4e08","pt":"e4f86eb13baf","tr":"abfa177febea","ru":"5adfea94cbc5","uk":"cfe57bfaba32","ar":"1cad5a799f66","zh-CN":"c61864fde667","ja":"24074ab6f122","ko":"7cca06914252"};
+  const versions = {"de":"731766c94800","es":"71555270ce78","fr":"889edb0b1e46","it":"38383fb772ea","nl":"75bf1c5750d5","pl":"8249057b3e01","pt":"ca9cfe27e9ec","tr":"3d51ff3f58ee","ru":"0ae1cc225b53","uk":"8e1aa7fa3769","ar":"8f43a02e580b","zh-CN":"a1ebbbf4fac7","ja":"bbe26ca93d7b","ko":"ab20d0fb3924"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=99654317cae9">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=36148b95411b">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=04c9b11df07d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -266,8 +266,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="connect">Monitor setup</h2></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-connect-equipment">Equipment</div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_TempusPro_Item" id="part-connect-tempus-pro-monitor"><img class="gear-icon" src="img/items/tempus_icon_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Tempus Pro Monitor</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(1.81kg/40)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Set Up Tempus Pro</span></div></div>
-<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_TempusLS_Item" id="part-connect-tempus-ls-defibrillator"><img class="gear-icon" src="img/items/tempusls_icon_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Tempus LS Defibrillator</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(1.36kg/30)</bdi></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-ls.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/tempusls_icon_ca.png)">Set Up Tempus LS</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_TempusPro_Item" id="part-connect-tempus-pro-monitor"><img class="gear-icon" src="img/items/tempus_icon_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Tempus Pro Monitor</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">1.81kg / 40MU</bdi></span></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-pro.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/tempus_icon_ca.png)">Set Up Tempus Pro</span></div></div>
+<div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_TempusLS_Item" id="part-connect-tempus-ls-defibrillator"><img class="gear-icon" src="img/items/tempusls_icon_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Tempus LS Defibrillator</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">1.36kg / 30MU</bdi></span></span></div><div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/tempus-ls.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/tempusls_icon_ca.png)">Set Up Tempus LS</span></div></div>
 <p>Use the Pro to monitor and record readings. The LS can deliver shocks and pace without a paired Pro.</p>
 <div class="skill-phase" data-phase="requirements" id="part-connect-requirements">Requirements</div>
 <ol class="fact-list"><li>With both of you outside vehicles, select the casualty’s torso and open <span class="game-action" data-no-glossary data-menu-src="img/menus/ventway-connect.png" data-menu-box="510 301 307 151" data-action-icon="tab" style="--action-icon:url(img/actions/ace/advanced_treatment.png)">Advanced Treatments</span>.</li></ol>
@@ -365,7 +365,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <li>An irregular rhythm can produce fewer palpable beats than the ECG shows.</li>
 </ul></dd>
 </dl>
-</div><article class="item-entry" data-gear="ACME_PressureCuff"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressurecuff_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="bp-cuff"><span translate="no" dir="ltr">Pressure Cuff</span><a class="map-mark" data-mark="cuff" data-no-glossary data-focus="30 182 306 316" href="img/map/cuff.webp" aria-label="Body map"><img src="img/map/cuff.png" width="35" height="40" alt=""></a></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(181g/4)</bdi></span>
+</div><article class="item-entry" data-gear="ACME_PressureCuff"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pressurecuff_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="bp-cuff"><span translate="no" dir="ltr">Pressure Cuff</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">181g / 4MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/limb.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/items/pressurecuff_ca.png)">Attach Pressure Cuff</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/pressurecuff_ca.png)">Measure Blood Pressure</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/stethoscope_ca.png)">Measure Blood Pressure (Stethoscope)</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/items/pressurecuff_ca.png)">Remove Pressure Cuff</span></div></div>
 <p>Select an arm &gt; <b>Monitoring Equipment</b>.</p>
 <dl class="procedure-facts">
@@ -373,14 +373,14 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt>Disadvantage</dt><dd>Without a stethoscope, you can only estimate systolic pressure.</dd>
 <dt>Limit</dt><dd><ul class="fact-list"><li>Measure pressure on the arm with the cuff.</li> <li>A tourniquet on that arm or systolic pressure below 80 mmHg hides the pulse.</li></ul></dd></dl>
 </div></article>
-<article class="item-entry" data-gear="ACME_PulseOximeter"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pulseoximeter_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="pulse-oximeter"><span translate="no" dir="ltr">Pulse Oximeter</span><a class="map-mark" data-mark="ox" data-no-glossary data-focus="-16 424 266 274" href="img/map/ox.webp" aria-label="Body map"><img src="img/map/ox.png" width="15" height="19" alt=""></a></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(45g/1)</bdi></span>
+<article class="item-entry" data-gear="ACME_PulseOximeter"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/pulseoximeter_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="pulse-oximeter"><span translate="no" dir="ltr">Pulse Oximeter</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">45g / 1MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/limb.png" data-menu-box="510 301 307 255" data-action-icon="action" style="--action-icon:url(img/items/pulseoximeter_ca.png)">Place Pulse Oximeter</span></div></div>
 <p>Select an arm &gt; <b>Monitoring Equipment</b>.</p>
 <dl class="procedure-facts"><dt>Advantage</dt><dd>Displays pulse rate and oxygen saturation on the selected limb.</dd>
 <dt>Disadvantage</dt><dd>The probe updates about every 3 seconds.</dd>
 <dt>Limit</dt><dd><ul class="fact-list"><li>An arm tourniquet blocks the reading.</li> <li>The probe needs a pulse of at least 30 BPM and systolic pressure of at least 80 mmHg.</li></ul></dd></dl>
 </div></article>
-<article class="item-entry" data-gear="ACME_Thermometer"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/suretemp690_thermometer_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="thermometer"><span translate="no" dir="ltr">SureTemp Plus 690</span></h3><span class="gear-weight"><bdi translate="no" dir="ltr">(45g/1)</bdi></span>
+<article class="item-entry" data-gear="ACME_Thermometer"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/suretemp690_thermometer_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="thermometer"><span translate="no" dir="ltr">SureTemp Plus 690</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">45g / 1MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/torso.png" data-menu-box="510 301 307 203" data-action-icon="action" style="--action-icon:url(img/actions/core_temperature_ca.png)">Measure Core Temperature</span></div></div>
 <p>Select the torso for a core temperature reading in about 8 seconds.</p>
 <dl class="procedure-facts">
@@ -500,6 +500,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=04bc9c6a6b9c"></script>
+<script src="wiki.js?v=75a6159164ef"></script>
 </body>
 </html>

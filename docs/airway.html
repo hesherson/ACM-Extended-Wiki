@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=04bc9c6a6b9c" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=75a6159164ef" as="script" fetchpriority="high">
 <script>
 if(location.hash){const moved={"positive-pressure-amp-venous-return":"breathing.html","positive-pressure-and-circulation":"breathing.html","bvm":"breathing.html","bvm-controls":"breathing.html","nrb-mask":"breathing.html","oxygen-tubing":"breathing.html","capnography-etco2-amp-waveform":"breathing.html","capnography":"breathing.html","capnography-explorer":"breathing.html","capno-pattern":"breathing.html","capno-rate":"breathing.html","capno-peak":"breathing.html","capno-severity":"breathing.html","capno-title":"breathing.html","capno-desc":"breathing.html","capno-time":"breathing.html","capno-readout":"breathing.html","topic-breathing-support":"breathing.html","breathing-check":"breathing.html","chest-examination":"breathing.html","chest-seals-and-thoracostomy":"chest.html","chest-seal":"chest.html","thoracostomy":"chest.html","chest-tube":"chest.html","fluid-drainage":"chest.html","incision-closure":"chest.html","burping-a-chest-seal":"chest.html","seal-corner":"chest.html","seal-position":"chest.html","tension-pneumothorax-amp-needle-decompression":"chest.html","needle-decompression":"chest.html","how-pneumothorax-improves":"chest.html","topic-chest-injuries":"chest.html"};const to=moved[location.hash.slice(1)];if(typeof to==='string')location.replace(to+location.search+location.hash);}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"f01d70f3fbd3","es":"f8c70848d867","fr":"da25e5029a94","it":"90e522ca7408","nl":"2528f3006fd7","pl":"d48f8edb4e08","pt":"e4f86eb13baf","tr":"abfa177febea","ru":"5adfea94cbc5","uk":"cfe57bfaba32","ar":"1cad5a799f66","zh-CN":"c61864fde667","ja":"24074ab6f122","ko":"7cca06914252"};
+  const versions = {"de":"731766c94800","es":"71555270ce78","fr":"889edb0b1e46","it":"38383fb772ea","nl":"75bf1c5750d5","pl":"8249057b3e01","pt":"ca9cfe27e9ec","tr":"3d51ff3f58ee","ru":"0ae1cc225b53","uk":"8e1aa7fa3769","ar":"8f43a02e580b","zh-CN":"a1ebbbf4fac7","ja":"bbe26ca93d7b","ko":"ab20d0fb3924"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -114,8 +114,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=99654317cae9">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=03daf97b8087" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=36148b95411b">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=04c9b11df07d" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -270,7 +270,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <div class="suction-controls"><button aria-pressed="false" data-suction-toggle="" hidden="" type="button">Pause sweep</button><span class="suction-phase">Release and reassess after each sweep.</span></div>
 </figure>
 <div class="suction-instructions">
-<article class="item-entry" data-gear="ACME_ACCUVAC"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-suction-controls-and-sweep-equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/icon_accuvac_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="accuvac"><span translate="no" dir="ltr">ACCUVAC</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(907g/20)</bdi></span>
+<article class="item-entry" data-gear="ACME_ACCUVAC"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-suction-controls-and-sweep-equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/icon_accuvac_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="accuvac"><span translate="no" dir="ltr">ACCUVAC</span></h4><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">907g / 20MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/actions/accuvac_ca.png)">Use ACCUVAC</span></div></div>
 <div class="skill-phase" data-phase="requirements" id="part-suction-controls-and-sweep-requirements">Requirements</div>
 <p>Place the tip in the mouth.</p>
@@ -300,7 +300,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <p><a href="#suction-bag">Emergency Disposable Suction Bag</a></p>
 </details>
 </div></article>
-<article class="item-entry" data-gear="ACME_SuctionBag"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-suction-controls-and-sweep-equipment-2">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/suctionbag_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="suction-bag"><span translate="no" dir="ltr">Emergency Disposable Suction Bag</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(68g/1.5)</bdi></span>
+<article class="item-entry" data-gear="ACME_SuctionBag"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-suction-controls-and-sweep-equipment-2">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/suctionbag_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="suction-bag"><span translate="no" dir="ltr">Emergency Disposable Suction Bag</span></h4><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">68g / 1.5MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/suctionbag_ca.png)">Use Suction Bag</span></div></div>
 <div class="skill-phase" data-phase="requirements" id="part-suction-controls-and-sweep-requirements-2">Requirements</div>
 <p>Place the tip in the mouth.</p>
@@ -333,7 +333,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="airway-adjuncts">Airway adjuncts</h3></div>
-<article class="item-entry" data-gear="ACME_OPA"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/opa_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="opa"><span translate="no" dir="ltr">OPA</span><a class="map-mark" data-mark="opa" data-no-glossary data-focus="162 28 252 248" href="img/map/opa.webp" aria-label="Body map"><img src="img/map/opa.png" width="8" height="6" alt=""></a></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(14g/0.3)</bdi></span>
+<article class="item-entry" data-gear="ACME_OPA"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/opa_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="opa"><span translate="no" dir="ltr">OPA</span></h4><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">14g / 0.3MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/opa_ca.png)">Insert OPA</span><span class="game-action" data-no-glossary data-menu-src="img/menus/adjuncts.png" data-menu-box="510 301 307 307">Remove OPA</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>An OPA keeps the airway open without a head tilt.</dd>
@@ -345,7 +345,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt class="skill-restriction" id="restrictions-opa">Restrictions</dt><dd>An endotracheal tube or surgical airway blocks insertion.</dd>
 </dl>
 </div></article>
-<article class="item-entry" data-gear="ACME_NPA"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/npa_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="npa"><span translate="no" dir="ltr">NPA</span><a class="map-mark" data-mark="npa" data-no-glossary data-focus="162 16 244 248" href="img/map/npa.webp" aria-label="Body map"><img src="img/map/npa.png" width="4" height="6" alt=""></a></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(14g/0.3125)</bdi></span>
+<article class="item-entry" data-gear="ACME_NPA"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/npa_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="npa"><span translate="no" dir="ltr">NPA</span></h4><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">14g / 0.3125MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/npa_ca.png)">Insert NPA</span><span class="game-action" data-no-glossary data-menu-src="img/menus/adjuncts.png" data-menu-box="510 301 307 307">Remove NPA</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>On an unconscious casualty, an NPA goes through the nose, works alongside an OPA and stays in place during vomiting.</dd>
@@ -354,7 +354,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <dt class="skill-restriction" id="restrictions-npa">Restrictions</dt><dd>An endotracheal tube or surgical airway blocks insertion.</dd>
 </dl>
 </div></article>
-<article class="item-entry" data-gear="ACME_IGel"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/igel_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="i-gel"><span translate="no" dir="ltr">i-gel</span><a class="map-mark" data-mark="igel" data-no-glossary data-focus="118 12 336 276" href="img/map/igel.webp" aria-label="Body map"><img src="img/map/igel.png" width="50" height="20" alt=""></a></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(91g/2)</bdi></span>
+<article class="item-entry" data-gear="ACME_IGel"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/igel_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="i-gel"><span translate="no" dir="ltr">i-gel</span></h4><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">91g / 2MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/airway.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/igel_ca.png)">Insert i-gel</span><span class="game-action" data-no-glossary data-menu-src="img/menus/emma-igel.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/actions/igel_remove_ca.png)">Remove i-gel</span></div></div>
 <p>Use a BVM or ventilator for assisted breaths.</p>
 <dl class="procedure-facts">
@@ -381,7 +381,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="endotracheal-tube-checks">Endotracheal intubation</h3></div>
-<article class="item-entry" data-gear="ACME_Laryngoscope ACME_ETTube"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-endotracheal-tube-checks-equipment">Equipment</div><div class="item-line"><h4><span translate="no" dir="ltr">Laryngoscope and Endotracheal Tube</span></h4><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_Laryngoscope" id="part-endotracheal-tube-checks-laryngoscope"><img class="gear-icon" src="img/items/laryngoscope_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Laryngoscope</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(349g/7.7)</bdi></span></div><div class="gear-row" data-key="ACME_ETTube" id="part-endotracheal-tube-checks-endotracheal-tube"><img class="gear-icon" src="img/items/et_tube_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Endotracheal Tube</bdi></strong><span class="gear-weight"><bdi translate="no" dir="ltr">(23g/0.5)</bdi></span></div></div>
+<article class="item-entry" data-gear="ACME_Laryngoscope ACME_ETTube"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-endotracheal-tube-checks-equipment">Equipment</div><div class="item-line"><h4><span translate="no" dir="ltr">Laryngoscope and Endotracheal Tube</span></h4><div class="gear-set" data-no-glossary><div class="gear-row" data-key="ACME_Laryngoscope" id="part-endotracheal-tube-checks-laryngoscope"><img class="gear-icon" src="img/items/laryngoscope_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Laryngoscope</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">349g / 7.7MU</bdi></span></span></div><div class="gear-row" data-key="ACME_ETTube" id="part-endotracheal-tube-checks-endotracheal-tube"><img class="gear-icon" src="img/items/et_tube_ca.png" alt="" loading="lazy" width="64" height="64"><strong><bdi data-no-glossary translate="no" dir="ltr">Endotracheal Tube</bdi></strong><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">23g / 0.5MU</bdi></span></span></div></div>
 <div class="item-actions" data-no-glossary><span class="action-label">Action:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/intubation.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/actions/intubate_ca.png)">Intubate (Endotracheal)</span></div></div>
 <div class="skill-phase" data-phase="requirements" id="part-endotracheal-tube-checks-requirements">Requirements</div>
 <ul class="fact-list"><li>Cancel the recovery position and remove the non-rebreather mask and any oral adjunct.</li> <li>Check <a href="medications.html#d-rocuronium">paralysis</a> and <a href="ventilator.html#ketamine-sedation-and-nystagmus">sedation</a> separately.</li> <li>A paralyzed casualty can remain aware.</li></ul>
@@ -469,7 +469,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 
 <section class="sec"><div class="sec-head"><h3 data-wiki-nav="sub" id="surgical-airway">Surgical airway</h3></div>
-<article class="item-entry" data-gear="ACME_CricKit"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-surgical-airway-equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/crickit_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="part-surgical-airway-cric-kit"><span translate="no" dir="ltr">Cric Kit</span></h4><span class="gear-weight"><bdi translate="no" dir="ltr">(105g/2.3125)</bdi></span>
+<article class="item-entry" data-gear="ACME_CricKit"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-surgical-airway-equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/items/crickit_ca.png" alt="" loading="lazy" width="64" height="64"><h4 id="part-surgical-airway-cric-kit"><span translate="no" dir="ltr">Cric Kit</span></h4><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">105g / 2.3125MU</bdi></span></span>
 <div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/intubation.png" data-menu-box="510 301 307 333" data-action-icon="action" style="--action-icon:url(img/items/crickit_ca.png)">Establish Surgical Airway</span><span class="game-action" data-no-glossary data-menu-src="img/menus/strap.png" data-menu-box="510 301 307 229">Secure Surgical Airway Strap</span></div></div>
 <div class="skill-steps">
 <figure class="game-shot menu-close" data-build="B455" style="--mx:510;--my:301;--mw:307;--mh:333;--limit:390px"><a href="img/menus/intubation.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Scroll to the bottom of Airway for surgical access and intubation."><img src="img/menus/intubation.png" width="1920" height="1080" alt="Scroll to the bottom of Airway for surgical access and intubation." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Scroll to the bottom of Airway for surgical access and intubation.</figcaption></figure>
@@ -581,6 +581,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=04bc9c6a6b9c"></script>
+<script src="wiki.js?v=75a6159164ef"></script>
 </body>
 </html>

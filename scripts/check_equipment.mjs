@@ -10,16 +10,16 @@ const masses = JSON.parse(source('item-weights.json'));
 const variants = Object.values(JSON.parse(source('items.json'))).flat().flatMap(item => item.variants);
 const images = new Map(variants.map(v => [v.key,v.image]));
 const firstAid = [
-  ['ACE_tourniquet','Tourniquet (CAT)','(45g/1)','Apply Tourniquet'],
-  ['ACME_PressureBandage','Pressure Bandage','(27g/0.6)','Pressure Bandage'],
-  ['ACME_EmergencyTraumaDressing','Emergency Trauma Dressing (ETD)','(91g/2)','Emergency Trauma Dressing']
+  ['ACE_tourniquet','Tourniquet (CAT)','45g / 1MU','Apply Tourniquet'],
+  ['ACME_PressureBandage','Pressure Bandage','27g / 0.6MU','Pressure Bandage'],
+  ['ACME_EmergencyTraumaDressing','Emergency Trauma Dressing (ETD)','91g / 2MU','Emergency Trauma Dressing']
 ];
 
 function weight(key) {
   assert(Number.isFinite(masses[key]),'Missing mass for ' + key);
   const lb = masses[key] / 10;
   const kg = lb / 2.2046;
-  return '(' + (kg >= 1 ? kg.toFixed(2)+'kg' : Math.round(kg*1000)+'g') + '/' + masses[key] + ')';
+  return (kg >= 1 ? kg.toFixed(2)+'kg' : Math.round(kg*1000)+'g') + ' / ' + masses[key] + 'MU';
 }
 
 async function checkWoundMarks(wound, texture) {
@@ -62,7 +62,10 @@ async function checkFirstAid(page, localized = false) {
     const heading = item.locator('.item-line > :is(h3,h4,h5)');
     const actions = item.locator('.item-line > .item-actions');
     assert.equal(await heading.innerText(),title);
-    assert.equal(await item.locator('.gear-weight bdi').innerText(),value);
+    const weightLine = item.locator('.gear-weight');
+    assert.equal(await weightLine.innerText(),(localized ? 'Gewicht: ' : 'Weight: ')+value);
+    assert(await weightLine.evaluate(el => parseFloat(getComputedStyle(el).fontSize) < parseFloat(getComputedStyle(document.body).fontSize)));
+    assert.equal(await item.locator('.item-line > .gear-icon').count(),1);
     assert.equal(await actions.locator('.game-action').innerText(),action);
     assert.equal(await actions.locator('.action-label').innerText(), localized ? 'Aktion:' : 'Action:');
     if (!localized) {
@@ -89,6 +92,7 @@ async function checkGuides(page) {
       await checkFirstAid(page);
       await checkJunctionalTreatments(page);
     }
+    assert.equal(await page.locator('main [data-gear] .item-line :is(h3,h4,h5) :is(img,a.map-mark)').count(),0,guide+' inventory names must stay clear of map artwork');
     const sections = page.locator('main .sec:has([data-gear],.gear-row)');
     for (const section of await sections.all()) {
       await revealSection(section);
@@ -157,6 +161,7 @@ async function checkInventory(page) {
     assert.equal(await picker.inputValue(), key);
     assert(await output.isVisible(),key+' weight hidden');
     assert.equal(await output.innerText(),weight(key),key+' selected weight');
+    assert.equal(await output.locator('..').innerText(),'Weight: '+weight(key),key+' weight label');
   };
   const inline = blood.locator('select.item-variant');
   const label = blood.locator('.gear-weight bdi');

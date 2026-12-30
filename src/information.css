@@ -287,8 +287,10 @@ body .main .item-actions>.game-action {
   flex-wrap:wrap;
   align-items:baseline;
   gap:.25rem .5rem;
-  font:500 .98rem/1.3 var(--label-face);
-  color:var(--cream);
+  font:400 .875rem/1.35 var(--label-face);
+  color:var(--muted);
+  color:oklch(from var(--muted) l 0 h);
+  font-variant-numeric:tabular-nums;
   text-transform:none;
   letter-spacing:0;
 }
@@ -371,7 +373,7 @@ body .main .item-actions>.game-action {
 }
 .main .gauge-card .gear-set {margin:0 0 .2rem}
 .main .gauge-card .gear-row {grid-template-columns:2.25rem 1fr;--art-size:2.25rem;--art-gap:.45rem}
-.main .gauge-card .gear-row>.gear-weight {grid-column:1/-1;justify-self:start;font-size:.88rem}
+.main .gauge-card .gear-row>.gear-weight {grid-column:1/-1;justify-self:start}
 .main .gauge-card .gear-icon {grid-row:1}
 .main .gauge-card .gear-row>strong {color:var(--link-ink);font-size:1.28rem}
 .main .gear-set:has(+ .procedure-facts) {margin-bottom:0}
