@@ -2,8 +2,8 @@
 
 body-map.json records each PAA path relative to addons, its default RGB(A)
 multiplier and the focus rectangle on the 576 by 1024 body view. The ACE
-base and neutral tissue layers are common to all views except HPMK, which
-replaces the base. See gui/gui.hpp, gui/functions/fnc_updateBodyImage.sqf
+body regions retain their own colors and opacity. HPMK replaces only
+the background. See gui/gui.hpp, gui/functions/fnc_updateBodyImage.sqf
 and the ACME updateBodyImage handlers for the visibility rules.
 """
 import json

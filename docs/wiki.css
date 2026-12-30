@@ -4164,6 +4164,11 @@ body .main .item-actions>.game-action {
   .main.comparing .med-details :is(.gl,.nowrap) {white-space:normal}
   .main.comparing .med-details .chart-inspector input {width:100%}
 }
+@media screen and (max-width:340px) {
+  /* Preserve full names when a classic scrollbar takes space from both cards. */
+  body .shell>.main.comparing {padding-inline:.25rem}
+  .main.directory-ready.comparing .med-card-grid {column-gap:.34rem}
+}
 @container med-card-head (width < 11.4rem) {
   .main.comparing .med-identity {--art:1.35rem;column-gap:.22rem;padding-inline:.28rem}
   .main.directory-ready.comparing .drug .med-identity .dn {
@@ -6156,6 +6161,11 @@ b:has(> .map-mark), .wound-marks {white-space:nowrap}
 .main .sec ul.map-states {display:flex;flex-wrap:wrap;gap:.35rem 1.75rem;margin:.4rem 0 .7rem;padding:0;list-style:none}
 .main .sec ul.map-states > li {list-style:none;padding:0;margin:0;border:0;font-weight:600}
 .main .sec ul.map-states > li::before,.main .sec ul.map-states > li::after {content:none}
+
+/* Keep the complete portrait map in the same frame as the other examples. */
+.main .hpmk-views figure > img {
+  width:100%;height:auto;aspect-ratio:1;max-height:27rem;object-fit:contain
+}
 
 /* A placement menu sits beside the instructions when both fit. */
 @media screen {

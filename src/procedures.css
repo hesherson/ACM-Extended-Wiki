@@ -71,6 +71,11 @@ b:has(> .map-mark), .wound-marks {white-space:nowrap}
 .main .sec ul.map-states > li {list-style:none;padding:0;margin:0;border:0;font-weight:600}
 .main .sec ul.map-states > li::before,.main .sec ul.map-states > li::after {content:none}
 
+/* Keep the complete portrait map in the same frame as the other examples. */
+.main .hpmk-views figure > img {
+  width:100%;height:auto;aspect-ratio:1;max-height:27rem;object-fit:contain
+}
+
 /* A placement menu sits beside the instructions when both fit. */
 @media screen {
   .skill-steps {display:flow-root}

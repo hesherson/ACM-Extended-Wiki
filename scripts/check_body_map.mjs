@@ -37,6 +37,28 @@ async function inspect(page, width, lang) {
     await page.goto(url.href);
     await page.evaluate(async () => { await window.WikiLanguage.ready; await document.fonts.ready; });
     const marks = page.locator('main a.map-mark');
+    if (guide === 'warming') {
+      const previews = page.locator('main .hpmk-views figure > img');
+      assert.equal(await previews.count(),2);
+      for (const [i,state] of ['exposed','wrapped'].entries()) {
+        const preview = previews.nth(i);
+        await revealSection(preview);
+        const composite = await page.locator('a.map-mark[data-mark="hpmk-'+state+'"]').first().evaluate(link=>link.href);
+        assert.equal(await preview.evaluate(img=>img.src),composite,'Keep the tissue overlay in '+state);
+        assert.match(await preview.getAttribute('alt'),lang==='de' ? /Körperansicht/ : /Body map visible/);
+        assert.deepEqual(await preview.evaluate(async img=>{
+          await img.decode();
+          return [img.naturalWidth,img.naturalHeight,getComputedStyle(img).objectFit];
+        }),[576,1024,'contain']);
+        await preview.scrollIntoViewIfNeeded();
+        if (width<500) await preview.tap();
+        else await preview.press('Enter');
+        const zoom = page.locator('.photo-dialog[open] .photo-viewport img');
+        await zoom.waitFor({state:'visible'});
+        assert.equal(await zoom.evaluate(img=>img.src),composite);
+        await page.keyboard.press('Escape');
+      }
+    }
     const actual = await marks.evaluateAll(nodes=>nodes.map(node=>node.dataset.mark));
     assert.deepEqual([...new Set(actual)].sort(),keys.split(' ').sort(),guide+' markers');
     for (const link of await marks.all()) {
