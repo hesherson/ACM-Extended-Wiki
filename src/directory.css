@@ -171,7 +171,7 @@
     from {opacity:0;transform:translateY(-.46rem)}
     to {opacity:1;transform:translateY(0)}
   }
-  .guide-index[open] .guide-column,.nav-topic[open] :is(div>a,details>a) {
+  .guide-index[open] .guide-column,.side .nav-topic[open] :is(div>a,details>a) {
     animation:reveal-link .23s cubic-bezier(.2,.65,.28,1) both;
     animation-delay:calc(var(--order,0) * 32ms)
   }
@@ -304,7 +304,7 @@
     margin-inline-start:-.35rem
   }
   .side .library .skill-branch>button::before {height:.75rem;width:.75rem}
-  .side .nav.library .nav-topic .skill-branch>a {
+  .side .nav.library :is(.nav-topic,.medication-tree) .skill-branch>a {
     grid-area:1/1;display:block;min-width:0;margin-left:0;padding-left:calc(1.53rem + var(--hanging));
     border:0
   }
@@ -322,17 +322,17 @@
     text-indent:calc(-1 * var(--hanging));border-left:1px solid var(--rule-2);
     padding-left:calc(var(--subentry) + var(--hanging))
   }
-  .side .nav.library .nav-topic .guide-jumps a,.side .nav.library>.guide-jumps a {
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a,.side .nav.library>.guide-jumps a {
     display:block;min-height:2.18rem;line-height:1.36;font-size:.92rem;
     padding-block:.5rem;padding-inline-end:.38rem;color:var(--text);border-left-color:transparent
   }
-  .side .nav.library .nav-topic .guide-jumps a:is(:hover,:focus-visible,.on),
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a:is(:hover,:focus-visible,.on),
   .side .nav.library>.guide-jumps a:is(:hover,:focus-visible,.on) {
     color:var(--link-ink);background:var(--active-bg)
   }
   .side .library .guide-jumps .jump-label {color:var(--link-ink)}
   .side .nav.library .guide-branch:has(.guide-jumps .on) .guide-row a.on,
-  .side .nav.library .nav-topic .skill-branch:has(.skill-links .on)>a.on {background:transparent}
+  .side .nav.library :is(.nav-topic,.medication-tree) .skill-branch:has(.skill-links .on)>a.on {background:transparent}
   .side .nav.library .skill-links a.on {box-shadow:inset 2px 0 var(--accent)}
 }
 @media screen and (min-width:1010px) {
@@ -340,7 +340,7 @@
   .guide-index .guide-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library .nav-topic .guide-jumps a,.side .nav.library>.guide-jumps a {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a,.side .nav.library>.guide-jumps a {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
   .side .library .guide-row {grid-template-columns:2.75rem minmax(0,1fr)}
   .side .library .skill-branch>button {min-height:2.65rem;width:2.35rem;margin-inline-start:-.53rem}
   .side .library .guide-branch {margin-inline-start:.2rem}
@@ -366,7 +366,7 @@
   .side .nav.library .guide-jumps {--hanging:.5rem;--subentry:1rem}
   .side .library .guide-jumps .jump-children {padding-inline-start:.72rem}
   .side .library .guide-jumps .skill-links {margin-inline-start:.06rem}
-  .side .nav.library .nav-topic .guide-jumps a {padding-inline-end:.12rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a {padding-inline-end:.12rem}
 }
 @media screen and (min-width:820px) and (min-height:581px) and (max-height:870px) {
   .side .side-head {padding-block:.75rem}

@@ -21,6 +21,7 @@ class Page(HTMLParser):
         self.ids = set()
         self.duplicates = []
         self.links = []
+        self.references = set()
         self.article_stack = []
         self.structure_errors = []
         self.main_count = 0
@@ -35,6 +36,8 @@ class Page(HTMLParser):
             if value in self.ids:
                 self.duplicates.append(value)
             self.ids.add(value)
+        for name in ("for", "aria-labelledby", "aria-describedby", "aria-controls"):
+            self.references.update(values.get(name, "").split())
         for name in ("href", "src"):
             if name in values:
                 self.links.append(values[name])
@@ -83,6 +86,10 @@ if set(pages) != expected:
 for filename, page in pages.items():
     errors.extend(f"{filename}: duplicate id {value}" for value in page.duplicates)
     errors.extend(f"{filename}: {value}" for value in page.structure_errors)
+    # The active option input is created according to the selected setting.
+    dynamic = {"opt-input"} if filename == "settings.html" else set()
+    for value in page.references - page.ids - dynamic:
+        errors.append(f"{filename}: missing control or description {value}")
     for href in page.links:
         url = urlsplit(href)
         if url.scheme or url.netloc:

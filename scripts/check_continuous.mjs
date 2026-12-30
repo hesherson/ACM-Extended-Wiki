@@ -195,7 +195,27 @@ try {
     await branch.locator('button').click();
     assert(await adjuncts.locator('a[href="#opa"]').isVisible(), 'Keep other skills open');
     assert(await branch.locator('a[href="#tube-depth"]').isVisible());
-    if (width >= 1200) await checkBranch(page.locator('#sbList .nav-topic').first().locator('a'));
+    if (width >= 1200) {
+      await checkBranch(page.locator('#sbList .nav-topic').first().locator(':scope > a[data-a]'));
+      const rail = page.locator('#outline-endotracheal-tube-checks');
+      const entries = el=>el.evaluateAll(rows=>rows.map(row=>[row.hash,row.textContent]));
+      assert.deepEqual(await entries(rail.locator('a')),await entries(branch.locator('.skill-links a')));
+      const parts = await rail.locator('a').allTextContents();
+      for (const label of ['Laryngoscope','Endotracheal Tube','Requirements','Procedure','Tube depth and removal']) {
+        assert(parts.includes(label),label+' belongs in both outlines');
+      }
+      assert(await page.locator('#sbList').evaluate(list=>{
+        list.scrollTop=list.scrollHeight;
+        const aligned=[...list.querySelectorAll('.parts-toggle')].every(button=>
+          Math.abs(button.getBoundingClientRect().top-button.nextElementSibling.getBoundingClientRect().top)<=1);
+        list.scrollTop=0;
+        return aligned;
+      }),'Each disclosure triangle follows its label while scrolling');
+      for (const branch of await page.locator('#sbList .rail-parts:visible').all()) {
+        const links = branch.locator('a');
+        if (await links.count() > 1) await checkBranch(links);
+      }
+    }
     assert(await shortcut.isVisible(), 'ETT should be directly accessible from the visible column');
     assert.equal(await shortcut.textContent(), await page.locator('#' + skill).textContent());
     await shortcut.click();

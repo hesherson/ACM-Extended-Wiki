@@ -19,6 +19,9 @@
   const desktop = matchMedia('(min-width: 820px)');
   const wide = matchMedia('(min-width: 1200px)');
   const menu = document.querySelector('.library');
+  const inMedication = ['medications','infusions'].includes(view.slug);
+  menu.querySelector('.medication-tree').hidden = !inMedication;
+  document.querySelector('.shortcuts a[href="medications.html"]').classList.toggle('on',inMedication);
   const preferences = document.querySelector('.preferences');
   const rail = document.querySelector('#secbar');
   const list = document.querySelector('#sbList');
@@ -40,6 +43,10 @@
   }
   const position = (el, parent) => {
     if (!el || !parent || !parent.clientHeight || parent.hasAttribute('data-restoring')) return;
+    if (getComputedStyle(parent).overflowY === 'visible') {
+      if (parent === menu) parent = side;
+      else if (parent.classList.contains('med-index')) parent = list;
+    }
     const link = el.getBoundingClientRect(), box = parent.getBoundingClientRect();
     const top = panelTop(parent, box);
     if (link.bottom > box.bottom || link.top < top)
@@ -56,7 +63,8 @@
   function fitGroup(group) {
     if (!group.open || !group.isConnected || group.closest('[data-restoring]')) return;
     if (group.closest('#sbList') && !group.querySelector('a.on') && !group.contains(document.activeElement)) return;
-    const panel = menu.contains(group) ? (desktop.matches ? menu : side) : list;
+    const panel = menu.contains(group)
+      ? (desktop.matches && getComputedStyle(menu).overflowY !== 'visible' ? menu : side) : list;
     if (!panel?.clientHeight || panel.inert) return;
     // In a long outline keep the branch being opened in view. Scrolling to
     // its outer topic here would move the button away from the reader.
@@ -64,7 +72,7 @@
     const branch = group.contains(focus) && focus.closest('.skill-branch,.guide-branch');
     if (branch && focus.getAttribute('aria-expanded') === 'false') return;
     const box = panel.getBoundingClientRect(), item = (branch || group).getBoundingClientRect();
-    const bottom = panel === side ? Math.min(box.bottom, footer.getBoundingClientRect().top) : box.bottom;
+    const bottom = panel === side && !desktop.matches ? Math.min(box.bottom, footer.getBoundingClientRect().top) : box.bottom;
     const excess = item.bottom - bottom;
     const offset = item.top - panelTop(panel, box);
     if (offset < -1 || excess > 1) panel.scrollTop += Math.min(offset, excess > 1 ? excess : 0);
@@ -189,6 +197,7 @@
         rows.push({topic, link, label, path, aliases:aliases.get(route),
           page:link.matches('.shortcuts a,.guide-row a'), name:normalize(label),
           parent:normalize(path.at(-1) || topic), context:normalize([topic,...path].join(' '))});
+        if (link.matches('.shortcuts [href="medications.html"]')) collect(menu.querySelector('.medication-tree'),topic);
       }
     }
     collect(side.querySelector('.shortcuts'),text('Reference'));
@@ -380,6 +389,17 @@
     });
     go();
   }
+  // Keep both views one selection away on desktop and in phone Contents.
+  if (inMedication) {
+    const nav = create('nav','med-views');
+    for (const [slug,title] of [['medications','Medication cards'],['infusions','Syringes and infusions']]) {
+      const link = create('a','',title);
+      link.href = slug+'.html';
+      if (slug === view.slug) link.setAttribute('aria-current','page');
+      nav.append(link);
+    }
+    list.querySelector('.outline-head').after(nav);
+  }
   if (main.matches('.page-medications')) {
     const info = JSON.parse(document.querySelector('#medInfo').textContent);
     const pairs = JSON.parse(document.getElementById('medPairs').textContent);
@@ -398,7 +418,7 @@
     const resultBar = create('div', 'result-bar');
     resultBar.append(status, clear);
     fields.append(input, resultBar);
-    list.replaceChildren(list.querySelector('.outline-head'), fields, index);
+    list.replaceChildren(list.querySelector('.outline-head'), list.querySelector('.med-views'), fields, index);
     rail.classList.add('med-rail');
     const indications = card => [...card.querySelectorAll('.med-use')].map(use => use.textContent);
     const entries = links.map(link => {
@@ -749,6 +769,10 @@
       else if (el?.closest('.drug') || pair) chart.open = delivery.open = false;
       void resources.offsetHeight;
       resources.removeAttribute('data-positioning');
+      // The native jump may have measured this card below the comparison
+      // controls. A single card starts just below the reference buttons.
+      if (wasPair && !pair && el === selected.card && !view.resuming)
+        window.scrollTo({top:0,behavior:'instant'});
       if (el?.closest('.med-source-index')) {
         openList(true);
         input.focus({preventScroll:true});
@@ -771,7 +795,20 @@
       if (trigger) updateChoices();
       position(byId.get(primary).link, index);
     });
-    listen(wide, 'change', () => { if (main.matches('.no-results')) reset(false); display(target()); });
+    listen(wide, 'change', () => {
+      if (main.matches('.no-results')) reset(false);
+      const el = target();
+      const closing = el?.classList.contains('drug') && (chart.open || delivery.open);
+      display(el);
+      // A native fragment scroll can run against the old, expanded height
+      // during rotation. Recheck the anchor once the new bar has settled.
+      if (closing) requestAnimationFrame(() => {
+        if (el !== target() || view.signal.aborted || chart.open || delivery.open) return;
+        const inset = wide.matches ? 0 : rail.getBoundingClientRect().bottom;
+        if (resources.getBoundingClientRect().top < inset)
+          window.scrollTo({top:0,behavior:'instant'});
+      });
+    });
     clear.addEventListener('click', () => { reset(); input.focus(); });
     input.addEventListener('keydown', event => {
       if (event.isComposing || !['Enter','ArrowDown'].includes(event.key)) return;
@@ -804,11 +841,62 @@
   }
 
   // Keep the complete outline while showing one topic at a time.
+  // A part is a link within the lesson, never an extra lesson or a
+  // completion check. Follow the active lesson until a reader pins a list.
+  const parts = [];
+  for (const button of list.querySelectorAll('.parts-toggle')) {
+    const owner = button.nextElementSibling;
+    const group = document.getElementById(button.getAttribute('aria-controls'));
+    const links = [...group.children].map(link => ({
+      link, heading:document.getElementById(link.hash.slice(1))
+    })).filter(row => row.heading);
+    const setOpen = open => {
+      button.setAttribute('aria-expanded',String(open));
+      group.hidden = !open;
+    };
+    const part = {owner,button,links,setOpen};
+    button.addEventListener('click',() => {
+      button.dataset.manual = '';
+      setOpen(group.hidden);
+    });
+    parts.push(part);
+  }
+  listen(window,'hashchange',() => {
+    const linked = target();
+    const destination = parts.find(part => part.links.some(row => row.heading === linked));
+    if (destination) destination.setOpen(true);
+  });
+  let currentPart;
+  function markPart(item,line) {
+    const branch = item.parts;
+    let current;
+    if (branch && branch.button.getAttribute('aria-expanded') === 'true') {
+      const linked = target();
+      for (const row of branch.links) {
+        const box = row.heading.getBoundingClientRect();
+        if (box.height && box.top <= line) current = row;
+        if (box.height && row.heading === linked && box.top >= 0 && box.top < innerHeight) {
+          current = row;
+          break;
+        }
+      }
+    }
+    if (current === currentPart) return;
+    currentPart?.link.classList.remove('part-current');
+    currentPart = current;
+    if (current) {
+      current.link.classList.add('part-current');
+      if (wide.matches && !list.matches(':hover,:focus-within')) position(current.link,list);
+    }
+  }
   const jumps = new Map([...menu.querySelectorAll('[data-jump]')].map(a => [a.dataset.jump,a]));
   const stops = [...list.querySelectorAll('[data-a]')].map(link => ({
     link, heading:document.getElementById(link.dataset.a)
   })).filter(item => item.heading);
-  for (const item of stops) item.section = item.heading.closest('section');
+  for (const item of stops) {
+    item.section = item.heading.closest('section');
+    item.parts = parts.find(row=>row.owner === item.link);
+  }
   if (!stops.length) return;
   const count = list.querySelector('.guide-count');
   rail.classList.add('guide-rail');
@@ -1264,6 +1352,11 @@
     view.slideTitle(previousTitle,direction);
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
+    const linked = target();
+    for (const part of parts) {
+      const direct = part.links.some(row=>row.heading === linked);
+      if (direct || !part.button.hasAttribute('data-manual')) part.setOpen(part.owner === link || direct);
+    }
     for (const [id,jump] of jumps) active(jump, id === heading.id);
     if (wide.matches && !list.hasAttribute('data-restoring')) {
       revealTopic(link);
@@ -1296,6 +1389,7 @@
     }
     const index = stops.indexOf(here);
     if (current !== index || label.textContent !== here.heading.textContent) mark(index);
+    markPart(here,line);
     const head = selected.getBoundingClientRect().top;
     const bottom = tails.get(selected)?.getBoundingClientRect().top ?? selected.getBoundingClientRect().bottom;
     const travel = bottom - head - (innerHeight - inset);

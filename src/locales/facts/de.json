@@ -3964,5 +3964,14 @@
   "unblocked site": "nicht abgebundene Stelle",
   "uses a fixed size.": "hat eine feste Größe.",
   "vehicle and transport options": "Fahrzeugoptionen und Transport",
-  "with the final concentration.": "mit der endgültigen Konzentration."
+  "with the final concentration.": "mit der endgültigen Konzentration.",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Wie öffne ich die Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "Wähle im Medizinmenü ([1]) ein Körperteil und öffne den Reiter [2].",
+  "Select [1] to draw a new dose.": "Wähle [1], um eine neue Dosis aufzuziehen.",
+  "For a prepared syringe, select [1].": "Für eine bereits aufgezogene Spritze wähle [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Wähle [1] für eine neue Dosis oder [2] für eine bereits aufgezogene Spritze.",
+  "Choose the syringe and IV or IO site on the body map.": "Wähle die Spritze und den IV oder IO Zugang auf der Körperkarte.",
+  "The vial icon marks the Medication tab.": "Das Fläschchen kennzeichnet den Reiter Medication.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Bild vergrößern. Das Fläschchen kennzeichnet den Reiter Medication."
 }

@@ -182,6 +182,27 @@ async function checkRecovery(page, touch) {
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
+  const motion = await browser.newPage({ viewport:{width:1440,height:860} });
+  await motion.goto(home);
+  await motion.evaluate(()=>document.fonts.ready);
+  for (const enabled of [true,false]) {
+    await motion.emulateMedia({reducedMotion:enabled?'no-preference':'reduce'});
+    await motion.locator('#q').fill('air');
+    await motion.evaluate(()=>Promise.allSettled(document.querySelector('#qr').getAnimations({subtree:true}).map(a=>a.finished)));
+    const state = await motion.locator('#q').evaluate(input=>{
+      const list=document.querySelector('#qr');
+      const rows=()=>[...list.querySelectorAll(':scope > a')];
+      const previous = rows();
+      input.value='airw';
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      const moved = rows().find((row,i)=>previous.indexOf(row)>i);
+      return {retained:!!moved, sliding:moved?.getAnimations().some(a=>a.id==='search-reorder')};
+    });
+    assert.deepEqual(state,{retained:true,sliding:enabled});
+    await motion.locator('#q').fill('blood lo');
+    assert(await motion.locator('#qr > a:not([data-suggestion])').count()>0);
+  }
+  await motion.close();
   const animated = await browser.newPage({ viewport: { width: 1440, height: 860 } });
   await animated.clock.install();
   await animated.goto(home);

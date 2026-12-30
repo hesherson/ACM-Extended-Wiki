@@ -37,7 +37,8 @@ from responsive_tables import responsive_tables
 from route_lists import stack_route_lists
 from print_reference import render_print_reference
 from med_cards import compact_med_cards
-from handbook import next_guide, sidebar_outline, MEDICATIONS, connect_lessons, contents, library, medication_index
+from guide_outline import GuideOutline
+from handbook import DIRECTORY, next_guide, MEDICATIONS, connect_lessons, contents, library, medication_index
 from stats import render_stats
 from game_controls import illustrate_controls
 from source_embed import embed_code, write_bundle
@@ -487,9 +488,9 @@ LANGUAGES = [
 ]
 
 
-def offline_button(compact=False):
+def offline_button():
     url = "https://github.com/hesherson/ACM-Extended-Wiki/releases/download/offline/ACM-Extended-Wiki.zip"
-    label = '' if compact else '<span>Download wiki</span><small translate="no">ZIP</small>'
+    label = '<span>Download wiki</span><small translate="no">ZIP</small>'
     return (f'<a class="offline-download" href="{url}" download="ACM-Extended-Wiki.zip" '
             'aria-label="Download wiki" title="Download wiki">'
             '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" '
@@ -555,7 +556,6 @@ def masthead(current, outlines):
            '        <p id="language-note" data-language-note role="status">Enable JavaScript to change language.</p>',
            '      </div>',
            '    </details>',
-           offline_button(compact=True),
            palette_button(),
            '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">',
            '      <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">',
@@ -834,7 +834,16 @@ def build():
         redirects = json.load(src)
     bodies["index"] = bodies["index"].replace("<!-- offline-download -->", offline_button())
     bodies["items"] = inventory_actions(bodies)
-    outlines = {slug: sidebar_outline(body) for slug, body in bodies.items()}
+    # Generate both menus from the final article so images, items and
+    # disclosure titles keep their real order and the same link targets.
+    outlines = {}
+    guides_with_parts = {s for group in DIRECTORY.values() for s in group} | {'troubleshooting'}
+    for slug, body in bodies.items():
+        parts = {}
+        if slug in guides_with_parts:
+            body, parts = GuideOutline(body).result()
+            bodies[slug] = body
+        outlines[slug] = (heading_marks(body), parts)
     # The preview is a sibling of the reader, independent of the active guide.
     # No navigation or new document is needed to switch between them offline.
     with open(os.path.join(SRC, "zone.html"), encoding="utf-8") as fragment:
@@ -850,7 +859,7 @@ def build():
     for slug, fname, title, group in PAGES:
         if slug not in bodies:
             continue
-        article = (contents(slug, bodies[slug]) +
+        article = (contents(slug, outlines[slug]) +
                    f'<main class="main page-{slug}" id="mainContent" tabindex="-1">' +
                    bodies[slug] + next_guide(slug, PAGES, bodies) +
                    (home_prompts if slug == "index" else ""))

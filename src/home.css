@@ -64,23 +64,89 @@
 }
 
 @media screen {
-  .home-guides {max-width:65rem;margin:0 auto 3rem}
+  body .shell > .main.page-index:has(.start-page.ready) {
+    --page-end:0px;min-height:100svh;display:flex;flex-direction:column
+  }
+  body .shell > .main.page-index[hidden],.main.page-index > footer {display:none}
+  .page-index .start-page.ready {min-height:clamp(16rem,39svh,26rem);padding:3.8rem 0 1.25rem;justify-content:flex-end}
+  .page-index .start-page .home-drift {bottom:-2rem}
+  .page-index:has(.home-personal[hidden]) .start-page.ready {min-height:clamp(16rem,49svh,34rem)}
+  .main.page-index .home-guides {
+    flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:65rem;margin:0 auto
+  }
+  .main.page-index .home-guides [hidden] {display:none}
+  .main.page-index .home-guides :is(.guide-tabs,.home-personal,.home-utilities) {
+    width:min(100%,45rem);margin-inline:auto;scroll-margin-top:calc(var(--bar) + 1rem)
+  }
+  .page-index .guide-tabs:not([hidden]) {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem
+  }
+  .main.page-index .home-guides button {
+    display:inline-flex;align-items:center;justify-content:center;gap:.65rem;
+    padding:.6rem .55rem;min-height:46px;min-width:0;cursor:pointer;
+    border:none;background:transparent;color:var(--heading);text-align:start;
+    font:600 1.135rem/1.28 var(--label-face);overflow-wrap:break-word
+  }
+  .main.page-index .guide-tabs button {padding-inline:.35rem}
+  .home-guides :is(.guide-tabs,.home-utilities) button::before {
+    content:"";width:.45rem;height:.75rem;flex:none;background:var(--accent);
+    clip-path:polygon(0 0,100% 50%,0 100%)
+  }
+  .home-guides :is(.guide-tabs,.home-utilities) button[aria-expanded=true]::before {transform:rotate(90deg)}
+  .main.page-index .home-guides button:is(:hover,:focus-visible,[aria-expanded=true]) {
+    background:var(--active-bg);color:var(--link-ink)
+  }
+  .page-index .home-personal:not([hidden]) {margin-block:clamp(1.5rem,4vh,2.7rem) 1rem}
+  .home-guides.browsing .home-personal {display:none}
+  .main.page-index .home-personal h2 {
+    color:var(--link-ink);font:800 clamp(1.15rem,1.55vw,1.4rem)/1.25 var(--title-face);
+    letter-spacing:.01em;text-transform:uppercase;margin:0 0 .65rem
+  }
+  .main.page-index .home-personal a[href] {text-decoration:none}
+  .main.page-index .home-personal a[data-continue-reading] {
+    display:flex;align-items:center;gap:1.1rem;padding:1.12rem 1.35rem;
+    color:var(--heading);background:var(--panel-bg);border-inline-start:1px solid var(--accent)
+  }
+  .home-continue svg {flex:none;color:var(--link-ink)}
+  .home-continue .return-next {margin-inline-start:auto}
+  .main.page-index .home-continue a[href] strong {display:block;color:inherit;font:700 1.22rem/1.3 Roboto,sans-serif}
+  .home-continue small:not(:empty) {display:block;margin-top:.22rem;color:var(--text);font:450 1rem/1.4 Roboto,sans-serif}
+  .home-continue:not([hidden]) + .home-saved {margin-top:1.85rem}
+  .main.page-index .home-saved h2 {margin-bottom:.32rem}
+  .main.page-index .home-saved nav a {
+    display:flex;gap:.88rem;align-items:center;color:var(--text);padding:.58rem .8rem;
+    min-height:44px;font:520 1.05rem/1.38 Roboto,sans-serif
+  }
+  .home-saved a::before {
+    content:"";width:.72rem;height:.93rem;flex:none;background:var(--accent);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)
+  }
+  .main.page-index .home-personal a[href]:is(:hover,:focus-visible) {background:var(--active-bg);color:var(--link-ink)}
+  .main.page-index .home-personal button {font-size:1rem;color:var(--link-ink)}
+  .main.page-index .home-utilities {
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:0 clamp(1rem,3vw,2.3rem);margin-block:auto 0;padding:2.25rem 0 max(1rem,env(safe-area-inset-bottom))
+  }
+  .main.page-index .home-utilities :is(button,a.offline-download) {
+    font:500 1rem/1.3 var(--label-face);color:var(--muted);padding:.6rem;gap:.56rem;
+    background:transparent;border:none;min-height:44px;text-decoration:none
+  }
+  .main.page-index .home-utilities button::before {width:.34rem;height:.6rem;background:currentColor}
+  .main.page-index .home-utilities a.offline-download small {font-size:.76rem;letter-spacing:.05em}
+  .main.page-index .home-utilities a.offline-download:is(:hover,:focus-visible) {color:var(--link-ink);background:var(--panel-bg)}
+  /* Keep closed preview galleries out of the first layout. Without
+     scripting, the original photos and links remain available. */
+  html[data-preparing] .main.page-index .home-guides .home-group:not([aria-labelledby]) {display:none}
+  .main.page-index .home-guides .home-group[aria-labelledby] {margin-block:1.25rem 1.5rem}
+  .main.page-index .home-guides .home-group[aria-labelledby] :is(h2,.sec-head) {display:none}
+  .main.page-index .home-guides #practice {width:min(100%,45rem);margin-inline:auto}
   html:lang(ar) .home-guides {direction:rtl;text-align:start}
-  html:lang(ar) .main.page-index .guide-tabs button {font-family:inherit}
+  html:lang(ar) .main.page-index .home-guides button {font-family:inherit}
+  html:lang(ar) .home-guides .return-next,html:lang(ar) .home-guides button[aria-expanded=false]::before {transform:scaleX(-1)}
   html:lang(ar) .main.page-index .home-guides .task-link::after {right:auto;left:.35rem;direction:ltr}
   html:lang(ar) .main.page-index .home-group:not(#panel-start-here) .task-link[href] {padding-inline:.8rem 1.7rem}
   html:lang(ar) .main.page-index .question-prompt {direction:rtl;text-align:start}
   html:lang(ar) .main.page-index input.tb-q {text-align:right;direction:rtl}
-  .guide-tabs:not([hidden]) {display:flex;gap:.35rem;margin:0 0 1.05rem;scroll-margin-top:5rem}
-  .main.page-index .guide-tabs button {
-    min-height:2.9rem;min-width:min-content;padding:.52rem 1.25rem;cursor:pointer;
-    border:0;background:transparent;color:var(--muted);font:700 1.14rem/1.2 var(--label-face);
-    transition:background-color .2s,color .2s;overflow-wrap:normal;word-break:normal
-  }
-  .main.page-index .guide-tabs button:is(:hover,:focus-visible) {color:var(--heading);background:var(--panel-bg)}
-  .main.page-index .guide-tabs [aria-selected="true"] {background:var(--active-bg);color:var(--link-ink)}
-  .home-group[hidden] {display:none}
-  .home-group[role="tabpanel"]>h2 {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;padding:0}
   .home-guides .start-links {border:0;counter-reset:lesson}
   .main.page-index .home-guides a.task-link[href] {border:0;counter-increment:lesson}
   .main.page-index .home-guides .start-photo {aspect-ratio:16/9}
@@ -104,13 +170,28 @@
   .main.page-index .home-guides .task-link.previewing:not(:hover,:focus-visible) strong {color:var(--heading)}
 }
 @media screen and (max-width:819px) {
-  .guide-tabs:not([hidden]) {gap:.15rem;margin-bottom:.6rem}
-  .main.page-index .guide-tabs button {flex:1 1 auto;padding:.42rem .28rem;font-size:clamp(.91rem,4.1vw,1.15rem)}
+  body .shell > .main.page-index:has(.start-page.ready) {min-height:calc(100svh - 58px)}
+  .page-index .start-page.ready {min-height:clamp(12.5rem,29svh,17rem);padding:2.75rem 0 1rem}
+  .page-index:has(.home-personal[hidden]) .start-page.ready {min-height:clamp(13rem,39svh,22rem)}
+  .main.page-index .home-personal a[data-continue-reading] {padding:.85rem .9rem;gap:.85rem}
+  .main.page-index .home-continue a[href] strong {font-size:1.09rem}
+  .home-continue small:not(:empty) {font-size:.95rem}
+  .main.page-index .home-utilities {column-gap:.65rem;padding-top:1.35rem}
 }
-@media (prefers-reduced-motion:reduce) {
-  .main.page-index .guide-tabs button {transition:none}
+@media screen and (max-width:560px) {
+  .page-index .guide-tabs:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem .5rem}
+  .main.page-index .guide-tabs button {justify-content:flex-start;padding-inline:clamp(.25rem,calc(8vw - 1.3rem),.8rem);font-size:clamp(1rem,5vw,1.095rem)}
+  .main.page-index .home-utilities :is(button,a.offline-download) {font-size:.95rem;padding-inline:.32rem}
+  .page-index .home-personal:not([hidden]) {margin-top:1.3rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .main.page-index .home-guides :is(button,.home-personal a,.offline-download) {transition:color .16s,background-color .16s}
+  .home-guides button::before,.home-continue svg {transition:transform .2s ease-out}
+  .home-continue a:is(:hover,:focus-visible) .return-next {translate:.18rem 0}
+  .home-group[aria-labelledby]:not([hidden]) {animation:home-list-in .22s cubic-bezier(.2,.85,.3,1)}
+  @keyframes home-list-in {from {opacity:.25;transform:translateY(-.45rem)}}
 }
 @media print {
-  .guide-tabs {display:none!important}
+  .guide-tabs,.home-utilities,.home-personal {display:none!important}
   .home-group[hidden] {display:block!important}
 }

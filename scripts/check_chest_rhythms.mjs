@@ -238,6 +238,10 @@ try {
   monitor(noJS);
   await visit(noJS, 'circulation.html');
   await checkStaticStrips(noJS);
+  const rates = noJS.locator('main .sec:has(.rhythm-monitor) table');
+  assert.equal(await rates.locator('tbody th[scope="row"]').count(),4*rhythmNames.length);
+  const bradycardia = noJS.locator('main .sec:has(#sinus-bradycardia) table');
+  assert.match(await bradycardia.innerText(), /hypothermia, adverse effects of medications, severe shock, or Cushing’s response after a TBI/);
   await checkTraceScale(noJS, '.rhythm-ecg', rhythmNames.length, [375, 1440]);
   assert.equal(await noJS.locator('.rhythm-inspector:visible').count(), 0);
   await visit(noJS, 'chest.html');

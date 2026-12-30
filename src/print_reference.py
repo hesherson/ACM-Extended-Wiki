@@ -186,7 +186,7 @@ def render_print_reference():
                '<li>Synchronized cardioversion (SYNC).</li></ul></div><div class="print-rhythm-grid">')
     for key, (name, note) in rhythm_notes.items():
         figure = figures[key]
-        figure = re.sub(r'\b(id|aria-labelledby)="([^"]+)"', lambda m: f'{m[1]}="'+ ' '.join('print-'+v for v in m[2].split())+'"',figure)
+        figure = re.sub(r'\b(id|for|aria-labelledby|aria-describedby)="([^"]+)"', lambda m: f'{m[1]}="'+ ' '.join('print-'+v for v in m[2].split())+'"',figure)
         rhythms += f'<div class="print-rhythm"><h4>{name}</h4><figure class="rhythm-monitor" data-no-glossary data-rhythm="{key}">{figure}</figure><p>{note}</p></div>'
     rhythms += '<div class="print-rhythm print-rhythm-key"><h4>Before choosing a treatment</h4><p>On Tempus LS hold the shock key for SYNC. CPR cancels pending SYNC or analysis. Check the log for energy.</p></div></div>'
     out.append(pack('rhythms','Cardiac rhythm chart','All 13 monitor examples alongside the treatment category.',sheet('Rhythm recognition & pulse check','R1 / 1',rhythms,'See <a href="circulation.html">Cardiac rhythms</a> for reversible causes. ROSC requires total volume above 4.2 L and at least 2.75 L of blood.')))

@@ -103,7 +103,7 @@ async function checkNavigation(page, width) {
   const topics = await groups.locator('summary .topic-label').allTextContents();
   assert.deepEqual(topics, ['Physics in ACME', 'Assessment', 'Bleeding', 'Airway', 'Breathing', 'Circulation',
     'Hypothermia', 'Head injuries', 'Monitoring', 'Vascular access', 'Fluids and blood',
-    'Medication delivery', 'Other injuries', 'Transport', 'Setup', 'Training'], 'Topic reading order');
+    'Other injuries', 'Transport', 'Setup', 'Training'], 'Topic reading order');
   const guides = topic => targets(groups.filter({
     has:page.locator('summary').getByText(topic, {exact:true})
   }).locator('.guide-row a'));
@@ -113,7 +113,8 @@ async function checkNavigation(page, width) {
   assert.deepEqual(await guides('Bleeding'), ['bleeding.html', 'clotting.html']);
   const breathing = await guides('Breathing');
   for (const file of ['breathing.html', 'chest.html']) assert(breathing.includes(file), file + ' belongs under Breathing');
-  assert.equal(await side.locator('.nav a:visible').count(), 0, 'Only shortcuts are expanded on the medication page');
+  assert.deepEqual(await targets(side.locator('.nav a:visible')), ['infusions.html'], 'One companion guide for medication cards');
+  assert.deepEqual(await targets(page.locator('#sbList .med-views a')), ['infusions.html','medications.html']);
   await side.locator('.view-topics').click();
   const guideIndex = page.locator('dialog.guide-index[open]');
   assert.deepEqual(await guideIndex.locator('.guide-column h3').allTextContents(), ['Reference', ...topics]);

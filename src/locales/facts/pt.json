@@ -4029,5 +4029,14 @@
   "to resume.": "para retomar.",
   "to use the Ketofol suggestion.": "para usar a sugestão Ketofol.",
   "uses a fixed size.": "usa um tamanho fixo.",
-  "zero": "zero"
+  "zero": "zero",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Como abro a Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "No menu médico ([1]), seleciona uma parte do corpo e abre o separador [2].",
+  "Select [1] to draw a new dose.": "Seleciona [1] para aspirar uma nova dose.",
+  "For a prepared syringe, select [1].": "Se já preparaste a seringa, seleciona [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Seleciona [1] para aspirar uma nova dose ou [2] para usar uma seringa já preparada.",
+  "Choose the syringe and IV or IO site on the body map.": "Escolhe a seringa e o acesso IV ou IO no mapa corporal.",
+  "The vial icon marks the Medication tab.": "O ícone do frasco identifica o separador Medication.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Ampliar imagem. O ícone do frasco identifica o separador Medication."
 }

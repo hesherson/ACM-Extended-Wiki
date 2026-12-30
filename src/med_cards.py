@@ -147,14 +147,14 @@ def medication_pairs():
         add(a, "propofol", "Both drugs add to the overall level of sedation.")
     for a, b in combinations(opioids, 2):
         add(a, b, "Both opioids add to the risk of overdose and slow breathing.")
-    add(*ketamines, "Both count toward the same ketamine level.")
+    add(*ketamines, "Ketamine and esketamine share an overdose threshold.")
     add("amiodarone", "esmolol", "Together they can slow the heart and lower blood pressure.")
 
     # fn_circHandle, fnc_medicationLocal and fnc_getAntibioticLevel.
     add("esmolol", "lidocaine", "Esmolol slows lidocaine clearance, increasing the risk of toxicity.")
-    add(*calcium, "Both salts count toward the same calcium rate limit.")
+    add(*calcium, "A combined rate above 100mg/min of elemental calcium from both salts can slow the heart.")
     add(*adrenaline, "Both formulations add to the same epinephrine level.")
-    add("ceftriaxone", "ertapenem", "Both antibiotics share one course. An early dose does not restart the timer.")
+    add("ceftriaxone", "ertapenem", "An extra dose of ertapenem or ceftriaxone during treatment does not extend protection.")
     add("amiodarone", "magnesium-sulfate", "Magnesium can reduce the risk of recurrent torsades from amiodarone buildup.")
 
     # Counteracting effects and local treatment at an IV leak.

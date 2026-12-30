@@ -59,6 +59,26 @@ try {
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file);
     }
+    await open('index.html');
+    await page.locator('#q').fill('where is the Narc Box');
+    assert.equal(await page.locator('#qr a').first().getAttribute('href'),'menu.html#narc-box');
+    await page.locator('#q').press('Enter');
+    await page.locator('#narc-box').waitFor();
+    for (const [file,labels] of [
+      ['menu.html#narc-box',['Narc Box: Draw + Administer','Give Drawn Syringe']],
+      ['infusions.html#medication-mixtures-and-preparation',['Narc Box: Draw + Administer']],
+      ['infusions.html#slow-medication-pushes',['Narc Box: Draw + Administer','Give Drawn Syringe']],
+      ['infusions.html#body-map',['Give Drawn Syringe']]
+    ]) {
+      await open(file);
+      const section=page.locator('main .sec:visible');
+      const actions=await section.locator('.game-action').evaluateAll(nodes=>nodes.map(n=>[n.textContent,n.dataset.menuSrc]));
+      assert(actions.some(([name])=>name==='Medication'),file+' needs the medical menu tab');
+      assert(!actions.some(([name])=>name==='Open Narc Box'),file+' must show patient actions');
+      for (const name of labels) {
+        assert(actions.some(([label,image])=>label===name && image==='img/menus/iv-push.png'),file+' '+name);
+      }
+    }
     await open('breathing.html#bvm-controls');
     assert.deepEqual(await page.locator('.breath-inputs dt .mouse-key').allTextContents(),['Left mouse button (LMB)','Right mouse button (RMB)','Middle mouse button (MMB)']);
     assert.equal(await page.locator('.breath-inputs dt svg').count(),3);

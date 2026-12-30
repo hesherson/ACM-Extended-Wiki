@@ -4800,5 +4800,14 @@
   "≈ 47.62 mcg/mL": "≈ 47.62 mcg/mL",
   "≈ 9.10 mcg/mL": "≈ 9.10 mcg/mL",
   "≈ 9.91 mcg/mL": "≈ 9.91 mcg/mL",
-  "≈ 98.04 mcg/mL": "≈ 98.04 mcg/mL"
+  "≈ 98.04 mcg/mL": "≈ 98.04 mcg/mL",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "如何打开 Narc Box？",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "在医疗菜单（[1]）中，选择身体部位，再打开 [2] 选项卡。",
+  "Select [1] to draw a new dose.": "选择 [1] 抽取新剂量。",
+  "For a prepared syringe, select [1].": "如果注射器已备好，选择 [1]。",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "选择 [1] 抽取新剂量，或选择 [2] 使用已备好的注射器。",
+  "Choose the syringe and IV or IO site on the body map.": "在人体图上选择注射器和静脉或骨内通路。",
+  "The vial icon marks the Medication tab.": "药瓶图标表示 Medication 选项卡。",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "放大截图。 药瓶图标表示 Medication 选项卡。"
 }

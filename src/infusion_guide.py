@@ -31,7 +31,7 @@ def render_infusion_guide():
     data = json.loads(Path(__file__).with_name("infusion-ranges.json").read_text(encoding="utf-8"))
     levels = {row["id"]: row for row in load_levels()["rows"]}
     cards = []
-    for row in data["rows"]:
+    for row in sorted(data["rows"], key=lambda item: item["name"].casefold()):
         level = levels[row["id"]]
         target = escape(level_label(level))
         links = []
@@ -46,8 +46,8 @@ def render_infusion_guide():
                          f'<a href="{escape(row["modeHref"])}">Push timing &gt;</a></div>')
         # The explanatory fields contain intentional, locally authored inline markup.
         cards.append(f'''<details class="dd infusion-guide" id="infusion-risk-{escape(row['id'])}" data-infusion-name="{escape(row['name'])}">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">{escape(row['name'])}<span class="infusion-target"><b>Game level:</b> {target}</span></span><span class="infusion-summary">{escape(row['summary'])}</span></span><span class="infusion-category">{escape(row['group'])}</span></summary>
-<div class="dd-body"><button type="button" class="infusion-level-action" data-explore-infusion="{escape(row['id'])}" hidden>Plot this infusion &gt;</button><div class="infusion-bands">
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">{escape(row['name'])}</span><span class="infusion-summary">{escape(row['summary'])}</span></span><span class="infusion-category">{escape(row['group'])}</span></summary>
+<div class="dd-body"><span class="infusion-target"><b>Game level:</b> {target}</span><button type="button" class="infusion-level-action" data-explore-infusion="{escape(row['id'])}" hidden>Plot this infusion &gt;</button><div class="infusion-bands">
 <div class="infusion-band band-reference"><h3>Reference range</h3>{fact_block(row['reference'])}</div>
 <div class="infusion-band band-caution"><h3>Increasing exposure</h3>{fact_block(row['caution'])}</div>
 <div class="infusion-band band-danger"><h3>Danger and limits</h3>{fact_block(row['danger'])}</div>

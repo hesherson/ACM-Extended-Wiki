@@ -1,0 +1,50 @@
+{
+  "For ineffective breaths, check the [1] and [2], then the [3].": [
+    "Bei unzureichender Beatmung zuerst [1] und [2] prüfen, dann den [3].",
+    "Si la ventilación es insuficiente, revisa la [1] y el [2], y después el [3].",
+    "Si la ventilation est insuffisante, vérifiez les [1] et le [2], puis le [3].",
+    "Se la ventilazione è insufficiente, controlla le [1] e il [2], poi il [3].",
+    "Controleer bij onvoldoende beademing eerst de [1] en de [2], daarna het [3].",
+    "Jeśli wentylacja jest nieskuteczna, sprawdź [1] i [2], a następnie [3].",
+    "Se a ventilação for insuficiente, verifique as [1] e o [2], depois o [3].",
+    "Solunum yetersizse önce [1] ve [2] kontrol edin, ardından [3] kontrol edin.",
+    "При неэффективной вентиляции проверьте [1] и [2], затем [3].",
+    "Якщо вентиляція неефективна, перевірте [1] і [2], а потім [3].",
+    "إذا كانت التهوية غير كافية، افحص [1] و[2] ثم [3].",
+    "通气不足时，先检查[1]和[2]，再检查[3]。",
+    "換気が不十分な場合は、[1]と[2]を確認してから、[3]を点検します。",
+    "환기가 충분하지 않으면 [1]와 [2]를 확인한 다음 [3]를 점검하세요."
+  ],
+  "chest": [
+    "Brustkorb",
+    "tórax",
+    "thorax",
+    "torace",
+    "borstkas",
+    "klatkę piersiową",
+    "tórax",
+    "göğüs kafesini",
+    "грудную клетку",
+    "грудну клітку",
+    "الصدر",
+    "胸部",
+    "胸部",
+    "흉부"
+  ],
+  "Ventway circuit": [
+    "Schlauchsystem des Ventway",
+    "circuito del Ventway",
+    "circuit du Ventway",
+    "circuito del Ventway",
+    "beademingscircuit van de Ventway",
+    "układ oddechowy respiratora Ventway",
+    "circuito do Ventway",
+    "Ventway devresini",
+    "контур Ventway",
+    "контур Ventway",
+    "دائرة التنفس في جهاز Ventway",
+    "Ventway 呼吸回路",
+    "Ventway の呼吸回路",
+    "Ventway 호흡 회로"
+  ]
+}

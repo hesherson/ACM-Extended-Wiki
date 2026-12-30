@@ -24,7 +24,7 @@ try {
     await open('airway.html#endotracheal-tube-checks');
     if (phone) {
       const contents = p.locator('#sbNow');
-      const last = p.locator('#sbList a').last();
+      const last = p.locator('#sbList a:visible').last();
       await contents.click();
       await last.press('Escape');
       assert(await contents.evaluate(el=>document.activeElement === el));

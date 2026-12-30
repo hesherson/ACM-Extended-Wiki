@@ -74,7 +74,7 @@
   .secbar .sb-list a[hidden],.sb-list[hidden],.med-clear[hidden],.term-filter~.glist [data-omit] {display:none}
   .secbar .sb-list,.med-index {scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
   body .main {--reading-width:70ch;min-width:0;margin:0;max-width:none;font-size:1.035rem;line-height:1.67}
-  body .main h1 {font:800 clamp(2.1rem,3.3vw,3.12rem)/1.08 var(--title-face);letter-spacing:-.012em;text-transform:uppercase;color:var(--heading);max-width:none;margin:0;text-wrap:balance}
+  body .main h1 {font:800 clamp(2.1rem,3.3vw,3.12rem)/1.08 var(--title-face);letter-spacing:-.012em;text-transform:uppercase;color:var(--heading);max-width:none;margin:0;text-wrap:balance;overflow-wrap:anywhere}
   body .main .lede {font:400 1.09rem/1.6 Roboto,sans-serif;max-width:66ch;color:var(--text);margin:.78rem 0 0;text-wrap:pretty}
   body .main .sec-head{padding:0;border:none;margin:0 0 .95rem;display:block}
   body .main :is(.sec-head h2,.sec-head h3[data-wiki-nav]) {font:800 clamp(1.24rem,1.74vw,1.62rem)/1.26 var(--title-face);color:var(--link-ink);margin:0;letter-spacing:-.016em;text-transform:none}
@@ -356,12 +356,12 @@
   .side .library .nav-topic summary:hover,.sb-list .nav-topic summary:hover {background:rgba(var(--fill-rgb),.05)}
   .nav-topic summary:focus-visible {outline-offset:-2px}
   .side .library .nav-topic>div {padding:0 0 .72rem}
-  .side .nav.library .nav-topic a,.secbar .sb-list .nav-topic a {
+  .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {
     font-size:.945rem;line-height:1.4;margin:0 0 0 .86rem;
     padding:.52rem .42rem .52rem calc(var(--subentry) + var(--hanging));text-indent:calc(-1 * var(--hanging));
     border-left:1px solid var(--rule-2);text-wrap:pretty
   }
-  .side .nav.library .nav-topic a.on,.secbar .sb-list .nav-topic a.on {
+  .side .nav.library :is(.nav-topic,.medication-tree) a.on,.secbar .sb-list .nav-topic a.on {
     border-left-color:var(--accent);color:var(--link-ink);background:var(--active-bg)
   }
   /* Unnumbered entries keep their first line out in the margin. List
@@ -399,7 +399,7 @@
   .side .nav.library .nav-topic summary {font-size:clamp(.95rem,1.16vw,1.04rem);padding-block:.64rem;min-height:2.68rem}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library .nav-topic a,.secbar .sb-list .nav-topic a {font-size:1rem;min-height:2.82rem;padding-block:.68rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {font-size:1rem;min-height:2.82rem;padding-block:.68rem}
   .side .shortcuts {padding-bottom:.7rem}
   .shell .side {gap:.65rem}
   .shell .side .nav.library {padding-top:0}

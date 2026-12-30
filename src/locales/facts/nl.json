@@ -4036,5 +4036,13 @@
   "unblocked site": "prikplaats waar de bloedtoevoer vrij is",
   "uses a fixed size.": "gebruikt een vaste grootte.",
   "vehicle and transport options": "Voertuigen en vervoer",
-  "with the final concentration.": "met de uiteindelijke concentratie."
+  "with the final concentration.": "met de uiteindelijke concentratie.",
+  "How do I open the Narc Box?": "Hoe open ik de Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "Selecteer in het medische menu ([1]) een lichaamsdeel en open het tabblad [2].",
+  "Select [1] to draw a new dose.": "Kies [1] om een nieuwe dosis op te trekken.",
+  "For a prepared syringe, select [1].": "Heb je al een spuit klaargemaakt, kies dan [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Kies [1] voor een nieuwe dosis of [2] voor een spuit die al klaarligt.",
+  "Choose the syringe and IV or IO site on the body map.": "Kies de spuit en de IV of IO toegang op de lichaamskaart.",
+  "The vial icon marks the Medication tab.": "Je herkent het tabblad Medication aan het flesje.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Afbeelding vergroten. Je herkent het tabblad Medication aan het flesje."
 }

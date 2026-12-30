@@ -121,6 +121,67 @@
       .replace(/\[(\d+)\]/g,(_,n)=>WikiLanguage.text(values[n-1])));
     return '<span class="answer" translate="no">'+esc(sentences.join(' '))+'</span>';
   }
+  // Match by destination, not by rank. Measure the current animated position
+  // before cancelling so another keystroke can redirect a moving result.
+  const reduceResults = matchMedia('(prefers-reduced-motion: reduce)');
+  const resultMotion = new Set();
+  function stopResults() {
+    for (const effect of resultMotion) effect.cancel();
+    resultMotion.clear();
+  }
+  viewCleanup(stopResults);
+  listen(reduceResults,'change',stopResults);
+  function placeMatches(selected) {
+    const animate = !reduceResults.matches && !qr.hidden && qr.clientHeight > 0;
+    const rows = new Map();
+    const previous = new Map();
+    for (const row of qr.querySelectorAll(':scope > a')) {
+      const href = row.getAttribute('href');
+      if (!row.hasAttribute('data-suggestion')) rows.set(href,row);
+      if (animate) previous.set(row,row.getBoundingClientRect().top);
+    }
+    stopResults();
+    const next = selected.map(({href,html}) => {
+      const row = rows.get(href) || document.createElement('a');
+      if (!row.hasAttribute('href')) row.setAttribute('href',href);
+      // Leave the translated spans alone for a result whose text didn't change.
+      if (row.resultMarkup !== html) {
+        row.innerHTML = html;
+        row.resultMarkup = html;
+      }
+      return row;
+    });
+    if (!next.length) {
+      qr.innerHTML = '<div class="tb-none">No matches</div>' +
+        ['index.html#symptoms','index.html#start-here','items.html'].map((href,i) =>
+          '<a data-suggestion href="' + href + '"><span class="tb-h">' +
+          ['Symptoms','Start here','Items'][i] + '</span></a>').join('');
+    } else {
+      qr.replaceChildren(...next);
+    }
+    qr.hidden = false;
+    placeRes();
+    qr.scrollTop = 0;
+    if (reduceResults.matches) return;
+    const bounds = qr.getBoundingClientRect();
+    const positions = next.map(row => row.getBoundingClientRect());
+    next.forEach((row,i) => {
+      const prior = previous.get(row);
+      const box = positions[i];
+      if (box.top >= bounds.bottom && (prior === undefined || prior >= bounds.bottom)) return;
+      const dy = prior === undefined ? 8 : prior - box.top;
+      if (Math.abs(dy) < 1) return;
+      const distance = Math.min(150,Math.max(-150,dy));
+      const lift = prior !== undefined && dy > 0;
+      const effect = row.animate([
+        {transform:'translateY('+distance+'px)',opacity:prior === undefined ? .18 : 1,
+          zIndex:lift ? 2 : 1,backgroundColor:lift ? 'var(--active-bg)' : 'var(--panel-bg)'},
+        {transform:'none',opacity:1,zIndex:lift ? 2 : 1}
+      ],{id:'search-reorder',duration:prior === undefined ? 145 : 225,easing:'cubic-bezier(.21,.77,.22,1)'});
+      resultMotion.add(effect);
+      effect.onfinish = effect.oncancel = () => resultMotion.delete(effect);
+    });
+  }
   let example = null;
   function render(items) {
     const unique = new Set();
@@ -136,18 +197,12 @@
         ? '<span class="answer" translate="no">'+esc(firstPoint)+'</span>' : answerFor(href));
       const snippet = answer || (!box && hit.sn ? '<span class="tb-s">' + esc(hit.sn) + '</span>' : '');
       const context = hit.r.p === hit.r.h ? '' : '<span class="tb-p">'+esc(hit.r.p)+'</span>';
-      selected.push('<a href="' + esc(href) + '">' + context +
+      selected.push({href,html:context +
         (term ? '<span class="tb-h" translate="no">'+esc(term.title) : '<span class="tb-h">'+esc(hit.r.h)) +
-        '</span>' + (term && !answer ? '' : snippet) + '</a>');
+        '</span>' + (term && !answer ? '' : snippet)});
       if (selected.length === (box ? 8 : 12)) break;
     }
-    qr.innerHTML = selected.join('') || '<div class="tb-none">No matches</div>' +
-      ['index.html#symptoms','index.html#start-here','items.html'].map((href,i) =>
-        '<a data-suggestion href="' + href + '"><span class="tb-h">' +
-        ['Symptoms','Start here','Items'][i] + '</span></a>').join('');
-    qr.scrollTop = 0;
-    qr.hidden = false;
-    placeRes();
+    placeMatches(selected);
   }
   function questionHits(raw, text, words) {
     const hits = [];
@@ -329,6 +384,15 @@
         var k=r.t.toLowerCase().indexOf(words[0]);
         var sn=k<0?r.t.slice(0,120):r.t.slice(Math.max(0,k-50),k+90);
         hits.push({r:r,s:sc,sn:sn});
+      }
+    }
+    // A short final word may still be in progress. Keep matching headings
+    // visible between “blood l” and “blood loss” without matching a short
+    // medical abbreviation inside an unrelated word.
+    if (words.length > 1 && words.at(-1).length <= 2 && !exactTask && !pair) {
+      for (const item of search) {
+        const title = ' '+item.heading+' ';
+        if (title.includes(' '+v)) hits.push({r:item.record,s:65,sn:item.record.t});
       }
     }
     // Give named equipment priority for location searches. Keep explicit

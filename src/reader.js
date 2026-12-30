@@ -92,14 +92,15 @@ function startReader(mountGuide, startShell) {
     }
   }
 
-  function mount(initial, fromHistory, virtual = false) {
+  function mount(initial, fromHistory, virtual = false, entry = initial && place.resume) {
     view = guideLifetime(file,initial,fromHistory);
     view.virtual = virtual;
     view.tools = tools;
     view.restorePanels = place.restorePanels;
     view.cancelGuideTurn = cancelGuideTurn;
     view.previous = tools.takePrevious();
-    view.resuming = initial && !!place.resume;
+    view.resuming = !!entry;
+    view.readingPlace = place.latest;
     mountGuide(view);
     tools.mount(view);
     WikiLanguage.mount(initial && !view.virtual ? undefined : window.WikiGuides[file].title);
@@ -123,17 +124,19 @@ function startReader(mountGuide, startShell) {
     return main;
   }
 
-  function display(url, name, fromHistory, direction) {
+  function display(url, name, fromHistory, direction, entry) {
     const record = window.WikiGuides?.[name];
     if (!record) { location.assign(url.href); return; }
-    if (!document.getElementById('previewContent').hidden) {
-      window.dispatchEvent(new Event('wiki:leave-preview'));
-    }
+    const preview = !document.getElementById('previewContent').hidden;
+    if (preview) window.dispatchEvent(new Event('wiki:leave-preview'));
     const position = [library.scrollTop,side.scrollTop];
     const previous = document.getElementById('mainContent');
     const oldTitle = direction && document.getElementById('sbCur')?.textContent;
     if (!fromHistory) {
-      place.rememberEntry(previous);
+      // Flush the guide before pushing Home, even if the last scroll has
+      // not reached the regular save timer yet.
+      if (!preview && name === 'index.html' && file !== name) place.save(true);
+      else place.rememberEntry(previous);
       // Local documents can update their query and fragment, but the browser
       // does not permit pushState to change the path of an extracted file.
       if (offline) {
@@ -160,8 +163,10 @@ function startReader(mountGuide, startShell) {
     document.getElementById('qr').hidden = true;
     const main = installArticle(record,name,fromHistory && history.state?.guideOpen);
     scrollTo({top:0,behavior:'instant'});
-    mount(false,fromHistory);
-    place.schedule();
+    if (entry) place.prepare(entry);
+    mount(false,fromHistory,false,entry);
+    if (entry) place.ready(view,entry);
+    else place.schedule();
     if (!keepFocus && !history.state?.wikiSearch && !document.querySelector('dialog[open]')) {
       main.focus({preventScroll:true});
     }
@@ -169,8 +174,10 @@ function startReader(mountGuide, startShell) {
       scrollTo({top:y,behavior:'instant'});
       view.requestAnimationFrame(() => scrollTo({top:y,behavior:'instant'}));
     }
-    library.scrollTop = position[0];
-    side.scrollTop = position[1];
+    if (!entry) {
+      library.scrollTop = position[0];
+      side.scrollTop = position[1];
+    }
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (direction) {
         view.slideTitle?.(oldTitle,direction);
@@ -204,7 +211,7 @@ function startReader(mountGuide, startShell) {
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
-  function navigate(url, name, fromHistory, direction = 0) {
+  function navigate(url, name, fromHistory, direction = 0, entry = null) {
     cancelGuideTurn();
     const id = pending, origin = location.href;
     const current = () => pending === id && location.href === origin;
@@ -214,7 +221,7 @@ function startReader(mountGuide, startShell) {
       if (!current()) return;
       const swap = () => {
         if (direction < 0) tools.setPrevious(resume);
-        display(url,name,fromHistory,direction);
+        display(url,name,fromHistory,direction,entry);
       };
       if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
           root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -261,6 +268,7 @@ function startReader(mountGuide, startShell) {
     if (!intent || intent.target || intent.hasAttribute('download')) return;
     cancelGuideTurn();
     view.finishLesson?.();
+    if (intent.matches('.zone-link') && !root.classList.contains('zone-view')) place.save(true);
   },true);
   // Run after menu handlers, including history capture on a search result.
   document.addEventListener('click',event=>{
@@ -281,7 +289,8 @@ function startReader(mountGuide, startShell) {
     if (offline) WikiLanguage.carryLanguage(url);
     const direction = link.matches('.lesson-next') ? 1 :
       link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
-    navigate(url,name,false,direction);
+    const entry = link.hasAttribute('data-continue-reading') && place.latest();
+    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null);
   });
   function begin() {
     const virtual = place.file !== file;

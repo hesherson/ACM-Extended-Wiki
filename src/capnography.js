@@ -148,6 +148,14 @@
     play.addEventListener('click', () => { playing = !playing; inspecting = false; syncScan(); });
     Object.values(fields).forEach(field => field.addEventListener('input', updateChart));
     fields.pattern.addEventListener('change', updateChart);
+    function openPattern() {
+      const note = document.getElementById(location.hash.slice(1))?.closest('[data-capno-pattern-note]');
+      if (!note || !root.contains(note)) return;
+      fields.pattern.value = note.dataset.capnoPatternNote;
+      updateChart();
+    }
+    listen(window,'hashchange',openPattern);
+    openPattern();
     input.addEventListener('input', () => { stopScan(); pointerShown = true; inspect(input.value.trim() === '' ? NaN : Number(input.value)); });
     input.addEventListener('focus', () => { inspecting = true; pointerShown = true; syncScan(); inspect(Number(input.value)); });
     input.addEventListener('blur', () => { inspecting = false; syncScan(); });

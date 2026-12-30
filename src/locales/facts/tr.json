@@ -4670,5 +4670,13 @@
   "· Hold": "· En güçlü etkinin süresi",
   "−22 mmHg": "−22 mmHg",
   "−4.4 mmHg": "−4.4 mmHg",
-  "−8.8 mmHg": "−8.8 mmHg"
+  "−8.8 mmHg": "−8.8 mmHg",
+  "How do I open the Narc Box?": "Narc Box nasıl açılır?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "Tıbbi menüde ([1]) bir vücut bölgesi seç ve [2] sekmesini aç.",
+  "Select [1] to draw a new dose.": "Yeni bir doz çekmek için [1] seçeneğini kullan.",
+  "For a prepared syringe, select [1].": "Hazır bir enjektörün varsa [1] seçeneğini kullan.",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Yeni bir doz çekmek için [1], hazır bir enjektör kullanmak için [2] seçeneğini kullan.",
+  "Choose the syringe and IV or IO site on the body map.": "Vücut haritasında enjektörü ve IV veya IO giriş yerini seç.",
+  "The vial icon marks the Medication tab.": "Medication sekmesini flakon simgesinden tanıyabilirsin.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Ekran görüntüsünü büyüt. Medication sekmesini flakon simgesinden tanıyabilirsin."
 }

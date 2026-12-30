@@ -18,6 +18,52 @@ try {
   assert.equal(await guides.count(), 18);
   assert.equal(await guides.locator('.infusion-band').count(), 54);
   assert.equal(await page.locator('#full-infusion-list').evaluate(h => h.closest('section').querySelectorAll('tbody a[href^="#infusion-risk-"]').length), 19);
+  const recipe = page.locator('#recipe-filter');
+  await revealSection(recipe);
+  const rows = page.locator('.recipe-list tr[data-infusion]');
+  assert.equal(await rows.count(),19);
+  const groups = page.locator('table.recipe-list tbody');
+  assert.equal(await groups.count(),2);
+  for (const body of await groups.all()) {
+    const names = await body.locator('summary strong').allTextContents();
+    assert.deepEqual(names,[...names].sort((a,b)=>a.localeCompare(b)), 'Sort within each preparation type');
+  }
+  const summaries = rows.locator('summary');
+  await summaries.locator('img').evaluateAll(icons => Promise.all(icons.map(icon=>icon.decode())));
+  assert.equal(await summaries.locator('img').count(),19);
+  assert.equal(await rows.locator('td:visible').count(),0);
+  await recipe.fill('adrenaline');
+  assert.deepEqual(await page.locator('.recipe-list summary:visible strong').allTextContents(),
+    ['Epinephrine','Epinephrine (cardiac vial)']);
+  assert.deepEqual(await page.locator('.recipe-list summary:visible bdi:last-child').allTextContents(),
+    ['≈ 9.91mcg/mL','≈ 9.10mcg/mL']);
+  await recipe.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  assert(await page.locator('#infusion-epinephrine-cardiac-vial summary').evaluate(el=>el === document.activeElement));
+  await page.keyboard.press('Enter');
+  assert(await page.locator('#infusion-epinephrine-cardiac-vial td').nth(2).isVisible());
+  await page.keyboard.press('Escape');
+  assert.equal(await recipe.inputValue(),'');
+  assert.equal(await page.locator('.recipe-list summary:visible').count(),19);
+  await recipe.fill('magnesium');
+  await recipe.press('Enter');
+  const mag = page.locator('#infusion-magnesium-sulfate');
+  assert(await mag.locator('details').evaluate(el=>el.open));
+  assert.equal(await mag.locator('.recipe-links a').first().getAttribute('href'),'medications.html#d-magnesium-sulfate');
+  await page.locator('[data-recipe-controls] [data-infusion-clear]').click();
+  await recipe.fill('xyz123');
+  assert(await page.locator('[data-recipe-empty]').isVisible());
+  assert.equal(await page.locator('.recipe-list:visible').count(),0);
+  await page.evaluate(()=>{ location.hash = 'infusion-norepinephrine'; });
+  await page.locator('#infusion-norepinephrine td').first().waitFor();
+  assert.equal(await recipe.inputValue(),'');
+  for (const width of [320,390,820,1440]) {
+    await page.setViewportSize({width,height:810});
+    assert(await rows.evaluateAll(list => list.every(row => row.scrollWidth <= row.clientWidth + 1)),
+      'Keep the formula data in the screen at '+width);
+  }
+  await page.locator('#infusion-norepinephrine .recipe-links a[href^="#infusion-risk"]').click();
+  await page.locator('#infusion-risk-norepinephrine[open]').waitFor();
   const input = page.locator('[data-infusion-filter]');
   await revealSection(input);
   await input.fill('calcium');

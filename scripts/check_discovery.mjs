@@ -15,9 +15,11 @@ try {
     await page.evaluate(() => window.WikiLanguage.ready);
     await page.evaluate(() => document.fonts.ready);
   }
-  const active = () => page.locator('.guide-tabs [aria-selected="true"]').getAttribute('id');
+  const active = () => page.locator('.guide-tabs [aria-expanded="true"]').getAttribute('id');
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
   await visit('index.html');
+  assert.equal(await page.locator('.home-group:visible,.home-personal:visible').count(),0);
+  await page.locator('#tab-start-here').click();
   const links = page.locator('#panel-start-here .task-link');
   const lessons = ['physics','menu','bleeding','airway','breathing','monitors','ov_bleeding','ov_intro'];
   assert.deepEqual(await links.evaluateAll(nodes => nodes.map(a => a.getAttribute('href').split('.')[0])),lessons);
@@ -27,13 +29,15 @@ try {
   for (const [width,height] of [[320,568],[390,844],[820,800],[980,780],[1024,768],[1200,800],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await fits();
-    assert(await links.nth(1).evaluate(el => el.getBoundingClientRect().bottom < innerHeight), width+' second shortcut');
+    await page.locator('.guide-tabs').evaluate(el=>el.scrollIntoView({block:'start'}));
+    assert(await links.nth(1).evaluate(el => el.getBoundingClientRect().bottom < innerHeight && el.offsetHeight >= 44), width+' second shortcut');
     const photos = page.locator('#panel-start-here .start-photos');
     if (await photos.isVisible()) {
       await links.first().focus();
       const firstPhoto = photos.locator('[data-preview]:visible');
       assert.equal(await firstPhoto.getAttribute('href'),'physics.html?learn=1#pressure-flow');
       assert.equal(await firstPhoto.locator('img').getAttribute('src'),'img/game/field-hospital-550-cord.png');
+      await firstPhoto.locator('img').evaluate(img=>img.decode());
       await page.locator('#panel-start-here [data-scene="cpr"]').hover();
       assert.equal(await photos.locator('[data-preview]:visible').getAttribute('data-preview'),'cpr');
       await page.locator('#panel-start-here [data-scene="bandages"]').focus();
@@ -46,17 +50,26 @@ try {
   await page.locator('#tab-start-here').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await active(),'tab-symptoms');
-  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
   assert.equal(await active(),'tab-quick-reference');
+  await page.keyboard.press('End');
+  assert.equal(await active(),'tab-practice');
+  await page.goBack();
+  await page.locator('#panel-quick-reference').waitFor();
   await page.goBack();
   await page.locator('#panel-symptoms').waitFor();
   await page.keyboard.press('Escape');
   await page.setViewportSize({width:390,height:844});
   await visit('index.html#quick-reference');
   assert.equal(await active(),'tab-quick-reference');
+  // Short lists now fit with search still visible. Test the header
+  // shortcut in a short viewport where the search really scrolls away.
+  await page.setViewportSize({width:390,height:550});
+  await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
   await page.locator('#mSearch').waitFor();
   await page.locator('#mSearch').click();
   await page.locator('#mSearch').waitFor({state:'hidden'});
+  await page.setViewportSize({width:390,height:844});
   await page.keyboard.press('Escape');
   const q = page.locator('#q');
   const first = page.locator('#qr a').first();
@@ -108,6 +121,7 @@ try {
   assert.equal(await page.locator('.lesson-nav:visible').count(),0);
   assert(await page.locator('#start-cpr').isVisible());
   assert(await page.locator('section:has(> .sec-head > #start-cpr) img[src$="tempus-pro.png"]').count());
+  await page.locator('main .lesson-step:visible .sec-head .reader-save').first().click();
   await visit('airway.html#endotracheal-tube-checks');
   const pair = page.locator('.procedure-pair');
   assert.equal(await pair.locator('ol > li').count(),3);
@@ -115,6 +129,12 @@ try {
   assert(await pair.locator('.scope-shot img').isVisible());
   await visit('index.html#home');
   assert(await page.locator('main.page-index .guide-tabs').isVisible());
+  const resume = page.locator('.home-continue a');
+  assert.equal(await resume.getAttribute('href'),'airway.html#endotracheal-tube-checks');
+  assert(await page.locator('.home-saved a[href="ov_bleeding.html#start-cpr"]').isVisible());
+  await resume.click();
+  await page.locator('#endotracheal-tube-checks').waitFor();
+  await visit('index.html#home');
   await page.setViewportSize({width:320,height:568});
   const codes = await page.locator('button[data-language]').evaluateAll(buttons => buttons.map(b => b.dataset.language));
   for (const code of codes.filter(c => !c.startsWith('en-'))) {

@@ -4939,5 +4939,14 @@
   "≈ 47.62 mcg/mL": "≈ 47.62 mcg/mL",
   "≈ 9.10 mcg/mL": "≈ 9.10 mcg/mL",
   "≈ 9.91 mcg/mL": "≈ 9.91 mcg/mL",
-  "≈ 98.04 mcg/mL": "≈ 98.04 mcg/mL"
+  "≈ 98.04 mcg/mL": "≈ 98.04 mcg/mL",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "كيف أفتح Narc Box؟",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "في القائمة الطبية ([1])، اختر جزءًا من الجسم ثم افتح علامة التبويب [2].",
+  "Select [1] to draw a new dose.": "اختر [1] لسحب جرعة جديدة.",
+  "For a prepared syringe, select [1].": "إذا كانت الحقنة جاهزة، فاختر [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "اختر [1] لسحب جرعة جديدة أو [2] لاستخدام حقنة جاهزة.",
+  "Choose the syringe and IV or IO site on the body map.": "اختر الحقنة وموضع الوصول الوريدي أو العظمي على خريطة الجسم.",
+  "The vial icon marks the Medication tab.": "تظهر علامة التبويب Medication بأيقونة قارورة.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "تكبير لقطة الشاشة. تظهر علامة التبويب Medication بأيقونة قارورة."
 }

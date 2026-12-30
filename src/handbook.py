@@ -29,7 +29,7 @@ DIRECTORY = {
     'Monitoring': ['monitors'],
     'Vascular access': ['access'],
     'Fluids and blood': ['fluids', 'blood', 'iv-sets', 'drip', 'ov_access'],
-    'Medication delivery': ['infusions'],
+    'Medications': ['infusions'],
     'Other injuries': ['injuries', 'blast', 'cbrn'],
     'Transport': ['transport', 'flight'],
     'Setup': ['settings', 'accessibility'],
@@ -48,19 +48,10 @@ ICONS = {
 }
 
 
-def sidebar_outline(body):
-    """Attach addressable procedures to their section, skipping slide frames."""
-    marks = heading_marks(body)
-    skills = {}
-    for i, (_, level, anchor, _, end) in enumerate(marks):
-        if level == 'group':
-            continue
-        stop = marks[i+1][0] if i + 1 < len(marks) else len(body)
-        for match in re.finditer(r'<(h[345])\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</\1>', body[end:stop], re.S):
-            if re.search(r'-step-\d+$', match[2]):
-                continue
-            skills.setdefault(anchor, []).append((match[2], plain(match[3])))
-    return marks, skills
+def part_links(rows, prefix=''):
+    return ''.join(
+        f'<a href="{prefix}#{key}"' + (' class="part-detail"' if child else '') +
+        f'>{skill_name(title)}</a>' for key, title, child in rows)
 
 
 def library(current, pages, outlines):
@@ -84,8 +75,7 @@ def library(current, pages, outlines):
                 local = f' data-jump="{anchor}"' if slug == current else ''
                 if anchor in skills:
                     assert not is_parent, f'{slug}#{anchor}: group this section before adding skills'
-                    children = ''.join(
-                        f'<a href="{prefix}#{topic}">{skill_name(title)}</a>' for topic, title in skills[anchor])
+                    children = part_links(skills[anchor], prefix)
                     headings.append(
                         f'<div class="skill-branch"><button type="button" aria-expanded="false" '
                         f'aria-labelledby="{key}" aria-controls="skills-{key}"></button>'
@@ -121,6 +111,12 @@ def library(current, pages, outlines):
 
     groups = []
     for name, items in DIRECTORY.items():
+        if name == 'Medications':
+            # One shortcut for both views. Keep the delivery tree available
+            # to View all and to readers who enter either view directly.
+            hidden = '' if current in {'medications', 'infusions'} else ' hidden'
+            groups.append(f'<div class="medication-tree"{hidden}>' + link('infusions') + '</div>')
+            continue
         opened = ' open' if current in items else ''
         groups.append(f'<details class="nav-topic"{opened}>'
                       f'<summary><span class="topic-label">{escape(name)}</span></summary><div>' +
@@ -167,12 +163,12 @@ def medication_directory():
     return data("medInfo", MEDICATIONS) + data("medPairs", medication_pairs())
 
 
-def contents(slug, body):
+def contents(slug, outline):
     """Shortcuts reference the same stable anchors used by the search index."""
     if slug in {'index', 'quick-reference', 'glossary', 'items'}:
         return ''
     medication = slug == 'medications'
-    marks = heading_marks(body)
+    marks, skills = outline
     out = ['<div class="secbar" id="secbar">',
            '<button type="button" class="sb-now" id="sbNow" aria-controls="sbList" aria-expanded="false">',
            '<span class="sb-lab">' + ('Find medication' if medication else 'Contents') + '</span>',
@@ -192,7 +188,13 @@ def contents(slug, body):
             grouped = True
         else:
             child = ' class="subentry"' if level == 'sub' and not grouped else ''
+            parts = skills.get(anchor, [])
+            if parts:
+                out.append(f'<button class="parts-toggle" type="button" aria-label="{escape(label)}" '
+                           f'aria-expanded="false" aria-controls="outline-{anchor}"></button>')
             out.append(f'<a href="#{anchor}" data-a="{anchor}"{child}>{escape(label)}</a>')
+            if parts:
+                out.append(f'<div class="rail-parts" id="outline-{anchor}" hidden>{part_links(parts)}</div>')
     if grouped:
         out.append('</details>')
     if medication:

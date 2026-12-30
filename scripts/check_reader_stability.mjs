@@ -115,7 +115,10 @@ async function historyTurns(){
   const top=await p.locator('#suction-controls-and-sweep').evaluate(el=>el.getBoundingClientRect().top);
   assert(top>=0 && top<160,'Saved the middle of an animation instead of the heading');
   await scroll(520);
-  await p.evaluate(()=>document.querySelector('.guide-row a[href="breathing.html"]').click());
+  // The article returns before the experimental sidebar finishes its wipe.
+  const breathing = p.locator('.guide-row a[href="breathing.html"]');
+  await breathing.waitFor({state:'attached'});
+  await breathing.evaluate(link=>link.click());
   await topic('breathing-assessment');
   await scroll(418);
   await p.goBack();

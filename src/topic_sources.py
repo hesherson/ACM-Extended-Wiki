@@ -21,7 +21,7 @@ from source_embed import FILES
 TOPICS = {
     # Assessment
     'acme-functions': 'Menu:206 Config:8470 compileMenuSelfAction:85',
-    'examine': 'menuExamineGroups checkPulseLocal',
+    'examine': 'menuExamineGroups checkPulseLocal Config:11094 Config:11114',
     'expand-treatments-in-place': 'menuDropdownState menuActionInfo',
     'choose-colors-and-alignment': 'menuLeftAlignTick initMedicalMenuConfig',
     'diagnostic-display': 'debugMenuClinical:402 debugDumpToClipboard:62',
@@ -126,9 +126,9 @@ TOPICS = {
     'access-and-clamp-formulas': 'getIVFlowRate:39 getIVFlowRate:74 getIVFlowRate:86',
     'fluid-conversion': 'circulation/getBloodVolumeChange:716 circulation/getBloodVolumeChange:745',
     'slow-and-incremental-medication-pushes': 'medicationSuggestedPushSec hardcorePushStart hardcorePushTick hardcoreMedicationRateEffect',
-    'body-map': 'skInjectSite selectTransfusionAccess',
+    'body-map': 'skOpenGive skInjectSite selectTransfusionAccess',
     'preparing-and-flushing-medication': 'transfusionFlushLine salineFlush medicationLineLocal:79',
-    'medication-mixtures-and-preparation': 'syringeMixWarning skCompoundCommit skCompoundLabel epinephrineRecipe registerPreparedBag',
+    'medication-mixtures-and-preparation': 'skOpenDraw syringeMixWarning skCompoundCommit skCompoundLabel epinephrineRecipe registerPreparedBag',
     'infusion-rates': 'infusionFlow:9 infusionDeliver',
     'infusion-dose-ranges': 'infusionDeliver medicationKinetics initDrugPhysiologyConfig',
     'full-infusion-list': 'initMedicationRegistry:17 initInfusionConfig',
@@ -293,6 +293,7 @@ NAMES = aliases()
 LABELS = {
     'directPressureTick:189': 'Direct pressure timer', 'directPressureLimb': 'Limb pressure', 'directPressureTorso': 'Torso pressure',
     'Menu:206': 'ACME Functions', 'Config:8470': 'Medications',
+    'Config:11094': 'Narc Box: Draw + Administer', 'Config:11114': 'Give Drawn Syringe',
     'Replacements:5': 'First Aid Kit contents', 'Replacements:12': 'Medikit contents',
     'a11yColor': 'Color vision modes', 'tempusPowerKey:13': 'Power button',
     'tempusPower:3': 'Tempus Pro power', 'tempusUiMessage:37': 'Monitor controls',

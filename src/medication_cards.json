@@ -8,7 +8,7 @@
         ]
       }
     ],
-    "effect": "Reduces pain over several minutes.",
+    "effect": "Pain relief builds gradually and peaks after 4mins.",
     "caution": "An unconscious casualty cannot take it."
   },
   "d-adenosine": {
@@ -21,7 +21,7 @@
       }
     ],
     "effect": "Can restore sinus rhythm and briefly slow the pulse.",
-    "caution": "In Hardcore, a push longer than 5s loses strength."
+    "caution": "In Hardcore, taking longer than 5s to inject adenosine reduces its effect. SVT may persist."
   },
   "d-amiodarone": {
     "indications": [
@@ -38,8 +38,8 @@
         ]
       }
     ],
-    "effect": "Improves shock success and slows AFib. May stop atrial tachycardia or SVT.",
-    "caution": "Rapid delivery can lower blood pressure. Buildup can trigger torsades.",
+    "effect": "Improves the chance of successful defibrillation in VF or pulseless VT. Slows the pulse in AFib without ending the arrhythmia. Can restore sinus rhythm in atrial tachycardia or SVT.",
+    "caution": "Giving amiodarone too fast can lower blood pressure. As it builds up, it can trigger torsades de pointes.",
     "interactions": [
       "Esmolol can further lower heart rate and blood pressure.",
       "Ondansetron reduces nausea."
@@ -55,7 +55,7 @@
       }
     ],
     "effect": "May wake the casualty and briefly raise heart and breathing rates.",
-    "caution": "Using it again before 10s resets the timer without a wake check."
+    "caution": "Wait 10s between attempts. Using it sooner restarts the wait and cannot wake the casualty."
   },
   "d-atropine": {
     "indications": [
@@ -74,8 +74,8 @@
         ]
       }
     ],
-    "effect": "Raises heart rate. Sarin levels fall at 3 active dose equivalents.",
-    "caution": "Both routes count together. Excess atropine can cause tachycardia."
+    "effect": "Raises heart rate. Sarin levels start to fall when the active atropine from all routes adds up to 3 full doses.",
+    "caution": "Excess atropine can cause tachycardia."
   },
   "d-calcium-chloride": {
     "indications": [
@@ -86,10 +86,10 @@
         ]
       }
     ],
-    "effect": "Supplies 273mg of elemental calcium.",
+    "effect": "Supplies 273mg of elemental calcium to help blood clot and the heart contract.",
     "caution": "Rapid delivery can cause cardiac arrest.",
     "interactions": [
-      "Both salts count toward the same calcium rate limit.",
+      "A combined rate above 100mg/min of elemental calcium from both salts can slow the heart.",
       "Mixing calcium with ceftriaxone in one syringe triggers a warning."
     ]
   },
@@ -102,10 +102,10 @@
         ]
       }
     ],
-    "effect": "Supplies 279mg of elemental calcium.",
+    "effect": "Supplies 279mg of elemental calcium to help blood clot and the heart contract.",
     "caution": "Giving 3g in 120s exceeds the default rate limit and risks cardiac arrest.",
     "interactions": [
-      "Both salts count toward the same calcium rate limit.",
+      "A combined rate above 100mg/min of elemental calcium from both salts can slow the heart.",
       "Mixing calcium with ceftriaxone in one syringe triggers a warning."
     ]
   },
@@ -119,7 +119,7 @@
         ]
       }
     ],
-    "effect": "Provides antibiotic coverage for 60mins by default.",
+    "effect": "Reduces the risk of wound infection and gradually clears existing infections. Protection lasts 60mins by default.",
     "caution": "Mixing either calcium salt into the same syringe triggers a warning."
   },
   "d-epinephrine": {
@@ -143,7 +143,7 @@
         ]
       }
     ],
-    "effect": "IV / IO supports circulation during CPR. The autoinjector raises heart and breathing rates.",
+    "effect": "IV or IO epinephrine can improve the chance of regaining a pulse during CPR. The autoinjector speeds up the pulse and breathing.",
     "caution": "This vial is 10 times as concentrated as the cardiac vial."
   },
   "d-epinephrine-cardiac-vial": {
@@ -163,7 +163,7 @@
       }
     ],
     "effect": "Raises blood pressure and heart rate.",
-    "caution": "The diluted syringe contains 100mcg in total. Both vials count together."
+    "caution": "The diluted syringe contains 100mcg. Both vial strengths add to the same epinephrine level."
   },
   "d-ertapenem": {
     "indications": [
@@ -175,8 +175,8 @@
         ]
       }
     ],
-    "effect": "Provides antibiotic coverage for 60mins by default.",
-    "caution": "An early dose does not restart the timer."
+    "effect": "Reduces the risk of wound infection and gradually clears existing infections. Protection lasts 60mins by default.",
+    "caution": "An extra dose of ertapenem or ceftriaxone during treatment does not extend protection."
   },
   "d-esketamine": {
     "indications": [
@@ -188,7 +188,7 @@
       }
     ],
     "effect": "Relieves pain without IV access.",
-    "caution": "Adds to ketamine exposure.",
+    "caution": "Ketamine and esketamine share an overdose threshold.",
     "interactions": [
       "Opioids and midazolam can deepen sedation and slow breathing.",
       "Ondansetron reduces nausea."
@@ -204,7 +204,7 @@
         ]
       }
     ],
-    "effect": "Slows AFib and may stop atrial tachycardia or SVT.",
+    "effect": "Slows the pulse in AFib without ending the arrhythmia. Can restore sinus rhythm in atrial tachycardia or SVT.",
     "caution": "As esmolol builds up, heart rate and blood pressure can fall too far.",
     "interactions": [
       "Amiodarone can further lower heart rate and blood pressure.",
@@ -222,7 +222,7 @@
       }
     ],
     "effect": "Relieves pain without inducing sedation on its own.",
-    "caution": "Lozenges and morphine add to the risk of slow breathing.",
+    "caution": "Combining injected fentanyl with fentanyl lozenges or morphine can slow or stop breathing.",
     "interactions": [
       "Propofol or midazolam can deepen sedation, slow breathing and lower blood pressure.",
       "Ketamine deepens sedation but slows breathing less than propofol or midazolam.",
@@ -240,7 +240,7 @@
       }
     ],
     "effect": "Absorbs through the cheek for up to 180s.",
-    "caution": "Standing up or losing consciousness stops absorption. Earlier doses stay active.",
+    "caution": "Standing up or losing consciousness stops absorption. Fentanyl already in the blood keeps working.",
     "interactions": [
       "Propofol or midazolam can deepen sedation, slow breathing and lower blood pressure.",
       "Ketamine deepens sedation but slows breathing less than propofol or midazolam.",
@@ -257,7 +257,7 @@
         ]
       }
     ],
-    "effect": "Speeds recovery at the leak site. Partial doses add up for 90s.",
+    "effect": "Helps damaged tissue heal at one leak site on the treated limb. Partial doses within 90s add up.",
     "caution": "Epinephrine and norepinephrine leaks need phentolamine."
   },
   "d-hypertonic-saline-3": {
@@ -270,7 +270,7 @@
       }
     ],
     "effect": "A full bag can lower ICP by up to 8mmHg and raises sodium.",
-    "caution": "The effect stops at 160mEq/L of sodium or 155mEq/L in Hardcore TBI.",
+    "caution": "Once sodium reaches 160mEq/L, further doses no longer lower ICP. The limit is 155mEq/L in Hardcore TBI.",
     "push": {
       "label": "23.4% push",
       "facts": [
@@ -296,7 +296,7 @@
         ]
       }
     ],
-    "effect": "The induction dose can cause unconsciousness without another sedative.",
+    "effect": "Lower doses relieve pain. The induction dose can cause unconsciousness without another sedative.",
     "caution": "High doses can stop breathing.",
     "interactions": [
       "Opioids and midazolam can deepen sedation and slow breathing.",
@@ -321,7 +321,7 @@
     "effect": "May stop VT with a pulse and improve shock success in VF or pulseless VT.",
     "caution": "Local relief applies only at the injection site. Toxicity can cause seizures.",
     "interactions": [
-      "Esmolol and shock slow lidocaine clearance.",
+      "Esmolol and circulatory shock each slow lidocaine clearance, increasing the risk of seizures.",
       "Ondansetron reduces nausea."
     ]
   },
@@ -334,7 +334,7 @@
         ]
       }
     ],
-    "effect": "Can stop torsades and reduce recurrence. Infusion time delays the peak.",
+    "effect": "Can stop torsades de pointes and reduce the chance it returns. Slower infusions take longer to reach peak effect.",
     "caution": "Rapid delivery can lower heart rate and blood pressure."
   },
   "d-mannitol": {
@@ -348,7 +348,7 @@
       }
     ],
     "effect": "A full bag lowers ICP by up to 8mmHg without raising sodium.",
-    "caution": "The effect stops at 160mEq/L of sodium or 155mEq/L in Hardcore TBI.",
+    "caution": "Once sodium reaches 160mEq/L, further doses no longer lower ICP. The limit is 155mEq/L in Hardcore TBI.",
     "push": {
       "label": "20% push",
       "facts": [
@@ -375,7 +375,7 @@
       }
     ],
     "effect": "Suppresses seizures and deepens sedation without relieving pain.",
-    "caution": "The IM dose peaks slowly. Repeating it too soon can stop breathing.",
+    "caution": "The IM dose peaks after 15mins. Another dose before then can stop breathing.",
     "interactions": [
       "Opioids or propofol can deepen sedation, slow breathing and lower blood pressure.",
       "Ketamine can deepen sedation and slow breathing."
@@ -392,7 +392,7 @@
         ]
       }
     ],
-    "effect": "Relieves pain. Poor circulation delays IM absorption.",
+    "effect": "Poor blood flow to the muscle slows absorption and delays pain relief after an IM dose.",
     "caution": "Fentanyl increases the risk of slow breathing.",
     "interactions": [
       "Propofol or midazolam can deepen sedation, slow breathing and lower blood pressure.",
@@ -411,7 +411,7 @@
       }
     ],
     "effect": "Reverses one full opioid dose or the last slow push.",
-    "caution": "Earlier doses can remain active.",
+    "caution": "Earlier opioid doses can still slow breathing after naloxone takes effect.",
     "interactions": [
       "By default, naloxone can reduce the effect of later opioid doses by up to 75% for up to 6mins."
     ]
@@ -427,7 +427,7 @@
       }
     ],
     "effect": "Raises mean arterial pressure and supports blood flow to the brain.",
-    "caution": "Low blood volume, low calcium and acidosis weaken the response."
+    "caution": "Low blood volume, low calcium or acidosis can limit the rise in blood pressure."
   },
   "d-ondansetron": {
     "indications": [
@@ -439,7 +439,7 @@
         ]
       }
     ],
-    "effect": "Reduces nausea from opioids, ketamine, amiodarone and lidocaine.",
+    "effect": "Reduces nausea from opioids, ketamine, esketamine, amiodarone and lidocaine.",
     "caution": "The IM dose controls less nausea than the IV / IO dose."
   },
   "d-penthrox": {
@@ -452,7 +452,7 @@
       }
     ],
     "effect": "Relieves pain for 4mins.",
-    "caution": "Repeated doses weaken breathing. Naloxone cannot reverse Penthrox."
+    "caution": "Repeated doses can stop breathing. Naloxone cannot reverse a Penthrox overdose."
   },
   "d-phentolamine": {
     "indications": [
@@ -463,7 +463,7 @@
         ]
       }
     ],
-    "effect": "Speeds recovery at the leak site. Partial doses add up for 90s.",
+    "effect": "Helps damaged tissue heal at one leak site on the treated limb. Partial doses within 90s add up.",
     "caution": "Other irritant leaks need hyaluronidase."
   },
   "d-propofol": {
@@ -482,7 +482,7 @@
       }
     ],
     "effect": "The induction dose scales with weight. Propofol does not relieve pain.",
-    "caution": "Low blood volume worsens the pressure drop.",
+    "caution": "Propofol can stop breathing. Blood pressure drops more when blood volume is low.",
     "interactions": [
       "Opioids or midazolam can deepen sedation, slow breathing and lower blood pressure."
     ]
@@ -499,7 +499,7 @@
     "effect": "Paralysis starts around 20s and stops spontaneous breathing.",
     "caution": "The casualty can remain awake and feel pain.",
     "interactions": [
-      "Sugammadex reverses paralysis according to dose."
+      "Sugammadex binds rocuronium. Too little sugammadex can leave the casualty paralyzed."
     ]
   },
   "d-sugammadex": {
@@ -512,7 +512,7 @@
       }
     ],
     "effect": "At full effect, this binds up to 1.2mg/kg of rocuronium.",
-    "caution": "Smaller doses bind less. Opioids and sedatives remain active."
+    "caution": "Any unbound rocuronium can keep the casualty paralyzed. Opioids and sedatives remain active."
   },
   "d-tranexamic-acid-txa": {
     "indications": [
@@ -524,6 +524,6 @@
       }
     ],
     "effect": "Stabilizes existing clots without replacing lost blood.",
-    "caution": "Benefit falls after 1h from the first bleed and ends at 3h 30mins."
+    "caution": "TXA is less effective if the first dose comes more than 1h after bleeding starts. A first dose at 3h 30mins or later has no effect."
   }
 }

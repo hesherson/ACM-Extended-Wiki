@@ -4022,5 +4022,14 @@
   "up": "vers le haut",
   "uses a fixed size.": "utilise une taille fixe.",
   "with the tip in the mouth to park the ACCUVAC for SALAD.": "avec l'extrémité dans la bouche pour garer l'ACCUVAC pour SALAD.",
-  "without raising it.": "sans le soulever."
+  "without raising it.": "sans le soulever.",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Comment ouvrir la Narc Box ?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "Dans le menu médical ([1]), choisis une partie du corps et ouvre l’onglet [2].",
+  "Select [1] to draw a new dose.": "Sélectionne [1] pour prélever une nouvelle dose.",
+  "For a prepared syringe, select [1].": "Si ta seringue est déjà prête, sélectionne [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Sélectionne [1] pour prélever une nouvelle dose ou [2] pour utiliser une seringue déjà prête.",
+  "Choose the syringe and IV or IO site on the body map.": "Choisis la seringue et la voie IV ou IO sur le schéma corporel.",
+  "The vial icon marks the Medication tab.": "L’icône du flacon indique l’onglet Medication.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Agrandir l’image. L’icône du flacon indique l’onglet Medication."
 }

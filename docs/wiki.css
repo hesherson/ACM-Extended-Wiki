@@ -1380,34 +1380,161 @@ kbd{font:inherit;font-size:.9em;padding:.1rem .4rem;border:1px solid var(--rule-
 .drug>header:has(.med-product){grid-template-columns:100px minmax(0,1fr)}
 .drug>header .med-product{width:100px;height:130px;object-fit:contain}
 .med-art-note{grid-column:1/-1;font-size:.75rem;line-height:1.5;color:var(--cream-dim);padding-top:.45rem}
-.infusion-toolbar{display:flex;align-items:end;gap:1rem;flex-wrap:wrap;padding:1rem;margin:1.2rem 0;background:var(--med-head);border:1px solid var(--rule);border-radius:.4rem}
-.infusion-toolbar[hidden],.infusion-guide[hidden],.infusion-empty[hidden]{display:none}
-.infusion-toolbar label{flex:1 1 19rem;margin:0;min-width:0;font-size:.9rem;color:var(--amber)}
-.infusion-toolbar input{display:block;width:100%;margin-top:.4rem;min-height:44px}
-.infusion-toolbar button{padding:.65rem .9rem;min-height:44px;border:1px solid var(--rule-2);border-radius:.3rem;background:var(--navy);color:var(--cream);font:inherit;cursor:pointer}
-.infusion-toolbar button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-.infusion-toolbar button:disabled{opacity:.5;cursor:default}
-.infusion-count{align-self:center;color:var(--cream-dim);font-size:.85rem}
-.infusion-guide{margin:.8rem 0;scroll-margin-top:8rem}
-.infusion-guide>summary{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem}
-.infusion-heading{display:flex;align-items:baseline;gap:.65rem 1.4rem;flex-wrap:wrap;flex:1;min-width:0}
-.infusion-heading .dd-name{font-size:1.12rem;flex:0 0 15rem}
-.infusion-summary{font-size:.91rem;font-weight:400;color:var(--body-ink);line-height:1.5;flex:1 1 24rem}
-.infusion-category{font-size:.75rem;color:var(--cream-dim);border:1px solid var(--rule-2);border-radius:.25rem;padding:.25rem .55rem;white-space:nowrap}
-.infusion-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.infusion-band{min-width:0;border:1px solid var(--rule);border-top:2px solid var(--safe);border-radius:.35rem;padding:1rem;background:var(--navy)}
-.infusion-band :is(h3,h4){font-size:1rem;margin:0 0 .7rem;line-height:1.4}
-.infusion-band p{font-size:.93rem;line-height:1.7;margin:0}
-.infusion-band.band-caution{border-top-color:var(--warning)}
-.infusion-band.band-danger{border-top-color:var(--danger)}
-.infusion-followup{margin:1rem 0;padding:.15rem 1rem;border-left:2px solid var(--rule-2)}
-.infusion-followup p{margin:.7rem 0;font-size:.94rem}
-.infusion-followup p>b{color:var(--amber)}
-.infusion-guide .source-note{font-size:.78rem;line-height:1.8;margin:1rem 0 0;color:var(--cream-dim)}
-.infusion-legend p{max-width:none}
-.premix-thumb{width:45px;height:60px;object-fit:contain;vertical-align:middle;margin-right:.7rem}
-@media(max-width:1100px){.infusion-bands{grid-template-columns:1fr}.infusion-heading{display:block}.infusion-summary{display:block;margin-top:.3rem}.infusion-category{align-self:start}}
-@media(max-width:540px){.infusion-guide>summary{padding:.85rem;gap:.6rem;flex-wrap:wrap}.infusion-heading{flex:1 1 calc(100% - 2rem)}.infusion-category{margin-left:1.6rem}.infusion-guide .dd-body{padding:.85rem}.infusion-toolbar{gap:.75rem}.infusion-count{flex-basis:100%}.drug>header:has(.med-product){grid-template-columns:72px minmax(0,1fr)}.drug>header .med-product{width:72px;height:105px}}
+/* Shared lookup controls. Both lists remain printable and the complete
+   source tables still work when JavaScript is unavailable. */
+.infusion-toolbar[hidden],.infusion-empty[hidden]{display:none}
+@media screen {
+  .main :is([data-infusion-guide],[data-infusion-recipes]) [data-filtered] {display:none!important}
+  .main .infusion-toolbar {
+    display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;margin:1rem 0
+  }
+  .main .infusion-search {
+    display:flex;align-items:center;background:var(--panel-bg);border:1px solid var(--control-edge);
+    flex:1 1 16rem;min-width:0;gap:.7rem;padding-inline-start:.88rem;color:var(--link-ink)
+  }
+  .main .infusion-search:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+  .main .infusion-search>svg {flex:none}
+  .main .infusion-search input {
+    border:0;padding:0;outline:none;background:transparent;color:var(--heading);flex:1;min-width:0;
+    min-height:44px;margin:0;font:400 1rem/1.4 Roboto,sans-serif
+  }
+  .infusion-search input::-webkit-search-cancel-button {display:none}
+  .main .infusion-toolbar button {
+    border:0;padding:.5rem .72rem;min-height:44px;font:600 1rem/1.25 var(--label-face);
+    background:var(--panel-bg);color:var(--link-ink);cursor:pointer
+  }
+  .main .infusion-toolbar button:is(:hover,:focus-visible) {background:var(--active-bg);color:var(--heading)}
+  .main .infusion-toolbar button:disabled {opacity:.55;cursor:default}
+  .main .infusion-toolbar [data-infusion-clear]:not([hidden]) {display:grid;place-items:center;min-width:44px}
+  .infusion-count {font:500 .96rem/1.3 var(--label-face);font-variant-numeric:tabular-nums;color:var(--muted)}
+  .main .infusion-toolbar>button {margin-inline-start:auto}
+  @media (max-width:540px) {
+    .main .infusion-search {flex-basis:100%}
+    .main .infusion-toolbar {gap:.2rem .65rem;margin:.5rem 0}
+  }
+  .main .infusion-toolbar[hidden],.main .infusion-toolbar button[hidden] {display:none}
+  .main .infusion-search input::placeholder {color:var(--text);opacity:1}
+  .main .scroll table.t.recipe-list {
+    --recipe-pad:.8rem;--recipe-gap:.75rem;--recipe-icon:2.125rem;
+    --recipe-cols:.92rem var(--recipe-icon) minmax(0,1fr) 8.5rem 10rem;
+    display:block;table-layout:auto;width:100%;min-width:0;margin:0
+  }
+  .main .scroll table.t.recipe-list thead {
+    display:block;position:static;width:auto;height:auto;overflow:visible;margin:0;clip-path:none;white-space:normal
+  }
+  .main table.t.recipe-list thead tr,.main .recipe-entry>summary {
+    display:grid;align-items:center;grid-template-columns:var(--recipe-cols);
+    column-gap:var(--recipe-gap);padding:.45rem var(--recipe-pad)
+  }
+  .main .scroll table.t.recipe-list thead th {
+    padding:0;background:transparent;border:0;display:none;letter-spacing:.02em;
+    line-height:1.3;white-space:normal;overflow-wrap:break-word
+  }
+  .main .scroll table.t.recipe-list thead th:first-child {display:block;grid-column:1/4}
+  .main .scroll table.t.recipe-list thead th:is(.recipe-amount,.recipe-result) {display:block;text-align:end}
+  .main .scroll table.t.recipe-list tbody {display:block}
+  .main .scroll table.t.recipe-list tbody tr {
+    display:block;border:none;padding:0;margin:0;min-width:0;background:transparent
+  }
+  .main .scroll table.t.recipe-list tbody tr:nth-child(odd) {background:color-mix(in srgb,var(--panel-bg) 58%,transparent)}
+  .main .scroll table.t.recipe-list tbody th {
+    display:block;min-width:0;background:none;padding:0;border:0;line-height:1.36
+  }
+  .main .recipe-list th :is(.mobile-column-label,.premix-thumb) {display:none}
+  .main .recipe-entry {background:transparent;margin:0;border:0;padding:0}
+  .main .recipe-entry>summary {cursor:pointer;min-height:52px;line-height:1.3}
+  .main .recipe-entry>summary strong {font:630 1.05rem/1.32 Roboto,sans-serif;color:var(--heading)}
+  .main .recipe-entry>summary img,.main .infusion-art {width:var(--recipe-icon,2.125rem);height:2.5rem;object-fit:contain}
+  .main .recipe-entry>summary bdi {
+    color:var(--text);text-align:end;font:500 1.04rem/1.3 var(--label-face);font-variant-numeric:tabular-nums
+  }
+  .main .recipe-entry>summary bdi:last-child {color:var(--heading)}
+  .main .recipe-entry:is(:hover,[open])>summary {background:var(--active-bg)}
+  .main .recipe-entry>summary:focus-visible {outline-offset:-2px}
+  .main .recipe-links {
+    display:flex;flex-wrap:wrap;gap:.25rem 1.4rem;align-items:center;
+    margin:.32rem var(--recipe-pad);padding-inline-start:.94rem
+  }
+  .main .recipe-links a[href] {display:inline-flex;align-items:center;min-height:44px;font:550 1rem/1.35 Roboto,sans-serif}
+  .main .scroll table.t.recipe-list tbody tr>td {display:none}
+  .main .scroll table.t.recipe-list tbody tr:has(.recipe-entry[open])>td {
+    display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr);gap:.18rem 1rem;
+    padding:.28rem .95rem;border:0;border-inline-start:1px solid var(--rule-2);
+    margin-inline:var(--recipe-pad);background:transparent;text-align:start
+  }
+  .main .scroll table.t.recipe-list tbody tr>td .mobile-column-label {
+    display:block;color:var(--label);font:600 1rem/1.38 var(--label-face);
+    margin:0;text-transform:none;letter-spacing:0;overflow-wrap:break-word
+  }
+  .main .scroll table.t.recipe-list tbody tr:has(.recipe-entry[open])>td:last-child {padding-bottom:1rem}
+  @container wiki-table (max-width:38rem) {
+    .main .scroll table.t.recipe-list {
+      --recipe-pad:.4rem;--recipe-gap:.46rem;--recipe-icon:1.8rem;
+      --recipe-cols:.92rem var(--recipe-icon) minmax(0,1fr) minmax(5.75rem,28%)
+    }
+    .main .scroll table.t.recipe-list thead th.recipe-amount,.main .recipe-entry>summary bdi:first-of-type {display:none}
+    .main .scroll table.t.recipe-list thead th {font-size:.81rem}
+    .main .recipe-entry>summary strong,.main .recipe-entry>summary bdi {font-size:1rem}
+    .main .scroll table.t.recipe-list tbody tr:has(.recipe-entry[open])>td {grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+    .main .scroll table.t.recipe-list tbody tr:has(.recipe-entry[open])>td:last-child {grid-template-columns:1fr}
+  }
+  @container wiki-table (max-width:22rem) {
+    .main .scroll table.t.recipe-list {--recipe-cols:.85rem 1.6rem minmax(0,1fr)}
+    .main .scroll table.t.recipe-list thead th:first-child {display:none}
+    .main .scroll table.t.recipe-list thead th.recipe-result {grid-column:1/-1;text-align:start}
+    .main .recipe-entry>summary bdi:last-child {grid-column:3;text-align:start;color:var(--text)}
+    .main .recipe-entry>summary img,.main .recipe-entry>summary::before {grid-row:1/3}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .main .recipe-entry>summary {transition:background-color .16s ease}
+    .main .recipe-list tr:has(.recipe-entry[open])>td,.main .recipe-links {animation:recipe-open .18s ease-out}
+    @keyframes recipe-open {from {opacity:.2;transform:translateY(-.2rem)}}
+  }
+}
+@media print {
+  .recipe-entry summary :is(bdi,img),.recipe-links,.infusion-art,.infusion-empty {display:none!important}
+}
+.main .sec .infusion-guide {
+  container:infusion-row / inline-size;margin:0;border:0;scroll-margin-top:8rem;background:transparent
+}
+.main .sec .infusion-guide:nth-of-type(odd) {background:color-mix(in srgb,var(--panel-bg) 60%,transparent)}
+.main .sec .infusion-guide>summary {
+  display:flex;align-items:center;gap:.75rem;padding:.78rem .8rem;background:transparent
+}
+.main .sec .infusion-guide[open]>summary,.main .sec .infusion-guide>summary:is(:hover,:focus-visible) {
+  background:var(--active-bg)
+}
+.main .infusion-guide .infusion-heading {min-width:0;flex:1;display:block}
+.main .infusion-guide .dd-name {font:630 1.06rem/1.35 Roboto,sans-serif;color:var(--heading)}
+.infusion-summary {display:block;margin-top:.12rem;font:400 .97rem/1.44 Roboto,sans-serif;color:var(--text)}
+.infusion-category {font:600 .98rem/1.3 var(--label-face);color:var(--label);max-width:25%}
+.main .infusion-guide .dd-body {padding:.8rem 1rem 1.3rem;background:var(--panel-bg)}
+.main .infusion-guide .infusion-target {font:500 1rem/1.45 Roboto,sans-serif;margin:.1rem 0 .55rem;color:var(--text)}
+.main .infusion-guide .infusion-level-action {color:var(--link-ink);font:600 1rem/1.3 var(--label-face);min-height:44px}
+.infusion-bands {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.infusion-band {min-width:0;padding:.75rem;background:var(--page-bg)}
+.main .infusion-band :is(h3,h4) {font-size:1.08rem;margin:0 0 .52rem;line-height:1.32}
+.infusion-band p {font-size:1rem;line-height:1.55;margin:0}
+.infusion-followup {margin:1rem 0;padding:.15rem 1rem;border-inline-start:1px solid var(--rule-2)}
+.infusion-followup p {margin:.7rem 0;font-size:.94rem}
+.infusion-followup p>b {color:var(--amber)}
+.infusion-guide .source-note {font-size:.78rem;line-height:1.8;margin:1rem 0 0;color:var(--cream-dim)}
+.premix-thumb {width:45px;height:60px;object-fit:contain;vertical-align:middle;margin-right:.7rem}
+@container infusion-row (max-width:46rem) {
+  .infusion-bands {grid-template-columns:minmax(0,1fr)}
+}
+@container infusion-row (max-width:32rem) {
+  .main .sec .infusion-guide>summary {
+    display:grid;grid-template-columns:.92rem 1.8rem minmax(0,1fr);gap:.12rem .46rem;padding:.68rem .4rem
+  }
+  .main .infusion-guide>summary .infusion-art {width:1.8rem}
+  .main .infusion-guide>summary .infusion-heading {grid-column:3}
+  .main .infusion-guide .infusion-category {grid-column:3;max-width:none}
+  .main .infusion-guide:not([open]) .infusion-category {display:none}
+  .main .infusion-guide .dd-body {padding:.7rem .5rem}
+  .main .infusion-followup {padding-inline:.65rem 0}
+}
+@media(max-width:540px){.drug>header:has(.med-product){grid-template-columns:72px minmax(0,1fr)}.drug>header .med-product{width:72px;height:105px}}
 @media print{.infusion-toolbar{display:none!important}.infusion-guide[hidden]{display:block}.infusion-bands{display:block}.infusion-band{break-inside:avoid;margin:.6rem 0;background:white}.infusion-band :is(h3,h4),.availability-warning>strong,.availability-warning p{color:#111}.availability-warning{background:white;border-color:#333}.infusion-category{white-space:normal}}
 
 .infusion-explorer{min-width:0;overflow-wrap:anywhere;margin:1.5rem 0 2rem;padding:clamp(.85rem,1.6vw,1.6rem);background:var(--med-surface);border:1px solid var(--rule-2);border-radius:.5rem;scroll-margin-top:7rem}
@@ -2419,7 +2546,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .secbar .sb-list a[hidden],.sb-list[hidden],.med-clear[hidden],.term-filter~.glist [data-omit] {display:none}
   .secbar .sb-list,.med-index {scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
   body .main {--reading-width:70ch;min-width:0;margin:0;max-width:none;font-size:1.035rem;line-height:1.67}
-  body .main h1 {font:800 clamp(2.1rem,3.3vw,3.12rem)/1.08 var(--title-face);letter-spacing:-.012em;text-transform:uppercase;color:var(--heading);max-width:none;margin:0;text-wrap:balance}
+  body .main h1 {font:800 clamp(2.1rem,3.3vw,3.12rem)/1.08 var(--title-face);letter-spacing:-.012em;text-transform:uppercase;color:var(--heading);max-width:none;margin:0;text-wrap:balance;overflow-wrap:anywhere}
   body .main .lede {font:400 1.09rem/1.6 Roboto,sans-serif;max-width:66ch;color:var(--text);margin:.78rem 0 0;text-wrap:pretty}
   body .main .sec-head{padding:0;border:none;margin:0 0 .95rem;display:block}
   body .main :is(.sec-head h2,.sec-head h3[data-wiki-nav]) {font:800 clamp(1.24rem,1.74vw,1.62rem)/1.26 var(--title-face);color:var(--link-ink);margin:0;letter-spacing:-.016em;text-transform:none}
@@ -2701,12 +2828,12 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .library .nav-topic summary:hover,.sb-list .nav-topic summary:hover {background:rgba(var(--fill-rgb),.05)}
   .nav-topic summary:focus-visible {outline-offset:-2px}
   .side .library .nav-topic>div {padding:0 0 .72rem}
-  .side .nav.library .nav-topic a,.secbar .sb-list .nav-topic a {
+  .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {
     font-size:.945rem;line-height:1.4;margin:0 0 0 .86rem;
     padding:.52rem .42rem .52rem calc(var(--subentry) + var(--hanging));text-indent:calc(-1 * var(--hanging));
     border-left:1px solid var(--rule-2);text-wrap:pretty
   }
-  .side .nav.library .nav-topic a.on,.secbar .sb-list .nav-topic a.on {
+  .side .nav.library :is(.nav-topic,.medication-tree) a.on,.secbar .sb-list .nav-topic a.on {
     border-left-color:var(--accent);color:var(--link-ink);background:var(--active-bg)
   }
   /* Unnumbered entries keep their first line out in the margin. List
@@ -2744,7 +2871,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .nav.library .nav-topic summary {font-size:clamp(.95rem,1.16vw,1.04rem);padding-block:.64rem;min-height:2.68rem}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library .nav-topic a,.secbar .sb-list .nav-topic a {font-size:1rem;min-height:2.82rem;padding-block:.68rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {font-size:1rem;min-height:2.82rem;padding-block:.68rem}
   .side .shortcuts {padding-bottom:.7rem}
   .shell .side {gap:.65rem}
   .shell .side .nav.library {padding-top:0}
@@ -2859,6 +2986,11 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 }
 @media print {
   .question-box {display:none!important}
+}
+@media screen {
+  .tb-res {isolation:isolate;scrollbar-gutter:stable;overflow-anchor:none}
+  .tb-res > a {position:relative;background-color:var(--panel-bg)}
+  .tb-res > a:focus-visible {z-index:3}
 }
 
 /* The two navigation columns share a disclosure shape and opening rhythm. */
@@ -3034,7 +3166,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     from {opacity:0;transform:translateY(-.46rem)}
     to {opacity:1;transform:translateY(0)}
   }
-  .guide-index[open] .guide-column,.nav-topic[open] :is(div>a,details>a) {
+  .guide-index[open] .guide-column,.side .nav-topic[open] :is(div>a,details>a) {
     animation:reveal-link .23s cubic-bezier(.2,.65,.28,1) both;
     animation-delay:calc(var(--order,0) * 32ms)
   }
@@ -3167,7 +3299,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     margin-inline-start:-.35rem
   }
   .side .library .skill-branch>button::before {height:.75rem;width:.75rem}
-  .side .nav.library .nav-topic .skill-branch>a {
+  .side .nav.library :is(.nav-topic,.medication-tree) .skill-branch>a {
     grid-area:1/1;display:block;min-width:0;margin-left:0;padding-left:calc(1.53rem + var(--hanging));
     border:0
   }
@@ -3185,17 +3317,17 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     text-indent:calc(-1 * var(--hanging));border-left:1px solid var(--rule-2);
     padding-left:calc(var(--subentry) + var(--hanging))
   }
-  .side .nav.library .nav-topic .guide-jumps a,.side .nav.library>.guide-jumps a {
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a,.side .nav.library>.guide-jumps a {
     display:block;min-height:2.18rem;line-height:1.36;font-size:.92rem;
     padding-block:.5rem;padding-inline-end:.38rem;color:var(--text);border-left-color:transparent
   }
-  .side .nav.library .nav-topic .guide-jumps a:is(:hover,:focus-visible,.on),
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a:is(:hover,:focus-visible,.on),
   .side .nav.library>.guide-jumps a:is(:hover,:focus-visible,.on) {
     color:var(--link-ink);background:var(--active-bg)
   }
   .side .library .guide-jumps .jump-label {color:var(--link-ink)}
   .side .nav.library .guide-branch:has(.guide-jumps .on) .guide-row a.on,
-  .side .nav.library .nav-topic .skill-branch:has(.skill-links .on)>a.on {background:transparent}
+  .side .nav.library :is(.nav-topic,.medication-tree) .skill-branch:has(.skill-links .on)>a.on {background:transparent}
   .side .nav.library .skill-links a.on {box-shadow:inset 2px 0 var(--accent)}
 }
 @media screen and (min-width:1010px) {
@@ -3203,7 +3335,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .guide-index .guide-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library .nav-topic .guide-jumps a,.side .nav.library>.guide-jumps a {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a,.side .nav.library>.guide-jumps a {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
   .side .library .guide-row {grid-template-columns:2.75rem minmax(0,1fr)}
   .side .library .skill-branch>button {min-height:2.65rem;width:2.35rem;margin-inline-start:-.53rem}
   .side .library .guide-branch {margin-inline-start:.2rem}
@@ -3229,7 +3361,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .nav.library .guide-jumps {--hanging:.5rem;--subentry:1rem}
   .side .library .guide-jumps .jump-children {padding-inline-start:.72rem}
   .side .library .guide-jumps .skill-links {margin-inline-start:.06rem}
-  .side .nav.library .nav-topic .guide-jumps a {padding-inline-end:.12rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a {padding-inline-end:.12rem}
 }
 @media screen and (min-width:820px) and (min-height:581px) and (max-height:870px) {
   .side .side-head {padding-block:.75rem}
@@ -4240,9 +4372,6 @@ body .main .item-actions>.game-action {
 
 /* Keep the footer controls in one row on both the site and the extracted copy. */
 @media screen {
-  html:not(.local-copy):not(.zone-view) .side .sidebar-tools {
-    grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:0;
-  }
   .side .sidebar-tools #wiki-language {padding-inline:.28rem .1rem;gap:.35rem;container:language / inline-size}
   .side .sidebar-tools [data-language-current] {font-family:var(--label-face);font-size:1rem}
   /* Each flag inherits its language from the option or the current document.
@@ -4274,14 +4403,6 @@ body .main .item-actions>.game-action {
   }
   .shell a.offline-download:is(:hover,:focus-visible) {background:var(--raised-bg);color:var(--link-ink)}
   .shell a.offline-download:is(:hover,:focus-visible) svg {color:inherit}
-  .main.page-index .start-page a.offline-download[href] {
-    margin-top:.85rem;padding:.55rem .9rem;color:var(--link-ink);border:1px solid var(--rule-2);
-    background:var(--panel-bg);text-decoration:none;line-height:1.25
-  }
-  .main.page-index .start-page a.offline-download[href]:is(:hover,:focus-visible) {
-    background:var(--active-bg);border-color:var(--link-ink)
-  }
-  .start-page a.offline-download small {font:600 .84rem var(--label-face);letter-spacing:.05em;color:var(--muted)}
   .local-copy a.offline-download,.zone-view a.offline-download {display:none}
 }
 @media print {a.offline-download {display:none}}
@@ -4292,7 +4413,7 @@ body .main .item-actions>.game-action {
   .side .sidebar-tools #paletteBtn[aria-expanded=true] {background:var(--active-bg)}
   .sidebar-tools #paletteBtn[aria-expanded=true] svg {color:var(--link-ink)}
   .sidebar-tools [data-language-short] {display:none}
-  @container language (max-width:6rem) {
+  @container language (max-width:6.6rem) {
     .sidebar-tools [data-language-current] {
       position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
     }
@@ -4443,6 +4564,99 @@ body .main .item-actions>.game-action {
 @media screen and (prefers-reduced-motion:no-preference) {
   .library a::after,.guide-rail a::after,.guide-index .guide-column a::after,
   .main :is(li,dd)>ul.fact-list>li::after,.main .item-places>li::after {transition:color .16s}
+}
+
+/* Both trees use article headings. Parts sit under the owning topic and
+   never change pagination, the lesson counter or completion markers. */
+@media screen {
+  .library .medication-tree[hidden],.guide-rail .rail-parts[hidden] {display:none}
+  .side .library .medication-tree .guide-row a {font-weight:650}
+  .side .nav.library:has(>.medication-tree:not([hidden])) {display:flex;flex-direction:column}
+  .side .nav.library:has(>.medication-tree:not([hidden]))>* {flex:none}
+  .side .library .medication-tree {order:-1;margin-bottom:.28rem}
+  .side .library .medication-tree+.nav-topic {border-top:1px solid var(--rule)}
+  .shell .secbar .sb-list .med-views {
+    display:flex;flex-direction:column;gap:.12rem;flex:none;margin:0 .35rem .84rem
+  }
+  .shell .secbar .med-views a {
+    display:flex;align-items:center;gap:.62rem;padding:.58rem .72rem;min-height:42px;
+    color:var(--text);font:600 1.04rem/1.3 var(--label-face)
+  }
+  .shell .secbar .med-views a::before {
+    content:"";background:currentColor;flex:none;width:.4rem;height:.64rem;
+    clip-path:polygon(0 0,100% 50%,0 100%)
+  }
+  .shell .secbar .med-views a[aria-current=page] {background:var(--active-bg);color:var(--link-ink)}
+  .shell .secbar .med-views a[aria-current=page]::before {transform:rotate(90deg)}
+  .shell .guide-rail .parts-toggle {
+    position:absolute;z-index:1;display:grid;place-items:center;width:1.82rem;height:2.4rem;
+    margin:0;padding:0;border:0;color:var(--muted);background:none;cursor:pointer
+  }
+  .shell .guide-rail .nav-topic .parts-toggle {margin-left:1.06rem}
+  .shell .guide-rail .parts-toggle::before {
+    content:"";width:.4rem;height:.65rem;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)
+  }
+  .shell .guide-rail .parts-toggle[aria-expanded=true]::before {transform:rotate(90deg)}
+  .shell .guide-rail .parts-toggle:is(:hover,:focus-visible,[aria-expanded=true]) {color:var(--link-ink)}
+  .shell .guide-rail .parts-toggle:is(:hover,:focus-visible) {background:var(--active-bg)}
+  .shell .guide-rail .sb-list .parts-toggle + a[data-a] {padding-right:1.3rem;min-height:2.4rem}
+  .shell .guide-rail .sb-list .parts-toggle + a[data-a].viewed::before {left:auto;right:.42rem}
+  .shell .guide-rail .sb-list .parts-toggle + a[data-a]::after {--branch-width:.4rem}
+  .shell .guide-rail .sb-list .rail-parts {margin:0 0 .28rem calc(var(--entry) - .6rem)}
+  .shell .guide-rail .sb-list .rail-parts a {
+    display:block;position:relative;font:470 .92rem/1.38 Roboto,sans-serif;
+    margin:0;color:var(--text);padding:.49rem .4rem .49rem 1.45rem;text-indent:-.55rem
+  }
+  .shell .guide-rail .rail-parts a::after {
+    content:"";position:absolute;inset:0 auto 0 0;width:.6rem;
+    border-left:1px solid var(--tree-ink);pointer-events:none;
+    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 calc(.49rem + .5lh) / 100% 1px no-repeat
+  }
+  .shell .guide-rail .rail-parts a:last-child::after {height:calc(.49rem + .5lh + 1px)}
+  .shell .guide-rail .sb-list .rail-parts a.part-detail,.side .nav.library .skill-links a.part-detail {
+    padding-inline-start:2rem;color:var(--muted);font:500 .95rem/1.31 var(--label-face)
+  }
+  .shell .guide-rail .sb-list .rail-parts a:is(:hover,:focus-visible,.part-current) {
+    background:var(--active-bg);color:var(--heading)
+  }
+  .shell .guide-rail .sb-list .rail-parts a.part-current {color:var(--link-ink);font-weight:650}
+}
+@media screen and (max-width:1199px) {
+  .shell .guide-rail .parts-toggle {height:2.82rem}
+  .shell .guide-rail .sb-list .rail-parts a {min-height:44px;padding-block:.73rem}
+  .shell .guide-rail .rail-parts a::after {background-position:0 calc(.73rem + .5lh)}
+  .shell .guide-rail .rail-parts a:last-child::after {height:calc(.73rem + .5lh + 1px)}
+  .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}
+  .shell .secbar .med-views a {flex:1;min-height:44px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .guide-rail .parts-toggle::before {transition:transform .18s ease-out}
+  .guide-rail .rail-parts:not([hidden]) {animation:open-outline .16s ease-out}
+  @keyframes open-outline {from {opacity:.25;transform:translateY(-.32rem)}}
+}
+@media screen and (min-width:1200px) {
+  .shell>.secbar.guide-rail .sb-list {position:relative}
+}
+
+/* Let the whole navigation scroll when a landscape phone cannot fit both
+   the controls and a useful number of rows. */
+@media screen and (min-width:820px) and (max-height:479px) {
+  html:not(.zone-view) body .shell>.side {
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable
+  }
+  .shell>.side>:is(.topic-bar,.zone-tools,.sidebar-tools,#statsToggle) {flex:none}
+  html:not(.zone-view) .shell>.side .nav.library {flex:none;container-type:normal;overflow:visible}
+  .shell>.side .nav.library>.nav-topic>summary {min-height:2.45rem}
+}
+@media screen and (max-height:479px) {
+  .shell>.secbar.med-rail .sb-list:not([hidden]) {overflow-y:auto}
+  .shell>.secbar.med-rail .med-index {flex:none;overflow:visible}
+}
+@media screen and (max-width:410px) {
+  .shell>.secbar.med-rail .sb-lab {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media screen and (max-width:550px) {
+  .shell>.secbar .med-views a {font-size:.97rem;line-height:1.22;gap:.38rem;padding:.55rem .4rem;min-width:0}
 }
 
 /* Optional game math sits with the action it explains. */
@@ -6361,23 +6575,89 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
 }
 
 @media screen {
-  .home-guides {max-width:65rem;margin:0 auto 3rem}
+  body .shell > .main.page-index:has(.start-page.ready) {
+    --page-end:0px;min-height:100svh;display:flex;flex-direction:column
+  }
+  body .shell > .main.page-index[hidden],.main.page-index > footer {display:none}
+  .page-index .start-page.ready {min-height:clamp(16rem,39svh,26rem);padding:3.8rem 0 1.25rem;justify-content:flex-end}
+  .page-index .start-page .home-drift {bottom:-2rem}
+  .page-index:has(.home-personal[hidden]) .start-page.ready {min-height:clamp(16rem,49svh,34rem)}
+  .main.page-index .home-guides {
+    flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:65rem;margin:0 auto
+  }
+  .main.page-index .home-guides [hidden] {display:none}
+  .main.page-index .home-guides :is(.guide-tabs,.home-personal,.home-utilities) {
+    width:min(100%,45rem);margin-inline:auto;scroll-margin-top:calc(var(--bar) + 1rem)
+  }
+  .page-index .guide-tabs:not([hidden]) {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem
+  }
+  .main.page-index .home-guides button {
+    display:inline-flex;align-items:center;justify-content:center;gap:.65rem;
+    padding:.6rem .55rem;min-height:46px;min-width:0;cursor:pointer;
+    border:none;background:transparent;color:var(--heading);text-align:start;
+    font:600 1.135rem/1.28 var(--label-face);overflow-wrap:break-word
+  }
+  .main.page-index .guide-tabs button {padding-inline:.35rem}
+  .home-guides :is(.guide-tabs,.home-utilities) button::before {
+    content:"";width:.45rem;height:.75rem;flex:none;background:var(--accent);
+    clip-path:polygon(0 0,100% 50%,0 100%)
+  }
+  .home-guides :is(.guide-tabs,.home-utilities) button[aria-expanded=true]::before {transform:rotate(90deg)}
+  .main.page-index .home-guides button:is(:hover,:focus-visible,[aria-expanded=true]) {
+    background:var(--active-bg);color:var(--link-ink)
+  }
+  .page-index .home-personal:not([hidden]) {margin-block:clamp(1.5rem,4vh,2.7rem) 1rem}
+  .home-guides.browsing .home-personal {display:none}
+  .main.page-index .home-personal h2 {
+    color:var(--link-ink);font:800 clamp(1.15rem,1.55vw,1.4rem)/1.25 var(--title-face);
+    letter-spacing:.01em;text-transform:uppercase;margin:0 0 .65rem
+  }
+  .main.page-index .home-personal a[href] {text-decoration:none}
+  .main.page-index .home-personal a[data-continue-reading] {
+    display:flex;align-items:center;gap:1.1rem;padding:1.12rem 1.35rem;
+    color:var(--heading);background:var(--panel-bg);border-inline-start:1px solid var(--accent)
+  }
+  .home-continue svg {flex:none;color:var(--link-ink)}
+  .home-continue .return-next {margin-inline-start:auto}
+  .main.page-index .home-continue a[href] strong {display:block;color:inherit;font:700 1.22rem/1.3 Roboto,sans-serif}
+  .home-continue small:not(:empty) {display:block;margin-top:.22rem;color:var(--text);font:450 1rem/1.4 Roboto,sans-serif}
+  .home-continue:not([hidden]) + .home-saved {margin-top:1.85rem}
+  .main.page-index .home-saved h2 {margin-bottom:.32rem}
+  .main.page-index .home-saved nav a {
+    display:flex;gap:.88rem;align-items:center;color:var(--text);padding:.58rem .8rem;
+    min-height:44px;font:520 1.05rem/1.38 Roboto,sans-serif
+  }
+  .home-saved a::before {
+    content:"";width:.72rem;height:.93rem;flex:none;background:var(--accent);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)
+  }
+  .main.page-index .home-personal a[href]:is(:hover,:focus-visible) {background:var(--active-bg);color:var(--link-ink)}
+  .main.page-index .home-personal button {font-size:1rem;color:var(--link-ink)}
+  .main.page-index .home-utilities {
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:0 clamp(1rem,3vw,2.3rem);margin-block:auto 0;padding:2.25rem 0 max(1rem,env(safe-area-inset-bottom))
+  }
+  .main.page-index .home-utilities :is(button,a.offline-download) {
+    font:500 1rem/1.3 var(--label-face);color:var(--muted);padding:.6rem;gap:.56rem;
+    background:transparent;border:none;min-height:44px;text-decoration:none
+  }
+  .main.page-index .home-utilities button::before {width:.34rem;height:.6rem;background:currentColor}
+  .main.page-index .home-utilities a.offline-download small {font-size:.76rem;letter-spacing:.05em}
+  .main.page-index .home-utilities a.offline-download:is(:hover,:focus-visible) {color:var(--link-ink);background:var(--panel-bg)}
+  /* Keep closed preview galleries out of the first layout. Without
+     scripting, the original photos and links remain available. */
+  html[data-preparing] .main.page-index .home-guides .home-group:not([aria-labelledby]) {display:none}
+  .main.page-index .home-guides .home-group[aria-labelledby] {margin-block:1.25rem 1.5rem}
+  .main.page-index .home-guides .home-group[aria-labelledby] :is(h2,.sec-head) {display:none}
+  .main.page-index .home-guides #practice {width:min(100%,45rem);margin-inline:auto}
   html:lang(ar) .home-guides {direction:rtl;text-align:start}
-  html:lang(ar) .main.page-index .guide-tabs button {font-family:inherit}
+  html:lang(ar) .main.page-index .home-guides button {font-family:inherit}
+  html:lang(ar) .home-guides .return-next,html:lang(ar) .home-guides button[aria-expanded=false]::before {transform:scaleX(-1)}
   html:lang(ar) .main.page-index .home-guides .task-link::after {right:auto;left:.35rem;direction:ltr}
   html:lang(ar) .main.page-index .home-group:not(#panel-start-here) .task-link[href] {padding-inline:.8rem 1.7rem}
   html:lang(ar) .main.page-index .question-prompt {direction:rtl;text-align:start}
   html:lang(ar) .main.page-index input.tb-q {text-align:right;direction:rtl}
-  .guide-tabs:not([hidden]) {display:flex;gap:.35rem;margin:0 0 1.05rem;scroll-margin-top:5rem}
-  .main.page-index .guide-tabs button {
-    min-height:2.9rem;min-width:min-content;padding:.52rem 1.25rem;cursor:pointer;
-    border:0;background:transparent;color:var(--muted);font:700 1.14rem/1.2 var(--label-face);
-    transition:background-color .2s,color .2s;overflow-wrap:normal;word-break:normal
-  }
-  .main.page-index .guide-tabs button:is(:hover,:focus-visible) {color:var(--heading);background:var(--panel-bg)}
-  .main.page-index .guide-tabs [aria-selected="true"] {background:var(--active-bg);color:var(--link-ink)}
-  .home-group[hidden] {display:none}
-  .home-group[role="tabpanel"]>h2 {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;padding:0}
   .home-guides .start-links {border:0;counter-reset:lesson}
   .main.page-index .home-guides a.task-link[href] {border:0;counter-increment:lesson}
   .main.page-index .home-guides .start-photo {aspect-ratio:16/9}
@@ -6401,14 +6681,29 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
   .main.page-index .home-guides .task-link.previewing:not(:hover,:focus-visible) strong {color:var(--heading)}
 }
 @media screen and (max-width:819px) {
-  .guide-tabs:not([hidden]) {gap:.15rem;margin-bottom:.6rem}
-  .main.page-index .guide-tabs button {flex:1 1 auto;padding:.42rem .28rem;font-size:clamp(.91rem,4.1vw,1.15rem)}
+  body .shell > .main.page-index:has(.start-page.ready) {min-height:calc(100svh - 58px)}
+  .page-index .start-page.ready {min-height:clamp(12.5rem,29svh,17rem);padding:2.75rem 0 1rem}
+  .page-index:has(.home-personal[hidden]) .start-page.ready {min-height:clamp(13rem,39svh,22rem)}
+  .main.page-index .home-personal a[data-continue-reading] {padding:.85rem .9rem;gap:.85rem}
+  .main.page-index .home-continue a[href] strong {font-size:1.09rem}
+  .home-continue small:not(:empty) {font-size:.95rem}
+  .main.page-index .home-utilities {column-gap:.65rem;padding-top:1.35rem}
 }
-@media (prefers-reduced-motion:reduce) {
-  .main.page-index .guide-tabs button {transition:none}
+@media screen and (max-width:560px) {
+  .page-index .guide-tabs:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem .5rem}
+  .main.page-index .guide-tabs button {justify-content:flex-start;padding-inline:clamp(.25rem,calc(8vw - 1.3rem),.8rem);font-size:clamp(1rem,5vw,1.095rem)}
+  .main.page-index .home-utilities :is(button,a.offline-download) {font-size:.95rem;padding-inline:.32rem}
+  .page-index .home-personal:not([hidden]) {margin-top:1.3rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .main.page-index .home-guides :is(button,.home-personal a,.offline-download) {transition:color .16s,background-color .16s}
+  .home-guides button::before,.home-continue svg {transition:transform .2s ease-out}
+  .home-continue a:is(:hover,:focus-visible) .return-next {translate:.18rem 0}
+  .home-group[aria-labelledby]:not([hidden]) {animation:home-list-in .22s cubic-bezier(.2,.85,.3,1)}
+  @keyframes home-list-in {from {opacity:.25;transform:translateY(-.45rem)}}
 }
 @media print {
-  .guide-tabs {display:none!important}
+  .guide-tabs,.home-utilities,.home-personal {display:none!important}
   .home-group[hidden] {display:block!important}
 }
 

@@ -1,4 +1,5 @@
 {
+  "83 kg casualty": "поранений вагою 83 кг",
   "(5 m by default) and in the same cabin during transport.": "(5 m за замовчуванням) і в тому ж салоні під час перевезення.",
   "(default 0.50).": "(default 0.50).",
   ", 80 mmHg meets the MAP target.": ", 80 mmHg відповідає цілі MAP.",
@@ -4303,5 +4304,14 @@
   "· Hold": "· Тривалість піка",
   "−22 mmHg": "−22 mmHg",
   "−4.4 mmHg": "−4.4 mmHg",
-  "−8.8 mmHg": "−8.8 mmHg"
+  "−8.8 mmHg": "−8.8 mmHg",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Як відкрити Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "У медичному меню ([1]) вибери частину тіла й відкрий вкладку [2].",
+  "Select [1] to draw a new dose.": "Вибери [1], щоб набрати нову дозу.",
+  "For a prepared syringe, select [1].": "Якщо шприц уже підготовлений, вибери [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Вибери [1], щоб набрати нову дозу, або [2], щоб використати підготовлений шприц.",
+  "Choose the syringe and IV or IO site on the body map.": "Вибери шприц і місце доступу IV або IO на схемі тіла.",
+  "The vial icon marks the Medication tab.": "Вкладку Medication позначено значком флакона.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Збільшити знімок екрана. Вкладку Medication позначено значком флакона."
 }

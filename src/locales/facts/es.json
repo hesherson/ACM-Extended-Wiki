@@ -3984,5 +3984,14 @@
   "to use the Ketofol suggestion.": "utilizar la sugerencia de Ketofol.",
   "up": "hacia arriba",
   "uses a fixed size.": "utiliza un tamaño fijo.",
-  "with the final concentration.": "con la concentración final."
+  "with the final concentration.": "con la concentración final.",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "¿Cómo abro la Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "En el menú médico ([1]), selecciona una parte del cuerpo y abre la pestaña [2].",
+  "Select [1] to draw a new dose.": "Selecciona [1] para cargar una nueva dosis.",
+  "For a prepared syringe, select [1].": "Si ya tienes la jeringa preparada, selecciona [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Selecciona [1] para cargar una nueva dosis o [2] para usar una jeringa preparada.",
+  "Choose the syringe and IV or IO site on the body map.": "Elige la jeringa y el acceso IV o IO en el mapa corporal.",
+  "The vial icon marks the Medication tab.": "El icono del vial identifica la pestaña Medication.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Ampliar imagen. El icono del vial identifica la pestaña Medication."
 }

@@ -14,6 +14,12 @@ try {
     await page.goto(new URL(file,base).href);
     await page.waitForFunction(()=>!document.documentElement.hasAttribute('data-preparing'));
     await page.evaluate(()=>document.fonts.ready);
+    // Fragment changes do not load a new document. Wait for the card swap
+    // and the viewport change to have run before measuring either bar.
+    if (file === 'medications.html#d-fentanyl') {
+      await page.waitForFunction(()=>document.querySelector('main:not(.comparing) #d-fentanyl:not([hidden])'));
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    }
   };
   const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),
     page.url()+' horizontal overflow at '+page.viewportSize().width);
@@ -152,6 +158,28 @@ try {
     await page.setViewportSize({width,height:844});
     await fits();
   }
+  // Short landscape screens need room for more than one topic at a time.
+  await page.setViewportSize({width:820,height:380});
+  await visit('airway.html?wiki-language=de');
+  assert(await page.locator('.side').evaluate(side=>{
+    const tree=side.querySelector('.library');
+    return tree.clientHeight>160 && side.scrollHeight>side.clientHeight &&
+      getComputedStyle(side).overflowY==='auto';
+  }));
+  await page.setViewportSize({width:820,height:690});
+  await page.evaluate(()=>document.documentElement.style.fontSize='150%');
+  await fits();
+  await page.setViewportSize({width:1200,height:730});
+  assert(await page.locator('main h1').evaluate(h=>h.scrollWidth<=h.clientWidth+1));
+  await page.setViewportSize({width:568,height:320});
+  await visit('medications.html?wiki-language=de');
+  assert(await page.locator('.med-index').evaluate(index=>{
+    const contents=index.closest('#sbList');
+    return contents.scrollHeight>contents.clientHeight && index.scrollHeight<=index.clientHeight+1;
+  }), 'Use one scroll area for medications in landscape');
+  await page.setViewportSize({width:320,height:632});
+  assert(await page.locator('.sb-cur').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await fits();
   assert.deepEqual(errors,[]);
   console.log('Home motion, word wrapping, vertical lists, five pupil reports and troubleshooting passed.');
 } finally {

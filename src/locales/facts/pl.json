@@ -4140,5 +4140,14 @@
   "· Hold": "· Czas pełnego działania",
   "−22 mmHg": "−22 mmHg",
   "−4.4 mmHg": "−4.4 mmHg",
-  "−8.8 mmHg": "−8.8 mmHg"
+  "−8.8 mmHg": "−8.8 mmHg",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Jak otworzyć Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "W menu medycznym ([1]) wybierz część ciała i otwórz kartę [2].",
+  "Select [1] to draw a new dose.": "Wybierz [1], aby nabrać nową dawkę.",
+  "For a prepared syringe, select [1].": "Jeśli strzykawka jest już przygotowana, wybierz [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Wybierz [1], aby nabrać nową dawkę, lub [2], aby użyć przygotowanej strzykawki.",
+  "Choose the syringe and IV or IO site on the body map.": "Wybierz strzykawkę i miejsce dostępu IV lub IO na mapie ciała.",
+  "The vial icon marks the Medication tab.": "Kartę Medication rozpoznasz po ikonie fiolki.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Powiększ zrzut ekranu. Kartę Medication rozpoznasz po ikonie fiolki."
 }

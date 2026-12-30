@@ -55,6 +55,7 @@ function readerTools({side,library,pages,fileOf}) {
       rows.append(row);
     }
     savedButtons().forEach(paint);
+    window.dispatchEvent(new Event('wiki-saved-change'));
   }
   function toggle(href,label) {
     const i = serial(href);
@@ -79,6 +80,7 @@ function readerTools({side,library,pages,fileOf}) {
     const from = current.indexOf(row), to = current.indexOf(other);
     saved.splice(to,0,...saved.splice(from,1));
     rows.insertBefore(row,from < to ? other.nextSibling : other);
+    window.dispatchEvent(new Event('wiki-saved-change'));
     write('localStorage',key,saved);
   }
   rows.addEventListener('keydown',event=>{
@@ -216,6 +218,7 @@ function readerTools({side,library,pages,fileOf}) {
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
   return {mount, remember, restore, recalled, syncReturn,
+    savedTopics: () => saved.slice(),
     setPrevious(entry) { previous = entry; },
     takePrevious() { const entry = previous; previous = null; return entry; }
   };

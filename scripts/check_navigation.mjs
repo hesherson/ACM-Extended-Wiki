@@ -35,25 +35,26 @@ try {
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(base+'index.html');
     await page.waitForSelector('html:not([data-preparing])');
-    const button = page.locator('.start-page .offline-download');
+    const button = page.locator('.home-utilities .offline-download');
+    assert.equal(await page.locator('.offline-download').count(),1,'Download has a single home in the footer');
     assert(await button.isVisible());
-    for (const link of [button,page.locator('.sidebar-tools .offline-download')]) {
-      assert.equal(await link.getAttribute('href'),download);
-      assert.equal(await link.getAttribute('download'),'ACM-Extended-Wiki.zip');
-    }
+    assert(await button.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1));
+    assert.equal(await button.getAttribute('href'),download);
+    assert.equal(await button.getAttribute('download'),'ACM-Extended-Wiki.zip');
     if (width>=820) {
       const lines = await page.locator('[data-language-current]').evaluate(el => {
         const range = document.createRange();
         range.selectNodeContents(el);
         return range.getClientRects().length;
       });
-      assert.equal(lines,1,'Language should fit next to the download');
+      assert.equal(lines,1,'Language should fit on one line beside the palette');
     }
     if (process.env.WIKI_SCREENSHOT_DIR) await page.waitForTimeout(160);
     if (process.env.WIKI_SCREENSHOT_DIR) await page.screenshot({path:resolve(process.env.WIKI_SCREENSHOT_DIR,'download'+width+'.png')});
     await page.waitForFunction(()=>window.WikiGuides?.['items.html']);
     await page.evaluate(()=>{window.originalSidebar = document.getElementById('sideNav');});
     assert(!hits.has('experimental/efast/simulator/index.html'));
+    assert(!hits.has('img/game/field-hospital-550-cord.png'),'Closed Home galleries must not download the full screenshots');
     if (width===1440) {
       const topic = page.locator('.library .nav-topic:has(#page-menu)');
       const summary = topic.locator('summary');
@@ -84,7 +85,14 @@ try {
       await summary.click();
       await peek.waitFor({state:'hidden'});
       assert(await topic.evaluate(el=>el.open));
+      // ::details-content can finish after its child links. Wait for
+      // the actual box to reach its intrinsic height before measuring.
       await topic.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).map(a=>a.finished)));
+      await page.waitForFunction(() => {
+        const group = document.getElementById('page-menu').closest('.nav-topic');
+        const box = group.querySelector(':scope > div');
+        return Math.abs(box.getBoundingClientRect().bottom-group.getBoundingClientRect().bottom)<.01;
+      });
       await preview(row,['Open ACME Functions','Examine and treat a casualty']);
       assert.equal(await row.locator('button').getAttribute('aria-expanded'),'false');
       await page.keyboard.press('Escape');
@@ -93,8 +101,8 @@ try {
     }
     for (const name of ['medications','items','glossary']) {
       if (width<820) await page.locator('#navBtn').click();
-      const nav = page.locator('.sidebar-tools .offline-download');
-      assert(await nav.isVisible());
+      assert.equal(await page.locator('.sidebar-tools .offline-download').count(),0);
+      assert(await page.locator('.sidebar-tools #wiki-language').isVisible());
       await page.locator('.shortcuts a[href="'+name+'.html"]').click();
       await page.waitForURL(base+name+'.html');
       await page.waitForSelector('html:not([data-preparing])');

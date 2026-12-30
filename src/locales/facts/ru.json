@@ -4081,5 +4081,14 @@
   "· Hold": "· Длительность пика",
   "−22 mmHg": "−22 mmHg",
   "−4.4 mmHg": "−4.4 mmHg",
-  "−8.8 mmHg": "−8.8 mmHg"
+  "−8.8 mmHg": "−8.8 mmHg",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Как открыть Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "В медицинском меню ([1]) выбери часть тела и открой вкладку [2].",
+  "Select [1] to draw a new dose.": "Выбери [1], чтобы набрать новую дозу.",
+  "For a prepared syringe, select [1].": "Если шприц уже подготовлен, выбери [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Выбери [1], чтобы набрать новую дозу, или [2], чтобы использовать готовый шприц.",
+  "Choose the syringe and IV or IO site on the body map.": "Выбери шприц и место доступа IV или IO на схеме тела.",
+  "The vial icon marks the Medication tab.": "Вкладка Medication отмечена значком флакона.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Увеличить снимок экрана. Вкладка Medication отмечена значком флакона."
 }

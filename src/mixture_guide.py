@@ -215,7 +215,7 @@ def render_mixture_guide():
     source_links = " · ".join(f'<a href="{BASE}{path}">{name}</a>' for name, path in links)
     return f'''<section class="sec mixture-guide" id="medication-mixtures" data-mixture-guide>
 <div class="sec-head"><h2>Medication mixtures and preparation</h2></div>
-<ol class="fact-list"><li>Hold <kbd>Ctrl + Left Windows</kbd> and select <b>ACME Functions &gt; Medications</b> &gt; <span class="game-action" data-no-glossary>Open Narc Box</span>.</li> <li>Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</li></ol>
+<ol class="fact-list"><li>In the medical menu (<kbd>H</kbd>), select a body part and open the <span class="game-action" data-no-glossary>Medication</span> tab.</li> <li>Select <span class="game-action" data-no-glossary>Narc Box: Draw + Administer</span> to draw a new dose.</li> <li>Select a recipe below to follow the draws, check the label and calculate how much each millilitre delivers.</li></ol>
 <!-- photos: narc-box vial -->
 <div class="infusion-mode-note"><ul class="fact-list"><li>For a mixture, the gray suggestion is the longest time among its ingredients.</li> <li>Type <b>30 seconds</b> to use the Ketofol suggestion.</li> <li>A blank timer gives 3 seconds with <a href="settings.html#hardcore-medications">Hardcore Medications</a> on or off.</li></ul>
 See <a href="#slow-medication-pushes">push timing and stopping a partial syringe</a>.</div>

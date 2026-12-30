@@ -4896,5 +4896,14 @@
   "≈ 47.62 mcg/mL": "≈ 47.62 mcg/mL",
   "≈ 9.10 mcg/mL": "≈ 9.10 mcg/mL",
   "≈ 9.91 mcg/mL": "≈ 9.91 mcg/mL",
-  "≈ 98.04 mcg/mL": "≈ 98.04 mcg/mL"
+  "≈ 98.04 mcg/mL": "≈ 98.04 mcg/mL",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Narc Box を開くには？",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "医療メニュー（[1]）で身体の部位を選び、[2] タブを開きます。",
+  "Select [1] to draw a new dose.": "新たに薬液を吸い上げるには [1] を選びます。",
+  "For a prepared syringe, select [1].": "準備済みの注射器を使うには [1] を選びます。",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "新たに薬液を吸い上げるには [1]、準備済みの注射器を使うには [2] を選びます。",
+  "Choose the syringe and IV or IO site on the body map.": "身体図で注射器と静脈路または骨髄路の部位を選びます。",
+  "The vial icon marks the Medication tab.": "薬瓶のアイコンが Medication タブです。",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "画像を拡大。 薬瓶のアイコンが Medication タブです。"
 }

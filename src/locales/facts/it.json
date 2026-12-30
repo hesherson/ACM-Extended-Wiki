@@ -4036,5 +4036,14 @@
   "uses a fixed size.": "utilizza una dimensione fissa.",
   "with the final concentration.": "con la concentrazione finale.",
   "without raising it.": "senza sollevarlo.",
-  "zero": "zero"
+  "zero": "zero",
+  "Narc Box": "Narc Box",
+  "How do I open the Narc Box?": "Come apro la Narc Box?",
+  "In the medical menu ([1]), select a body part and open the [2] tab.": "Nel menu medico ([1]), seleziona una parte del corpo e apri la scheda [2].",
+  "Select [1] to draw a new dose.": "Seleziona [1] per aspirare una nuova dose.",
+  "For a prepared syringe, select [1].": "Se hai già preparato la siringa, seleziona [1].",
+  "Select [1] for a new dose or [2] for a prepared syringe.": "Seleziona [1] per aspirare una nuova dose oppure [2] per usare una siringa già pronta.",
+  "Choose the syringe and IV or IO site on the body map.": "Scegli la siringa e l’accesso IV o IO sulla mappa del corpo.",
+  "The vial icon marks the Medication tab.": "L’icona del flacone indica la scheda Medication.",
+  "Enlarge screenshot. The vial icon marks the Medication tab.": "Ingrandisci immagine. L’icona del flacone indica la scheda Medication."
 }

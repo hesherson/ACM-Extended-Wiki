@@ -86,3 +86,8 @@
 @media print {
   .question-box {display:none!important}
 }
+@media screen {
+  .tb-res {isolation:isolate;scrollbar-gutter:stable;overflow-anchor:none}
+  .tb-res > a {position:relative;background-color:var(--panel-bg)}
+  .tb-res > a:focus-visible {z-index:3}
+}
