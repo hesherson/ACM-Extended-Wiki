@@ -112,10 +112,7 @@ RECIPES = [
         "tag": ["EPI 1 mg", "FINAL 101 mL", "9.901 mcg/mL"],
         "steps": [
             step("Select the saline set", "Choose the prepared/spiked <b>100 mL normal saline</b> set, then select <span class=\"game-action\" data-no-glossary>Prep Infusion</span>.", 0, "Empty syringe for the selected saline set"),
-            step("Draw 1 mL epinephrine", [
-                "Choose the <b>1 mg/mL</b> stock and draw <b>1 mL</b>.",
-                "If using the 0.1 mg/mL cardiac vial instead, the same 1 mg requires 10 mL and creates a different final concentration.",
-            ], 1, "1 mL: epinephrine 1 mg"),
+            step("Draw 1 mL epinephrine", "Choose the <b>1 mg/mL</b> stock and draw <b>1 mL</b>.", 1, "1 mL: epinephrine 1 mg"),
             step("Inject Into Bag", [
                 "Press <span class=\"game-action\" data-no-glossary>Inject Into Bag</span>.",
                 "This stock creates <b>1 mg in 101 mL</b>.",

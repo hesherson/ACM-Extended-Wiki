@@ -3,6 +3,7 @@ import json
 from html import escape
 from pathlib import Path
 from guide_facts import fact_block, fact_list
+from med_infusions import BY_RISK
 from infusion_explorer import load_levels, level_label
 
 SOURCES = {
@@ -33,6 +34,15 @@ def render_infusion_guide():
     cards = []
     for row in sorted(data["rows"], key=lambda item: item["name"].casefold()):
         level = levels[row["id"]]
+        iv = BY_RISK[row["id"]]
+        settings = [('Bag total', f'{iv.amount}/{iv.volume}mL'), ('Drop set', f'{iv.drop_set}gtt/mL'),
+                    ('Clamp', f'{iv.clamp}gtt/min'), ('Dose rate', iv.rate)]
+        example = ''.join(f'<div><span>{label}</span><b translate="no">{value}</b></div>'
+                          for label, value in settings)
+        rate_link = (f'<a class="iv-open" href="medications.html#infusion-{iv.slug}">'
+                     '<span>Medications</span> &gt; <span>Infusion</span></a>')
+        conditions = ('<p>After induction, with this drug alone at 83kg and default ACME settings.</p>'
+                      if iv.estimate else '')
         target = escape(level_label(level))
         links = []
         for key in row["sources"]:
@@ -46,8 +56,11 @@ def render_infusion_guide():
                          f'<a href="{escape(row["modeHref"])}">Push timing &gt;</a></div>')
         # The explanatory fields contain intentional, locally authored inline markup.
         cards.append(f'''<details class="dd infusion-guide" id="infusion-risk-{escape(row['id'])}" data-infusion-name="{escape(row['name'])}">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">{escape(row['name'])}</span><span class="infusion-summary">{escape(row['summary'])}</span></span><span class="infusion-category">{escape(row['group'])}</span></summary>
-<div class="dd-body"><span class="infusion-target"><b>Game level:</b> {target}</span><button type="button" class="infusion-level-action" data-explore-infusion="{escape(row['id'])}" hidden>Plot this infusion &gt;</button><div class="infusion-bands">
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">{escape(row['name'])}</span><span class="infusion-summary">{iv.guide_summary()}</span></span><span class="infusion-category">{escape(row['group'])}</span></summary>
+<div class="dd-body">{conditions}<div class="iv-guide-example">
+<div class="iv-tools"><strong>ACME · <span>Game example</span></strong>{rate_link}</div>
+<div class="iv-grid">{example}</div></div>
+<div class="infusion-bands">
 <div class="infusion-band band-reference"><h3>Reference range</h3>{fact_block(row['reference'])}</div>
 <div class="infusion-band band-caution"><h3>Increasing exposure</h3>{fact_block(row['caution'])}</div>
 <div class="infusion-band band-danger"><h3>Danger and limits</h3>{fact_block(row['danger'])}</div>
@@ -55,5 +68,5 @@ def render_infusion_guide():
 <dt>Reassess</dt><dd>{fact_block(row['watch'])}</dd>
 <dt>Timing</dt><dd>{fact_block(row['peak'])}</dd>
 </dl>
-{mode_note}<p class="source-note">B456 · {' · '.join(links)}.</p></div></details>''')
+{mode_note}<span class="infusion-target"><b>Game level:</b> {target}</span><button type="button" class="infusion-level-action" data-explore-infusion="{escape(row['id'])}" hidden>Plot this infusion &gt;</button><p class="source-note">B456 · {' · '.join(links)}.</p></div></details>''')
     return '\n'.join(cards)

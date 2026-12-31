@@ -1,6 +1,5 @@
 // Each recipe keeps its original table cells for printing and offline use.
-// The disclosure reads its preview from those same cells, including the
-// distinct amounts and final volumes for the two epinephrine stocks.
+// The disclosure reads its preview from those same cells.
 (() => {
   const guide = document.querySelector('[data-infusion-guide]');
   const recipes = document.querySelector('[data-infusion-recipes]');
@@ -45,11 +44,11 @@
       value.translate = false;
       table.tHead.rows[0].cells[i].className = i === amount ? 'recipe-amount' : 'recipe-result';
     }
-    // Keep the original risk destination and add the corresponding medication.
+    // The recipe and its medication's infusion view share a fragment.
     const links = append(disclosure,'div');
     links.className = 'recipe-links';
     const medication = append(links,'a','Medications');
-    medication.href = 'medications.html#d-' + row.id.slice('infusion-'.length);
+    medication.href = 'medications.html#' + row.id;
     link.textContent = 'Infusion doses and limits';
     links.append(link);
   }
@@ -130,7 +129,6 @@
     reveal();
   }
   const [saline,premix] = recipes.querySelectorAll('.recipe-list');
-  const stockNote = recipes.querySelector('.reference-note');
   const premixHeading = premix.closest('.info-body')?.previousElementSibling;
   setup(recipes,'recipe',rows,visible => {
     const hasSaline = visible.some(row => saline.contains(row));
@@ -138,7 +136,6 @@
     const hide = (el,when) => el?.toggleAttribute('data-filtered',when);
     hide(saline.closest('.scroll'),!hasSaline);
     hide(recipes.querySelector('[data-recipe-intro]'),!hasSaline);
-    hide(stockNote,!visible.some(row => row.id.startsWith('infusion-epinephrine')));
     hide(premix.closest('.info-body'),!hasPremix);
     hide(premixHeading,!hasPremix);
     hide(recipes.querySelector('.reading-block'),!hasPremix);

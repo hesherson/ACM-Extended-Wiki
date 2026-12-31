@@ -359,7 +359,14 @@ try {
     await page.goto(medications + '#d-hypertonic-saline-3+d-mannitol');
     await checkCards(page, 'd-hypertonic-saline-3', 'd-mannitol');
     assert.match(await page.locator('#d-hypertonic-saline-3 .med-related').innerText(),/23.4% push[\s\S]+30mL[\s\S]+0.96mmHg/i);
-    assert.match(await page.locator('#d-mannitol .med-related').innerText(),/20% push[\s\S]+0.8mmHg[\s\S]+250mL/i);
+    const mannitol = page.locator('#d-mannitol');
+    assert.match(await mannitol.locator('.med-related').innerText(),/20% push[\s\S]+250mL/i);
+    assert.match(await mannitol.locator('.med-effect').innerText(),/0\.8mmHg/);
+    await mannitol.locator('.med-mode button:last-child').click();
+    assert.match(await mannitol.locator('.med-effect').innerText(),/up to 8mmHg/);
+    assert.equal(await mannitol.locator('.med-related').isVisible(),false);
+    assert.equal(await mannitol.locator('.iv-settings b').first().textContent(),'100g/500mL');
+    assert.equal(await mannitol.locator('.iv-rate').textContent(),'10mL/min');
     await page.goto(medications + '#d-paracetamol+d-norepinephrine');
     await checkCards(page, 'd-paracetamol', 'd-norepinephrine');
     for (const name of await page.locator('.drug:not([hidden]) .dn').all()) {

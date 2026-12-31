@@ -370,3 +370,119 @@
   .main .med-add,.main .drug-select,.main .compare-actions {display:none!important}
   .main.comparing .drug[hidden="until-found"] {display:none!important}
 }
+
+/* Medication mode stays within the dose row of each comparison column. */
+.med-mode,.med-infusion select,.iv-reset,.med-text .iv-note-content {display:none}
+.iv-feedback:has(>div:not([hidden])) {font:500 .98rem/1.4 var(--label-face);margin-top:.62rem;color:var(--text)}
+.iv-feedback strong {color:var(--warning)}
+.iv-feedback span {margin-inline-start:.4rem}
+@media screen and (max-width:650px) {
+  .main.directory-ready .drug .med-indication+.med-infusion[id] {scroll-margin-top:calc(var(--bar) + 29rem)}
+}
+.main.directory-ready .drug .med-infusion[id] {scroll-margin-top:calc(var(--bar) + 20rem)}
+.med-infusion {min-width:0;overflow-wrap:anywhere}
+.iv-title,.iv-tools,.iv-links,.iv-estimate>div {
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.35rem .8rem
+}
+.iv-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem 1rem;align-items:start}
+.iv-grid>* {display:grid;min-width:0;gap:.28rem}
+.iv-grid,.iv-estimate {font-variant-numeric:tabular-nums}
+.iv-estimate>div {justify-content:start}
+.iv-estimate>div>span:first-child {margin-inline-end:.6rem}
+.iv-title,.iv-links {font:500 .97rem/1.36 var(--label-face);color:var(--muted)}
+.iv-purpose {font:800 1.34rem/1.22 var(--title-face);color:var(--link-ink)}
+.iv-grid span,.iv-tools,.iv-estimate>div>span:first-child {
+  font:600 .9rem/1.28 var(--label-face);letter-spacing:.035em;text-transform:uppercase;color:var(--muted)
+}
+.iv-grid [translate=no],.iv-estimate [translate=no] {direction:ltr;unicode-bidi:isolate}
+.iv-estimate strong,.iv-results strong {font:750 1.28rem/1.2 var(--label-face);color:var(--heading)}
+.iv-grid b {font:600 1.08rem/1.3 var(--label-face);color:var(--text)}
+.iv-tools {align-items:center;min-height:1.8rem;margin-bottom:.48rem}
+.iv-tools strong {color:var(--link-ink)}
+.iv-links {margin-top:.7rem;align-items:baseline}
+.iv-links a {font-weight:700}
+.iv-estimate {padding-inline-start:.9rem;border-inline-start:2px solid var(--accent);margin-block:.9rem}
+.iv-estimate>div>span:last-child {font:500 1rem/1.3 var(--label-face);color:var(--muted)}
+.main .drug .iv-estimate p {margin:.25rem 0 0;font-size:.97rem;line-height:1.4}
+.iv-example {margin-top:.8rem;break-inside:avoid}
+.iv-results {margin-top:.85rem}
+@media screen {
+  .directory-ready .med-mode {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;isolation:isolate;
+    border:1px solid var(--accent);background:var(--page-bg);margin-bottom:1.1rem
+  }
+  .med-mode::before {
+    content:"";position:absolute;inset:0 auto 0 0;width:50%;z-index:-1;
+    background:var(--accent);transform:translateX(0);transition:transform .22s cubic-bezier(.2,.8,.2,1)
+  }
+  .is-infusing .med-mode::before,html:lang(ar) .drug:not(.is-infusing) .med-mode::before {transform:translateX(100%)}
+  .main .med-mode button {
+    display:flex;gap:.5rem;align-items:center;justify-content:center;min-height:2.88rem;
+    padding:.48rem .38rem;border:0;background:transparent;cursor:pointer;
+    font:700 1.1rem/1.17 var(--label-face);color:var(--link-ink);transition:color .18s
+  }
+  .med-mode button span {min-width:0;overflow-wrap:anywhere}
+  .med-mode svg {width:1.29em;height:1.29em;flex:none}
+  .main .med-mode button:hover {background:rgba(var(--fill-rgb),.08)}
+  .main .med-mode button[aria-pressed=true] {color:var(--page-bg)}
+  .main .med-mode button:focus-visible {outline:2px solid var(--heading);outline-offset:3px}
+  .directory-ready .is-infusing .med-text .iv-note-content {display:inline}
+  .directory-ready .is-infusing :is(.single-note,.med-route-im),
+  .directory-ready #d-mannitol.is-infusing .med-related,
+  .directory-ready .drug:not(.is-infusing) .med-single+.med-infusion,
+  .directory-ready .is-infusing :is(.med-single,.med-timing),
+  .directory-ready .iv-static {display:none}
+  .main .iv-example {padding:.65rem 1rem 1rem;background:var(--raised-bg)}
+  .iv-grid {align-items:stretch}
+  .iv-grid>* {grid-template-rows:1fr auto}
+  .iv-settings>div b {display:flex;align-items:center;min-height:2.55rem}
+  .directory-ready .med-infusion select {
+    display:block;width:100%;min-width:0;height:2.55rem;padding:0 .42rem;
+    border:1px solid var(--rule-2);background:var(--card-bg);color:var(--heading);
+    font:600 1.04rem/1.3 var(--label-face);cursor:pointer
+  }
+  .main .iv-reset:not([hidden]) {
+    display:inline-block;padding:.18rem .45rem;background:transparent;border:0;
+    color:var(--link-ink);cursor:pointer;font:600 .94rem/1.3 var(--label-face)
+  }
+  .main .iv-reset:hover {text-decoration:underline}
+  .main .iv-results strong {color:var(--link-ink)}
+  @container (width < 27rem) {
+    .iv-grid {gap:.55rem .65rem}
+    .iv-purpose {font-size:1.18rem}
+    .iv-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .iv-settings>div {grid-column:1/-1;display:flex;align-items:baseline;gap:.55rem}
+    .iv-settings>div b {min-height:0}
+    .iv-grid b,.iv-grid strong {font-size:1rem}
+    .iv-grid span {font-size:.81rem}
+    .iv-estimate>div>span:first-child {width:100%}
+    .main .iv-example {padding:.5rem .62rem .8rem}
+    .main .med-mode button {gap:.3rem;font-size:1rem}
+    .iv-title {gap:.18rem .6rem}
+  }
+  @container (width < 20rem) {
+    .iv-results {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .iv-results>div:first-child {grid-column:1/-1}
+    .iv-results strong {font-size:1.15rem}
+    .med-mode svg {display:none}
+  }
+  @container (width < 15rem) {
+    .directory-ready .med-mode {grid-template-columns:100%;grid-auto-rows:1fr}
+    .med-mode::before {width:100%;height:50%}
+    .drug.is-infusing .med-mode::before {transform:translateY(100%)}
+    html:lang(ar) .drug:not(.is-infusing) .med-mode::before {transform:none}
+    .iv-grid {grid-template-columns:100%}
+    .iv-settings>div {display:grid;gap:.2rem}
+    .iv-estimate {padding-inline-start:.46rem}
+    .iv-estimate strong,.iv-results strong {font-size:1.01rem}
+    .main .iv-example {padding:.35rem .26rem .52rem}
+    .directory-ready .med-infusion select {padding:0;font-size:.91rem}
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .med-mode::before,.main .med-mode button {transition:none}
+  }
+}
+@media print {
+  .med-infusion {margin:1rem;break-inside:avoid}
+  .iv-links {display:none}
+}

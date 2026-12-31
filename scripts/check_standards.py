@@ -174,6 +174,33 @@ for key, med in meds:
             if 'volume' in row:
                 require(re.fullmatch(r'[\d.]+mL', row['volume']), f"{key}: use a separate volume")
 
+
+# Verify final volume, unit scaling and both entry points independently of
+# the renderer. B456 admits the regular epinephrine vial only.
+recipes = set(re.findall(r'<tr data-infusion="[^"]+" id="(infusion-[^"]+)" data-art=', pages["infusions.html"]))
+panels = dict(re.findall(r'<div class="med-infusion" id="([^"]+)"(.*?)</div></div>(?=</div><div class="med-briefs">)', pages["medications.html"], re.S))
+require(len(recipes) == 18 and set(panels) == recipes and 'infusion-epinephrine-cardiac-vial' not in recipes,
+        'Keep one card per supported B456 infusion')
+estimates = {'infusion-ketamine': '≈0.92mg/min', 'infusion-midazolam': '≈0.0307mg/min',
+             'infusion-propofol': '≈3mg/min'}
+for anchor, panel in panels.items():
+    require(f'href="medications.html#{anchor}"' in pages["infusions.html"], f"{anchor}: missing rate link")
+    match = re.search(r'class="iv-estimate".*?<strong translate="no">([^<]+)', panel, re.S)
+    require((match[1] if match else None) == estimates.get(anchor), f"{anchor}: check the B456 maintenance estimate")
+    mass, unit, volume = re.search(r'>([\d.]+)(g|mg|mcg)/(\d+)mL<', panel).groups()
+    drops, clamp = map(int, re.findall(r'<option value="(\d+)" selected>', panel))
+    dose, result_unit = re.search(r'class="iv-rate" translate="no">([\d.]+)(mg|mcg|mL)/min', panel).groups()
+    if anchor in ('infusion-hypertonic-saline-3', 'infusion-mannitol'):
+        expected, scale = 'mL', 1
+    else:
+        expected = 'mcg' if anchor in ('infusion-epinephrine', 'infusion-norepinephrine', 'infusion-fentanyl') else 'mg'
+        scale = float(mass) * {'g': 1000, 'mg': 1, 'mcg': .001}[unit] / int(volume)
+        if expected == 'mcg':
+            scale *= 1000
+    rate = scale * clamp / drops
+    require(result_unit == expected and abs(float(dose) - rate) <= (.005 if rate >= 1 else rate * .005),
+            f"{anchor}: rate does not match the example")
+
 issues = re.findall(r'<h2 id="([^"]+)">.*?</h2>(.*?)(?=<h2 |$)', pages["troubleshooting.html"], re.S)
 require(len(issues) >= 5, "Missing troubleshooting scenarios")
 for anchor, body in issues:

@@ -82,6 +82,7 @@ The full article-content comparison preserved the original text, 899 article anc
 - `src/page-groups.json` and `src/reading_layout.py`: parent topics, subsection hierarchy and optional source notes
 - `src/reading-layout.css` controls the text layout and subsection rails
 - `src/infusion-ranges.json`: dose, rate and risk explanations for all 18 infusion agents
+- `src/med_infusions.py`: B456 infusion examples and estimated maintenance thresholds for medication cards and the guide
 - `src/infusion_guide.py`: static infusion guide renderer
 - `src/infusion-guide.js` and `src/infusion-guide.css`: filtering and shared heading styling
 - `src/reference.js`: calculators, medication curves, automatic glossary links and printing
@@ -206,7 +207,7 @@ The chest seal mechanics, pneumothorax recovery and ECG generation were checked 
 
 ## Infusion dose and medication presentation update
 
-The access article has 18 searchable infusion guides linked from all 19 preparation rows (the two epinephrine stocks share a guide). Each compares its game reference, increasing exposure and implemented hazards, with timing and reassessment notes. Rate effects, active drug burden and accumulation proxies are distinguished; display-only debug bands are not presented as safety limits. Undefined toxicity cutoffs remain explicitly undefined. All numeric risk bands use the current initialized defaults, not fallback constants.
+The medication directory has 18 infusion cards linked to their matching preparation and limits entries. The cardiac epinephrine vial is available for injection only. Each compares its game reference, increasing exposure and implemented hazards, with timing and reassessment notes. Rate effects, active drug burden and accumulation proxies are distinguished; display-only debug bands are not presented as safety limits. Undefined toxicity cutoffs remain explicitly undefined. All numeric risk bands use the current initialized defaults, not fallback constants.
 
 Medication illustrations now cover all 33 cards. Hyaluronidase and phentolamine use the shared icon configured by the mod, with clear captions identifying the mismatch in the printed vial label. Dimercaprol has a prominent owner-requested unavailable notice; its legacy artwork and curve remain labeled as legacy data.
 
@@ -244,7 +245,7 @@ Structural injury history, reversible acute burden, severity-dependent recovery 
 
 ## Interactive infusion and mixture reference
 
-The infusion explorer covers all 18 entries. It separates configured debug bands from the concentration and rate thresholds that actually drive hazards. Change actual admitted delivery, inspect the curve with a pointer, touch or keyboard, stop delivery to examine washout, and change the patient weight for lidocaine or esmolol. Lidocaine also exposes its coded clearance modifiers. Every disclosure shows its game concentration reference before opening. Propofol and osmotherapy retain their native effect explanations instead of an invented serum target.
+The infusion explorer covers all 18 entries. It separates configured debug bands from the concentration and rate thresholds that actually drive hazards. Change actual admitted delivery, inspect the curve with a pointer, touch or keyboard, stop delivery to examine washout, and change the patient weight for lidocaine or esmolol. Lidocaine also exposes its coded clearance modifiers. Each summary shows an example delivery rate or estimated sedation maintenance rate. Propofol and osmotherapy retain their native effect explanations instead of an invented serum target.
 
 `src/infusion-levels.json` holds the reviewed units, bands, source paths and accumulation models. `src/infusion_explorer.py`, `src/infusion-explorer.js` and `src/infusion-explorer.css` render the explorer. The estimate starts at zero and uses constant admitted delivery and one second integration steps. Calcium and amiodarone include their 15-second rise and 35-second fall input smoothing. Calcium's shared excess accumulator and magnesium's display-scale mismatch are identified explicitly. Keep this data aligned with `src/infusion-ranges.json` when game code changes.
 

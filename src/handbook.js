@@ -427,7 +427,73 @@
     fields.append(input,selector,resultBar);
     list.replaceChildren(list.querySelector('.outline-head'), list.querySelector('.med-views'), fields, index);
     rail.classList.add('med-rail');
-    const indications = card => [...card.querySelectorAll('.med-use')].map(use => use.textContent);
+    // Dose modes and clamp settings belong to a card, including in comparison.
+    function showDose(card, infusion, animate = false) {
+      const mode = card.querySelector('.med-mode');
+      if (!mode || card.classList.contains('is-infusing') === infusion) return;
+      card.classList.toggle('is-infusing', infusion);
+      mode.firstElementChild.setAttribute('aria-pressed', String(!infusion));
+      mode.lastElementChild.setAttribute('aria-pressed', String(infusion));
+      if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const panel = card.querySelector(infusion ? '.med-infusion' : '.med-single');
+      const fromRight = infusion !== (getComputedStyle(mode).direction === 'rtl');
+      panel.getAnimations().forEach(animation => animation.cancel());
+      panel.animate([
+        {clipPath:fromRight ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)',opacity:.55},
+        {clipPath:'inset(0 0 0 0)',opacity:1}
+      ],{duration:230,easing:'cubic-bezier(.22,.75,.24,1)'});
+    }
+    function infusionTerms(card) {
+      return card.querySelector('.iv-estimate') ? ['Infusion','Maintenance rate','Maintain sedation']
+        : card.querySelector('.med-infusion') ? ['Infusion rate'] : [];
+    }
+    function wantsInfusion(entry) {
+      const query = input.value.trim().toLowerCase();
+      return /\b(?:infusion|drip|maintenance)\b/.test(query) ||
+        (query && infusionTerms(entry.card).some(key => query.includes(WikiLanguage.text(key).toLowerCase()))) ||
+        (!entry.card.querySelector('.med-use.med-match') && !!entry.card.querySelector('.iv-purpose.med-match'));
+    }
+    function recalculate(panel) {
+      const {volume, quantity, unit} = panel.dataset;
+      const flow = panel.querySelector('.iv-clamp').value / panel.querySelector('.iv-set').value;
+      const value = flow * Number(quantity) / Number(volume);
+      const formatted = Number(value < 1 ? value.toPrecision(3) : value.toFixed(2));
+      const seconds = flow ? Math.round(Number(volume) * 60 / flow) : 0;
+      const mins = Math.floor(seconds / 60);
+      const rest = seconds % 60;
+      panel.querySelector('.iv-rate').textContent = formatted + unit + '/min';
+      panel.querySelector('.iv-flow').textContent = Math.round(flow * 60) + 'mL/h';
+      panel.querySelector('.iv-duration').textContent = flow
+        ? mins + (mins === 1 ? 'min' : 'mins') + (rest ? ' ' + rest + 's' : '') : '—';
+      const changed = !!panel.querySelector('option:checked:not([selected])');
+      panel.querySelector('.iv-reset').hidden = !changed;
+      const estimate = panel.querySelector('.iv-estimate');
+      if (estimate) {
+        const [low,high] = panel.querySelector('.iv-feedback').children;
+        low.hidden = !changed || value >= Number(estimate.dataset.maintenance);
+        high.hidden = !changed || value <= Number(estimate.dataset.maintenance);
+      }
+    }
+    for (const card of cards) {
+      const panel = card.querySelector('.med-infusion');
+      if (!panel) continue;
+      card.querySelector('.med-mode')?.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button || button.getAttribute('aria-pressed') === 'true') return;
+        const infusion = button === button.parentElement.lastElementChild;
+        showDose(card, infusion, true);
+        if (!main.classList.contains('comparing'))
+          history.replaceState(history.state, '', '#' + (infusion ? panel.id : card.id));
+      });
+      panel.addEventListener('change', () => recalculate(panel));
+      panel.querySelector('.iv-reset').addEventListener('click', () => {
+        for (const select of panel.querySelectorAll('select'))
+          select.value = select.querySelector('[selected]').value;
+        recalculate(panel);
+        panel.querySelector('.iv-set').focus({preventScroll:true});
+      });
+    }
+    const indications = card => [...card.querySelectorAll('.med-use,.iv-purpose')].map(use => use.textContent);
     const entries = links.map(link => {
       const card = document.getElementById(link.hash.slice(1));
       const data = info[card.id];
@@ -444,11 +510,12 @@
       stock.before(supply);
       supply.append(create('span','supply-label','Supplied as'), stock);
       const names = WikiMatch.normalize([name.textContent, data.aliases].join(' ')).split(' ');
-      const uses = [...card.querySelectorAll('.med-use')].map(node =>
+      const uses = [...card.querySelectorAll('.med-use,.iv-purpose')].map(node =>
         ({node, effects:node.dataset.effects.split('|')}));
       const filters = new Set(uses.flatMap(use => use.effects));
       const descriptions = WikiMatch.normalize([data.class, data.category,
-        ...indications(card), ...filters].join(' ')).split(' ');
+        ...indications(card), ...filters, ...infusionTerms(card),
+        card.querySelector('.med-infusion') ? 'drip rate' : ''].join(' ')).split(' ');
       return {link, card, name, data, names, descriptions, uses, filters};
     });
     // English keys stay stable across language changes. Sort only the labels.
@@ -552,7 +619,9 @@
       } else {
         const selection = exactDrug(input.value, matches) || (current && !current.link.hidden ? current : first);
         display(selection.card);
-        if (current !== selection) history.replaceState(null,'',selection.link.hash);
+        const panel = selection.card.querySelector('.med-infusion');
+        const hash = panel && wantsInfusion(selection) ? '#' + panel.id : selection.link.hash;
+        if (hash !== location.hash) history.replaceState(history.state,'',hash);
       }
       window.scrollTo({top:0,behavior:'instant'});
     }
@@ -768,6 +837,10 @@
       const selected = byId.get(el?.closest('.drug')?.id || fragment[0]) || entries[0];
       const other = pair ? byId.get(fragment[1]) : null;
       const wasPair = !!secondary;
+      if (!pair && el?.closest('.drug')) {
+        const requested = !!el.closest('.med-infusion') || (el === selected.card && wantsInfusion(selected));
+        showDose(selected.card, requested);
+      }
       const focus = document.activeElement;
       primary = selected.card.id;
       secondary = other?.card.id || '';
@@ -829,7 +902,8 @@
       for (const entry of entries) {
         const {data,card,filters} = entry;
         entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
-          ...indications(card), ...Array.from(filters,key => WikiLanguage.text(key))].join(' ').toLowerCase();
+          ...indications(card), ...infusionTerms(card).map(key => WikiLanguage.text(key)),
+          ...Array.from(filters,key => WikiLanguage.text(key))].join(' ').toLowerCase();
       }
       filter(false);
       if (trigger) updateChoices();

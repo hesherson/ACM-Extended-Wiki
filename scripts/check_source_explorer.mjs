@@ -24,9 +24,9 @@ async function checkExplorer(width) {
   assert.equal(await page.locator('main .view-code:visible').count(), 0, 'Code must stay optional');
   const shortcut = page.locator('.shortcuts .browse-code');
   assert(await shortcut.isHidden(), 'The sidebar shortcut requires Stats for Nerds');
-  await page.evaluate(() => localStorage.setItem('pillarStats','1'));
-  await page.reload();
-  await title.waitFor();
+  // Exercise the actual switch. check_stats covers saved state on reload.
+  await page.locator('#statsToggle').evaluate(button => button.click());
+  assert.equal(await page.locator('#statsToggle').getAttribute('aria-pressed'), 'true');
   await lesson.locator('.view-code:visible').first().click();
 
   const dialog = page.locator('dialog#codeView');
@@ -150,6 +150,20 @@ async function checkExplorer(width) {
         'Shortcut text must fit in the drawer for ' + locale);
     }
   }
+  await page.goto(new URL('medications.html#infusion-ketamine',url).href);
+  const toggle = page.locator('#statsToggle');
+  if (await toggle.getAttribute('aria-pressed') !== 'true') await toggle.evaluate(button => button.click());
+  await page.locator('#infusion-ketamine').waitFor();
+  await page.locator('#d-ketamine .view-code').click();
+  await dialog.waitFor();
+  if (!await filter.isVisible()) await files.click();
+  for (const file of ['fn_sedationThreshold','fn_medicationKineticEffect','fnc_getMedicationEffect','fn_infusionFlow']) {
+    const row = dialog.locator('.code-related button[data-file$="/' + file + '.sqf"]');
+    await row.waitFor();
+  }
+  await dialog.locator('.code-related button[data-file$="/fn_sedationThreshold.sqf"]').click();
+  await checkSource();
+  assert.equal(await name.textContent(), 'fn_sedationThreshold.sqf');
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width + 'px verified offline topic code, syntax, file and content search, line navigation and return');

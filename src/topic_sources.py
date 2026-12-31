@@ -439,6 +439,10 @@ def med_sources(body):
                 label = FILES[path].splitlines()[number - 1].strip().split(':')[0].split()[-1]
                 records.append(entry(path, number, short_name(label)))
         records.extend(named(EFFECTS.get(name, '')))
+        if f'id="infusion-{slug}"' in body:
+            if name in ('ketamine', 'propofol', 'midazolam'):
+                records.extend(named('sedationThreshold sedationActive sedationComponents medicationKineticEffect circulation/getMedicationEffect'))
+            records.extend(named('infusionFlow clampPositionToDrops infusionDeliver'))
         if name in times:
             records.append(entry(kinetics, times[name], 'Kinetics'))
         if not records:

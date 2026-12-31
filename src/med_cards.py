@@ -1,6 +1,7 @@
 """Build the compact indication and route grid from the v1.5 game data."""
 from html import escape
 from itertools import combinations, product
+from med_infusions import INFUSIONS, HYPNOTICS, dose_switch, render_infusion
 import json
 from pathlib import Path
 import re
@@ -90,6 +91,12 @@ def render_card(key):
         legend = ' · '.join(f'{ROUTE_TERMS[code]} ({code})' for code in codes)
         out.append(f'<div class="med-route-key" data-terms="{" ".join(codes)}" data-no-glossary>{legend}</div>')
     out.append('<div class="med-indications" data-no-glossary>')
+    slug = key.removeprefix('d-')
+    iv = INFUSIONS.get(slug)
+    switchable = iv and any(row['route'] != 'IV / IO infusion' for _, routes in regimens for row in routes)
+    if switchable:
+        out.append(dose_switch(slug))
+        out.append(f'<div class="med-single" id="single-{slug}">')
     for index, (uses, routes) in enumerate(regimens):
         label = f'{key}-use-{index}'
         title = ' <span class="med-or">or</span> '.join(
@@ -112,10 +119,23 @@ def render_card(key):
                        f'<span class="med-dose" role="cell"><span class="dose-caption" aria-hidden="true">Dose</span><strong class="med-amount"{locked}>{dose}</strong>{volume}</span>'
                        f'<span class="med-peak" role="cell"><span class="peak-caption" aria-hidden="true">Peak</span><span class="peak-time"{fixed}>{peak}</span></span></div>')
         out.append('</div></div>')
+    if switchable:
+        out.append('</div>')
+    if iv:
+        use = {'epinephrine': 'Low blood pressure', 'amiodarone': 'Arrhythmias',
+               'lidocaine': 'Arrhythmias'}.get(slug, regimens[0][0][0])
+        if slug in HYPNOTICS:
+            use = 'Maintain sedation'
+        effects = 'Sedation' if slug in HYPNOTICS else INDICATIONS.get(use, use)
+        out.append(render_infusion(iv, use, effects, switchable))
     out.append('</div><div class="med-briefs">')
     for field in ("effect", "caution"):
+        note = escape(card[field])
+        if alternate := card.get("infusion", {}).get(field):
+            note = (f'<span class="single-note">{note}</span>'
+                    f'<span class="iv-note-content">{escape(alternate)}</span>')
         out.append(f'<div class="med-brief med-{field}"><span class="med-label" role="heading" aria-level="3">'
-                   f'{field.title()}</span><span class="med-text">{escape(card[field])}</span></div>')
+                   f'{field.title()}</span><span class="med-text">{note}</span></div>')
     # Keep combination effects and alternate products on their own card.
     # A push is distinct from the infusion described in the main dose grid.
     if "push" in card:

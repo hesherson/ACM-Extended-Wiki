@@ -19,6 +19,16 @@ queries.push(
   {query:'pressure bandage vs elastic wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
   {query:'bandage vs wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
   {query:'fentanly', href:'medications.html#d-fentanyl'},
+  {query:'ketamine', href:'medications.html#d-ketamine'},
+  {query:'ketamine maintenance infusion rate', href:'medications.html#infusion-ketamine'},
+  {query:'ketamine sedation infusion', href:'medications.html#infusion-ketamine'},
+  {query:'ketamine maintenance dose', href:'medications.html#infusion-ketamine'},
+  {query:'Ketamin Infusionsrate', href:'medications.html#infusion-ketamine'},
+  {query:'propofol drip', href:'medications.html#infusion-propofol'},
+  {query:'norepinephrine infusion', href:'medications.html#infusion-norepinephrine'},
+  {query:'norepi infusion', href:'medications.html#infusion-norepinephrine'},
+  {query:'ketamine infusion recipe', href:'infusions.html#infusion-ketamine'},
+  {query:'cardiac epinephrine infusion', href:'infusions.html#infusion-epinephrine-cardiac-vial'},
   {query:'CPR stamina drain per minute', href:'settings.html#opt-cpr-stamina-rate'},
   {query:'CPR endurance', href:'settings.html#opt-cpr-endurance'},
   {query:'circuit disconnect', href:'troubleshooting.html#vent-circuit-disconnect'},
@@ -96,6 +106,13 @@ async function checkKeyboard(page) {
   await answer.waitFor({ state: 'visible' });
   assert.equal(await answer.textContent(), '1mcg/kg');
   assert(await page.locator('#d-fentanyl-lozenge').isHidden());
+
+  const infusionLink = 'medications.html#infusion-ketamine';
+  await search(page, 'ketamine maintenance infusion rate', infusionLink);
+  assert.equal(await page.locator('#qr a[href="infusions.html#infusion-ketamine"]').count(), 1);
+  await page.keyboard.press('Enter');
+  await waitForGuide(page, infusionLink);
+  await page.locator('#d-ketamine #infusion-ketamine').waitFor({ state: 'visible' });
 }
 
 async function checkPair(page, query, left, right) {

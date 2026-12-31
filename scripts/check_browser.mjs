@@ -304,7 +304,7 @@ try {
     assert.equal(await page.locator('section.sec:has(#hypothermia-amp-active-rewarming-hpmk) .game-action').filter({hasText:/^Prep HPMK$/}).count(),1,"Preserve the B456 action label");
     await page.goto(pathToFileURL(resolve(root,"docs/infusions.html")).href);
     const concentrations=await page.locator("[data-concentration-mg]").evaluateAll(cells=>cells.map(el=>({actual:+el.dataset.concentrationMg,text:el.textContent,title:el.title})));
-    assert.equal(concentrations.length,15);
+    assert.equal(concentrations.length,14);
     for(const c of concentrations){const unit=c.text.includes("mcg")?1000:1;const shown=Number(c.text.match(/[\d.]+/)[0]);assert(shown+1e-9>=c.actual*unit);assert(shown-c.actual*unit<.010001);assert(c.title.includes("Unrounded"));}
     await page.goto(pathToFileURL(resolve(root,"docs/circulation.html")).href);
     for(const label of await page.locator(".rhythm-strip-label").allTextContents())assert(label.startsWith("Pulse: "));

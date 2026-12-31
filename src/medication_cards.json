@@ -135,14 +135,9 @@
         "routes": [
           {"route": "IM autoinjector", "dose": "0.3mg", "peak": "30s"}
         ]
-      },
-      {
-        "use": "Low blood pressure",
-        "routes": [
-          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "epinephrine"}
-        ]
       }
     ],
+    "infusion": {"effect": "Raises blood pressure and can speed up the pulse.", "caution": "High rates can trigger an arrhythmia."},
     "effect": "IV or IO epinephrine can improve the chance of regaining a pulse during CPR. The autoinjector speeds up the pulse and breathing.",
     "caution": "This vial is 10 times as concentrated as the cardiac vial."
   },
@@ -199,8 +194,7 @@
       {
         "use": "AFib with RVR, atrial tachycardia or SVT",
         "routes": [
-          {"route": "IV / IO", "dose": "0.5mg/kg", "peak": "20s"},
-          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "esmolol"}
+          {"route": "IV / IO", "dose": "0.5mg/kg", "peak": "20s"}
         ]
       }
     ],
@@ -296,6 +290,7 @@
         ]
       }
     ],
+    "infusion": {"effect": "Maintains sedation after induction. Lower rates can still relieve pain."},
     "effect": "Lower doses relieve pain. The induction dose can cause unconsciousness without another sedative.",
     "caution": "High doses can stop breathing.",
     "interactions": [
@@ -318,6 +313,7 @@
         ]
       }
     ],
+    "infusion": {"effect": "May stop VT with a pulse and improve shock success in VF or pulseless VT."},
     "effect": "May stop VT with a pulse and improve shock success in VF or pulseless VT.",
     "caution": "Local relief applies only at the injection site. Toxicity can cause seizures.",
     "interactions": [
@@ -342,17 +338,16 @@
       {
         "use": "Raised ICP after a head injury",
         "routes": [
-          {"route": "IV / IO push", "dose": "50g", "peak": "On delivery", "volume": "250mL"},
-          {"route": "IV / IO infusion", "dose": "100g", "peak": "By flow", "volume": "500mL"}
+          {"route": "IV / IO push", "dose": "50g", "peak": "On delivery", "volume": "250mL"}
         ]
       }
     ],
-    "effect": "A full bag lowers ICP by up to 8mmHg without raising sodium.",
+    "infusion": {"effect": "A full bag lowers ICP by up to 8mmHg without raising sodium."},
+    "effect": "Lowers ICP up to 0.8mmHg without raising sodium.",
     "caution": "Once sodium reaches 160mEq/L, further doses no longer lower ICP. The limit is 155mEq/L in Hardcore TBI.",
     "push": {
       "label": "20% push",
       "facts": [
-        "Lowers ICP up to 0.8mmHg without raising sodium.",
         "After 6s, the push adds 250mL of crystalloid."
       ]
     }
@@ -374,6 +369,7 @@
         ]
       }
     ],
+    "infusion": {"effect": "Maintains sedation without relieving pain.", "caution": "Can slow or stop breathing as the dose builds up."},
     "effect": "Suppresses seizures and deepens sedation without relieving pain.",
     "caution": "The IM dose peaks after 15mins. Another dose before then can stop breathing.",
     "interactions": [
@@ -392,6 +388,7 @@
         ]
       }
     ],
+    "infusion": {"effect": "Relieves pain as the dose builds up."},
     "effect": "Poor blood flow to the muscle slows absorption and delays pain relief after an IM dose.",
     "caution": "Fentanyl increases the risk of slow breathing.",
     "interactions": [
@@ -421,8 +418,7 @@
       {
         "use": "Low blood pressure",
         "routes": [
-          {"route": "IV / IO push", "dose": "80mcg", "peak": "30s", "volume": "0.08mL"},
-          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "norepinephrine"}
+          {"route": "IV / IO push", "dose": "80mcg", "peak": "30s", "volume": "0.08mL"}
         ]
       }
     ],
@@ -439,6 +435,7 @@
         ]
       }
     ],
+    "infusion": {"caution": "Above 8mg, a heart rate below 50BPM can trigger instability."},
     "effect": "Reduces nausea from opioids, ketamine, esketamine, amiodarone and lidocaine.",
     "caution": "The IM dose controls less nausea than the IV / IO dose."
   },
@@ -473,14 +470,9 @@
         "routes": [
           {"route": "IV / IO", "dose": "100mg", "peak": "90s", "volume": "10mL"}
         ]
-      },
-      {
-        "use": "Ongoing sedation",
-        "routes": [
-          {"route": "IV / IO infusion", "dose": "By rate", "peak": "Variable", "guide": "propofol"}
-        ]
       }
     ],
+    "infusion": {"effect": "Maintains sedation without relieving pain."},
     "effect": "The induction dose scales with weight. Propofol does not relieve pain.",
     "caution": "Propofol can stop breathing. Blood pressure drops more when blood volume is low.",
     "interactions": [

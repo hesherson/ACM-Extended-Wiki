@@ -204,6 +204,12 @@ const WikiAbbreviations = (() => {
           item.textContent = label;
           return item;
         }));
+      } else if (key.matches('.med-route-key') && entries.at(-1)==='IM' && scope.querySelector('.med-mode')) {
+        // IM belongs to the single dose view. Keep the translated legend in sync.
+        const im = document.createElement('span');
+        im.className = 'med-route-im';
+        im.textContent = ' · ' + labels.pop();
+        key.replaceChildren(labels.join(' · '),im);
       } else if (key.textContent!==labels.join(' · ')) key.textContent=labels.join(' · ');
     }
     const walker = document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{

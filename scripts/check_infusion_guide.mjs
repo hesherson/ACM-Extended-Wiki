@@ -17,39 +17,57 @@ try {
   const guides = page.locator('.infusion-guide');
   assert.equal(await guides.count(), 18);
   assert.equal(await guides.locator('.infusion-band').count(), 54);
-  assert.equal(await page.locator('#full-infusion-list').evaluate(h => h.closest('section').querySelectorAll('tbody a[href^="#infusion-risk-"]').length), 19);
+  assert.equal(await page.locator('#full-infusion-list').evaluate(h => h.closest('section').querySelectorAll('tbody a[href^="#infusion-risk-"]').length), 18);
+  const cardiac = page.locator('section:has(#medications-without-infusion-support) #infusion-epinephrine-cardiac-vial');
+  assert.equal(await cardiac.getAttribute('data-infusion'),'Epinephrine (cardiac vial)');
+  assert.equal(await cardiac.locator('th a').getAttribute('href'),'medications.html#d-epinephrine-cardiac-vial');
+  assert.equal(await cardiac.locator('td a').textContent(),'1mg/mL');
+  assert.equal(await page.locator('#infusion-risk-epinephrine .dd-name').textContent(),'Epinephrine');
+  assert.equal(await page.locator('#infusion-risk-norepinephrine .infusion-summary').textContent(),'Rate example 6.41mcg/min');
+  assert.equal(await page.locator('#infusion-risk-ketamine .infusion-summary').textContent(),'Estimated maintenance ≈0.92mg/min');
   const recipe = page.locator('#recipe-filter');
   await revealSection(recipe);
   const rows = page.locator('.recipe-list tr[data-infusion]');
-  assert.equal(await rows.count(),19);
+  assert.equal(await rows.count(),18);
+  assert(await rows.evaluateAll(list => list.every(row =>
+    row.querySelector('.recipe-links a').getAttribute('href') === 'medications.html#' + row.id
+  )), 'Each recipe must link to its infusion view');
   const groups = page.locator('table.recipe-list tbody');
   assert.equal(await groups.count(),2);
+  assert.deepEqual(await groups.evaluateAll(list => list.map(body => body.rows.length)), [13,5]);
   for (const body of await groups.all()) {
     const names = await body.locator('summary strong').allTextContents();
     assert.deepEqual(names,[...names].sort((a,b)=>a.localeCompare(b)), 'Sort within each preparation type');
   }
   const summaries = rows.locator('summary');
   await summaries.locator('img').evaluateAll(icons => Promise.all(icons.map(icon=>icon.decode())));
-  assert.equal(await summaries.locator('img').count(),19);
+  assert.equal(await summaries.locator('img').count(),18);
   assert.equal(await rows.locator('td:visible').count(),0);
   await recipe.fill('adrenaline');
   assert.deepEqual(await page.locator('.recipe-list summary:visible strong').allTextContents(),
-    ['Epinephrine','Epinephrine (cardiac vial)']);
+    ['Epinephrine']);
   assert.deepEqual(await page.locator('.recipe-list summary:visible bdi:last-child').allTextContents(),
-    ['≈ 9.91mcg/mL','≈ 9.10mcg/mL']);
+    ['≈ 9.91mcg/mL']);
   await recipe.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  assert(await page.locator('#infusion-epinephrine-cardiac-vial summary').evaluate(el=>el === document.activeElement));
+  assert(await page.locator('#infusion-epinephrine summary').evaluate(el=>el === document.activeElement));
   await page.keyboard.press('Enter');
-  assert(await page.locator('#infusion-epinephrine-cardiac-vial td').nth(2).isVisible());
+  assert(await page.locator('#infusion-epinephrine td').nth(2).isVisible());
   await page.keyboard.press('Escape');
   assert.equal(await recipe.inputValue(),'');
-  assert.equal(await page.locator('.recipe-list summary:visible').count(),19);
+  assert.equal(await page.locator('.recipe-list summary:visible').count(),18);
+  await page.evaluate(() => { location.hash = 'infusion-epinephrine-cardiac-vial'; });
+  await cardiac.locator('td a').click();
+  await page.locator('#infusion-epinephrine details[open]').waitFor();
+  await recipe.fill('calcium');
+  await recipe.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  assert(await page.locator('#infusion-calcium-gluconate summary').evaluate(el=>el === document.activeElement));
+  await page.keyboard.press('Escape');
   await recipe.fill('magnesium');
   await recipe.press('Enter');
   const mag = page.locator('#infusion-magnesium-sulfate');
   assert(await mag.locator('details').evaluate(el=>el.open));
-  assert.equal(await mag.locator('.recipe-links a').first().getAttribute('href'),'medications.html#d-magnesium-sulfate');
+  assert.equal(await mag.locator('.recipe-links a').first().getAttribute('href'),'medications.html#infusion-magnesium-sulfate');
   await page.locator('[data-recipe-controls] [data-infusion-clear]').click();
   await recipe.fill('xyz123');
   assert(await page.locator('[data-recipe-empty]').isVisible());
@@ -149,5 +167,5 @@ try {
   await noJS.locator('#infusion-risk-calcium-chloride > summary').click();
   await noJS.locator('#infusion-risk-calcium-chloride .infusion-bands').waitFor({ state: 'visible' });
   assert.deepEqual(errors, []);
-  console.log('Passed 18 infusion guides, 19 recipe links, filters, hash navigation, dose warnings, 32 images, muted labels, moved ventilator tips and no-JS access.');
+  console.log('Passed 18 infusion guides, 18 recipe links, cardiac vial restriction, filters, hash navigation, dose warnings, 32 images, muted labels, moved ventilator tips and no-JS access.');
 } finally { await browser.close(); }

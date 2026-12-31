@@ -5,7 +5,6 @@
       "id": "amiodarone",
       "name": "Amiodarone",
       "group": "Rhythm",
-      "summary": "15 mg/min example; rate hazard above 25 mg/min",
       "reference": [
         "<b>Below 25 mg/min:</b> below the specific fast infusion penalty.",
         "The source example is <b>150 mg over 10 minutes = 15 mg/min</b>.",
@@ -46,9 +45,8 @@
     },
     {
       "id": "epinephrine",
-      "name": "Epinephrine, both vial strengths",
+      "name": "Epinephrine",
       "group": "Pressor",
-      "summary": "0.5 to 15 mcg/min rate effect; higher delivery can trigger arrhythmias",
       "reference": [
         "<b>0 to 0.5 mcg/min:</b> below the added epinephrine heart rate drive onset.",
         "<b>0.5 to 15 mcg/min:</b> that drive rises toward its full +50 BPM target adjustment.",
@@ -65,7 +63,7 @@
       ],
       "watch": [
         "Track pulse, rhythm, pressure, perfusion and the exact access site.",
-        "The 1 mg/mL and 0.1 mg/mL stocks deliver the same drug; confirm which vial is selected before drawing."
+        "For infusions, use the <a href=\"#infusion-epinephrine\" translate=\"no\">1mg/mL</a> vial."
       ],
       "peak": "5 s peak; pressor delivery response ramps over about 45 s and fades over about 120 s.",
       "sources": [
@@ -82,9 +80,8 @@
       "id": "norepinephrine",
       "name": "Norepinephrine",
       "group": "Pressor",
-      "summary": "Configured starting band: 0.05 to 0.1 mcg/kg/min",
       "reference": [
-        "At 83 kg the starting band of <b>0.05 to 0.1 mcg/kg/min</b> gives <b>4.15 to 8.3 mcg/min</b>.",
+        "<b>0.05 to 0.1 mcg/kg/min</b> × 83kg = <b>4.15 to 8.3 mcg/min</b>",
         "The 4 mg preparation is the bag total."
       ],
       "caution": [
@@ -114,7 +111,6 @@
       "id": "lidocaine",
       "name": "Lidocaine",
       "group": "Rhythm",
-      "summary": "Toxicity proxy: seizure 12, cardiac 15, arrest 25 mcg/mL",
       "reference": "One IV reference is <b>1 mg/kg</b>, or 83 mg at 83 kg. The bag preparation uses 100 mg.",
       "caution": "Shock slows clearance to 60%. Esmolol slows it to 70%. Together they leave 42% of normal clearance.",
       "danger": [
@@ -146,7 +142,6 @@
       "id": "ketamine",
       "name": "Ketamine",
       "group": "Sedation",
-      "summary": "Analgesia 0.1 to 0.2 mg/kg IV; induction about 1.75 mg/kg",
       "reference": [
         "<b>0.1 to 0.2 mg/kg IV/IO</b> spans the pain relief references: <b>8.3 to 16.6 mg at 83 kg</b>.",
         "At full effect, ketamine alone reaches the default induction level near <b>1.75 mg/kg</b>, or 145.25 mg at 83 kg."
@@ -185,7 +180,6 @@
       "id": "txa",
       "name": "Tranexamic acid (TXA)",
       "group": "Finite treatment",
-      "summary": "0 to 1 g builds toward the 1 g reference",
       "reference": [
         "<b>0 to 1 g delivered:</b> builds toward one medication reference as the dose takes effect.",
         "<b>1 g</b> is the preparation example and effect reference; it describes a finite hemorrhage adjunct."
@@ -210,7 +204,6 @@
       "id": "fentanyl",
       "name": "Fentanyl",
       "group": "Analgesia",
-      "summary": "0.5 to 1 mcg/kg reference band; opioid burden can become toxic",
       "reference": [
         "<b>0.5 to 1 mcg/kg IV/IO</b> spans the pain relief references: <b>41.5 to 83 mcg at 83 kg</b>.",
         "The 100 mcg recipe amount is the bag’s content example, not a guaranteed safe exposure."
@@ -247,7 +240,6 @@
       "id": "morphine",
       "name": "Morphine",
       "group": "Analgesia",
-      "summary": "0.05 to 0.1 mg/kg reference band; combined opioid risk",
       "reference": [
         "<b>0.05 to 0.1 mg/kg IV/IO</b> spans the pain relief references: <b>4.15 to 8.3 mg at 83 kg</b>.",
         "The preparation example contains 10 mg."
@@ -283,7 +275,6 @@
       "id": "midazolam",
       "name": "Midazolam",
       "group": "Sedation",
-      "summary": "5 mg reference; about 10 mg alone reaches default induction",
       "reference": [
         "At full effect, <b>5 mg IV</b> gives half an induction equivalent.",
         "With default settings, 10 mg alone reaches one equivalent."
@@ -322,7 +313,6 @@
       "id": "ondansetron",
       "name": "Ondansetron",
       "group": "Finite treatment",
-      "summary": "4 mg reference; conditional instability above 8 mg",
       "reference": "<b>0 to 4 mg current IV equivalent:</b> builds toward one reference dose for nausea. The preparation example contains <b>4 mg</b>.",
       "caution": [
         "<b>4 to 8 mg:</b> greater exposure is not automatically greater symptom relief.",
@@ -347,7 +337,6 @@
       "id": "calcium-chloride",
       "name": "Calcium chloride",
       "group": "Electrolyte",
-      "summary": "Accumulation and fast delivery both matter; 1 g reference",
       "reference": [
         "<b>1 g</b> is the native replacement reference.",
         "One slow arithmetic example is 1 g over 10 min = <b>100 mg/min of calcium chloride</b>, or 27.3 mg/min elemental calcium.",
@@ -389,7 +378,6 @@
       "id": "calcium-gluconate",
       "name": "Calcium gluconate",
       "group": "Electrolyte",
-      "summary": "3 g reference; shares calcium toxicity with calcium chloride",
       "reference": [
         "<b>3 g</b> gives about the same replacement credit as 1 g of CaCl₂.",
         "Over 10 min, that is <b>300 mg/min of gluconate</b>, or 27.9 mg/min elemental calcium.",
@@ -430,7 +418,6 @@
       "id": "ceftriaxone",
       "name": "Ceftriaxone",
       "group": "Finite treatment",
-      "summary": "1 g reference · 60 min default course",
       "reference": [
         "<b>0 to 1 g delivered:</b> builds toward the <b>1 g</b> game reference as effect develops.",
         "The preparation example uses 10 mL from the 100 mg/mL stock."
@@ -455,7 +442,6 @@
       "id": "propofol",
       "name": "Propofol",
       "group": "Sedation",
-      "summary": "100 mg at 83 kg is one induction reference; pressure risk rises with exposure",
       "reference": [
         "<b>0 to 100 mg at 83 kg</b> spans zero to one drug effect equivalent.",
         "At full effect, <b>100 mg alone</b> gives one induction equivalent; the reference scales with body weight."
@@ -494,7 +480,6 @@
       "id": "esmolol",
       "name": "Esmolol premix",
       "group": "Rhythm",
-      "summary": "1.60 to 6.39 mg/min at 83 kg · toxicity above 2 mcg/mL",
       "reference": "At 83 kg, the <b>0.5 to 2 mcg/mL</b> display band corresponds to a steady input of <b>1.60 to 6.39 mg/min</b>, or 9.6 to 38.4 mL/h of the 10 mg/mL premix.",
       "caution": "At 83 kg, a constant 6.39 to 15.98 mg/min approaches 2 to 5 mcg/mL over time. Prior doses raise the starting level.",
       "danger": "Above <b>2 mcg/mL</b> the heart slows and pressure drops. At <b>5 mcg/mL</b> the extra effect reaches full strength.",
@@ -521,7 +506,6 @@
       "id": "magnesium",
       "name": "Magnesium sulfate premix",
       "group": "Rhythm",
-      "summary": "2 g over 5 to 10 min example; rate hazard above 800 mg/min",
       "reference": [
         "The reference is <b>2 g</b>.",
         "At <b>200 to 400 mg/min</b>, a 2 g dose takes 10 min at the lower rate and 5 min at the higher rate.",
@@ -555,7 +539,6 @@
       "id": "hts3",
       "name": "Hypertonic saline 3%",
       "group": "Osmotherapy",
-      "summary": "250 mL reference; benefit stops at the sodium ceiling",
       "reference": [
         "<b>0 to 250 mL</b> spans zero to the osmotherapy reference volume, containing up to <b>7.5 g NaCl</b>.",
         "At default settings, 250 mL can lower the ICP proxy by up to 8 mmHg and add 3 mEq/L to the sodium proxy, subject to its floors and ceiling."
@@ -586,7 +569,6 @@
       "id": "mannitol",
       "name": "Mannitol 20%",
       "group": "Osmotherapy",
-      "summary": "500 mL of 20% solution contains 100 g",
       "reference": [
         "<b>0 to 500 mL</b> spans zero to the default osmotherapy reference, or <b>0 to 100 g</b> at 200 mg/mL.",
         "The full reference can lower the ICP proxy by up to 8 mmHg while the model permits benefit."

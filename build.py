@@ -428,15 +428,25 @@ def index_page(slug, fname, title, body):
         if next_section:
             end = match.end() + next_section.start()
         chunk = re.sub(r"<svg\b[^>]*>.*?</svg>", " ", body[match.start():end], flags=re.S)
+        # Index the worked example, not every value in the clamp control.
+        chunk = re.sub(r'<select[^>]*>.*?</select>', ' ', chunk, flags=re.S)
         text = plain(chunk)
         info = MEDICATIONS[match.group(1)]
         recs.append({"p": title, "f": fname, "a": match.group(1), "h": match.group(2),
                      "aliases": info["aliases"] + " " + info["class"],
                      "t": re.sub(r"\s+", " ", text).strip()[:4000]})
+        # Only index infusion tabs that are present on the finished card.
+        panel_id = "infusion-" + match.group(1).removeprefix("d-")
+        panel = re.search(r'<div\b[^>]* id="' + re.escape(panel_id) + r'"[^>]*>', chunk)
+        if panel:
+            recs.append({"p": title, "f": fname, "a": panel_id, "h": match.group(2) + " > Infusion",
+                         "t": plain(chunk[panel.end():])[:680]})
     # Infusion rows remain individually searchable beyond the section excerpt.
     for match in re.finditer(r'<tr\b(?=[^>]* id="([^"]+)")(?=[^>]* data-infusion="([^"]+)")[^>]*>(.*?)</tr>', body, re.S):
         text = plain(match.group(3))
-        recs.append({"p": title, "f": fname, "a": match.group(1), "h": match.group(2) + " infusion",
+        # Unsupported products have a row explaining the restriction, not a bag.
+        suffix = " infusion" if " data-art=" in match.group(0) else " > Missing bag options"
+        recs.append({"p": title, "f": fname, "a": match.group(1), "h": match.group(2) + suffix,
                      "t": re.sub(r"\s+", " ", text).strip()[:1500]})
     # Keep individual settings and push times discoverable beyond the section excerpt.
     if slug == "settings":

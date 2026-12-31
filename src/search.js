@@ -5,7 +5,8 @@
   function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   // Keep short action names such as IV and IO distinct from word fragments.
   function normalize(text){
-    return text.toLowerCase().replace(/₂/g,'2').replace(/δ/g,'delta ').replace(/æ/g,'ae')
+    return text.toLowerCase().normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu,'$1')
+      .replace(/₂/g,'2').replace(/δ/g,'delta ').replace(/æ/g,'ae')
       .replace(/haem/g,'hem').replace(/volaem/g,'volem').replace(/oedem/g,'edem')
       .replace(/['’]s\b/g,'').replace(/\bkey bind\b/g,'keybind')
       .replace(/[^a-z0-9]+/g,' ').trim();
@@ -14,7 +15,11 @@
     return {p:'Glossary',f:'glossary.html',a:'term-'+entry[0],h:entry[1][0],t:entry[1][1]};
   });
   const gear = [];
-  var search=IDX.concat(definitions).map(function(r){
+  // Dose panels and preparation rows share an anchor but live on different pages.
+  // Keep panels out of ordinary results so a medication name shows one card.
+  const isInfusionPanel = r => r.f === 'medications.html' && r.a.startsWith('infusion-');
+  const infusionPanels = new Map(IDX.filter(isInfusionPanel).map(r => ['d-' + r.a.slice('infusion-'.length),r]));
+  var search=IDX.concat(definitions).filter(r => !isInfusionPanel(r)).map(function(r){
     if (r.f === 'items.html' && r.a) {
       gear.push({r, fields:WikiMatch.fields({name:r.h, aliases:r.aliases, body:r.t})});
     }
@@ -231,7 +236,8 @@
   // Only medication names belong in comparisons. Card aliases also
   // include indications such as pain or VF, which can match many drugs.
   const drugAliases = new Set(['paracetamol','otfc','adrenaline','epi','epipen','noradrenaline',
-    'norepi','methoxyflurane','lignocaine','txa','hts','cacl2','mgso4','magnesium sulphate','3 saline','nacl']);
+    'cardiac epinephrine','epinephrine 1 10 000','epinephrine 1 10000','norepi','methoxyflurane',
+    'lignocaine','txa','hts','cacl2','mgso4','magnesium sulphate','3 saline','nacl']);
   const drugNames = new Map();
   for (const r of medications) {
     drugNames.set(normalize(r.h).replace(/ txa$/,''),r);
@@ -240,8 +246,7 @@
       if (aliases.includes(' '+name+' ') && !drugNames.has(name)) drugNames.set(name,r);
     }
   }
-  function pairHit(query) {
-    if (!/\b(vs|versus|compare|difference|and|or)\b/.test(query)) return null;
+  function namedDrugs(query) {
     const names = [];
     const text = ' '+query+' ';
     for (const [name,r] of drugNames) {
@@ -250,7 +255,11 @@
         names.push({r,name,match:at});
       }
     }
-    names.sort((a,b) => a.match-b.match || b.name.length-a.name.length);
+    return names.sort((a,b) => a.match-b.match || b.name.length-a.name.length);
+  }
+  function pairHit(query) {
+    if (!/\b(vs|versus|compare|difference|and|or)\b/.test(query)) return null;
+    const names = namedDrugs(query);
     const first = names[0];
     if (!first) return null;
     const rest = names.filter(n => n.match > first.match + first.name.length);
@@ -293,7 +302,20 @@
     const term = WikiTerms.lookup(entered);
     const definition = term.slug && definitions.find(r => r.a === 'term-'+term.slug);
     if (term.asked && definition) return render([{r:definition}]);
-    const raw = normalize(translated);
+    let raw = normalize(translated);
+    // Make the translated tab name searchable, including scripts that join
+    // it to the drug name without a space. Leave general IV queries intact.
+    if (WikiLanguage.current !== 'en-US') {
+      const label = questionKey(WikiLanguage.text('Infusion'));
+      const local = questionKey(entered);
+      if (label && local.includes(label)) {
+        const name = local.replace(label,'').trim();
+        const drug = medications.find(r => questionKey(WikiLanguage.text(r.h)) === name);
+        const query = drug ? drug.h + ' infusion' : local.replace(label,' infusion ');
+        const candidate = normalize(window.WikiLanguageSearch?.(query) ?? query);
+        if (drug || (!/\b(?:drip|infusion)\b/.test(raw) && namedDrugs(candidate).length)) raw = candidate;
+      }
+    }
     const code = term.code && normalize(term.code);
     // A question about stock should lead to the item, while a treatment
     // search should still lead to the procedure or medication card.
@@ -352,6 +374,16 @@
     else if (/\b(dose|doses|dosage)\b/.test(raw)) {
       for (const [name,r] of drugNames) {
         if ((' ' + raw + ' ').includes(' ' + name + ' ')) hits.push({r,s:175 + name.length});
+      }
+    }
+    if (!pair && !lookingForGear && /\b(?:infusions?|infuse|infusing|drips?|maintenance|maintain(?:ing)?|continuous|dose rate)\b/.test(raw)) {
+      const card = namedDrugs(raw)[0]?.r;
+      if (card) {
+        const panel = infusionPanels.get(card.a);
+        const recipe = IDX.find(r => r.f === 'infusions.html' && r.a === 'infusion-' + card.a.slice(2));
+        const preparing = /\b(?:prepare|preparing|preparation|recipes?|mix|mixing|dilute|dilution|concentration)\b/.test(raw);
+        if (panel) hits.push({r:panel,s:preparing ? 130 : 240});
+        if (recipe) hits.push({r:recipe,s:preparing || !panel ? 240 : 130});
       }
     }
     // Exact alternate medication names outrank definitions. General uses

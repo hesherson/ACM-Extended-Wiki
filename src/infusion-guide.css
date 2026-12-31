@@ -141,6 +141,14 @@
 }
 .main .infusion-guide .infusion-heading {min-width:0;flex:1;display:block}
 .main .infusion-guide .dd-name {font:630 1.06rem/1.35 Roboto,sans-serif;color:var(--heading)}
+.infusion-summary b {color:var(--heading);font-variant-numeric:tabular-nums}
+.iv-guide-example {container-type:inline-size;margin-bottom:1.1rem}
+.main .infusion-guide .iv-open {font:700 1.04rem/1.4 var(--label-face);text-transform:none;letter-spacing:0}
+.iv-guide-example .iv-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+.iv-guide-example .iv-grid>div:last-child b {color:var(--heading)}
+@container (width < 33rem) {
+  .iv-guide-example .iv-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .infusion-summary {display:block;margin-top:.12rem;font:400 .97rem/1.44 Roboto,sans-serif;color:var(--text)}
 .infusion-category {font:600 .98rem/1.3 var(--label-face);color:var(--label);max-width:25%}
 .main .infusion-guide .dd-body {padding:.8rem 1rem 1.3rem;background:var(--panel-bg)}
