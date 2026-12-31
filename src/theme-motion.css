@@ -1,16 +1,17 @@
 /* The brackets close around the eye as the lens turns into focus. */
 @media screen {
-  #nightBtn .finder-eye {pointer-events:none;fill:none}
+  #nightBtn .finder-eye {width:34px;height:34px;overflow:visible;pointer-events:none;fill:none}
   #nightBtn .finder-eye :is(.finder-focus,.finder-lens,.finder-core) {transform-origin:16px 16px}
   #nightBtn .finder-focus {opacity:.5}
   #nightBtn .finder-lens {transform:rotate(-15deg)}
   #nightBtn:is(:hover,:focus-visible) .finder-focus {opacity:1}
   .finder #nightBtn .finder-eye {color:var(--heading)}
   .finder #nightBtn .finder-focus {opacity:1;transform:scale(.9,.84)}
-  .finder #nightBtn .finder-lens {transform:rotate(165deg)}
+  .finder #nightBtn .finder-gaze {filter:drop-shadow(0 0 3px rgba(var(--accent-rgb),.65))}
+  .finder #nightBtn .finder-lens {stroke:var(--danger);transform:rotate(165deg)}
   .finder #nightBtn .finder-core {
-    color:var(--accent);transform:scale(1.22);
-    filter:drop-shadow(0 0 2px currentColor)
+    color:var(--danger);transform:scale(1.22);
+    filter:brightness(1.35) drop-shadow(0 0 2px currentColor)
   }
 }
 
@@ -49,8 +50,8 @@
     transition-duration:.7s;
     transition-timing-function:cubic-bezier(.32,0,.2,1)
   }
-  #nightBtn .finder-gaze {transition:transform .36s cubic-bezier(.21,.75,.18,1)}
-  .finder #nightBtn .finder-gaze[style] {transition-duration:.16s}
+  #nightBtn .finder-gaze {transition:transform .36s cubic-bezier(.21,.75,.18,1),filter .32s}
+  .finder #nightBtn .finder-gaze[style] {transition-duration:.16s,.32s}
   #nightBtn .finder-focus {transition:opacity .18s, transform .34s cubic-bezier(.24,.75,.16,1)}
   .theme-changing #nightBtn {transition:background-color .7s}
   .theme-changing #nightBtn .finder-lens {transition:transform .55s cubic-bezier(.24,.75,.16,1)}

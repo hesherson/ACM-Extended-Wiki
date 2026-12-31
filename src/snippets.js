@@ -146,23 +146,40 @@ function wikiSnippets({save,remove,find}) {
   function draw() {
     frame = 0;
     layer.replaceChildren();
-    if (supports && !root.classList.contains('finder')) return;
+    const finder = root.classList.contains('finder');
+    if (supports && !finder) return;
+    // Include the 1px border in the bounds, leaving 3px at each end and
+    // 2px above and below the text. The fallback tint needs no padding.
+    const x = finder ? 4 : 0, y = finder ? 3 : 0;
+    const lines = [];
     for (const {parts} of marks.values()) {
-      const lines = [];
       for (const part of parts) for (const r of part.getClientRects()) {
         if (!r.width || !r.height || r.bottom<0 || r.top>innerHeight) continue;
-        const line = lines.at(-1);
-        if (line && Math.abs(line.y-r.y)<6 && r.left<=line.right+5 && r.right>=line.left-5) {
-          line.left=Math.min(line.left,r.left);
-          line.right=Math.max(line.right,r.right);
-          line.height=Math.max(line.height,r.height);
-        } else lines.push({left:r.left,right:r.right,y:r.y,height:r.height});
+        const left = r.left-x, right = r.right+x, top = r.top-y, bottom = r.bottom+y;
+        const line = lines.findLast(l=>Math.abs(l.top-top)<6 && left<=l.right && right>=l.left);
+        if (line) {
+          line.left = Math.min(line.left,left);
+          line.right = Math.max(line.right,right);
+          line.top = Math.min(line.top,top);
+          line.bottom = Math.max(line.bottom,bottom);
+        } else lines.push({left,right,top,bottom});
       }
-      for (const {left,right,y,height} of lines) {
-        const box = document.createElement('i');
-        box.style.cssText = 'left:'+left+'px;top:'+y+'px;width:'+(right-left)+'px;height:'+height+'px';
-        layer.append(box);
+    }
+    // On tight wraps, share the gap and leave one clear pixel between edges.
+    lines.sort((a,b)=>a.top-b.top);
+    for (const [i,line] of lines.entries()) {
+      for (let j=i+1; finder && j<lines.length; j++) {
+        const next = lines[j];
+        if (next.top>=line.bottom+1) break;
+        if (next.left>=line.right || next.right<=line.left) continue;
+        const middle = (line.bottom+next.top)/2;
+        line.bottom = middle-.5;
+        next.top = middle+.5;
       }
+      const {left,right,top,bottom} = line;
+      const box = document.createElement('i');
+      box.style.cssText = 'left:'+left+'px;top:'+top+'px;width:'+(right-left)+'px;height:'+(bottom-top)+'px';
+      layer.append(box);
     }
   }
   function schedule() {

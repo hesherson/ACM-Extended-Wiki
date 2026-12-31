@@ -5577,17 +5577,18 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 
 /* The brackets close around the eye as the lens turns into focus. */
 @media screen {
-  #nightBtn .finder-eye {pointer-events:none;fill:none}
+  #nightBtn .finder-eye {width:34px;height:34px;overflow:visible;pointer-events:none;fill:none}
   #nightBtn .finder-eye :is(.finder-focus,.finder-lens,.finder-core) {transform-origin:16px 16px}
   #nightBtn .finder-focus {opacity:.5}
   #nightBtn .finder-lens {transform:rotate(-15deg)}
   #nightBtn:is(:hover,:focus-visible) .finder-focus {opacity:1}
   .finder #nightBtn .finder-eye {color:var(--heading)}
   .finder #nightBtn .finder-focus {opacity:1;transform:scale(.9,.84)}
-  .finder #nightBtn .finder-lens {transform:rotate(165deg)}
+  .finder #nightBtn .finder-gaze {filter:drop-shadow(0 0 3px rgba(var(--accent-rgb),.65))}
+  .finder #nightBtn .finder-lens {stroke:var(--danger);transform:rotate(165deg)}
   .finder #nightBtn .finder-core {
-    color:var(--accent);transform:scale(1.22);
-    filter:drop-shadow(0 0 2px currentColor)
+    color:var(--danger);transform:scale(1.22);
+    filter:brightness(1.35) drop-shadow(0 0 2px currentColor)
   }
 }
 
@@ -5626,8 +5627,8 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     transition-duration:.7s;
     transition-timing-function:cubic-bezier(.32,0,.2,1)
   }
-  #nightBtn .finder-gaze {transition:transform .36s cubic-bezier(.21,.75,.18,1)}
-  .finder #nightBtn .finder-gaze[style] {transition-duration:.16s}
+  #nightBtn .finder-gaze {transition:transform .36s cubic-bezier(.21,.75,.18,1),filter .32s}
+  .finder #nightBtn .finder-gaze[style] {transition-duration:.16s,.32s}
   #nightBtn .finder-focus {transition:opacity .18s, transform .34s cubic-bezier(.24,.75,.16,1)}
   .theme-changing #nightBtn {transition:background-color .7s}
   .theme-changing #nightBtn .finder-lens {transition:transform .55s cubic-bezier(.24,.75,.16,1)}
@@ -6892,7 +6893,7 @@ body .main .ace-group>summary .game-action {
   html.finder ::highlight(wiki-snippet) {color:#fff;background-color:rgba(255,255,255,.12)}
   .snippet-boxes {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
   .snippet-boxes i {position:absolute;background:rgba(255,197,51,.2)}
-  html.finder .snippet-boxes i {background:transparent;outline:1px solid #fff;outline-offset:1px}
+  html.finder .snippet-boxes i {background:transparent;box-sizing:border-box;border:1px solid #fff}
   .snippet-menu:not([hidden]) {
     display:flex;position:fixed;z-index:1100;gap:.25rem;padding:.25rem;
     max-width:calc(100vw - 16px);background:var(--raised-bg);border:1px solid var(--control-edge);
@@ -7045,7 +7046,11 @@ body .main .ace-group>summary .game-action {
   .saved-row a small {display:block;font:500 .82rem/1.28 var(--label-face);margin-top:.12rem;color:var(--muted)}
   .saved-row button {min-width:1.6rem}
   .saved-row[data-snippet] a {border-inline-start:2px solid var(--warm,var(--accent));padding-inline-start:.48rem;font-weight:400}
-  .saved-row[data-snippet] a span,.home-saved [data-snippet] {
+  .saved-row .saved-grip:has(.snippet-scissors) {opacity:1;color:var(--accent)}
+  .home-saved a[data-snippet]::before {display:none}
+  .home-saved .snippet-scissors {color:var(--accent);flex:none}
+  html.finder .saved-row .snippet-scissors,html.finder .home-saved .snippet-scissors {color:#fff}
+  .saved-row[data-snippet] a span,.home-saved [data-snippet] span {
     overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere
   }
   html.finder .shell :is(.saved-row a,.home-saved a,.saved-row a small,[data-pin=exact],
@@ -7143,6 +7148,65 @@ body .main .ace-group>summary .game-action {
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .guide-save {transition:opacity .12s ease-out,visibility .12s}
 }
+
+/* Keep the background controls in place while the modal traces their bounds. */
+.quick-tour:not([open]),.quick-tour-start[hidden] {display:none}
+@media screen {
+  .start-page .quick-tour-start:not([hidden]) {
+    position:absolute;top:.5rem;right:2.8rem;min-height:2.75rem;
+    display:inline-flex;align-items:center;gap:.42rem;padding:0 .65rem;
+    color:var(--link-ink);font:600 1rem/1.1 var(--label-face);background:transparent;
+    border:none;cursor:pointer
+  }
+  .start-page .quick-tour-start:is(:hover,:focus-visible) {background:var(--panel-bg);color:var(--heading)}
+  .start-page:has(.home-motion[hidden]) .quick-tour-start {right:0}
+  html.tour-open {overflow:hidden}
+  dialog.quick-tour {
+    position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+    max-width:none;max-height:none;overflow:hidden;padding:0;border:none;margin:0;
+    background:transparent;color:var(--heading);overscroll-behavior:contain
+  }
+  .quick-tour::backdrop {background:transparent}
+  .quick-tour .tour-spot {
+    position:absolute;box-sizing:border-box;border:2px solid var(--accent);
+    box-shadow:0 0 0 200vmax rgba(0,0,0,.65),0 0 16px rgba(var(--fill-rgb),.12);
+    pointer-events:none
+  }
+  .quick-tour .tour-leader {
+    position:absolute;inset:0;width:100%;height:100%;fill:var(--accent);pointer-events:none
+  }
+  .tour-leader path {stroke:var(--accent);stroke-width:2;stroke-dasharray:1;fill:none}
+  .quick-tour .tour-note {
+    position:absolute;box-sizing:border-box;width:min(18rem,calc(100% - 20px));
+    padding:.85rem 1rem .8rem;background:var(--panel-bg);border:1px solid var(--rule-2);
+    box-shadow:0 10px 28px #0006
+  }
+  .tour-head,.tour-actions {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .tour-head {font:700 .88rem/1.2 var(--label-face);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+  .tour-head span {color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tour-note p {margin:.55rem 0 .8rem;font:500 1.03rem/1.4 Roboto,sans-serif;text-wrap:pretty}
+  .tour-actions button {
+    border:0;font:700 1rem/1.15 var(--label-face);padding:.55rem .85rem;
+    min-height:2.5rem;color:var(--muted);background:none;cursor:pointer
+  }
+  .tour-actions .tour-exit {padding-inline:.18rem}
+  .tour-actions .tour-next {margin-inline-start:auto;min-width:5.8rem;color:var(--page-bg);background:var(--accent)}
+  .tour-actions button[aria-disabled=true] {cursor:default;opacity:.62}
+  .tour-actions button[aria-disabled=false]:is(:hover,:focus-visible) {outline:1px solid var(--heading);outline-offset:2px}
+  .tour-wait {position:absolute;inset:auto 0 0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left}
+  .tour-wait:dir(rtl) {transform-origin:right}
+  .quick-tour.opening-drawer {background:rgba(0,0,0,.65)}
+  .quick-tour.opening-drawer > * {visibility:hidden}
+}
+@media screen and (max-width:819px) {
+  .start-page .quick-tour-start:not([hidden]) {right:2.1rem;top:.15rem}
+  .tour-actions button {min-height:44px}
+}
+@media screen and (max-height:450px) {
+  .quick-tour .tour-note {width:min(23rem,calc(100% - 20px));padding:.6rem .8rem}
+  .tour-note p {margin:.32rem 0 .48rem;font-size:.98rem}
+}
+@media print {.quick-tour-start,dialog.quick-tour {display:none!important}}
 
 /* Procedure labels use the same type and left edge as the other facts. */
 .main .sec .skill-phase,

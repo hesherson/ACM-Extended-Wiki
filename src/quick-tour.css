@@ -1,0 +1,58 @@
+/* Keep the background controls in place while the modal traces their bounds. */
+.quick-tour:not([open]),.quick-tour-start[hidden] {display:none}
+@media screen {
+  .start-page .quick-tour-start:not([hidden]) {
+    position:absolute;top:.5rem;right:2.8rem;min-height:2.75rem;
+    display:inline-flex;align-items:center;gap:.42rem;padding:0 .65rem;
+    color:var(--link-ink);font:600 1rem/1.1 var(--label-face);background:transparent;
+    border:none;cursor:pointer
+  }
+  .start-page .quick-tour-start:is(:hover,:focus-visible) {background:var(--panel-bg);color:var(--heading)}
+  .start-page:has(.home-motion[hidden]) .quick-tour-start {right:0}
+  html.tour-open {overflow:hidden}
+  dialog.quick-tour {
+    position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+    max-width:none;max-height:none;overflow:hidden;padding:0;border:none;margin:0;
+    background:transparent;color:var(--heading);overscroll-behavior:contain
+  }
+  .quick-tour::backdrop {background:transparent}
+  .quick-tour .tour-spot {
+    position:absolute;box-sizing:border-box;border:2px solid var(--accent);
+    box-shadow:0 0 0 200vmax rgba(0,0,0,.65),0 0 16px rgba(var(--fill-rgb),.12);
+    pointer-events:none
+  }
+  .quick-tour .tour-leader {
+    position:absolute;inset:0;width:100%;height:100%;fill:var(--accent);pointer-events:none
+  }
+  .tour-leader path {stroke:var(--accent);stroke-width:2;stroke-dasharray:1;fill:none}
+  .quick-tour .tour-note {
+    position:absolute;box-sizing:border-box;width:min(18rem,calc(100% - 20px));
+    padding:.85rem 1rem .8rem;background:var(--panel-bg);border:1px solid var(--rule-2);
+    box-shadow:0 10px 28px #0006
+  }
+  .tour-head,.tour-actions {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .tour-head {font:700 .88rem/1.2 var(--label-face);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+  .tour-head span {color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tour-note p {margin:.55rem 0 .8rem;font:500 1.03rem/1.4 Roboto,sans-serif;text-wrap:pretty}
+  .tour-actions button {
+    border:0;font:700 1rem/1.15 var(--label-face);padding:.55rem .85rem;
+    min-height:2.5rem;color:var(--muted);background:none;cursor:pointer
+  }
+  .tour-actions .tour-exit {padding-inline:.18rem}
+  .tour-actions .tour-next {margin-inline-start:auto;min-width:5.8rem;color:var(--page-bg);background:var(--accent)}
+  .tour-actions button[aria-disabled=true] {cursor:default;opacity:.62}
+  .tour-actions button[aria-disabled=false]:is(:hover,:focus-visible) {outline:1px solid var(--heading);outline-offset:2px}
+  .tour-wait {position:absolute;inset:auto 0 0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left}
+  .tour-wait:dir(rtl) {transform-origin:right}
+  .quick-tour.opening-drawer {background:rgba(0,0,0,.65)}
+  .quick-tour.opening-drawer > * {visibility:hidden}
+}
+@media screen and (max-width:819px) {
+  .start-page .quick-tour-start:not([hidden]) {right:2.1rem;top:.15rem}
+  .tour-actions button {min-height:44px}
+}
+@media screen and (max-height:450px) {
+  .quick-tour .tour-note {width:min(23rem,calc(100% - 20px));padding:.6rem .8rem}
+  .tour-note p {margin:.32rem 0 .48rem;font-size:.98rem}
+}
+@media print {.quick-tour-start,dialog.quick-tour {display:none!important}}

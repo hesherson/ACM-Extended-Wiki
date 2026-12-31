@@ -95,7 +95,12 @@
       const a = document.createElement('a');
       a.href = href;
       a.textContent = label;
-      if (snippet) a.dataset.snippet = snippet.id;
+      if (snippet) {
+        a.dataset.snippet = snippet.id;
+        a.setAttribute('aria-label',text('Snippet')+' · '+label);
+        a.innerHTML = view.tools.scissors+'<span></span>';
+        a.lastElementChild.textContent = label;
+      }
       return a;
     }));
     more.hidden = rows.length <= 3;

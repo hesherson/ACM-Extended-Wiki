@@ -43,6 +43,17 @@ async function saved(page,expected) {
   assert.deepEqual(ranges,expected);
 }
 
+async function finderPadding(page,minimumLines) {
+  await page.locator('html.finder .snippet-boxes i').nth(minimumLines-1).waitFor();
+  assert(await page.evaluate(name=>{
+    const text = [...CSS.highlights.get(name)][0].getBoundingClientRect();
+    const boxes = [...document.querySelectorAll('.snippet-boxes i')].map(el=>el.getBoundingClientRect());
+    return Math.min(...boxes.map(b=>b.left))<=text.left-3.5 && Math.max(...boxes.map(b=>b.right))>=text.right+3.5 &&
+      boxes[0].top<=text.top-2 && boxes.at(-1).bottom>=text.bottom+2 &&
+      boxes.every((box,i)=>!i || box.top>=boxes[i-1].bottom+.9);
+  },mark),'Finder boxes must pad the text and leave a clear gap between wrapped lines');
+}
+
 try {
   const p = await open();
   const text = paragraph(p);
@@ -83,10 +94,17 @@ try {
     await p.waitForFunction(id=>document.documentElement.lang===id,code);
     await saved(p,code==='de' ? [] : [[quote,0]]);
   }
+  await p.locator('.shortcuts a[href="index.html"]').click();
+  const homeClip = p.locator('.home-saved [data-snippet]');
+  await homeClip.locator('.snippet-scissors').waitFor();
+  assert.equal(await homeClip.locator('span').textContent(),quote);
+  assert.equal(await homeClip.evaluate(el=>getComputedStyle(el,'::before').display),'none');
   await p.locator('.shortcuts a[href="items.html"]').click();
   await p.locator('.page-items').waitFor();
   await saved(p,[]);
   await p.locator('.open-bookmarks').click();
+  assert(await row.locator('.snippet-scissors').isVisible());
+  assert.match(await row.locator('a').getAttribute('aria-label'),/^Snippet/);
   await row.locator('a').click();
   await saved(p,[[quote,0]]);
   await p.waitForFunction(name=>{
@@ -94,7 +112,7 @@ try {
     return rect.height && rect.top>100 && rect.bottom<innerHeight;
   },mark);
   await p.locator('#nightBtn').click();
-  await p.locator('html.finder .snippet-boxes i').first().waitFor();
+  await finderPadding(p,1);
   assert.equal(await text.evaluate((e,name)=>getComputedStyle(e,'::highlight('+name+')').color,mark),'rgb(255, 255, 255)');
   if (!await row.isVisible()) await p.locator('.open-bookmarks').click();
   await row.locator('.saved-remove').click();
@@ -111,7 +129,7 @@ try {
   await phone.locator('.snippet-save').tap();
   await saved(phone,[[quote,0]]);
   await phone.evaluate(()=>document.documentElement.classList.add('finder'));
-  await phone.locator('.snippet-boxes i').nth(1).waitFor();
+  await finderPadding(phone,2);
   assert.equal(await phone.locator('.snippet-boxes').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
   assert.deepEqual(errors,[]);
   console.log('Verified saved text, reload, keyboard removal, navigation, Finder outlines and touch selection.');

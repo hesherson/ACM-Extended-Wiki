@@ -59,7 +59,10 @@ try {
   const eye=p.locator('#nightBtn');
   assert.equal(await eye.getAttribute('aria-label'),'Finder Mode');
   assert(await eye.locator('svg.finder-eye').isVisible());
+  const glow=()=>eye.locator('.finder-gaze').evaluate(el=>getComputedStyle(el).filter);
+  assert.equal(await glow(),'none');
   await eye.click();
+  assert.match(await glow(),/drop-shadow/,'The lens glows only while Finder is enabled');
   assert.equal(await bg(),'rgb(0, 0, 0)');
   assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).filter),'none');
   assert.equal(await eye.getAttribute('aria-pressed'),'true');
@@ -94,6 +97,11 @@ try {
   for(const width of [320,390,820,1200,1440,1920]) {
     await p.setViewportSize({width,height:width===320?480:842});
     if(width<820)await p.locator('#navBtn').click();
+    assert(await eye.evaluate(btn=>{
+      const box=btn.getBoundingClientRect(), icon=btn.querySelector('svg').getBoundingClientRect();
+      return icon.width>=34 && icon.width===icon.height && icon.width<=box.width-8 && icon.height<=box.height-8
+        && Math.abs(icon.left+icon.width/2-box.left-box.width/2)<1 && Math.abs(icon.top+icon.height/2-box.top-box.height/2)<1;
+    }),'Keep the larger Finder eye centered inside its control at '+width);
     await button.click();
     const bounds=await menu.boundingBox();
     assert(bounds && bounds.x>=0 && bounds.x+bounds.width<=width+1 && bounds.y>=0);

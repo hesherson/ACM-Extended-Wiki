@@ -1688,7 +1688,8 @@
     // Place the words side by side before their baselines meet.
     const across = phone || lines.length > 1 ? ramp(0,wideBar ? .7 : .73,t) : t;
     const rise = ramp(wideBar ? .16 : .35,1,t);
-    const lift = t + (wideBar ? 1 : phone ? .6 : 0)*t*(1-t);
+    // Clear the section controls before they reappear under a three line title.
+    const lift = t + (wideBar ? 1 : phone ? .72 : 0)*t*(1-t);
     let top = Infinity, bottom = -Infinity;
     for (const {copy,base,large,small} of lines) {
       const x = mix(large.x,small.x,across);
@@ -1717,12 +1718,16 @@
 
   // Fit the longest word before measuring the lines. Otherwise a few
   // letters of a long translated word can travel as a separate line.
-  function fitHeading(title,width) {
+  function fitHeading(title) {
     heading.style.removeProperty('font-size');
     if (desktop.matches) return;
+    // The bookmark lives inside the heading padding. Measure the space
+    // available to the title text, excluding that button on either side.
+    const style = getComputedStyle(heading);
+    const width = heading.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
     const word = create('span','lesson-title-flight',title);
     word.style.cssText = 'width:min-content;white-space:normal;overflow-wrap:normal;visibility:hidden';
-    word.style.fontSize = getComputedStyle(heading).fontSize;
+    word.style.fontSize = style.fontSize;
     document.body.append(word);
     const needed = word.getBoundingClientRect().width;
     word.remove();
@@ -1737,7 +1742,7 @@
     const dock = wide.matches ? compactTitle : desktop.matches ? contents : phoneTitle;
     const title = heading.textContent;
     if (lastWidth !== rect.width || lastDock !== dock || compactText.textContent !== title) {
-      fitHeading(title,rect.width);
+      fitHeading(title);
       rect = heading.getBoundingClientRect();
     }
     const y = Math.max(0,scrollY);

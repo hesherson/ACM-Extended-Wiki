@@ -599,7 +599,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "chest-walk.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "function-lists.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "snippets.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "chest-walk.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "function-lists.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "snippets.css", "reader-tools.css", "quick-tour.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -640,7 +640,7 @@ def build():
     features = {
         "menu": ("map-reference",),
         "physics-flight": ("climb-study",),
-        "index": ("home",), "items": ("items",), "blood": ("blood-match",), "settings": ("options",),
+        "index": ("home", "quick-tour"), "items": ("items",), "blood": ("blood-match",), "settings": ("options",),
         "monitors": ("tempus/hover", "tempus/tour"),
         "ventilator": ("ventway/fields", "ventway/live", "ventway/graph", "ventway/guide"),
     }

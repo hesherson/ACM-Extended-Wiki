@@ -134,7 +134,11 @@
   .saved-row a small {display:block;font:500 .82rem/1.28 var(--label-face);margin-top:.12rem;color:var(--muted)}
   .saved-row button {min-width:1.6rem}
   .saved-row[data-snippet] a {border-inline-start:2px solid var(--warm,var(--accent));padding-inline-start:.48rem;font-weight:400}
-  .saved-row[data-snippet] a span,.home-saved [data-snippet] {
+  .saved-row .saved-grip:has(.snippet-scissors) {opacity:1;color:var(--accent)}
+  .home-saved a[data-snippet]::before {display:none}
+  .home-saved .snippet-scissors {color:var(--accent);flex:none}
+  html.finder .saved-row .snippet-scissors,html.finder .home-saved .snippet-scissors {color:#fff}
+  .saved-row[data-snippet] a span,.home-saved [data-snippet] span {
     overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:anywhere
   }
   html.finder .shell :is(.saved-row a,.home-saved a,.saved-row a small,[data-pin=exact],

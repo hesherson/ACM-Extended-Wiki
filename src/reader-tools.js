@@ -14,6 +14,10 @@ function readerTools({side,library,pages,fileOf}) {
   const icon = (path, size=18) => '<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" ' +
     'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+path+'"/></svg>';
   const bookmark = icon('M5 3h14v18l-7-4-7 4z');
+  const scissors = '<svg class="snippet-scissors" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" '+
+    'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none">'+
+    '<circle cx="6" cy="6" r="3.25"/><circle cx="6" cy="18" r="3.25"/>'+
+    '<path d="M8.3 8.3 20 20M8.3 15.7 20 4"/></svg>';
   const remove = icon('M6 6l12 12M18 6L6 18',16);
   // Keep one canonical address for the left tree, Contents and the article.
   // Links in the mounted guide become fragments, even in the offline copy.
@@ -95,7 +99,7 @@ function readerTools({side,library,pages,fileOf}) {
     });
   }
   window.addEventListener('resize',()=>{if (!shelf.hidden) requestAnimationFrame(fitShelf);});
-  function showSaved(on) {
+  function showSaved(on,previewOnly=false) {
     if (on === !shelf.hidden) return;
     if (on) {
       libraryTop = library.scrollTop;
@@ -108,14 +112,16 @@ function readerTools({side,library,pages,fileOf}) {
     topics.setAttribute('aria-pressed',String(!on));
     if (on) {
       rows.scrollTop = savedTop;
-      sync?.opened();
-      fitShelf();
+      if (!previewOnly) {
+        sync?.opened();
+        fitShelf();
+      }
     } else {
-      sync?.dismissed?.();
+      if (!previewOnly) sync?.dismissed?.();
       library.scrollTop = libraryTop;
       side.scrollTop = sideTop;
     }
-    (on ? trigger : topics).focus({preventScroll:true});
+    if (!previewOnly) (on ? trigger : topics).focus({preventScroll:true});
   }
   topics.addEventListener('click',()=>showSaved(false));
   trigger.addEventListener('click',()=>showSaved(true));
@@ -266,6 +272,8 @@ function readerTools({side,library,pages,fileOf}) {
         const heading = titles.get(item.href);
         if (heading && !context.includes(tr(heading))) context.push(tr(heading));
         link.title = label;
+        link.setAttribute('aria-label',tr('Snippet')+' · '+label);
+        grip.innerHTML = scissors;
         const excerpt = document.createElement('span');
         excerpt.textContent = label;
         link.replaceChildren(excerpt);
@@ -553,6 +561,17 @@ function readerTools({side,library,pages,fileOf}) {
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
   return {mount, remember, restore, recalled, syncReturn,
+    scissors,
+    // A tour visits the tree without cancelling a pending Discord save.
+    previewTopics() {
+      if (shelf.hidden) return;
+      const top = side.scrollTop;
+      showSaved(false,true);
+      return () => {
+        showSaved(true,true);
+        side.scrollTop = top;
+      };
+    },
     savedTopics: () => saved.map(item=>({...item,label:titleFor(item)})),
     setPrevious(entry) { previous = entry; },
     takePrevious() { const entry = previous; previous = null; return entry; }
