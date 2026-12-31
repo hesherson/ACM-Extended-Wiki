@@ -1,0 +1,56 @@
+.walk-with-steps {
+  container-type:inline-size;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:1rem 1.5rem;
+  margin-block:1rem 1.5rem
+}
+.walk-with-steps>.chest-walk {flex:1.5 1 22rem;min-width:0}
+.walk-with-steps>ol.fact-list {flex:1 1 15rem;min-width:0;margin-block:0}
+.chest-walk {
+  background:var(--med-surface);border:1px solid var(--rule);max-width:36rem;
+  font:600 .93rem/1.25 "Roboto Condensed",sans-serif;container-type:inline-size
+}
+.chest-walk [hidden]{display:none!important}
+.walk-frame {
+  position:relative;isolation:isolate;aspect-ratio:572/322;overflow:hidden;
+  background:linear-gradient(#07101840,#07101880),url("img/game/seal.webp") left top/274% auto no-repeat,#181a1b
+}
+.walk-body {display:block;width:100%;height:100%;color:var(--amber)}
+.walk-guide {filter:drop-shadow(0 1px 1px #000);transition:opacity .12s}
+.walk-button,.walk-label {
+  position:absolute;display:flex;align-items:center;gap:.42rem;
+  color:#fff;background:rgb(6 10 14 / .94);padding:.4em .6em;
+  font-size:clamp(.78rem,3.6cqi,1rem);line-height:1.15;
+  pointer-events:none
+}
+.walk-button {inset: auto auto 5% 3%;font-variant-numeric:tabular-nums}
+.walk-button svg {width:1.05em;height:1.3em}
+.walk-button[data-side=RMB] svg {transform:scaleX(-1)}
+.walk-label {
+  width:32%;min-height:2.8em;box-sizing:border-box;border-inline-start:3px solid var(--amber);
+  opacity:0;transform:translateY(calc(-50% + 5px));overflow-wrap:anywhere;text-wrap:balance;
+  transition:opacity .12s, transform .15s ease-out
+}
+.walk-label.shown {opacity:1;transform:translateY(-50%)}
+.walk-bar {display:flex;gap:clamp(.35rem,2cqi,.8rem);align-items:center;padding-inline:.6rem .8rem}
+.walk-bar :is(.walk-play,.walk-stops button) {
+  appearance:none;display:flex;align-items:center;min-height:44px;min-width:24px;
+  background:transparent;padding:0;border:none;cursor:pointer;font:inherit;color:var(--cream)
+}
+.walk-bar .walk-play {gap:.42em}
+.walk-play svg {width:1.1em;height:1.1em;fill:var(--amber)}
+.walk-stops {flex:1;display:flex}
+.walk-bar .walk-stops button {flex:1;padding-inline:2px}
+.walk-stops button::before {content:"";width:100%;height:4px;background:var(--rule-2);transition:background-color .15s}
+.walk-stops button:is(:hover,[aria-pressed=true])::before {background:var(--amber)}
+.walk-bar output {font-variant-numeric:tabular-nums;color:var(--cream-dim);font-size:.9rem;white-space:nowrap}
+@container (max-width:19rem) {
+  .walk-bar .walk-play span {display:none}
+  .walk-label {padding:.35em .38em;font-size:.75rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .walk-label,.walk-guide,.walk-stops button::before {transition:none}
+}
+@media print {.chest-walk{display:none}}

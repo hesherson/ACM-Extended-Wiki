@@ -68,6 +68,9 @@
   .tb-res a:has(.answer) .tb-h {color:var(--link-ink);font:700 1.18rem/1.22 var(--title-face)}
   .question-box .answer {grid-column:1/-1}
   .tb-res .answer {display:block;margin-top:.4rem;font:450 1rem/1.42 Roboto,sans-serif;color:var(--text);text-wrap:pretty}
+  .tb-res .answer-list {display:grid;gap:.24rem}
+  .tb-res .answer-list > span {display:list-item;list-style:disc;margin-inline-start:1.1rem}
+  .tb-res .answer-list > span::marker {color:var(--accent);font-size:.82em}
   .tb-res a:has(.answer) {background:var(--active-bg);box-shadow:inset 2px 0 var(--accent)}
 }
 @media screen and (max-width:580px) {

@@ -20,7 +20,6 @@
   const wide = matchMedia('(min-width: 1200px)');
   const menu = document.querySelector('.library');
   const inMedication = ['medications','infusions'].includes(view.slug);
-  menu.querySelector('.medication-tree').hidden = !inMedication;
   document.querySelector('.shortcuts a[href="medications.html"]').classList.toggle('on',inMedication);
   const preferences = document.querySelector('.preferences');
   const rail = document.querySelector('#secbar');
@@ -62,18 +61,29 @@
   const footer = side.querySelector('#statsToggle') || side.querySelector('.sidebar-tools');
   function fitGroup(group) {
     if (!group.open || !group.isConnected || group.closest('[data-restoring]')) return;
-    if (list?.contains(group) && !group.contains(document.activeElement)) return;
+    // Pointer and touch users own the scroll position. Reveal a new
+    // branch for keyboard navigation only while its control has focus.
+    const focus = document.activeElement;
+    if (!group.contains(focus) || !focus.matches(':focus-visible')) return;
     const panel = menu.contains(group)
       ? (desktop.matches && getComputedStyle(menu).overflowY !== 'visible' ? menu : side) : list;
     if (!panel?.clientHeight || panel.inert) return;
     // In a long outline keep the branch being opened in view. Scrolling to
     // its outer topic here would move the button away from the reader.
-    const focus = document.activeElement;
-    const branch = group.contains(focus) && focus.closest('.skill-branch,.guide-branch');
+    const branch = focus.closest('.skill-branch,.guide-branch');
     if (branch && focus.getAttribute('aria-expanded') === 'false') return;
     const box = panel.getBoundingClientRect(), item = (branch || group).getBoundingClientRect();
     const bottom = panel === side && !desktop.matches ? Math.min(box.bottom, footer.getBoundingClientRect().top) : box.bottom;
-    const excess = item.bottom - bottom;
+    // A long branch can grow past the fold. Keep the clicked row under
+    // the pointer unless its first child would otherwise be out of sight.
+    let edge = item.bottom;
+    if (menu.contains(group)) {
+      const first = branch
+        ? branch.querySelector(':scope > :is(.guide-jumps,.skill-links) :is(a,.jump-label)')
+        : group.querySelector(':scope > div a');
+      if (first) edge = Math.min(edge,first.getBoundingClientRect().bottom);
+    }
+    const excess = edge - bottom;
     const offset = item.top - panelTop(panel, box);
     if (offset < -1 || excess > 1) panel.scrollTop += Math.min(offset, excess > 1 ? excess : 0);
   }

@@ -20,7 +20,8 @@ const expected = {
   menu: 'bleeding damage outline',
   monitors: 'pads lp-ox lp-cuff capno',
   ov_intro: 'flush',
-  oxygen: 'mask ox',
+  breathing: 'mask',
+  oxygen: 'ox',
   transport: 'hpmk-wrapped cric-secure',
   troubleshooting: 'cat bleeding junction-packed junction-wrapped',
   warming: 'hpmk-prepped hpmk-wrapped hpmk-exposed'

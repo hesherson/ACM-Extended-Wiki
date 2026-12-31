@@ -97,6 +97,17 @@ try {
     for (const reading of ['.iv-percent','.iv-target','.iv-drops','.iv-rate']) {
       assert(await iv.locator(reading).isVisible(),reading+' must stay visible with Edit mix closed');
     }
+    assert.equal(await read('.iv-target>span'),'Ideal setting');
+    const checkStack = async () => {
+      assert(await iv.locator('.iv-quick-clamp').evaluate(group => {
+        const [percent,rate,track] = ['.iv-percent','.iv-drops','.iv-track'].map(key=>
+          group.querySelector(key).getBoundingClientRect());
+        const center = rect => rect.left + rect.width/2;
+        return percent.bottom < rate.top && rate.bottom < track.top && track.width > 0 &&
+          Math.abs(center(percent)-center(track)) < 1 && Math.abs(center(rate)-center(track)) < 1;
+      }), 'Center the roller below the live percent and drip rate at '+width);
+    };
+    await checkStack();
     const height = (await iv.boundingBox()).height;
     await iv.locator('[data-step="1"]').click();
     assert.equal(await read('.iv-percent'),'59%');
@@ -111,7 +122,7 @@ try {
     assert.equal(await read('.iv-percent'),'59%');
     await iv.locator('.iv-target').click();
     assert.equal(await read('.iv-percent'),'58%');
-    assert.equal(await iv.locator('.iv-values>div').count(),4);
+    assert.equal(await iv.locator('.iv-values>div').count(),3);
     assert.equal(await p.locator('#infusion-calcium-chloride .iv-reference strong').textContent(),'1g');
     assert.equal(await p.locator('#infusion-calcium-chloride .iv-size').textContent(),'100mL');
     assert.equal(await p.locator('#infusion-calcium-chloride .iv-product b').textContent(),'1g/110mL');
@@ -146,6 +157,7 @@ try {
     assert.equal(await read('.iv-quick-rate strong'),'40gtt/min');
     assert(!await bag.isVisible());
     await iv.locator('.iv-editor>summary').click();
+    await checkStack();
     assert(!await iv.locator('.iv-moving').count(),'Skip editor motion when reduced motion is on');
     // Verify each proposed change against the resulting real wheel, not just
     // the preview. A one field correction must preserve the other settings.
@@ -484,11 +496,11 @@ try {
       assert(near(spread[key],reverse[key]) && near(resume[key],reverse[key]),'Reversible '+key);
     }
     if (compact.width) {
-      assert(near(first.top,compact.top) && lead.top>compact.top && lead.top<open.top);
-      assert(near(compact.row,first.row) && near(first.row,open.row),'Keep readings level when headings wrap');
-      assert(near(lead.set,compact.set) && near(lead.rate,compact.rate),'Clamp must lead both readings');
-      assert(push.rate>lead.rate && near(push.set,lead.set),'Clamp percentage moves before the set');
-      assert(spread.set>lead.set && spread.rate<open.rate && spread.set<open.set);
+      assert(near(first.top,compact.top) && lead.size>compact.size && lead.size<open.size,'Roller grows below its readings');
+      for (const f of [first,lead,push,spread,open]) {
+        assert(near(compact.row,f.row) && near(compact.set,f.set) && near(compact.rate,f.rate),
+          'Keep the clamp percentage and drip set anchored as the editor opens');
+      }
       assert(near(reverse.top,spread.top) && near(resume.top,spread.top));
       assert(near(lead.width/lead.size,open.width/open.size),'Clamp keeps its proportions');
     }

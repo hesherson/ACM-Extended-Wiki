@@ -16,7 +16,7 @@
   "menu.html#tccc-card": ["tccc", "tccc card", "open tccc card", "save tccc card", "save a tccc card", "save the tccc card", "dd1380", "dd 1380", "casualty card", "handoff"],
   "airway.html#tube-depth": ["blood after suction", "vomit after suction", "tube slipped", "cuff slipped"],
   "breathing.html#bvm": ["close airway view", "bagging after intubation", "cpr and bvm"],
-  "oxygen.html#nrb-mask": ["efak oxygen", "hand over oxygen", "give oxygen cylinder"],
+  "breathing.html#oxygen-tubing": ["efak oxygen", "hand over oxygen", "give oxygen cylinder"],
   "monitors.html#tempus-pro": ["low sphb", "hemoglobin dilution", "sphb", "rapid cuff", "rapid cuff cycle", "rapid cuff timer"],
   "ventilator.html#battery-and-vehicle-power": ["oxygen usage", "ventway oxygen consumption", "ventilator oxygen usage", "cylinder usage", "ventway oxygen supply", "ventway distance", "ventway range", "ventway oxygen range", "ventway cylinder distance"],
   "tbi.html#positioning-treatment-and-transport": ["head elevation", "head elevation cancelled", "elevate head", "elevated head"],

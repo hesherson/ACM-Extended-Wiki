@@ -29,7 +29,7 @@
     group.open = true;
     group.innerHTML = '<summary><span class="topic-label">' + name + '</span></summary>' +
       '<div class="guide-jumps">' + links.map(([id,label]) =>
-        '<a href="#' + id + '">' + label + '</a>').join('') + '</div>';
+        '<a href="#' + id + '"><span class="tree-label"><span>' + label + '</span></span></a>').join('') + '</div>';
     experiments.append(group);
   }
   traceTree(experiments);

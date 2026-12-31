@@ -39,7 +39,7 @@
   @property --scrim-rgb     {syntax:"<number>#";inherits:true;initial-value:0,0,0}
 
   html.theme-changing {
-    transition-property:--page-bg,--panel-bg,--card-bg,--raised-bg,
+    transition-property:filter,--page-bg,--panel-bg,--card-bg,--raised-bg,
       --heading,--text,--muted,--label,--link-ink,--active-bg,--rule,--rule-2,
       --control-edge,--safe,--warning,--danger,--bad-ink,--chart-compare,
       --chart-other,--chart-grid,--accent-rgb,--fill-rgb,--scrim-rgb;

@@ -127,7 +127,16 @@
     });
   }
   function answerFor(href) {
-    const answer = shortcuts.find(entry=>entry.href === href)?.answer;
+    const shortcut = shortcuts.find(entry=>entry.href === href);
+    const request = query || GuideAnswers.question(normalize(q.value), q.value.trim(), questionTools);
+    const lines = GuideAnswers.answer(href,request,questionTools);
+    const asksDetail = /\b(?:cpr|clots?|clotting|interrupted?|pauses?|release|stop|move|moving|bandaging|drag|chest|torso|abdomen)\b/.test(request.raw);
+    const specific = href.endsWith('#direct-pressure-over-a-fracture') && asksDetail || ['duration','release','limit','warning','cause','setting','confirmation','weight'].includes(request.kind);
+    if (lines?.length && (!shortcut?.answer || GuideAnswers.exact(request.typed) || specific && !shortcut.delivery && !href.startsWith('troubleshooting.html'))) {
+      const group = lines.length>1 ? ' answer-list' : '';
+      return '<span class="answer'+group+'" translate="no">'+lines.map(s=>'<span>'+esc(s)+'</span>').join(' ')+'</span>';
+    }
+    const answer = shortcut?.answer;
     if (!answer) return '';
     const sentences = answer.map(([key,...values]) => WikiLanguage.text(key)
       .replace(/\[(\d+)\]/g,(_,n)=>WikiLanguage.text(values[n-1])));
@@ -261,7 +270,7 @@
     return [...new Set(wordsOf(phrase).filter(w=>!filler.has(w)).map(w=>equivalents[w] || w))];
   }
   function rephrase(text) {
-    return text.replace(/\b(?:instead of|rather than|compared (?:with|to)|as opposed to)\b/g,' vs ')
+    return text.replace(/\b(?:instead of|rather than|compared (?:with|to)|as opposed to|different from|different than)\b/g,' vs ')
       .replace(/\b(?:speed up|slow down|turn up|turn down)\b/g,'adjust')
       .replace(/\b(?:giving|give|run|running) (?:an? )?drip\b/g,'infusion')
       .replace(/\b(?:drops? per minute|gtt min)\b/g,'drip rate')
@@ -271,53 +280,8 @@
       .replace(/\b(?:can t|won t|isn t|aren t|doesn t|didn t|unable to|cannot)\b/g,'not')
       .replace(/\b(?:getting|turning|going) (?:any )?worse\b/g,'worsening');
   }
-  let conceptsIndex;
-  function relatedQuestions(text) {
-    const wanted = concepts(text).map(word => {
-      if (word.length < 5 || vocabulary.has(word)) return word;
-      // Correct a typo only if there is a single plausible heading word.
-      let correction;
-      for (const term of vocabulary) {
-        if (!WikiMatch.near(word,term)) continue;
-        if (correction) return word;
-        correction = term;
-      }
-      return correction || word;
-    });
-    if (!wanted.length || wanted.length > 18) return [];
-    if (!conceptsIndex) {
-      const mapped = new Map();
-      function index(r,label) {
-        const tokens = concepts(label);
-        if (!tokens.length) return;
-        const key = r.f+'#'+r.a;
-        if (!mapped.has(key)) mapped.set(key,{r,phrases:[]});
-        mapped.get(key).phrases.push(tokens);
-      }
-      for (const {record:r} of search) {
-        if (!r.a || r.f === 'glossary.html' || r.f === 'items.html') continue;
-        index(r,r.h);
-        for (const phrase of r.phrases || []) index(r,phrase);
-      }
-      for (const {r,terms} of tasks) for (const term of terms) index(r,term.phrase);
-      conceptsIndex = [...mapped.values()];
-    }
-    const hits = [];
-    for (const {r,phrases} of conceptsIndex) {
-      let best = 0;
-      for (const tokens of phrases) {
-        if (tokens.includes('not') !== wanted.includes('not')) continue;
-        const overlap = wanted.filter(word => tokens.includes(word)).length;
-        const required = Math.max(Math.min(2,wanted.length),Math.ceil(wanted.length*.65));
-        if (overlap < required) continue;
-        const score = 112*overlap/wanted.length + 34*overlap/tokens.length;
-        best = Math.max(best,score);
-      }
-      if (best) hits.push({r,s:best});
-    }
-    return hits;
-  }
-
+  const questionTools = {normalize,rephrase,concepts};
+  let query;
   const medications = IDX.filter(r => r.f === 'medications.html' && r.a.startsWith('d-'));
   // English ranking strips non-Latin letters. Match the visible prefix
   // while the reader is still typing, before a full alias is available.
@@ -366,12 +330,16 @@
   }
   const vocabulary = new Set(search.flatMap(s => s.heading.split(' ')).filter(w => w.length > 4));
   function equipmentPair(raw) {
-    const parts = raw.replace(/^.*\b(?:compare|difference between)\s+/, '')
+    const parts = raw.replace(/\b(?:over|versus)\b/,'vs')
+      .replace(/^(?:what makes|why is|what is|how is|why use|why give|when use|why choose|why would i pick|why should i give|which is better) /,'')
+      .replace(/\b(?:better than|better for|different to)\b/,'vs').replace(/^.*\b(?:compare|difference between)\s+/, '')
       .replace(/^(?:why|when|what|how) (?:would |should |can |do )?(?:i |we |you )?(?:use |choose |pick |apply )?/,'')
       .split(/\s+(?:vs|versus|or|and|with)\s+/);
-    if (parts.length !== 2 || !/\b(?:vs|versus|compare|difference|or)\b/.test(raw)) return null;
+    if (parts.length !== 2 || !/\b(?:vs|versus|compare|difference|or|over|better than)\b/.test(raw)) return null;
     const choices = parts.map(part => {
-      const phrase = wordsOf(part).join(' ');
+      const phrase = wordsOf(part).filter(w=>!['using','give','take','pick','choose','use','better','between','compared'].includes(w)).join(' ');
+      const named = GuideAnswers.equipment(phrase);
+      if (named) return named;
       const alias = {tourniquet:'tourniquet cat',bandage:'pressure bandage', wrap:'elastic wrap', 'trauma dressing':'emergency trauma dressing',
         blood:'stored whole blood', saline:'normal saline'};
       const requested = alias[phrase] || phrase;
@@ -385,6 +353,7 @@
   }
   function run(){
     const entered = q.value.trim();
+    query = null;
     if (/^magic\s+carpet$/i.test(entered)) {
       stopResults();
       qr.replaceChildren();
@@ -425,7 +394,7 @@
     const code = term.code && normalize(term.code);
     // A question about stock should lead to the item, while a treatment
     // search should still lead to the procedure or medication card.
-    const lookingForGear = /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
+    const lookingForGear = !GuideAnswers.placement(raw) && /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
     const shortQuery = code && code !== raw && !['in','at','ac','pr','o2'].includes(code);
     const queryWords = wordsOf(shortQuery && !definition ? code : raw);
     const gearWords = queryWords.filter(word => !/^(?:find|inventory|items?|gear|picture|supplies)$/.test(word));
@@ -452,6 +421,7 @@
       }
       return;
     }
+    query = GuideAnswers.question(raw,entered,questionTools);
     const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
     const hits = questionHits(raw, stripped, words);
     hits.push(...suggestions);
@@ -463,6 +433,8 @@
     const intent = asking ? rephrase(raw) : raw;
     const quick = quickMatch(raw,entered) || (shortQuery && quickMatch(code,entered)) ||
       (intent !== raw && quickMatch(intent,entered));
+    const precise = GuideAnswers.exact(entered) || GuideAnswers.named(query);
+    if (precise) return render([{r:precise}]);
     const exactTask = !!destination || hits.some(h => h.s >= 280);
     if (quick && !exactTask && !definition) {
       // When the step is unambiguous, unrelated partial questions add noise.
@@ -488,8 +460,20 @@
     // Curated phrases such as “blood vs plasma” have a dedicated explanation.
     // Only infer a pair when the question has no exact destination.
     const pair = exactTask ? null : pairHit(intent) || equipmentPair(intent);
-    if (asking && !exactTask && !pair && !lookingForGear && !definition && !drug) {
-      hits.push(...relatedQuestions(intent));
+    if (asking && !exactTask && !pair && !definition && !drug) {
+      hits.push(...GuideAnswers.lookup(query,questionTools));
+    }
+    if (!pair && !exactTask) {
+      const explicitStock = /\b(?:find|inventory|arsenal|supplies|items?|gear|locate|weighs?|heavy|weight)\b/.test(raw);
+      const requestedDrug = namedDrugs(raw)[0]?.r;
+      if (requestedDrug && !explicitStock && !query.types.includes('setting') &&
+          !/\b(?:infuse|infusions?|drip|bag|prepare|recipe|mix)\b/.test(raw) &&
+          query.types.some(type=>['dose','purpose','duration','effect','peak','warning','interaction','push'].includes(type))) {
+        hits.push({r:requestedDrug,s:228});
+      }
+      if (/\b(?:rhythms?|arrests?)\b/.test(raw) && /\b(?:shock|shocks|shocked|shockable|nonshockable|defibrillation|defibrillated?|defibrillating)\b/.test(raw)) {
+        hits.push({r:IDX.find(r=>r.a==='choose-the-treatment-path'),s:228});
+      }
     }
     if (pair) hits.push(pair);
     else if (/\b(dose|doses|dosage)\b/.test(raw)) {
@@ -497,7 +481,7 @@
         if ((' ' + raw + ' ').includes(' ' + name + ' ')) hits.push({r,s:175 + name.length});
       }
     }
-    if (!pair && !lookingForGear && /\b(?:infusions?|infuse|infusing|drips?|maintenance|maintain(?:ing)?|continuous|dose rate)\b/.test(raw)) {
+    if (!pair && !lookingForGear && /\b(?:bag|prepare|recipe|mix|infusions?|infuse|infusing|drips?|maintenance|maintain(?:ing)?|continuous|dose rate)\b/.test(raw)) {
       const card = namedDrugs(raw)[0]?.r;
       if (card) {
         const panel = infusionPanels.get(card.a);
@@ -550,17 +534,18 @@
     }
     // Give named equipment priority for location searches. Keep explicit
     // procedure answers first and offer a typo correction when nothing fits.
-    if (v && !pair && (!exactTask || lookingForGear)) {
-      const stockQuery = gearWords.filter(w => !['locate','buy','carry','use','called'].includes(w)).join(' ');
+    if (v && !pair && (!exactTask || lookingForGear || query.types.includes('weight'))) {
+      const stockQuery = gearWords.filter(w => !['locate','buy','carry','use','called','much','weigh','weighs','heavy','weight','get'].includes(w)).join(' ');
       if (stockQuery) {
         for (const {r, fields} of gear) {
           const match = WikiMatch.rank(stockQuery,fields);
           if (match < 0) continue;
-          const priority = lookingForGear && match >= 20 ? 185 : 0;
+          const priority = (lookingForGear || query.types.includes('weight')) && match >= 20 ? 185 : 0;
           hits.push({r,s:priority + Math.min(88,match*.64),sn:r.t});
         }
       }
     }
+    if (!asking && !hits.length && words.length>=2) hits.push(...GuideAnswers.lookup(query,questionTools));
     if (!hits.length || hits.every(hit => hit.s < 6)) {
       const corrections = new Map();
       for (const word of words) {
@@ -582,6 +567,14 @@
     }
     // General skill searches should leave room for treatment steps.
     // Exact option names and explicit configuration searches keep their rank.
+    if (query.types.includes('setting') || /\b(?:adjust|change)\b/.test(raw)) {
+      const label=' '+raw+' ';
+      for (const item of search) {
+        if (item.record.a.startsWith('opt-') && label.includes(' '+item.heading+' ')) {
+          hits.push({r:item.record,s:246+Math.min(19,item.heading.length)});
+        }
+      }
+    }
     const configuring = /\b(?:settings?|options?|configure|configuration|cba|addon|enable|disable|server|multiplier)\b/.test(raw);
     if (!configuring) {
       for (const hit of hits) {

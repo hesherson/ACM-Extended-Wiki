@@ -17,6 +17,7 @@ const languages=page.locator('[data-language-picker] button[data-language]');
 const night=page.locator('#nightBtn');
 const articleColors=()=>page.locator('main .lede').evaluate(text=>({
  background:getComputedStyle(document.body).backgroundColor,
+ filter:getComputedStyle(document.documentElement).filter,
  text:getComputedStyle(text).color
 }));
 const country={'en-US':'us','en-GB':'gb',uk:'ua',ar:'sa','zh-CN':'cn',ja:'jp',ko:'kr'};
@@ -111,10 +112,9 @@ try{
  await night.click();
  assert.equal(await night.getAttribute('aria-pressed'),'true');
  const nightColors=await articleColors();
- assert.equal(nightColors.background,'rgb(0, 0, 0)','Night mode needs a black page background');
- assert.notEqual(nightColors.text,dayColors.text,'The moon button must change the article text color');
- const [red,green,blue]=nightColors.text.match(/\d+/g).map(Number);
- assert(red>Math.max(green,blue)*1.25,'Article text should shift to warm red in night mode');
+ assert.equal(dayColors.filter,'none');
+ assert.deepEqual(nightColors,{...dayColors,filter:nightColors.filter},'The current palette stays in place');
+ assert.match(nightColors.filter,/brightness\(0\.\d+\) sepia\(0\.\d+\)/,'Dim and warm the entire screen');
  await page.reload();
  assert.equal(await night.getAttribute('aria-pressed'),'true');
  assert.deepEqual(await articleColors(),nightColors,'Night colors must survive a reload');

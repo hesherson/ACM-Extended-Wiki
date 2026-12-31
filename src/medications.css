@@ -401,7 +401,7 @@
 }
 .iv-title {margin-bottom:.8rem;align-items:baseline}
 .iv-purpose {font:800 1.34rem/1.22 var(--title-face);color:var(--link-ink)}
-.iv-workspace {container:iv-dose / inline-size;max-width:46rem;font-variant-numeric:tabular-nums}
+.iv-workspace {container:iv-dose / inline-size;font-variant-numeric:tabular-nums}
 .iv-workspace :is([translate=no],input) {direction:ltr;unicode-bidi:isolate}
 .iv-workspace :is(select,input,.iv-weight-field,.iv-device,.iv-tools),.med-mode,
 .med-text .iv-note-content {display:none}
@@ -413,19 +413,21 @@
 .iv-settings>:is(label,.iv-choice,.iv-auto-amount),.iv-readout>div,.iv-values>div,.iv-mix>div,.iv-target {
   display:flex;flex-direction:column;gap:.2rem;min-width:0;align-items:start;justify-content:space-between
 }
-.iv-settings label>span:first-child,.iv-auto-amount>span,.iv-values>div>span:first-of-type,.iv-target>span,.iv-readout>div>span:first-child,
+.iv-settings label>span:first-child,.iv-auto-amount>span,.iv-values>div>span:first-of-type,.iv-quick-clamp>span,.iv-target>span,.iv-readout>div>span:first-child,
 .iv-mix>div>span {
   color:var(--muted);font:650 .88rem/1.22 var(--label-face);text-transform:uppercase;letter-spacing:.035em
 }
+/* The recipe and output share one column. The roller belongs to its
+   own live readings and stays centered below them in both editor states. */
 .iv-stage {
-  --clamp-width:clamp(2.6rem,10cqi,4.5rem);--clamp-gap:.65rem;--reading-gap:clamp(1.5rem,5cqi,2.5rem);--flow-gap:var(--reading-gap);
-  display:grid;grid-template-columns:minmax(0,1fr) var(--clamp-width);
-  gap:.45rem var(--clamp-gap);align-items:start
+  --flow-gap:clamp(1.5rem,5cqi,2.5rem);
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(9rem,24cqi,14rem);
+  gap:1rem clamp(1rem,3cqi,2rem);align-items:start
 }
 .iv-values {
+  grid-column:1;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));
   border-inline-start:2px solid var(--rule-2);padding-inline-start:.94rem;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  column-gap:var(--flow-gap);row-gap:.25rem
+  column-gap:var(--flow-gap);row-gap:.28rem
 }
 .iv-values>div {
   position:relative;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);
@@ -459,33 +461,31 @@ html:lang(ar) .iv-into {transform:translateX(50%)}
 html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 .iv-invalid .iv-into,.iv-no-recipe .iv-into {visibility:hidden}
 .iv-values strong,.iv-readout :is(strong,b) {color:var(--heading);font:700 1.21rem/1.25 var(--label-face)}
-.iv-values strong {font-family:Roboto,sans-serif}
+.iv-values strong {font-family:Roboto,sans-serif;overflow-wrap:normal}
 .iv-values small {font:500 1rem/1.21 var(--label-face);color:var(--muted)}
-/* One control for fine changes, beside the draggable game clamp. */
-.iv-stepper {
-  display:flex;align-self:center;align-items:center;justify-content:center;max-width:100%;
-  gap:.18rem;line-height:1
+.iv-quick-clamp {
+  grid-column:2;grid-row:1/span 3;min-width:0;
+  display:flex;flex-direction:column;align-items:center;gap:.38rem;
+  text-align:center;border-inline-start:1px solid var(--rule-2);padding-inline-start:.6rem
 }
-.iv-values .iv-percent {color:var(--link-ink);min-width:4.2ch;line-height:1.25}
+.iv-stepper {
+  display:flex;align-items:center;justify-content:center;max-width:100%;gap:.2rem;
+  font:700 1.32rem/1.25 var(--label-face)
+}
+.iv-stepper .iv-percent {color:var(--link-ink);min-width:4.2ch}
+.iv-quick-rate>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.iv-quick-rate {color:var(--heading);font:700 1.18rem/1.25 var(--label-face)}
 .iv-stepper button {display:none}
 .main .iv-ready .iv-stepper button {
-  display:grid;place-items:center;flex:none;min-width:0;width:clamp(1.55rem,7.5cqi,2rem);height:2rem;
+  display:grid;place-items:center;flex:none;min-width:0;width:2.25rem;height:2.25rem;
   border:0;padding:0;cursor:pointer;background:var(--active-bg);color:var(--link-ink);
   font:600 1.25rem/1 var(--label-face);touch-action:manipulation
 }
 .main .iv-ready .iv-stepper button:is(:hover,:focus-visible):enabled {background:var(--accent);color:var(--page-bg)}
 .main .iv-ready .iv-stepper button:disabled {opacity:.36;cursor:default}
 .iv-values>div>strong {align-self:center}
-.iv-stage .iv-device {grid-column:2;grid-row:1/span 2;align-self:center}
+.iv-stage .iv-device {width:100%}
 .iv-stage :is(.iv-clamp,summary,input,select),.iv-fix {scroll-margin-block-start:calc(var(--bar) + 7.5rem)}
-.iv-stage:has(.iv-editor:is([open],.iv-moving)) {grid-template-columns:minmax(0,1fr) minmax(4rem,22%);gap:.7rem .8rem}
-/* Reclaim the clamp slot in the gaps. Keep the column widths constant
-   so opening the mix never moves a wrapped value to another line. */
-.iv-stage:has(.iv-editor:is([open],.iv-moving)) .iv-values {
-  grid-column:1/-1;--vacated:calc(var(--clamp-width) + var(--clamp-gap));
-  --flow-gap:calc(var(--reading-gap) + var(--vacated) / 3)
-}
-.iv-stage:has(.iv-editor:is([open],.iv-moving)) .iv-device {grid-row:3;padding-top:2rem}
 .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-device {min-height:0}
 .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-track {height:6.8rem}
 .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-device>span {display:none}
@@ -536,7 +536,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 /* No amount means no prepared bag. Keep only the available supplies,
    reference and recovery options until a valid recipe exists. */
 .main .iv-no-recipe :is(.iv-mix,.iv-auto-amount,.iv-quick-clamp,.iv-device,.iv-readout,.iv-toggle,.iv-math) {display:none}
-.main .iv-no-recipe .iv-stage {grid-template-columns:1fr;--clamp-width:0px;--clamp-gap:0px}
+.main .iv-no-recipe .iv-stage {grid-template-columns:1fr}
 .main .iv-no-recipe .iv-tools {grid-template-columns:repeat(2,1fr)}
 .iv-field-head {display:flex;width:100%;align-items:center;justify-content:space-between;gap:.15rem}
 .iv-field-head label {display:flex;min-width:0}
@@ -545,16 +545,12 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   color:var(--link-ink);font:700 1.25rem/1.2 var(--label-face)
 }
 .iv-auto-amount bdi {color:var(--muted);font:550 1.04rem/1.2 var(--label-face)}
-/* Keep the live readings beside the target while the mix opens. Reserve
-   the same clamp gutter in both states so the numbers never slide away. */
 .iv-readout {
-  grid-column:1/-1;grid-row:2;margin-inline-end:calc(var(--clamp-width) + var(--clamp-gap));
-  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.24fr);align-items:start;
+  grid-column:1;grid-row:2;align-items:start;
   border-inline-start:2px solid var(--rule-2);padding:.42rem 0 .42rem .94rem
 }
-.iv-readout .iv-quick-rate {justify-content:start}
-.iv-readout .iv-quick-rate strong {color:var(--heading)}
-.iv-readout:has(.iv-target[hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.iv-readout:has(.iv-target[hidden]) {grid-template-columns:1fr}
+.iv-target b {overflow-wrap:normal;text-wrap:balance}
 .iv-readout button.iv-target {
   padding:0;border:0;background:none;text-align:start;cursor:pointer;touch-action:manipulation;
   text-decoration:underline dotted 1px color-mix(in srgb,var(--link-ink) 50%,transparent);text-underline-offset:.24em
@@ -567,9 +563,9 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 .iv-readout button.iv-target,.iv-readout .iv-delivery {justify-content:start}
 @media screen {
   /* Tint the value and fade toward the reading edge. The wording remains
-     available for every state, including night and monochrome palettes. */
+     available for every state, including the monochrome palette. */
   .iv-workspace {--rate-good:#75d7a0;--rate-near:#f5cf60;--rate-off:#ff8580}
-  :is(.night,[data-palette=monochrome],[data-palette=colorblind]) .iv-workspace {
+  :is([data-palette=monochrome],[data-palette=colorblind]) .iv-workspace {
     --rate-good:var(--safe);--rate-near:var(--warning);--rate-off:var(--danger)
   }
   [data-rate-state=match] {--rate-color:var(--rate-good)}
@@ -592,7 +588,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     [data-rate-state] .iv-delivery::before {transition:opacity .18s ease-out}
   }
 }
-.iv-workspace:has(.iv-weight:invalid) :is(.iv-values,.iv-readout,.iv-math),
+.iv-workspace:has(.iv-weight:invalid) :is(.iv-values,.iv-quick-clamp,.iv-readout,.iv-math),
 .iv-invalid :is(.iv-mix,.iv-readout,.iv-math,.iv-quick-clamp,.iv-unreachable),.iv-workspace:has(.iv-weight:invalid) .iv-unreachable {visibility:hidden}
 .iv-invalid .iv-weight-field:has(.iv-amount) {border-color:var(--warning)}
 .iv-error {margin-top:.48rem}
@@ -718,75 +714,79 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .main .med-indication+.med-infusion {margin-top:.7rem}
   .main .iv-math>summary,.main .iv-more>summary {padding-inline-start:0}
   .main .iv-math[open]>summary,.main .iv-more[open]>summary {color:var(--heading)}
-  @container iv-dose (16.2rem <= width < 39rem) {
-    .iv-values {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline-start:.62rem}
-    .iv-values>div:nth-child(n+3) {grid-row:4/span 3;margin-block-start:.58rem}
-    .iv-values>.iv-quick-set::before {content:none}
-    .iv-stage:has(.iv-editor:is([open],.iv-moving)) .iv-values {
-      padding-inline-start:calc(.62rem + var(--vacated) / 4);
-      --flow-gap:calc(var(--reading-gap) + var(--vacated) * .75)
-    }
+  @container iv-dose (width < 39rem) {
+    .iv-stage {grid-template-columns:minmax(0,1fr) clamp(7.5rem,36cqi,11rem);gap:1.1rem .9rem}
+    .iv-values,.main .iv-workspace .iv-editor {grid-column:1/-1}
+    .iv-readout {grid-template-columns:1fr;gap:1.4rem;margin-block-start:1rem}
+    .iv-quick-clamp {grid-row:2}
+    .iv-stepper {font-size:1.22rem}
+    .main .iv-ready .iv-stepper button {width:2rem;height:2.15rem}
+    .iv-values strong {font-family:var(--label-face)}
   }
   @container iv-dose (width < 35rem) {
-    .iv-settings,.iv-readout,.iv-mix {gap:.52rem}
-    .iv-stage {--clamp-gap:.28rem;--reading-gap:1.65rem}
-    .iv-settings label>span:first-child,.iv-auto-amount>span,.iv-values>div>span:first-of-type,.iv-target>span,
-    .iv-readout>div>span:first-child,.iv-mix>div>span {font-size:.81rem}
+    .iv-settings,.iv-mix {gap:.75rem}
+    .iv-settings label>span:first-child,.iv-auto-amount>span,.iv-values>div>span:first-of-type,.iv-quick-clamp>span,
+    .iv-target>span,.iv-readout>div>span:first-child,.iv-mix>div>span {font-size:.81rem}
     .iv-ready .iv-settings .iv-weight-field,.iv-ready .iv-settings select {padding:0 .38rem;font-size:1rem}
-    .iv-values {padding-inline-start:.62rem}
+    .iv-values,.iv-readout {padding-inline-start:.62rem}
     .iv-values strong,.iv-readout :is(strong,b) {font-size:1.12rem}
-    .iv-values strong {font-family:var(--label-face)}
     .iv-values small {font-size:.96rem}
     .iv-mix b {font-size:1rem}
     .iv-equations>div {grid-template-columns:1fr}
-    .iv-readout {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline-start:.62rem;row-gap:.7rem}
-    .iv-readout button.iv-target {
-      grid-column:1/-1;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:.16rem .62rem;
-      min-height:2rem
-    }
-    .iv-target b {overflow-wrap:normal}
     .iv-ready .iv-tools :is(button,a) {font-size:.96rem}
   }
   @container iv-dose (width < 24rem) {
     .iv-values strong {font-size:1.04rem}
     .iv-values small {font-size:.88rem}
     .iv-values .iv-quick-set strong {overflow-wrap:normal}
-    .iv-stage:has(.iv-editor:is([open],.iv-moving)) {gap:.3rem .62rem}
+    .iv-stepper {gap:.12rem}
+    .iv-quick-clamp {padding-inline-start:.32rem}
+    .iv-stage {--flow-gap:1.22rem;column-gap:.62rem}
+    .iv-into {font-size:.7rem;padding-inline:.36rem .65rem}
   }
-  @container iv-dose (17.5rem <= width < 21rem) {
-    .iv-stage {--clamp-width:2rem}
-    .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-track {height:6.3rem}
-    .iv-readout {margin-inline-end:0}
-    .iv-stage .iv-device {grid-row:1}
-    .iv-stage:has(.iv-editor:is([open],.iv-moving)) {grid-template-columns:minmax(0,1fr) 3.3rem;column-gap:.36rem}
-  }
-  @container iv-dose (width < 17.5rem) {
-    .iv-stage {--clamp-width:0px;--clamp-gap:0px}
-    .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) {grid-template-columns:1fr}
-    .iv-stage:has(.iv-editor:is([open],.iv-moving)) {grid-template-columns:minmax(0,1fr) 3.3rem;column-gap:.36rem}
-    .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-device {display:none}
+  @container iv-dose (width < 18rem) {
     .iv-settings,.iv-mix {gap:.45rem .32rem}
     .iv-mix b {font-size:.93rem}
     .iv-ready .iv-settings select {padding-inline:.2rem}
     .iv-ready .iv-tools {grid-template-columns:1fr 1fr}
     .iv-ready .iv-tools>:last-child {grid-column:1/-1}
     .main .iv-fix {flex-wrap:wrap}
+    .iv-values,.iv-readout {padding-inline-start:.42rem}
+    .iv-values strong,.iv-readout :is(strong,b) {font-size:1rem}
   }
-  @container iv-dose (width < 16.2rem) {
-    .iv-settings,.iv-mix,.iv-values,.iv-readout,.iv-readout:has(.iv-target[hidden]) {grid-template-columns:1fr}
-    .iv-readout {padding-inline-start:.42rem}
+  @container iv-dose (18rem <= width < 27rem) {
+    .iv-values:has(.iv-estimate,[data-range*=" to "]) {grid-template-columns:1.46fr 1fr 1fr}
+  }
+  @container iv-dose (14.5rem <= width < 18rem) {
+    .iv-stage {grid-template-columns:minmax(0,1fr) 7rem}
+    .iv-stage .iv-stepper {font-size:1.1rem}
+    .main .iv-ready .iv-stepper button {width:1.85rem}
+    .iv-readout .iv-delivery {padding-inline:.3rem}
+    .iv-values:has(.iv-estimate,[data-range*=" to "]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .iv-values:has(.iv-estimate,[data-range*=" to "])>div:first-child {
+      display:flex;align-items:baseline;justify-content:center;flex-flow:row wrap;
+      gap:.22rem .48rem;grid-row:1;grid-column:1/-1;margin-block-end:.42rem
+    }
+    .iv-values:has(.iv-estimate,[data-range*=" to "])>div+div {grid-row:2/span 3}
+    .iv-values:has(.iv-estimate,[data-range*=" to "])>.iv-quick-bag::before {content:none}
+  }
+  @container iv-dose (width < 14.5rem) {
+    .iv-stage,.iv-settings,.iv-mix,.iv-values {grid-template-columns:1fr}
+    .iv-quick-clamp {grid-column:1;grid-row:2;border:none;padding:0}
+    .iv-readout {grid-row:auto;gap:1rem}
     .iv-values>div {grid-row:auto;grid-template-rows:auto;gap:.05rem;justify-items:start;text-align:start}
     .iv-values>div+div::before,.iv-values .iv-into {display:none}
     .comparing .iv-values>div:first-child {grid-template-rows:minmax(2rem,auto) auto minmax(1.1rem,auto)}
     .comparing .iv-quick-set {min-height:3.55rem;align-content:start}
-    .iv-values {row-gap:.65rem;padding-inline-start:.42rem}
-    .iv-stage:has(.iv-editor:is([open],.iv-moving)) {display:block}
-    .iv-stage:has(.iv-editor:is([open],.iv-moving)) .iv-device {width:100%;padding-top:.8rem}
+    .iv-values {row-gap:.65rem}
     .iv-track {height:9.5rem}
-    .iv-readout b,.iv-readout strong,.iv-values strong {font-size:1rem}
     .iv-ready .iv-tools {grid-template-columns:1fr}
     .iv-equations,.iv-assumptions {padding-inline-start:.32rem}
     .iv-fix strong {width:100%;text-align:center}
+  }
+  @container iv-dose (width < 8rem) {
+    .main .iv-ready .iv-stepper button {width:1.56rem}
+    .iv-stepper,.iv-quick-rate {font-size:1.05rem}
   }
   @container (width < 27rem) {
     .iv-purpose {font-size:1.18rem}

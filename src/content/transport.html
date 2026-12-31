@@ -143,19 +143,24 @@
 <section class="sec"><div class="sec-head"><span class="sec-num">05</span><h2 id="vehicle">Choose a seat, cot or cabin floor</h2></div>
 <div data-phase="requirements"></div>
 <p>Use an occupied litter or field cot.</p>
+<p><a href="#item-carrier">Wheeled transport</a></p>
 <div data-phase="procedure"></div>
 <ol><li>Choose <span class="game-action" data-no-glossary>Load into Vehicle or Move to Litter</span> on the occupied litter. On a field cot, use the casualty’s menu.</li>
 <li>Aim to preview the destination, then scroll between seats and the cabin floor or aim at a cot or empty litter.<ul class="fact-list"><li>Confirm the destination.</li> <li>A message explains unavailable choices.</li></ul></li>
 <li>Choose <span class="game-action" data-no-glossary>Unload Litter</span>, then select by name and triage. <b>All</b> includes seated casualties.</li></ol>
 <div data-phase="confirmation"></div>
-<p>Check the casualty’s name and destination.</p>
+<ul class="fact-list"><li>Check the casualty’s name and destination.</li>
+<li>Verify position, ventilation and IV flow after loading.</li></ul>
 <!-- photos: sked -->
 <dl class="procedure-facts">
-<dt class="skill-restriction" id="restrictions-vehicle">Restrictions</dt><dd>Cabin floor loading requires a configured vehicle, by default the H60 family.</dd>
+<dt class="skill-restriction" id="restrictions-vehicle">Restrictions</dt><dd><ul class="fact-list">
+<li><b>ACME: Evacuation &amp; Transport &gt; Litters &amp; dragging &gt; Vehicles that take litters on the floor</b> defaults to the H60 family (vtx_H60_base).</li>
+<li>On the cabin floor the casualty stays on the Talon.</li>
+<li>Otherwise the casualty takes a seat and the litter is stowed.</li>
+</ul></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<ul class="fact-list"><li>Otherwise use a seat and stow the litter.</li>
-<li>See <a href="settings.html#transport-options">vehicle and transport options</a>.</li></ul>
+<p>See <a href="settings.html#transport-options">vehicle and transport options</a>.</p>
 </details>
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">06</span><h2 id="evacuate">Hoist and evacuate</h2></div>

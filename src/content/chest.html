@@ -5,38 +5,19 @@
 <div data-phase="requirements"></div>
 <p>Each seal covers one wound.</p>
 <div data-phase="procedure"></div>
+<div class="walk-with-steps">
+<div class="chest-walk" data-chest-walk="seal" dir="ltr" data-no-glossary translate="no" hidden></div>
 <ol class="fact-list"><li>With an empty hand, hold LMB and sweep for holes.</li> <li>Pick up a seal and press LMB over the wound.</li> <li>Use <span class="game-action" data-no-glossary>Flip</span> to find and seal exit wounds.</li></ol>
-<div data-phase="confirmation"></div>
+</div>
 <ul class="fact-list"><li>The yellow seal appears as soon as one wound is sealed.</li>
 <li>Check the front and back for uncovered wounds.</li></ul>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Covers a hole in the chest wall to stop air entering through the wound.</dd>
 <dt>Disadvantage</dt><dd>Pressure can still rise inside the chest after sealing the wound.</dd>
-<dt class="skill-restriction" id="restrictions-chest-seal">Restrictions</dt><dd>Placing a seal away from a revealed wound wastes the seal.</dd>
 </dl>
-<details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
-<dl class="procedure-facts">
-<dt>Tray</dt><dd><ul class="fact-list">
-<li>Seals and NAR SPEAR needles share the same window.</li>
-<li>Return items to the tray before feeling for another site.</li>
-</ul></dd>
-</dl>
-<p><a href="#burping-a-chest-seal">Seal venting</a></p>
-</details>
-</article>
-<figure class="game-shot tray-shot" data-build="B451">
-<a href="img/game/seal.webp" class="shot-view" aria-label="Enlarge screenshot. Chest wound and a seal on the body map with the seal and needle tray on the right."><img src="img/game/seal.webp" width="1920" height="1080" alt="Chest wound and a seal on the body map with the seal and needle tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
-<figcaption>Choose a seal or needle on the right and use <span class="game-action" data-no-glossary>Flip</span> to view the back.</figcaption></figure>
-</section>
-<section class="sec"><div class="sec-head"><h2 id="burping-a-chest-seal">Seal venting</h2></div>
-<article class="item-entry">
-<div data-phase="equipment"></div>
-<div data-equipment="ACME_ChestSeal"></div>
-<div class="item-actions" data-no-glossary><b>Apply Chest Seal</b></div>
-<div data-phase="requirements"></div>
+
+<div data-phase="procedure" data-step="burping-a-chest-seal"></div>
 <p>If bleeding blocks the outlet, reopen the seal window and return any tools to the tray.</p>
-</article>
-<div data-phase="procedure"></div>
 <div class="chest-seal-demo" data-chest-seal-demo>
 <figure>
 <div class="seal-stage" data-seal-stage role="img" aria-label="Original chest seal artwork, shown flat before the corner is lifted.">
@@ -63,24 +44,35 @@
 <figcaption class="seal-source-caption">In game, each wheel notch advances one frame.</figcaption>
 </figure>
 <div class="seal-instructions">
-<h3>Mouse wheel controls</h3>
+<span class="legacy-anchor" aria-hidden="true" id="part-burping-a-chest-seal-mouse-wheel-controls"></span>
 <ol class="procedure-steps">
 <li>Keep the pointer over the applied seal.</li>
 <li>Scroll <b>down</b> for the right corner or <b>up</b> for the left.</li>
 <li>Turn the wheel <b>five notches</b> in that direction. A partial lift does nothing.</li>
 <li>Reverse the wheel or move off the seal to close it.</li>
 </ol>
+</div>
+</div>
 <div data-phase="confirmation"></div>
 <p>Compare chest rise and breath sounds on the left and right, then recheck delivered breaths and blood pressure.</p>
 <dl class="procedure-facts">
-<dt class="skill-restriction" id="restrictions-venting">Restrictions</dt><dd>Move the pointer off the seal before switching corners.</dd>
+<dt class="skill-restriction" id="restrictions-chest-seal">Restrictions</dt><dd><ul class="fact-list"><li>Placing a seal away from a revealed wound wastes the seal.</li>
+<li id="restrictions-venting">Move the pointer off the seal before switching corners.</li></ul></dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
+<dl class="procedure-facts">
+<dt>Tray</dt><dd><ul class="fact-list">
+<li>Seals and NAR SPEAR needles share the same window.</li>
+<li>Return items to the tray before feeling for another site.</li>
+</ul></dd>
+</dl>
+<figure class="game-shot compact-shot" data-build="B451">
+<a href="img/game/seal.webp" class="shot-view" aria-label="Enlarge screenshot. Chest wound and a seal on the body map with the seal and needle tray on the right."><img src="img/game/seal.webp" width="1920" height="1080" alt="Chest wound and a seal on the body map with the seal and needle tray on the right." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>Choose a seal or needle on the right and use <span class="game-action" data-no-glossary>Flip</span> to view the back.</figcaption></figure>
 <p>A full lift reopens the outlet and can clear tension. Even if SpO₂ improves, a leak or residual collapse can remain.</p>
 <p><a href="chest.html#how-pneumothorax-improves">Pneumothorax reassessment</a></p>
 </details>
-</div>
-</div>
+</article>
 <p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_chestSealScroll.sqf">Seal controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_ptxContext.sqf">Drainage</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="tension-pneumothorax-amp-needle-decompression"></span><h2 id="needle-decompression">Needle decompression</h2></div>
@@ -89,8 +81,11 @@
 <div data-phase="requirements"></div>
 <p>Compare chest rise and breath sounds on the left and right.</p>
 <div data-phase="procedure"></div>
+<div class="walk-with-steps">
+<div class="chest-walk" data-chest-walk="needle" dir="ltr" data-no-glossary translate="no" hidden></div>
 <ol class="fact-list"><li>With empty hands, hold RMB to feel for the fifth rib space.</li>
 <li>Pick up the needle from the tray and press LMB over the site.</li></ol>
+</div>
 <!-- photos: chest -->
 <div data-phase="confirmation"></div>
 <p>Repeat <span class="game-action" data-no-glossary>Inspect Chest</span> and listen to both lungs again.</p>

@@ -255,7 +255,6 @@ def render_clamp(iv, link):
         ('iv-match', 'Matches setting'),
         ('iv-above', 'Above the estimate' if estimate else 'Above setting'))
     details = ''.join(f'<span class="{cls}" hidden>{text}</span>' for cls, text in labels)
-    label = 'Clamp setting' if band else 'Set clamp to' if estimate else 'Closest setting'
     if iv.draw:
         # Display the unopened bag here. Med math includes the syringe in
         # the final volume, which drives the actual delivery rate.
@@ -279,16 +278,23 @@ def render_clamp(iv, link):
 {heading}
 <div class="iv-quick-bag">{supply}</div>
 <div class="iv-quick-set"><span>Drip set</span><strong translate="no">{iv.drop_set}gtt/mL</strong>{example_label}</div>
+</div>
 <div class="iv-quick-clamp"><span>Clamp</span>
 <div class="iv-stepper" translate="no">
 <button type="button" data-step="-1" aria-label="Clamp −1%">−</button>
 <strong class="iv-percent">{position}%</strong>
 <button type="button" data-step="1" aria-label="Clamp +1%">+</button>
-</div></div>
+</div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong class="iv-drops" translate="no">{iv.clamp}gtt/min</strong></div>
+<div class="iv-device" title="Scroll or drag">
+<div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{position}" tabindex="0">
+<div class="iv-track" style="--wheel-y:{84.9-.663*position:.3f}%">
+<img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
+<img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
+</div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<button type="button" class="iv-target{' iv-band' if band else ''}"><span>{label}</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
-<div class="iv-quick-rate"><span>Drip rate</span><strong class="iv-drops" translate="no">{iv.clamp}gtt/min</strong></div>
+<button type="button" class="iv-target{' iv-band' if band else ''}"><span>Ideal setting</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong>
 <small class="iv-status">{details}</small></div>
 </div>
@@ -303,12 +309,6 @@ def render_clamp(iv, link):
 </div>
 <div class="iv-extra">{extra}</div>
 </div></div></details>
-<div class="iv-device" title="Scroll or drag">
-<div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{position}" tabindex="0">
-<div class="iv-track" style="--wheel-y:{84.9-.663*position:.3f}%">
-<img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
-<img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
-</div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-unreachable" role="status" hidden>

@@ -103,6 +103,18 @@ try {
       if (width<820) await page.locator('#navBtn').click();
       assert.equal(await page.locator('.sidebar-tools .offline-download').count(),0);
       assert(await page.locator('.sidebar-tools #wiki-language').isVisible());
+      // The delivery guide stays in the same slot on Home, Medications and other pages.
+      const delivery = page.locator('.library .guide-row a[href="infusions.html"]');
+      assert.equal(await delivery.count(),1);
+      assert(await delivery.isVisible());
+      assert(await delivery.evaluate(link => {
+        const branch = link.closest('.medication-tree');
+        const fluids = branch.previousElementSibling;
+        const above = fluids.getBoundingClientRect();
+        const row = branch.getBoundingClientRect();
+        return fluids.querySelector('#page-fluids') && branch.nextElementSibling.querySelector('#page-injuries') &&
+          Math.abs(above.bottom - row.top) < 1;
+      }), 'Keep Syringes and infusions immediately after Fluids and blood');
       await page.locator('.shortcuts a[href="'+name+'.html"]').click();
       await page.waitForURL(base+name+'.html');
       await page.waitForSelector('html:not([data-preparing])');

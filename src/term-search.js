@@ -1,7 +1,7 @@
 /* Read terms with the same first use rules in articles, popups and search. */
 window.WikiTerms = (() => {
   'use strict';
-  const clean = value => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+  const clean = value => value.normalize('NFKC').toLowerCase().replace(/['’]s\b/g,'').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
   let language;
   const names = new Map(), slugs = new Map();
   const singular = {IVline:'IV', IOline:'IO', IVs:'IV', OPAs:'OPA', NPAs:'NPA'};

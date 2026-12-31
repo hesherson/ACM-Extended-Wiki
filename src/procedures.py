@@ -9,6 +9,7 @@ LABELS = {
 }
 # Named steps are direct search destinations within an existing topic.
 STEPS = {
+    "burping-a-chest-seal": "Seal venting",
     "inflate-cuff": "Inflate the cuff",
     "confirm-intubation": "Confirm tube placement",
     "ventway-startup": "Ventway startup",

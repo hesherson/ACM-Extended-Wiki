@@ -88,12 +88,9 @@
 </details>
 <details class="wiki-disclosure fault"><summary><h3 id="tempus-shock">Tempus LS · Shock not delivered</h3></summary>
 <div class="fault-grid"><!-- photos: tempus-ls -->
-<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Attach Defibrillator Pads (Tempus LS)</span></div><ul class="fact-list">
-<li>The charge lasts 20 seconds once ready.</li>
-<li>With <b>SYNC</b> on, hold the shock key until delivery.</li>
-<li>The LS needs an ECG signal and a suitable R wave.</li>
-<li>Starting CPR cancels a pending synchronized shock and stops AED analysis.</li>
-</ul><p class="fault-result">Check the activity log for energy and delivery.</p></div></div>
+<div class="fault-copy"><div class="item-actions" data-no-glossary><span class="game-action" data-no-glossary>Attach Defibrillator Pads (Tempus LS)</span></div>
+<p>Check the activity log for energy and delivery.</p>
+<p class="fault-result"><a href="monitors.html#tempus-ls">Tempus LS</a></p></div></div>
 </details>
 </div>
 <p><a href="monitors.html#connect">Monitor setup</a></p>
@@ -121,7 +118,7 @@
 <details class="wiki-disclosure fault"><summary><h3 id="vent-circuit-disconnect" translate="no">CIRCUIT DISCONNECT</h3><bdi translate="no">DC</bdi></summary>
 <div class="fault-grid"><figure class="game-shot menu-close" data-build="B455" style="--mx:637;--my:442;--mw:497;--mh:200;--limit:500px"><a href="img/menus/vent_disconnect.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The red display reports a disconnected breathing circuit."><img src="img/menus/vent_disconnect.png" width="1920" height="1080" alt="The red display reports a disconnected breathing circuit." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The red display reports a disconnected breathing circuit.</figcaption></figure>
 <div class="fault-copy"><ul class="fact-list">
-<li>Check the <a href="ventilator.html#start-and-reassess">circuit</a>.</li>
+<li><a href="ventilator.html#start-and-reassess">Check the connection</a> after changing modes.</li>
 <li>Invasive ventilation requires a secured airway.</li>
 <li>A mask requires CPAP PS HF with the casualty awake and breathing.</li>
 </ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
@@ -132,7 +129,7 @@
 <div class="fault-copy"><ul class="fact-list">
 <li>The tube has entered the right bronchus.</li>
 <li><a href="#tube-too-deep">Compare both sides of the chest</a>.</li>
-<li><a href="airway.html#tube-depth">Tube depth and removal</a></li>
+<li>If the left side of the chest stays still, <a href="airway.html#tube-depth">adjust the tube depth</a>.</li>
 </ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
 </details>
 <details class="wiki-disclosure fault"><summary><h3 id="vent-gas-trapping" translate="no">GAS TRAPPING</h3><bdi translate="no">AP</bdi></summary>
@@ -147,6 +144,7 @@
 <div class="fault-screen"><span>ALARM</span><div>HIGH<br>AIRWAY<br>PRESSURE!!!</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
 <div class="fault-copy"><ul class="fact-list">
 <li>Peak pressure has reached the alarm setting.</li>
+<li>Stiffer lungs need more pressure for the same volume.</li>
 <li>Check the airway for <a href="airway.html#suction-controls-and-sweep">blood or vomit</a> and look for <a href="ventilator.html#gas-trapping">incomplete exhalation</a>.</li>
 <li>Compare peak pressure (PIP) and exhaled volume (VTe).</li>
 </ul><p class="fault-result">Confirm PIP falls below the pressure limit.</p></div></div>
@@ -205,6 +203,7 @@
 <div class="fault-screen"><span>ALARM</span><div>NO SPONT.<br>EFFORT!!!</div><i><img src="img/alarm_silenced_ca.png" width="256" height="256" alt="" loading="lazy"></i></div></div>
 <div class="fault-copy"><ul class="fact-list">
 <li>CPAP PS HF requires spontaneous breathing.</li>
+<li>A manual breath suppresses the alarm for 12s.</li>
 <li>Check chest movement if the rate falls below 4 breaths/min.</li>
 <li><a href="ventilator.html#ventilation-modes">Choose a mode with timed breaths.</a></li>
 </ul><p class="fault-result">Confirm the alarm clears, both sides of the chest rise and the display shows exhaled volume (VTe) with each breath.</p></div></div>
@@ -244,14 +243,11 @@
 </section>
 <section class="sec"><div class="sec-head"><h2 id="no-chest-rise">Chest fails to rise after intubation</h2></div>
 <ol class="fact-list"><li>Select the torso &gt; <b>Airway / Breathing &gt; Breathing</b> &gt; <span class="game-action" data-no-glossary>Inspect Chest</span>.</li> <li>Check which side moves during a breath.</li> <li>Press <kbd>RMB</kbd> to stop the BVM before starting another airway procedure.</li></ol>
-<!-- photos: chest-result airway-view -->
+<!-- photos: chest-result -->
 <details class="wiki-disclosure fault"><summary><h3 id="tube-placement">Tube placement</h3></summary>
 <div class="fault-grid"><!-- photos: tube-placement -->
-<div class="fault-copy"><ul class="fact-list">
-<li>An awake casualty with a pulse vomits and ejects the tube on the first advance.</li>
-<li>Select the tube. Hold LMB over the cords and scroll up in small steps. Stop when the tube seats.</li>
-<li>If hints are on, wait for <b>Tube is home</b> before releasing <kbd>Left Ctrl</kbd> to remove the blade.</li>
-</ul><p class="fault-result"><a href="airway.html#endotracheal-tube-checks">Endotracheal intubation</a></p></div></div>
+<div class="fault-copy"><p>After intubation, look for <b>The left side of the chest is not moving</b>.</p>
+<p class="fault-result"><a href="airway.html#confirm-intubation">Confirm tube placement</a></p></div></div>
 </details>
 <dl class="procedure-facts">
 <dt>Neither side moves</dt><dd><ul class="fact-list">
@@ -262,8 +258,7 @@
 <dt id="tube-too-deep">Only the right side moves</dt><dd><ul class="fact-list">
 <li>The tube may extend into the right bronchus even if EtCO₂ still registers.</li>
 <li>With a laryngoscope in your kit, select the head &gt; <b>Airway / Breathing</b> &gt; <span class="game-action" data-no-glossary>Open Airway View</span> and <a href="airway.html#tube-depth">check the tube marking at the lips</a>.</li>
-</ul>
-<!-- photos: tube-deep tube-back --></dd>
+</ul></dd>
 <dt>One side still fails to rise</dt><dd><a href="breathing.html#chest-examination">Listen to each lung</a> with a stethoscope and check the torso for chest injuries.</dd>
 </dl>
 <p>Resume breaths and repeat <span class="game-action" data-no-glossary>Inspect Chest</span> to confirm both sides move.</p>

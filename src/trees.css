@@ -94,16 +94,23 @@
     --tree-stroke:2px;
     --tree-ink:color-mix(in srgb,var(--rule-2) 86%,var(--accent));
     --tree-shade:rgba(var(--fill-rgb),.068);
+    --tree-glow:rgba(var(--accent-rgb),.33);
+    --tree-halo:0 0 4px var(--tree-glow);
+    /* A single static tile, reused at each indent. The texture never
+       touches the text or adds a compositing layer for each row. */
+    --tree-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2 0 0 0 -.5 2 0 0 0 -.5 2 0 0 0 -.5 0 0 0 0 .035'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23n)' d='M0 0h96v96H0z'/%3E%3C/svg%3E");
   }
   /* Layer each shade from its branch line inward. Leave the parent gutter
      visible, including between a wrapped heading and the first child. */
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.library,.guide-rail) {
+  :root:where(:not([data-palette]),[data-palette=solarized]) :is(.library,.guide-rail) {
     --tree-shade:rgb(0 0 0 / .23)
   }
   .side .library .nav-topic>div,
   .side .library :is(.guide-jumps,.jump-children,.skill-links) {
-    background-color:var(--tree-shade);background-clip:content-box
+    background-color:var(--tree-shade);background-clip:content-box;
+    background-image:var(--tree-grain)
   }
+  .shell .guide-rail .sb-list .rail-parts {background-image:var(--tree-grain)}
   .shell .guide-rail .sb-list .nav-topic>a[data-a]:not(.on,:hover,:focus-visible),
   .shell .guide-rail .sb-list .nav-topic>.rail-parts,
   .shell .guide-rail .sb-list .rail-parts>a:not(.part-current,:hover,:focus-visible) {
@@ -126,6 +133,61 @@
   .side .nav.library :is(a,.jump-label),
   .shell .guide-rail .sb-list :is(a[data-a],.rail-parts a) {
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  /* Dim the label once, never its branch, stroke, or children. Phase
+     labels already use the quieter ink and keep their full contrast. */
+  :is(.library,.guide-rail .sb-list):has(a.on) {
+    --tree-rest:.8
+  }
+  :root:where(:not([data-palette]),[data-palette=solarized]) :is(.library,.guide-rail .sb-list):has(a.on) {
+    --tree-rest:.93
+  }
+  :where(.library,.guide-rail .sb-list) .nav-topic:not(:has(a.on))>summary:not(:hover,:focus-visible)>.topic-label,
+  :where(.library,.guide-rail .sb-list) :is(a,.jump-label):not(.on,.part-current,.part-phase,:hover,:focus-visible,:has(+.jump-children .on))>.tree-label {
+    opacity:var(--tree-rest,1)
+  }
+  .shell :is(.library,.guide-rail .sb-list) button:is(:hover,:focus-visible)+a>.tree-label {opacity:1}
+  /* Only the labels travel. Leave the hit areas, connectors, triangles
+     and the independent pan of very long translations on their own axes. */
+  .shell :is(.library,.guide-rail .sb-list,.shortcuts) {
+    --browse-shift:.25rem;
+    --browse-rest:.38s cubic-bezier(.2,.74,.24,1)
+  }
+  html:lang(ar) .shell .shortcuts {--browse-shift:-.25rem}
+  .shell :is(.library,.guide-rail .sb-list) :is(.tree-label,.topic-label,.practice-entry>span),
+  .shell .side .shortcuts :is(a,button)>:is(span,svg) {
+    transform:translateX(var(--label-shift,0px))
+  }
+  .shell :is(.library,.guide-rail .sb-list) a:has(>.tree-end),
+  .shell .side .shortcuts .on,
+  .shell .library .nav-topic[open]>summary {--label-shift:var(--browse-shift)}
+  @media (prefers-reduced-motion:no-preference) {
+    .shell :is(.library,.guide-rail .sb-list) :is(.tree-label,.topic-label,.practice-entry>span),
+    .shell .side .shortcuts :is(a,button)>:is(span,svg) {
+      transition:opacity .14s ease-out,transform var(--browse-time,var(--browse-rest))
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .shell :is(.library,.guide-rail .sb-list,.shortcuts) {--browse-shift:0px!important}
+  }
+  @media (hover:hover) {
+    .shell :is(.library,.guide-rail .sb-list,.shortcuts) :is(summary,a,.jump-label,button):is(:hover,:focus-visible),
+    .shell :is(.library,.guide-rail .sb-list) button:is(:hover,:focus-visible)+a {
+      --label-shift:var(--browse-shift);--browse-time:.15s cubic-bezier(.16,.76,.28,1)
+    }
+  }
+  .tree-end {
+    position:absolute;pointer-events:none;z-index:1;
+    top:var(--tree-join);left:var(--branch-width,var(--tree-arm));transform:translate(-50%,-50%);
+    width:7px;height:7px;background:radial-gradient(circle closest-side,var(--accent) 78%,transparent 100%);
+    filter:drop-shadow(var(--tree-halo))
+  }
+  .shell :is(.skill-links,.rail-parts) .tree-end {left:var(--tree-step)}
+  .shell .guide-rail .sb-list :is(.parts-toggle+a,a.started,a.viewed)>.tree-end {left:var(--tree-arm)}
+  [data-tracing] .tree-end,.medication-tree>.guide-branch>.guide-row .tree-end {visibility:hidden}
+  .tree-trace circle {fill:var(--accent);stroke:none}
+  @media (prefers-contrast:more), (forced-colors:active) {
+    .shell :is(.library,.guide-rail .sb-list) {--tree-rest:1!important;--tree-grain:none;--tree-glow:transparent}
   }
   /* Fit the label separately from its row so neither the branch nor the
      triangle moves while the name is revealed. */
@@ -237,7 +299,8 @@
   .side .library .jump-children:not(:last-child)::before,
   .guide-rail .nav-topic>.rail-parts:not(:last-child)::before,
   .guide-rail .subentry+.rail-parts:has(+.subentry,+button+.subentry)::before {
-    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:var(--tree-stroke) solid var(--tree-ink)
+    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:var(--tree-stroke) solid var(--tree-ink);
+    --stem-glow:var(--tree-halo)
   }
   .side .library .guide-branch:last-child>.guide-row>a::after,
   .side .library .skill-branch:last-child>a::after {bottom:auto;height:calc(var(--branch-y) + 1px)}
@@ -270,11 +333,8 @@
 /* Both trees use article headings. Parts sit under the owning topic and
    never change pagination, the lesson counter or completion markers. */
 @media screen {
-  .library .medication-tree[hidden],.guide-rail .rail-parts[hidden] {display:none}
-  .side .nav.library:has(>.medication-tree:not([hidden])) {display:flex;flex-direction:column}
-  .side .nav.library:has(>.medication-tree:not([hidden]))>* {flex:none}
-  .side .library .medication-tree {order:-1;margin-bottom:.28rem}
-  .side .library .medication-tree+.nav-topic {border-top:1px solid var(--rule)}
+  .guide-rail .rail-parts[hidden] {display:none}
+  .side .library .medication-tree,.side .library .medication-tree+.nav-topic {border-top:1px solid var(--rule)}
   .shell .secbar .sb-list .med-views {
     display:flex;flex-direction:column;gap:.12rem;flex:none;margin:0 .35rem .84rem
   }
@@ -335,19 +395,13 @@
     background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat
   }
   .shell .guide-rail .rail-parts a:last-child::after {height:calc(var(--tree-join) + 1px)}
-  /* The same article roles drive both trees, including translated labels.
-     Extend the arm to the nested label, keeping the hit area on the stem. */
+  /* Phases and inventory names share one stem. Keep both the text and
+     the end of each arm aligned, including the animated SVG path. */
   :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a {
     padding-inline-start:var(--tree-indent)
   }
   :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a::after {
     width:var(--tree-step)
-  }
-  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-item {
-    padding-inline-start:calc(var(--tree-indent) + var(--tree-unit))
-  }
-  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-item::after {
-    width:calc(var(--tree-step) + var(--tree-unit))
   }
   :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-phase {
     font:450 var(--tree-detail)/1.32 var(--label-face)
@@ -376,13 +430,16 @@
   .side .library:where(:not([data-tracing])) .jump-children:has(~a.on,~* .on)::before,
   .guide-rail .sb-list:where(:not([data-tracing])) :is(.nav-topic,.rail-parts)>a:has(~a:is(.on,.part-current))::after,
   .guide-rail :where(.sb-list:not([data-tracing])) .nav-topic>.rail-parts:has(~a.on)::before {
-    border-left:var(--tree-stroke) solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent);
+    /* On a sibling above the selection, light only the upright stroke. */
+    box-shadow:var(--stem-glow,inset 5px 0 5px -5px var(--tree-glow))
   }
   /* Turn toward the active label at its first line. Continue below in
      neutral ink so a sibling never appears to be part of the selection. */
   .side .nav.library:where(:not([data-tracing])) :is(.nav-topic,.medication-tree) a.on::after,
   .shell .guide-rail .sb-list:where(:not([data-tracing])) :is(a.on,a.part-current)::after {
     border-left:0;
+    filter:drop-shadow(var(--tree-halo));
     background:
       var(--tree-trace) 0 0 / var(--tree-stroke) var(--tree-join) no-repeat,
       var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat,
@@ -393,7 +450,7 @@
   }
   .side .library:where(:not([data-tracing])) .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
   .side .library:where(:not([data-tracing])) .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
-    border-left:var(--tree-stroke) solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent);box-shadow:var(--tree-halo)
   }
   .shell .guide-rail .sb-list:where(:not([data-tracing])) .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
     background-image:var(--tree-trace)
@@ -403,12 +460,12 @@
   .side .library:where(:not([data-tracing])) .guide-jumps :is(a,.jump-label):has(+.jump-children .on)::after {
     inset-block:0;height:auto;width:calc(var(--tree-step) + 2px);
     background:var(--tree-trace) left bottom / 100% 2px no-repeat;
-    border-left:var(--tree-stroke) solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent);filter:drop-shadow(var(--tree-halo))
   }
 }
 @media screen and (min-width:820px) {
   .library {--tree-join:1.125rem}
-  .side .nav.library>.nav-topic[open]>summary {min-height:2.375rem}
+  .side .library .medication-tree .guide-row {--tree-join:calc(var(--topic-height) / 2)}
   .library .skill-links {--tree-join:.9375rem}
 }
 @media screen and (min-width:1200px) {
@@ -436,6 +493,8 @@
       interpolate-size:allow-keywords;height:auto;
       transition:height .21s cubic-bezier(.24,.72,.22,1),display .21s allow-discrete,opacity .15s ease-out
     }
+    /* The first layout must start with closed branches already folded. */
+    html[data-preparing] .side .library :is(.guide-jumps,.skill-links),
     .side .library[data-restoring] :is(.guide-jumps,.skill-links),
     html[data-resuming] .guide-rail .parts-toggle+a+.rail-parts {transition:none}
     /* Keep the outgoing branch visible long enough to follow the stroke. */
@@ -463,7 +522,7 @@
   }
   .shell>.side>:is(.topic-bar,.zone-tools,.sidebar-tools,#statsToggle) {flex:none}
   html:not(.zone-view) .shell>.side .nav.library {flex:none;container-type:normal;overflow:visible}
-  .shell>.side .nav.library>.nav-topic>summary {min-height:2.45rem}
+  .shell>.side .nav.library {--topic-height:2.45rem}
 }
 @media screen and (max-height:479px) {
   .shell>.secbar.med-rail .sb-list:not([hidden]) {overflow-y:auto}
@@ -481,7 +540,8 @@
   .library {position:relative}
   .tree-trace {
     position:absolute;top:0;left:0;width:1px;height:1px;display:block;
-    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:var(--tree-stroke);stroke-linecap:square
+    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:var(--tree-stroke);stroke-linecap:square;
+    filter:drop-shadow(var(--tree-halo))
   }
   .side .nav.library[data-tracing] a.on,
   .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current) {

@@ -86,8 +86,8 @@ try {
   await open('circulation.html#critical-vitals-progression');
   assert.match(await page.locator('main').textContent(),/Severe hypoxia or class IV hemorrhage/);
   assert.match(await page.locator('main').textContent(),/pressure support rises linearly/);
-  await open('access.html#item-line-tension');
-  assert.match(await page.locator('main').textContent(),/an intraosseous line \(IO\) loses only its tubing/);
+  await open('iv-sets.html#line-snag');
+  assert.match(await page.locator('main').textContent(),/intraosseous.*\(IO\)/i);
   await open('monitors.html#tempus-pro');
   assert.match(await page.locator('main').textContent(),/Measure NIBP starts a reading/);
   assert.equal(await page.locator('th .table-value').filter({hasText:/NIBP failed/}).first().textContent(),'No cuff / NIBP failed');
@@ -102,7 +102,8 @@ try {
   assert.match(await modes.locator('tbody td .table-value').first().textContent(),
     /Synchronized intermittent mandatory ventilation \(SIMV\) uses volume control \(VC\).*pressure support \(PS\)/);
   assert.match(await modes.locator('tbody tr').nth(1).textContent(),/SIMV uses pressure control \(PC\)/);
-  assert.equal(await page.locator('dt').filter({hasText:/SUPPLY/}).first().textContent(),'O2 SUPPLY');
+  await open('troubleshooting.html#vent-oxygen-supply');
+  assert.equal(await page.locator('#vent-oxygen-supply').textContent(),'O2 SUPPLY');
   await open('quick-reference.html');
   assert.equal(await page.locator('.print-sheet .print-terms').count(),7);
   assert(await page.locator('.print-terms:has-text("Intranasal (IN)")').count()>0);

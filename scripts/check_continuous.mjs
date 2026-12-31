@@ -140,9 +140,8 @@ async function checkTreeGrid(selected) {
       }
       return true;
     });
-  }), 'Indent both single item headings and inventory rows under Equipment');
-  // The procedure label, its inventory and standalone gear have different
-  // positions even though they all remain direct links to the same article.
+  }), 'Keep gear grouped under Equipment');
+  // Keep labels and items on a single rail. Color distinguishes their roles.
   const groups = await selected.evaluate(link => {
     const rows = [link.parentElement, document.querySelector('#sbList .rail-parts:has([href="#bvm-controls"])')];
     return rows.filter(row => row?.checkVisibility()).map(row => {
@@ -154,6 +153,7 @@ async function checkTreeGrid(selected) {
         title: Number(title.fontWeight), titleCase:title.textTransform, item: Number(gear.fontWeight),
         labelCase: label.textTransform, itemCase: gear.textTransform,
         indent: parseFloat(gear.paddingLeft) - parseFloat(label.paddingLeft),
+        aligned:getComputedStyle(item,'::after').width === getComputedStyle(equipment,'::after').width,
         standalone: getComputedStyle(row.lastElementChild).paddingLeft === label.paddingLeft,
         height: item.getBoundingClientRect().height,
         touch: innerWidth < (row.closest('.library') ? 820 : 1200)
@@ -163,7 +163,7 @@ async function checkTreeGrid(selected) {
   for (const group of groups) {
     assert(group.title > group.item && group.title < 600 && group.titleCase === 'none' && group.labelCase === 'none' && group.itemCase === 'none',
       'Make section headings distinct from phase labels and equipment names');
-    assert(group.indent === 8 && group.standalone, 'Only indent gear listed under Equipment');
+    assert(group.indent === 0 && group.aligned && group.standalone, 'Align all labels and branch ends at the same depth');
     assert(group.touch ? group.height >= 44 : Math.abs(group.height - 30) <= 1, 'Allow space between entries and keep full tap targets');
   }
   assert(await selected.evaluate(link => {
@@ -479,7 +479,15 @@ try {
     await checkLanding(page, '#infusion-risk-magnesium[open] > summary');
     await checkCurrent(page, 'infusion-dose-ranges');
     await followContents(page, 'slow-and-incremental-medication-pushes');
-    await followContents(page, 'full-infusion-list');
+    for (const id of ['infusion-rates','full-infusion-list']) {
+      await followContents(page, id);
+      const note = page.locator('main .sec > .reading-block:visible');
+      assert(await note.evaluate(block => {
+        const label = block.querySelector('.reading-label').getBoundingClientRect();
+        const list = block.querySelector('.fact-list').getBoundingClientRect();
+        return label.left - block.getBoundingClientRect().left >= 10 && Math.abs(label.left - list.left) < 1;
+      }), id + ': keep the title and list aligned inside the guide line');
+    }
     // Existing bookmarks must keep the selected lesson and any reading options.
     for (const [file, anchor] of [['shock','stroke-volume-and-resistance'], ['warming','hypothermia-amp-active-rewarming-hpmk']]) {
       const suffix = '?learn=1#' + anchor;

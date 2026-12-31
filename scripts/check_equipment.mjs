@@ -70,10 +70,10 @@ async function checkFirstAid(page, localized = false) {
     assert.equal(await actions.locator('.action-label').innerText(), localized ? 'Aktion:' : 'Action:');
     if (!localized) {
       assert.deepEqual(await item.locator('.procedure-facts > dt').allTextContents(),
-        ['Advantage','Disadvantage','Limit'],title+' facts');
+        ['Advantage','Disadvantage','Limit',...(key==='ACE_tourniquet' ? ['Recheck'] : [])],title+' facts');
     }
-    const [name,buttons] = await Promise.all([heading.boundingBox(),actions.boundingBox()]);
-    assert(buttons.y >= name.y + name.height - 1,title+' actions must sit beneath the name');
+    const [line,buttons] = await Promise.all([weightLine.boundingBox(),actions.boundingBox()]);
+    assert(buttons.y >= line.y + line.height - 1,title+' actions must sit beneath the weight');
   }
 }
 
@@ -114,8 +114,11 @@ async function checkGuides(page) {
           const value = row.querySelector('.gear-weight bdi');
           const key = row.dataset.key || row.closest('[data-gear]').dataset.gear;
           const icon = art.getBoundingClientRect(), name = title.getBoundingClientRect();
+          const mass = row.querySelector('.gear-weight')?.getBoundingClientRect();
           return {key, src:art.getAttribute('src'), loaded:art.naturalWidth > 0 && icon.width > 0,
-            left:icon.right <= name.left + 1, title:title.selectedOptions?.[0].text ?? title.textContent.trim(),
+            aligned:!mass || (mass.top >= name.bottom - 1 && Math.abs(mass.left - name.left) < 1),
+            before:icon.right <= name.left + 1 || (row.closest('.gauge-card') && icon.bottom <= name.top + 1),
+            title:title.selectedOptions?.[0].text ?? title.textContent.trim(),
             weight:value?.innerText, visible:name.height > 0 && (!value || value.getBoundingClientRect().width > 0)};
         });
       });
@@ -124,7 +127,8 @@ async function checkGuides(page) {
       for (const row of rows) {
         const key = row.key;
         assert(row.loaded && row.visible,key+' needs a visible name, inventory image and weight');
-        assert(row.left,key+' inventory image should precede the name');
+        assert(row.before,key+' inventory image should precede the name');
+        assert(row.aligned,key+' weight must start beneath the name');
         assert.equal(row.src,images.get(key),key+' image');
         if (masses[key]) assert.equal(row.weight,weight(key),key+' mass');
         else assert.equal(row.weight,undefined,key+' is a placed object');
@@ -154,6 +158,13 @@ async function checkInventory(page) {
   assert.equal(data.length,variants.length);
   for (const [key,value] of data) assert.equal(value,masses[key] ? weight(key) : '',key+' inventory mass');
   assert.equal(await page.locator('#item-cat-tourniquet .item-actions .game-action').first().textContent(),'Apply Tourniquet');
+  await page.locator('#item-search').fill('Tourniquet');
+  const cat = page.locator('#item-cat-tourniquet');
+  await cat.locator('summary').click();
+  const [title, mass, actions] = await Promise.all(['summary strong','.gear-weight','.item-actions'].map(
+    selector => cat.locator(selector).boundingBox()));
+  assert(mass.y >= title.y + title.height - 1 && Math.abs(mass.x - title.x) < 1 &&
+    actions.y >= mass.y + mass.height - 1, 'Keep inventory weight below the name and above actions');
   await page.locator('#item-search').fill('Stored Whole Blood');
   const blood = page.locator('#item-stored-whole-blood');
   await blood.locator('summary').click();
@@ -204,7 +215,15 @@ try {
     if (width < 820) await page.keyboard.press('Escape');
     await checkFirstAid(page,true);
     await checkJunctionalTreatments(page);
-    console.log('Checked '+count+' guide items, variant weights and German action labels at '+width+'px');
+    await page.goto(new URL('bleeding.html?wiki-language=ar#hemorrhage-classes',docs).href);
+    await page.waitForSelector('html[lang="ar"]');
+    await page.evaluate(async () => { await WikiLanguage.ready; await document.fonts.ready; });
+    assert(await page.locator('main [data-gear="ACE_tourniquet"] .item-line').first().evaluate(row => {
+      const heading = row.querySelector('h3,h4,h5').getBoundingClientRect();
+      const weight = row.querySelector('.gear-weight').getBoundingClientRect();
+      return weight.width > 0 && weight.top >= heading.bottom - 1 && Math.abs(heading.right - weight.right) < 1;
+    }), 'Arabic weight and item title must share the same leading edge');
+    console.log('Checked '+count+' guide items, variant weights, Arabic alignment and German action labels at '+width+'px');
     await page.close();
   }
   assert.deepEqual(errors,[]);

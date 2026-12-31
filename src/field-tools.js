@@ -166,7 +166,6 @@ const WikiField = (() => {
     'hypothermia-amp-active-rewarming-hpmk':'hypothermia rewarming',
     'temperature-and-recovery':'hypothermia rewarming',
     'chest-seals-and-thoracostomy':'chest-seals',
-    'burping-a-chest-seal':'chest-seals',
     'thoracostomy':'native-hemothorax',
     'how-pneumothorax-improves':'native-hemothorax',
     'positive-pressure-amp-venous-return':'nrb',

@@ -58,8 +58,8 @@
     width:2.75rem;height:2.75rem;border:0;background:none;color:var(--muted);cursor:pointer}
   .home-motion:is(:hover,:focus-visible) {background:var(--panel-bg);color:var(--link-ink)}
   .motion-paused .pause-mark,.start-page:not(.motion-paused) .play-mark {display:none}
-  .night .start-page .home-drift {background:none}
-  .night .home-drift img {filter:grayscale(1) sepia(1) saturate(5) hue-rotate(315deg) brightness(.64)}
+
+
 }
 @keyframes float-gear {
   0% {transform:translate(-58%,-60%) rotate(calc(var(--angle) - 8deg))}

@@ -62,6 +62,7 @@ jobs:
           node --check src/chart-readouts.js
           node --check src/suction-guide.js
           node --check src/term-search.js
+          node --check src/answer-search.js
           node --check src/search.js
           node --check src/search-history.js
           node --check src/language-search.js
@@ -81,6 +82,7 @@ jobs:
           node --check src/abbreviations.js
           node --check src/rhythm-waveforms.js
           node --check src/chest-seal.js
+          node --check src/chest-walk.js
           node --check src/infusion-guide.js
           node --check src/infusion-clamp.js
           node --check src/infusion-explorer.js
@@ -130,6 +132,7 @@ jobs:
           node scripts/check_map_reference.mjs
           node scripts/check_procedure_help.mjs
           node scripts/check_search.mjs
+          node scripts/check_answers.mjs
           node scripts/check_discovery.mjs
           node scripts/check_language_search.mjs
           node scripts/check_terms.mjs

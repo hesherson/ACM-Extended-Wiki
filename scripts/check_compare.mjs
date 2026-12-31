@@ -11,6 +11,50 @@ const medications = pathToFileURL(resolve(root, 'docs/medications.html')).href;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 const errors = [];
 
+async function checkTopicMotion() {
+  const page = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+  page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
+  await page.goto(new URL('warming.html',medications).href);
+  await page.evaluate(() => document.fonts.ready);
+  const topic = page.locator('.library .nav-topic:has(#page-warming) > summary');
+  const measure = () => topic.evaluate(async row => {
+    const label = row.querySelector('.topic-label');
+    await Promise.all(label.getAnimations().map(animation => animation.finished));
+    const {top,height} = row.getBoundingClientRect(), {x,y} = label.getBoundingClientRect();
+    const style = getComputedStyle(label);
+    const i = style.transitionProperty.split(', ').indexOf('transform');
+    const easing = style.transitionTimingFunction.split(/, (?=[a-z])/)[i];
+    return {bounds:[top,height,y],x,easing,duration:parseFloat(style.transitionDuration.split(', ')[i])};
+  });
+  await topic.click();
+  await page.mouse.move(600,100);
+  const rest = await measure();
+  await topic.hover();
+  const hover = await measure();
+  assert.equal(hover.x-rest.x,4,'Shift just the label on hover');
+  assert([rest,hover].every(step => step.easing && step.easing !== 'linear'),'Ease the shift in both directions');
+  assert(rest.duration > hover.duration && hover.duration > 0,'Ease back more slowly than the hover shift');
+  await page.mouse.move(600,100);
+  assert.deepEqual(await measure(),rest,'Return to the same position after hover');
+  await topic.click();
+  await page.mouse.move(600,100);
+  const open = await measure();
+  assert.deepEqual(open.bounds,rest.bounds,'Opening Hypothermia must preserve row height and label baseline');
+  assert.equal(open.x,hover.x,'Keep the expanded label offset after the pointer leaves');
+  const marker = page.locator('.library .tree-end');
+  await marker.waitFor({state:'visible'});
+  assert(await marker.evaluate(dot => {
+    const row = dot.parentElement, box = row.getBoundingClientRect(), tip = dot.getBoundingClientRect();
+    const end = box.left + parseFloat(getComputedStyle(row,'::after').width);
+    return row.matches('a.on') && Math.abs(tip.left+tip.width/2-end)<1 && Math.abs(tip.top+tip.height/2-(box.top+box.height/2))<1;
+  }),'One dot must end the active branch at the selected row');
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(new URL('monitors.html#part-connect-tempus-ls-defibrillator',medications).href);
+  await page.locator('#navBtn').click();
+  await page.locator('.library .part-item.on > .tree-end').waitFor({state:'visible',timeout:5000});
+  await page.close();
+}
+
 async function checkTopicPositions() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1300 }, reducedMotion: 'no-preference' });
   page.on('pageerror', error => errors.push(page.url() + ': ' + error.message));
@@ -305,6 +349,7 @@ async function checkTiming(page, id) {
 }
 
 try {
+  await checkTopicMotion();
   await checkTopicPositions();
   for (const width of [1440, 820, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 780 }, reducedMotion: 'reduce' });

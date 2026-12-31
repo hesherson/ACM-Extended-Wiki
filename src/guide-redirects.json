@@ -1,4 +1,9 @@
 {
+  "oxygen": {
+    "breathing": [
+      "nrb-mask"
+    ]
+  },
   "airway": {
     "breathing": [
       "positive-pressure-amp-venous-return",

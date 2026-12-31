@@ -15,11 +15,6 @@
 #status:not(.frozen) {color:var(--live)}
 #where,.conditions {border-color:var(--line)}
 #rhythmList [role=option]:hover,button:not([aria-pressed=true]):hover {background-color:#36372f}
-:root.night {
-  --bg:#000;--surface:#100403;--recess:#060100;--line:#52251b;
-  --text:#e88372;--ink:#cf7065;--dim:#c3756d;--amber:#cd8b38;--live:#df8b4a
-}
-:root.night :is(#stage,.mapArea) {filter:brightness(.75) sepia(.3)}
 
 /* The iframe is the viewport. Both the scan and the active controls
    must fit in it, including when several injuries are enabled. */

@@ -33,7 +33,13 @@ try {
     restrictions += result.ids.length;
     procedures += result.associated.length;
   }
-  assert(procedures>=28 && restrictions>=38,'Preserve full procedures and inline restrictions');
+  // Placement and venting use one set of headings and one help panel.
+  const chest = await readFile(new URL('chest.html',docs),'utf8');
+  assert(await page.evaluate(source=>{
+    const main = new DOMParser().parseFromString(source,'text/html').querySelector('main');
+    return main.querySelector('#restrictions-chest-seal + dd #restrictions-venting') !== null;
+  },chest), 'Keep both chest seal restrictions together');
+  assert(procedures>=27 && restrictions>=37,'Preserve full procedures and inline restrictions');
   const options = await readFile(new URL('settings.html',docs),'utf8');
   assert(settings.size>=23,'Preserve contextual setting links');
   for (const id of settings) {
@@ -54,11 +60,16 @@ try {
     const help = section.locator('details.skill-help');
     assert.equal(await help.evaluate(el=>el.open),false);
     await help.locator('summary').press('Enter');
+    const complete = anchor === '#restrictions-peripheral-iv';
     for (const href of ['troubleshooting.html#iv-leak','troubleshooting.html#iv-no-flow',
-      'drip.html#fluid-loss-at-a-compromised-site']) {
+      complete ? 'drip.html#fluid-loss-at-a-compromised-site' : '#iv-missed-vein']) {
       assert(await help.locator('a[href="'+href+'"]').isVisible(),anchor+' missing '+href);
     }
-    assert(await help.locator('dt').count()>=3,anchor+' separate insertion, infiltration and flow');
+    if (complete) {
+      assert(await help.locator('dt').count()>=3,anchor+' separate insertion, infiltration and flow');
+    } else {
+      assert.equal(await help.locator('dt').count(),0,anchor+' link to the shared troubleshooting steps');
+    }
     const overflow = await section.evaluate(el=>[...el.querySelectorAll('.skill-restriction,.skill-restriction+dd,.skill-help,.skill-help dd')]
       .filter(el=>el.offsetWidth && el.scrollWidth>el.clientWidth+2).map(el=>el.textContent.slice(0,55)));
     assert.deepEqual(overflow,[],anchor+' overflow at '+width);

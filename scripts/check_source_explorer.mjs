@@ -123,6 +123,15 @@ async function checkExplorer(width) {
     assert(await shortcut.evaluate(button => {
       const group = button.closest('.shortcuts');
       const row = button.getBoundingClientRect();
+      const pairs = [...group.querySelectorAll(':scope > a')];
+      const cells = pairs.map(link => link.getBoundingClientRect());
+      if (cells.length !== 6 || !cells.every((cell, i) =>
+        Math.abs(cell.width - cells[0].width) <= 1 &&
+        Math.abs(cell.height - cells[0].height) <= 1 &&
+        Math.abs(cell.left - cells[i % 2].left) <= 1 &&
+        Math.abs(cell.top - cells[i - i % 2].top) <= 1 &&
+        pairs[i].scrollWidth <= pairs[i].clientWidth + 1
+      )) return false;
       const item = group.querySelector('a[href="items.html"]');
       const label = button.querySelector('span');
       const range = document.createRange();

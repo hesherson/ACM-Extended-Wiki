@@ -41,11 +41,11 @@ def weight_text(value=""):
     return f'<span>Weight: <bdi translate="no" dir="ltr">{value}</bdi></span>'
 
 
-def load_label(key):
+def load_label(key, *, placeholder=False):
     value = weight(key)
-    if not value:
+    if not value and not placeholder:
         return ""
-    return f'<span class="gear-weight">{weight_text(value)}</span>'
+    return f'<span class="gear-weight"{"" if value else " hidden"}>{weight_text(value)}</span>'
 
 
 def icon(key):

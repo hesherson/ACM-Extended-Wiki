@@ -110,8 +110,7 @@
         "hemorrhage-classes",
         "direct-pressure-over-a-fracture",
         "junctional-haemorrhage-amp-aajt-s",
-        "triad-legs-at-a-glance",
-        "control-hemorrhage"
+        "triad-legs-at-a-glance"
       ]
     }
   ],
@@ -168,7 +167,6 @@
       "id": "transport-preparation",
       "title": "Transport preparation",
       "sections": [
-        "flight-reference",
         "pre-flight-checks"
       ]
     },
@@ -305,7 +303,6 @@
       "title": "Chest injuries",
       "sections": [
         "chest-seals-and-thoracostomy",
-        "burping-a-chest-seal",
         "needle-decompression",
         "thoracostomy",
         "how-pneumothorax-improves"

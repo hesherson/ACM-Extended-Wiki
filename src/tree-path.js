@@ -93,14 +93,28 @@ function traceTree(tree) {
   const stroke = document.createElementNS(svg.namespaceURI,'path');
   svg.classList.add('tree-trace');
   svg.setAttribute('aria-hidden','true');
-  svg.append(stroke);
+  // A single endpoint travels with the trace, then rests on the row.
+  // The static marker inherits the branch width across breakpoints.
+  const tip = document.createElementNS(svg.namespaceURI,'circle');
+  tip.setAttribute('r','3.25');
+  svg.append(stroke,tip);
+  const marker = document.createElement('i');
+  marker.className = 'tree-end';
+  marker.setAttribute('aria-hidden','true');
+  function mark(rows) {
+    const last = rows.at(-1);
+    if (!last) marker.remove();
+    else if (marker.parentNode !== last) last.append(marker);
+  }
 
   // Keep the actual rows, not their screen positions. A sibling can expand
   // above the old destination while a guide is changing.
   function selection() {
     const rows = [];
+    // A closed mobile drawer makes the whole sidebar inert. Keep its
+    // endpoint ready, skipping only branches folded inside this tree.
     let row = [...tree.querySelectorAll('a.on,a.part-current')].reverse().find(a =>
-      !a.closest('[hidden],[inert],details:not([open])') && a.getClientRects().length);
+      !tree.contains(a.closest('[hidden],[inert],details:not([open])')) && a.getClientRects().length);
     while (row) {
       rows.unshift(row);
       const group = row.closest('.skill-links,.jump-children,.guide-jumps,.rail-parts');
@@ -164,17 +178,25 @@ function traceTree(tree) {
   }
   function draw(route, distance) {
     distance = Math.min(distance,route.visible);
-    let d = '';
+    let d = '', tipX, tipY;
     for (const {x,y,dx,dy,length} of route.segments) {
       if (distance <= 0) break;
       const scale = Math.min(1,distance/length);
       d += 'M'+x+' '+y+'l'+dx*scale+' '+dy*scale;
+      tipX = x + dx*scale;
+      tipY = y + dy*scale;
       distance -= length;
+    }
+    tip.style.visibility = d ? 'visible' : 'hidden';
+    if (d) {
+      tip.setAttribute('cx',tipX);
+      tip.setAttribute('cy',tipY);
     }
     stroke.setAttribute('d',d);
   }
 
   let destination = selection(), shown = destination, fraction = 1, frame;
+  mark(destination);
   function finish() {
     cancelAnimationFrame(frame);
     tree.removeAttribute('data-tracing');
@@ -186,6 +208,7 @@ function traceTree(tree) {
     const next = selection();
     if (next.at(-1) === destination.at(-1)) return;
     destination = next;
+    mark(next);
     cancelAnimationFrame(frame);
     if (!motion.matches || !tree.isConnected || tree.closest('[data-restoring],[data-resuming]') ||
         !tree.getClientRects().length || document.hidden) return finish();
@@ -227,5 +250,5 @@ function traceTree(tree) {
   }
   const observer = new MutationObserver(update);
   observer.observe(tree,{subtree:true,attributeFilter:['open','hidden','inert','class','aria-expanded']});
-  return () => { controls.abort(); stopTree(tree); observer.disconnect(); labels.disconnect(); finish(); };
+  return () => { controls.abort(); stopTree(tree); observer.disconnect(); labels.disconnect(); finish(); marker.remove(); };
 }

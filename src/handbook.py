@@ -99,7 +99,7 @@ def library(current, pages, outlines):
         if slug in SHORTCUTS:
             icon = (f'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" '
                     f'fill="none" stroke="currentColor" stroke-width="1.6"><path d="{ICONS[slug]}"/></svg>')
-            return f'<a href="{file}"{active}>{icon}{escape(label)}</a>'
+            return f'<a href="{file}"{active}>{icon}<span>{escape(label)}</span></a>'
 
         marks = outlines[slug][0]
         # A single chapter needs no repeated heading in the tree.
@@ -116,15 +116,13 @@ def library(current, pages, outlines):
     groups = []
     for name, items in DIRECTORY.items():
         if name == 'Medications':
-            # One shortcut for both views. Keep the delivery tree available
-            # to View all and to readers who enter either view directly.
-            hidden = '' if current in {'medications', 'infusions'} else ' hidden'
-            groups.append(f'<div class="medication-tree"{hidden}>' + link('infusions') + '</div>')
+            # Keep the delivery guide in reading order without repeating the Medications shortcut.
+            groups.append('<div class="medication-tree">' + link('infusions') + '</div>')
             continue
         opened = ' open' if current in items else ''
         groups.append(f'<details class="nav-topic"{opened}>'
                       f'<summary><span class="topic-label">{escape(name)}</span></summary><div>' +
-                      ('<a class="practice-entry" href="index.html#practice">Practice</a>' if name == 'Training' else '') +
+                      ('<a class="practice-entry" href="index.html#practice"><span>Practice</span></a>' if name == 'Training' else '') +
                       ''.join(map(link, items)) + '</div></details>')
     # Extra links for this shortcut must not displace the topic tree.
     hidden = '' if current == 'troubleshooting' else ' hidden'
@@ -133,7 +131,7 @@ def library(current, pages, outlines):
     return ('<nav class="shortcuts" aria-label="Reference">' +
             ''.join(link(k, v) for k, v in SHORTCUTS.items()) + '</nav>'
             '<div class="zone-tools"><button type="button" class="zone-link" aria-pressed="false">'
-            '<span>Experimental Zone</span></button></div>'
+            '<span><b>Click for experimental zone</b><b>Exit experimental zone</b></span></button></div>'
             '<nav class="nav library" aria-label="All guides">' + ''.join(groups) + '</nav>')
 
 

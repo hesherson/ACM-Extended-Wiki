@@ -375,7 +375,10 @@ try {
     await page.goto(new URL(await clotting.getAttribute('href'), url).href);
     const main = page.locator('main.page-clotting');
     await main.locator('#read-the-wound-list').waitFor();
-    assert.equal(await main.locator('h2[id]').count(), 6);
+    assert.deepEqual(await main.locator('h2[id]').evaluateAll(list => list.map(h => h.id)),
+      ['read-the-wound-list','how-clots-form','secure-a-clot','clot-strength','clotting-settings']);
+    assert.equal(await main.locator('#how-clots-form').evaluate(h =>
+      h.closest('.sec').querySelector('a[href="bleeding.html#direct-pressure-over-a-fracture"]') !== null), true);
     assert.equal(await main.locator('#clot-strength').count(), 1);
     const screenshots = main.locator('figure.game-shot img');
     assert(await screenshots.count() >= 4);

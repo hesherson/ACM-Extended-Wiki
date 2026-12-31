@@ -39,6 +39,8 @@ from route_lists import stack_route_lists
 from print_reference import render_print_reference
 from med_cards import compact_med_cards
 from guide_outline import GuideOutline
+from guide_answers import add_guide_answers
+from catalog_answers import add_catalog_answers
 from handbook import DIRECTORY, next_guide, MEDICATIONS, connect_lessons, contents, library, medication_index
 from stats import render_stats
 from game_controls import illustrate_controls
@@ -141,16 +143,6 @@ HEAD = """<!DOCTYPE html>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
-  <defs>
-    <filter id="night-media" color-interpolation-filters="sRGB">
-      <feColorMatrix type="matrix" values=".74 .06 .02 0 0
-                                            0 .58 0 0 0
-                                            0 0 .48 0 0
-                                            0 0 0 1 0"/>
-    </filter>
-  </defs>
-</svg>
 <header class="mbar" id="mbar">
   <button type="button" class="mbar-burger" id="navBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sideNav">
     <span></span><span></span><span></span>
@@ -611,7 +603,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "chest-walk.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -639,14 +631,14 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "tree-path", "reader")
+    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "answer-search", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "tree-path", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     names = json.loads(source("locales/medication-names.json"))
     permanent = permanent.replace("/*MEDICATION_NAMES*/{}", json.dumps(names, ensure_ascii=False))
     permanent = permanent.replace("/*MEDICATION_KEYS*/[]", json.dumps(list(names)))
     permanent = permanent.replace("/*SERVER_RULES*/{}", profile_options(source("content/settings.html")))
     article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
-                      "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-clamp", "infusion-explorer",
+                      "rhythm-waveforms", "chest-seal", "chest-walk", "infusion-guide", "infusion-clamp", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "topic-peek", "handbook",
                       "magic-carpet", "search", "search-history", "stats", "stats-toggle")
     features = {
@@ -830,6 +822,23 @@ def build():
     ]:
         index.append({"p": "Experimental Zone", "f": "index.html", "a": anchor, "h": heading,
                       "phrases": phrases, "aliases": " ".join(phrases), "t": "Development preview"})
+    bodies["index"] = bodies["index"].replace("<!-- offline-download -->", offline_button())
+    bodies["items"] = inventory_actions(bodies)
+    # Generate both menus from the final article so images, items and
+    # disclosure titles keep their real order and the same link targets.
+    outlines = {}
+    guides_with_parts = {s for group in DIRECTORY.values() for s in group} | {'troubleshooting'}
+    for slug, body in bodies.items():
+        parts = {}
+        if slug in guides_with_parts:
+            body, parts = GuideOutline(body).result()
+            bodies[slug] = body
+        outlines[slug] = (heading_marks(body), parts)
+    add_guide_answers(index, bodies, outlines)
+    add_catalog_answers(index, bodies)
+    for record in index:
+        if not record.get('facts') and not record.get('answers'):
+            raise ValueError(f"Missing search answer for {record['f']}#{record['a']}")
     idx_json = json.dumps(index, sort_keys=True, separators=(",", ":"))
     terms_json = json.dumps(TERMS, sort_keys=True, separators=(",", ":"))
 
@@ -855,18 +864,6 @@ def build():
     # Resolve old guide bookmarks before paint, including offline and translated URLs.
     with open(os.path.join(SRC, "guide-redirects.json"), encoding="utf-8") as src:
         redirects = json.load(src)
-    bodies["index"] = bodies["index"].replace("<!-- offline-download -->", offline_button())
-    bodies["items"] = inventory_actions(bodies)
-    # Generate both menus from the final article so images, items and
-    # disclosure titles keep their real order and the same link targets.
-    outlines = {}
-    guides_with_parts = {s for group in DIRECTORY.values() for s in group} | {'troubleshooting'}
-    for slug, body in bodies.items():
-        parts = {}
-        if slug in guides_with_parts:
-            body, parts = GuideOutline(body).result()
-            bodies[slug] = body
-        outlines[slug] = (heading_marks(body), parts)
     # The preview is a sibling of the reader, independent of the active guide.
     # No navigation or new document is needed to switch between them offline.
     with open(os.path.join(SRC, "zone.html"), encoding="utf-8") as fragment:

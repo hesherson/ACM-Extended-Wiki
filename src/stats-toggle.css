@@ -41,8 +41,8 @@
   }
   #statsToggle[aria-pressed="true"] img {filter:grayscale(0);opacity:1}
   #statsToggle[aria-pressed="true"]::after {background-position:86% center;color:var(--accent)}
-  html.night #statsToggle img {filter:grayscale(1) brightness(.72)}
-  html.night #statsToggle[aria-pressed="true"] img {filter:grayscale(0) brightness(.76)}
+
+
   .main details.nerd-stats>summary {
     gap:.52rem;padding-block:.45rem;min-height:44px;font-size:1.08rem;
     font-weight:620;color:var(--heading)

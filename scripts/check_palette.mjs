@@ -54,10 +54,53 @@ try {
     assert.equal(await bg(),value);
     assert.equal(await p.locator('html').getAttribute('data-palette'),key);
   }
-  await p.locator('#nightBtn').click();
-  assert.equal(await bg(),'rgb(0, 0, 0)');
-  await p.locator('#nightBtn').click();
+  // Sample the rendered screen. A modal paints in a separate layer.
+  const night=p.locator('#nightBtn');
+  const tint=()=>p.evaluate(()=>getComputedStyle(document.documentElement).filter);
+  await night.click();
   assert.equal(await bg(),paper.colorblind);
+  const warmth=await tint();
+  assert.match(warmth,/brightness\(0\.\d+\) sepia\(0\.\d+\)/);
+  await button.click();
+  await menu.locator('[data-theme-choice=gruvbox]').click();
+  assert.equal(await bg(),paper.gruvbox);
+  assert.equal(await tint(),warmth,'Selecting a palette keeps night mode on');
+  await p.reload();
+  await p.waitForSelector('html:not([data-preparing])');
+  assert.equal(await tint(),warmth);
+  assert.equal(await night.getAttribute('aria-pressed'),'true');
+  await p.evaluate(()=>{
+    for(const tag of ['div','dialog']){
+      const el=document.createElement(tag);
+      el.dataset.probe='';
+      el.style.cssText='position:fixed;inset:0 auto auto 0;background:white;width:30px;height:30px;border:none;padding:0;margin:0;z-index:99999';
+      document.body.append(el);
+      if(tag==='dialog') el.showModal();
+    }
+  });
+  const sample=async()=>{
+    const pixel=await p.screenshot({clip:{x:12,y:12,width:1,height:1}});
+    return p.evaluate(async data=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+data;
+      await image.decode();
+      const ctx=document.createElement('canvas').getContext('2d');
+      ctx.drawImage(image,0,0);
+      return [...ctx.getImageData(0,0,1,1).data];
+    },pixel.toString('base64'));
+  };
+  const modal=await sample();
+  await p.locator('dialog[data-probe]').evaluate(el=>el.remove());
+  const screen=await sample(),[r,g,b]=screen;
+  assert(r<240 && r>g && g>b && b>140,'White should become a dimmer warm neutral');
+  assert.deepEqual(modal,screen,'Modal and article get one identical tint');
+  await night.click();
+  assert.equal(await tint(),'none');
+  assert.deepEqual(await sample(),[255,255,255,255]);
+  await p.locator('div[data-probe]').evaluate(el=>el.remove());
+  assert.equal(await bg(),paper.gruvbox);
+  await button.click();
+  await menu.locator('[data-theme-choice=colorblind]').click();
   await button.press('Enter');
   await p.keyboard.press('Home');
   await p.keyboard.press('ArrowDown');

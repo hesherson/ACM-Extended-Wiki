@@ -3,13 +3,14 @@
 <article class="item-entry" data-gear="ACE_tourniquet">
 <div class="item-line"><h3 id="item-limb-tourniquet">Tourniquet (CAT)</h3>
 <div class="item-actions" data-no-glossary><b>Apply Tourniquet</b></div></div>
-<dl class="procedure-facts">
+<dl class="procedure-facts" id="control-hemorrhage">
 <dt>Advantage</dt><dd>Stops bleeding below the tourniquet on an arm or leg.</dd>
 <dt>Disadvantage</dt><dd><ul class="fact-list">
 <li>A tourniquet pauses automatic clotting on that limb.</li>
 <li>Blocks IV and tibial IO flow on that limb while leaving humeral IO open.</li>
 </ul></dd>
 <dt>Limit</dt><dd>A limb tourniquet cannot control a <a class="junctional-link" href="#junctional-haemorrhage-amp-aajt-s"><span>junctional wound</span><span class="wound-marks" aria-hidden="true"><img src="img/mod/junctionalwound_rightarm_ca.png" width="64" height="78" alt=""><img src="img/mod/junctionalwound_leftleg_ca.png" width="64" height="78" alt=""></span></a> above it.</dd>
+<dt>Recheck</dt><dd>Dress the wounds and check for <a href="troubleshooting.html#bleeding-restarts">renewed bleeding</a> when you release the tourniquet.</dd>
 </dl>
 </article>
 <article class="item-entry" data-gear="ACME_PressureBandage">
@@ -93,6 +94,7 @@
 <li>With one hand on the wound, other timed actions take twice as long.</li>
 </ul></dd>
 </dl>
+<p>Find <b>Junctional Wounds</b> and <b>Direct Pressure</b> under <b>ACME: Systems &gt; Systems</b>. Harder variants appear under <b>Hardcore</b>.</p>
 <p class="source-note"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_updateWoundBloodLoss.sqf#L143">Limb bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_bothHandsCare.sqf#L13">Two hands</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/core/overrides/fnc_progressBar.sqf#L31">Treatment time</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_registerProviderStanceReleaseRuntime.sqf#L29">Treatment pauses</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_directPressureTick.sqf#L149">Pressure timer</a></p>
 </article>
 <div class="shot-pair">
@@ -192,19 +194,4 @@
 <tr id="c-hypothermia"><th scope="row">Temperature</th><td>Cold slows clotting. Check HPMK-I access and whether <a href="blood.html#cold-chain">cold blood</a> is running without a LifeWarmer.</td></tr>
 <tr id="c-ionised-calcium"><th scope="row">Transfusion history</th><td>Above 2 L of uncleared transfusion burden, <a href="fluids.html#calcium-during-transfusion">calcium deficit</a> can increase bleeding to 1.4× and weaken pressure support.</td></tr>
 </tbody></table></div><p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp">Treatment menu</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_junctionalStartBleed.sqf">Junctional bleeding</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_permHypoBleedMult.sqf">Pressure</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_hpmkTick.sqf">HPMK-I</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_initResuscitationConfig.sqf">Calcium</a></p>
-</section>
-<section class="sec"><div class="sec-head"><h2 id="control-hemorrhage">Hemorrhage control</h2></div>
-<dl class="procedure-facts">
-<dt>Open limb wound</dt><dd><ol class="fact-list">
-<li>Select the limb and use <span class="game-action" data-no-glossary>Apply Tourniquet</span>.</li>
-<li>Dress the wounds and check for <a href="troubleshooting.html#bleeding-restarts">renewed bleeding</a> when you release the tourniquet.</li>
-</ol></dd>
-<dt>Junctional wound</dt><dd><ol class="fact-list">
-<li>Select <span class="game-action" data-no-glossary>Pack Wound (Combat Gauze)</span>, then <span class="game-action" data-no-glossary>Dress Junctional Wound</span>.</li>
-<li>Check for <b dir="ltr" translate="no">[Wrapped]<!--map:junction-wrapped--></b>.</li>
-</ol>
-<p>See <a href="#junctional-haemorrhage-amp-aajt-s">XStat and AAJT-S placement</a>.</p></dd>
-<dt>While waiting for supplies</dt><dd>Select <a href="#direct-pressure-over-a-fracture"><span class="game-action" data-no-glossary>Apply Direct Pressure</span></a> and stay with the casualty to maintain pressure.</dd>
-</dl>
-<p>Find <b>Junctional Wounds</b> and <b>Direct Pressure</b> under <b>ACME: Systems &gt; Systems</b>. Harder variants appear under <b>Hardcore</b>.</p>
 </section>

@@ -178,6 +178,7 @@ try {
     const expectMode = async (on, open = false) => {
       assert.equal(await p.evaluate(() => document.documentElement.classList.contains('experimental')),on);
       assert.equal(await toggle.getAttribute('aria-pressed'),String(on));
+      assert.equal(await toggle.innerText(), on ? 'Exit experimental zone' : 'Click for experimental zone');
       assert.equal(await p.locator('.zone-tools button').count(),1);
       assert.equal(await p.locator('.zone-close, #exitZone').count(),0,'Use the same switch to exit');
       if (mobile) assert.equal(await drawer.getAttribute('aria-expanded'),String(open));
@@ -331,8 +332,11 @@ try {
     await p.keyboard.press('Escape');
     await expectMode(true);
     await openNav();
+    const previewColor=()=>p.locator('.tz-preview').evaluate(el=>getComputedStyle(el).backgroundColor);
+    const original=await previewColor();
     await activate(p.locator('#nightBtn'));
-    assert.equal(await p.locator('.tz-preview').evaluate(el => getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
+    assert.equal(await previewColor(),original,'Keep the experimental palette while dimming the screen');
+    await p.waitForFunction(()=>getComputedStyle(document.documentElement).filter.includes('brightness'));
     await switchMode(p, () => activate(toggle), false);
     await expectMode(false);
     assert(await p.evaluate(() => document.documentElement.classList.contains('night')));

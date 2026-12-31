@@ -15,14 +15,22 @@
   }
   .question-box:not([hidden]) {
     --ask-size:clamp(1.25rem,1.75vw,1.56rem);
-    --ask-inset:1.65rem;--ask-button:4.55rem;
+    --ask-side:4rem;--ask-logo:2.25rem;--ask-button:4.55rem;
     width:min(100%,45rem);min-width:0;position:relative;
     text-align:left;margin-top:2.35rem
   }
   .question-box .tb-wrap {position:relative;display:block;margin:0;z-index:10}
+  /* The rotating prompt and the input share the space between the two icons. */
+  .question-box .tb-wrap::before {
+    content:"";position:absolute;inset-inline-start:0;top:0;pointer-events:none;
+    width:var(--ask-side);height:var(--ask-button);opacity:.8;
+    background:center/var(--ask-logo) auto no-repeat url("img/acme-logo.png")
+  }
+  html:lang(ar) .question-box .tb-wrap {direction:rtl}
+
   .question-box input.tb-q {
     display:block;width:100%;height:var(--ask-button);min-width:0;
-    padding:0 var(--ask-button) 0 var(--ask-inset);background:var(--panel-bg);
+    padding:0 var(--ask-side);background:var(--panel-bg);
     border:1px solid var(--control-edge);box-shadow:none;
     color:var(--heading);font:450 var(--ask-size)/1.35 Roboto,sans-serif;
     letter-spacing:-.014em;outline-offset:0;caret-color:var(--link-ink);
@@ -34,7 +42,7 @@
   }
   .question-box input.tb-q::placeholder {color:transparent}
   .question-box .question-prompt {
-    position:absolute;top:50%;transform:translateY(-50%);left:var(--ask-inset);right:var(--ask-button);
+    position:absolute;top:50%;transform:translateY(-50%);inset-inline:var(--ask-side);
     padding:.15rem 0;color:var(--heading);white-space:pre;overflow:hidden;pointer-events:none;
     font:450 var(--ask-size)/1.35 Roboto,sans-serif;letter-spacing:-.014em
   }
@@ -46,7 +54,7 @@
   .morph-words .leaving-letters {position:absolute;inset:0 auto auto 0}
   .morph-words :is(.live-letters,.leaving-letters)>span {display:inline-block;white-space:pre}
   .question-box .question-go {
-    position:absolute;right:0;top:0;width:var(--ask-button);height:var(--ask-button);
+    position:absolute;inset-inline-end:0;top:0;width:var(--ask-side);height:var(--ask-button);
     display:grid;place-items:center;color:var(--link-ink);background:none;border:0;cursor:pointer
   }
   .question-box .question-go:is(:hover,:focus-visible) {color:var(--heading)}
@@ -73,7 +81,10 @@
   .start-page.ready {min-height:clamp(14rem,34svh,20rem);padding:3rem 0 2rem}
   body .main.page-index .start-page.ready h1 {font-size:clamp(1.55rem,7.55vw,2.65rem)}
   body .main.page-index .start-page.ready .lede {font-size:.98rem;margin-top:.55rem}
-  .question-box:not([hidden]) {--ask-size:clamp(1rem,4.5vw,1.27rem);--ask-inset:1.05rem;--ask-button:3.62rem;margin-top:1.75rem}
+  .question-box:not([hidden]) {
+    --ask-size:clamp(1rem,4.5vw,1.27rem);--ask-side:clamp(2.75rem,12vw,3.5rem);
+    --ask-logo:clamp(1.65rem,7vw,2rem);--ask-button:3.62rem;margin-top:1.75rem
+  }
   .question-box .question-go svg {width:1.3rem;height:1.3rem}
   .main.page-index .question-box .tb-res a[href] {padding:.82rem 1rem;align-items:start;gap:.18rem;flex-direction:column-reverse}
   .question-box .tb-p {text-align:left;font-size:.78rem;max-width:100%}

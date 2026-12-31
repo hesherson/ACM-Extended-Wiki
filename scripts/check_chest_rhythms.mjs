@@ -86,6 +86,11 @@ try {
   await motion.clock.pauseAt(new Date(start.getTime() + 1000));
   await visit(motion, 'chest.html');
   const demo = motion.locator('[data-chest-seal-demo]');
+  const placement = motion.locator('main .sec:has(#chest-seal)');
+  assert.equal(await placement.locator('#burping-a-chest-seal').count(), 1);
+  assert.equal(await placement.locator('[data-phase="equipment"]').count(), 1);
+  assert.equal(await placement.locator('.skill-help').count(), 1);
+  assert.equal(await placement.locator('[data-chest-seal-demo]').count(), 1);
   const toggle = demo.locator('[data-seal-toggle]');
   const replay = demo.locator('[data-seal-replay]');
   const slider = demo.locator('[data-seal-position]');
@@ -167,6 +172,26 @@ try {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.equal(await page.locator('[data-chest-seal-demo]').getAttribute('data-seal-frame'), '5.000',
     'Manual frame inspection remains available with reduced motion');
+
+  for (const [kind, count] of [['seal',4],['needle',1]]) {
+    const walk = page.locator('[data-chest-walk="'+kind+'"]');
+    await revealSection(walk);
+    assert.equal(await walk.locator('.walk-dots rect').count(), count);
+    assert.equal(await walk.locator('.walk-button b').textContent(), kind==='seal'?'LMB':'RMB');
+    assert.equal(await walk.locator('.walk-play').getAttribute('aria-label'), 'Play');
+    const stops = walk.locator('.walk-stops button');
+    await stops.nth(1).click();
+    assert.equal(await walk.locator('.walk-label').innerText(),kind==='seal'?'Wound revealed':'5th intercostal space');
+    if (kind==='needle') assert.match(await walk.locator('.walk-dots rect').getAttribute('fill'),/^rgb\(5[12],255,77\)$/);
+    else assert.equal(await walk.locator('.walk-hole').evaluate(el=>el.style.opacity),'1');
+    await stops.last().click();
+    assert.equal(await walk.locator('.walk-play').getAttribute('aria-label'),'Replay demo');
+    assert(await walk.locator('.walk-placed').evaluate(el=>Number(el.style.opacity)>=.95));
+    await walk.locator('.walk-play').click();
+    assert.equal(await walk.getAttribute('data-step'),'1');
+    await walk.locator('.walk-play').click();
+    assert.equal(await walk.locator('.walk-play').getAttribute('aria-label'),'Play');
+  }
 
   await visit(page, 'circulation.html');
   await checkStaticStrips(page);

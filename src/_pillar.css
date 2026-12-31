@@ -7,7 +7,7 @@
   --rule:rgba(237,227,204,.16); --rule-2:rgba(237,227,204,.30);
   --sidebar:280px;
 
-  /* Channels rather than finished colours, so night mode can restate them once instead of
+  /* Channels rather than finished colours, so palettes can restate them once instead of
      chasing every rgba() through the sheet. --fill is any neutral wash (bar tracks, hovers),
      --scrim is anything painted over the page (veils, drop shadows), --surface-key is the one
      settings cell that gets lifted out of the grid. */
@@ -18,15 +18,6 @@
   --sub-ink:rgba(204,191,156,.78);
 }
 
-/* ---- Night. Backgrounds only: pure black and greys. Text keeps the warmth it has in daylight,
-   which is the whole point of running it warm in the first place. ---- */
-html.night{
-  --navy:#000000; --navy-2:#121212;
-  --rule:rgba(255,255,255,.13); --rule-2:rgba(255,255,255,.24);
-  --fill-rgb:255,255,255;
-  --scrim-rgb:0,0,0;
-  --surface-key:#1C1C1C;
-}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
@@ -779,7 +770,6 @@ html{background:var(--navy)}
   --fill-rgb:214,227,241;--sub-ink:#aebccc;--sidebar:274px;
   --rule:rgba(173,194,216,.18);--rule-2:rgba(173,194,216,.35);
 }
-html.night{--navy:#05080c;--navy-2:#0b1017;--surface-key:#111923}
 body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:1rem;line-height:1.65}
 h1,h2,h3,.drug .dn,.dd-name,.tb-h,.sb-cur,.card .name{
   font-family:inherit;letter-spacing:-.025em;text-transform:none;
@@ -913,7 +903,6 @@ footer{line-height:1.6}
 
 /* Medication cards and physiology references. */
 :root{--med-surface:#142130;--med-head:#1b2c3f}
-html.night{--med-surface:#101b28;--med-head:#182638}
 .med-card-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;align-items:start}
 .med-card-grid .drug{margin:0;min-width:0;background:var(--med-surface);border-color:var(--rule-2)}
 .med-card-grid .drug>header{background:var(--med-head);min-height:5rem;align-content:center}

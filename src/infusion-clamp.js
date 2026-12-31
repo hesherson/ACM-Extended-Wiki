@@ -113,11 +113,11 @@
   }
 
   // Use the expanded layout as the drawing surface in both directions.
-  // The clamp clears the setup row before the readings spread out.
+  // Keep the readings anchored as the roller grows below them.
   function setupEditorMotion(panel, editor, wheel) {
     if (!CSS.supports('selector(details::details-content)') || !panel.animate) return;
     const summary = editor.querySelector('summary');
-    const fields = [...panel.querySelectorAll('.iv-values>div,.iv-edit-name,.iv-unreachable')];
+    const fields = [...panel.querySelectorAll('.iv-edit-name,.iv-unreachable')];
     const caption = panel.querySelector('.iv-device>span');
     let running;
     function measure() {
@@ -190,9 +190,7 @@
         if (!from.height || !to.height) return;
         const x = from.edge-to.edge, y = from.top-to.top;
         if (Math.abs(x)+Math.abs(y) < .25) return;
-        const delay = el.matches('.iv-quick-clamp') ? 95 : el.matches('.iv-quick-set') ? 135 :
-          el.matches('.iv-quick-bag') ? 155 : 0;
-        tween(el,{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'},delay,total-delay);
+        tween(el,{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'},0,total);
       });
       for (const el of panel.querySelectorAll('.iv-console,.iv-tools,.iv-math')) {
         tween(el,{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'},65,220);

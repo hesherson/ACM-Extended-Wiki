@@ -17,8 +17,8 @@
   .main .nerd-stats>summary:is(:hover,:focus-visible),.main .nerd-stats[open]>summary {color:var(--link-ink)}
   .main .nerd-stats>summary:is(:hover,:focus-visible) img {opacity:.95}
   .main .nerd-stats[open]>summary img {opacity:1;filter:grayscale(0)}
-  html.night .main .nerd-stats>summary img {filter:grayscale(1) brightness(.72)}
-  html.night .main .nerd-stats[open]>summary img {filter:grayscale(0) brightness(.76)}
+
+
   .main .stats-body {
     container:stats / inline-size;max-width:100%;min-width:0;
     padding:1.25rem clamp(1rem,1.8vw,1.5rem);margin:.65rem 0 0;

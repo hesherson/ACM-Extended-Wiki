@@ -57,7 +57,7 @@
   menu.addEventListener('click', event => {
     const option = event.target.closest('[data-theme-choice]');
     if (!option) return;
-    apply(option.dataset.themeChoice,false,true);
+    apply(option.dataset.themeChoice,root.classList.contains('night'),true);
     close(true);
   });
   menu.addEventListener('keydown', event => {

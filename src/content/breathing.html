@@ -69,35 +69,45 @@
 <ul class="fact-list"><li>Enable <b>ACME: Interface &gt; Accessibility &gt; BVM ventilation visual cue</b> to mark each squeeze with a blue circle.</li> <li><b>ACME: Systems &gt; General &gt; Bag beside a moving litter</b> allows bagging while walking beside the head.</li></ul>
 <article class="item-entry" data-gear="ACME_NRBMask"><div class="item-line"><h3 id="nrb-mask">Non-Rebreather Mask</h3>
 <div class="item-actions" data-no-glossary><b>Apply Non-Rebreather Mask</b><b>Remove Non-Rebreather Mask</b></div></div>
-<!-- photos: oxygen -->
+<p>On the head, open <b>Airway / Breathing &gt; Breathing</b> and choose <span class="game-action" data-no-glossary>Apply Non-Rebreather Mask</span>.</p>
+<figure class="game-shot compact-shot" data-build="B451">
+<a href="img/game/oxygen.webp" class="shot-view" aria-label="Enlarge screenshot. A non rebreather mask with a green hose connected to a portable oxygen cylinder."><img src="img/game/oxygen.webp" width="1920" height="1080" alt="A non rebreather mask with a green hose connected to a portable oxygen cylinder." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a>
+<figcaption>An empty cylinder leaves the reservoir limp.</figcaption></figure>
 <dl class="procedure-facts">
-<dt>Advantage</dt><dd>The mask supplies oxygen during spontaneous breathing and works with an OPA or NPA.</dd>
+<dt>Advantage</dt><dd>The mask supplies oxygen during spontaneous breathing and works with an OPA or NPA.<!--map:mask--></dd>
 <dt>Disadvantage</dt><dd>The mask cannot deliver breaths.</dd>
 <dt>Limit</dt><dd><ul class="fact-list">
 <li data-rule-off="hardcore-nrb">By default, you need a charged M9 or D cylinder.</li>
 <li>It cannot fit over an i-gel, endotracheal tube, surgical airway or ventilator mask.</li>
-<li data-rule-on="hardcore-nrb">Under <b>ACME: Systems &gt; Hardcore</b>, <b>[HARDCORE] NRB Oxygen</b> allows placement without a cylinder.</li>
-<li>An empty mask delivers no oxygen.</li>
+<li data-rule-on="hardcore-nrb">With <a href="settings.html#hardcore-nrb">[HARDCORE] NRB Oxygen</a> enabled, you can fit the mask without a cylinder, but no oxygen flows.</li>
+</ul></dd>
+<dt>Effect</dt><dd><ul class="fact-list">
+<li>The mask can raise SpO₂ toward 95% only with a pulse, an open airway and more than one spontaneous breath per minute.</li>
+<li>Oxygen uptake increases with breathing rate up to 12 breaths/min.</li>
+<li><a href="flight.html">Altitude</a> can lower the target.</li>
 </ul></dd>
 </dl>
 </article>
 <article class="item-entry" data-gear="ACME_OxygenTank_255 ACME_OxygenTank_425"><div class="item-line"><h3 id="oxygen-tubing">Oxygen Tank (M9) or Oxygen Tank (D)</h3>
 <div class="item-actions" data-no-glossary><b>Give Oxygen Bottle to Patient</b></div></div>
+<!-- photos: oxygen -->
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Supplies oxygen to a mask, BVM or Ventway.</dd>
 <dt>Disadvantage</dt><dd><ul class="fact-list">
 <li data-rule-off="hardcore-nrb">At the default flow of 15 L/min, a full M9 lasts about 17 minutes and a D lasts about 28.</li>
 <li data-rule-on="hardcore-nrb">Hardcore raises consumption to 25 L/min.</li>
+<li>The mask still draws oxygen if the casualty stops breathing.</li>
 </ul></dd>
 <dt>Limit</dt><dd>The mask comes off if the cylinder leaves the casualty’s cabin or moves more than 6 m away.</dd>
 <dt>Handoff</dt><dd><ul class="fact-list">
 <li>If the mask uses your bottle, stand or crouch less than 3m from the awake, standing casualty.</li>
 <li>Both of you must be outside vehicles.</li>
-<li>Hand over the bottle before walking away.</li>
+<li>A cylinder inside an EFAK can supply the mask. To hand it over, move it into your uniform, vest or backpack first.</li>
+<li>On the head, open <b>Airway / Breathing</b> and select <span class="game-action" data-no-glossary>Give Oxygen Bottle to Patient</span>.</li>
 </ul></dd>
 </dl>
 </article>
-<p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Procedure controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">B455 changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_useBVM.sqf">BVM controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_canUseBVM.sqf">BVM availability</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_airwayConflict.sqf">Procedure conflicts</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoInit.sqf#L10">Airway view</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_beginCPR.sqf">CPR controls</a></p>
+<p class="source-note">ACM Extended v1.5.0.1 (B456) · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/stringtable.xml">Procedure controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/docs/patch-notes/1.5.0-b455-full.txt">B455 changes</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_useBVM.sqf">BVM controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/breathing/functions/fnc_canUseBVM.sqf">BVM availability</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_airwayConflict.sqf">Procedure conflicts</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_laryngoInit.sqf#L10">Airway view</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/circulation/functions/fnc_beginCPR.sqf">CPR controls</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_nrbApply.sqf">Mask placement</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_nrbGiveBottle.sqf">Bottle transfer</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_oxygenTankCarried.sqf#L17">Cylinder selection</a></p>
 </section>
 <section class="sec"><div class="sec-head"><span aria-hidden="true" class="legacy-anchor" id="capnography-etco2-amp-waveform"></span><span id="capnography" class="legacy-anchor" aria-hidden="true"></span><h2 id="capnography-explorer">Capnography</h2></div>
 <article class="item-entry" data-gear="ACME_EMMA"><div class="item-line"><h3>EMMA Capnograph</h3>
@@ -105,10 +115,13 @@
 <div data-phase="requirements"></div>
 <p>Stay within 5 m of the casualty to see the airway display.</p>
 <div data-phase="procedure"></div>
-<ol class="fact-list"><li>Select the head and open <b>Airway / Breathing</b>.</li> <li>Choose the BVM action for your own bag or select the airway device already in the casualty.</li> <li>If <b>Capnography</b> appears, expand it to see the available connections.</li></ol>
+<ol class="fact-list"><li>Select the head and open <b>Airway / Breathing</b>.</li> <li>If <b>Capnography</b> appears, expand it to see the available connections.</li> <li>Choose the BVM action for your own bag or select the airway device already in the casualty.</li></ol>
 <!-- photos: emma-igel emma-ett -->
 <div data-phase="confirmation"></div>
-<p>Measures exhaled CO₂ and breathing rate at the airway.</p>
+<ul class="fact-list">
+<li>Measures exhaled CO₂ and breathing rate at the airway.</li>
+<li>During compressions, EtCO₂ varies with CPR quality.</li>
+</ul>
 <dl class="procedure-facts">
 <dt class="skill-restriction" id="restrictions-emma">Restrictions</dt><dd>Direct attachment requires an i-gel or endotracheal tube.</dd>
 </dl>

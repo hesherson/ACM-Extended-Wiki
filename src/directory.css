@@ -142,14 +142,12 @@
   .guide-index header button {min-height:2.75rem}
 }
 @media screen and (max-width:540px) {
-  .side .shortcuts :is(a,button) {padding-inline:.34rem;font-size:.915rem}
+  .side .shortcuts :is(a,button) {padding-inline:.34rem;font:.94rem/1.25 var(--label-face);font-weight:550}
   .guide-index {width:calc(100vw - 1.25rem);max-height:95dvh}
   .guide-index .guide-grid {grid-template-columns:minmax(0,1fr);gap:1.3rem}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .nav-topic>summary {transition:background-color .16s,color .16s}
-  .nav-topic .topic-label {transition:transform .16s ease-out}
-  .nav-topic>summary:is(:hover,:focus-visible) .topic-label {transform:translateX(.2rem)}
   .shell .nav-topic>summary::after,.shell .secbar .sb-caret,
   .main :is(.wiki-picker,.item-picker,.med-add,.med-identity)::after,
   #opt-setting::before,.main details.dd>summary .dd-mark,.main details>summary:not(:has(.dd-mark))::before {
@@ -287,7 +285,6 @@
 @media screen and (min-width:820px) {
   .side .side-head {padding-block:.62rem}
   .side .shortcuts {
-    grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);
     margin-top:.38rem;padding-bottom:.38rem
   }
   .side .shortcuts :is(a,button) {
@@ -295,16 +292,17 @@
     font:550 .96rem/1.24 var(--label-face);overflow-wrap:anywhere
   }
   .side .shortcuts svg {width:1rem;height:1rem}
-  html:not(:lang(en)) .side .shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
   html:not(:lang(en)) .side .shortcuts svg {display:none}
   .side .topic-bar {padding:.14rem .5rem 0}
   .side .topic-bar button {padding-block:.35rem}
   html.stats-ready .shell .side #statsToggle {margin:0}
   .shell .side .sidebar-tools {padding-block:0}
-  .side .nav.library {container-type:size;padding-bottom:0}
+  .side .nav.library {
+    container-type:size;padding-bottom:0;
+    --topic-height:clamp(1.52rem,calc(100cqh / 16 - 1px),2.43rem)
+  }
   .side .nav.library>.nav-topic>summary {
-    line-height:1.25;padding-block:.12rem;
-    min-height:clamp(1.52rem,calc(100cqh / 16 - 1px),2.43rem);
+    line-height:1.25;padding-block:.12rem;min-height:var(--topic-height)
   }
   .side .library .nav-topic>div {padding-bottom:.32rem}
 }
@@ -312,12 +310,14 @@
   .side .side-head {padding-block:.4rem}
   .side .shortcuts :is(a,button) {min-height:1.78rem;padding-block:.14rem}
   .side .shortcuts {padding-bottom:.22rem;margin-top:.22rem}
-  .side .nav.library>.nav-topic>summary {
-    padding-block:.06rem;min-height:clamp(1.37rem,calc(100cqh / 16 - 1px),1.85rem)
-  }
+  .side .nav.library {--topic-height:clamp(1.37rem,calc(100cqh / 16 - 1px),1.85rem)}
+  .side .nav.library>.nav-topic>summary {padding-block:.06rem}
   .side .topic-bar {padding-top:0}
 }
 
+@media screen and (min-width:820px) and (max-width:1199px) {
+  .side .shortcuts :is(a,button) {font-size:.9rem}
+}
 @media screen and (min-width:820px) and (max-width:1360px) {
   .side .shortcuts :is(a,button) {gap:.22rem;padding-inline:.16rem}
   .shell .side .zone-link::before,.shell .side .zone-link::after {flex-basis:1.08rem}

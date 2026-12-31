@@ -82,7 +82,6 @@
   });
   window.addEventListener('message', event => {
     if (event.source !== parent || event.data?.type !== 'wiki-efast') return;
-    document.documentElement.classList.toggle('night',event.data.night);
     if (!event.data.active) {
       if (!frozen()) {
         suspended = true;

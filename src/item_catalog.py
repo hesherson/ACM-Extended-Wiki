@@ -152,6 +152,11 @@ def item_row(item, sources, keys, titles, priority):
             f'data-note="{escape(variant.get("note", ""))}"{comparison_data(title, variant)}>{escape(name)}</option>'
         )
     first = item["variants"][0]
+    # Keep the mass directly under the name the reader sees. When the picker
+    # replaces the inventory name, the label follows the selected variant.
+    same_name = title in (first["name"], first["name"] + " (ETD)")
+    in_heading = same_name and len(options) == 1
+    mass = load_label(first["key"], placeholder=True)
     visual = " is-photo" if not first["image"].startswith("img/items/") else ""
     guide = item.get("guide", "")
     if guide and ("#" not in guide or not item.get("guideTitle")):
@@ -182,16 +187,16 @@ def item_row(item, sources, keys, titles, priority):
 <details class="item-disclosure wiki-disclosure">
 <summary class="item-card" data-tags="{escape(item.get('tags', ''))}">
 <span class="item-art{visual}"><img src="{first['image']}" width="64" height="64" loading="lazy" alt=""></span>
-<span class="item-copy"><strong>{escape(title)}</strong></span>
+<span class="item-copy"><strong>{escape(title)}</strong>{mass if in_heading else ''}</span>
 <span class="item-place">{escape(first['where'][0])}</span>
 </summary>
 <div class="item-inline">
 <div class="item-preview{visual}"><img src="{first['image']}" width="144" height="144" loading="lazy" alt="{escape(first['name'])}"></div>
 <div class="item-facts">
-<span class="item-name"{' hidden' if first['name'] == title or title == first['name'] + ' (ETD)'  else ''}>{escape(first['name'])}</span>
+<span class="item-name"{' hidden' if same_name else ''}>{escape(first['name'])}</span>
 <label class="item-picker" hidden><select class="item-variant" aria-label="Item variant">{"".join(options)}</select></label>
+{'' if in_heading else mass}
 <!-- gear-actions:{first["key"]} -->
-<div class="gear-weight"{" hidden" if not weight(first['key']) else ""}>{weight_text(weight(first['key']))}</div>
 <p class="item-use">{escape(item['use'])}</p>
 <p class="item-note"{' hidden' if not first.get('note') else ''}>{escape(first.get('note',''))}</p>
 <div class="item-links">
@@ -219,8 +224,8 @@ def detail_panel(second=False):
 <div class="item-identity"><h2 id="{prefix}title"></h2>
 <span id="{prefix}name"></span>
 <label class="item-picker"><select id="{prefix}variant" aria-label="{'Second item' if second else 'Item'} variant"></select></label></div>
-<div class="item-differences" id="{prefix}differences" hidden></div>
 <div class="gear-weight" id="{prefix}weight" hidden>{weight_text()}<span class="weight-difference" hidden></span></div>
+<div class="item-differences" id="{prefix}differences" hidden></div>
 <div><p id="{prefix}purpose"></p><p id="{prefix}note"></p></div>
 <div class="item-links"><a id="{prefix}guide"></a><button type="button" id="{prefix}stock">View contents</button></div>
 <div><h3>Where to find it</h3><ul id="{prefix}places"></ul></div>

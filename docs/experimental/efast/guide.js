@@ -10,7 +10,7 @@
   function sync() {
     if (!frame.hasAttribute('src')) return;
     frame.contentWindow.postMessage({
-      type:'wiki-efast', active:visible && !document.hidden, night:root.classList.contains('night')
+      type:'wiki-efast', active:visible && !document.hidden
     }, '*');
   }
   function fit() {

@@ -49,7 +49,7 @@
     --safe:#84d4ff; --warning:#ffcf78; --danger:#e69f00; --bad-ink:#ffcf78;
     --chart-compare:#e69f00; --chart-other:#f0e442; --chart-grid:#8396a7;
   }
-  :root,html.night {
+  :root {
     color-scheme:dark;
     --accent:rgb(var(--accent-rgb));
     --chart-main:var(--accent);
@@ -76,16 +76,16 @@
   }
   /* Keep the precise colored inks on base03. Small text on tinted
      selection backgrounds needs the lighter Solarized neutrals. */
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) {
+  :root:where(:not([data-palette]),[data-palette=solarized]) {
     --active-bg:var(--panel-bg);
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
+  :root:where(:not([data-palette]),[data-palette=solarized]) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
     --muted:#93a1a1;--active-bg:#002b36
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side :is(.nav-topic>summary,.shortcuts :is(a,button),.guide-row a):not(:hover,.on,[aria-current]) {
+  :root:where(:not([data-palette]),[data-palette=solarized]) .side :is(.nav-topic>summary,.shortcuts :is(a,button),.guide-row a):not(:hover,.on,[aria-current]) {
     color:var(--heading)
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) .side .nav-topic[open]>summary {
+  :root:where(:not([data-palette]),[data-palette=solarized]) .side .nav-topic[open]>summary {
     color:var(--accent);background-color:var(--page-bg)
   }
   html:is([data-palette=monochrome],[data-palette=colorblind]) {
@@ -93,7 +93,7 @@
   }
   /* Keep small labels on Solarized panels legible without changing the
      selection geometry. Navigation owns its markers in every palette. */
-  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night)
+  :root:where(:not([data-palette]),[data-palette=solarized])
   :is(.iv-editor .iv-edit-name,.med-brief:not(.med-caution) .med-label,.med-index a.on,.med-choice[aria-selected=true]) {
     color:var(--heading)
   }
@@ -101,61 +101,12 @@
     stroke-dasharray:7 4
   }
 
-  /* Leave the main surfaces black. Separate controls with low red borders
-     and reserve the lighter tones for headings and important readings. */
-  html.night {
-    --page-bg: #000;
-    --panel-bg: #000;
-    --card-bg: #0f0403;
-    --raised-bg: #1c0907;
-    --heading: #e88372;
-    --text: #cf7065;
-    --label: #ce7666;
-    --muted: #ba675f;
-    --accent-rgb: 222, 93, 75;
-    --link-ink: #ea6554;
-    --active-bg: rgba(var(--accent-rgb), .135);
-    --rule: #341311;
-    --rule-2: #5c2822;
-    --control-edge: #a04c40;
-    --fill-rgb: 208, 94, 79;
-    --scrim-rgb: 0, 0, 0;
-    --safe: #c7836a;
-    --warning: #df9055;
-    --danger: #ef5651;
-    --bad-ink: #f17366;
-    --chart-compare: #d89d70;
-    --chart-other: #c37885;
-    --chart-grid: #823c31;
-    color:var(--text);
-    background:#000;
+  /* Filter the composed screen once, including embedded devices. A filter
+     on the body would unpin fixed controls. Modal windows and full screen
+     video paint in the browser's top layer, outside the root filter. */
+  html.night, html.night :is(dialog:modal,video:fullscreen) {
+    filter:brightness(.74) sepia(.42) saturate(1.45)
   }
-  html.night :is(.guide-index,.language-options,.tb-res,.glpop-in) {border:1px solid var(--rule-2)}
-  html.night .brand-logo {filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-40deg) brightness(.72)}
-  /* Temper bright media without losing distinctions between instrument traces.
-     Apply the transform once to each device, including its enlarged view. */
-  html.night :is(.vw-stage,.photo-dialog img,.main img:not(.vw-photo,.inv)) {
-    filter:url(#night-media)
-  }
-  /* Use CSS adjustments for sandboxed screens, where SVG filters can be skipped. */
-  html.night .tp-screen {filter:brightness(.71) sepia(.3)}
-  html.night .tp-target {border-color:var(--heading);box-shadow:0 0 0 2px #000c,inset 0 0 0 1px #000a}
-  html.night .tp-line {fill:var(--heading)}
-  html.night .tp-pointer {stroke:var(--heading)}
-  html.night .tp-shadow {stroke:#000c}
-  html.night .question-box .tb-res:not([hidden]) {border:1px solid var(--rule-2)}
-  html.night .rhythm-monitor {
-    --ecg-green:var(--link-ink);
-    background:var(--page-bg);border-color:var(--rule-2)
-  }
-  html.night .rhythm-monitor :is(.rhythm-ecg,.rhythm-axis) {background:var(--page-bg)}
-  html.night .rhythm-monitor :is(.rhythm-axis,.rhythm-rate,figcaption) {color:var(--muted)}
-  html.night .rhythm-monitor .rhythm-grid {stroke:var(--rule)}
-  html.night .rhythm-monitor .rhythm-grid-major {stroke:var(--rule-2)}
-  html.night .rhythm-monitor :is(.rhythm-guide,.rhythm-zero) {stroke:var(--chart-grid)}
-  html.night .rhythm-monitor .rhythm-monitor-head {border-color:var(--rule)}
-  html.night .rhythm-monitor .rhythm-inspector {background:var(--card-bg);border-color:var(--rule)}
-  html.night .rhythm-monitor .rhythm-bubble rect {fill:var(--raised-bg);stroke:var(--control-edge)}
 
   /* Titles lead with lightness. Reserve the accent for links and the
      current selection, even within dense tables and medication cards. */
