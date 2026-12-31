@@ -57,7 +57,7 @@ async function snapshot(page, phone) {
       topics: [...menu.querySelectorAll('details[open]')].map(el => el.querySelector('.guide-row a').id),
       branches: [...menu.querySelectorAll('button[aria-expanded="true"]')].map(el => el.getAttribute('aria-controls')),
       outline: phone ? null : [...document.querySelectorAll('#sbList details')].map(el => el.open),
-      night: document.documentElement.classList.contains('night')
+      finder: document.documentElement.classList.contains('finder')
     };
   }, phone);
   await drawer(page, phone, false);
@@ -87,7 +87,7 @@ async function choosePlace(page, phone) {
   await page.evaluate(() => window.scrollTo({top:480, behavior:'instant'}));
   await page.waitForTimeout(400);
   const state = await snapshot(page, phone);
-  assert(state.night && state.sidebar > 50 && state.y > 350, 'Begin away from both scroll origins');
+  assert(state.finder && state.sidebar > 50 && state.y > 350, 'Begin away from both scroll origins');
   assert(!state.branches.includes('sections-circulation'));
   for (const slug of ['bleeding', 'airway']) {
     assert(state.topics.includes('page-' + slug) && state.branches.includes('sections-' + slug));

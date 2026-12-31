@@ -3,25 +3,88 @@
   const root = document.documentElement;
   const button = document.getElementById('paletteBtn');
   const menu = document.getElementById('paletteMenu');
-  const moon = document.getElementById('nightBtn');
+  const eye = document.getElementById('nightBtn');
   const options = [...menu.querySelectorAll('[data-theme-choice]')];
   let transition;
+  // The eye lives with the sidebar. Idle glances use one timer and pointer
+  // events share one frame. CSS eases each move, including the return home.
+  const gaze = eye.querySelector('.finder-gaze');
+  const side = eye.closest('.side');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  let frame, timer, x, y;
+  function look(dx,dy) {
+    gaze.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`;
+  }
+  function home() {
+    cancelAnimationFrame(frame);
+    frame = null;
+    clearTimeout(timer);
+    gaze.removeAttribute('style');
+  }
+  function glance() {
+    const direction = Math.random() < .5 ? -1 : 1;
+    look(direction*3.3,-1);
+    timer = setTimeout(() => {
+      look(-direction*2.6,.8);
+      timer = setTimeout(watch,420);
+    },480);
+  }
+  function follow(event) {
+    if (!event.isPrimary) return;
+    x = event.clientX;
+    y = event.clientY;
+    if (frame != null) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const box = eye.getBoundingClientRect();
+      const dx = x-box.left-box.width/2, dy = y-box.top-box.height/2;
+      const distance = Math.max(36,Math.hypot(dx,dy));
+      look(3.6*dx/distance,1.45*dy/distance);
+    });
+  }
+  function stop() {
+    window.removeEventListener('pointermove',follow);
+    window.removeEventListener('pointerdown',follow);
+    home();
+  }
+  function watch() {
+    stop();
+    if (!motion.matches || side.inert || document.hidden || !document.hasFocus()) return;
+    if (root.classList.contains('finder')) {
+      window.addEventListener('pointermove',follow,{passive:true});
+      window.addEventListener('pointerdown',follow,{passive:true});
+    } else {
+      timer = setTimeout(glance,6500+Math.random()*6000);
+    }
+  }
+  window.addEventListener('blur',stop);
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('focus',watch);
+  window.addEventListener('pageshow',watch);
+  document.addEventListener('visibilitychange',watch);
+  document.addEventListener('pointerleave',watch);
+  window.addEventListener('pointercancel',watch);
+  window.addEventListener('pointerup',event => { if (event.pointerType !== 'mouse') watch(); });
+  motion.addEventListener('change',watch);
+  new MutationObserver(watch).observe(side,{attributes:true,attributeFilter:['inert']});
+
   function sync() {
-    moon.setAttribute('aria-pressed',String(root.classList.contains('night')));
+    watch();
+    eye.setAttribute('aria-pressed',String(root.classList.contains('finder')));
     for (const opt of options)
       opt.setAttribute('aria-checked',String(opt.dataset.themeChoice === root.dataset.palette));
   }
-  function apply(theme, night, save) {
+  function apply(theme, finder, save) {
     clearTimeout(transition);
     root.classList.add('theme-changing');
     transition = setTimeout(() => root.classList.remove('theme-changing'),850);
     root.dataset.palette = theme;
-    root.classList.toggle('night',night);
+    root.classList.toggle('finder',finder);
     sync();
     if (save) {
       try {
         localStorage.setItem('acm.palette',theme);
-        localStorage.setItem('pillarNight',night ? '1' : '0');
+        localStorage.setItem('acm.finder',finder ? '1' : '0');
       } catch {} // Still change the current session with storage disabled.
     }
   }
@@ -47,7 +110,7 @@
   }
   button.hidden = false;
   sync();
-  moon.addEventListener('click', () => apply(root.dataset.palette,!root.classList.contains('night'),true));
+  eye.addEventListener('click', () => apply(root.dataset.palette,!root.classList.contains('finder'),true));
   button.addEventListener('click', () => menu.hidden ? open() : close(true));
   button.addEventListener('keydown', event => {
     if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
@@ -57,7 +120,7 @@
   menu.addEventListener('click', event => {
     const option = event.target.closest('[data-theme-choice]');
     if (!option) return;
-    apply(option.dataset.themeChoice,root.classList.contains('night'),true);
+    apply(option.dataset.themeChoice,root.classList.contains('finder'),true);
     close(true);
   });
   menu.addEventListener('keydown', event => {
@@ -82,9 +145,9 @@
   window.addEventListener('hashchange',() => close());
   window.addEventListener('wiki-language-change',() => close());
   window.addEventListener('storage',event => {
-    if (event.key !== null && event.key !== 'acm.palette' && event.key !== 'pillarNight') return;
+    if (event.key !== null && event.key !== 'acm.palette' && event.key !== 'acm.finder') return;
     const theme = localStorage.getItem('acm.palette');
     const valid = options.some(opt=>opt.dataset.themeChoice === theme);
-    apply(valid ? theme : options[0].dataset.themeChoice,localStorage.getItem('pillarNight')==='1',false);
+    apply(valid ? theme : options[0].dataset.themeChoice,localStorage.getItem('acm.finder')==='1',false);
   });
 })();

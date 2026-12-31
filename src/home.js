@@ -52,6 +52,7 @@
   const resume = personal.querySelector('.home-continue');
   const link = resume.querySelector('a');
   const shelf = personal.querySelector('.home-saved');
+  shelf.querySelector('h2').translate = false;
   const list = shelf.querySelector('nav');
   const more = shelf.querySelector('button');
   const text = label => WikiLanguage.text(label);
@@ -85,14 +86,16 @@
       link.querySelector('strong').textContent = item.name;
       link.querySelector('small').textContent = item.group;
     }
-    const rows = view.tools.savedTopics().filter(item => !entry ||
+    const rows = view.tools.savedTopics().filter(item => item.snippet || !entry ||
       item.href !== entry.file + entry.hash && item.href !== entry.file + '#' + entry.sectionId);
+    shelf.querySelector('h2').textContent = text('Bookmarks');
     shelf.hidden = !rows.length;
     personal.hidden = resume.hidden && shelf.hidden;
-    list.replaceChildren(...rows.map(({href,label}) => {
+    list.replaceChildren(...rows.map(({href,label,snippet}) => {
       const a = document.createElement('a');
       a.href = href;
-      a.textContent = text(label);
+      a.textContent = label;
+      if (snippet) a.dataset.snippet = snippet.id;
       return a;
     }));
     more.hidden = rows.length <= 3;

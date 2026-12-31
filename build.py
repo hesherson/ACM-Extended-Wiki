@@ -566,17 +566,13 @@ def masthead(current, outlines):
            '      </div>',
            '    </details>',
            palette_button(),
-           '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">',
-           '      <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">',
-           '        <defs><mask id="theme-eclipse" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">',
-           '          <rect width="32" height="32" fill="white"/><circle class="theme-cutout" cx="21" cy="11" r="10.7" fill="black"/>',
-           '        </mask></defs>',
-           '        <path class="theme-rays" d="M16 2v3M16 27v3M2 16h3M27 16h3M6.1 6.1l2.1 2.1M23.8 23.8l2.1 2.1M6.1 25.9l2.1-2.1M23.8 8.2l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-           '        <g mask="url(#theme-eclipse)"><circle class="theme-disc" cx="16" cy="16" r="7.3"/></g>',
-           '        <g class="theme-stars">',
-           '          <path d="M21 2q.6 4.4 4.5 5-3.9.6-4.5 5-.6-4.4-4.5-5 3.9-.6 4.5-5Z"/>',
-           '          <path d="M27 10q.5 3 3 3.5-2.5.5-3 3.5-.5-3-3-3.5 2.5-.5 3-3.5Z"/>',
-           '          <path d="M17 12q.3 2 2.2 2.4-1.9.4-2.2 2.4-.3-2-2.2-2.4 1.9-.4 2.2-2.4Z"/>',
+           '    <button type="button" class="nightbtn" id="nightBtn" aria-label="Finder Mode" title="Finder Mode" aria-pressed="false">',
+           '      <svg class="finder-eye" width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">',
+           '        <path class="finder-focus" d="M2 10V4h6m16 0h6v6M2 22v6h6m16 0h6v-6"/>',
+           '        <path d="M2 16Q8 7.5 16 7.5T30 16Q24 24.5 16 24.5T2 16Z"/>',
+           '        <g class="finder-gaze">',
+           '          <circle class="finder-lens" cx="16" cy="16" r="5" stroke-width="1.8" pathLength="36" stroke-dasharray="9 3"/>',
+           '          <circle class="finder-core" cx="16" cy="16" r="2.5" fill="currentColor" stroke="none"/>',
            '        </g>',
            '      </svg>',
            '    </button>',
@@ -603,7 +599,7 @@ def build():
     if os.path.isfile(retired):
         os.remove(retired)
     css = "\n".join(open(os.path.join(SRC, name), encoding="utf-8").read()
-                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "chest-walk.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
+                    for name in ("_pillar.css", "visual-reference.css", "slideshow.css", "capnography.css", "rhythm-waveforms.css", "chest-seal.css", "chest-walk.css", "languages.css", "infusion-guide.css", "infusion-explorer.css", "mixture-guide.css", "hardcore-reference.css", "route-lists.css", "mobile-layout.css", "reading-layout.css", "print-reference.css", "wiki.css", "palette.css", "handbook.css", "search.css", "directory.css", "information.css", "medications.css", "med-picker.css", "language-control.css", "trees.css", "stats.css", "theme-motion.css", "stats-toggle.css", "code-view.css", "game-controls.css", "function-lists.css", "experimental.css", "photo-zoom.css", "lesson-flow.css", "lesson-pull.css", "swipe.css", "snippets.css", "reader-tools.css", "procedures.css", "troubleshooting.css", "physics.css", "practice.css", "field-tools.css", "map-reference.css", "experimental/torso/guide.css", "experimental/efast/guide.css")
                     if os.path.isfile(os.path.join(SRC, name)))
     # All features can appear during a session without replacing the document.
     def source(name):
@@ -631,7 +627,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "answer-search", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "tree-path", "reader")
+    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "answer-search", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "snippets", "bookmark-sync", "reader-tools", "field-tools", "tree-path", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     names = json.loads(source("locales/medication-names.json"))
     permanent = permanent.replace("/*MEDICATION_NAMES*/{}", json.dumps(names, ensure_ascii=False))

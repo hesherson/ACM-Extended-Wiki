@@ -39,7 +39,7 @@ const WikiCode = (() => {
       const host = target.closest('.sec-head') || target.querySelector('.item-links,.med-identity');
       if (!host || host.querySelector('.view-code')) continue;
       const button = shortcut(key);
-      host.insertBefore(button,host.querySelector(':scope > .reader-save'));
+      host.append(button);
     }
     view.cleanup(()=>{ if (viewer.open) viewer.close(); });
   }

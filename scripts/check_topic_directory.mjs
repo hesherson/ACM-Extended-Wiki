@@ -4,6 +4,53 @@ import { waitForGuide } from './reader.mjs';
 
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 const home = new URL('../docs/index.html',import.meta.url);
+
+async function checkFolds(page,phone) {
+  await page.goto(new URL('breathing.html#bvm-controls',home).href);
+  const drawer = page.locator('#navBtn');
+  const topic = page.locator('.library details:has(#page-breathing)');
+  const guide = page.locator('button[aria-controls="sections-breathing"]');
+  const children = page.locator('#sections-breathing .skill-branch > button');
+  const rail = page.locator('#sbList details').first();
+  const folded = container => container.evaluate(parent =>
+    [...parent.querySelectorAll('button[aria-controls]')].every(button => {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      return button.ariaExpanded === 'false' && (panel.hidden || panel.inert);
+    }));
+  if (phone) await drawer.click();
+  assert(await children.evaluateAll(nodes => nodes.some(button => button.ariaExpanded === 'true')));
+  await guide.click();
+  await guide.click();
+  assert(await folded(page.locator('#sections-breathing')),'An arrow opens just one level after folding a guide');
+  await children.first().click();
+  await page.locator('button[aria-controls="sections-chest"]').click();
+  await page.locator('.library details:has(#page-airway) summary').click();
+  const other = page.locator('button[aria-controls="sections-airway"]');
+  await other.click();
+  await topic.locator('summary').click();
+  assert(await folded(topic),'Closing a topic folds all guides and skills in it');
+  assert.equal(await other.getAttribute('aria-expanded'),'true','Keep unrelated branches open');
+  if (phone) {
+    await page.keyboard.press('Escape');
+    await page.locator('#sbNow').click();
+  }
+  await rail.locator('summary').click();
+  assert(await folded(rail),'Close child entries in Contents');
+  await page.reload();
+  await page.waitForSelector('html:not([data-preparing],[data-resuming])');
+  if (phone) await page.locator('#sbNow').click();
+  assert(!await rail.evaluate(el=>el.open),'Opening Contents must not undo a fold');
+  await rail.locator('summary').click();
+  assert(await folded(rail),'Contents must not restore hidden child entries');
+  if (phone) {
+    await page.keyboard.press('Escape');
+    await drawer.click();
+  }
+  await topic.locator('summary').click();
+  assert(await folded(topic),'Refresh must preserve the reset tree');
+  assert.equal(await other.getAttribute('aria-expanded'),'true');
+}
+
 try {
   for (const width of [1440,390,320]) {
     const phone = width < 820;
@@ -12,6 +59,7 @@ try {
     const errors = [];
     page.setDefaultTimeout(8000);
     page.on('pageerror', error => errors.push(error.message));
+    await checkFolds(page,phone);
     await page.goto(home.href);
     await page.evaluate(async () => {await WikiLanguage.ready; await document.fonts.ready;});
     const menu = page.locator('#navBtn');

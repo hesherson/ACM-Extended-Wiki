@@ -54,50 +54,31 @@ try {
     assert.equal(await bg(),value);
     assert.equal(await p.locator('html').getAttribute('data-palette'),key);
   }
-  // Sample the rendered screen. A modal paints in a separate layer.
-  const night=p.locator('#nightBtn');
-  const tint=()=>p.evaluate(()=>getComputedStyle(document.documentElement).filter);
-  await night.click();
-  assert.equal(await bg(),paper.colorblind);
-  const warmth=await tint();
-  assert.match(warmth,/brightness\(0\.\d+\) sepia\(0\.\d+\)/);
+  // Finder is independent of the chosen palette. Keep the screen itself
+  // unfiltered so a white bookmark can stay white against the red article.
+  const eye=p.locator('#nightBtn');
+  assert.equal(await eye.getAttribute('aria-label'),'Finder Mode');
+  assert(await eye.locator('svg.finder-eye').isVisible());
+  await eye.click();
+  assert.equal(await bg(),'rgb(0, 0, 0)');
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).filter),'none');
+  assert.equal(await eye.getAttribute('aria-pressed'),'true');
+  assert.equal(await p.evaluate(()=>localStorage.getItem('acm.finder')),'1');
+  const warmText=()=>p.evaluate(()=>getComputedStyle(document.body).color);
+  const ink=await warmText();
+  const [red,green,blue]=ink.match(/\d+/g).map(Number);
+  assert(red>green*1.25 && green>blue,'Finder should use red ink');
   await button.click();
   await menu.locator('[data-theme-choice=gruvbox]').click();
-  assert.equal(await bg(),paper.gruvbox);
-  assert.equal(await tint(),warmth,'Selecting a palette keeps night mode on');
+  assert.equal(await bg(),'rgb(0, 0, 0)');
+  assert.equal(await warmText(),ink,'Selecting a palette keeps Finder on');
   await p.reload();
   await p.waitForSelector('html:not([data-preparing])');
-  assert.equal(await tint(),warmth);
-  assert.equal(await night.getAttribute('aria-pressed'),'true');
-  await p.evaluate(()=>{
-    for(const tag of ['div','dialog']){
-      const el=document.createElement(tag);
-      el.dataset.probe='';
-      el.style.cssText='position:fixed;inset:0 auto auto 0;background:white;width:30px;height:30px;border:none;padding:0;margin:0;z-index:99999';
-      document.body.append(el);
-      if(tag==='dialog') el.showModal();
-    }
-  });
-  const sample=async()=>{
-    const pixel=await p.screenshot({clip:{x:12,y:12,width:1,height:1}});
-    return p.evaluate(async data=>{
-      const image=new Image();
-      image.src='data:image/png;base64,'+data;
-      await image.decode();
-      const ctx=document.createElement('canvas').getContext('2d');
-      ctx.drawImage(image,0,0);
-      return [...ctx.getImageData(0,0,1,1).data];
-    },pixel.toString('base64'));
-  };
-  const modal=await sample();
-  await p.locator('dialog[data-probe]').evaluate(el=>el.remove());
-  const screen=await sample(),[r,g,b]=screen;
-  assert(r<240 && r>g && g>b && b>140,'White should become a dimmer warm neutral');
-  assert.deepEqual(modal,screen,'Modal and article get one identical tint');
-  await night.click();
-  assert.equal(await tint(),'none');
-  assert.deepEqual(await sample(),[255,255,255,255]);
-  await p.locator('div[data-probe]').evaluate(el=>el.remove());
+  assert.equal(await warmText(),ink);
+  assert.equal(await eye.getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('html').getAttribute('data-palette'),'gruvbox');
+  await eye.click();
+  assert.equal(await eye.getAttribute('aria-pressed'),'false');
   assert.equal(await bg(),paper.gruvbox);
   await button.click();
   await menu.locator('[data-theme-choice=colorblind]').click();
@@ -127,8 +108,8 @@ try {
     await open('medications.html?wiki-language=en-US#infusion-ketamine');
     if (width===390) await p.locator('#navBtn').click();
     let bounds;
-    for (const key of [...Object.keys(paper),'night']) {
-      if (key==='night') await p.locator('#nightBtn').click();
+    for (const key of [...Object.keys(paper),'finder']) {
+      if (key==='finder') await p.locator('#nightBtn').click();
       else {
         await button.click();
         await menu.locator('[data-theme-choice='+key+']').click();
@@ -227,6 +208,8 @@ try {
   assert.deepEqual(selection,{leaf:true,parent:true,guide:true,closed:true,restored:true});
   await open('accessibility.html?wiki-language=de#wiki-controls');
   assert.notEqual(await button.getAttribute('aria-label'),'Color theme');
+  assert.equal(await eye.getAttribute('aria-label'),'Suchmodus');
+  assert.equal(await eye.getAttribute('title'),'Suchmodus');
   assert.equal(await defaultChoice.textContent(),'ACME Theme (bei Farbsehschwäche)');
   await button.click();
   await p.locator('#wiki-language').click();
@@ -280,7 +263,48 @@ try {
   await probe.emulateMedia({reducedMotion:'reduce'});
   await choose('chest-examination');
   assert.deepEqual(await lengths(),[null,null]);
+  // Sample the destination of each eased movement. CSS has its own clock.
+  const gaze=probe.locator('#nightBtn .finder-gaze');
+  const aim=()=>gaze.evaluate(el=>{
+    const {e,f}=new DOMMatrix(el.style.transform || undefined);
+    return [e,f];
+  });
+  const toggleEye=()=>probe.locator('#nightBtn').evaluate(el=>el.click());
+  const point=async(x,y)=>{
+    await probe.mouse.move(x,y);
+    await probe.clock.runFor(32);
+    return aim();
+  };
+  await toggleEye();
+  assert.deepEqual(await point(1100,10),[0,0],'Reduced motion keeps the lens still');
+  await toggleEye();
+  await probe.emulateMedia({reducedMotion:'no-preference'});
+  await probe.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await probe.clock.fastForward(13000);
+  const glance=await aim();
+  assert(Math.abs(glance[0])>1,'Occasional glance while Finder is off');
+  await probe.clock.runFor(520);
+  assert(glance[0]*(await aim())[0]<0,'Look in the other direction');
+  await probe.clock.runFor(500);
+  assert.deepEqual(await aim(),[0,0],'Recenter after glancing');
+  await toggleEye();
+  const [dx,dy]=await point(1200,10);
+  assert(dx>0 && dy<0 && dx<4 && dy>-2,'Look toward the pointer without leaving the eye');
+  assert((await point(10,898))[0]<0);
+  await probe.evaluate(()=>document.dispatchEvent(new PointerEvent('pointerleave')));
+  assert.deepEqual(await aim(),[0,0]);
+  await point(1250,15);
+  await probe.evaluate(()=>window.dispatchEvent(new Event('blur')));
+  assert.deepEqual(await point(1200,20),[0,0],'Stop tracking when the window loses focus');
+  await probe.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  assert((await point(1200,15))[0]>0);
+  await probe.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch'})));
+  assert.deepEqual(await aim(),[0,0],'Release touch input');
+  await point(1120,30);
+  await probe.setViewportSize({width:390,height:820});
+  await probe.locator('#sideNav[inert]').waitFor({state:'attached'});
+  assert.deepEqual(await point(370,20),[0,0],'Do not track while the drawer is closed');
   await probe.close();
   assert.deepEqual(errors,[]);
-  console.log('Five palettes, persistent choices, night mode, navigation, keyboard, localization and six viewport widths passed.');
+  console.log('Five palettes, persistent choices, Finder Mode, navigation, keyboard, localization and six viewport widths passed.');
 } finally {await browser.close()}

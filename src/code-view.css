@@ -25,7 +25,6 @@ html:not(.show-stats) .side .browse-code,.view-code {display:none!important}
   }
   html.show-stats .main .sec-head:has(>.view-code) {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
   html.show-stats .main .sec-head>.view-code {margin-inline-start:auto}
-  html.show-stats .main .sec-head>.view-code+.reader-save {margin-inline-start:0;align-self:center}
   html.show-stats .main .med-identity>.view-code {position:relative;z-index:3;grid-column:1/-1;margin-top:.3rem}
   html.show-stats .main .item-links .view-code {margin-inline-start:0}
   html.show-stats .main .opt-info>.view-code {margin-top:.45rem}
@@ -37,7 +36,6 @@ html:not(.show-stats) .side .browse-code,.view-code {display:none!important}
 @media screen and (max-width:819px) {
   html.show-stats .main .view-code {min-height:44px}
   html.show-stats .main .sec-head>.view-code {margin-inline-start:0}
-  html.show-stats .main .sec-head>.view-code+.reader-save {margin-inline-start:auto}
 }
 html:has(dialog.code-view[open]) {overflow:hidden}
 dialog.code-view {

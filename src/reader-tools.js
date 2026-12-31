@@ -1,5 +1,5 @@
-// Saved topics belong to this installation. A reading position belongs to
-// this tab, so browsing a second casualty guide won't move the first one.
+// A saved library belongs to one Discord account or this device. Keep the
+// reading position in this tab independent of either library.
 function readerTools({side,library,pages,fileOf}) {
   const root = new URL('.',location.href).pathname;
   const key = 'acm.saved.1:'+root;
@@ -8,86 +8,275 @@ function readerTools({side,library,pages,fileOf}) {
   const read = (store,k) => { try { return JSON.parse(window[store].getItem(k)); } catch {} };
   const write = (store,k,data) => { try { window[store].setItem(k,JSON.stringify(data)); } catch {} };
   const parse = list => Array.isArray(list) ? list.filter(row => row && typeof row.label === 'string' &&
-    typeof row.href === 'string' && pages.has(row.href.split('#')[0]) && /^[\w-]+\.html#[\w-]+$/.test(row.href)) : [];
+    typeof row.href === 'string' && pages.has(row.href.split('#')[0]) && /^[\w-]+\.html(?:#[\w-]+)?$/.test(row.href)) : [];
   let saved = parse(read('localStorage',key));
   const positions = new Map(Object.entries(read('sessionStorage',positionKey) || {}));
   const icon = (path, size=18) => '<svg width="'+size+'" height="'+size+'" aria-hidden="true" viewBox="0 0 24 24" ' +
     'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+path+'"/></svg>';
   const bookmark = icon('M5 3h14v18l-7-4-7 4z');
   const remove = icon('M6 6l12 12M18 6L6 18',16);
-  const shelf = document.createElement('details');
-  shelf.className = 'saved-topics wiki-disclosure';
-  shelf.translate = false;
-  shelf.innerHTML = '<summary><span></span><small></small></summary><div class="saved-rows"></div>';
-  library.prepend(shelf);
-  shelf.open = !!read('localStorage',key+'.open');
-  const saveShelf = () => write('localStorage',key+'.open',shelf.open);
-  shelf.addEventListener('toggle',saveShelf);
-  window.addEventListener('pagehide',saveShelf);
-  const rows = shelf.lastElementChild;
-  const serial = href => saved.findIndex(item=>item.href === href);
+  // Keep one canonical address for the left tree, Contents and the article.
+  // Links in the mounted guide become fragments, even in the offline copy.
+  const sections = new Map(), parents = new Map(), titles = new Map();
+  for (const a of side.querySelectorAll('.shortcuts a,.guide-row a')) {
+    const file = a.getAttribute('href');
+    const label = a.textContent.trim();
+    const topic = a.closest('.nav-topic')?.querySelector('summary')?.textContent.trim() ||
+      (file === 'infusions.html' ? 'Medications' : label);
+    sections.set(file,topic);
+    titles.set(file,label);
+    const branch = a.closest('.guide-branch') || library.querySelector('[data-shortcut="'+file+'"]');
+    for (const item of branch?.querySelectorAll('.guide-jumps a,.skill-links a') || []) {
+      if (!item.hash) continue;
+      titles.set(file+item.hash,item.textContent.trim());
+      const parent = item.closest('.skill-links')?.previousElementSibling;
+      if (parent) parents.set(file+item.hash,parent.textContent.trim());
+    }
+  }
+  const idOf = item => item.snippet ? 'snippet:'+item.snippet.id : item.topic ? 'topic:'+item.href : item.href;
+  const serial = id => saved.findIndex(item => idOf(item) === id);
   const savedButtons = () => document.querySelectorAll('#mainContent [data-bookmark]');
+  const titleFor = item => item.snippet ? item.label : tr((item.topic ? sections : titles).get(item.href) || item.label);
+  const category = item => sections.get(item.href.split('#')[0]) || item.label;
+  const shelf = document.createElement('section');
+  shelf.id = 'bookmark-library';
+  shelf.hidden = true;
+  shelf.className = 'saved-topics';
+  shelf.translate = false;
+  shelf.setAttribute('aria-labelledby','bookmark-title');
+  shelf.innerHTML = '<header><h2 id="bookmark-title"></h2></header>'+
+    '<div class="bookmark-sync" hidden></div><select class="saved-filter"></select><div class="saved-rows"></div><p class="saved-empty"></p>';
+  const rows = shelf.querySelector('.saved-rows'), filter = shelf.querySelector('select');
+  const trigger = document.createElement('button');
+  trigger.className = 'open-bookmarks';
+  trigger.type = 'button';
+  trigger.translate = false;
+  trigger.setAttribute('aria-controls',shelf.id);
+  trigger.setAttribute('aria-pressed','false');
+  trigger.innerHTML = bookmark+'<span></span><small></small>';
+  const shelfTitle = shelf.querySelector('h2');
+  function labelSwitch() {
+    const name = tr(shelf.hidden ? 'Bookmarks' : 'Topics');
+    trigger.title = name;
+    trigger.setAttribute('aria-label',shelf.hidden ? name+' ('+saved.length+')' : name);
+    trigger.querySelector('span').textContent = name;
+    trigger.querySelector('small').textContent = shelf.hidden && saved.length || '';
+    shelfTitle.textContent = tr('My Bookmarks');
+  }
+  let libraryTop = 0, sideTop = 0, savedTop = 0;
+  function showSaved(on) {
+    if (on === !shelf.hidden) return;
+    if (on) {
+      libraryTop = library.scrollTop;
+      sideTop = side.scrollTop;
+    }
+    else savedTop = rows.scrollTop;
+    trigger.setAttribute('aria-pressed',String(on));
+    shelf.hidden = !on;
+    shelf.toggleAttribute('open',on);
+    const directory = side.querySelector('.topic-bar .view-topics');
+    if (on) {
+      shelfTitle.after(trigger);
+      rows.scrollTop = savedTop;
+      sync?.opened();
+    } else {
+      directory.before(trigger);
+      library.scrollTop = libraryTop;
+      side.scrollTop = sideTop;
+    }
+    labelSwitch();
+    trigger.focus({preventScroll:true});
+  }
+  trigger.addEventListener('click',()=>showSaved(shelf.hidden));
+  window.addEventListener('keydown',event=>{
+    if (event.key !== 'Escape' || shelf.hidden || !shelf.getClientRects().length ||
+        document.querySelector('dialog[open]') || !side.contains(event.target)) return;
+    event.stopImmediatePropagation();
+    showSaved(false);
+  },true);
+  const snippets = wikiSnippets({
+    find:()=>saved.filter(item=>item.snippet),
+    save:item=>toggle(item),
+    remove:item=>toggle(item)
+  });
+  let sync;
+  function persist() {
+    if (!sync?.changed()) write('localStorage',key,saved);
+  }
+  let pendingSnippet;
+  function revealSaved() {
+    const item = pendingSnippet;
+    if (!item || item.href.split('#')[0] !== fileNow) return;
+    requestAnimationFrame(()=>{
+      if (item !== pendingSnippet || item.href.split('#')[0] !== fileNow ||
+          item.href !== fileNow + location.hash) return;
+      pendingSnippet = null;
+      snippets.reveal(item);
+    });
+  }
+  document.addEventListener('click',event=>{
+    const link = event.target.closest('a[href]');
+    if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const id = link.closest('[data-snippet]')?.dataset.snippet;
+    pendingSnippet = id && saved.find(i=>i.snippet?.id === id);
+    if (pendingSnippet) revealSaved();
+  },true);
+  window.addEventListener('hashchange',revealSaved);
+  function filterRows() {
+    for (const row of rows.children) row.hidden = !!filter.value && row.dataset.group !== filter.value;
+  }
+  filter.addEventListener('change',filterRows);
   function paint(button) {
     const active = serial(button.dataset.bookmark) >= 0;
     button.setAttribute('aria-pressed',String(active));
     button.title = tr(active ? 'Remove from Saved' : 'Save for later');
     button.setAttribute('aria-label',button.title);
   }
+
+  let fileNow = fileOf(new URL(location.href));
+  function entry(el) {
+    if (el.matches('summary')) {
+      const a = el.parentElement.querySelector('.guide-row a');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      return {href,topic:true,label:sections.get(href)};
+    }
+    const parent = el.closest('.guide-branch')?.querySelector('.guide-row a');
+    const file = parent?.getAttribute('href') || el.closest('[data-shortcut]')?.dataset.shortcut || fileNow;
+    const href = el.getAttribute('href').replace(/^#/,file+'#');
+    return {href,label:titles.get(href) || el.textContent.trim()};
+  }
+  const treeLinks = '.library .nav-topic>summary,.library a[href],.guide-rail #sbList a[href],.med-index a[href],.shortcuts a[href]';
+  function markTree() {
+    const marks = new Map();
+    const exact = new Set(saved.map(idOf));
+    const highlighted = new Set(saved.filter(item=>item.snippet).map(item=>item.href));
+    const mark = (el,state) => {
+      if (el && !marks.has(el)) marks.set(el,state);
+    };
+    if (saved.length) {
+      for (const el of document.querySelectorAll(treeLinks)) {
+        if (el.closest('.library') && !library.contains(el)) continue;
+        const item = entry(el);
+        if (item && exact.has(idOf(item))) marks.set(el,'exact');
+        else if (item && !item.topic && highlighted.has(item.href)) mark(el,'inside');
+      }
+      for (const el of [...marks.keys()]) {
+        mark(el.closest('.skill-links')?.previousElementSibling,'inside');
+        mark(el.closest('.rail-parts')?.previousElementSibling,'inside');
+        mark(el.closest('.jump-children')?.previousElementSibling,'inside');
+        mark(el.closest('.guide-branch')?.querySelector('.guide-row a'),'inside');
+        mark(el.closest('.nav-topic')?.querySelector('summary'),'inside');
+      }
+      for (const {href} of saved) {
+        const file = href.split('#')[0];
+        mark(side.querySelector('.shortcuts a[href="'+file+'"]'),'inside');
+      }
+    }
+    for (const old of document.querySelectorAll('[data-pin]')) {
+      if (marks.has(old)) continue;
+      old.removeAttribute('data-pin');
+      old.querySelector(':scope>.tree-pin')?.remove();
+    }
+    for (const [el,state] of marks) {
+      let flag = el.querySelector(':scope>.tree-pin');
+      if (!flag) {
+        flag = document.createElement('i');
+        flag.className = 'tree-pin';
+        flag.translate = false;
+        flag.setAttribute('role','img');
+        flag.innerHTML = bookmark;
+        el.append(flag);
+      }
+      el.dataset.pin = state;
+      flag.title = tr(state === 'exact' ? 'Bookmarked' : 'Contains bookmarks');
+      flag.setAttribute('aria-label',flag.title);
+    }
+  }
   function render() {
-    shelf.hidden = saved.length === 0;
-    shelf.querySelector('summary span').textContent = tr('Saved');
-    shelf.querySelector('small').textContent = saved.length;
+    labelSwitch();
+    shelf.querySelector('p').textContent = tr('Select the bookmark beside a heading to save it here.');
+    shelf.querySelector('p').hidden = !!saved.length;
+    const previous = filter.value;
+    const groups = [...new Set(saved.map(category))].sort((a,b)=>tr(a).localeCompare(tr(b)));
+    filter.replaceChildren(new Option(tr('All topics'),''));
+    for (const group of groups) filter.add(new Option(tr(group),group));
+    filter.hidden = groups.length < 2;
+    filter.setAttribute('aria-label',tr('Topics'));
+    if (groups.length>1 && groups.includes(previous)) filter.value = previous;
     rows.replaceChildren();
-    for (const {href,label} of saved) {
+    for (const item of saved) {
       const row = document.createElement('div');
       row.className = 'saved-row';
+      row.dataset.group = category(item);
+      if (item.snippet) row.dataset.snippet = item.snippet.id;
       row.innerHTML = '<button type="button" class="saved-grip">'+icon('M9 5h1m4 0h1M9 10h1m4 0h1M9 15h1m4 0h1M9 20h1m4 0h1')+
         '</button><a></a><button type="button" class="saved-remove">'+remove+'</button>';
       const [grip,link,del] = row.children;
-      link.href = href;
-      link.textContent = tr(label);
+      link.href = item.href;
+      const label = titleFor(item);
+      const file = item.href.split('#')[0];
+      const parent = parents.get(item.href);
+      const context = [...new Set([tr(category(item)),tr(titles.get(file) || ''),parent && tr(parent)])].filter(s=>s && s!==label);
+      link.textContent = label;
+      if (item.snippet) {
+        const heading = titles.get(item.href);
+        if (heading && !context.includes(tr(heading))) context.push(tr(heading));
+        link.title = label;
+        const excerpt = document.createElement('span');
+        excerpt.textContent = label;
+        link.replaceChildren(excerpt);
+      }
+      if (context.length && !item.topic) {
+        const sub = document.createElement('small');
+        sub.textContent = context.join(' > ');
+        link.append(sub);
+      }
       grip.disabled = saved.length === 1;
       grip.title = tr('Drag or use Up and Down to reorder');
-      grip.setAttribute('aria-label',link.textContent+' · '+grip.title);
+      grip.setAttribute('aria-label',label+' · '+grip.title);
       grip.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown');
       del.title = tr('Remove from Saved');
-      del.setAttribute('aria-label',del.title+' · '+link.textContent);
+      del.setAttribute('aria-label',del.title+' · '+label);
       rows.append(row);
     }
+    filterRows();
     savedButtons().forEach(paint);
+    markTree();
+    snippets.refresh();
     window.dispatchEvent(new Event('wiki-saved-change'));
   }
-  function toggle(href,label) {
-    const i = serial(href);
-    if (i < 0) saved.push({href,label});
+  function toggle(item) {
+    if (sync && !sync.canEdit()) return;
+    const i = serial(idOf(item));
+    if (i < 0) saved.push(item);
     else saved.splice(i,1);
-    write('localStorage',key,saved);
+    persist();
     render();
   }
   rows.addEventListener('click',event => {
     const del = event.target.closest('.saved-remove');
     if (!del) return;
-    const href = del.previousElementSibling.getAttribute('href');
-    const i = serial(href);
-    toggle(href);
-    const focus = rows.children[Math.min(i,saved.length-1)]?.lastElementChild || shelf.querySelector('summary');
-    if (saved.length) focus.focus({preventScroll:true});
-    else side.querySelector('.view-topics')?.focus({preventScroll:true});
+    const row = del.parentElement, i = [...rows.children].indexOf(row);
+    toggle(saved[i]);
+    const visible = [...rows.children].filter(el=>!el.hidden);
+    (visible[Math.min(i,visible.length-1)]?.lastElementChild || trigger).focus({preventScroll:true});
   });
   function reorder(row,other) {
-    if (!other || row === other) return;
+    if (!other || row === other || (sync && !sync.canEdit())) return;
     const current = [...rows.children];
     const from = current.indexOf(row), to = current.indexOf(other);
     saved.splice(to,0,...saved.splice(from,1));
     rows.insertBefore(row,from < to ? other.nextSibling : other);
     window.dispatchEvent(new Event('wiki-saved-change'));
-    write('localStorage',key,saved);
+    persist();
   }
   rows.addEventListener('keydown',event=>{
     if (!event.target.matches('.saved-grip') || !['ArrowUp','ArrowDown'].includes(event.key)) return;
     event.preventDefault();
     const row = event.target.parentElement;
-    reorder(row,event.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling);
+    const visible = [...rows.children].filter(el=>!el.hidden);
+    reorder(row,visible[visible.indexOf(row)+(event.key === 'ArrowUp' ? -1 : 1)]);
     event.target.focus();
   });
   // Keep capture on the parent while the row changes its place in the tree.
@@ -102,7 +291,7 @@ function readerTools({side,library,pages,fileOf}) {
   rows.addEventListener('pointermove',event=>{
     if (event.pointerId !== drag?.id) return;
     const y = event.clientY;
-    const scroller = innerWidth < 820 ? side : library;
+    const scroller = rows;
     const panel = scroller.getBoundingClientRect();
     if (y < panel.top+28 || y > panel.bottom-28) scroller.scrollTop += y < panel.top+28 ? -12 : 12;
     const hit = document.elementFromPoint(event.clientX,y)?.closest('.saved-row');
@@ -113,10 +302,89 @@ function readerTools({side,library,pages,fileOf}) {
     drag = null;
   });
   window.addEventListener('storage',event=>{
-    if (event.key === key) { saved = parse(read('localStorage',key)); render(); }
+    if (event.key === key && !sync?.account()) { saved = parse(read('localStorage',key)); render(); }
   });
   window.addEventListener('wiki-language-change',render);
+  sync = wikiBookmarkSync({
+    container:shelf.querySelector('.bookmark-sync'), pages, t:tr,
+    get:()=>saved, getDevice:()=>parse(read('localStorage',key)),
+    replace:items=>{saved=parse(items);render();},
+    open:()=>{
+      if (side.inert) document.getElementById('navBtn').click();
+      showSaved(true);
+    }
+  });
   render();
+
+  // Keep the first click immediate on the open tree. The next two clicks in the same
+  // native sequence belong to the bookmark gesture, not the accordion.
+  function target(event) {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.button || !event.target.closest) return;
+    const el = event.target.closest(treeLinks);
+    if (!el || (el.closest('.library') && !library.contains(el))) return;
+    return entry(el);
+  }
+  let sequence, held, swallow, pendingClick;
+  function sendClick() {
+    const next = pendingClick;
+    pendingClick = null;
+    if (!next) return;
+    clearTimeout(next.timer);
+    if (next.link.isConnected) next.link.click();
+  }
+  document.addEventListener('click',event=>{
+    const item = target(event);
+    if (!item) return;
+    const id = idOf(item);
+    if (swallow?.id === id && performance.now() < swallow.until) {
+      swallow = null;
+    } else if (event.detail < 2 || sequence !== id) {
+      sequence = id;
+      // A narrow desktop drawer disappears on navigation. Only there,
+      // keep mouse clicks together before letting the first one close it.
+      const link = event.target.closest('a');
+      if (!event.detail || event.pointerType !== 'mouse' || !link ||
+          !document.body.classList.contains('nav-open')) return;
+      sendClick();
+      sequence = id;
+      pendingClick = {link,timer:setTimeout(sendClick,250)};
+    } else if (pendingClick && event.detail === 2) {
+      clearTimeout(pendingClick.timer);
+      pendingClick.timer = setTimeout(sendClick,250);
+    } else if (event.detail % 3 === 0) {
+      clearTimeout(pendingClick?.timer);
+      pendingClick = null;
+      toggle(item);
+      sequence = null;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
+  document.addEventListener('keydown',event=>{
+    if (!event.shiftKey || event.code !== 'KeyB' || event.repeat) return;
+    const item = target(event);
+    if (item) { event.preventDefault(); toggle(item); }
+  });
+  function cancelHold() { if (held) clearTimeout(held.timer); held = null; }
+  document.addEventListener('pointerdown',event=>{
+    cancelHold();
+    swallow = null;
+    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    const item = target(event);
+    if (!item) return;
+    held = {x:event.clientX, y:event.clientY, timer:setTimeout(()=>{
+      toggle(item);
+      swallow = {id:idOf(item),until:performance.now()+1200};
+      held = null;
+    },540)};
+  },{passive:true});
+  document.addEventListener('pointermove',event=>{
+    if (held && Math.hypot(event.clientX-held.x,event.clientY-held.y)>8) cancelHold();
+  },{passive:true});
+  for (const type of ['pointercancel','pointerup','visibilitychange']) document.addEventListener(type,cancelHold);
+  document.addEventListener('contextmenu',event=>{
+    if ((held || swallow) && event.target.closest(treeLinks)) event.preventDefault();
+  });
 
   function addButton(host,heading,href) {
     const button = document.createElement('button');
@@ -126,15 +394,34 @@ function readerTools({side,library,pages,fileOf}) {
     button.dataset.bookmark = href;
     button.innerHTML = bookmark;
     const label = heading.textContent.trim();
-    button.addEventListener('click',()=>toggle(href,label));
+    button.addEventListener('click',()=>toggle({href,label}));
     paint(button);
-    host.append(button);
+    if (host.classList.contains('item-links')) host.append(button);
+    else host.prepend(button);
+    return button;
   }
   function mount(view) {
+    fileNow = view.slug+'.html';
     const main = document.getElementById('mainContent');
-    const base = view.slug+'.html#';
+    const base = fileNow+'#';
+    const all = side.querySelector('.view-topics');
+    if (all && !trigger.isConnected) {
+      all.before(trigger);
+      library.before(shelf);
+    }
+    // Keep the guide title a single text node for the scroll animation.
+    const title = main.querySelector(':scope > h1');
+    if (title && main.classList.contains('lesson-active')) {
+      const control = addButton(main,title,fileNow);
+      control.classList.add('guide-save');
+      title.before(control);
+    }
     for (const h of main.querySelectorAll('.lesson-step > .sec-head :is(h2,h3)[id]')) {
       addButton(h.closest('.sec-head'),h,base+h.id);
+    }
+    for (const h of main.querySelectorAll('.lesson-step :is(h3,h4)[id]')) {
+      if (!h.closest('.sec-head,.item-line,summary,button') && parents.has(base+h.id))
+        addButton(h,h,base+h.id).classList.add('part-save');
     }
     for (const med of main.querySelectorAll('.drug[id] .med-identity')) {
       addButton(med.querySelector('.dn'),med.querySelector('.dn'),base+med.closest('.drug').id);
@@ -143,9 +430,11 @@ function readerTools({side,library,pages,fileOf}) {
       addButton(item.querySelector('.item-links'),item.querySelector('.item-copy strong'),base+item.id);
     }
     WikiCode.mount(view,main);
+    snippets.mount(view);
+    view.afterMount(markTree);
+    view.afterMount(revealSaved);
     syncReturn();
   }
-
   let previous;
   function memoryKey(id,file) {
     return file+'#'+id;
@@ -218,7 +507,7 @@ function readerTools({side,library,pages,fileOf}) {
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
   return {mount, remember, restore, recalled, syncReturn,
-    savedTopics: () => saved.slice(),
+    savedTopics: () => saved.map(item=>({...item,label:titleFor(item)})),
     setPrevious(entry) { previous = entry; },
     takePrevious() { const entry = previous; previous = null; return entry; }
   };

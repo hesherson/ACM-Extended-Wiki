@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=dfc1bfffa472" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=5253b09f63e0" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"d9cbeeb09ab7","es":"d3f4c727b0a5","fr":"40afc92f94e9","it":"26f0ab2d6022","nl":"a33e96bd052e","pl":"f69163d13785","pt":"49e6e69a0a8d","tr":"2f08f0bcadc9","ru":"79c5a694bbec","uk":"b0387083d963","ar":"0a38a9d81b7b","zh-CN":"2453f32960b9","ja":"8df780e93f7a","ko":"405248719eb6"};
+  const versions = {"de":"ac7809c646e6","es":"d0b436242051","fr":"2497df323d89","it":"5ecfb8461bbe","nl":"436d201ad4d4","pl":"47179960103e","pt":"686812a4bb8f","tr":"91a04764e15a","ru":"721a72152513","uk":"561f0f753c9f","ar":"75556a20e625","zh-CN":"89e5fd3e8ac3","ja":"3384d2e9a33b","ko":"94737ed01aa1"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -64,7 +64,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   let palette;
   try {
     palette = localStorage.getItem('acm.palette');
-    root.classList.toggle('night',localStorage.getItem('pillarNight') === '1');
+    root.classList.toggle('finder',localStorage.getItem('acm.finder') === '1');
   } catch {}
   if ((["colorblind", "solarized", "monokai", "gruvbox", "monochrome"]).includes(palette)) root.dataset.palette = palette;
   // Set the palette before the first paint, including shared preview links.
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=a93ffd26b504">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=d91ee7887481" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=9f50d07af2d9">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=49be35ae4644" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -173,17 +173,13 @@ window.WikiPacks.load(window.WikiPacks.initial);
       </div>
     </details>
 <button type="button" id="paletteBtn" title="Color theme" aria-label="Color theme" aria-expanded="false" aria-haspopup="menu" aria-controls="paletteMenu" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M12 2.25a9.75 9.75 0 1 0 0 19.5c1.9 0 2.82-1.66 1.94-3.12l-.73-1.2c-.73-1.26.08-2.72 1.63-2.72h2.22c3 0 4.69-1.9 4.69-4.64C21.75 5.81 17.04 2.25 12 2.25Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><g fill="currentColor"><circle cx="6.45" cy="12.4" r="1.34"/><circle cx="8.5" cy="8.03" r="1.34"/><circle cx="12.98" cy="6.75" r="1.34"/><circle cx="17.13" cy="9.1" r="1.34"/></g></svg></button><div id="paletteMenu" role="menu" aria-labelledby="paletteTitle" hidden><strong id="paletteTitle">Color theme</strong><button type="button" data-theme-choice="colorblind" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="colorblind"></span><span><span translate="no">ACME Theme</span> <small>(colorblind friendly)</small></span></button><button type="button" data-theme-choice="solarized" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="solarized"></span><span translate="no">Solarized</span></button><button type="button" data-theme-choice="monokai" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="monokai"></span><span translate="no">Monokai</span></button><button type="button" data-theme-choice="gruvbox" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="gruvbox"></span><span translate="no">Gruvbox 8</span></button><button type="button" data-theme-choice="monochrome" role="menuitemradio" aria-checked="false" tabindex="-1"><span class="palette-swatch" aria-hidden="true" data-sample="monochrome"></span><span>Monochrome</span></button></div>
-    <button type="button" class="nightbtn" id="nightBtn" aria-label="Night mode" title="Night mode" aria-pressed="false">
-      <svg class="theme-sky" width="25" height="25" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">
-        <defs><mask id="theme-eclipse" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-          <rect width="32" height="32" fill="white"/><circle class="theme-cutout" cx="21" cy="11" r="10.7" fill="black"/>
-        </mask></defs>
-        <path class="theme-rays" d="M16 2v3M16 27v3M2 16h3M27 16h3M6.1 6.1l2.1 2.1M23.8 23.8l2.1 2.1M6.1 25.9l2.1-2.1M23.8 8.2l2.1-2.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-        <g mask="url(#theme-eclipse)"><circle class="theme-disc" cx="16" cy="16" r="7.3"/></g>
-        <g class="theme-stars">
-          <path d="M21 2q.6 4.4 4.5 5-3.9.6-4.5 5-.6-4.4-4.5-5 3.9-.6 4.5-5Z"/>
-          <path d="M27 10q.5 3 3 3.5-2.5.5-3 3.5-.5-3-3-3.5 2.5-.5 3-3.5Z"/>
-          <path d="M17 12q.3 2 2.2 2.4-1.9.4-2.2 2.4-.3-2-2.2-2.4 1.9-.4 2.2-2.4Z"/>
+    <button type="button" class="nightbtn" id="nightBtn" aria-label="Finder Mode" title="Finder Mode" aria-pressed="false">
+      <svg class="finder-eye" width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+        <path class="finder-focus" d="M2 10V4h6m16 0h6v6M2 22v6h6m16 0h6v-6"/>
+        <path d="M2 16Q8 7.5 16 7.5T30 16Q24 24.5 16 24.5T2 16Z"/>
+        <g class="finder-gaze">
+          <circle class="finder-lens" cx="16" cy="16" r="5" stroke-width="1.8" pathLength="36" stroke-dasharray="9 3"/>
+          <circle class="finder-core" cx="16" cy="16" r="2.5" fill="currentColor" stroke="none"/>
         </g>
       </svg>
     </button>
@@ -221,22 +217,22 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </nav></div><main class="main page-transport" id="mainContent" tabindex="-1"><h1>SKED &amp; Talon II</h1><p class="lede">Load a casualty, lift together and choose a destination.</p><div class="rule"></div>
 <section class="sec"><div class="sec-head"><h2 id="load-casualty">Litters</h2></div>
 <div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-load-casualty-equipment">Equipment</div>
-<p>Open <b translate="no">ACE self interaction &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/litter_ca.png)">Litters and Transport</span></b>.</p>
+<p>Open <b translate="no">ACE self interaction &gt; <span class="game-action" data-no-glossary data-menu-src="img/menus/list-self.png" data-menu-box="672 152 488 328" data-action-icon="action" style="--action-icon:url(img/actions/logo_empty.png)">ACME Functions</span> &gt; <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/litter_ca.png)">Litters and Transport</span></b>.</p>
 </div><article class="item-entry" data-gear="ACME_SKED_Item"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/sked_packed_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-sked"><span translate="no" dir="ltr">SKED Rescue Stretcher</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">2.95kg / 65MU</bdi></span></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/litters.png" data-menu-box="998 466 335 301" data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Lay Out SKED</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/list-litters.png" data-menu-box="1135 178 226 128" data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Lay Out SKED</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Can be towed by one player without wheels.</dd>
 <dt>Disadvantage</dt><dd>The SKED does not fit the wheeled carrier.</dd>
 <dt>Limit</dt><dd>Wraps around one casualty for dragging or lifting.</dd>
 </dl></div></article>
 <article class="item-entry" data-gear="ACME_TestZone_Talon"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/gear/talon_folded.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-talon"><span translate="no" dir="ltr">Talon II (folded)</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">3.86kg / 85MU</bdi></span></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/litters.png" data-menu-box="998 466 335 301" data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Place Folded Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/talon.png" data-menu-box="826 285 287 385" data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Deploy Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/list-litters.png" data-menu-box="1135 178 226 128" data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Place Folded Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/list-talon.png" data-menu-box="840 274 435 385" data-action-icon="action" style="--action-icon:url(img/actions/unfold_ca.png)">Deploy Talon II</span><span class="game-action" data-no-glossary data-menu-src="img/menus/load.png" data-menu-box="952 370 426 285" data-action-icon="action" style="--action-icon:url(img/actions/load_patient_ca.png)">Load Casualty</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Supports a wheeled carrier and an IV pole.</dd>
 <dt>Disadvantage</dt><dd>The folded Talon II weighs more than the packed SKED.</dd>
 <dt>Limit</dt><dd>Unfolds into a rigid litter for one casualty.</dd>
 </dl></div></article>
-<div class="info-body"><div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:998;--my:391.8049;--mw:335;--mh:449.3902;--limit:425px"><a href="img/menus/litters.png" class="shot-view menu-frame" data-focus="998 466 335 301" aria-label="Enlarge screenshot. Open Litters and Transport to place a SKED or folded Talon II."><img src="img/menus/litters.png" width="1920" height="1080" alt="Open Litters and Transport to place a SKED or folded Talon II." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open Litters and Transport to place a SKED or folded Talon II.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:826;--my:285;--mw:287;--mh:385;--limit:425px"><a href="img/menus/talon.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Deploy Talon II unfolds the litter on the ground."><img src="img/menus/talon.png" width="1920" height="1080" alt="Deploy Talon II unfolds the litter on the ground." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Deploy Talon II unfolds the litter on the ground.</figcaption></figure></div>
+<div class="info-body"><div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B456" style="--mx:1135;--my:141.9885;--mw:226;--mh:200.023;--limit:552px"><a href="img/menus/list-litters.png" class="shot-view menu-frame" data-focus="1135 178 226 128" aria-label="Enlarge screenshot. Open Litters and Transport to place a SKED or folded Talon II."><img src="img/menus/list-litters.png" width="1920" height="1080" alt="Open Litters and Transport to place a SKED or folded Talon II." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Open Litters and Transport to place a SKED or folded Talon II.</figcaption></figure><figure class="game-shot menu-close" data-build="B456" style="--mx:840;--my:274;--mw:435;--mh:385;--limit:552px"><a href="img/menus/list-talon.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Deploy Talon II unfolds the litter on the ground."><img src="img/menus/list-talon.png" width="1920" height="1080" alt="Deploy Talon II unfolds the litter on the ground." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Deploy Talon II unfolds the litter on the ground.</figcaption></figure></div>
 <div class="skill-phase" data-phase="requirements" id="part-load-casualty-requirements">Requirements</div>
 <ul class="fact-list"><li><a href="settings.html#opt-litter-conscious">By default, awake casualties must lie down before loading.</a></li>
 <li>Keep the casualty within 3.5m of both you and the litter.</li></ul>
@@ -263,7 +259,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 
 <section class="sec"><div class="sec-head"><h2 id="drag-straps">Casualty drag</h2></div>
 <article class="item-entry" data-gear="ACME_DragStraps"><div class="info-body"><div class="item-line"><img class="gear-icon" src="img/items/drag_straps_ca.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-drag-straps"><span translate="no" dir="ltr">Drag Straps</span></h3><span class="gear-weight"><span>Weight: <bdi translate="no" dir="ltr">181g / 4MU</bdi></span></span>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/drag-straps.png" data-menu-box="899 563 268 130" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Drag Behind You</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/release_ca.png)">Let Go</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/list-drag-straps.png" data-menu-box="890 437 410 270" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Drag Behind You</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/release_ca.png)">Let Go</span></div></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd>Align the casualty's chest over an empty, deployed SKED or Talon II while dragging to load them without a timer.</dd>
 <dt>Disadvantage</dt><dd>Movement breaks direct pressure.</dd>
@@ -275,7 +271,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></article>
 <div class="info-body"><p>Hold sprint to jog while dragging a casualty. With ACE fatigue enabled, jogging tires you faster.</p>
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><button type="button" data-code-path="addons/acme_sked_ace/functions/fn_dragPace.sqf" data-code-line="15" aria-haspopup="dialog">dragPace · L15</button></span></div>
-<figure class="game-shot menu-close" data-build="B455" style="--mx:899;--my:563;--mw:268;--mh:130;--limit:340px"><a href="img/menus/drag-straps.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Drag Behind You appears on the casualty’s interaction wheel."><img src="img/menus/drag-straps.png" width="1920" height="1080" alt="Drag Behind You appears on the casualty’s interaction wheel." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Drag Behind You appears on the casualty’s interaction wheel.</figcaption></figure>
+<figure class="game-shot menu-close" data-build="B456" style="--mx:890;--my:437;--mw:410;--mh:270;--limit:521px"><a href="img/menus/list-drag-straps.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Aim at the casualty to drag them."><img src="img/menus/list-drag-straps.png" width="1920" height="1080" alt="Aim at the casualty to drag them." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Aim at the casualty to drag them.</figcaption></figure>
 <details class="source-details" data-extra-stats><summary>Sources and revision</summary><p class="source-note" data-extra-stats><button type="button" data-code-path="addons/acme_sked_ace/functions/fn_dragEquipment.sqf" data-code-line="3" aria-haspopup="dialog">Drag equipment check</button></p></details>
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="team-lift">Tow, lift and set down</h2></div>
@@ -311,7 +307,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 </div></section>
 <section class="sec"><div class="sec-head"><h2 id="carrier">Wheeled transport</h2></div>
 <article class="item-entry" data-gear="ACME_WheeledLitterCarrier"><div class="info-body"><div class="skill-phase" data-phase="equipment" id="part-carrier-equipment">Equipment</div><div class="item-line"><img class="gear-icon" src="img/gear/wheeledlittercarrier.png" alt="" loading="lazy" width="64" height="64"><h3 id="item-carrier"><span translate="no" dir="ltr">NAR Wheeled Litter Carrier</span></h3>
-<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/carrier.png" data-menu-box="856 436 332 245" data-action-icon="action" style="--action-icon:url(img/actions/litter_ca.png)">Mount Talon on Carrier</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wheel.png" data-menu-box="965 471 385 281" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Wheel Carrier</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Park and Brake</span></div></div>
+<div class="item-actions" data-no-glossary><span class="action-label">Actions:</span><span class="game-action" data-no-glossary data-menu-src="img/menus/list-carrier.png" data-menu-box="845 437 588 271" data-action-icon="action" style="--action-icon:url(img/actions/litter_ca.png)">Mount Talon on Carrier</span><span class="game-action" data-no-glossary data-menu-src="img/menus/wheel.png" data-menu-box="965 471 385 281" data-action-icon="action" style="--action-icon:url(img/actions/drag_ca.png)">Wheel Carrier</span><span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Park and Brake</span></div></div>
 <div class="skill-phase" data-phase="requirements" id="part-carrier-requirements">Requirements</div>
 <p>Place the deployed Talon II within 2.5m of the parked, empty carrier.</p>
 <div class="skill-phase" data-phase="procedure" id="part-carrier-procedure">Procedure</div>
@@ -319,7 +315,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 <li>At the head handles, select <span class="game-action" data-no-glossary data-action-icon="action" style="--action-icon:url(img/actions/set_down_ca.png)">Park and Brake</span>.</li>
 <li>At the center of the carrier, select <span class="game-action" data-no-glossary data-menu-src="img/menus/clamps.png" data-menu-box="1020 347 345 166" data-action-icon="action" style="--action-icon:url(img/actions/lift_ca.png)">Release Clamps and Lift Talon</span>.</li></ol>
 <div class="skill-phase" data-phase="confirmation" id="part-carrier-confirmation">Confirmation</div>
-<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B455" style="--mx:856;--my:436;--mw:332;--mh:245;--limit:438px"><a href="img/menus/carrier.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. Mount the Talon from the carrier menu."><img src="img/menus/carrier.png" width="1920" height="1080" alt="Mount the Talon from the carrier menu." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Mount the Talon from the carrier menu.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1020;--my:302.7033;--mw:345;--mh:254.5934;--limit:438px"><a href="img/menus/clamps.png" class="shot-view menu-frame" data-focus="1020 347 345 166" aria-label="Enlarge screenshot. The mounted Talon offers a clamp release and a separate transfer action."><img src="img/menus/clamps.png" width="1920" height="1080" alt="The mounted Talon offers a clamp release and a separate transfer action." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The mounted Talon offers a clamp release and a separate transfer action.</figcaption></figure></div>
+<div class="shot-pair menu-pair"><figure class="game-shot menu-close" data-build="B456" style="--mx:704;--my:359.1159;--mw:490;--mh:235.7681;--limit:610px;--source-w:1600;--source-h:900"><a href="img/menus/list-carrier.png" class="shot-view menu-frame" data-focus="704 364 490 226" aria-label="Enlarge screenshot. Mount the Talon from the carrier menu."><img src="img/menus/list-carrier.png" width="1600" height="900" alt="Mount the Talon from the carrier menu." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>Mount the Talon from the carrier menu.</figcaption></figure><figure class="game-shot menu-close" data-build="B455" style="--mx:1020;--my:347;--mw:345;--mh:166;--limit:610px"><a href="img/menus/clamps.png" class="shot-view menu-frame" aria-label="Enlarge screenshot. The mounted Talon offers a clamp release and a separate transfer action."><img src="img/menus/clamps.png" width="1920" height="1080" alt="The mounted Talon offers a clamp release and a separate transfer action." loading="lazy" decoding="async"><span aria-hidden="true" class="expand-shot"></span></a><figcaption>The mounted Talon offers a clamp release and a separate transfer action.</figcaption></figure></div>
 <dl class="procedure-facts">
 <dt>Advantage</dt><dd><ul class="fact-list">
 <li>Rolls a loaded litter so one player can move the casualty.</li>
@@ -485,6 +481,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=dfc1bfffa472"></script>
+<script src="wiki.js?v=5253b09f63e0"></script>
 </body>
 </html>

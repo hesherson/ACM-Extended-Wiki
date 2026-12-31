@@ -67,7 +67,7 @@ try {
     await p.reload();
     await p.locator('html:not([data-preparing])').waitFor();
     if (phone) await p.locator('#navBtn').click();
-    await p.locator('.saved-topics summary').click();
+    await p.locator('.open-bookmarks').click();
     const names = await saved.allTextContents();
     assert.equal(names.length,2);
     await p.locator('.saved-grip').first().press('ArrowDown');
@@ -85,7 +85,8 @@ try {
     await p.locator('html:not([data-preparing])').waitFor();
     if (phone) await p.locator('#navBtn').click();
     assert.deepEqual(await saved.allTextContents(),phone?[names[1],names[0]]:names);
-    await saved.filter({hasText:names[1]}).click();
+    await p.locator('.open-bookmarks').click();
+    await saved.nth(phone ? 0 : 1).click();
     await location('surgical-airway');
     await p.locator('[data-bookmark="airway.html#surgical-airway"][aria-pressed=true]').click();
     assert.equal(await saved.count(),1);

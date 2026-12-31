@@ -36,9 +36,17 @@ try {
       await page.waitForTimeout(250);
     }
     async function pull(direction,distance) {
-      const y = direction === 1 ? 620 : 290;
-      await touch('Start',y);
-      for (let i=1;i<=6;i++) await touch('Move',y-direction*distance*i/6);
+      const x = left+23;
+      // Keep vertical pulls in the gutter away from heading bookmarks.
+      const y = direction === 1 ? 620 : await page.evaluate(x => {
+        for (let y=290; y<520; y+=24) {
+          const clear = [-18,0,18].every(d=>!document.elementFromPoint(x,y+d)?.closest('button,a,summary,figure,input,select'));
+          if (clear) return y;
+        }
+        throw Error('No free contact area for the upward edge test');
+      },x);
+      await touch('Start',y,x);
+      for (let i=1;i<=6;i++) await touch('Move',y-direction*distance*i/6,x);
     }
     async function swipe(direction,distance,gutter=false) {
       const inset = gutter ? 22 : 80;
@@ -493,7 +501,7 @@ try {
     }))),modified);
   assert.deepEqual(await lines('main',true),[true,true,true]);
   await edge(1);
-  assert.deepEqual(await lines('.lesson-step:visible .reader-save'),[true,true,true]);
+  assert.deepEqual(await lines('.lesson-step:visible .sec-head .reader-save'),[true,true,true]);
   await current('surgical-airway');
   await edge(1);
   assert.deepEqual(await lines('main'),[true,true,true]);

@@ -7,7 +7,7 @@
   let palette;
   try {
     palette = localStorage.getItem('acm.palette');
-    root.classList.toggle('night',localStorage.getItem('pillarNight') === '1');
+    root.classList.toggle('finder',localStorage.getItem('acm.finder') === '1');
   } catch {}
   if ((/*PALETTES*/[]).includes(palette)) root.dataset.palette = palette;
   // Set the palette before the first paint, including shared preview links.

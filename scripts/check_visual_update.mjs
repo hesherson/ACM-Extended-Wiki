@@ -1,11 +1,13 @@
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { revealSection, selectMedication } from './reader.mjs';
 
 const root = resolve(import.meta.dirname, '..');
+const photoSizes = new Map(Object.values(JSON.parse(readFileSync(resolve(root,'src/menu-photos.json'),'utf8')))
+  .filter(photo => photo.frame).map(photo => [photo.path, photo.frame]));
 const htmlPages = readdirSync(root + '/docs').filter(file => file.endsWith('.html'));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
 const errors = [];
@@ -104,7 +106,7 @@ try {
             await img.decode();
             return [img.naturalWidth, img.naturalHeight];
           });
-          assert.deepEqual(size, [1920, 1080]);
+          assert.deepEqual(size, photoSizes.get(await photo.getAttribute('href')) || [1920, 1080]);
           await page.keyboard.press('Escape');
           assert(await photo.evaluate(el => document.activeElement === el));
           screenshots.add(await photo.getAttribute('href'));

@@ -111,12 +111,26 @@
         {id:'tree-drop',duration:210,easing:'cubic-bezier(.24,.72,.22,1)'});
     });
   }
+  const parts = [];
+  function foldChildren(parent) {
+    for (const button of parent.querySelectorAll(':is(.guide-row,.skill-branch) > button[aria-expanded=true]')) {
+      expandBranch(button.closest('.guide-branch,.skill-branch'),false);
+    }
+    // Pin closed entries as well. Following the article must not reopen
+    // a child after the reader has folded its parent in Contents.
+    for (const part of parts) {
+      if (!parent.contains(part.button)) continue;
+      part.button.dataset.manual = '';
+      part.setOpen(false);
+    }
+  }
   for (const group of document.querySelectorAll('.nav-topic')) {
     // ResizeObserver always reports a first measurement. Observe a library
     // branch only after the reader asks to open it, never on article mount.
     if (!menu.contains(group)) resizing.observe(group);
     listen(group.querySelector('summary'),'click', event => {
-      if (group.open || event.defaultPrevented) return;
+      if (event.defaultPrevented) return;
+      if (group.open) return foldChildren(group);
       revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
     listen(group, 'toggle', () => {
@@ -125,15 +139,15 @@
     });
   }
 
-  // Arrows toggle just one level without changing the article.
+  // Arrows open one level and close the entire branch without navigating.
   function expandBranch(branch, open) {
-    const button = branch.querySelector('button');
+    const button = branch.querySelector('button[aria-controls]');
     button.setAttribute('aria-expanded', String(open));
     // The ordinary tree can be detached during Back from a preview.
     branch.querySelector('#' + CSS.escape(button.getAttribute('aria-controls'))).inert = !open;
   }
   for (const branch of menu.querySelectorAll('.guide-branch,.skill-branch')) {
-    const button = branch.querySelector('button');
+    const button = branch.querySelector('button[aria-controls]');
     if (view.initial) expandBranch(branch, button.getAttribute('aria-expanded') === 'true');
     listen(button, 'click', () => {
       button.focus({preventScroll:true});
@@ -141,10 +155,9 @@
       if (group) resizing.observe(group);
       const opening = button.getAttribute('aria-expanded') !== 'true';
       expandBranch(branch,opening);
-      if (opening) {
-        const links = document.getElementById(button.getAttribute('aria-controls'));
-        if (links) revealBranch(links);
-      }
+      if (!opening) return foldChildren(branch);
+      const links = document.getElementById(button.getAttribute('aria-controls'));
+      if (links) revealBranch(links);
     });
   }
 
@@ -349,8 +362,9 @@
     picker.setAttribute('aria-expanded', String(!list.hidden));
     rail.classList.toggle('open', !list.hidden);
     if (open) {
-      revealTopic(list.querySelector('a.on'));
-      position(list.querySelector('.rail-parts:not([hidden]) .part-current') || list.querySelector('a.on'), list.querySelector('.med-index') || list);
+      const active = list.querySelector('.rail-parts:not([hidden]) .part-current') || list.querySelector('a.on');
+      const folded = active?.closest('details:not([open])');
+      position(folded?.querySelector('summary') || active, list.querySelector('.med-index') || list);
     }
   }
   function layout() {
@@ -1003,7 +1017,8 @@
         const {data,card,filters,original,name,choice,link} = entry;
         const title = WikiLanguage.text(original);
         // Keep the bookmark and the controls attached to the existing card.
-        name.firstChild.data = title;
+        const label = [...name.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+        if (label) label.data = title;
         link.querySelector('span').textContent = title;
         choice.querySelector('span').textContent = title;
         entry.localized = [title, WikiLanguage.text(data.class), WikiLanguage.text(data.category),
@@ -1070,7 +1085,6 @@
   // Keep the complete outline while showing one topic at a time.
   // A part is a link within the lesson, never an extra lesson or a
   // completion check. Follow the active lesson until a reader pins a list.
-  const parts = [];
   for (const button of list.querySelectorAll('.parts-toggle')) {
     const owner = button.nextElementSibling;
     const group = document.getElementById(button.getAttribute('aria-controls'));
@@ -1094,7 +1108,7 @@
   listen(window,'hashchange',() => {
     const linked = target();
     const destination = parts.find(part => part.links.some(row => row.heading === linked));
-    if (destination) destination.setOpen(true);
+    if (destination && !destination.button.hasAttribute('data-manual')) destination.setOpen(true);
   });
   // Follow the article only when the reader isn't browsing the outline.
   // Keep the selected row inside the sticky header and the lower edge.
@@ -1778,7 +1792,6 @@
       if (!part.button.hasAttribute('data-manual')) part.setOpen(part.owner === link);
     }
     for (const [id,jump] of jumps) active(jump, id === heading.id);
-    if (wide.matches && !list.hasAttribute('data-restoring')) revealTopic(link);
   }
   function readingAt(rows,inset,total) {
     const y = Math.max(0,scrollY);

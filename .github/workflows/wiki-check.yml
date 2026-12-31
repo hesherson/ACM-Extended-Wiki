@@ -26,6 +26,8 @@ jobs:
           node --check src/tree-path.js
           node --check src/reading-place.js
           node --check src/reader-tools.js
+          node --check src/snippets.js
+          node --check src/bookmark-sync.js
           node --check src/practice.js
           node --check src/map-reference.js
           node --check src/field-tools.js
@@ -120,6 +122,9 @@ jobs:
           node scripts/check_lesson_pull.mjs
           node scripts/check_swipe_hint.mjs
           node scripts/check_reader_tools.mjs
+          node scripts/check_bookmarks.mjs
+          node scripts/check_snippets.mjs
+          node scripts/check_bookmark_sync.mjs
           node scripts/check_precision.mjs
           node scripts/check_physics.mjs
           node scripts/check_abbreviations.mjs

@@ -14,7 +14,7 @@ const language=page.locator('#wiki-language');
 const currentLanguage=language.locator('[data-language-current]');
 const translations=['de','es','fr','it','nl','pl','pt','tr','ru','uk','ar','zh-CN','ja','ko'];
 const languages=page.locator('[data-language-picker] button[data-language]');
-const night=page.locator('#nightBtn');
+const finder=page.locator('#nightBtn');
 const articleColors=()=>page.locator('main .lede').evaluate(text=>({
  background:getComputedStyle(document.body).backgroundColor,
  filter:getComputedStyle(document.documentElement).filter,
@@ -49,10 +49,10 @@ const chooseLanguage=async locale=>{
  assert(!await languages.first().isVisible(),'Selecting a language closes the list immediately');
 };
 const checkFooter=async ()=>{
- const pickerBox=await language.boundingBox(),moon=await night.boundingBox();
+ const pickerBox=await language.boundingBox(),eye=await finder.boundingBox();
  const screen=page.viewportSize();
- assert(pickerBox && moon && pickerBox.x>=0 && moon.x+moon.width<=screen.width+1);
- assert(Math.abs(pickerBox.y-moon.y)<2 && pickerBox.x+pickerBox.width<=moon.x+1,'Language and night mode must share a row');
+ assert(pickerBox && eye && pickerBox.x>=0 && eye.x+eye.width<=screen.width+1);
+ assert(Math.abs(pickerBox.y-eye.y)<2 && pickerBox.x+pickerBox.width<=eye.x+1,'Language and Finder Mode must share a row');
  assert(pickerBox.y>screen.height*.8 && pickerBox.y+pickerBox.height<=screen.height+1,'Language must stay at the foot of the sidebar');
 };
 const loadImages=async selector=>{
@@ -76,7 +76,7 @@ try{
  assert(Math.max(...heartTerms)-Math.min(...heartTerms)<2,'Heart-rate glossary words must not become separate rows');
  await capture(page.locator('[data-do2-calculator]'),'review-calculator-fixed.png');
  await checkFooter();
- assert(await night.locator('svg').isVisible());
+ assert(await finder.locator('svg').isVisible());
  await checkLanguage('en-US','English (US)');
  await language.click();
  assert.deepEqual(await languages.evaluateAll(buttons=>buttons.map(b=>b.dataset.language)),['en-US','en-GB',...translations]);
@@ -109,20 +109,21 @@ try{
  await chooseLanguage('en-GB');
  await checkLanguage('en-GB','English (UK)');
  const dayColors=await articleColors();
- await night.click();
- assert.equal(await night.getAttribute('aria-pressed'),'true');
- const nightColors=await articleColors();
- assert.equal(dayColors.filter,'none');
- assert.deepEqual(nightColors,{...dayColors,filter:nightColors.filter},'The current palette stays in place');
- assert.match(nightColors.filter,/brightness\(0\.\d+\) sepia\(0\.\d+\)/,'Dim and warm the entire screen');
+ await finder.click();
+ assert.equal(await finder.getAttribute('aria-pressed'),'true');
+ const finderColors=await articleColors();
+ assert.equal(finderColors.filter,'none','Finder keeps white highlights at full brightness');
+ assert.equal(finderColors.background,'rgb(0, 0, 0)');
+ const [red,green,blue]=finderColors.text.match(/\d+/g).map(Number);
+ assert(red>Math.max(green,blue)*1.25,'Finder should use warm red text on the article');
  await page.reload();
- assert.equal(await night.getAttribute('aria-pressed'),'true');
- assert.deepEqual(await articleColors(),nightColors,'Night colors must survive a reload');
+ assert.equal(await finder.getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await articleColors(),finderColors,'Finder colors must survive a reload');
  await page.locator('#navBtn').click();
  await checkLanguage('en-GB','English (UK)');
- await night.click();
- assert.equal(await night.getAttribute('aria-pressed'),'false');
- assert.deepEqual(await articleColors(),dayColors,'The moon button must restore the original palette');
+ await finder.click();
+ assert.equal(await finder.getAttribute('aria-pressed'),'false');
+ assert.deepEqual(await articleColors(),dayColors,'The eye button must restore the original palette');
  await chooseLanguage('en-US');
  await page.keyboard.press('Escape');
  await page.setViewportSize({width:1905,height:1050});

@@ -17,7 +17,7 @@
   .main .menu-close .shot-view.menu-frame img, .menu-preview img {
     display:block;position:absolute;max-width:none;max-height:none;object-fit:fill;
     left:calc(-100% * var(--mx) / var(--mw));top:calc(-100% * var(--my) / var(--mh));
-    width:calc(1920 * 100% / var(--mw));height:calc(1080 * 100% / var(--mh));
+    width:calc(var(--source-w,1920) * 100% / var(--mw));height:calc(var(--source-h,1080) * 100% / var(--mh));
     transform:none;margin:0;padding:0;border:0
   }
   .main .menu-pair.shot-pair {

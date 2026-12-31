@@ -172,7 +172,10 @@ function readingPlace({side,library,pages,fileOf}) {
     if (Array.isArray(entry.expanded)) {
       for (const button of branches) {
         const target = button.getAttribute('aria-controls');
-        const open = entry.expanded.includes(target);
+        // Older snapshots could keep a child expanded inside a closed
+        // parent. Restore in tree order so each parent gates its children.
+        const open = entry.expanded.includes(target) &&
+          !button.closest('details:not([open]),.guide-jumps[inert]');
         button.setAttribute('aria-expanded',String(open));
         const list = document.getElementById(target);
         if (list) list.inert = !open;
@@ -194,10 +197,10 @@ function readingPlace({side,library,pages,fileOf}) {
     if (Array.isArray(entry.outline)) {
       for (const el of outline()) el.open = entry.outline.includes(id(el));
     }
-    if (list && entry.parts) {
+    if (list && (entry.parts || entry.outline)) {
       for (const button of list.querySelectorAll('.parts-toggle')) {
         const key = button.getAttribute('aria-controls');
-        const open = entry.parts[key];
+        const open = button.closest('details:not([open])') ? false : entry.parts?.[key];
         if (typeof open !== 'boolean') continue;
         button.dataset.manual = '';
         button.setAttribute('aria-expanded',String(open));

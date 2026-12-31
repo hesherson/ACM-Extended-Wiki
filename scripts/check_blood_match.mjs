@@ -44,7 +44,7 @@ try {
     const firstBag = picker.locator('input[name=donor]').first();
     await firstBag.check();
     assert.equal(await picker.locator('output').getAttribute('data-match'), 'no');
-    if (width === 320) await page.evaluate(() => document.documentElement.classList.add('night'));
+    if (width === 320) await page.evaluate(() => document.documentElement.classList.add('finder'));
     const results = await picker.evaluate(node => {
       const patient = node.querySelectorAll('input[name=recipient]');
       const bags = node.querySelectorAll('input[name=donor]');

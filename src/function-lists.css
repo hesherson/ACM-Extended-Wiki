@@ -1,0 +1,72 @@
+/* Keep the six self interaction groups in game order. Only the open
+   group needs room for individual routes and a list view capture. */
+.main .ace-functions {
+  max-width:46rem;margin-block:.9rem 1.25rem;container-type:inline-size;
+}
+.main .ace-functions .ace-group {margin:0;padding:0;border:0;background:none}
+.main .ace-functions .ace-group>summary {
+  display:grid;grid-template-columns:1rem 13.5rem minmax(0,1fr);
+  gap:.7rem;align-items:center;cursor:pointer;min-height:2.7rem;
+  padding:.35rem .65rem;line-height:1.25;font:inherit;text-transform:none;
+  background:var(--card-bg);letter-spacing:normal;color:var(--text)
+}
+.main .ace-functions .ace-group:nth-child(odd)>summary {
+  background:color-mix(in srgb,var(--card-bg) 55%,var(--page-bg))
+}
+.main .ace-functions .ace-group:is([open],:hover,:focus-within)>summary {
+  background:var(--active-bg);color:var(--accent)
+}
+.main .ace-functions .ace-group>summary small {
+  font:500 .94rem/1.26 var(--label-face);color:var(--muted);
+  text-align:start;white-space:normal;overflow-wrap:anywhere
+}
+body .main .ace-group>summary .game-action {
+  justify-self:start;font-size:1.07rem;background:none;padding:0;
+  box-shadow:none;white-space:normal;line-height:1.18;text-align:start
+}
+.main .ace-group>summary .game-action::before {margin-inline-end:.55rem}
+.main .ace-group[open]>summary .game-action {color:var(--accent)}
+.main .ace-group-body {
+  display:flex;align-items:flex-start;gap:1rem 1.5rem;flex-wrap:wrap;
+  margin-block:.75rem 1rem;padding-inline:.95rem
+}
+.main .ace-functions .ace-group-body .menu-close {margin:0;flex:1 1 15rem}
+.main .ace-group-body .menu-close figcaption {display:none}
+.main .ace-group-body>.ace-options {flex:1 1 16rem}
+.main .ace-group-body ul.ace-options {
+  padding:0;list-style:none;margin:0;border:0;direction:ltr;text-align:left
+}
+.main .ace-group-body ul.ace-options>li {
+  --ace-join:1.16rem;position:relative;list-style:none;padding:.32rem 0 .32rem 1.25rem;
+  margin:0;line-height:1.65;max-width:none;overflow-wrap:anywhere;
+  color:var(--muted);text-indent:0
+}
+.main .ace-group-body ul.ace-options>li::before {
+  content:"";position:absolute;top:0;left:0;width:0;height:100%;
+  border:0;border-left:1px solid var(--rule-2);background:none;transform:none
+}
+.main .ace-group-body ul.ace-options>li:first-child::before {top:var(--ace-join);height:calc(100% - var(--ace-join))}
+.main .ace-group-body ul.ace-options>li:last-child::before {height:var(--ace-join)}
+.main .ace-group-body ul.ace-options>li:only-child::before {display:none}
+.main .ace-group-body ul.ace-options>li::after {
+  content:"";position:absolute;top:var(--ace-join);left:0;width:.85rem;border-top:1px solid var(--rule-2)
+}
+.main .ace-options a {
+  color:var(--accent);text-decoration:none;display:inline-block;max-width:100%;direction:ltr;unicode-bidi:isolate
+}
+.main .ace-options a .game-action {text-decoration:underline dotted var(--link-dots);text-underline-offset:.15em}
+.main .ace-options a:is(:hover,:focus-visible) .game-action {color:var(--accent);text-decoration-style:solid}
+@container (max-width:29rem) {
+  .main .ace-functions .ace-group>summary {
+    grid-template-columns:1rem minmax(0,1fr);column-gap:.5rem;row-gap:.125rem;padding-block:.55rem
+  }
+  .main .ace-functions .ace-group>summary small {grid-column:2;padding-inline-start:1.85rem}
+  .main .ace-group-body {padding-inline:.5rem}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .main .ace-group>summary {transition:background-color .16s ease-out}
+}
+@media print {
+  .main .ace-functions .ace-group::details-content {content-visibility:visible;height:auto}
+  .main .ace-functions .ace-group>summary .game-action {color:inherit}
+}

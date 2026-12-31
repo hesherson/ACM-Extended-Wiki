@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+const errors = [];
+const href = 'airway.html#tube-depth';
+const mark = 'wiki-snippet';
+const paragraph = page => page.locator('article:has(#tube-depth) > .info-body > p').first();
+const ready = async page => {
+  await page.locator('html:not([data-preparing],[data-resuming])').waitFor();
+  await page.evaluate(async()=>{await WikiLanguage.ready; await document.fonts.ready;});
+};
+async function open(phone=false) {
+  const page = await browser.newPage({
+    viewport:phone ? {width:360,height:740} : {width:1440,height:960},
+    isMobile:phone,hasTouch:phone,offline:true,reducedMotion:'reduce'
+  });
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(new URL('../docs/'+href,import.meta.url).href);
+  await ready(page);
+  return page;
+}
+async function select(el,offset) {
+  await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  return el.evaluate((e,i)=>{
+    const range = document.createRange();
+    range.selectNodeContents(e);
+    if (i!==undefined) {
+      range.setStart(e.firstChild,i);
+      range.setEnd(e.firstChild,i+3);
+    }
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(range);
+    const r = range.getClientRects()[0];
+    return [r.x+r.width/2,r.y+r.height/2];
+  },offset);
+}
+async function saved(page,expected) {
+  await page.waitForFunction(({name,size})=>(CSS.highlights.get(name)?.size || 0)===size,{name:mark,size:expected.length});
+  const ranges = await page.evaluate(name=>Array.from(CSS.highlights.get(name) || [],range=>[range.toString(),range.startOffset]),mark);
+  assert.deepEqual(ranges,expected);
+}
+
+try {
+  const p = await open();
+  const text = paragraph(p);
+  const save = p.locator('.snippet-save');
+  const row = p.locator('.saved-topics .saved-row[data-snippet]');
+  // The second occurrence of "the" must stay at the same offset.
+  const offset = await text.evaluate(e=>e.firstChild.data.lastIndexOf('the'));
+  assert.ok(offset>5);
+  await p.mouse.click(...await select(text,offset),{button:'right'});
+  await save.click();
+  await saved(p,[['the',offset]]);
+  await p.reload();
+  await ready(p);
+  await saved(p,[['the',offset]]);
+  await select(text,offset);
+  await p.keyboard.press('Shift+F10');
+  assert.equal(await save.textContent(),'Remove highlight');
+  await p.keyboard.press('Enter');
+  await saved(p,[]);
+
+  // Select across an inline glossary term, navigate away and reopen the quote.
+  const quote = await text.textContent();
+  const point = await select(text);
+  await p.mouse.click(...point,{button:'right'});
+  await save.click();
+  await saved(p,[[quote,0]]);
+  await p.mouse.click(...point,{button:'right'});
+  await save.waitFor();
+  assert.equal(await save.textContent(),'Remove highlight');
+  await save.click();
+  await saved(p,[]);
+  await p.mouse.click(...await select(text),{button:'right'});
+  await save.click();
+  await saved(p,[[quote,0]]);
+  assert.equal(await text.locator('.gl').count(),1);
+  for (const code of ['de','en-US']) {
+    await p.locator('[data-language="'+code+'"]').evaluate(button=>button.click());
+    await p.waitForFunction(id=>document.documentElement.lang===id,code);
+    await saved(p,code==='de' ? [] : [[quote,0]]);
+  }
+  await p.locator('.shortcuts a[href="items.html"]').click();
+  await p.locator('.page-items').waitFor();
+  await saved(p,[]);
+  await p.locator('.open-bookmarks').click();
+  await row.locator('a').click();
+  await saved(p,[[quote,0]]);
+  await p.waitForFunction(name=>{
+    const rect = [...CSS.highlights.get(name)][0].getBoundingClientRect();
+    return rect.height && rect.top>100 && rect.bottom<innerHeight;
+  },mark);
+  await p.locator('#nightBtn').click();
+  await p.locator('html.finder .snippet-boxes i').first().waitFor();
+  assert.equal(await text.evaluate((e,name)=>getComputedStyle(e,'::highlight('+name+')').color,mark),'rgb(255, 255, 255)');
+  if (!await row.isVisible()) await p.locator('.open-bookmarks').click();
+  await row.locator('.saved-remove').click();
+  await saved(p,[]);
+  await p.reload();
+  await ready(p);
+  await saved(p,[]);
+  await p.close();
+
+  const phone = await open(true);
+  const narrow = paragraph(phone);
+  await narrow.dispatchEvent('pointerdown',{pointerType:'touch',isPrimary:true});
+  await select(narrow);
+  await phone.locator('.snippet-save').tap();
+  await saved(phone,[[quote,0]]);
+  await phone.evaluate(()=>document.documentElement.classList.add('finder'));
+  await phone.locator('.snippet-boxes i').nth(1).waitFor();
+  assert.equal(await phone.locator('.snippet-boxes').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+  assert.deepEqual(errors,[]);
+  console.log('Verified saved text, reload, keyboard removal, navigation, Finder outlines and touch selection.');
+} finally {
+  await browser.close();
+}

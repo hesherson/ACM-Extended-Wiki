@@ -1,7 +1,7 @@
 /* Screen colors only. The print sheets use their own paper palette. */
 @media screen {
   /* The sample strips use the same colors as the reader, independent of
-     the selected theme and the temporary night mode. Solarized Dark uses
+     the selected theme and Finder Mode. Solarized Dark uses
      the original base03, base02, base0, base1 and base2 values. */
   :root,.palette-swatch {
     --page-bg:#002b36; --panel-bg:#073642; --card-bg:#073642; --raised-bg:#002b36;
@@ -76,16 +76,16 @@
   }
   /* Keep the precise colored inks on base03. Small text on tinted
      selection backgrounds needs the lighter Solarized neutrals. */
-  :root:where(:not([data-palette]),[data-palette=solarized]) {
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.finder) {
     --active-bg:var(--panel-bg);
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.finder) :is(.side,.mbar,.drug,.stats-body,.item-panel) {
     --muted:#93a1a1;--active-bg:#002b36
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]) .side :is(.nav-topic>summary,.shortcuts :is(a,button),.guide-row a):not(:hover,.on,[aria-current]) {
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.finder) .side :is(.nav-topic>summary,.shortcuts :is(a,button),.guide-row a):not(:hover,.on,[aria-current]) {
     color:var(--heading)
   }
-  :root:where(:not([data-palette]),[data-palette=solarized]) .side .nav-topic[open]>summary {
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.finder) .side .nav-topic[open]>summary {
     color:var(--accent);background-color:var(--page-bg)
   }
   html:is([data-palette=monochrome],[data-palette=colorblind]) {
@@ -93,7 +93,7 @@
   }
   /* Keep small labels on Solarized panels legible without changing the
      selection geometry. Navigation owns its markers in every palette. */
-  :root:where(:not([data-palette]),[data-palette=solarized])
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.finder)
   :is(.iv-editor .iv-edit-name,.med-brief:not(.med-caution) .med-label,.med-index a.on,.med-choice[aria-selected=true]) {
     color:var(--heading)
   }
@@ -101,12 +101,69 @@
     stroke-dasharray:7 4
   }
 
-  /* Filter the composed screen once, including embedded devices. A filter
-     on the body would unpin fixed controls. Modal windows and full screen
-     video paint in the browser's top layer, outside the root filter. */
-  html.night, html.night :is(dialog:modal,video:fullscreen) {
-    filter:brightness(.74) sepia(.42) saturate(1.45)
+  /* Leave the main surfaces black. Separate controls with low red borders
+     and reserve the lighter tones for headings and important readings. */
+  html.finder, html.finder.experimental #previewContent {
+    --page-bg: #000;
+    --panel-bg: #000;
+    --card-bg: #0f0403;
+    --raised-bg: #1c0907;
+    --heading: #e88372;
+    --text: #cf7065;
+    --label: #ce7666;
+    --muted: #ba675f;
+    --accent-rgb: 222, 93, 75;
+    --link-ink: #ea6554;
+    --active-bg: rgba(var(--accent-rgb), .135);
+    --rule: #341311;
+    --rule-2: #5c2822;
+    --control-edge: #a04c40;
+    --fill-rgb: 208, 94, 79;
+    --scrim-rgb: 0, 0, 0;
+    --safe: #c7836a;
+    --warning: #df9055;
+    --danger: #ef5651;
+    --bad-ink: #f17366;
+    --chart-compare: #d89d70;
+    --chart-other: #c37885;
+    --chart-grid: #823c31;
+    --tape-yellow:#d58655;
   }
+  /* Keep white available to the reader's saved passages. Tint the media
+     itself so text highlights inside dialogs and fixed controls stay clear. */
+  html.finder body .main :is(.game-action,a .game-action) {color:var(--heading)}
+  html.finder :is(.library,.guide-rail) {--tree-shade:rgba(var(--fill-rgb),.068)}
+  html.finder .iv-workspace {
+    --rate-good:var(--safe);--rate-near:var(--warning);--rate-off:var(--danger)
+  }
+  html.finder dialog.code-view {
+    --syntax-keyword:var(--heading);--syntax-function:var(--link-ink);
+    --syntax-value:var(--warning);--syntax-string:var(--chart-other);--syntax-operator:var(--muted)
+  }
+  html.finder :is(.brand-logo,.home-drift img),html.finder .question-box .tb-wrap::before {
+    filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-40deg) brightness(.72)
+  }
+  html.finder :is(.sidebar-tools .language-flag,.palette-swatch) {filter:brightness(.72)}
+  html.finder #statsToggle img {filter:grayscale(1) brightness(.72)}
+  html.finder #statsToggle[aria-pressed=true] img {filter:brightness(.72)}
+  /* Keep the color differences on device traces, body maps and menu icons.
+     A device and the images inside it must receive just one adjustment. */
+  html.finder :is(.tp-casing,.vw-stage,.walk-frame,.efast-stage iframe,.photo-dialog img,
+    .menu-preview img,.main video,.main img:not(.tp-casing *,.vw-stage *,.walk-frame *,.home-drift *,.inv)) {
+    filter:brightness(.7) sepia(.4)
+  }
+  html.finder .rhythm-monitor {
+    --ecg-green:var(--link-ink);
+    background:var(--page-bg);border-color:var(--rule-2)
+  }
+  html.finder .rhythm-monitor :is(.rhythm-ecg,.rhythm-axis) {background:var(--page-bg)}
+  html.finder .rhythm-monitor :is(.rhythm-axis,.rhythm-rate,figcaption) {color:var(--muted)}
+  html.finder .rhythm-monitor .rhythm-grid {stroke:var(--rule)}
+  html.finder .rhythm-monitor .rhythm-grid-major {stroke:var(--rule-2)}
+  html.finder .rhythm-monitor :is(.rhythm-guide,.rhythm-zero) {stroke:var(--chart-grid)}
+  html.finder .rhythm-monitor .rhythm-monitor-head {border-color:var(--rule)}
+  html.finder .rhythm-monitor .rhythm-inspector {background:var(--card-bg);border-color:var(--rule)}
+  html.finder .rhythm-monitor .rhythm-bubble rect {fill:var(--raised-bg);stroke:var(--control-edge)}
 
   /* Titles lead with lightness. Reserve the accent for links and the
      current selection, even within dense tables and medication cards. */

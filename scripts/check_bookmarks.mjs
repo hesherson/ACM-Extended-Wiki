@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
+const errors = [];
+const guide = 'airway.html', section = guide+'#endotracheal-tube-checks', leaf = guide+'#tube-depth';
+
+async function open(phone) {
+  const page = await browser.newPage({
+    viewport:phone ? {width:320,height:640} : {width:1440,height:1000},
+    offline:true, hasTouch:phone, isMobile:phone, reducedMotion:'reduce'
+  });
+  page.setDefaultTimeout(5500);
+  page.on('pageerror',e=>errors.push(e.message));
+  const url = new URL('../docs/'+leaf,import.meta.url);
+  if (phone) url.searchParams.set('wiki-language','ar');
+  await page.goto(url.href);
+  await page.locator(phone?'html[lang=ar]:not([data-preparing])':'html:not([data-preparing])').waitFor();
+  await page.evaluate(async()=>{ await WikiLanguage.ready; await document.fonts.ready; });
+  return page;
+}
+
+async function entries(page, expected) {
+  const links = page.locator('.saved-topics .saved-row a');
+  const paths = await links.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')));
+  assert.deepEqual(paths.sort(),[...expected].sort(),'Each bookmark must appear exactly once');
+  assert.equal(await page.locator('.open-bookmarks small').textContent(),String(expected.length || ''));
+}
+
+const triple = async el=>{
+  await el.evaluate(a=>a.scrollIntoView({block:'center',behavior:'instant'}));
+  await el.click({clickCount:3});
+};
+
+try {
+  const p = await open(false);
+  const step = p.locator('#sections-airway .skill-links a[href="#tube-depth"]');
+  const skill = p.locator('#jump-airway-endotracheal-tube-checks');
+  const title = p.locator('#page-airway');
+  const topic = p.locator('.library details:has(#page-airway)>summary');
+  const breathing = p.locator('.library details:has(#page-breathing)>summary');
+  const dialog = p.locator('.saved-topics');
+  const filter = dialog.locator('.saved-filter');
+  const save = p.locator('.sec-head [data-bookmark="'+section+'"]');
+
+  await triple(step);
+  await entries(p,[leaf]);
+  for (const row of [topic,title,skill,p.locator('#sbList [data-a="endotracheal-tube-checks"]')]) {
+    assert.equal(await row.getAttribute('data-pin'),'inside');
+    assert.equal(await row.locator('>.tree-pin svg').evaluate(el=>getComputedStyle(el).fill),'none');
+  }
+  for (const row of [step,p.locator('#sbList a[href="#tube-depth"]')]) {
+    assert.equal(await row.getAttribute('data-pin'),'exact');
+    assert.notEqual(await row.locator('>.tree-pin svg').evaluate(el=>getComputedStyle(el).fill),'none');
+  }
+  await triple(step);
+  await entries(p,[]);
+  assert.equal(await p.locator('.tree-pin').count(),0);
+  await triple(step);
+  await triple(skill);
+  assert.equal(await save.getAttribute('aria-pressed'),'true');
+  await save.click();
+  await entries(p,[leaf]);
+  assert.equal(await skill.getAttribute('data-pin'),'inside','Keep the child when clearing its parent');
+  await save.click();
+  await triple(title);
+  await triple(breathing);
+  await p.reload();
+  await p.locator('html:not([data-preparing],[data-resuming])').waitFor();
+  await entries(p,[leaf,section,guide,'breathing.html']);
+  for (const row of [title,skill,step,breathing]) assert.equal(await row.getAttribute('data-pin'),'exact');
+  assert.equal(await topic.getAttribute('data-pin'),'inside');
+
+  await p.locator('#nightBtn').click();
+  assert.equal(await save.evaluate(btn=>getComputedStyle(btn.parentElement.querySelector('h2,h3')).color),'rgb(255, 255, 255)');
+  await p.locator('.open-bookmarks').click();
+  assert(await p.locator('.side .library').isHidden(),'Bookmarks replace the topic tree');
+  await p.locator('.open-bookmarks').click();
+  assert(await p.locator('.side .library').isVisible());
+  await p.locator('.open-bookmarks').click();
+  assert.deepEqual(await filter.locator('option').allTextContents(),['All topics','Airway','Breathing']);
+  await filter.selectOption({label:'Breathing'});
+  const visible = dialog.locator('.saved-row:visible');
+  assert.equal(await visible.count(),1);
+  assert.equal(await visible.locator('a').getAttribute('href'),'breathing.html');
+  await visible.locator('.saved-remove').click();
+  assert(await filter.isHidden());
+  assert.equal(await visible.count(),3,'Removing the last entry in a filter reveals the remaining topics');
+  for (let i=0; i<3; i++) await visible.first().locator('.saved-remove').click();
+  await entries(p,[]);
+  assert(await dialog.locator('.saved-empty').isVisible());
+  assert.equal(await p.locator('.tree-pin').count(),0);
+  await p.close();
+
+  const phone = await open(true);
+  const button = phone.locator('.sec-head [data-bookmark="'+section+'"]');
+  assert.equal(await phone.locator('html').getAttribute('lang'),'ar');
+  assert(await button.evaluate(el=>{
+    const b=el.getBoundingClientRect(), h=el.parentElement.querySelector('h2,h3').getBoundingClientRect();
+    return b.width>=44 && b.height>=44 && b.left>=0 && b.right<=innerWidth && (b.right<=h.left || b.left>=h.right);
+  }),'A narrow Arabic heading must leave room for its bookmark');
+  await button.tap();
+  await phone.locator('#navBtn').tap();
+  const mobileStep = phone.locator('#sections-airway .skill-links a[href="#tube-depth"]');
+  await mobileStep.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const session = await phone.context().newCDPSession(phone);
+  for (const saved of [true,false]) {
+    const box = await mobileStep.boundingBox();
+    const touchPoints = [{x:box.x+box.width/2,y:box.y+box.height/2}];
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints});
+    await phone.waitForFunction(on=>document.querySelectorAll('.saved-row').length===(on?2:1),saved);
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await entries(phone,saved?[section,leaf]:[section]);
+    assert.equal(await phone.locator('#navBtn').getAttribute('aria-expanded'),'true','A hold must leave the drawer open');
+    assert.equal(await mobileStep.getAttribute('data-pin'),saved?'exact':null);
+  }
+  await phone.locator('.open-bookmarks').tap();
+  const panel = phone.locator('.saved-topics[open]');
+  assert.equal(await panel.evaluate(el=>getComputedStyle(el).direction),'rtl');
+  assert.match(await panel.locator('h2').innerText(),/\p{Script=Arabic}/u);
+  assert.match(await panel.locator('.saved-row a').innerText(),/\p{Script=Arabic}/u);
+  assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth));
+  await phone.close();
+  assert.deepEqual(errors,[]);
+  console.log('Bookmark gestures, parent markers, persistence, filters and the Arabic phone drawer passed.');
+} finally {await browser.close();}

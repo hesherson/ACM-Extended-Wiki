@@ -335,11 +335,11 @@ try {
     const previewColor=()=>p.locator('.tz-preview').evaluate(el=>getComputedStyle(el).backgroundColor);
     const original=await previewColor();
     await activate(p.locator('#nightBtn'));
-    assert.equal(await previewColor(),original,'Keep the experimental palette while dimming the screen');
-    await p.waitForFunction(()=>getComputedStyle(document.documentElement).filter.includes('brightness'));
+    assert.notEqual(await previewColor(),original,'Finder should also highlight the experimental reader');
+    assert.equal(await previewColor(),'rgb(0, 0, 0)');
     await switchMode(p, () => activate(toggle), false);
     await expectMode(false);
-    assert(await p.evaluate(() => document.documentElement.classList.contains('night')));
+    assert(await p.evaluate(() => document.documentElement.classList.contains('finder')));
     assert.equal(new URL(p.url()).hash,'#tube-depth');
     await visit('index.html#home');
     await expectMode(false);

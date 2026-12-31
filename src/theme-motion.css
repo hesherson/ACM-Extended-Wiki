@@ -1,14 +1,17 @@
-/* The same disk makes both icons. The mask lets the button show through. */
+/* The brackets close around the eye as the lens turns into focus. */
 @media screen {
-  #nightBtn .theme-sky {color:var(--warning);pointer-events:none}
-  #nightBtn .theme-disc, #nightBtn .theme-rays {transform-origin:16px 16px}
-  #nightBtn .theme-cutout {transform:translate(13px,-13px)}
-  #nightBtn .theme-stars {opacity:0;transform:translate(-3px,4px) scale(.45);transform-origin:21px 11px}
-  .night #nightBtn .theme-sky {color:var(--heading)}
-  .night #nightBtn .theme-rays {opacity:0;transform:rotate(45deg) scale(.5)}
-  .night #nightBtn .theme-disc {transform:translate(-1px,1px) scale(1.55)}
-  .night #nightBtn .theme-cutout, .night #nightBtn .theme-stars {transform:none}
-  .night #nightBtn .theme-stars {opacity:1}
+  #nightBtn .finder-eye {pointer-events:none;fill:none}
+  #nightBtn .finder-eye :is(.finder-focus,.finder-lens,.finder-core) {transform-origin:16px 16px}
+  #nightBtn .finder-focus {opacity:.5}
+  #nightBtn .finder-lens {transform:rotate(-15deg)}
+  #nightBtn:is(:hover,:focus-visible) .finder-focus {opacity:1}
+  .finder #nightBtn .finder-eye {color:var(--heading)}
+  .finder #nightBtn .finder-focus {opacity:1;transform:scale(.9,.84)}
+  .finder #nightBtn .finder-lens {transform:rotate(165deg)}
+  .finder #nightBtn .finder-core {
+    color:var(--accent);transform:scale(1.22);
+    filter:drop-shadow(0 0 2px currentColor)
+  }
 }
 
 @media screen and (prefers-reduced-motion:no-preference) {
@@ -39,37 +42,19 @@
   @property --scrim-rgb     {syntax:"<number>#";inherits:true;initial-value:0,0,0}
 
   html.theme-changing {
-    transition-property:filter,--page-bg,--panel-bg,--card-bg,--raised-bg,
+    transition-property:--page-bg,--panel-bg,--card-bg,--raised-bg,
       --heading,--text,--muted,--label,--link-ink,--active-bg,--rule,--rule-2,
       --control-edge,--safe,--warning,--danger,--bad-ink,--chart-compare,
       --chart-other,--chart-grid,--accent-rgb,--fill-rgb,--scrim-rgb;
     transition-duration:.7s;
     transition-timing-function:cubic-bezier(.32,0,.2,1)
   }
+  #nightBtn .finder-gaze {transition:transform .36s cubic-bezier(.21,.75,.18,1)}
+  .finder #nightBtn .finder-gaze[style] {transition-duration:.16s}
+  #nightBtn .finder-focus {transition:opacity .18s, transform .34s cubic-bezier(.24,.75,.16,1)}
   .theme-changing #nightBtn {transition:background-color .7s}
-  .theme-changing #nightBtn .theme-sky {transition:color .7s}
-  .theme-changing #nightBtn :is(.theme-disc,.theme-cutout) {
-    transition:transform .66s cubic-bezier(.28,.05,.22,1)
-  }
-  .theme-changing #nightBtn .theme-rays,
-  .theme-changing.night #nightBtn .theme-stars {
-    transition:transform .42s .23s cubic-bezier(.2,.8,.2,1.1),opacity .32s .25s
-  }
-  .theme-changing.night #nightBtn .theme-rays,
-  .theme-changing #nightBtn .theme-stars {
-    transition:transform .32s ease-in,opacity .21s
-  }
-  .night #nightBtn .theme-stars path {
-    transform-origin:center;
-    transform-box:fill-box;
-    animation:theme-sparkle 3.6s ease-in-out infinite alternate
-  }
-  .night #nightBtn .theme-stars path:nth-child(2) {animation-delay:-2.7s}
-  .night #nightBtn .theme-stars path:nth-child(3) {animation-delay:-4.6s}
-  @keyframes theme-sparkle {
-    from {transform:translateY(.6px) scale(.85);opacity:.74}
-    to {transform:translateY(-.8px) scale(1.04);opacity:1}
-  }
+  .theme-changing #nightBtn .finder-lens {transition:transform .55s cubic-bezier(.24,.75,.16,1)}
+  .theme-changing #nightBtn .finder-core {transition:transform .24s .18s,filter .26s .12s}
 }
 @media screen and (prefers-reduced-motion:reduce) {
   #nightBtn {transition:none}

@@ -11,11 +11,16 @@ for (const name of ['Field Dressing','Packing Bandage','Elastic Bandage','QuikCl
 for (const name of ['Pack Wound (Combat Gauze)','Pressure Bandage','Emergency Trauma Dressing','Apply SAM Splint']) {
   assert(previews.has(name),name);
 }
-for (const [name,{path,box:[x,y,w,h]}] of Object.entries(source)) {
-  assert(x>=0 && y>=0 && w>0 && h>0 && x+w<=1920 && y+h<=1080, name);
+const listMenus = ['self','blood-iv','devices','litters','general','cbrn','mask-on','filter','detector','talon','carrier','drag-straps'];
+for (const name of listMenus) {
+  assert.equal(source[name].layout, 'list', name);
+  assert.equal(source[name].build, 'B456', name);
+}
+for (const [name,{path,box:[x,y,w,h],frame=[1920,1080]}] of Object.entries(source)) {
+  assert(x>=0 && y>=0 && w>0 && h>0 && x+w<=frame[0] && y+h<=frame[1], name);
   const data = readFileSync(resolve(root,'docs',path));
   assert(data.equals(readFileSync(resolve(root,'src',path))), name);
-  if (path.endsWith('.png')) assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],[1920,1080],name);
+  if (path.endsWith('.png')) assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],frame,name);
 }
 
 const icons = JSON.parse(readFileSync(resolve(root,'src/action-icons.json'),'utf8'));
@@ -55,9 +60,39 @@ try {
         });
         assert.equal(info[0],name);
         assert(info[1].endsWith('/'+icons[name]) && info[2]==='inline-block' && info[3]>12,name);
+        if (name==='ACME Functions') assert.equal(info[4],source.self.path);
         if (name==='Advanced Treatments') assert.equal(info[4],'img/menus/ventway-connect.png');
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file);
+    }
+    const groups=page.locator('.ace-functions>.ace-group');
+    assert.deepEqual(await groups.locator('summary .game-action').allTextContents(),
+      ['Litters and Transport','CBRN','Medications','Blood and IV','Monitors and Devices','General']);
+    assert.equal(await page.locator('.ace-group[open]').count(),0);
+    assert.equal(await groups.locator('summary [role=button]').count(),0,'The entire summary toggles its actions');
+    for (const [i, group] of (await groups.all()).entries()) {
+      const label=group.locator('summary');
+      if(i===0) await label.press('Enter');
+      else if(width===390) await label.tap();
+      else await label.click();
+      assert.equal(await page.locator('.ace-group[open]').count(),1);
+      await group.locator('.ace-options>li').first().waitFor({state:'visible',timeout:2400});
+      const photo=['litters','cbrn',null,'blood-iv','devices','general'][i];
+      if (photo) {
+        const shot = group.locator('.menu-frame img');
+        await shot.evaluate(image => image.decode());
+        assert.equal(await shot.getAttribute('src'),source[photo].path);
+        assert(await shot.isVisible());
+      }
+      assert(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Menu routes must fit a narrow phone');
+    }
+    for (const file of ['menu.html#acme-functions','transport.html#load-casualty','cbrn.html#cbrn','blood.html#blood-stock']) {
+      await open(file);
+      const pictures=await page.locator('main [data-menu-src],main .menu-frame').evaluateAll(nodes=>
+        nodes.map(el=>el.dataset.menuSrc || el.getAttribute('href')));
+      for(const name of listMenus) {
+        assert(!pictures.includes('img/menus/'+name+'.png'),file+' still shows a radial menu in '+name);
+      }
     }
     await open('index.html');
     await page.locator('#q').fill('where is the Narc Box');

@@ -1,0 +1,22 @@
+/* Keep saved selections in the text flow, including glossary links. */
+@media screen {
+  ::highlight(wiki-snippet) {color:#ffe496;background-color:rgba(255,197,51,.18)}
+  html.finder ::highlight(wiki-snippet) {color:#fff;background-color:rgba(255,255,255,.12)}
+  .snippet-boxes {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+  .snippet-boxes i {position:absolute;background:rgba(255,197,51,.2)}
+  html.finder .snippet-boxes i {background:transparent;outline:1px solid #fff;outline-offset:1px}
+  .snippet-menu:not([hidden]) {
+    display:flex;position:fixed;z-index:1100;gap:.25rem;padding:.25rem;
+    max-width:calc(100vw - 16px);background:var(--raised-bg);border:1px solid var(--control-edge);
+    box-shadow:0 .5rem 1.25rem #0005
+  }
+  .snippet-menu button {
+    cursor:pointer;font:600 1rem/1.25 var(--label-face);min-height:44px;min-width:0;overflow-wrap:anywhere;
+    padding:.5rem .75rem;background:transparent;color:var(--heading);border:0
+  }
+  .snippet-menu .snippet-save {color:var(--accent)}
+  .snippet-menu button:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--accent) 15%,transparent)}
+}
+@media print {
+  .snippet-menu,.snippet-boxes {display:none!important}
+}

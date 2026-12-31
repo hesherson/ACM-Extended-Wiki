@@ -35,9 +35,65 @@ PHOTOS = json.loads(Path(__file__).with_name("menu-photos.json").read_text(encod
 ACTIONS = {name.casefold(): photo for photo in PHOTOS.values() for name in photo["actions"]}
 
 
+# The self menu and its six branches follow the order in the B456 list capture.
+# These are example routes through the release menus. Keep medical menu
+# actions (notably the Narc Box) in the patient guide.
+FUNCTIONS = (
+    ("Litters and Transport", "SKED, Talon II", "litters", (
+        ("Lay Out SKED", "transport.html#item-sked"),
+        ("Place Folded Talon II", "transport.html#item-talon"),
+        ("Litter Team", "transport.html#team-lift"),
+    )),
+    ("CBRN", "Masks and detectors", "cbrn", (
+        ("Gas Mask > Replace Filter", "cbrn.html#cbrn"),
+        ("Chemical Detector > Turn On", "cbrn.html#cbrn"),
+    )),
+    ("Medications", "Syringes", None, (
+        ("Drawn Syringes", "infusions.html#body-map"),
+    )),
+    ("Blood and IV", "Coolers and cord", "blood-iv", (
+        ("Open Blood Cooler > Set Down Blood Cooler", "blood.html#blood-stock"),
+        ("Set Up 550 Cord", "iv-sets.html#hang-bag"),
+    )),
+    ("Monitors and Devices", "Tempus, Ventway, LifePak", "devices", (
+        ("Tempus Pro", "monitors.html#tempus-pro"),
+        ("Tempus LS", "monitors.html#tempus-ls"),
+        ("Open Ventilator", "ventilator.html#start-and-reassess"),
+        ("AED > View Monitor", "monitors.html#lifepak"),
+    )),
+    ("General", "Movement and cleanup", "general", (
+        ("Get Up", ""),
+        ("Collect Medical Litter", ""),
+    )),
+)
+
+
+def list_action(name):
+    return f'<span class="game-action" data-no-glossary data-list-row>{escape(name)}</span>'
+
+
+def function_list():
+    groups = []
+    for name, hint, pic, routes in FUNCTIONS:
+        rows = []
+        for path, href in routes:
+            text = ' &gt; '.join(list_action(label) for label in path.split(" > "))
+            if href:
+                text = f'<a href="{href}">{text}</a>'
+            rows.append(f'<li>{text}</li>')
+        # Only an actual ACE list capture belongs beside a selected branch.
+        photo = screenshot(pic) if pic and PHOTOS[pic].get("layout") == "list" else ""
+        groups.append(
+            '<details class="ace-group wiki-disclosure" name="ace-functions">'
+            f'<summary>{list_action(name)}<small>{escape(hint)}</small></summary>'
+            f'<div class="ace-group-body"><ul class="ace-options">{"".join(rows)}</ul>{photo}</div></details>')
+    return '<div class="ace-functions" data-no-glossary>' + ''.join(groups) + '</div>'
+
+
 def screenshot(name, *, ratio=None, limit=None, align_top=False):
     photo = PHOTOS[name]
     x, y, w, h = photo["box"]
+    width, height_px = photo.get("frame", (1920, 1080))
     focus = ""
     if ratio and w / h > ratio:
         # Show more of the source above and below a shorter crop. The
@@ -46,14 +102,16 @@ def screenshot(name, *, ratio=None, limit=None, align_top=False):
         height = w / ratio
         top = photo.get("pairTop", y if align_top else y - (height - h) / 2)
         # Never move a requested frame beyond the screenshot or its subject.
-        y = max(0, y + h - height, min(y, 1080 - height, top))
+        y = max(0, y + h - height, min(y, height_px - height, top))
         y, h = round(y, 4), round(height, 4)
     caption, path = escape(photo["caption"]), photo["path"]
     build = photo.get("build", "B455" if "/menus/" in path or "/options/" in path else "B451")
     style = f"--mx:{x};--my:{y};--mw:{w};--mh:{h};--limit:{limit or min(round(w*1.27),610)}px"
+    if "frame" in photo:
+        style += f";--source-w:{width};--source-h:{height_px}"
     return (f'<figure class="game-shot menu-close" data-build="{build}" style="{style}">'
             f'<a href="{path}" class="shot-view menu-frame"{focus} aria-label="Enlarge screenshot. {caption}">'
-            f'<img src="{path}" width="1920" height="1080" alt="{caption}" loading="lazy" decoding="async">'
+            f'<img src="{path}" width="{width}" height="{height_px}" alt="{caption}" loading="lazy" decoding="async">'
             '<span aria-hidden="true" class="expand-shot"></span></a>'
             f'<figcaption>{caption}</figcaption></figure>')
 
@@ -98,12 +156,25 @@ def menu_path(match):
 
 def preview(match, slug):
     label = unescape(match[2]).strip().casefold()
-    photo = ACTIONS.get(label)
+    if " data-list-row" in match[1]:
+        photo = None
+    elif label == "acme functions":
+        photo = PHOTOS["self"]
+    elif label == "open ventilator" and " data-self" in match[1]:
+        photo = PHOTOS["devices"]
+    elif label == "turn on" and slug != "cbrn":
+        photo = None
+    else:
+        photo = ACTIONS.get(label)
     context = "menu" if " data-self" in match[1] else slug
     icon = ICONS.get(f"{context}:{label}", ICONS.get(label))
     props = ""
     if photo:
         x, y, w, h = photo["box"]
+        # The shared popover uses a 1920 by 1080 coordinate grid.
+        if "frame" in photo:
+            sx, sy = 1920 / photo["frame"][0], 1080 / photo["frame"][1]
+            x, y, w, h = round(x*sx), round(y*sy), round(w*sx), round(h*sy)
         props += f' data-menu-src="{photo["path"]}" data-menu-box="{x} {y} {w} {h}"'
     if icon:
         kind = "tab" if icon.startswith("img/actions/ace/") else "action"
@@ -112,6 +183,8 @@ def preview(match, slug):
 
 
 def show_menus(body, slug=""):
+    if "<!-- acme-function-list -->" in body:
+        body = body.replace("<!-- acme-function-list -->", function_list())
     body = re.sub(r'<!-- photos: ([\w -]+) -->', menu_group, body)
     body = re.sub(r'<b(?: translate="no")?>([^<]+)</b>', menu_path, body)
     return re.sub(r'(<span class="game-action"[^>]*)>([^<]+?)</span>',
