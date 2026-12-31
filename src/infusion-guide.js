@@ -13,6 +13,7 @@
   };
   const rows = [...recipes.querySelectorAll('tr[data-infusion]')];
   const risks = [...guide.querySelectorAll('.infusion-guide')];
+  for (const card of risks) card.querySelector('.iv-more').open = false;
   for (const row of rows) {
     const table = row.closest('table');
     table.classList.add('recipe-list');
@@ -121,6 +122,8 @@
       input.value = '';
       filter();
       card.disclosure.open = true;
+      const limits = card.item.querySelector('.iv-more');
+      if (limits) limits.open = true;
     }
     listen(window,'wiki-language-change',filter);
     listen(window,'hashchange',reveal);

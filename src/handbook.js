@@ -453,27 +453,6 @@
         (query && infusionTerms(entry.card).some(key => query.includes(WikiLanguage.text(key).toLowerCase()))) ||
         (!entry.card.querySelector('.med-use.med-match') && !!entry.card.querySelector('.iv-purpose.med-match'));
     }
-    function recalculate(panel) {
-      const {volume, quantity, unit} = panel.dataset;
-      const flow = panel.querySelector('.iv-clamp').value / panel.querySelector('.iv-set').value;
-      const value = flow * Number(quantity) / Number(volume);
-      const formatted = Number(value < 1 ? value.toPrecision(3) : value.toFixed(2));
-      const seconds = flow ? Math.round(Number(volume) * 60 / flow) : 0;
-      const mins = Math.floor(seconds / 60);
-      const rest = seconds % 60;
-      panel.querySelector('.iv-rate').textContent = formatted + unit + '/min';
-      panel.querySelector('.iv-flow').textContent = Math.round(flow * 60) + 'mL/h';
-      panel.querySelector('.iv-duration').textContent = flow
-        ? mins + (mins === 1 ? 'min' : 'mins') + (rest ? ' ' + rest + 's' : '') : '—';
-      const changed = !!panel.querySelector('option:checked:not([selected])');
-      panel.querySelector('.iv-reset').hidden = !changed;
-      const estimate = panel.querySelector('.iv-estimate');
-      if (estimate) {
-        const [low,high] = panel.querySelector('.iv-feedback').children;
-        low.hidden = !changed || value >= Number(estimate.dataset.maintenance);
-        high.hidden = !changed || value <= Number(estimate.dataset.maintenance);
-      }
-    }
     for (const card of cards) {
       const panel = card.querySelector('.med-infusion');
       if (!panel) continue;
@@ -485,12 +464,9 @@
         if (!main.classList.contains('comparing'))
           history.replaceState(history.state, '', '#' + (infusion ? panel.id : card.id));
       });
-      panel.addEventListener('change', () => recalculate(panel));
-      panel.querySelector('.iv-reset').addEventListener('click', () => {
-        for (const select of panel.querySelectorAll('select'))
-          select.value = select.querySelector('[selected]').value;
-        recalculate(panel);
-        panel.querySelector('.iv-set').focus({preventScroll:true});
+      const facts = panel.querySelector('.iv-facts');
+      facts.addEventListener('click', () => {
+        facts.setAttribute('aria-expanded', String(facts.getAttribute('aria-expanded') !== 'true'));
       });
     }
     const indications = card => [...card.querySelectorAll('.med-use,.iv-purpose')].map(use => use.textContent);

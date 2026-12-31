@@ -81,6 +81,7 @@ jobs:
           node --check src/rhythm-waveforms.js
           node --check src/chest-seal.js
           node --check src/infusion-guide.js
+          node --check src/infusion-clamp.js
           node --check src/infusion-explorer.js
           node --check src/mixture-guide.js
           node --check src/print-reference.js

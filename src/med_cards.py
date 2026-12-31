@@ -128,7 +128,7 @@ def render_card(key):
             use = 'Maintain sedation'
         effects = 'Sedation' if slug in HYPNOTICS else INDICATIONS.get(use, use)
         out.append(render_infusion(iv, use, effects, switchable))
-    out.append('</div><div class="med-briefs">')
+    out.append(f'</div><div class="med-briefs" id="facts-{slug}">')
     for field in ("effect", "caution"):
         note = escape(card[field])
         if alternate := card.get("infusion", {}).get(field):

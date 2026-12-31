@@ -1,10 +1,13 @@
 """Release checks for the visible guide. Exclude code samples and search data."""
 from html import unescape
+from html.parser import HTMLParser
+from math import isclose
 from pathlib import Path
+from xml.etree.ElementTree import TreeBuilder
 import json
 import re
 
-from check_fact_translations import guide_keys, check_points
+from check_fact_translations import VOID, guide_keys, check_points
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -175,31 +178,129 @@ for key, med in meds:
                 require(re.fullmatch(r'[\d.]+mL', row['volume']), f"{key}: use a separate volume")
 
 
-# Verify final volume, unit scaling and both entry points independently of
-# the renderer. B456 admits the regular epinephrine vial only.
-recipes = set(re.findall(r'<tr data-infusion="[^"]+" id="(infusion-[^"]+)" data-art=', pages["infusions.html"]))
-panels = dict(re.findall(r'<div class="med-infusion" id="([^"]+)"(.*?)</div></div>(?=</div><div class="med-briefs">)', pages["medications.html"], re.S))
-require(len(recipes) == 18 and set(panels) == recipes and 'infusion-epinephrine-cardiac-vial' not in recipes,
+class InfusionBlocks(HTMLParser):
+    """Read the two rendered views without depending on wrapper tags or attribute order."""
+
+    def __init__(self, html, *, recipes=False):
+        super().__init__()
+        self.recipes = recipes
+        self.blocks = {}
+        self.depth = 0
+        self.feed(html)
+        self.close()
+        require(not self.depth, "Unclosed infusion block")
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if not self.depth:
+            if self.recipes:
+                if tag != "tr" or "data-infusion" not in attrs or "data-art" not in attrs:
+                    return
+            elif "med-infusion" not in attrs.get("class", "").split():
+                return
+            self.tree = TreeBuilder()
+        self.tree.start(tag, attrs)
+        if tag in VOID:
+            self.tree.end(tag)
+        else:
+            self.depth += 1
+
+    def handle_data(self, text):
+        if self.depth:
+            self.tree.data(text)
+
+    def handle_endtag(self, tag):
+        if not self.depth or tag in VOID:
+            return
+        self.tree.end(tag)
+        self.depth -= 1
+        if not self.depth:
+            block = self.tree.close()
+            anchor = block.get('id')
+            require(anchor and anchor not in self.blocks, f"Missing or duplicate infusion ID: {anchor}")
+            self.blocks[anchor] = block
+
+
+def iv_text(node):
+    return ' '.join(''.join(node.itertext()).split())
+
+
+# Verify final volumes and units against the guide, independently of the renderer.
+recipes = InfusionBlocks(pages["infusions.html"], recipes=True).blocks
+panels = InfusionBlocks(pages["medications.html"]).blocks
+require(len(recipes) == 18 and set(panels) == set(recipes) and 'infusion-epinephrine-cardiac-vial' not in recipes,
         'Keep one card per supported B456 infusion')
-estimates = {'infusion-ketamine': '≈0.92mg/min', 'infusion-midazolam': '≈0.0307mg/min',
-             'infusion-propofol': '≈3mg/min'}
-for anchor, panel in panels.items():
+# B456 at 83kg after induction, in mg/min before display rounding.
+estimates = {'infusion-ketamine': 0.919890883, 'infusion-midazolam': 0.030738106,
+             'infusion-propofol': 2.99522437}
+def check_infusion(anchor, panel):
+    fields = {}
+    for node in panel.iter():
+        for name in node.get("class", "").split():
+            fields.setdefault(name, []).append(node)
+
+    def field(name):
+        matches = fields.get(name, [])
+        require(len(matches) == 1, f"{anchor}: expected one {name}")
+        return matches[0]
+
     require(f'href="medications.html#{anchor}"' in pages["infusions.html"], f"{anchor}: missing rate link")
-    match = re.search(r'class="iv-estimate".*?<strong translate="no">([^<]+)', panel, re.S)
-    require((match[1] if match else None) == estimates.get(anchor), f"{anchor}: check the B456 maintenance estimate")
-    mass, unit, volume = re.search(r'>([\d.]+)(g|mg|mcg)/(\d+)mL<', panel).groups()
-    drops, clamp = map(int, re.findall(r'<option value="(\d+)" selected>', panel))
-    dose, result_unit = re.search(r'class="iv-rate" translate="no">([\d.]+)(mg|mcg|mL)/min', panel).groups()
+    workspace = field('iv-workspace')
+    cells = [iv_text(next(cell.iterfind('.//*[@class="table-value"]'), cell)).replace(' ', '')
+             for cell in recipes[anchor].iter('td')]
+    require(len(cells) in (4, 6), f"{anchor}: incomplete recipe")
+    amount, volume = (cells[1], cells[3]) if len(cells) == 6 else cells[:2]
+    product = re.search(r'[\d.]+(?:g|mg|mcg)/\d+mL$', iv_text(field('iv-product')))
+    require(product and product[0] == f"{amount}/{volume}", f"{anchor}: check bag total")
+    mass, unit = re.fullmatch(r'([\d.]+)(g|mg|mcg)', amount).groups()
+    volume = int(volume.removesuffix('mL'))
     if anchor in ('infusion-hypertonic-saline-3', 'infusion-mannitol'):
-        expected, scale = 'mL', 1
+        expected, quantity = 'mL', volume
     else:
         expected = 'mcg' if anchor in ('infusion-epinephrine', 'infusion-norepinephrine', 'infusion-fentanyl') else 'mg'
-        scale = float(mass) * {'g': 1000, 'mg': 1, 'mcg': .001}[unit] / int(volume)
+        quantity = float(mass) * {'g': 1000, 'mg': 1, 'mcg': .001}[unit]
         if expected == 'mcg':
-            scale *= 1000
-    rate = scale * clamp / drops
+            quantity *= 1000
+    require(workspace.get('data-unit') == expected and int(workspace.get('data-volume')) == volume
+            and isclose(float(workspace.get('data-quantity')), quantity), f"{anchor}: recipe and controls disagree")
+
+    options = list(field('iv-set').iter('option'))
+    selected = [int(opt.get('value')) for opt in options if 'selected' in opt.attrib]
+    require([int(opt.get('value')) for opt in options] == [10, 15, 20, 60] and len(selected) == 1
+            and all(iv_text(opt) == f"{opt.get('value')}gtt/mL" for opt in options), f"{anchor}: check drip set")
+    drop_set = selected[0]
+    position = int(workspace.get('data-position'))
+    require(0 <= position <= 100 and field('iv-clamp').get('aria-valuenow') == str(position)
+            and iv_text(field('iv-percent')) == f"{position}%", f"{anchor}: inconsistent clamp position")
+    # fn_clampPositionToDrops uses a quadratic curve and rounds to 5gtt/min.
+    drops = 5 * int(120 * (position / 100) ** 2 / 5 + .5)
+    require(drops > 0 and iv_text(field('iv-drops')) == f"{drops}gtt/min", f"{anchor}: check drip rate")
+    dose, result_unit = re.fullmatch(r'([\d.]+)(mg|mcg|mL)/min', iv_text(field('iv-rate'))).groups()
+    rate = quantity / volume * drops / drop_set
     require(result_unit == expected and abs(float(dose) - rate) <= (.005 if rate >= 1 else rate * .005),
             f"{anchor}: rate does not match the example")
+    if anchor in estimates:
+        target = estimates[anchor]
+        fixed = anchor == 'infusion-midazolam'
+        if fixed:
+            require('iv-weight' not in fields and iv_text(field('iv-fixed')) == 'Weight does not change this rate.',
+                    f"{anchor}: identify the fixed maintenance estimate")
+        else:
+            require(field('iv-weight').get('value') == '83', f"{anchor}: check the default weight")
+        require(workspace.get('data-weighted') == ('0' if fixed else '1')
+                and isclose(float(workspace.get('data-maintenance')), target, rel_tol=1e-6)
+                and iv_text(field('iv-estimate')).endswith(f'≈{target:.3g}mg/min'),
+                f"{anchor}: check the B456 maintenance estimate at 83kg")
+        require(quantity / volume * (drops - 5) / drop_set < target <= rate
+                and iv_text(field('iv-target')).endswith(f"{position}% · {drops}gtt/min"),
+                f"{anchor}: use the first drip rate that reaches the maintenance estimate")
+    else:
+        require('data-maintenance' not in workspace.attrib and 'iv-estimate' not in fields,
+                f"{anchor}: unexpected sedation estimate")
+
+
+for anchor, panel in panels.items():
+    check_infusion(anchor, panel)
 
 issues = re.findall(r'<h2 id="([^"]+)">.*?</h2>(.*?)(?=<h2 |$)', pages["troubleshooting.html"], re.S)
 require(len(issues) >= 5, "Missing troubleshooting scenarios")

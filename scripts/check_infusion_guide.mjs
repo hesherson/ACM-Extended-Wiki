@@ -81,7 +81,18 @@ try {
       'Keep the formula data in the screen at '+width);
   }
   await page.locator('#infusion-norepinephrine .recipe-links a[href^="#infusion-risk"]').click();
-  await page.locator('#infusion-risk-norepinephrine[open]').waitFor();
+  await page.locator('#infusion-risk-norepinephrine[open] .iv-more[open]').waitFor();
+  const infusion = page.locator('#infusion-risk-norepinephrine');
+  await infusion.locator('.iv-weight').fill('100');
+  assert.equal(await infusion.locator('.iv-scaled bdi').textContent(),'5 to 10mcg/min');
+  assert.equal(await infusion.locator('.iv-band b').textContent(),'29% to 35% · 10 to 15gtt/min');
+  await infusion.locator('.iv-set').selectOption('20');
+  assert.equal(await infusion.locator('.iv-band b').textContent(),'20% · 5gtt/min');
+  await infusion.locator('.iv-set').selectOption('10');
+  assert(await infusion.locator('.iv-unreachable').isVisible());
+  assert(!await infusion.locator('.iv-band').isVisible());
+  await infusion.locator('.iv-reset').click();
+  assert.equal(await infusion.locator('.iv-scaled bdi').textContent(),'4.15 to 8.3mcg/min');
   const input = page.locator('[data-infusion-filter]');
   await revealSection(input);
   await input.fill('calcium');
@@ -124,6 +135,10 @@ try {
   assert(ids.includes('d-norepinephrine'));
   for (const id of ids) {
     const card = await selectMedication(page, id);
+    if (id === 'd-hypertonic-saline-3' || id === 'd-magnesium-sulfate') {
+      assert(!await card.locator('.med-briefs').isVisible(), id + ': bag effects start collapsed');
+      await card.locator('.iv-facts').click();
+    }
     const vial = card.locator('.med-vial');
     await vial.scrollIntoViewIfNeeded();
     await vial.evaluate(image => image.decode());

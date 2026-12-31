@@ -640,7 +640,7 @@ def build():
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     permanent = permanent.replace("/*SERVER_RULES*/{}", profile_options(source("content/settings.html")))
     article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
-                      "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-explorer",
+                      "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-clamp", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "topic-peek", "handbook",
                       "search", "search-history", "stats", "stats-toggle")
     features = {

@@ -119,11 +119,120 @@ def dose_switch(slug):
             + button('Infusion', BAG, 'infusion', 'false') + '</div>')
 
 
-def selector(label, name, choices, default, unit):
-    options = ''.join(f'<option value="{n}"{" selected" if n == default else ""}>{n}{unit}</option>'
-                      for n in choices)
-    return (f'<label><span>{label}</span><select class="iv-{name}" translate="no">{options}</select>'
-            f'<b class="iv-static" translate="no">{default}{unit}</b></label>')
+# Game effect references, distinct from the amount in the bag. The two
+# analgesic dose ranges are quantities, not continuous maintenance rates.
+# Pressors and magnesium use the rate bands explained in infusion-ranges.json.
+REFERENCES = {
+    'amiodarone': ('Reference dose', '150mg'),
+    'calcium-chloride': ('Reference dose', '1g'),
+    'calcium-gluconate': ('Reference dose', '3g'),
+    'ceftriaxone': ('Reference dose', '1g'),
+    'epinephrine': ('Heart rate effect', '0.5', '15mcg/min'),
+    'esmolol': ('Reference dose', '0.5mg/kg'),
+    'fentanyl': ('Dose range', '0.5', '1mcg/kg'),
+    'hts3': ('Reference dose', '250mL'),
+    'lidocaine': ('Reference dose', '1mg/kg'),
+    'magnesium': ('Rate example', '200', '400mg/min'),
+    'mannitol': ('Reference dose', '500mL'),
+    'morphine': ('Dose range', '0.05', '0.1mg/kg'),
+    'norepinephrine': ('Rate example', '0.05', '0.1mcg/kg/min'),
+    'ondansetron': ('Reference dose', '4mg'),
+    'txa': ('Reference dose', '1g'),
+}
+
+
+def reference(iv):
+    if iv.estimate:
+        return f'<div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">{iv.estimate}</strong></div>'
+    label, *values = REFERENCES[iv.risk]
+    amount = ' to '.join(values)
+    return (f'<div class="iv-reference"><span>{label}</span>'
+            f'<strong translate="no" data-range="{amount}">{amount}</strong></div>')
+
+
+def math_row(label, name, value):
+    return f'<div><span>{label}</span><b class="{name}" translate="no">{value}</b></div>'
+
+
+def render_clamp(iv):
+    # fn_dropsToClampPosition. The readout uses whole percentages. Recheck
+    # every default against the forward curve in check_standards.py.
+    position = round(100 * (iv.clamp / 120) ** .5)
+    options = ''.join(f'<option value="{n}"{" selected" if n == iv.drop_set else ""}>{n}gtt/mL</option>'
+                      for n in (10, 15, 20, 60))
+    estimate = bool(iv.estimate)
+    per_kg = iv.slug in ('ketamine', 'propofol')
+    weighted = per_kg or (not estimate and '/kg' in REFERENCES[iv.risk][-1])
+    settings = ''
+    weight = ''
+    math = ''
+    subtitle = ''
+    target = ''
+    if weighted:
+        weight = '''<label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
+<input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
+<b class="iv-static" translate="no">83kg</b></label>'''
+    if not estimate and weighted:
+        numbers = [float(re.match(r'[\d.]+', value)[0]) for value in REFERENCES[iv.risk][1:]]
+        units = REFERENCES[iv.risk][-1].lstrip('0123456789.').replace('/kg', '')
+        settings = f' data-per-kg="{",".join(str(n) for n in numbers)}" data-reference-unit="{units}"'
+        target = '<div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div>'
+        math += math_row('At this weight', 'iv-eq-weight', '83kg × ' + ' to '.join(REFERENCES[iv.risk][1:]))
+    # Only defined rate examples have a clamp interval. A bolus reference or
+    # a threshold for a side effect is not a continuous rate target.
+    if iv.risk in ('norepinephrine', 'magnesium'):
+        low, high = REFERENCES[iv.risk][1:]
+        settings += f' data-band="{low},{re.match(r"[0-9.]+", high)[0]}"'
+        target += '''<button type="button" class="iv-target iv-band" hidden>
+<span>Clamp setting</span><b translate="no"></b></button>
+<div class="iv-unreachable" hidden>No clamp setting matches this range with this drip set.</div>'''
+    if estimate:
+        rate = maintenance_rate(iv.slug)
+        settings = f' data-maintenance="{rate}" data-weighted="{int(per_kg)}"'
+        subtitle = '<span>After induction with this drug alone.</span>'
+        if not per_kg:
+            weight = '<span class="iv-fixed">Weight does not change this rate.</span>'
+        target = f'''<button type="button" class="iv-target">
+<span>Set clamp to</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
+<div class="iv-unreachable" hidden><b>The target exceeds full flow.</b> <span>Use a smaller drip set.</span></div>'''
+        math = math_row('Estimated maintenance', 'iv-eq-target', f'{iv.estimate} ≈{rate*60:.3g}mg/h')
+        math += math_row('Required flow', 'iv-eq-required', f'{number(rate * iv.volume / iv.quantity)}mL/min')
+        math += math_row('Clamp setting', 'iv-eq-setting', f'√({iv.clamp} ÷ 120) ≈ {position}%')
+    if iv.unit != 'mL':
+        math += math_row('Concentration', 'iv-concentration',
+                         f'{iv.quantity:g}{iv.unit} ÷ {iv.volume}mL ≈ {number(iv.quantity / iv.volume)}{iv.unit}/mL')
+    math += math_row('Clamp', 'iv-eq-clamp', f'{position}% ≈ {iv.clamp}gtt/min')
+    math += math_row('Flow', 'iv-eq-flow', f'{iv.clamp} ÷ {iv.drop_set} = {number(iv.flow)}mL/min')
+    if iv.unit != 'mL':
+        math += math_row('Dose rate', 'iv-eq-dose', iv.rate)
+    math += math_row('Flow at this setting', 'iv-flow', f'{number(iv.flow * 60)}mL/h')
+    minutes, rest = divmod(round(60 * iv.volume / iv.flow), 60)
+    math += math_row('Bag duration', 'iv-duration', f'{minutes}mins' + (f' {rest}s' if rest else ''))
+    note = '<span>The clamp rounds flow to 5gtt/min steps.</span>'
+    below = '<span class="iv-below" hidden>Below the estimate</span>' if estimate else ''
+    return f'''<div class="iv-workspace" data-quantity="{iv.quantity:g}" data-volume="{iv.volume}" data-unit="{iv.unit}" data-position="{position}"{settings} data-no-glossary>
+<div class="iv-pad">
+<div class="iv-settings">{weight}<label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off">{options}</select>
+<b class="iv-static" translate="no">{iv.drop_set}gtt/mL</b></label></div>
+<div class="iv-values">{reference(iv)}{target}</div>
+<div class="iv-product"><span>Bag total</span> <b translate="no">{iv.amount}/{iv.volume}mL</b></div>
+</div>
+<div class="iv-device">
+<div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{position}" tabindex="0">
+<div class="iv-track" style="--wheel-y:{84.9-.663*position:.3f}%">
+<img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
+<img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
+</div></div><span>Scroll or drag</span></div>
+<div class="iv-readout" aria-live="polite" aria-atomic="true">
+<div><span>Clamp</span><b class="iv-percent" translate="no">{position}%</b></div>
+<div><span>Drip rate</span><b class="iv-drops" translate="no">{iv.clamp}gtt/min</b></div>
+<div><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong></div>
+</div>
+<div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
+<button type="button" class="iv-reset">Reset</button></div>
+{below}<details class="iv-math"><summary>Med math</summary>
+<div class="iv-equations">{math}</div><div class="iv-assumptions"><b>ACME defaults</b>{subtitle}{note}<span>These rates assume full flow.</span></div></details>
+</div>'''
 
 
 def render_infusion(iv, purpose, effects, switchable):
@@ -131,29 +240,7 @@ def render_infusion(iv, purpose, effects, switchable):
     if switchable:
         head = (f'<div class="iv-title"><span class="iv-purpose" role="heading" aria-level="3" '
                 f'data-effects="{escape(effects)}">{escape(purpose)}</span><span>IV / IO infusion</span></div>')
-    estimate = feedback = ''
-    if iv.estimate:
-        rate = maintenance_rate(iv.slug)
-        feedback = '''<div class="iv-feedback" aria-live="polite">
-<div hidden><strong>Below the estimate</strong><span>The casualty may wake up if delivery slows or stops.</span></div>
-<div hidden><strong>Above the estimate</strong><span>Other sedatives and opioids can deepen sedation.</span></div></div>'''
-        estimate = f'''<div class="iv-estimate" data-maintenance="{rate}">
-<div><span>Estimated maintenance</span> <strong translate="no">{iv.estimate}</strong> <span translate="no">≈{rate * 60:.3g}mg/h</span></div>
-<p>After induction, with this drug alone at 83kg and default ACME settings.</p></div>'''
-    seconds = round(60 * iv.volume / iv.flow)
-    minutes, rest = divmod(seconds, 60)
-    time = f'{minutes}mins' + (f' {rest}s' if rest else '')
-    return f'''<div class="med-infusion" id="infusion-{iv.slug}" data-quantity="{iv.quantity:g}" data-volume="{iv.volume}" data-unit="{iv.unit}">
-{head}{estimate}
-<div class="iv-example">
-<div class="iv-tools"><strong>ACME · <span>Game example</span></strong><button type="button" class="iv-reset" hidden>Reset</button></div>
-<div class="iv-grid iv-settings"><div><span>Bag total</span><b translate="no">{iv.amount}/{iv.volume}mL</b></div>
-{selector('Drop set', 'set', [10, 15, 20, 60], iv.drop_set, 'gtt/mL')}
-{selector('Clamp', 'clamp', range(0, 121, 5), iv.clamp, 'gtt/min')}</div>
-<div class="iv-grid iv-results" aria-live="polite" aria-atomic="true">
-<div><span>Dose rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong></div>
-<div><span>Flow</span><b class="iv-flow" translate="no">{number(iv.flow * 60)}mL/h</b></div>
-<div><span>Bag duration</span><b class="iv-duration" translate="no">{time}</b></div></div>{feedback}
-</div>
-<div class="iv-links"><span>These rates assume full flow.</span>
+    return f'''<div class="med-infusion" id="infusion-{iv.slug}">
+{head}{render_clamp(iv)}
+<div class="iv-links"><button type="button" class="iv-facts" aria-expanded="false" aria-controls="facts-{iv.slug}">Effects</button>
 <a href="infusions.html#infusion-risk-{iv.risk}">Infusion limits</a></div></div>'''
