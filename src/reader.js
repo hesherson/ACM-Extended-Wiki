@@ -1,3 +1,30 @@
+// Reveal short lists after their control moves. Animate only the leading
+// rows and leave layout, scrolling and keyboard selection synchronous.
+function revealWikiRows(rows, {parts = false, columns = 1, upward = false, id = 'wiki-row'} = {}) {
+  if (!matchMedia('screen and (prefers-reduced-motion: no-preference)').matches ||
+      document.documentElement.hasAttribute('data-resuming')) return () => {};
+  const entries = [...rows];
+  const animations = [];
+  const lastRow = Math.ceil(entries.length / columns) - 1;
+  const start = upward ? Math.max(0,(lastRow-7)*columns) : 0;
+  const end = upward ? entries.length : Math.min(entries.length,8 * columns);
+  for (let i = start; i < end; i++) {
+    const row = entries[i];
+    const index = Math.floor(i / columns);
+    const step = upward ? lastRow - index : index;
+    if (row.hidden || row.matches(':focus,[aria-selected=true],[aria-checked=true],[aria-pressed=true]')) continue;
+    for (const part of parts ? row.children : [row]) {
+      if (part.hidden) continue;
+      for (const old of part.getAnimations()) if (old.id === id) old.cancel();
+      animations.push(part.animate([
+        {opacity:.32,translate:upward ? '0 5px' : '0 -5px'},
+        {opacity:1,translate:'none'}
+      ],{id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'}));
+    }
+  }
+  return () => animations.forEach(animation => animation.cancel());
+}
+
 // Articles have a shorter lifetime than the library, language controls and
 // preview. Tie their global listeners and asynchronous work to one visit.
 function guideLifetime(file, initial, fromHistory) {

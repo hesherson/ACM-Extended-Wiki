@@ -91,8 +91,11 @@
   html:is([data-palette=monochrome],[data-palette=colorblind]) {
     --link-dots:color-mix(in srgb,currentColor 66%,transparent)
   }
-  html:is([data-palette=monochrome],[data-palette=colorblind]) :is(.library,.shortcuts,.sb-list) a.on {
-    box-shadow:inset 3px 0 var(--link-ink)
+  /* Keep small labels on Solarized panels legible without changing the
+     selection geometry. Navigation owns its markers in every palette. */
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night)
+  :is(.iv-editor .iv-edit-name,.med-brief:not(.med-caution) .med-label,.med-index a.on,.med-choice[aria-selected=true]) {
+    color:var(--heading)
   }
   html:is([data-palette=monochrome],[data-palette=colorblind]) .reference-chart path[stroke="#e5be73"] {
     stroke-dasharray:7 4

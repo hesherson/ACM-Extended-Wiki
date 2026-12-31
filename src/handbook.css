@@ -57,7 +57,19 @@
   .side .shortcuts,.side summary {display:flex;align-items:center;gap:1.45rem}
   .side :is(.shortcuts :is(a,button),summary) {cursor:pointer;list-style:none;color:var(--text);font:520 .96rem/1.4 Roboto,sans-serif;letter-spacing:0;padding:.6rem 0}
   .side :is(.shortcuts :is(a,button),summary):is(:hover,.on),.side [open]>summary {color:var(--link-ink)}
-  .side .shortcuts a.on {box-shadow:inset 0 -2px var(--accent)}
+  /* A bottom edge marks the active destination. Only lists use side bars. */
+  .side .shortcuts a {position:relative}
+  .side .shortcuts a::after {
+    content:"";position:absolute;inset:auto 0 0;height:2px;pointer-events:none;
+    background:var(--accent);transform:scaleX(0);transform-origin:left
+  }
+  html:lang(ar) .side .shortcuts a::after {transform-origin:right}
+  .side .shortcuts a.on::after {transform:scaleX(1)}
+  .side .shortcuts a.on svg {color:var(--accent)}
+  @media (prefers-reduced-motion:no-preference) {
+    .side .shortcuts a::after {transition:transform .16s ease-in}
+    .side .shortcuts a.on::after {transition:transform .23s .035s cubic-bezier(.22,.8,.22,1)}
+  }
   .side .nav a {display:block;border:0;color:var(--text);padding:.45rem .6rem;font-size:.945rem}
   .side .nav a.on {color:var(--link-ink)}
   .outline-head strong,.side .tb-p {
@@ -139,11 +151,10 @@
   .side .shortcuts {display:grid;gap:0;flex:none;margin:.68rem 0 0;padding-bottom:.65rem;border-bottom:1px solid var(--rule)}
   .side .shortcuts :is(a,button) {display:flex;align-items:center;gap:.83rem;padding:.48rem .68rem;line-height:1.35}
   .side .shortcuts svg {flex:none;color:var(--label)}
-  .side .shortcuts a.on svg {color:var(--accent)}
   .side .nav.library {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.8rem 0 0;padding:0 .8rem .4rem 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
   .side .nav.library a {font-size:.94rem;padding:.5rem .68rem;line-height:1.35}
   .side .shortcuts :is(a,button):hover {background:rgba(var(--fill-rgb),.055);color:var(--heading)}
-  .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none}
+  .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink)}
   body .shell>.main {width:100%;grid-column:2;grid-row:2;--gutter:clamp(1.55rem,3vw,3.15rem);--page-end:4rem;padding:2.55rem var(--gutter) var(--page-end);max-width:73rem;justify-self:center;border:0}
   body .shell:not(:has(.secbar))>.main {grid-row:1/-1;max-width:78rem}
   body .shell>.main.page-glossary {max-width:65rem}
@@ -231,6 +242,17 @@
   .side .shortcuts :is(a,button) {padding:.48rem .55rem}
   .side .nav.library {order:2}
   .side .nav a {padding-block:.6rem}
+}
+@media screen and (max-width:819px) and (prefers-reduced-motion:no-preference) {
+  /* The drawer leads, then each pair of shortcuts. Keep the rows usable
+     throughout the slide, including when reopening an already scrolled tree. */
+  body.nav-open .side .shortcuts>:is(a,.browse-code) {
+    animation:shortcut-in .16s .032s cubic-bezier(.2,.75,.2,1) backwards
+  }
+  body.nav-open .side .shortcuts>a:nth-of-type(n+3) {animation-delay:.064s}
+  body.nav-open .side .shortcuts>a:nth-of-type(n+5) {animation-delay:.096s}
+  body.nav-open .side .shortcuts>.browse-code {animation-delay:.128s}
+  @keyframes shortcut-in {from {opacity:.48;translate:0 -.3rem}}
 }
 @media screen and (max-width:1199px) {
   .shell>.secbar {margin:0;padding:0 1.1rem;z-index:42;box-shadow:none;background:var(--panel-bg);border-color:var(--rule)}

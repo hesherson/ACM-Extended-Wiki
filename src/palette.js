@@ -43,6 +43,7 @@
     menu.hidden = false;
     menu.scrollTop = 0;
     focusChoice(menu.querySelector('[aria-checked=true]'));
+    revealWikiRows(options,{parts:true,upward:true});
   }
   button.hidden = false;
   sync();

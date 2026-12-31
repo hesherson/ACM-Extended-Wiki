@@ -60,6 +60,102 @@ try {
     assert(await menu.isHidden() && await button.isVisible());
     if(width<820)await p.keyboard.press('Escape');
   }
+  // Themes set ink, never the placement or direction of a selection mark.
+  for (const width of [390,1440]) {
+    await p.setViewportSize({width,height:840});
+    await open('medications.html?wiki-language=en-US#infusion-ketamine');
+    if (width===390) await p.locator('#navBtn').click();
+    let bounds;
+    for (const key of [...Object.keys(paper),'night']) {
+      if (key==='night') await p.locator('#nightBtn').click();
+      else {
+        await button.click();
+        await menu.locator('[data-theme-choice='+key+']').click();
+      }
+      const mark=await p.locator('.shortcuts a.on').evaluate(el=>{
+        const line=getComputedStyle(el,'::after');
+        const row=document.querySelector('.med-index a.on');
+        return {
+          bounds:[el.offsetLeft,el.offsetTop,el.offsetWidth,el.offsetHeight],
+          shortcut:getComputedStyle(el).boxShadow, medication:getComputedStyle(row).boxShadow,
+          bottom:line.bottom,height:line.height, width:parseFloat(line.width),
+          scale:new DOMMatrix(line.transform).a
+        };
+      });
+      bounds ??= mark.bounds;
+      assert.deepEqual(mark.bounds,bounds,'Changing palette must keep shortcuts still');
+      assert.equal(mark.shortcut,'none',key+' cannot add a second marker');
+      assert.equal(mark.bottom,'0px');
+      assert.equal(mark.height,'2px');
+      assert.equal(mark.scale,1);
+      assert(Math.abs(mark.width-bounds[2])<1);
+      assert.match(mark.medication,/3px 0px .*inset/);
+    }
+    await p.locator('#nightBtn').click();
+    if(width===390)await p.keyboard.press('Escape');
+  }
+  for (const reducedMotion of ['reduce','no-preference']) {
+    await p.emulateMedia({reducedMotion});
+    const topic=p.locator('.nav-topic:has(#page-bleeding) > summary');
+    await topic.click();
+    await p.locator('.guide-branch:has(#page-bleeding) .guide-row button').click({trial:true});
+    const effects=await p.evaluate(()=>{
+      const delays=node=>node.getAnimations({subtree:true}).filter(a=>a.id==='wiki-row')
+        .map(a=>a.effect.getTiming().delay);
+      const btn=document.querySelector('#paletteBtn'), picker=document.querySelector('#paletteMenu');
+      btn.click();
+      const palette=delays(picker), selected=delays(picker.querySelector('[aria-checked=true]'));
+      btn.click();
+      const branch=document.querySelector('#page-bleeding').closest('.guide-branch');
+      const branchBtn=branch.querySelector('button');
+      branchBtn.click();
+      const rows=delays(branch.querySelector('.guide-jumps'));
+      const focused=document.activeElement===branchBtn;
+      branchBtn.click();
+      return {palette,rows,selected,focused};
+    });
+    await topic.click();
+    assert(effects.focused && !effects.selected.length);
+    for (const delays of [effects.palette,effects.rows]) {
+      if (reducedMotion==='reduce') assert.equal(delays.length,0);
+      else assert(new Set(delays).size>1,'Rows should arrive in sequence');
+    }
+  }
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.setViewportSize({width:1280,height:820});
+  await open('bleeding.html');
+  assert(await p.locator('.guide-rail .outline-head strong').evaluate(el=>
+    el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight)+1),'The outline title should fit beside the arrows');
+  await p.locator('.guide-rail .rail-parts a').first().click();
+  await p.locator('.guide-rail .rail-parts a.part-current').waitFor();
+  const selection=await p.evaluate(()=>{
+    const library=document.querySelector('.side .library');
+    const item=library.querySelector('.skill-links a.on');
+    const skill=item.closest('.skill-branch'), branch=item.closest('.guide-branch');
+    const topic=item.closest('.nav-topic'), summary=topic.querySelector('summary');
+    const markers=()=>[...library.querySelectorAll('a.on,summary')].filter(el=>
+      el.checkVisibility() && getComputedStyle(el).boxShadow.includes('2px 0px'));
+    function selected(el) {const list=markers();return list.length===1 && list[0]===el;}
+    const expand=(el,open)=>{
+      const btn=el.querySelector('button');
+      if(btn.getAttribute('aria-expanded')!==String(open)) btn.click();
+    };
+    topic.open=true;
+    expand(branch,true);
+    expand(skill,true);
+    const leaf=selected(item);
+    expand(skill,false);
+    const parent=selected(skill.querySelector('a'));
+    expand(branch,false);
+    const guide=selected(branch.querySelector('a'));
+    summary.click();
+    const closed=selected(summary);
+    summary.click();
+    expand(branch,true);
+    expand(skill,true);
+    return {leaf,parent,guide,closed,restored:selected(item)};
+  });
+  assert.deepEqual(selection,{leaf:true,parent:true,guide:true,closed:true,restored:true});
   await open('accessibility.html?wiki-language=de#wiki-controls');
   assert.notEqual(await button.getAttribute('aria-label'),'Color theme');
   assert.notEqual(await menu.locator('[data-theme-choice=colorblind]').textContent(),'Colorblind friendly');

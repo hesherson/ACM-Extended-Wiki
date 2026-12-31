@@ -2230,8 +2230,11 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
   html:is([data-palette=monochrome],[data-palette=colorblind]) {
     --link-dots:color-mix(in srgb,currentColor 66%,transparent)
   }
-  html:is([data-palette=monochrome],[data-palette=colorblind]) :is(.library,.shortcuts,.sb-list) a.on {
-    box-shadow:inset 3px 0 var(--link-ink)
+  /* Keep small labels on Solarized panels legible without changing the
+     selection geometry. Navigation owns its markers in every palette. */
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night)
+  :is(.iv-editor .iv-edit-name,.med-brief:not(.med-caution) .med-label,.med-index a.on,.med-choice[aria-selected=true]) {
+    color:var(--heading)
   }
   html:is([data-palette=monochrome],[data-palette=colorblind]) .reference-chart path[stroke="#e5be73"] {
     stroke-dasharray:7 4
@@ -2532,7 +2535,19 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .shortcuts,.side summary {display:flex;align-items:center;gap:1.45rem}
   .side :is(.shortcuts :is(a,button),summary) {cursor:pointer;list-style:none;color:var(--text);font:520 .96rem/1.4 Roboto,sans-serif;letter-spacing:0;padding:.6rem 0}
   .side :is(.shortcuts :is(a,button),summary):is(:hover,.on),.side [open]>summary {color:var(--link-ink)}
-  .side .shortcuts a.on {box-shadow:inset 0 -2px var(--accent)}
+  /* A bottom edge marks the active destination. Only lists use side bars. */
+  .side .shortcuts a {position:relative}
+  .side .shortcuts a::after {
+    content:"";position:absolute;inset:auto 0 0;height:2px;pointer-events:none;
+    background:var(--accent);transform:scaleX(0);transform-origin:left
+  }
+  html:lang(ar) .side .shortcuts a::after {transform-origin:right}
+  .side .shortcuts a.on::after {transform:scaleX(1)}
+  .side .shortcuts a.on svg {color:var(--accent)}
+  @media (prefers-reduced-motion:no-preference) {
+    .side .shortcuts a::after {transition:transform .16s ease-in}
+    .side .shortcuts a.on::after {transition:transform .23s .035s cubic-bezier(.22,.8,.22,1)}
+  }
   .side .nav a {display:block;border:0;color:var(--text);padding:.45rem .6rem;font-size:.945rem}
   .side .nav a.on {color:var(--link-ink)}
   .outline-head strong,.side .tb-p {
@@ -2614,11 +2629,10 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .shortcuts {display:grid;gap:0;flex:none;margin:.68rem 0 0;padding-bottom:.65rem;border-bottom:1px solid var(--rule)}
   .side .shortcuts :is(a,button) {display:flex;align-items:center;gap:.83rem;padding:.48rem .68rem;line-height:1.35}
   .side .shortcuts svg {flex:none;color:var(--label)}
-  .side .shortcuts a.on svg {color:var(--accent)}
   .side .nav.library {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -.8rem 0 0;padding:0 .8rem .4rem 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
   .side .nav.library a {font-size:.94rem;padding:.5rem .68rem;line-height:1.35}
   .side .shortcuts :is(a,button):hover {background:rgba(var(--fill-rgb),.055);color:var(--heading)}
-  .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink);box-shadow:none}
+  .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink)}
   body .shell>.main {width:100%;grid-column:2;grid-row:2;--gutter:clamp(1.55rem,3vw,3.15rem);--page-end:4rem;padding:2.55rem var(--gutter) var(--page-end);max-width:73rem;justify-self:center;border:0}
   body .shell:not(:has(.secbar))>.main {grid-row:1/-1;max-width:78rem}
   body .shell>.main.page-glossary {max-width:65rem}
@@ -2706,6 +2720,17 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .shortcuts :is(a,button) {padding:.48rem .55rem}
   .side .nav.library {order:2}
   .side .nav a {padding-block:.6rem}
+}
+@media screen and (max-width:819px) and (prefers-reduced-motion:no-preference) {
+  /* The drawer leads, then each pair of shortcuts. Keep the rows usable
+     throughout the slide, including when reopening an already scrolled tree. */
+  body.nav-open .side .shortcuts>:is(a,.browse-code) {
+    animation:shortcut-in .16s .032s cubic-bezier(.2,.75,.2,1) backwards
+  }
+  body.nav-open .side .shortcuts>a:nth-of-type(n+3) {animation-delay:.064s}
+  body.nav-open .side .shortcuts>a:nth-of-type(n+5) {animation-delay:.096s}
+  body.nav-open .side .shortcuts>.browse-code {animation-delay:.128s}
+  @keyframes shortcut-in {from {opacity:.48;translate:0 -.3rem}}
 }
 @media screen and (max-width:1199px) {
   .shell>.secbar {margin:0;padding:0 1.1rem;z-index:42;box-shadow:none;background:var(--panel-bg);border-color:var(--rule)}
@@ -3169,15 +3194,10 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     from {opacity:0;transform:translateY(-.46rem)}
     to {opacity:1;transform:translateY(0)}
   }
-  .guide-index[open] .guide-column,.side .nav-topic[open] :is(div>a,details>a) {
+  .guide-index[open] .guide-column {
     animation:reveal-link .23s cubic-bezier(.2,.65,.28,1) both;
     animation-delay:calc(var(--order,0) * 32ms)
   }
-  .nav-topic a:nth-of-type(2) {--order:1}
-  .nav-topic a:nth-of-type(3) {--order:2}
-  .nav-topic a:nth-of-type(4) {--order:3}
-  .nav-topic a:nth-of-type(n+5) {--order:4}
-  .nav-topic a:nth-of-type(n+6) {--order:5}
   @media (max-width:1199px) {
     .shell .secbar.open .sb-list {animation:unfold-list .24s cubic-bezier(.2,.72,.26,1)}
     @keyframes unfold-list {from {clip-path:inset(0 0 100%)} to {clip-path:inset(0)}}
@@ -3223,7 +3243,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   }
   .shell .guide-rail .sb-list a[data-a].on {
     color:var(--heading);font-weight:600;background:rgba(var(--accent-rgb),.16);
-    box-shadow:inset 3px 0 var(--accent)
+    box-shadow:inset 2px 0 var(--accent)
   }
   .guide-rail .sb-list a[data-a]::before {
     content:"";position:absolute;top:0;bottom:0;left:var(--marker);
@@ -3329,9 +3349,14 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     color:var(--link-ink);background:var(--active-bg)
   }
   .side .library .guide-jumps .jump-label {color:var(--link-ink)}
-  .side .nav.library .guide-branch:has(.guide-jumps .on) .guide-row a.on,
-  .side .nav.library :is(.nav-topic,.medication-tree) .skill-branch:has(.skill-links .on)>a.on {background:transparent}
-  .side .nav.library .skill-links a.on {box-shadow:inset 2px 0 var(--accent)}
+  /* Keep one marker on the deepest visible selection, even when a reader
+     closes the current branch without leaving the article. */
+  .side .nav.library a.on,
+  .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
+  .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
+  .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
+    background:transparent;box-shadow:none
+  }
 }
 @media screen and (min-width:1010px) {
   .guide-index {width:min(77rem,calc(100vw - 2.5rem))}
@@ -3347,13 +3372,12 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   :is(.guide-row,.skill-branch)>button::before {transition:transform .22s ease-out}
-  .guide-branch:nth-child(2) {--order:1}
-  .guide-branch:nth-child(3) {--order:2}
-  .guide-branch:nth-child(4) {--order:3}
   @supports (interpolate-size:allow-keywords) {
-    .side .library .guide-jumps {
-      height:auto;transition:height .27s ease-out,display .27s allow-discrete,opacity .22s ease-out
+    .side .library :is(.guide-jumps,.skill-links) {
+      interpolate-size:allow-keywords;height:auto;
+      transition:height .28s cubic-bezier(.24,.72,.22,1),display .28s allow-discrete,opacity .2s ease-out
     }
+    .side .library[data-restoring] :is(.guide-jumps,.skill-links) {transition:none}
     .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links,
     .side .library .guide-row:has([aria-expanded=false])+.guide-jumps {height:0;opacity:0}
     @starting-style {.side .library :is(.guide-row+.guide-jumps,.skill-links) {height:0;opacity:0}}
@@ -3904,6 +3928,7 @@ body .main .item-actions>.game-action {
     display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.58rem;align-items:center;
     min-height:2.78rem;padding:.38rem .45rem;line-height:1.3;text-indent:0
   }
+  .shell .med-index>a.on {box-shadow:inset 3px 0 var(--accent)}
   .med-index>a>img {display:block;width:2rem;height:2rem;object-fit:contain;pointer-events:none}
   /* The single pack uses only the centre of its transparent inventory square. */
   .med-index>a[href="#d-paracetamol"]>img {object-view-box:inset(27% 29% 31%)}
@@ -4893,7 +4918,8 @@ body .main .item-actions>.game-action {
   .guide-rail .sb-list>a.subentry {--branch-x:-.05rem;--branch-width:1.5rem;--branch-y:calc(.55rem + .5lh)}
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry).viewed {--branch-width:.39rem}
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
-  .shell .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].on {box-shadow:none}
+  .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
+  .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {box-shadow:none}
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].viewed::before {top:var(--branch-y)}
 
   /* Children of steps and labels use the bullet gutter. Keep ordered
@@ -4990,7 +5016,10 @@ body .main .item-actions>.game-action {
   .shell .guide-rail .sb-list .rail-parts a:is(:hover,:focus-visible,.part-current) {
     background:var(--active-bg);color:var(--heading)
   }
-  .shell .guide-rail .sb-list .rail-parts a.part-current {color:var(--link-ink);font-weight:650}
+  .shell .guide-rail .sb-list .rail-parts a.part-current {
+    color:var(--link-ink);font-weight:650;box-shadow:inset 2px 0 var(--accent)
+  }
+  .shell .guide-rail .rail-parts a.part-current::after {--tree-ink:var(--accent)}
 }
 @media screen and (max-width:1199px) {
   .shell .guide-rail .parts-toggle {height:2.82rem}
@@ -5002,8 +5031,6 @@ body .main .item-actions>.game-action {
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .guide-rail .parts-toggle::before {transition:transform .18s ease-out}
-  .guide-rail .rail-parts:not([hidden]) {animation:open-outline .16s ease-out}
-  @keyframes open-outline {from {opacity:.25;transform:translateY(-.32rem)}}
 }
 @media screen and (min-width:1200px) {
   .shell>.secbar.guide-rail .sb-list {position:relative}
@@ -6151,11 +6178,11 @@ html:is(.night,.experimental) .code-view {
 }
 @media screen and (min-width:1200px) {
   .guide-rail .sb-list .outline-head:has(.lesson-controls) {
-    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;
-    padding:.8rem .2rem .45rem .48rem
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.08rem .45rem;
+    padding:.72rem .2rem .5rem .48rem
   }
-  .guide-rail .outline-head .lesson-controls {grid-column:3;grid-row:1}
-  .guide-rail .outline-head .guide-count {grid-column:2;grid-row:1}
+  .guide-rail .outline-head .lesson-controls {grid-column:2;grid-row:1/3}
+  .guide-rail .outline-head .guide-count {grid-column:1;grid-row:2}
 }
 @media screen and (max-width:1199px) {
   /* Reserve both arrow buttons immediately when switching guides. */
@@ -7302,7 +7329,7 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
   .main.page-index .home-guides :is(button,.home-personal a,.offline-download) {transition:color .16s,background-color .16s}
   .home-guides button::before,.home-continue svg {transition:transform .2s ease-out}
   .home-continue a:is(:hover,:focus-visible) .return-next {translate:.18rem 0}
-  .home-group[aria-labelledby]:not([hidden]) {animation:home-list-in .22s cubic-bezier(.2,.85,.3,1)}
+  .home-group[aria-labelledby]:not([hidden]):not(:has(.task-link,.home-directory)) {animation:home-list-in .22s cubic-bezier(.2,.85,.3,1)}
   @keyframes home-list-in {from {opacity:.25;transform:translateY(-.45rem)}}
 }
 @media print {
@@ -7643,7 +7670,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 .blood-options label:hover input:checked + span {color:var(--page-bg);background:var(--accent);border-color:var(--accent)}
 .blood-options label[data-match="no"] input:checked + span {background:var(--danger);border-color:var(--danger)}
 /* Incompatibility is also visible by shape, even without color. */
-html:is([data-palette=monochrome],[data-palette=colorblind]) .blood-options label[data-match="no"] > span::before {
+.blood-options label[data-match="no"] > span::before {
   content:"";position:absolute;top:.4rem;right:.35rem;width:.55rem;height:.55rem;
   background:linear-gradient(45deg,transparent 40%,currentColor 40% 60%,transparent 60%),
              linear-gradient(-45deg,transparent 40%,currentColor 40% 60%,transparent 60%)

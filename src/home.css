@@ -188,7 +188,7 @@
   .main.page-index .home-guides :is(button,.home-personal a,.offline-download) {transition:color .16s,background-color .16s}
   .home-guides button::before,.home-continue svg {transition:transform .2s ease-out}
   .home-continue a:is(:hover,:focus-visible) .return-next {translate:.18rem 0}
-  .home-group[aria-labelledby]:not([hidden]) {animation:home-list-in .22s cubic-bezier(.2,.85,.3,1)}
+  .home-group[aria-labelledby]:not([hidden]):not(:has(.task-link,.home-directory)) {animation:home-list-in .22s cubic-bezier(.2,.85,.3,1)}
   @keyframes home-list-in {from {opacity:.25;transform:translateY(-.45rem)}}
 }
 @media print {

@@ -126,6 +126,9 @@
     url.hash = target < 0 ? '' : keys[target];
     history.pushState(null,'',url);
     show(target);
+    if (target >= 0) {
+      revealWikiRows(panels[target].querySelectorAll('.task-link,.home-directory>div'));
+    }
     const control = controls[i];
     control.focus({preventScroll:true});
     const row = control.parentElement;

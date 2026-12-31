@@ -834,6 +834,13 @@ const WikiAbbreviations = (() => {
     const focused=buttons.includes(document.activeElement) && document.activeElement;
     if(!focused)options.scrollTop=0;
     showChoice(focused || buttons.find(button=>button.dataset.language===active),false);
+    const columns=buttons[0].offsetTop===buttons[1]?.offsetTop ? 2 : 1;
+    const box=options.getBoundingClientRect();
+    const visible=buttons.filter(button=>{
+      const row=button.getBoundingClientRect();
+      return row.top<box.bottom && row.bottom>box.top;
+    });
+    revealWikiRows(visible,{columns,parts:true,upward:true});
   });
   picker.addEventListener('keydown',event=>{
     if(event.altKey || event.ctrlKey || event.metaKey || event.isComposing)return;
@@ -934,6 +941,7 @@ const WikiAbbreviations = (() => {
     menu.hidden = false;
     menu.scrollTop = 0;
     focusChoice(menu.querySelector('[aria-checked=true]'));
+    revealWikiRows(options,{parts:true,upward:true});
   }
   button.hidden = false;
   sync();
@@ -3425,6 +3433,33 @@ const WikiField = (() => {
     enabled:id=>mode!=='all' && picked().includes(id)
   };
 })();
+
+// Reveal short lists after their control moves. Animate only the leading
+// rows and leave layout, scrolling and keyboard selection synchronous.
+function revealWikiRows(rows, {parts = false, columns = 1, upward = false, id = 'wiki-row'} = {}) {
+  if (!matchMedia('screen and (prefers-reduced-motion: no-preference)').matches ||
+      document.documentElement.hasAttribute('data-resuming')) return () => {};
+  const entries = [...rows];
+  const animations = [];
+  const lastRow = Math.ceil(entries.length / columns) - 1;
+  const start = upward ? Math.max(0,(lastRow-7)*columns) : 0;
+  const end = upward ? entries.length : Math.min(entries.length,8 * columns);
+  for (let i = start; i < end; i++) {
+    const row = entries[i];
+    const index = Math.floor(i / columns);
+    const step = upward ? lastRow - index : index;
+    if (row.hidden || row.matches(':focus,[aria-selected=true],[aria-checked=true],[aria-pressed=true]')) continue;
+    for (const part of parts ? row.children : [row]) {
+      if (part.hidden) continue;
+      for (const old of part.getAnimations()) if (old.id === id) old.cancel();
+      animations.push(part.animate([
+        {opacity:.32,translate:upward ? '0 5px' : '0 -5px'},
+        {opacity:1,translate:'none'}
+      ],{id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'}));
+    }
+  }
+  return () => animations.forEach(animation => animation.cancel());
+}
 
 // Articles have a shorter lifetime than the library, language controls and
 // preview. Tie their global listeners and asynchronous work to one visit.
@@ -6888,6 +6923,11 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     // ResizeObserver always reports a first measurement. Observe a library
     // branch only after the reader asks to open it, never on article mount.
     if (!menu.contains(group)) resizing.observe(group);
+    else listen(group.querySelector('summary'),'click', event => {
+      if (!group.open && !event.defaultPrevented && !menu.hasAttribute('data-restoring')) {
+        revealWikiRows(group.querySelectorAll(':scope>div>:is(.guide-branch,a)'));
+      }
+    });
     listen(group, 'toggle', () => {
       if (menu.contains(group) && group.open) resizing.observe(group);
       fitGroup(group);
@@ -6908,7 +6948,12 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       button.focus({preventScroll:true});
       const group = branch.closest('.nav-topic');
       if (group) resizing.observe(group);
-      expandBranch(branch, button.getAttribute('aria-expanded') !== 'true');
+      const opening = button.getAttribute('aria-expanded') !== 'true';
+      expandBranch(branch,opening);
+      if (opening) {
+        const links = document.getElementById(button.getAttribute('aria-controls'));
+        if (links) revealWikiRows(links.children);
+      }
     });
   }
 
@@ -7575,8 +7620,10 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       find.setAttribute('aria-activedescendant',entry.choice.id);
       position(entry.choice,choices);
     }
+    let stopChoices = () => {};
     function updateChoices() {
       if (!trigger) return;
+      stopChoices();
       resetChoices.hidden = !find.value;
       results = matchingDrugs(find.value).filter(entry => entry.card.id !== trigger.dataset.exclude);
       for (const entry of entries) entry.choice.hidden = !results.includes(entry);
@@ -7589,6 +7636,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     function closePicker(restoreFocus = false) {
       if (!trigger) return;
       const control = trigger;
+      stopChoices();
       trigger = null;
       popup.hidden = true;
       control.setAttribute('aria-expanded','false');
@@ -7606,6 +7654,9 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       find.value = '';
       updateChoices();
       find.focus({preventScroll:true});
+      const top = choices.getBoundingClientRect().top;
+      const visible = results.map(entry=>entry.choice).filter(row=>row.getBoundingClientRect().bottom>top);
+      stopChoices = revealWikiRows(visible,{parts:true});
     }
     function accept(entry) {
       if (!entry || !results.includes(entry)) return;
@@ -7805,6 +7856,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     button.addEventListener('click',() => {
       button.dataset.manual = '';
       setOpen(group.hidden);
+      if (!group.hidden) revealWikiRows(group.children);
     });
     parts.push(part);
   }
@@ -10106,6 +10158,9 @@ if (view.slug === 'index') {
     url.hash = target < 0 ? '' : keys[target];
     history.pushState(null,'',url);
     show(target);
+    if (target >= 0) {
+      revealWikiRows(panels[target].querySelectorAll('.task-link,.home-directory>div'));
+    }
     const control = controls[i];
     control.focus({preventScroll:true});
     const row = control.parentElement;
@@ -10209,6 +10264,22 @@ if (view.slug === 'items') {
     return group;
   });
 
+  // Native details controls the height and arrow. Stagger only a manual
+  // reveal, leaving the tree lines, hit targets and scroll position still.
+  let stopArrivals = () => {};
+  listen(matchMedia('(prefers-reduced-motion: reduce)'),'change',() => stopArrivals());
+  results.addEventListener('click', event => {
+    const summary = event.target.closest('summary.item-section-head,summary.item-card');
+    if (!summary || event.defaultPrevented) return;
+    stopArrivals();
+    if (summary.parentElement.open) return;
+    const group = summary.matches('.item-section-head');
+    const rows = summary.parentElement.querySelectorAll(group
+      ? '.item-slot:not([hidden]) .item-card'
+      : '.item-preview,.item-facts > :not([hidden],noscript)');
+    stopArrivals = revealWikiRows(rows,{parts:group,id:'item-reveal'});
+  });
+
   // Search opens matching categories temporarily. Preserve browsing choices
   // separately so clearing a filter restores exactly the previous list.
   const filtering = () => !!(source.value || category.value || search.value.trim());
@@ -10250,6 +10321,7 @@ if (view.slug === 'items') {
   const byRelevance = (a,b) => b.rank - a.rank || a.priority - b.priority;
   let visible = [];
   function filter(restoring = false) {
+    stopArrivals();
     const query = search.value.trim(), where = source.value;
     const active = filtering();
     const matching = [];
@@ -10443,6 +10515,7 @@ if (view.slug === 'items') {
       saveList();
     });
     function collapse() {
+      stopArrivals();
       expand(entry,false);
       button.focus({preventScroll:true});
       if (button.getBoundingClientRect().top < tools.getBoundingClientRect().bottom)

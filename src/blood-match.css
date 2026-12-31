@@ -39,7 +39,7 @@
 .blood-options label:hover input:checked + span {color:var(--page-bg);background:var(--accent);border-color:var(--accent)}
 .blood-options label[data-match="no"] input:checked + span {background:var(--danger);border-color:var(--danger)}
 /* Incompatibility is also visible by shape, even without color. */
-html:is([data-palette=monochrome],[data-palette=colorblind]) .blood-options label[data-match="no"] > span::before {
+.blood-options label[data-match="no"] > span::before {
   content:"";position:absolute;top:.4rem;right:.35rem;width:.55rem;height:.55rem;
   background:linear-gradient(45deg,transparent 40%,currentColor 40% 60%,transparent 60%),
              linear-gradient(-45deg,transparent 40%,currentColor 40% 60%,transparent 60%)

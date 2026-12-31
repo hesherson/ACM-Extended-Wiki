@@ -31,6 +31,7 @@
     display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.58rem;align-items:center;
     min-height:2.78rem;padding:.38rem .45rem;line-height:1.3;text-indent:0
   }
+  .shell .med-index>a.on {box-shadow:inset 3px 0 var(--accent)}
   .med-index>a>img {display:block;width:2rem;height:2rem;object-fit:contain;pointer-events:none}
   /* The single pack uses only the centre of its transparent inventory square. */
   .med-index>a[href="#d-paracetamol"]>img {object-view-box:inset(27% 29% 31%)}

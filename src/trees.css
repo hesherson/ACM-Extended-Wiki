@@ -56,7 +56,8 @@
   .guide-rail .sb-list>a.subentry {--branch-x:-.05rem;--branch-width:1.5rem;--branch-y:calc(.55rem + .5lh)}
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry).viewed {--branch-width:.39rem}
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
-  .shell .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].on {box-shadow:none}
+  .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
+  .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {box-shadow:none}
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].viewed::before {top:var(--branch-y)}
 
   /* Children of steps and labels use the bullet gutter. Keep ordered
@@ -153,7 +154,10 @@
   .shell .guide-rail .sb-list .rail-parts a:is(:hover,:focus-visible,.part-current) {
     background:var(--active-bg);color:var(--heading)
   }
-  .shell .guide-rail .sb-list .rail-parts a.part-current {color:var(--link-ink);font-weight:650}
+  .shell .guide-rail .sb-list .rail-parts a.part-current {
+    color:var(--link-ink);font-weight:650;box-shadow:inset 2px 0 var(--accent)
+  }
+  .shell .guide-rail .rail-parts a.part-current::after {--tree-ink:var(--accent)}
 }
 @media screen and (max-width:1199px) {
   .shell .guide-rail .parts-toggle {height:2.82rem}
@@ -165,8 +169,6 @@
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .guide-rail .parts-toggle::before {transition:transform .18s ease-out}
-  .guide-rail .rail-parts:not([hidden]) {animation:open-outline .16s ease-out}
-  @keyframes open-outline {from {opacity:.25;transform:translateY(-.32rem)}}
 }
 @media screen and (min-width:1200px) {
   .shell>.secbar.guide-rail .sb-list {position:relative}

@@ -89,6 +89,11 @@
     // ResizeObserver always reports a first measurement. Observe a library
     // branch only after the reader asks to open it, never on article mount.
     if (!menu.contains(group)) resizing.observe(group);
+    else listen(group.querySelector('summary'),'click', event => {
+      if (!group.open && !event.defaultPrevented && !menu.hasAttribute('data-restoring')) {
+        revealWikiRows(group.querySelectorAll(':scope>div>:is(.guide-branch,a)'));
+      }
+    });
     listen(group, 'toggle', () => {
       if (menu.contains(group) && group.open) resizing.observe(group);
       fitGroup(group);
@@ -109,7 +114,12 @@
       button.focus({preventScroll:true});
       const group = branch.closest('.nav-topic');
       if (group) resizing.observe(group);
-      expandBranch(branch, button.getAttribute('aria-expanded') !== 'true');
+      const opening = button.getAttribute('aria-expanded') !== 'true';
+      expandBranch(branch,opening);
+      if (opening) {
+        const links = document.getElementById(button.getAttribute('aria-controls'));
+        if (links) revealWikiRows(links.children);
+      }
     });
   }
 
@@ -776,8 +786,10 @@
       find.setAttribute('aria-activedescendant',entry.choice.id);
       position(entry.choice,choices);
     }
+    let stopChoices = () => {};
     function updateChoices() {
       if (!trigger) return;
+      stopChoices();
       resetChoices.hidden = !find.value;
       results = matchingDrugs(find.value).filter(entry => entry.card.id !== trigger.dataset.exclude);
       for (const entry of entries) entry.choice.hidden = !results.includes(entry);
@@ -790,6 +802,7 @@
     function closePicker(restoreFocus = false) {
       if (!trigger) return;
       const control = trigger;
+      stopChoices();
       trigger = null;
       popup.hidden = true;
       control.setAttribute('aria-expanded','false');
@@ -807,6 +820,9 @@
       find.value = '';
       updateChoices();
       find.focus({preventScroll:true});
+      const top = choices.getBoundingClientRect().top;
+      const visible = results.map(entry=>entry.choice).filter(row=>row.getBoundingClientRect().bottom>top);
+      stopChoices = revealWikiRows(visible,{parts:true});
     }
     function accept(entry) {
       if (!entry || !results.includes(entry)) return;
@@ -1006,6 +1022,7 @@
     button.addEventListener('click',() => {
       button.dataset.manual = '';
       setOpen(group.hidden);
+      if (!group.hidden) revealWikiRows(group.children);
     });
     parts.push(part);
   }

@@ -62,6 +62,22 @@
     return group;
   });
 
+  // Native details controls the height and arrow. Stagger only a manual
+  // reveal, leaving the tree lines, hit targets and scroll position still.
+  let stopArrivals = () => {};
+  listen(matchMedia('(prefers-reduced-motion: reduce)'),'change',() => stopArrivals());
+  results.addEventListener('click', event => {
+    const summary = event.target.closest('summary.item-section-head,summary.item-card');
+    if (!summary || event.defaultPrevented) return;
+    stopArrivals();
+    if (summary.parentElement.open) return;
+    const group = summary.matches('.item-section-head');
+    const rows = summary.parentElement.querySelectorAll(group
+      ? '.item-slot:not([hidden]) .item-card'
+      : '.item-preview,.item-facts > :not([hidden],noscript)');
+    stopArrivals = revealWikiRows(rows,{parts:group,id:'item-reveal'});
+  });
+
   // Search opens matching categories temporarily. Preserve browsing choices
   // separately so clearing a filter restores exactly the previous list.
   const filtering = () => !!(source.value || category.value || search.value.trim());
@@ -103,6 +119,7 @@
   const byRelevance = (a,b) => b.rank - a.rank || a.priority - b.priority;
   let visible = [];
   function filter(restoring = false) {
+    stopArrivals();
     const query = search.value.trim(), where = source.value;
     const active = filtering();
     const matching = [];
@@ -296,6 +313,7 @@
       saveList();
     });
     function collapse() {
+      stopArrivals();
       expand(entry,false);
       button.focus({preventScroll:true});
       if (button.getBoundingClientRect().top < tools.getBoundingClientRect().bottom)

@@ -316,6 +316,13 @@
     const focused=buttons.includes(document.activeElement) && document.activeElement;
     if(!focused)options.scrollTop=0;
     showChoice(focused || buttons.find(button=>button.dataset.language===active),false);
+    const columns=buttons[0].offsetTop===buttons[1]?.offsetTop ? 2 : 1;
+    const box=options.getBoundingClientRect();
+    const visible=buttons.filter(button=>{
+      const row=button.getBoundingClientRect();
+      return row.top<box.bottom && row.bottom>box.top;
+    });
+    revealWikiRows(visible,{columns,parts:true,upward:true});
   });
   picker.addEventListener('keydown',event=>{
     if(event.altKey || event.ctrlKey || event.metaKey || event.isComposing)return;

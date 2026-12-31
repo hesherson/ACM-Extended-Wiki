@@ -384,6 +384,33 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
   }
+  const motion = await browser.newPage({viewport:{width:390,height:800},hasTouch:true});
+  for (const preference of ['no-preference','reduce']) {
+    await motion.emulateMedia({reducedMotion:preference});
+    await motion.goto(url);
+    const samples = await motion.locator('#item-results').evaluate(list => {
+      const group = list.querySelector('.item-group:has(.item-slot + .item-slot)');
+      const rows = group.querySelectorAll('.item-card');
+      const active = node => node.getAnimations({subtree:true}).filter(a => a.id === 'item-reveal');
+      const delays = node => active(node).map(a => a.effect.getTiming().delay);
+      group.querySelector('summary').click();
+      const first = delays(rows[0]), second = delays(rows[1]);
+      rows[0].click();
+      const facts = delays(group.querySelector('.item-inline'));
+      const search = document.getElementById('item-search');
+      search.value = 'blood';
+      search.dispatchEvent(new Event('input',{bubbles:true}));
+      return {first,second,facts,filtered:active(list).length};
+    });
+    assert.equal(samples.filtered,0,'Filtering cancels pending row motion');
+    if (preference === 'reduce') {
+      assert.deepEqual(samples,{first:[],second:[],facts:[],filtered:0});
+    } else {
+      assert(samples.first[0]>0 && samples.second[0]>samples.first[0],'Rows follow the heading in order');
+      assert(new Set(samples.facts).size>1,'The item preview and facts arrive in sequence');
+    }
+  }
+  await motion.close();
   const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:700}});
   await plain.goto(url);
   await checkFans(plain,true);
