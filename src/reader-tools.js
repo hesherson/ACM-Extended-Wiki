@@ -80,6 +80,7 @@ function readerTools({side,library,pages,fileOf}) {
       rows.scrollTop = savedTop;
       sync?.opened();
     } else {
+      sync?.dismissed?.();
       directory.before(trigger);
       library.scrollTop = libraryTop;
       side.scrollTop = sideTop;
@@ -252,8 +253,8 @@ function readerTools({side,library,pages,fileOf}) {
     window.dispatchEvent(new Event('wiki-saved-change'));
   }
   function toggle(item) {
-    if (sync && !sync.canEdit()) return;
     const i = serial(idOf(item));
+    if (sync && !sync.canEdit(i < 0 ? item : undefined)) return;
     if (i < 0) saved.push(item);
     else saved.splice(i,1);
     persist();

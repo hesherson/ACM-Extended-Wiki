@@ -76,6 +76,16 @@
   html:lang(ar) .side .saved-topics .open-bookmarks::before {transform:rotate(225deg)}
   .bookmark-sync:not([hidden]) {display:flex;align-items:center;gap:.25rem .5rem;flex-wrap:wrap;padding:.3rem .4rem .6rem;font:500 .87rem/1.35 var(--label-face);color:var(--muted)}
   .bookmark-sync button {font:inherit;color:var(--link-ink);border:0;padding:.28rem 0;background:none;text-decoration:underline dotted;cursor:pointer}
+  .bookmark-sync .discord-login {
+    width:100%;padding:.54rem .45rem;border:1px solid var(--accent);color:var(--accent);
+    background:var(--active-bg);font-size:1rem;text-decoration:none
+  }
+  .bookmark-sync .discord-login:is(:hover,:focus-visible) {background:var(--accent);color:var(--page-bg)}
+  .bookmark-sync .requested-save {
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    line-height:1.4;text-align:start;overflow:hidden;overflow-wrap:anywhere
+  }
+  .bookmark-sync:has(.requested-save) ~ .saved-empty {display:none}
   .bookmark-sync button:hover {color:var(--accent);text-decoration-style:solid}
   .side .saved-topics .open-bookmarks:hover,.saved-row button:hover {background:var(--active-bg);color:var(--accent)}
   .saved-filter {font:600 1rem/1.3 var(--label-face);border:1px solid var(--rule-2);padding:.55rem .7rem;background:var(--page-bg);color:var(--text);min-height:2.5rem;margin:.5rem 0}

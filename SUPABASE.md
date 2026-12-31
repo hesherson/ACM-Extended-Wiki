@@ -11,13 +11,13 @@ The published wiki uses the public project URL and publishable key in [bookmark-
 
 See the [Supabase Discord guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-discord) and [PKCE flow](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
 
-## Verify before requiring sign in
+## Verify sign in
 
-* Save a heading and a text highlight on this device while signed out. Sign in with Discord. The account starts with its own list. Select **Import device bookmarks** to copy local saves once.
+* While signed out, select the bookmark beside a heading. Sign in with Discord. Check that the heading is saved on return. Select **Import device bookmarks** to copy previous local saves.
 * Open another browser with the same Discord account. Confirm the order, destination and highlighted text. Make changes from each browser, then reopen Bookmarks on both.
 * Check a different Discord account in a fresh browser. Its list must be independent. Sign out to return to device bookmarks. Existing device saves remain on that browser.
 * Cancel a sign in, lose connectivity during a save and test **Retry**. A failed save remains in the current tab until retry. Verify the offline download without networking.
-* Only after the live checks pass, set `requireSignIn:true` in [bookmark-sync.js](src/bookmark-sync.js), rebuild with `python build.py` and deploy. This gates edits on the hosted wiki. Reading stays public.
+* The hosted wiki requires Discord for changes to the bookmark library. Reading stays public. The downloaded wiki saves locally.
 
 ## Storage and maintenance
 

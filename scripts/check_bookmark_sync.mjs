@@ -8,7 +8,7 @@ const source = readFileSync(new URL('../src/bookmark-sync.js',import.meta.url),'
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
 const errors = [];
 
-async function open({configured=true, enabled=true, required=false, returning=false}={}) {
+async function open({configured=true, enabled=true, required=false, returning=false, selection=null}={}) {
   const p = await browser.newPage();
   p.setDefaultTimeout(3500);
   p.on('pageerror',e=>errors.push(e.message));
@@ -22,9 +22,10 @@ async function open({configured=true, enabled=true, required=false, returning=fa
     return route.abort();
   });
   await p.goto('http://localhost/wiki/index.html'+(returning?'?code=pkce-return':''));
-  await p.evaluate(returning=>{
+  await p.evaluate(({returning,selection})=>{
     const token = id=>({user:{id,app_metadata:{provider:'discord'}}});
     if (returning) sessionStorage.setItem('acm.discord.localtest.supabase.co.return','index.html');
+    if (selection) sessionStorage.setItem('acm.discord.localtest.supabase.co.selection',JSON.stringify(selection));
     window.rows = [{href:'local.html',label:'On this device'}];
     window.state = {
       opened:0, library:structuredClone(rows), tables:{}, token, sdk:0,
@@ -69,7 +70,7 @@ async function open({configured=true, enabled=true, required=false, returning=fa
       if (script.integrity.startsWith('sha384-') && script.crossOrigin === 'anonymous') script.onload();
       else script.onerror();
     };
-  },returning);
+  },{returning,selection});
   const config = configured ? {url:endpoint,publishableKey:'sb_publishable_fixture',requireSignIn:required} : {};
   const code = source.replace(/const config = \{.*?\};/,'const config = '+JSON.stringify(config)+';');
   await p.evaluate(code+'\nwindow.sync = wikiBookmarkSync({container:document.querySelector("section"),'+
@@ -89,9 +90,18 @@ try {
   }
   const {p:login}=await open({required:true});
   assert.deepEqual(await login.evaluate(()=>[sync.canEdit(),state.opened,state.options.auth.flowType]),[false,1,'pkce']);
+  const selection = {href:'menu.html#topic',label:'My first bookmark'};
+  assert.equal(await login.evaluate(item=>sync.canEdit(item),selection),false);
+  assert.equal(await login.locator('.requested-save').textContent(),selection.label);
   await login.getByText('Sign in with Discord').click();
+  assert.deepEqual(await login.evaluate(()=>JSON.parse(sessionStorage.getItem('acm.discord.localtest.supabase.co.selection'))),selection);
   assert.deepEqual(await login.evaluate(()=>state.oauth),{provider:'discord',options:{redirectTo:'http://localhost/wiki/index.html'}});
   await login.close();
+  const {p:redirected} = await open({required:true,returning:true,selection});
+  await redirected.waitForFunction(()=>state.tables.A?.items.length===1);
+  assert.deepEqual(await redirected.evaluate(()=>state.tables.A.items),[selection]);
+  assert.equal(await redirected.evaluate(()=>sessionStorage.getItem('acm.discord.localtest.supabase.co.selection')),null);
+  await redirected.close();
 
   const {p}=await open({returning:true,required:true});
   const status = p.getByRole('status');

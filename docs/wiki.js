@@ -3748,7 +3748,7 @@ function wikiSnippets({save,remove,find}) {
 
 // Only public project configuration belongs here. See SUPABASE.md.
 function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) {
-  const config = {url:'https://nfonchrbeeiktepahpdy.supabase.co', publishableKey:'sb_publishable_Cyke5iO4RoAVsJYQrhzk9Q_cLS_8GdN', requireSignIn:false};
+  const config = {url:'https://nfonchrbeeiktepahpdy.supabase.co', publishableKey:'sb_publishable_Cyke5iO4RoAVsJYQrhzk9Q_cLS_8GdN', requireSignIn:true};
   const {url, publishableKey, requireSignIn} = config;
   const device = {canEdit:()=>true, changed:()=>false, account:()=>false, opened() {}};
   container.hidden = true;
@@ -3781,7 +3781,8 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     return unique((moved ? local.concat(remote) : remote.concat(local)).filter(kept));
   }
 
-  let client, connecting, account, failure, signingIn = false;
+  let client, connecting, account, failure, requested, signingIn = false;
+  function dismissed() { requested = null; }
   const status = document.createElement('span');
   status.setAttribute('role','status');
   function action(label, fn) {
@@ -3799,7 +3800,17 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     container.replaceChildren(status);
     if (failure) container.append(action('Retry',opened));
     if (!a) {
-      if (client && !signingIn) container.append(action('Sign in with Discord',signIn));
+      if (client && !signingIn) {
+        const button = action('Sign in with Discord',signIn);
+        button.className = 'discord-login';
+        container.append(button);
+        if (requested) {
+          const target = document.createElement('span');
+          target.className = 'requested-save';
+          target.textContent = requested.label;
+          container.append(target);
+        }
+      }
       return;
     }
     if (a.loaded && !a.dirty && deviceRows().some(row=>!a.items.some(other=>id(other) === id(row)))) {
@@ -3818,7 +3829,12 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     signingIn = true;
     paint();
     try {
-      sessionStorage.setItem(key+'.return',location.pathname.split('/').pop()+location.hash);
+      // Carry only the one selection that prompted this sign in. Existing
+      // device saves are imported only by the explicit import button.
+      if (requested) sessionStorage.setItem(key+'.selection',JSON.stringify(requested));
+      else sessionStorage.removeItem(key+'.selection');
+      const path = location.pathname.split('/').pop() || 'index.html';
+      sessionStorage.setItem(key+'.return',path+location.hash);
       const {error} = await client.auth.signInWithOAuth({provider:'discord',options:{redirectTo:callback.href}});
       if (error) throw error;
     } catch {
@@ -3847,7 +3863,10 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
         if (a !== account) return;
         if (!a.dirty && (!a.loaded || a.revision !== remote.revision)) {
           Object.assign(a,remote,{loaded:true});
-          replace(a.items.slice());
+          const add = a.selection && !a.items.some(row=>id(row) === id(a.selection));
+          replace(add ? a.items.concat(a.selection) : a.items.slice());
+          if (add) a.dirty = true;
+          delete a.selection;
         }
       }
       let conflicts = 0;
@@ -3883,17 +3902,18 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     run(account);
     return true;
   }
-  function setAccount(session) {
+  function setAccount(session,selection) {
     const user = session?.user;
     const owner = user?.app_metadata?.provider === 'discord' && user.id;
     if (owner && account?.id === owner) return;
     if (owner || account) {
-      account = owner ? {id:owner, items:[]} : null;
+      account = owner ? {id:owner, items:[], selection} : null;
+      requested = null;
       replace(owner ? [] : deviceRows());
     }
     failure = false;
     paint();
-    if (account) run(account);
+    if (account) return run(account);
   }
 
   function loadClient() {
@@ -3913,7 +3933,10 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     // Keep the entire optional login surface hidden until the provider is on.
     const response = await fetch(url+'/auth/v1/settings',{headers:{apikey:publishableKey},referrerPolicy:'no-referrer'});
     if (!response.ok) throw new Error('Auth settings unavailable');
-    if ((await response.json()).external?.discord !== true) return;
+    if ((await response.json()).external?.discord !== true) {
+      if (requireSignIn) throw new Error('Discord unavailable');
+      return;
+    }
     await loadClient();
     const sdk = window.supabase.createClient(url,publishableKey,{auth:{
       flowType:'pkce', storageKey:key, detectSessionInUrl:false,
@@ -3944,7 +3967,15 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
       sessionStorage.removeItem(key+'.return');
     }
     client = sdk;
-    setAccount(data.session);
+    let selection;
+    if (returning) {
+      try {
+        const item = JSON.parse(sessionStorage.getItem(key+'.selection'));
+        if (valid(item)) selection = item;
+      } catch { /* The original page can still be reopened. */ }
+      sessionStorage.removeItem(key+'.selection');
+    }
+    const ready = setAccount(data.session,selection);
     if (error) { open(); failure = true; paint(); }
     sdk.auth.onAuthStateChange((event,session)=>{
       // Supabase holds its session lock during this callback.
@@ -3952,6 +3983,8 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     });
     if (returning && data.session) {
       sessionStorage.removeItem(key+'.return');
+      if (selection) await ready;
+      if (!account || failure) { open(); return; }
       if (/^[\w-]+\.html(?:#[\w-]+)?$/.test(returning) && pages.has(returning.split('#')[0]) &&
           returning !== 'index.html') location.replace(new URL(returning,callback));
       else open();
@@ -3971,8 +4004,12 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     }).finally(()=>{connecting = null;});
     return connecting;
   }
-  function canEdit() {
+  function canEdit(item) {
     if (account ? account.loaded : !requireSignIn) return true;
+    if (!account) {
+      requested = valid(item) ? item : null;
+      paint();
+    }
     open();
     return false;
   }
@@ -3985,6 +4022,7 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
   try {
     if (here.pathname === callback.pathname && here.searchParams.has('error') && sessionStorage.getItem(key+'.return')) {
       sessionStorage.removeItem(key+'.return');
+      sessionStorage.removeItem(key+'.selection');
       history.replaceState(history.state,'',callback);
       queueMicrotask(()=>{open();opened();});
     } else if (here.pathname === callback.pathname && here.searchParams.has('code') && sessionStorage.getItem(key+'.return')) {
@@ -3992,7 +4030,7 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
       opened();
     } else if (localStorage.getItem(key)) opened();
   } catch { /* Keep reading available when storage is disabled. */ }
-  return {canEdit, changed, account:()=>!!account, opened};
+  return {canEdit, changed, account:()=>!!account, opened, dismissed};
 }
 
 // A saved library belongs to one Discord account or this device. Keep the
@@ -4077,6 +4115,7 @@ function readerTools({side,library,pages,fileOf}) {
       rows.scrollTop = savedTop;
       sync?.opened();
     } else {
+      sync?.dismissed?.();
       directory.before(trigger);
       library.scrollTop = libraryTop;
       side.scrollTop = sideTop;
@@ -4249,8 +4288,8 @@ function readerTools({side,library,pages,fileOf}) {
     window.dispatchEvent(new Event('wiki-saved-change'));
   }
   function toggle(item) {
-    if (sync && !sync.canEdit()) return;
     const i = serial(idOf(item));
+    if (sync && !sync.canEdit(i < 0 ? item : undefined)) return;
     if (i < 0) saved.push(item);
     else saved.splice(i,1);
     persist();
