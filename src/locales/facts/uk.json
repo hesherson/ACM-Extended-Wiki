@@ -3782,7 +3782,7 @@
   "When open wounds stop bleeding, darker blue indicates more damage.": "Коли відкриті рани перестають кровоточити, темніший відтінок синього означає сильніше ушкодження.",
   "When the blood bag empties, select another unit and choose [1].": "При порожненні кров'яних сумок виберіть інший блок і виберіть [1].",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "Якщо крові менше 6л, ACM поступово перетворює плазму й фізрозчин на кров. Загальний об’єм рідини не змінюється.",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "Де половина життя зазначена, кожен інтервал половинки решти ефекту після піку і утримування.",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "Якщо вказано період напіввиведення, після плато за кожен такий період залишковий ефект зменшується вдвічі.",
   "Where can I see past readings on the Tempus Pro?": "Де переглянути попередні показники Tempus Pro?",
   "Which drugs does naloxone reverse?": "Дію яких препаратів усуває налоксон?",
   "Which fluid stays at the 6 L limit": "Яка рідина залишається при досягненні межі 6л",

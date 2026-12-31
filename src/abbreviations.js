@@ -10,7 +10,7 @@ const WikiAbbreviations = (() => {
     'button:not(.gl)','kbd','[translate=no]','.notranslate','.source-note','.topic-anchor','.topic-group>h2',
     '.lesson-tail','#next-guide','.mobile-column-label','.print-entry','.reader-save','.game-action','.item-actions','.item-card','.item-name','.item-identity',
     '.item-places','.item-place','.item-switch','.item-section-head','.item-fan','.item-intro','.item-alternate',
-    '.item-preview','.item-guide','.med-index','.dn','.dc','.med-dose','.med-route','.med-peak','.med-label',
+    '.item-preview','.item-guide','.med-index','.dn','.dc','.med-dose','.med-route','.med-peak','.med-plateau','.med-label',
     '.med-picker','.med-search','.med-plot-name','.tp-device','.tp-tabs','.tp-name','.tp-bar','.tp-count',
     '.vw-display','.vw-device','.vw-panel','.tp-controls','#opt-targets','.option-guide',
     'label','legend','.chart-inspector','.rhythm-rate','.ref-results','.sk','.sv','.print-sheet','.gl[role=button]',

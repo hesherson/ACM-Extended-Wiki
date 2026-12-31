@@ -4367,7 +4367,7 @@
   "When recovery stalls": "回復が進まない場合",
   "When the blood bag empties, select another unit and choose [1].": "血液バッグが空になったら、別のユニットを選択し、[1] を選択します。",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "負傷者の血液が6L未満なら、ACMは液体の総量を変えずに血漿と生理食塩水を少しずつ血液に変えます。",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "半減期の記載がある薬では、最大効果の持続時間が終わると、半減期が過ぎるたびに残りの効果が半分になります。",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "半減期の記載がある薬は、プラトーが終わると、半減期が過ぎるたびに残りの効果が半分になります。",
   "Where can I see past readings on the Tempus Pro?": "Tempus Proで過去の測定値を見るには？",
   "Where to look": "確認する場所",
   "Which drugs does naloxone reverse?": "ナロキソンはどの薬剤の作用を打ち消す？",

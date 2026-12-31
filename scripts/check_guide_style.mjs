@@ -96,6 +96,7 @@ try {
       assert(Math.abs(left-rows[0][2])<1,'Align doses at '+width);
     });
     assert.deepEqual(await drug.locator('.peak-time').allTextContents(),['10s','30s']);
+    assert.deepEqual(await drug.locator('.plateau-time').allTextContents(),['14mins','15mins']);
   }
   // The shared triangle already points down. A second rotation turns it left.
   const supplements=page.locator('.med-supplement > summary');

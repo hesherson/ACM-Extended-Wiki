@@ -101,7 +101,7 @@ try {
     }
     await page.goto(pathToFileURL(resolve(root, "docs/medications.html")).href);
     assert.equal(await page.locator(".drug").count(), 32);
-    const required = ["Route", "Dose", "Peak"];
+    const required = ["Route", "Dose", "Peak", "Plateau"];
     assert.equal(await page.locator('.med-timing:not([open])').count(),28);
     for (const card of await page.locator(".drug").all()) {
       for (const group of await card.locator('.med-indication').all()) {
@@ -111,6 +111,21 @@ try {
       }
       const id = await card.getAttribute('id');
       const {interactions, push} = medicationData[id];
+      // Read the full effect interval from each underlying B456 curve.
+      // The same IM curve may apply to several device variants.
+      const plateaus = await card.evaluate(el => {
+        const curves=[...el.querySelectorAll('.med-curve')];
+        const forRoute = row => {
+          const route = row.querySelector('.med-route').textContent;
+          const kind = /\bIM\b/.test(route) ? 'im' : 'iv';
+          const curve = curves.length === 1 ? curves[0] : curves.find(c=>c.dataset.route === kind);
+          const time = row.querySelector('.plateau-time').textContent;
+          const seconds = [...time.matchAll(/(\d+)(min|s)/g)].reduce((sum,m)=>sum+Number(m[1])*(m[2]==='s'?1:60),0);
+          return curve ? seconds === Number(curve.dataset.hold) : time === 'No plateau';
+        };
+        return [...el.querySelectorAll('.med-dose-row')].every(forRoute);
+      });
+      assert(plateaus, id + ': match the plateau to its route');
       const labels = ['Effect','Caution'];
       if (interactions || push) labels.push(push?.label || 'Interactions');
       assert.deepEqual(await card.locator('.med-label').allTextContents(),labels);

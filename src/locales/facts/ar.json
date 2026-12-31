@@ -4510,7 +4510,7 @@
   "When open wounds stop bleeding, darker blue indicates more damage.": "عندما يتوقف نزيف الجروح المفتوحة، تدل درجات الأزرق الداكنة على ضرر أكبر.",
   "When the blood bag empties, select another unit and choose [1].": "عندما يفرغ كيس الدم، حدد وحدة أخرى واختر [1].",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "إذا كان لدى المصاب أقل من 6L من الدم، يحوّل ACM البلازما والمحلول الملحي تدريجيًا إلى دم دون تغيير إجمالي حجم السوائل.",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "إذا ذُكر عمر النصف، يبدأ تناقص المفعول بعد انتهاء فترة الذروة. يتناقص المفعول المتبقي إلى النصف كلما مرّت هذه المدة.",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "إذا ذُكر عمر النصف، ينخفض المفعول المتبقي إلى النصف كلما انقضت هذه المدة بعد مرحلة الثبات.",
   "Where to look": "مكان الفحص",
   "Which drugs does naloxone reverse?": "ما الأدوية التي يعكس النالوكسون مفعولها؟",
   "Which key flips the Ventway over?": "أي مفتاح يقلب جهاز Ventway إلى الجهة الأخرى؟",

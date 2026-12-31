@@ -3568,7 +3568,7 @@
   "When enabled, trained players can use the dedicated hypertonic saline and mannitol bolus actions.": "Quando abilitato, i giocatori addestrati possono utilizzare le azioni saline ipertoniche dedicate e il bolo manitolo.",
   "When open wounds stop bleeding, darker blue indicates more damage.": "Quando le ferite aperte smettono di sanguinare, un blu più scuro indica un danno maggiore.",
   "When the blood bag empties, select another unit and choose [1].": "Quando la sacca di sangue è vuota, seleziona un’altra unità e scegli [1].",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "Quando è elencata una mezza vita, ogni intervallo dimezza l'effetto rimanente dopo il picco e tenerlo.",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "Se è indicata un’emivita, dopo il plateau l’effetto residuo si dimezza a ogni emivita.",
   "Where can I see past readings on the Tempus Pro?": "Dove trovo le misurazioni precedenti sul Tempus Pro?",
   "Which drugs does naloxone reverse?": "Quali farmaci contrasta il naloxone?",
   "Which key flips the Ventway over?": "Quale tasto gira il Ventway?",

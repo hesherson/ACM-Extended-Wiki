@@ -3657,7 +3657,7 @@
   "When open wounds stop bleeding, darker blue indicates more damage.": "Gdy otwarte rany przestają krwawić, ciemniejszy odcień niebieskiego oznacza większe uszkodzenie.",
   "When the blood bag empties, select another unit and choose [1].": "Gdy worek krwi opróżni się, wybierz inną jednostkę i wybierz [1].",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "Gdy ranny ma mniej niż 6L krwi, ACM stopniowo przekształca osocze i sól fizjologiczną w krew. Łączna objętość płynu się nie zmienia.",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "W przypadku gdy podany jest okres półtrwania, każdy przedział zmniejsza o połowę pozostały efekt po piku i przytrzymaj.",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "Jeśli podano okres półtrwania, po zakończeniu plateau siła działania leku spada o połowę z każdym takim okresem.",
   "Where can I see past readings on the Tempus Pro?": "Gdzie w Tempus Pro znajdę poprzednie odczyty?",
   "Which drugs does naloxone reverse?": "Działanie których leków odwraca nalokson?",
   "Which fluid stays at the 6 L limit": "Który płyn pozostaje po osiągnięciu limitu 6L",

@@ -68,7 +68,23 @@ def compact_units(text):
     return re.sub(r'<[^>]*>|[^<]+', token, text)
 
 
-def render_card(key):
+# These products act on a local injury or on delivered volume. They
+# have no timed plateau. Missing timing data elsewhere is a build error.
+UNTIMED = {'d-hyaluronidase', 'd-phentolamine', 'd-mannitol', 'd-hypertonic-saline-3'}
+
+
+def plateau_for(key, route, timings):
+    if key in UNTIMED:
+        return 'No plateau'
+    # The same IM curve applies to the vial and the autoinjector. A
+    # route label can also specify Rapid IV / IO, push or infusion.
+    matches = [time for name, time in timings if name in route]
+    if len(matches) != 1:
+        raise ValueError(f'Expected one plateau for {key} ({route})')
+    return matches[0]
+
+
+def render_card(key, timings):
     card = CARDS[key]
     # Only combine uses when every route, amount, volume, peak and linked
     # infusion guide is identical. Distinct regimens must remain separate.
@@ -105,9 +121,12 @@ def render_card(key):
                    f'<div class="med-caption" role="heading" aria-level="3" id="{label}">{title}</div>'
                    f'<div role="table" aria-labelledby="{label}" class="med-routes">'
                    '<div class="med-columns" role="row"><span role="columnheader">Route</span>'
-                   '<span role="columnheader">Dose</span><span role="columnheader">Peak</span></div>')
+                   '<span role="columnheader">Dose</span><span role="columnheader">Peak</span>'
+                   '<span role="columnheader">Plateau</span></div>')
         for row in routes:
             route, dose, peak = (escape(row[k]) for k in ("route", "dose", "peak"))
+            plateau = plateau_for(key, route, timings)
+            duration_attr = '' if key in UNTIMED else ' translate="no"'
             if 'guide' in row:
                 route = f'<a href="infusions.html#infusion-risk-{escape(row["guide"])}">{route}</a>'
             volume = (f' <small class="med-volume" translate="no">{escape(row["volume"])}</small>'
@@ -117,7 +136,8 @@ def render_card(key):
             out.append(f'<div class="med-dose-row" role="row">'
                        f'<span class="med-route" role="rowheader">{route}</span>'
                        f'<span class="med-dose" role="cell"><span class="dose-caption" aria-hidden="true">Dose</span><strong class="med-amount"{locked}>{dose}</strong>{volume}</span>'
-                       f'<span class="med-peak" role="cell"><span class="peak-caption" aria-hidden="true">Peak</span><span class="peak-time"{fixed}>{peak}</span></span></div>')
+                       f'<span class="med-peak" role="cell"><span class="peak-caption" aria-hidden="true">Peak</span><span class="peak-time"{fixed}>{peak}</span></span>'
+                       f'<span class="med-plateau" role="cell"><span class="plateau-caption" aria-hidden="true">Plateau</span><span class="plateau-time"{duration_attr}>{plateau}</span></span></div>')
         out.append('</div></div>')
     if switchable:
         out.append('</div>')
@@ -158,7 +178,14 @@ def compact_med_cards(body):
     marker = r'<!-- MED_CARD (d-[\w-]+) -->'
     if sorted(re.findall(marker, body)) != sorted(CARDS):
         raise ValueError('Expected one indication grid per medication')
-    body = re.sub(marker, lambda m: render_card(m[1]), body)
+    # The Timing table is the source for the card. Resolve every route
+    # before compacting units or expanding the translated table labels.
+    cards = re.split(marker, body)
+    for i in range(1, len(cards), 2):
+        table = cards[i+1].partition('</table>')[0]
+        timings = re.findall(r'<tr><td>([^<]+)</td><td>[^<]+</td><td>[^<]+</td><td>([^<]+)</td>', table)
+        cards[i] = render_card(cards[i], timings)
+    body = ''.join(cards)
 
     def timing(match):
         info = match[1]

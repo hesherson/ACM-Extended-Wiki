@@ -113,7 +113,7 @@
   }
 
   // Use the expanded layout as the drawing surface in both directions.
-  // The clamp clears the top row before the two readings spread out.
+  // The clamp clears the setup row before the readings spread out.
   function setupEditorMotion(panel, editor, wheel) {
     if (!CSS.supports('selector(details::details-content)') || !panel.animate) return;
     const summary = editor.querySelector('summary');
@@ -190,8 +190,9 @@
         if (!from.height || !to.height) return;
         const x = from.edge-to.edge, y = from.top-to.top;
         if (Math.abs(x)+Math.abs(y) < .25) return;
-        const delay = el.matches('.iv-quick-rate') ? 95 : el.matches('.iv-quick-set') ? 135 : 0;
-        tween(el,{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'},delay,245);
+        const delay = el.matches('.iv-quick-rate') ? 95 : el.matches('.iv-quick-set') ? 135 :
+          el.matches('.iv-quick-bag') ? 155 : 0;
+        tween(el,{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'},delay,total-delay);
       });
       for (const el of panel.querySelectorAll('.iv-console,.iv-tools,.iv-math,.iv-readout')) {
         if (el.matches('.iv-readout') && panel.classList.contains('iv-manual')) continue;
@@ -227,6 +228,8 @@
     const stock = Number(panel.dataset.stock);
     const scale = Number(panel.dataset.scale);
     const referenceMass = Number(amount?.defaultValue);
+    const initialBag = bag?.querySelector('[selected]').value;
+    const states = panel.querySelectorAll('.iv-status span');
     const locks = [...panel.querySelectorAll('.iv-lock')];
     const locked = () => set.disabled && bag?.disabled;
     function labelLocks() {
@@ -296,7 +299,7 @@
     // A total dose does not specify how quickly to deliver it. Hold the
     // original example rate constant when changing the bag or drip set.
     const example = concentration * dropsFor(initial) / Number(set.querySelector('[selected]').value);
-    let position = initial, suggested, desired, upper, canReach;
+    let position = initial, suggested, desired, upper, canReach, lowStep, highStep;
     if (weight) weight.value = kg;
     // Carry a mix between its card and guide in this tab. Always recalculate
     // the suggested wheel position against the current casualty on arrival.
@@ -343,6 +346,9 @@
       concentration = quantity / volume;
       const label = String(Number(added.toFixed(4))) + massUnit;
       at(panel,'.iv-mass',label);
+      panel.querySelector('.iv-added').hidden = label === referenceDose;
+      panel.querySelector('.iv-into').hidden = label !== referenceDose;
+      panel.querySelector('.iv-original').hidden = bag.value === initialBag;
       at(panel,'.iv-add',label);
       at(panel,'.iv-draw',fmt(draw) + 'mL');
       at(panel,'.iv-size',bag.value + 'mL');
@@ -408,6 +414,8 @@
       const {required,last,low,high,above,below,drops} = solution;
       canReach = solution.valid;
       suggested = solution.percent;
+      lowStep = low;
+      highStep = high;
       at(panel,'.iv-kg',fmt(kg) + 'kg');
       at(panel,'.iv-quick-set strong',set.value + 'gtt/mL');
       at(panel,'.iv-quick-rate strong',canReach ? drops + 'gtt/min' : '—');
@@ -452,6 +460,7 @@
       at(panel,'.iv-percent',percent + '%');
       at(panel,'.iv-drops',drops + 'gtt/min');
       at(panel,'.iv-rate',rate);
+      at(panel,'.iv-live strong',rate);
       at(panel,'.iv-flow',fmt(flow * 60) + 'mL/h');
       at(panel,'.iv-duration',time);
       toggle.firstElementChild.hidden = !drops;
@@ -462,14 +471,15 @@
       const manual = canReach && position !== suggested;
       panel.classList.toggle('iv-manual',manual);
       panel.querySelector('.iv-current').hidden = canReach && !manual;
-      const under = delivered < desired - 1e-9, over = band && delivered > upper + 1e-9;
-      panel.classList.toggle('iv-short', !canReach || !!((maintenance || band) && under || over));
-      if (maintenance) panel.querySelector('.iv-below').hidden = !under || !canReach;
-      if (band) {
-        panel.querySelector('.iv-under').hidden = !canReach || !under;
-        panel.querySelector('.iv-over').hidden = !canReach || !over;
-        panel.querySelector('.iv-within').hidden = !canReach || under || over;
-      }
+      // Distance is in B456 drip steps, never an invented dose margin.
+      // Compare a band against both ends, or a single example against the
+      // closest setting computed above. A closed or blocked line cannot match.
+      const delta = drops < lowStep ? drops - lowStep : drops > highStep ? drops - highStep : 0;
+      const steps = Math.abs(delta) / 5;
+      const state = !canReach || !drops || steps > 1 ? 'off' : steps ? 'near' : 'match';
+      panel.dataset.rateState = state;
+      panel.style.setProperty('--rate-tint', !canReach || !drops ? '23%' : Math.min(23, 12 + 2 * steps) + '%');
+      states.forEach((el,i) => { el.hidden = !canReach || i !== 1 + Math.sign(delta); });
     }
     if (weight) {
       weight.addEventListener('input', () => {

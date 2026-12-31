@@ -508,12 +508,12 @@
         {transformOrigin:origin,transform:'none'});
       const dx = before.grid.left-grid.left, dy = before.grid.top-grid.top-offset;
       tween(table,{transform:shift(dx,dy,1)},{transform:'none'});
-      // Follow the starting edges of the three columns. On small screens
-      // where the rows stack, let each value settle into its new line.
+      // Both dose modes share four columns. On narrow screens let
+      // stacked values settle into their own rows.
       const cells = table.querySelectorAll('.med-columns>span,.med-columns+.med-dose-row>span,.iv-values>div');
       const edge = origin === 'right top' ? 'right' : 'left';
       cells.forEach((cell,i) => {
-        const col = i % 3, old = before.columns[col], next = after.columns[col];
+        const col = i % 4, old = before.columns[col], next = after.columns[col];
         const aligned = old?.width > 2 && next?.width > 2 && old.top < before.grid.top+50 && next.top < grid.top+50;
         const x = aligned ? old[edge]-next[edge]-dx : 0;
         tween(cell,{transformOrigin:origin,transform:shift(x,aligned ? 0 : 7,.94)},

@@ -248,13 +248,28 @@ def render_clamp(iv, link):
     minutes, rest = divmod(round(60 * iv.volume / iv.flow), 60)
     math += math_row('Bag duration', 'iv-duration', f'{minutes}mins' + (f' {rest}s' if rest else ''))
     note = '<span>The clamp rounds flow to 5gtt/min steps.</span>'
-    details = ('<span class="iv-below" hidden>Below the estimate</span>' if estimate else
-               '<span class="iv-under" hidden>Below range</span><span class="iv-over" hidden>Above range</span>'
-               '<span class="iv-within" hidden>Within range</span>' if band else '')
+    # Only two B456 examples define a bounded range. A single example
+    # or maintenance estimate is compared with its attainable clamp step.
+    labels = (('iv-under', 'Below range'), ('iv-within', 'Within range'), ('iv-over', 'Above range')) if band else (
+        ('iv-below', 'Below the estimate' if estimate else 'Below setting'),
+        ('iv-match', 'Matches setting'),
+        ('iv-above', 'Above the estimate' if estimate else 'Above setting'))
+    details = ''.join(f'<span class="{cls}" hidden>{text}</span>' for cls, text in labels)
     label = 'Clamp setting' if band else 'Set clamp to' if estimate else 'Closest setting'
-    mass_summary = (f'<bdi class="iv-mass" translate="no">{iv.amount}</bdi> + '
-                    f'<bdi class="iv-size" translate="no">{iv.volume-iv.draw:g}mL</bdi> <span>Saline</span>'
-                    if iv.draw else f'<bdi translate="no">{iv.amount}/{iv.volume}mL</bdi>')
+    if iv.draw:
+        # Display the unopened bag here. Med math includes the syringe in
+        # the final volume, which drives the actual delivery rate.
+        size = f'{iv.volume-iv.draw:g}mL'
+        same = not estimate and REFERENCES[iv.risk][1:] == (iv.amount,)
+        supply = (f'<b class="iv-into"{"" if same else " hidden"}>Into</b>'
+                  f'<span>Saline bag</span><strong class="iv-size" translate="no">{size}</strong>'
+                  f'<small class="iv-added"{" hidden" if same else ""}><span>Drug added</span> '
+                  f'<bdi class="iv-mass" translate="no">{iv.amount}</bdi></small>')
+        extra += f'<div class="iv-original" hidden><span>Example bag</span><bdi translate="no">{size}</bdi></div>'
+    else:
+        product = 'Bottle' if iv.slug == 'propofol' else 'Fixed mix'
+        supply = (f'<span>{product}</span><strong class="iv-recipe" translate="no">'
+                  f'{iv.amount}/<wbr>{iv.volume}mL</strong>')
     if weighted:
         heading = heading.removesuffix('</div>') + '<small class="iv-kg" translate="no">83kg</small></div>'
     example_label = '<small>Example only</small>' if not estimate and not band else ''
@@ -262,13 +277,14 @@ def render_clamp(iv, link):
 <div class="iv-stage">
 <div class="iv-values">
 {heading}
+<div class="iv-quick-bag">{supply}</div>
 <div class="iv-quick-set"><span>Drip set</span><strong translate="no">{iv.drop_set}gtt/mL</strong>{example_label}</div>
 <div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">{iv.clamp}gtt/min</strong>
 <small><span>Clamp</span> <bdi translate="no">{position}%</bdi></small></div>
 </div>
 <details class="iv-editor">
 <summary><span class="iv-edit-name">{"Edit mix" if iv.draw else "Adjust clamp"}</span>
-<span class="iv-recipe"><span>{mass_summary}</span></span></summary>
+<span class="iv-live"><span>Actual rate</span><strong translate="no">{iv.rate}</strong></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings">{weight}{tubing}{mix}</div>
@@ -302,9 +318,10 @@ def render_clamp(iv, link):
 </div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target{' iv-band' if band else ''}"><span>{label}</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
-<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong>
+<small class="iv-status">{details}</small></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">{position}%</span> · <span class="iv-drops">{iv.clamp}gtt/min</span></b></div>
-<div class="iv-status">{details}</div>
+
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
 <button type="button" class="iv-reset">Reset</button>{link}</div>

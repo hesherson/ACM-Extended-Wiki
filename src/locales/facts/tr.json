@@ -4117,7 +4117,7 @@
   "When recovery stalls": "İyileşme durduğunda",
   "When the blood bag empties, select another unit and choose [1].": "Kan çanta boşlukları ne zaman, başka bir birim seçin ve seçilir [1].",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "Kan hacmi 6L’nin altındaysa ACM plazmayı ve serum fizyolojiği yavaş yavaş kana dönüştürür. Toplam sıvı hacmi değişmez.",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "Yarı bir yaşam nerede listelenir, her aralık zirveden sonra kalan etkiyi yarı yarıya çıkarır.",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "Yarı ömür belirtilmişse platodan sonra kalan etki her yarı ömürde yarıya iner.",
   "Where can I see past readings on the Tempus Pro?": "Tempus Pro’da önceki ölçümleri nerede görebilirim?",
   "Which drugs does naloxone reverse?": "Nalokson hangi ilaçların etkisini geri çevirir?",
   "Which fluid stays at the 6 L limit": "6L sınırında tutulan sıvılar",

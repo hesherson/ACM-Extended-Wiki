@@ -4324,7 +4324,7 @@
   "When recovery stalls": "恢复停滞时",
   "When the blood bag empties, select another unit and choose [1].": "当血袋空出时,选择另一个单位并选择[1].",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "伤员血液不足6L时，ACM 会将血浆和生理盐水逐渐转化为血液。液体总量保持不变。",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "标有半衰期的药物在达峰并结束平台期后，每过一个半衰期，剩余药效减半。",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "对于标有半衰期的药物，平台期结束后每过一个半衰期，剩余药效就减半。",
   "Where can I see past readings on the Tempus Pro?": "在哪里查看Tempus Pro的历史读数？",
   "Where to look": "查看位置",
   "Which drugs does naloxone reverse?": "纳洛酮能逆转哪些药物的作用？",

@@ -101,14 +101,14 @@ try {
   const cards = page.locator('.drug:not([hidden])');
   const headings = () => cards.evaluateAll(rows => rows.map(card =>
     [...card.querySelector('.med-columns').children].slice(1).map(label => label.textContent.trim())));
-  assert.deepEqual(await headings(),[['Dosis','Wirkmaximum'],['Dosis','Wirkmaximum']]);
+  assert.deepEqual(await headings(),[['Dosis','Wirkmaximum','Plateau'],['Dosis','Wirkmaximum','Plateau']]);
   const doses = await cards.locator('.med-amount').allTextContents();
   await select('es');
-  assert.deepEqual(await headings(),[['Dosis','Pico'],['Dosis','Pico']]);
+  assert.deepEqual(await headings(),[['Dosis','Pico','Meseta'],['Dosis','Pico','Meseta']]);
   assert.deepEqual(await cards.locator('.med-amount').allTextContents(),doses);
   await select('en-US');
   assert.equal(await use.textContent(),'Pain relief');
-  assert.deepEqual(await headings(),[['Dose','Peak'],['Dose','Peak']]);
+  assert.deepEqual(await headings(),[['Dose','Peak','Plateau'],['Dose','Peak','Plateau']]);
   assert.deepEqual(await cards.locator('.med-amount').allTextContents(),doses);
   assert.equal(await page.locator('button[data-compare-right]').getAttribute('value'),'d-morphine');
   await page.setViewportSize({width:390,height:844});

@@ -4536,7 +4536,7 @@
   "When recovery stalls": "회복이 정체될 때",
   "When the blood bag empties, select another unit and choose [1].": "피백 구제가 될 때, 다른 단위를 선택하고 [1]를 선택하십시오.",
   "When the casualty has less than 6 L of blood, ACM gradually converts plasma and saline to blood without changing total fluid volume.": "부상자의 혈액량이 6L 미만이면 ACM은 전체 체액량을 유지하면서 혈장과 생리식염수를 서서히 혈액으로 바꿉니다.",
-  "Where a half life is listed, each interval halves the remaining effect after the peak and hold.": "반감기가 있는 약물은 최대 효과 유지 시간이 끝난 뒤 반감기가 지날 때마다 남은 약효가 절반으로 줄어듭니다.",
+  "Where a half life is listed, each interval halves the remaining effect after the plateau.": "반감기가 표시된 약물은 평탄기가 끝난 뒤 반감기가 지날 때마다 남은 약효가 절반으로 줄어듭니다.",
   "Where can I see past readings on the Tempus Pro?": "Tempus Pro에서 이전 측정값은 어디서 보나요?",
   "Where to look": "확인 위치",
   "Which drugs does naloxone reverse?": "날록손은 어떤 약물의 효과를 되돌리나요?",

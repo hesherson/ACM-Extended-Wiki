@@ -87,18 +87,33 @@ try {
   assert(await infusion.locator('.iv-quick-rate').isVisible());
   await infusion.locator('.iv-editor>summary').click();
   assert(await infusion.locator('.iv-within').isVisible());
+  const rateState = () => infusion.locator('.iv-workspace').getAttribute('data-rate-state');
+  const rateColor = () => infusion.locator('.iv-rate').evaluate(el=>getComputedStyle(el).color);
+  assert.equal(await rateState(),'match');
+  const green = await rateColor();
+  // At 83kg the 60gtt/mL set has one matching step. The next step is
+  // yellow, then red. Always use the range, including its upper end.
+  for (let i=0;i<4;i++) await infusion.locator('.iv-clamp').press('ArrowUp');
+  assert.equal(await rateState(),'near');
+  const yellow = await rateColor();
   await infusion.locator('.iv-clamp').press('End');
+  assert.equal(await rateState(),'off');
+  assert.equal(new Set([green,yellow,await rateColor()]).size,3);
   assert(await infusion.locator('.iv-over').isVisible());
   await infusion.locator('.iv-clamp').press('Home');
   assert(await infusion.locator('.iv-under').isVisible());
   await infusion.locator('.iv-weight').fill('100');
   assert.equal(await infusion.locator('.iv-scaled bdi').textContent(),'5 to 10mcg/min');
   assert.equal(await infusion.locator('.iv-band b').textContent(),'29% to 35% · 10 to 15gtt/min');
+  for (let i=0;i<4;i++) await infusion.locator('.iv-clamp').press('ArrowUp');
+  assert.equal(await infusion.locator('.iv-drops').textContent(),'15gtt/min');
+  assert.equal(await rateState(),'match');
   await infusion.locator('.iv-set').selectOption('20');
   assert.equal(await infusion.locator('.iv-band b').textContent(),'20% · 5gtt/min');
   await infusion.locator('.iv-set').selectOption('10');
   assert(await infusion.locator('.iv-unreachable').isVisible());
   assert(!await infusion.locator('.iv-band').isVisible());
+  assert.equal(await rateState(),'off');
   await infusion.locator('.iv-fix').click();
   assert(await infusion.locator('.iv-within').isVisible());
   assert(!await infusion.locator('.iv-unreachable').isVisible());

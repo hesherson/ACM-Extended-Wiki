@@ -90,6 +90,29 @@ try {
     const read = selector => iv.locator(selector).textContent();
     assert.equal(await weight.inputValue(),'83');
     assert.equal(await read('.iv-target b'),'58% · 40gtt/min');
+    const rateState = () => iv.locator('.iv-workspace').getAttribute('data-rate-state');
+    assert.equal(await rateState(),'match');
+    assert.equal(await read('.iv-size'),'100mL');
+    assert.equal(await read('.iv-added .iv-mass'),'50mg');
+    assert.equal(await read('.iv-live strong'),await read('.iv-rate'));
+    assert.equal(await iv.locator('.iv-values>div').count(),4);
+    assert.equal(await p.locator('#infusion-calcium-chloride .iv-reference strong').textContent(),'1g');
+    assert.equal(await p.locator('#infusion-calcium-chloride .iv-size').textContent(),'100mL');
+    assert.equal(await p.locator('#infusion-calcium-chloride .iv-product b').textContent(),'1g/110mL');
+    const chloride = p.locator('#infusion-calcium-chloride');
+    const into = chloride.locator('.iv-into');
+    assert.equal(await into.getAttribute('hidden'),null);
+    assert.notEqual(await iv.locator('.iv-into').getAttribute('hidden'),null,'A rate cannot go into a bag');
+    await chloride.locator('.iv-amount').evaluate(field=>{
+      field.value = '2';
+      field.dispatchEvent(new Event('input'));
+    });
+    assert.notEqual(await into.getAttribute('hidden'),null);
+    assert.equal(await chloride.locator('.iv-mass').textContent(),'2g');
+    await chloride.locator('.iv-reset').evaluate(button=>button.click());
+    assert.equal(await into.getAttribute('hidden'),null);
+    assert.equal(await p.locator('#infusion-propofol .iv-quick-bag>span').textContent(),'Bottle');
+    assert.equal(await p.locator('#infusion-propofol .iv-quick-bag strong').textContent(),'500mg/50mL');
     const morphine = p.locator('#infusion-morphine');
     await morphine.locator('.iv-set').evaluate(select => {
       select.value = '15';
@@ -133,6 +156,9 @@ try {
     await bag.selectOption('250');
     await added.fill('100');
     assert.equal(await read('.iv-product b'),'100mg/252mL');
+    assert.equal(await read('.iv-size'),'250mL');
+    assert.equal(await read('.iv-original bdi'),'100mL');
+    assert(await iv.locator('.iv-original').isVisible());
     assert.equal(await read('.iv-strength b'),'0.4mg/mL');
     assert.equal(await read('.iv-target b'),'65% · 50gtt/min');
     assert.equal(await read('.iv-percent'),'65%');
@@ -230,6 +256,7 @@ try {
     assert.equal(await read('.iv-percent'),'98%');
     await iv.locator('.iv-toggle').click();
     assert.equal(await read('.iv-rate'),'0mg/min');
+    assert.equal(await rateState(),'off');
     assert.equal(await read('.iv-duration'),'—');
     await iv.locator('.iv-toggle').click();
     assert.equal(await read('.iv-percent'),'100%');
