@@ -181,6 +181,7 @@ def render_clamp(iv, link):
     band = iv.risk in ('norepinephrine', 'magnesium')
     settings = weight = math = subtitle = mix = ''
     heading = reference(iv)
+    extra = ''
     if weighted:
         weight = '''<label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
@@ -189,7 +190,7 @@ def render_clamp(iv, link):
         numbers = [float(re.match(r'[\d.]+', value)[0]) for value in REFERENCES[iv.risk][1:]]
         units = REFERENCES[iv.risk][-1].lstrip('0123456789.').replace('/kg', '')
         settings = f' data-per-kg="{",".join(str(n) for n in numbers)}" data-reference-unit="{units}"'
-        heading += '<div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div>'
+        extra = '<div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div>'
         math += math_row('At this weight', 'iv-eq-weight', '83kg × ' + ' to '.join(REFERENCES[iv.risk][1:]))
     # Only game rate examples define an interval. A total dose or an effect
     # threshold cannot supply an infusion rate.
@@ -204,7 +205,7 @@ def render_clamp(iv, link):
             subtitle += '<span class="iv-fixed">Weight does not change this rate.</span>'
         math += math_row('Estimated maintenance', 'iv-eq-target', f'{iv.estimate} ≈{number(rate*60)}mg/h')
     else:
-        heading += f'<div class="iv-example"><span>Rate example</span><strong translate="no">{iv.rate}</strong></div>'
+        extra += f'<div class="iv-example"><span>Rate example</span><strong translate="no">{iv.rate}</strong></div>'
 
     # A recipe stores the mass on the vial label, the draw and the final
     # volume. A fixed product never offers saline or an editable amount.
@@ -236,8 +237,23 @@ def render_clamp(iv, link):
                '<span class="iv-under" hidden>Below range</span><span class="iv-over" hidden>Above range</span>'
                '<span class="iv-within" hidden>Within range</span>' if band else '')
     label = 'Clamp setting' if band else 'Set clamp to' if estimate else 'Closest setting'
+    mass_summary = (f'<bdi class="iv-mass" translate="no">{iv.amount}</bdi> + '
+                    f'<bdi class="iv-size" translate="no">{iv.volume-iv.draw:g}mL</bdi> <span>Saline</span>'
+                    if iv.draw else f'<bdi translate="no">{iv.amount}/{iv.volume}mL</bdi>')
+    if weighted:
+        heading = heading.removesuffix('</div>') + '<small class="iv-kg" translate="no">83kg</small></div>'
+    example_label = '<small>Example only</small>' if not estimate and not band else ''
     return f'''<div class="iv-workspace" data-recipe="{iv.slug}" data-quantity="{iv.quantity:g}" data-volume="{iv.volume}" data-unit="{iv.unit}" data-position="{position}"{settings} data-no-glossary>
-<div class="iv-values">{heading}</div>
+<div class="iv-stage">
+<div class="iv-values">
+{heading}
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">{iv.drop_set}gtt/mL</strong>{example_label}</div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">{iv.clamp}gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">{position}%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">{"Edit mix" if iv.draw else "Adjust clamp"}</span>
+<span class="iv-recipe"><span>{mass_summary}</span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings">{weight}<label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off">{options}</select>
@@ -246,8 +262,9 @@ def render_clamp(iv, link):
 <div class="iv-product"><span>{"Bag total" if iv.draw else "Fixed mix"}</span><b translate="no">{iv.amount}/{iv.volume}mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">{number(iv.strength)}{iv.strength_unit}/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra">{extra}</div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{position}" tabindex="0">
 <div class="iv-track" style="--wheel-y:{84.9-.663*position:.3f}%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -255,9 +272,18 @@ def render_clamp(iv, link):
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target{' iv-band' if band else ''}"><span>{label}</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">{position}%</span> · <span class="iv-drops">{iv.clamp}gtt/min</span></b></div>
 <div class="iv-status">{details}</div>

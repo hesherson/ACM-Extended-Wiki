@@ -84,6 +84,8 @@ try {
   await page.locator('#infusion-risk-norepinephrine[open] .iv-more[open]').waitFor();
   const infusion = page.locator('#infusion-risk-norepinephrine');
   assert(await infusion.locator('.med-effect').isVisible());
+  assert(await infusion.locator('.iv-quick-rate').isVisible());
+  await infusion.locator('.iv-editor>summary').click();
   assert(await infusion.locator('.iv-within').isVisible());
   await infusion.locator('.iv-clamp').press('End');
   assert(await infusion.locator('.iv-over').isVisible());
@@ -97,6 +99,9 @@ try {
   await infusion.locator('.iv-set').selectOption('10');
   assert(await infusion.locator('.iv-unreachable').isVisible());
   assert(!await infusion.locator('.iv-band').isVisible());
+  await infusion.locator('.iv-fix').click();
+  assert(await infusion.locator('.iv-within').isVisible());
+  assert(!await infusion.locator('.iv-unreachable').isVisible());
   await infusion.locator('.iv-reset').click();
   assert.equal(await infusion.locator('.iv-scaled bdi').textContent(),'4.15 to 8.3mcg/min');
   const input = page.locator('[data-infusion-filter]');

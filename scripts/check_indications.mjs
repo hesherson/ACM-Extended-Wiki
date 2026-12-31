@@ -103,6 +103,32 @@ try {
     assert(await card.locator('.med-caution').isVisible());
     assert.equal(await p.locator('.med-infusion .iv-amount').count(),13);
     assert.equal(await p.locator('.med-infusion .iv-bag').count(),13);
+    assert.equal(await read('.iv-quick-set strong'),'20gtt/mL');
+    assert.equal(await read('.iv-quick-rate strong'),'40gtt/min');
+    assert(!await bag.isVisible());
+    await iv.locator('.iv-editor>summary').click();
+    // Verify each proposed change against the resulting real wheel, not just
+    // the preview. A one field correction must preserve the other settings.
+    const verifyFix = async field => {
+      const action = iv.locator('.iv-fix');
+      assert(await action.isVisible());
+      const preview = await read('.iv-fix-result');
+      assert(await action.locator('.iv-fix-' + field).isVisible());
+      await action.click();
+      assert(!await iv.locator('.iv-unreachable').isVisible());
+      assert.equal(preview, (await read('.iv-drops'))+' · '+(await read('.iv-percent'))+' · '+(await read('.iv-rate')));
+      assert.equal(await read('.iv-quick-rate strong'),await read('.iv-drops'));
+      assert.equal(await read('.iv-quick-set strong'),(await iv.locator('.iv-set').inputValue())+'gtt/mL');
+    };
+    await bag.selectOption('1000');
+    await verifyFix('bag');
+    assert.equal(await added.inputValue(),'50');
+    assert.equal(await iv.locator('.iv-set').inputValue(),'20');
+    await bag.selectOption('100');
+    await added.fill('1');
+    await verifyFix('mass');
+    assert.equal(await bag.inputValue(),'100');
+    assert.equal(await iv.locator('.iv-set').inputValue(),'20');
     await bag.selectOption('250');
     await added.fill('100');
     assert.equal(await read('.iv-product b'),'100mg/252mL');
@@ -137,6 +163,11 @@ try {
     assert.equal(await read('.iv-drops'),'120gtt/min');
     assert(await iv.locator('.iv-unreachable').isVisible());
     assert(!await iv.locator('.iv-target').isVisible());
+    await verifyFix('set');
+    assert.equal(await bag.inputValue(),'100');
+    assert.equal(await added.inputValue(),'50');
+    assert.equal(await read('.iv-quick-rate strong'),'45gtt/min');
+    await iv.locator('.iv-set').selectOption('60');
     await weight.fill('83');
     assert.equal(await p.locator('#infusion-magnesium-sulfate .iv-band b').textContent(),'91% to 100% · 100 to 120gtt/min');
     assert.equal(await read('.iv-target b'),'98% · 115gtt/min');
@@ -165,7 +196,8 @@ try {
     await iv.locator('.iv-reset').click();
     if (width === 390) {
       const client = await p.context().newCDPSession(p);
-      await wheel.scrollIntoViewIfNeeded();
+      // A partly visible wheel can be covered by the sticky medication list.
+      await wheel.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
       const {x,y,width:w,height:h} = await iv.locator('.iv-track').boundingBox();
       const touch = (type, f) => client.send('Input.dispatchTouchEvent',
         {type, touchPoints:f ? [{x:x+w/2,y:y+h*f}] : []});
@@ -192,6 +224,7 @@ try {
     await card.locator('.med-mode button:last-child').click();
     assert(await prop.locator('.med-single').isVisible());
     await prop.locator('.med-mode button:last-child').click();
+    await prop.locator('.iv-editor>summary').click();
     await prop.locator('.iv-weight').fill('100');
     assert.equal(await weight.inputValue(),'100');
     assert.equal(await prop.locator('.iv-estimate strong').textContent(),'≈3.61mg/min');

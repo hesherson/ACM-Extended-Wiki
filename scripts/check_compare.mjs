@@ -368,6 +368,7 @@ try {
     assert(await mannitol.locator('.med-briefs').isVisible());
     assert.match(await mannitol.locator('.med-effect').innerText(),/up to 8mmHg/);
     assert.equal(await mannitol.locator('.med-related').isVisible(),false);
+    assert.equal(await mannitol.locator('.iv-recipe').innerText(),'100g/500mL');
     assert.equal(await mannitol.locator('.iv-product b').first().textContent(),'100g/500mL');
     assert.equal(await mannitol.locator('.iv-rate').textContent(),'10mL/min');
     await page.goto(medications + '#d-paracetamol+d-norepinephrine');

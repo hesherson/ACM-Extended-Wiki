@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=ae9eeffb494b" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=36cccb2fb9e3" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"d4dc783e8d3b","es":"fd1f68badca0","fr":"d3c6de74b8ff","it":"92e7befb8734","nl":"c87661a9fb07","pl":"ac23d5bdca1d","pt":"14df7c0b9a74","tr":"69a034adb04f","ru":"bca67fe3a2bc","uk":"8a253502642f","ar":"a205c162ee31","zh-CN":"faf361aaed12","ja":"90a1fc5ef4ff","ko":"148fef1a3b62"};
+  const versions = {"de":"00fda15d74ec","es":"e72d0a226512","fr":"3e1b346f0925","it":"1d6727051c74","nl":"5b7db6af754a","pl":"c210ddaf9af8","pt":"ce9b5e86e9b9","tr":"cfe2864eca3e","ru":"7dad9cb0140a","uk":"92009e073522","ar":"3e934cfdadea","zh-CN":"5459f58070f6","ja":"818675374e6a","ko":"a3c761dd05d6"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=5029d80c5dc2">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=a2016bee8e49" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=653f7109eb32">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=23f394b97789" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -470,7 +470,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-amiodarone" data-infusion-name="Amiodarone">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Amiodarone</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">150mg</b></span></span><span class="infusion-category">Rhythm</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="amiodarone" data-quantity="150" data-volume="103" data-unit="mg" data-position="91" data-stock="50" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="150mg">150mg</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">14.56mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="150mg">150mg</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">10gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">100gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">91%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">150mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -481,8 +490,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">150mg/103mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">1.46mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">14.56mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
 <div class="iv-track" style="--wheel-y:24.567%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -490,9 +500,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">14.56mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -516,7 +535,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-calcium-chloride" data-infusion-name="Calcium chloride">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Calcium chloride</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1g</b></span></span><span class="infusion-category">Electrolyte</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="calcium-chloride" data-quantity="1000" data-volume="110" data-unit="mg" data-position="96" data-stock="0.1" data-scale="1000" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">100mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">10gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">110gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">96%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">1g</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -527,8 +555,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">1g/110mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">9.09mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">100mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96" tabindex="0">
 <div class="iv-track" style="--wheel-y:21.252%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -536,9 +565,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">96% · 110gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">100mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">96%</span> · <span class="iv-drops">110gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -562,7 +600,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-calcium-gluconate" data-infusion-name="Calcium gluconate">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Calcium gluconate</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">3g</b></span></span><span class="infusion-category">Electrolyte</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="calcium-gluconate" data-quantity="3000" data-volume="130" data-unit="mg" data-position="91" data-stock="0.1" data-scale="1000" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="3g">3g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">230.77mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="3g">3g</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">10gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">100gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">91%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">3g</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -573,8 +620,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">3g/130mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">23.08mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">230.77mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
 <div class="iv-track" style="--wheel-y:24.567%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -582,9 +630,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">230.77mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -608,7 +665,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-ceftriaxone" data-infusion-name="Ceftriaxone">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ceftriaxone</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1g</b></span></span><span class="infusion-category">Finite treatment</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="ceftriaxone" data-quantity="1000" data-volume="110" data-unit="mg" data-position="68" data-stock="0.1" data-scale="1000" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">33.33mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">15gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">55gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">68%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">1g</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15" selected>15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -619,8 +685,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">1g/110mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">9.09mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">33.33mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" tabindex="0">
 <div class="iv-track" style="--wheel-y:39.816%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -628,9 +695,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">68% · 55gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">33.33mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">68%</span> · <span class="iv-drops">55gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -654,7 +730,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-epinephrine" data-infusion-name="Epinephrine">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Epinephrine</span><span class="infusion-summary"><span>Heart rate effect</span> <b translate="no">0.5 to 15mcg/min</b></span></span><span class="infusion-category">Pressor</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="epinephrine" data-quantity="1000" data-volume="101" data-unit="mcg" data-position="29" data-stock="1" data-scale="1000" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Heart rate effect</span><strong translate="no" data-range="0.5 to 15mcg/min">0.5 to 15mcg/min</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">4.95mcg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Heart rate effect</span><strong translate="no" data-range="0.5 to 15mcg/min">0.5 to 15mcg/min</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">10gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">29%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">1mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -665,8 +750,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">1mg/101mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">9.9mcg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">4.95mcg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29" tabindex="0">
 <div class="iv-track" style="--wheel-y:65.673%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -674,9 +760,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">29% · 10gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">4.95mcg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">29%</span> · <span class="iv-drops">10gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -700,7 +795,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-esmolol" data-infusion-name="Esmolol premix">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Esmolol premix</span><span class="infusion-summary"><span>Dose range</span> <b translate="no">0.25 to 0.5mg/kg</b></span></span><span class="infusion-category">Rhythm</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="esmolol" data-quantity="2500" data-volume="250" data-unit="mg" data-position="41" data-per-kg="0.25,0.5" data-reference-unit="mg" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.25 to 0.5mg/kg">0.25 to 0.5mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">3.33mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.25 to 0.5mg/kg">0.25 to 0.5mg/kg</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">60gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">20gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">41%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Adjust clamp</span>
+<span class="iv-recipe"><span><bdi translate="no">2.5g/250mL</bdi></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -711,8 +815,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Fixed mix</span><b translate="no">2.5g/250mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">10mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">3.33mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="41" tabindex="0">
 <div class="iv-track" style="--wheel-y:57.717%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -720,9 +825,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">41% · 20gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">3.33mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">41%</span> · <span class="iv-drops">20gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -746,7 +860,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-fentanyl" data-infusion-name="Fentanyl">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Fentanyl</span><span class="infusion-summary"><span>Dose range</span> <b translate="no">0.5 to 1mcg/kg</b></span></span><span class="infusion-category">Analgesia</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="fentanyl" data-quantity="100" data-volume="102" data-unit="mcg" data-position="50" data-per-kg="0.5,1.0" data-reference-unit="mcg" data-stock="50" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.5 to 1mcg/kg">0.5 to 1mcg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">1.47mcg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.5 to 1mcg/kg">0.5 to 1mcg/kg</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">30gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">50%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">100mcg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -759,8 +882,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">100mcg/102mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">0.98mcg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">1.47mcg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
 <div class="iv-track" style="--wheel-y:51.750%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -768,9 +892,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">50% · 30gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">1.47mcg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">50%</span> · <span class="iv-drops">30gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -794,7 +927,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-hts3" data-infusion-name="Hypertonic saline 3%">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Hypertonic saline 3%</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">250mL</b></span></span><span class="infusion-category">Osmotherapy</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="hypertonic-saline-3" data-quantity="250" data-volume="250" data-unit="mL" data-position="91" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="250mL">250mL</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">10mL/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="250mL">250mL</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">10gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">100gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">91%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Adjust clamp</span>
+<span class="iv-recipe"><span><bdi translate="no">7.5g/250mL</bdi></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -803,8 +945,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Fixed mix</span><b translate="no">7.5g/250mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">30mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">10mL/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
 <div class="iv-track" style="--wheel-y:24.567%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -812,9 +955,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">10mL/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -838,7 +990,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-ketamine" data-infusion-name="Ketamine">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ketamine</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈0.92mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="ketamine" data-quantity="50" data-volume="101" data-unit="mg" data-position="58" data-maintenance="0.9198908827255736" data-weighted="1" data-stock="50" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.92mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.92mg/min</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">40gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">58%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">50mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -851,8 +1012,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">50mg/101mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">0.5mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" tabindex="0">
 <div class="iv-track" style="--wheel-y:46.446%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -860,9 +1022,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Set clamp to</span><b translate="no">58% · 40gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.99mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">58%</span> · <span class="iv-drops">40gtt/min</span></b></div>
 <div class="iv-status"><span class="iv-below" hidden>Below the estimate</span></div>
@@ -886,7 +1057,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-lidocaine" data-infusion-name="Lidocaine">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Lidocaine</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1mg/kg</b></span></span><span class="infusion-category">Rhythm</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="lidocaine" data-quantity="100" data-volume="105" data-unit="mg" data-position="58" data-per-kg="1.0" data-reference-unit="mg" data-stock="20" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1mg/kg">1mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">1.9mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1mg/kg">1mg/kg</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">40gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">58%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">100mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -899,8 +1079,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">100mg/105mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">0.95mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">1.9mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" tabindex="0">
 <div class="iv-track" style="--wheel-y:46.446%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -908,9 +1089,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">58% · 40gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">1.9mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">58%</span> · <span class="iv-drops">40gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -934,7 +1124,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-magnesium" data-infusion-name="Magnesium sulfate premix">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Magnesium sulfate premix</span><span class="infusion-summary"><span>Rate range</span> <b translate="no">200 to 400mg/min</b></span></span><span class="infusion-category">Rhythm</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="magnesium-sulfate" data-quantity="2000" data-volume="50" data-unit="mg" data-position="91" data-band="200,400" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Rate range</span><strong translate="no" data-range="200 to 400mg/min">200 to 400mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Rate range</span><strong translate="no" data-range="200 to 400mg/min">200 to 400mg/min</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">100gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">91%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Adjust clamp</span>
+<span class="iv-recipe"><span><bdi translate="no">2g/50mL</bdi></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -943,8 +1142,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Fixed mix</span><b translate="no">2g/50mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">40mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
 <div class="iv-track" style="--wheel-y:24.567%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -952,9 +1152,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target iv-band"><span>Clamp setting</span><b translate="no">91% · 100gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">200mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
 <div class="iv-status"><span class="iv-under" hidden>Below range</span><span class="iv-over" hidden>Above range</span><span class="iv-within" hidden>Within range</span></div>
@@ -978,7 +1187,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-mannitol" data-infusion-name="Mannitol 20%">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Mannitol 20%</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">500mL</b></span></span><span class="infusion-category">Osmotherapy</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="mannitol" data-quantity="500" data-volume="500" data-unit="mL" data-position="91" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="500mL">500mL</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">10mL/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="500mL">500mL</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">10gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">100gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">91%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Adjust clamp</span>
+<span class="iv-recipe"><span><bdi translate="no">100g/500mL</bdi></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -987,8 +1205,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Fixed mix</span><b translate="no">100g/500mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">200mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">10mL/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
 <div class="iv-track" style="--wheel-y:24.567%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -996,9 +1215,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">10mL/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -1022,7 +1250,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-midazolam" data-infusion-name="Midazolam">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Midazolam</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈0.031mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="midazolam" data-quantity="5" data-volume="105" data-unit="mg" data-position="35" data-maintenance="0.030738106331434086" data-weighted="0" data-stock="1" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.031mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.031mg/min</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">15gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">35%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">5mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -1033,8 +1270,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">5mg/105mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">0.048mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" tabindex="0">
 <div class="iv-track" style="--wheel-y:61.695%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -1042,9 +1280,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Set clamp to</span><b translate="no">35% · 15gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.036mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">35%</span> · <span class="iv-drops">15gtt/min</span></b></div>
 <div class="iv-status"><span class="iv-below" hidden>Below the estimate</span></div>
@@ -1068,7 +1315,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-morphine" data-infusion-name="Morphine">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Morphine</span><span class="infusion-summary"><span>Dose range</span> <b translate="no">0.05 to 0.1mg/kg</b></span></span><span class="infusion-category">Analgesia</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="morphine" data-quantity="10" data-volume="102" data-unit="mg" data-position="29" data-per-kg="0.05,0.1" data-reference-unit="mg" data-stock="5" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.05 to 0.1mg/kg">0.05 to 0.1mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">0.049mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.05 to 0.1mg/kg">0.05 to 0.1mg/kg</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">10gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">29%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">10mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -1081,8 +1337,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">10mg/102mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">0.098mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">0.049mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29" tabindex="0">
 <div class="iv-track" style="--wheel-y:65.673%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -1090,9 +1347,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">29% · 10gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.049mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">29%</span> · <span class="iv-drops">10gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -1116,7 +1382,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-norepinephrine" data-infusion-name="Norepinephrine">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Norepinephrine</span><span class="infusion-summary"><span>Rate range</span> <b translate="no">0.05 to 0.1mcg/kg/min</b></span></span><span class="infusion-category">Pressor</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="norepinephrine" data-quantity="4000" data-volume="104" data-unit="mcg" data-position="29" data-per-kg="0.05,0.1" data-reference-unit="mcg/min" data-band="0.05,0.1" data-stock="1" data-scale="1000" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Rate range</span><strong translate="no" data-range="0.05 to 0.1mcg/kg/min">0.05 to 0.1mcg/kg/min</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Rate range</span><strong translate="no" data-range="0.05 to 0.1mcg/kg/min">0.05 to 0.1mcg/kg/min</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">60gtt/mL</strong></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">10gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">29%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">4mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -1129,8 +1404,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">4mg/104mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">38.46mcg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29" tabindex="0">
 <div class="iv-track" style="--wheel-y:65.673%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -1138,9 +1414,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target iv-band"><span>Clamp setting</span><b translate="no">29% · 10gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">6.41mcg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">29%</span> · <span class="iv-drops">10gtt/min</span></b></div>
 <div class="iv-status"><span class="iv-under" hidden>Below range</span><span class="iv-over" hidden>Above range</span><span class="iv-within" hidden>Within range</span></div>
@@ -1164,7 +1449,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-ondansetron" data-infusion-name="Ondansetron">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ondansetron</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">4mg</b></span></span><span class="infusion-category">Finite treatment</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="ondansetron" data-quantity="4" data-volume="102" data-unit="mg" data-position="82" data-stock="2" data-scale="1" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="4mg">4mg</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">0.16mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="4mg">4mg</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">20gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">80gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">82%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">4mg</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -1175,8 +1469,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">4mg/102mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">0.039mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">0.16mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82" tabindex="0">
 <div class="iv-track" style="--wheel-y:30.534%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -1184,9 +1479,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">82% · 80gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.16mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">82%</span> · <span class="iv-drops">80gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -1210,7 +1514,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-propofol" data-infusion-name="Propofol">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Propofol</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈3mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="propofol" data-quantity="500" data-volume="50" data-unit="mg" data-position="41" data-maintenance="2.99522437025172" data-weighted="1" data-no-glossary>
-<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈3mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈3mg/min</strong><small class="iv-kg" translate="no">83kg</small></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">60gtt/mL</strong></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">20gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">41%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Adjust clamp</span>
+<span class="iv-recipe"><span><bdi translate="no">500mg/50mL</bdi></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
@@ -1221,8 +1534,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Fixed mix</span><b translate="no">500mg/50mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">10mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="41" tabindex="0">
 <div class="iv-track" style="--wheel-y:57.717%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -1230,9 +1544,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Set clamp to</span><b translate="no">41% · 20gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">3.33mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">41%</span> · <span class="iv-drops">20gtt/min</span></b></div>
 <div class="iv-status"><span class="iv-below" hidden>Below the estimate</span></div>
@@ -1256,7 +1579,16 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <details class="dd infusion-guide" id="infusion-risk-txa" data-infusion-name="Tranexamic acid (TXA)">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Tranexamic acid (TXA)</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1g</b></span></span><span class="infusion-category">Finite treatment</span></summary>
 <div class="dd-body"><div class="iv-workspace" data-recipe="tranexamic-acid-txa" data-quantity="1000" data-volume="110" data-unit="mg" data-position="96" data-stock="0.1" data-scale="1000" data-no-glossary>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">100mg/min</strong></div></div>
+<div class="iv-stage">
+<div class="iv-values">
+<div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div>
+<div class="iv-quick-set"><span>Drip set</span><strong translate="no">10gtt/mL</strong><small>Example only</small></div>
+<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">110gtt/min</strong>
+<small><span>Clamp</span> <bdi translate="no">96%</bdi></small></div>
+</div>
+<details class="iv-editor">
+<summary><span class="iv-edit-name">Edit mix</span>
+<span class="iv-recipe"><span><bdi class="iv-mass" translate="no">1g</bdi> + <bdi class="iv-size" translate="no">100mL</bdi> <span>Saline</span></span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
@@ -1267,8 +1599,9 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <div class="iv-product"><span>Bag total</span><b translate="no">1g/110mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">9.09mg/mL</b></div>
 </div>
-</div>
-<div class="iv-device">
+<div class="iv-extra"><div class="iv-example"><span>Rate example</span><strong translate="no">100mg/min</strong></div></div>
+</div></div></details>
+<div class="iv-device" title="Scroll or drag">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96" tabindex="0">
 <div class="iv-track" style="--wheel-y:21.252%">
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
@@ -1276,9 +1609,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div></div><span>Scroll or drag</span></div>
 </div>
 <div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
+<div class="iv-unreachable" role="status" hidden>
+<div class="iv-reason"><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No matching setting</b></div>
+<button type="button" class="iv-fix" hidden>
+<span class="iv-changes">
+<span class="iv-fix-set"><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-bag"><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
+<small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
+<span class="iv-no-fix" hidden>Outside the available settings</span>
+</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target"><span>Closest setting</span><b translate="no">96% · 110gtt/min</b></button>
-<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
 <div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">100mg/min</strong></div>
 <div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">96%</span> · <span class="iv-drops">110gtt/min</span></b></div>
 <div class="iv-status"></div>
@@ -1482,6 +1824,6 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=ae9eeffb494b"></script>
+<script src="wiki.js?v=36cccb2fb9e3"></script>
 </body>
 </html>

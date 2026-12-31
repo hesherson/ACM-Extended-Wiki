@@ -21,6 +21,86 @@
     const el = node.querySelector(selector);
     if (el && el.textContent !== value) el.textContent = value;
   };
+  // One forward calculation for the card, wheel and every proposed change.
+  // Maintenance uses the first step at threshold. Ranges accept any step
+  // inside the interval. Other rates are examples rounded to the nearest step.
+  function solve(concentration, factor, desired, upper, maintenance) {
+    const required = desired * factor / concentration;
+    const last = upper == null ? required : upper * factor / concentration;
+    const minimum = 5 * (maintenance || upper != null
+      ? Math.ceil(required / 5 - 1e-9) : Math.round(required / 5 + 1e-9));
+    const maximum = upper == null ? minimum : 5 * Math.floor(last / 5 + 1e-9);
+    const low = Math.max(5,minimum), high = Math.min(120,maximum);
+    const above = required > 120 + 1e-9, below = last < 5 - 1e-9;
+    const valid = !above && !below && low <= high;
+    const closest = Math.max(5, Math.min(120, 5 * Math.round((required + last) / 10 + 1e-9)));
+    const drops = valid ? low : closest;
+    const percent = Math.round(100 * Math.sqrt(drops / 120));
+    return {valid, above, below, low, high, required, last, drops, percent,
+      delivered:dropsFor(percent) / factor * concentration};
+  }
+
+  // Prefer a single change, keeping the prepared bag intact if possible.
+  // A proposed amount is the total in a fresh mix, never an extra push.
+  function findSetup(current, sets, bags, stock, scale, exampleMass, desired, upper, maintenance) {
+    let best;
+    function consider(factor, bag, mass) {
+      const changeSet = current.factor !== factor;
+      const changeBag = current.bag !== bag;
+      const changeMass = current.mass !== mass;
+      const changes = Number(changeSet) + Number(changeBag) + Number(changeMass);
+      if (!changes || (best && changes > best.changes)) return;
+      const c = bag ? mass * scale / (bag + mass / stock) : current.concentration;
+      const match = solve(c, factor, desired, upper, maintenance);
+      if (!match.valid || dropsFor(match.percent) !== match.low) return;
+      const error = upper == null ? Math.abs(match.delivered / desired - 1) : 0;
+      const cost = (changeMass ? 2 : changeBag ? 1 : 0) + 8 * error +
+        (changeMass ? .25 * Math.abs(Math.log(mass / exampleMass)) : 0) +
+        (changeBag ? .1 * Math.abs(Math.log(bag / current.bag)) : 0) +
+        (changeSet ? .1 * Math.abs(Math.log(factor / current.factor)) : 0);
+      if (!best || changes < best.changes || cost < best.cost) {
+        best = {factor,bag,mass,match,changes,cost,changeSet,changeBag,changeMass};
+      }
+    }
+    for (const factor of sets) consider(factor,current.bag,current.mass);
+    if (!bags.length) return best;
+    for (const size of bags) consider(current.factor,size,current.mass);
+    if (best && best.cost < 2) return best;
+
+    function checkDraws(factor,size) {
+      consider(factor,size,exampleMass);
+      // Invert R = (stock × draw / (bag + draw)) × drops / factor.
+      // Check both sides of each 0.01mL syringe step at the rate boundaries.
+      const maxDraw = Math.max(exampleMass,current.mass) / stock;
+      const seen = new Set();
+      for (let drops = 5; drops <= 120; drops += 5) {
+        for (const rate of upper == null ? [desired] : [desired,upper]) {
+          const delta = stock * scale * drops / factor - rate;
+          if (delta <= 0) continue;
+          const draw = size * rate / delta;
+          for (const step of [1,.5,.1,.01]) {
+            for (const rounded of [Math.floor(draw / step),Math.ceil(draw / step)]) {
+              const ml = Math.round(rounded * step * 100) / 100;
+              if (ml <= 0 || ml > maxDraw + 1e-9 || seen.has(ml)) continue;
+              seen.add(ml);
+              consider(factor,size,Number((stock * ml).toFixed(4)));
+            }
+          }
+        }
+      }
+    }
+    checkDraws(current.factor,current.bag);
+    if (best) return best;
+    for (const factor of sets) {
+      for (const size of bags) {
+        consider(factor,size,current.mass);
+        if (factor === current.factor || size === current.bag) checkDraws(factor,size);
+      }
+    }
+    if (!best) for (const factor of sets) for (const size of bags) checkDraws(factor,size);
+    return best;
+  }
+
   // A casualty has one weight. Each medication keeps its own tubing and wheel.
   const controls = panels.map(init);
   function updateWeight(value, field) {
@@ -51,6 +131,38 @@
     const target = panel.querySelector('.iv-target');
     const warning = panel.querySelector('.iv-unreachable');
     const guide = panel.closest('.infusion-guide');
+    const editor = panel.querySelector('.iv-editor');
+    const fix = panel.querySelector('.iv-fix');
+    const factors = [...set.options].map(option => Number(option.value));
+    const sizes = bag ? [...bag.options].map(option => Number(option.value)) : [];
+    let correction;
+    function offerFix() {
+      correction = findSetup({factor:Number(set.value), bag:Number(bag?.value || 0),
+        mass:amount ? Number((quantity / Number(panel.dataset.scale)).toFixed(4)) : 0, concentration},
+        factors,sizes,stock,Number(panel.dataset.scale),Number(amount?.defaultValue),desired,upper,maintenance);
+      fix.hidden = !correction;
+      warning.querySelector('.iv-no-fix').hidden = !!correction;
+      if (!correction) return;
+      const {factor,bag:size,mass,match,changeSet,changeBag,changeMass} = correction;
+      for (const [key,changed,value] of [['set',changeSet,factor + 'gtt/mL'],
+        ['bag',changeBag,size + 'mL'],['mass',changeMass,changeMass ? mass + massUnit + ' (' + fmt(mass / stock) + 'mL)' : '']]) {
+        const row = fix.querySelector('.iv-fix-' + key);
+        row.hidden = !changed;
+        at(row,'bdi',value);
+      }
+      at(fix,'.iv-fix-result',match.drops + 'gtt/min · ' + match.percent + '% · ' +
+        fmt(match.delivered) + unit + '/min');
+    }
+    fix.addEventListener('click', () => {
+      if (!correction || canReach || panel.classList.contains('iv-invalid')) return;
+      set.value = correction.factor;
+      if (bag) {
+        bag.value = correction.bag;
+        amount.value = correction.mass;
+      }
+      changeMix();
+      editor.querySelector('summary').focus({preventScroll:true});
+    });
     const initial = Number(panel.dataset.position);
     let quantity = Number(panel.dataset.quantity), volume = Number(panel.dataset.volume);
     let concentration = quantity / volume;
@@ -96,6 +208,8 @@
       quantity = added * Number(panel.dataset.scale);
       concentration = quantity / volume;
       const label = String(Number(added.toFixed(4))) + massUnit;
+      at(panel,'.iv-mass',label);
+      at(panel,'.iv-size',bag.value + 'mL');
       at(panel,'.iv-product b',label + '/' + fmt(volume) + 'mL');
       at(panel,'.iv-strength b',fmt(concentration) + unit + '/mL');
       at(panel,'.iv-eq-draw',label + ' ÷ ' + stock + massUnit + '/mL = ' + fmt(draw) + 'mL');
@@ -108,7 +222,14 @@
       if (!readMix()) return;
       if (referenceDose) {
         const dose = interval(...referenceDose.split(' to '));
-        at(panel,'[data-range]',dose);
+        // Let a narrow dose column wrap before the unit, never inside it.
+        const label = panel.querySelector('[data-range]');
+        const unitStart = dose.search(/(?:mcg|mg|mL|g)(?:\/|$)/);
+        if (unitStart > 0) {
+          if (label.textContent !== dose || !label.querySelector('wbr')) {
+            label.replaceChildren(dose.slice(0,unitStart),document.createElement('wbr'),dose.slice(unitStart));
+          }
+        } else at(panel,'[data-range]',dose);
         if (guide) at(guide,'.infusion-summary b',dose);
         if (perKg) {
           const values = perKg.split(',').map(value => fmt(Number(value) * kg));
@@ -130,23 +251,20 @@
         desired = band[0] * (perKg ? kg : 1);
         upper = band[1] * (perKg ? kg : 1);
       }
-      // Evaluate full precision against all achievable 5gtt/min steps.
-      // Maintenance needs the first step at or above threshold. A bounded
-      // interval may start below 5 or end above 120 and still contain steps.
-      const required = desired * Number(set.value) / concentration;
-      const last = band ? upper * Number(set.value) / concentration : required;
-      // Avoid dropping half steps (7.5 becoming 7.499999999999999).
-      const minimum = 5 * (maintenance || band ? Math.ceil(required / 5 - 1e-9) : Math.round(required / 5 + 1e-9));
-      const maximum = band ? 5 * Math.floor(last / 5 + 1e-9) : minimum;
-      const low = Math.max(5,minimum), high = Math.min(120,maximum);
-      const above = required > 120 + 1e-9, below = last < 5 - 1e-9;
-      canReach = !above && !below && low <= high;
-      const closest = Math.max(5, Math.min(120, 5 * Math.round((required + last) / 10 + 1e-9)));
-      const drops = canReach ? low : closest;
-      suggested = pctFor(drops);
+      const solution = solve(concentration,Number(set.value),desired,upper,maintenance);
+      const {required,last,low,high,above,below,drops} = solution;
+      canReach = solution.valid;
+      suggested = solution.percent;
+      at(panel,'.iv-kg',fmt(kg) + 'kg');
+      at(panel,'.iv-quick-set strong',set.value + 'gtt/mL');
+      at(panel,'.iv-quick-rate strong',canReach ? drops + 'gtt/min' : '—');
+      panel.querySelector('.iv-quick-rate small').hidden = !canReach;
+      at(panel,'.iv-quick-rate bdi',suggested + '%');
+      correction = null;
+      if (!canReach) offerFix();
       target.hidden = !canReach;
       warning.hidden = canReach;
-      const reasons = warning.querySelectorAll('b');
+      const reasons = warning.querySelectorAll('.iv-reason b');
       reasons[0].hidden = !above;
       reasons[1].hidden = !below;
       reasons[2].hidden = above || below;
@@ -182,7 +300,9 @@
       at(panel,'.iv-eq-clamp','120 × (' + percent + '%)² ≈ ' + drops + 'gtt/min');
       at(panel,'.iv-eq-flow',drops + ' ÷ ' + set.value + ' ≈ ' + fmt(flow) + 'mL/min');
       at(panel,'.iv-eq-dose',fmt(quantity) + ' ÷ ' + fmt(volume) + ' × ' + drops + ' ÷ ' + set.value + ' ≈ ' + rate);
-      panel.querySelector('.iv-current').hidden = canReach && position === suggested;
+      const manual = canReach && position !== suggested;
+      panel.classList.toggle('iv-manual',manual);
+      panel.querySelector('.iv-current').hidden = canReach && !manual;
       const under = delivered < desired - 1e-9, over = band && delivered > upper + 1e-9;
       panel.classList.toggle('iv-short', !canReach || !!((maintenance || band) && under || over));
       if (maintenance) panel.querySelector('.iv-below').hidden = !under || !canReach;

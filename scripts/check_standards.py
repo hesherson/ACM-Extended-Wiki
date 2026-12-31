@@ -306,7 +306,7 @@ def check_infusion(anchor, panel):
             require(field('iv-weight').get('value') == '83', f"{anchor}: check the default weight")
         require(workspace.get('data-weighted') == ('0' if fixed else '1')
                 and isclose(float(workspace.get('data-maintenance')), target, rel_tol=1e-6)
-                and iv_text(field('iv-estimate')).endswith(f'≈{target:.2g}mg/min'),
+                and iv_text(field('iv-estimate').find('strong')) == f'≈{target:.2g}mg/min',
                 f"{anchor}: check the B456 maintenance estimate at 83kg")
         require(quantity / volume * (drops - 5) / drop_set < target <= rate
                 and iv_text(field('iv-target')).endswith(f"{position}% · {drops}gtt/min"),
