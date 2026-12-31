@@ -97,7 +97,7 @@
   }
   html.finder .shell :is(.saved-row a,.home-saved a,.saved-row a small,[data-pin=exact],
       [data-pin=exact] > :is(.topic-label,.tree-label,.tree-pin),.reader-save[aria-pressed=true],
-      .reader-save[aria-pressed=true] + :is(h1,h2,h3),:is(h3,h4,.dn):has(>.reader-save[aria-pressed=true]),
+      .guide-save[aria-pressed=true] + h1,.sec-head:has(>.reader-save[aria-pressed=true]) > :is(h2,h3),:is(h3,h4,.dn):has(>.reader-save[aria-pressed=true]),
       .item-slot:has(.reader-save[aria-pressed=true]) .item-copy strong) {color:#fff!important}
   html.finder .shell .side .nav.library [data-pin=exact] {opacity:1}
   html.finder .saved-row[data-snippet] a {border-color:#fff}

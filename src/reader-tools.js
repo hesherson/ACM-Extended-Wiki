@@ -195,8 +195,13 @@ function readerTools({side,library,pages,fileOf}) {
   }
   function render() {
     labelSwitch();
-    shelf.querySelector('p').textContent = tr('Select the bookmark beside a heading to save it here.');
-    shelf.querySelector('p').hidden = !!saved.length;
+    const empty = shelf.querySelector('.saved-empty');
+    empty.hidden = !!saved.length;
+    if (!saved.length) {
+      const tip = matchMedia('(pointer:coarse)').matches
+        ? 'Select text and tap Save highlight.' : 'Right click selected text to save a highlight.';
+      empty.replaceChildren(tr('Select the bookmark beside a heading to save it here.'),document.createElement('br'),tr(tip));
+    }
     const previous = filter.value;
     const groups = [...new Set(saved.map(category))].sort((a,b)=>tr(a).localeCompare(tr(b)));
     filter.replaceChildren(new Option(tr('All topics'),''));
@@ -344,7 +349,8 @@ function readerTools({side,library,pages,fileOf}) {
       // keep mouse clicks together before letting the first one close it.
       const link = event.target.closest('a');
       if (!event.detail || event.pointerType !== 'mouse' || !link ||
-          !document.body.classList.contains('nav-open')) return;
+          !document.body.classList.contains('nav-open') ||
+          link.matches('button[aria-expanded=true] + a.on')) return;
       sendClick();
       sequence = id;
       pendingClick = {link,timer:setTimeout(sendClick,250)};

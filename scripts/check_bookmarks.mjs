@@ -90,6 +90,11 @@ try {
   await entries(p,[]);
   assert(await dialog.locator('.saved-empty').isVisible());
   assert.equal(await p.locator('.tree-pin').count(),0);
+  await p.goto(new URL('../docs/menu.html#acme-functions',import.meta.url).href);
+  const numbered = p.locator('.sec-head:has(#acme-functions)');
+  await numbered.locator('.reader-save').click();
+  assert.equal(await numbered.locator('h2').evaluate(h=>getComputedStyle(h).color),'rgb(255, 255, 255)',
+    'Section numbers must not interrupt Finder highlighting');
   await p.close();
 
   const phone = await open(true);
