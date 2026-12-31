@@ -281,6 +281,14 @@
   html.zone-view :is(.lesson-title-flight,.lesson-dock-text),
   body.nav-open .lesson-title-flight,
   body:has(.swipe-tracking) .lesson-title-flight {visibility:hidden}
+  .lesson-top {
+    display:flex;align-items:center;min-width:0;min-height:44px;overflow:hidden;
+    border:0;padding:0;cursor:pointer;background:transparent;pointer-events:auto;
+    text-align:start;touch-action:manipulation
+  }
+  .lesson-top:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+  .lesson-top:is(:hover,:focus-visible) .lesson-dock-text {color:var(--link-ink)}
+  html.zone-view .lesson-top {display:none}
   .lesson-dock-text {
     display:block;flex:none;width:max-content;white-space:nowrap;transform-origin:left center;
     font:800 var(--dock-size,1.15rem)/1.08 var(--title-face);letter-spacing:-.012em;
@@ -290,7 +298,7 @@
 }
 @media screen and (max-width:1199px) {
   body:has(.guide-rail.open) .lesson-title-flight {visibility:hidden}
-  .guide-rail.open .topic-title-window {opacity:1!important}
+  .guide-rail.open :is(.sb-now,.lesson-controls,.sb-lab) {opacity:1!important;visibility:visible!important}
 }
 @media screen and (min-width:1200px) {
   .main.lesson-active {--compact-inset:2rem}
@@ -303,19 +311,22 @@
     background:var(--panel-bg);opacity:0;overflow:hidden
   }
   .title-compact .lesson-title-bar>div {opacity:1}
+  .lesson-title-bar .lesson-top {width:100%;min-height:100%}
   body .shell>.main.lesson-active :is([id],.sec,.topic-group) {scroll-margin-top:3.5rem}
 }
 @media screen and (min-width:820px) and (max-width:1199px) {
   .shell>.guide-rail .sb-lab {transition:none}
   .shell>.guide-rail .sb-lab[data-lesson-title] {
-    --dock-size:.96rem;display:flex;align-items:center;max-width:calc(100% - 9rem);
-    font-size:0;letter-spacing:0
+    width:var(--dock-width);max-width:calc(100% - 9rem);font-size:0;letter-spacing:0
+  }
+  .guide-rail>.lesson-top {
+    --dock-size:.96rem;position:absolute;left:var(--dock-left);width:var(--dock-width);
+    top:50%;transform:translateY(-50%);z-index:1
   }
 }
 @media screen and (max-width:819px) {
-  html:not(.zone-view) .mbar .mbar-home[data-lesson-title] {
-    --dock-size:1.04rem;display:flex;align-items:center;font-size:0;min-width:0;letter-spacing:0;overflow:hidden
-  }
+  html:not(.zone-view) .mbar .mbar-home[data-lesson-title] {display:none}
+  .mbar>.lesson-top {--dock-size:1.04rem;flex:1}
 }
 @media screen and (max-width:400px) {
   /* Reserve the full touch targets. Use the remaining width for the title. */

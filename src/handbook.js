@@ -1317,11 +1317,20 @@
   // decide whether the title is large, including on Back or a saved link.
   const heading = main.querySelector(':scope > h1');
   const strip = create('div','lesson-title-bar');
-  strip.setAttribute('aria-hidden','true');
+  const toTop = create('button','lesson-top');
+  toTop.type = 'button';
+  toTop.translate = false;
+  toTop.addEventListener('click',() => {
+    view.finishLesson?.();
+    openList(false);
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:motion.matches ? 'smooth' : 'instant'});
+  });
   const compactTitle = create('div');
   const compactText = create('span','lesson-dock-text');
   compactText.translate = false;
-  compactText.setAttribute('aria-hidden','true');
+  toTop.append(compactText);
   strip.append(compactTitle);
   heading?.before(strip);
   const phoneTitle = document.querySelector('#mbar .mbar-home');
@@ -1330,10 +1339,11 @@
   function stopFlight() {
     if (!flight) return;
     for (const {copy} of flight.lines) copy.remove();
-    flight.dock.style.removeProperty('opacity');
+    for (const el of [flight.dock,picker,controls]) {
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('visibility');
+    }
     contents.style.removeProperty('width');
-    contents.style.removeProperty('opacity');
-    titleWindow.style.removeProperty('opacity');
     main.classList.remove('moving-title');
     flight = null;
   }
@@ -1343,16 +1353,26 @@
     for (const el of [phoneTitle,contents]) {
       if (el && el !== dock) el.removeAttribute('data-lesson-title');
     }
+    if (dock !== contents) contents.style.removeProperty('--dock-width');
     if (!dock) {
-      compactText.remove();
+      toTop.remove();
       return;
     }
     if (dock !== compactTitle) dock.dataset.lessonTitle = title;
-    if (compactText.parentElement !== dock) dock.append(compactText);
+    toTop.title = WikiLanguage.text('Back to top');
+    toTop.setAttribute('aria-label',title + ', ' + toTop.title);
+    // Keep the action outside the phone Home link and the Contents toggle.
+    if (dock === compactTitle) dock.append(toTop);
+    else if (dock === phoneTitle) dock.after(toTop);
+    else picker.before(toTop);
     compactText.style.transform = 'none';
-    const style = getComputedStyle(dock);
-    const available = dock.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const fit = Math.min(1,available / Math.max(1,Math.ceil(compactText.getBoundingClientRect().width)));
+    const width = Math.max(1,Math.ceil(compactText.getBoundingClientRect().width));
+    if (dock === contents) {
+      contents.style.setProperty('--dock-width',width+'px');
+      toTop.style.setProperty('--dock-left',contents.offsetLeft+'px');
+      toTop.style.setProperty('--dock-width',contents.getBoundingClientRect().width+'px');
+    }
+    const fit = Math.min(1,toTop.clientWidth / width);
     // Preserve the height of small lettering on narrow phones.
     compactText.style.transform = 'scale('+fit+','+Math.max(.74,fit)+')';
   }
@@ -1395,8 +1415,7 @@
     const lines = titleLines(heading.firstChild);
     const size = getComputedStyle(heading).fontSize;
     const bar = picker.getBoundingClientRect();
-    const arrow = picker.querySelector('.sb-caret').getBoundingClientRect();
-    const controls = rail.querySelector('.lesson-controls')?.getBoundingClientRect();
+    const arrows = phone && controls.getBoundingClientRect();
     setDock(dock,title);
     const after = tablet && contents.getBoundingClientRect().width;
     for (const line of lines) {
@@ -1414,67 +1433,79 @@
     }
     for (const line of lines) line.base = textRect(line.copy.firstChild);
     main.classList.add('moving-title');
-    return {lines,dock,phone,tablet,before,after,bar,header:phone && dock.getBoundingClientRect(),
-      left:arrow.right+8,right:(controls?.left || bar.right)-6};
+    // A single fade covers the whole crossing, including gaps between lines.
+    const clearArrows = phone && lines.some(({large,small}) =>
+      Math.max(large.right,small.right) > arrows.left-6);
+    return {lines,dock,phone,tablet,before,after,bar,clearArrows};
   }
 
-  // Position is a pure function of scroll distance. Nothing keeps playing
-  // between scroll events. Align wrapped words before closing the line gaps.
+  // A hidden Home link or section arrow must not catch a tap on the title.
+  function fadeControl(el,opacity) {
+    el.style.opacity = opacity;
+    el.style.visibility = opacity < .05 ? 'hidden' : '';
+  }
+
+  // Each line follows one continuous path between its two measured positions.
+  // Controls may fade behind the words, but never steer or resize them.
   function positionTitle(t) {
-    const {lines,dock,phone,tablet,before,after,bar,header,left,right} = flight;
+    const {lines,dock,phone,tablet,before,after,bar,clearArrows} = flight;
     const first = lines[0].large;
     const wideBar = !phone && !tablet;
-    const across = lines.length > 1 ? ramp(0,wideBar ? .7 : .76,t) : t;
-    const rise = lines.length > 1 ? ramp(wideBar ? .16 : .35,1,t) : t;
-    // On desktop the first paragraph scrolls right under the heading.
-    // Give the paragraph room by lifting the title early in the scroll.
-    const lift = wideBar ? 1-(1-t)*(1-t) : t;
-    let x1 = Infinity, x2 = -Infinity, top = Infinity, bottom = -Infinity;
-    for (const line of lines) {
-      const {large,small} = line;
-      line.x = mix(large.x,small.x,across);
-      line.y = mix(first.y,small.y,lift)+(large.y-first.y)*(1-rise);
-      line.w = mix(large.width,small.width,across);
-      line.h = mix(large.height,small.height,across);
-      x1 = Math.min(x1,line.x);
-      x2 = Math.max(x2,line.x+line.w);
-      top = Math.min(top,line.y);
-      bottom = Math.max(bottom,line.y+line.h);
+    // Place the words side by side before their baselines meet.
+    const across = phone || lines.length > 1 ? ramp(0,wideBar ? .7 : .73,t) : t;
+    const rise = ramp(wideBar ? .16 : .35,1,t);
+    const lift = t + (wideBar ? 1 : phone ? .6 : 0)*t*(1-t);
+    let top = Infinity, bottom = -Infinity;
+    for (const {copy,base,large,small} of lines) {
+      const x = mix(large.x,small.x,across);
+      const y = mix(first.y,small.y,lift)+(large.y-first.y)*(1-rise);
+      const w = mix(large.width,small.width,across);
+      const h = mix(large.height,small.height,across);
+      const sx = w/base.width, sy = h/base.height;
+      copy.style.transform = 'translate('+(x-base.x*sx)+'px,'+(y-base.y*sy)+'px) scale('+sx+','+sy+')';
+      if (phone) {
+        top = Math.min(top,y);
+        bottom = Math.max(bottom,y+h);
+      }
     }
-
-    let fit = 1, start = x1;
     if (phone) {
-      // The title crosses Contents on its way to the phone header. Keep
-      // the triangle and both navigation arrows clear at every position.
       const crossing = (1-ramp(bar.bottom-8,bar.bottom+10,top))*ramp(bar.top-6,bar.top+10,bottom);
-      const width = x2-x1;
-      // The menu and search buttons sit farther in than the arrows.
-      const entering = 1-ramp(bar.top-4,bar.top+14,top);
-      const safeLeft = mix(left,header.left,entering);
-      const natural = mix(x1,header.left,entering);
-      fit = mix(1,Math.min(1,header.width/width),entering);
-      fit = mix(fit,Math.min(fit,(right-safeLeft)/width),crossing);
-      start = mix(natural,Math.max(safeLeft,Math.min(natural,right-width*fit)),crossing);
-      titleWindow.style.opacity = contents.style.opacity = 1-crossing;
-      dock.style.opacity = ramp(bar.top,bar.top+32,top);
+      fadeControl(picker,1-crossing);
+      if (clearArrows) fadeControl(controls,1-crossing);
+      fadeControl(dock,ramp(bar.top,bar.top+32,top));
     } else if (tablet) {
       contents.style.width = mix(before,after,ramp(0,.66,t))+'px';
       contents.style.opacity = 1-ramp(.04,.43,t);
     } else {
       dock.style.opacity = ramp(.05,.83,t);
     }
-    for (const {copy,base,x,y,w,h} of lines) {
-      const sx = w*fit/base.width, sy = h/base.height;
-      const tx = start+(x-x1)*fit-base.x*sx;
-      copy.style.transform = 'translate('+tx+'px,'+(y-base.y*sy)+'px) scale('+sx+','+sy+')';
-    }
   }
 
+  // Fit the longest word before measuring the lines. Otherwise a few
+  // letters of a long translated word can travel as a separate line.
+  function fitHeading(title,width) {
+    heading.style.removeProperty('font-size');
+    if (desktop.matches) return;
+    const word = create('span','lesson-title-flight',title);
+    word.style.cssText = 'width:min-content;white-space:normal;overflow-wrap:normal;visibility:hidden';
+    word.style.fontSize = getComputedStyle(heading).fontSize;
+    document.body.append(word);
+    const needed = word.getBoundingClientRect().width;
+    word.remove();
+    if (needed > width) {
+      const size = parseFloat(word.style.fontSize)*(width-2)/needed;
+      heading.style.fontSize = 'max(1.18rem,'+size+'px)';
+    }
+  }
   function compactHeading(inset) {
     if (!heading) return;
-    const rect = heading.getBoundingClientRect();
+    let rect = heading.getBoundingClientRect();
     const dock = wide.matches ? compactTitle : desktop.matches ? contents : phoneTitle;
     const title = heading.textContent;
+    if (lastWidth !== rect.width || lastDock !== dock || compactText.textContent !== title) {
+      fitHeading(title,rect.width);
+      rect = heading.getBoundingClientRect();
+    }
     const y = Math.max(0,scrollY);
     const distance = Math.min(140,Math.max(80,rect.height+32),
       Math.max(1,document.documentElement.scrollHeight-innerHeight));
@@ -1507,6 +1538,7 @@
   }
   listen(document.fonts,'loadingdone',refitTitle);
   listen(motion,'change',refitTitle);
+  listen(window,'wiki-language-change',refitTitle);
   viewCleanup(() => {
     stopFlight();
     setDock(null);

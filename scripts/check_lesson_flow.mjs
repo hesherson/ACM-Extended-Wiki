@@ -351,6 +351,19 @@ try {
     assert.deepEqual(await at(44),middle,'Reverse without jumping at '+width);
     if (width < 820) {
       const distance = (await dock.locator('main>h1').boundingBox()).height+32;
+      // The title must never bend around the Contents strip or squeeze
+      // horizontally and grow again on the way into the phone header.
+      let before = early;
+      for (const step of [.2,.3,.4,.5,.6,.7,.75,.8,.85,.9,.95]) {
+        const now = await at(Math.round(distance*step));
+        assert.equal(now.length,early.length);
+        now.forEach(({left,top,width:span,height},i)=>{
+          const prev = before[i];
+          assert(left>=prev.left-.1 && top<=prev.top+.1 &&
+            span<=prev.width+.1 && height<=prev.height+.1,'Direct title path at '+width+'px, '+step);
+        });
+        before = now;
+      }
       const crossing = await at(Math.round(distance*.8));
       for (const control of await dock.locator('#mbar button,.lesson-controls button').all()) {
         const box = await control.boundingBox();
@@ -392,7 +405,59 @@ try {
   const wrapped = await at(52);
   assert(wrapped.length>1 && wrapped.at(-1).top+wrapped.at(-1).height <=
     (await dock.locator('main > .lede').boundingBox()).y,'Keep the introduction clear of the moving title');
+  await dock.setViewportSize({width:320,height:568});
+  await at(0);
+  await at(52);
+  const words = await dock.locator('.lesson-title-flight').allTextContents();
+  assert.equal(words.join(' '),await dock.locator('main>h1').textContent(),
+    'Keep every word of a translated title together while moving');
+  await at(0);
+  assert(await dock.locator('#mbar .mbar-home').isVisible());
   await dock.close();
+  // A docked title belongs to the active topic, even when reached by
+  // a deep link. Touch, mouse and keyboard must preserve that destination.
+  const jump = await browser.newPage({hasTouch:true,reducedMotion:'no-preference'});
+  jump.setDefaultTimeout(7500);
+  jump.on('pageerror',error=>errors.push(error.message));
+  for (const width of [320,390,820,1200,1440,1920]) {
+    const reduced=width===1200;
+    await jump.emulateMedia({reducedMotion:reduced ? 'reduce' : 'no-preference'});
+    await jump.setViewportSize({width,height:width===320 ? 568 : 780});
+    await jump.goto(new URL('breathing.html?wiki-language=de#bvm-controls',docs).href);
+    await jump.waitForSelector('html:not([data-preparing])');
+    await jump.evaluate(async()=>{await WikiLanguage.ready;await document.fonts.ready});
+    await jump.evaluate(()=>scrollTo({top:520,behavior:'instant'}));
+    const action = jump.locator('button.lesson-top');
+    await action.waitFor();
+    const state = () => jump.evaluate(()=>({
+      url:location.href, history:history.length,
+      topic:document.querySelector('.sec:not([hidden]) .sec-head :is(h2,h3)').id,
+      menu:document.querySelector('#sbNow').getAttribute('aria-expanded')
+    }));
+    const before = await state();
+    assert.equal(await action.getAttribute('title'),'Nach oben');
+    await jump.evaluate(()=>{
+      window.returnPath=[];
+      window.addEventListener('scroll',()=>returnPath.push(scrollY),{passive:true});
+    });
+    if (width<820) await action.tap();
+    else if (width===820 || width===1440) await action.click();
+    else await action.press('Enter');
+    await jump.waitForFunction(()=>scrollY===0 && !document.querySelector('.lesson-top'));
+    assert.deepEqual(await state(),before,'Preserve the active topic at '+width);
+    assert(await jump.locator('main>h1').evaluate(el=>el===document.activeElement));
+    const moved = await jump.evaluate(()=>returnPath.some(y=>y>0 && y<520));
+    assert.equal(moved,!reduced,'Smooth return unless motion is reduced at '+width);
+    if (width<820) assert(await jump.locator('#mbar .mbar-home[href="index.html"]').isVisible());
+    if (width===820) {
+      await jump.evaluate(()=>scrollTo({top:360,behavior:'instant'}));
+      await action.waitFor();
+      await jump.locator('#sbNow .sb-caret').click();
+      assert(await jump.locator('#sbList').isVisible(),'Contents remains independent of the title');
+    }
+  }
+  await jump.close();
+
   // Old links in saved games, chat and bookmarks should keep the language
   // and open the same skill in its new guide without a history detour.
   const saved = await browser.newPage({reducedMotion:'reduce'});
