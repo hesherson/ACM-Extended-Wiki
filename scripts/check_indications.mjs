@@ -107,6 +107,7 @@ try {
     assert.equal(await read('.iv-quick-rate strong'),'40gtt/min');
     assert(!await bag.isVisible());
     await iv.locator('.iv-editor>summary').click();
+    assert(!await iv.locator('.iv-moving').count(),'Skip editor motion when reduced motion is on');
     // Verify each proposed change against the resulting real wheel, not just
     // the preview. A one field correction must preserve the other settings.
     const verifyFix = async field => {
@@ -360,7 +361,7 @@ try {
   assert(await example.locator('.iv-mix').isVisible());
   await unavailable.close();
   // Both directions, the stacked comparison switch, and an RTL row.
-  for (const [width,lang,pair] of [[1440,'en-US',false],[390,'ar',false],[390,'en-US',true]]) {
+  for (const [width,lang,pair] of [[1440,'en-US',false],[485,'en-US',false],[390,'en-US',false],[390,'ar',false],[390,'en-US',true]]) {
     const motion = await page(width);
     await motion.emulateMedia({reducedMotion:'no-preference'});
     await visit(motion,'medications.html?wiki-language='+lang+'#d-ketamine'+(pair ? '+d-propofol' : ''));
@@ -388,6 +389,66 @@ try {
         card.querySelector('.med-single').getClientRects().length];
     });
     assert.deepEqual(test,[true,true,true,1,0,0],lang+' dose morph at '+width);
+    const frames = await motion.locator('#infusion-ketamine .iv-workspace').evaluate(async iv => {
+      const editor = iv.querySelector('.iv-editor');
+      const summary = editor.querySelector('summary');
+      const active = () => iv.getAnimations({subtree:true}).filter(a=>a.id==='mix-disclosure');
+      const rect = sel => iv.querySelector(sel).getBoundingClientRect();
+      const rtl = getComputedStyle(iv).direction==='rtl';
+      function frame() {
+        const panel = iv.getBoundingClientRect();
+        const pos = sel => rtl ? panel.right - rect(sel).right : rect(sel).left - panel.left;
+        return {
+          height:panel.height, top:rect('.iv-track').top-panel.top, row:rect('.iv-quick-rate strong').top-panel.top,
+          set:pos('.iv-quick-set strong'), rate:pos('.iv-quick-rate strong'),
+          width:rect('.iv-track').width, size:rect('.iv-track').height
+        };
+      }
+      const snap = ms=>{
+        for(const a of active()) { a.pause(); a.currentTime=ms; }
+        return frame();
+      };
+      const wait = async()=>{
+        const animations = active();
+        animations.forEach(a=>a.finish());
+        await Promise.allSettled(animations.map(a=>a.finished));
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      };
+      const compact = frame();
+      summary.click();
+      const first = snap(0), lead = snap(75), push = snap(125), spread = snap(200);
+      await wait();
+      const open = frame();
+      const inset = () => [...iv.querySelectorAll('.iv-lock svg')].every(svg=>{
+        const extent = svg.getBoundingClientRect();
+        const path = svg.querySelector('.iv-shackle').getBoundingClientRect();
+        return path.top-extent.top > extent.height/26 && path.right < extent.right && path.left > extent.left;
+      });
+      const locks = inset();
+      summary.click();
+      const reverse = snap(200);
+      summary.click();
+      const resume = frame();
+      summary.click();
+      await wait();
+      return {compact,first,lead,push,spread,open,locks,reverse,resume,last:frame(),idle:!editor.open && !editor.classList.contains('iv-moving') && !active().length};
+    });
+    const {compact,first,lead,push,spread,open,locks,reverse,resume,last,idle} = frames;
+    const near = (x,y) => Math.abs(x-y)<.5;
+    assert(locks && idle,'Shackles fit the SVG and repeated taps leave no animations');
+    for (const key of ['height','set','rate']) {
+      assert(near(first[key],compact[key]) && near(last[key],compact[key]),'Stable compact '+key);
+      assert(near(spread[key],reverse[key]) && near(resume[key],reverse[key]),'Reversible '+key);
+    }
+    if (compact.width) {
+      assert(near(first.top,compact.top) && lead.top>compact.top && lead.top<open.top);
+      assert(near(compact.row,first.row) && near(first.row,open.row),'Keep readings level when headings wrap');
+      assert(near(lead.set,compact.set) && near(lead.rate,compact.rate),'Clamp must lead both readings');
+      assert(push.rate>lead.rate && near(push.set,lead.set),'Drip rate moves before the set');
+      assert(spread.set>lead.set && spread.rate<open.rate && spread.set<open.set);
+      assert(near(reverse.top,spread.top) && near(resume.top,spread.top));
+      assert(near(lead.width/lead.size,open.width/open.size),'Clamp keeps its proportions');
+    }
     await motion.close();
   }
   assert.deepEqual(issues,[]);

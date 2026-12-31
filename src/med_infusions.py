@@ -176,8 +176,8 @@ def supply_picker(slug, key, label, choices, fallback=''):
     return f'''<div class="iv-choice">
 <div class="iv-field-head"><label for="{field}"><span class="ref-label-text">{label}</span></label>
 <button type="button" class="iv-lock iv-lock-{key}" aria-pressed="false" aria-controls="{field}" translate="no" aria-label="Lock {label.lower()}">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<path class="iv-shackle" d="M7 13V7a5 5 0 0 1 10 0v4"/><path d="M5 11h14v10H5zM12 14v4"/></svg></button></div>
+<svg viewBox="-1 -2 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path class="iv-shackle" d="M7 12V8a5 5 0 0 1 10 0v4"/><path d="M5 11h14v10H5zM12 14v4"/></svg></button></div>
 <select class="iv-{key}" id="{field}" translate="no" autocomplete="off">{choices}</select>{fallback}</div>'''
 
 

@@ -112,6 +112,95 @@
     return best;
   }
 
+  // Use the expanded layout as the drawing surface in both directions.
+  // The clamp clears the top row before the two readings spread out.
+  function setupEditorMotion(panel, editor, wheel) {
+    if (!CSS.supports('selector(details::details-content)') || !panel.animate) return;
+    const summary = editor.querySelector('summary');
+    const fields = [...panel.querySelectorAll('.iv-values>div,.iv-edit-name,.iv-unreachable')];
+    const caption = panel.querySelector('.iv-device>span');
+    let running;
+    function measure() {
+      const box = panel.getBoundingClientRect();
+      const rtl = getComputedStyle(panel).direction === 'rtl';
+      function bounds(el) {
+        const r = el.getBoundingClientRect();
+        return {left:r.left-box.left,top:r.top-box.top,height:r.height,width:r.width,
+          edge:rtl ? r.right-box.right : r.left-box.left};
+      }
+      return {height:box.height,clamp:bounds(wheel),cells:fields.map(bounds)};
+    }
+    function settle() {
+      if (!running) return;
+      running.forEach(animation => animation.cancel());
+      running = null;
+      editor.classList.remove('iv-moving');
+    }
+    summary.addEventListener('click', event => {
+      if (event.defaultPrevented || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          !summary.getClientRects().length) {
+        settle();
+        return;
+      }
+      event.preventDefault();
+      if (running) {
+        editor.open = !editor.open;
+        running.forEach(animation => animation.reverse());
+        return;
+      }
+      // A tap may arrive before the single dose switch has settled.
+      const card = panel.closest('.med-indications');
+      if (card?.querySelector('.med-mode.is-changing')) {
+        for (const animation of card.getAnimations({subtree:true})) {
+          if (animation.id === 'dose-switch') animation.finish();
+        }
+      }
+      const before = measure();
+      editor.open = !editor.open;
+      const after = measure();
+      const [small,large] = editor.open ? [before,after] : [after,before];
+      editor.classList.add('iv-moving');
+      const total = 380;
+      running = [];
+      function tween(el, from, to, delay, duration, easing = 'cubic-bezier(.32,.08,.2,1)') {
+        const animation = el.animate([from,to],{
+          duration,delay,endDelay:total-delay-duration,easing,fill:'both',id:'mix-disclosure'
+        });
+        if (!editor.open) {
+          animation.currentTime = total;
+          animation.playbackRate = -1;
+          animation.play();
+        }
+        running.push(animation);
+      }
+      tween(panel,{height:small.height+'px'},{height:large.height+'px'},0,total);
+      const a = small.clamp, b = large.clamp;
+      if (b.height) {
+        // The artwork and its pointer target share a center and scale.
+        const x = a.left-b.left+(a.width-b.width)/2;
+        const y = a.top-b.top+(a.height-b.height)/2;
+        const start = a.height
+          ? {transform:'translate('+x+'px,'+y+'px) scale('+a.height/b.height+')',opacity:1}
+          : {transform:'translateY(-16px) scale(.85)',opacity:0};
+        tween(wheel,start,{transform:'none',opacity:1},0,330);
+        tween(caption,{opacity:0},{opacity:1},205,160);
+      }
+      fields.forEach((el,i) => {
+        const from = small.cells[i], to = large.cells[i];
+        if (!from.height || !to.height) return;
+        const x = from.edge-to.edge, y = from.top-to.top;
+        if (Math.abs(x)+Math.abs(y) < .25) return;
+        const delay = el.matches('.iv-quick-rate') ? 95 : el.matches('.iv-quick-set') ? 135 : 0;
+        tween(el,{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'},delay,245);
+      });
+      for (const el of panel.querySelectorAll('.iv-console,.iv-tools,.iv-math,.iv-readout')) {
+        if (el.matches('.iv-readout') && panel.classList.contains('iv-manual')) continue;
+        tween(el,{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'},65,220);
+      }
+      running[0].onfinish = settle;
+    });
+  }
+
   // A casualty has one weight. Each medication keeps its own tubing and wheel.
   const controls = panels.map(init);
   function updateWeight(value, field) {
@@ -158,6 +247,7 @@
     const warning = panel.querySelector('.iv-unreachable');
     const guide = panel.closest('.infusion-guide');
     const editor = panel.querySelector('.iv-editor');
+    setupEditorMotion(panel,editor,wheel);
     const fix = panel.querySelector('.iv-fix');
     const factors = [...set.options].map(option => Number(option.value));
     const sizes = bag ? [...bag.options].map(option => Number(option.value)) : [];

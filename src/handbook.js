@@ -448,7 +448,7 @@
       const timing = {duration:310,easing:'cubic-bezier(.22,.78,.23,1)'};
       const transitions = [];
       const tween = (el,from,to,options = timing) => {
-        transitions.push(el.animate([from,to],options));
+        transitions.push(el.animate([from,to],{...options,id:'dose-switch'}));
       };
       // Let the rest of the card follow the new height, including when
       // returning from a fully expanded editor or a narrow comparison.
