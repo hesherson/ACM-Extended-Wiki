@@ -90,9 +90,9 @@
   .secbar .sb-list a.on {font-weight:580;color:var(--link-ink);background:var(--active-bg)}
   .secbar .sb-list a[hidden],.sb-list[hidden],.med-clear[hidden],.term-filter~.glist [data-omit] {display:none}
   .secbar .sb-list,.med-index {scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
-  body .main {--reading-width:70ch;min-width:0;margin:0;max-width:none;font-size:1.035rem;line-height:1.67}
+  body .main {min-width:0;margin:0;max-width:none;font-size:1.035rem;line-height:1.67}
   body .main h1 {font:800 clamp(2.1rem,3.3vw,3.12rem)/1.08 var(--title-face);letter-spacing:-.012em;text-transform:uppercase;color:var(--heading);max-width:none;margin:0;text-wrap:balance;overflow-wrap:anywhere}
-  body .main .lede {font:400 1.09rem/1.6 Roboto,sans-serif;max-width:66ch;color:var(--text);margin:.78rem 0 0;text-wrap:pretty}
+  body .main .lede {font:400 1.09rem/1.6 Roboto,sans-serif;color:var(--text);margin:.78rem 0 0;text-wrap:pretty}
   body .main .sec-head{padding:0;border:none;margin:0 0 .95rem;display:block}
   body .main :is(.sec-head h2,.sec-head h3[data-wiki-nav]) {font:800 clamp(1.24rem,1.74vw,1.62rem)/1.26 var(--title-face);color:var(--link-ink);margin:0;letter-spacing:-.016em;text-transform:none}
   body .main.page-index .sec-head h2 {text-transform:uppercase;font:800 1.35rem/1.2 var(--title-face);letter-spacing:.045em;color:var(--heading)}
@@ -162,7 +162,6 @@
   .side :is(.shortcuts,.nav.library) a.on {background:var(--active-bg);color:var(--link-ink)}
   body .shell>.main {width:100%;grid-column:2;grid-row:2;--gutter:clamp(1.55rem,3vw,3.15rem);--page-end:4rem;padding:2.55rem var(--gutter) var(--page-end);max-width:73rem;justify-self:center;border:0}
   body .shell:not(:has(.secbar))>.main {grid-row:1/-1;max-width:78rem}
-  body .shell>.main.page-glossary {max-width:65rem}
   body .shell>.main.page-quick-reference {max-width:none}
   .shell>.secbar {grid-column:2;grid-row:1;position:sticky;top:0;z-index:40;margin:0;width:100%;min-width:0}
 }
@@ -196,13 +195,12 @@
   .main.directory-ready .med-card-grid .med-timing {background:var(--panel-bg);margin:0}
   .main.directory-ready .med-card-grid .med-timing>summary {padding:.88rem 1rem;font-size:1rem}
   .main.directory-ready .med-card-grid :is(.med-plot,.dd-body){max-width:100%}
-  .med-foot {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.65rem 2rem;max-width:57rem;margin:1.4rem 0 2.75rem}
+  .med-foot {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.65rem 2rem;margin:1.4rem 0 2.75rem}
   body .main .med-foot :is(.lede,.print-entry) {font-size:.92rem;margin:0;color:var(--muted)}
   body .main .med-foot .lede {font-style:italic}
-  .main .med-references {max-width:57rem;margin-bottom:.85rem}
+  .main .med-references {margin-bottom:.85rem}
   .main .med-references[data-positioning] details::details-content {transition:none}
   body .main.directory-ready .med-sheet .drug[id] {scroll-margin-top:calc(var(--bar) + 8rem)}
-  .main.comparing .med-references {max-width:none}
   .main.directory-ready .med-supplement {border:0;margin:0;min-width:0}
   .main.directory-ready .med-supplement>summary {
     display:flex;align-items:center;gap:.48rem;cursor:pointer;min-height:44px;
@@ -321,7 +319,7 @@
   .main.page-index>.sec+.sec {margin-top:3.15rem}
   .main.page-index .sec-head:has(#quick-reference) {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
   .main.page-index .sec-head:has(#system-guides),.main.page-index .sec-head:has(#article-revision) {border-bottom:none}
-  .page-glossary .glist {border:0;background:none;max-width:73ch}
+  .page-glossary .glist {border:0;background:none}
   .page-glossary .glist .gitem {background:none;padding:1.15rem 0;border:0;border-top:1px solid var(--rule)}
   .page-glossary .glist .gt {font:625 1.13rem/1.38 Roboto,sans-serif;color:var(--link-ink);text-transform:none;letter-spacing:0}
   .page-glossary .glist .gd {font-size:1.02rem;line-height:1.58;color:var(--text)}

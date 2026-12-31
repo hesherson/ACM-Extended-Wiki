@@ -107,7 +107,13 @@ try {
       assert(Number.parseFloat(low[1])<78 && Number.parseFloat(low[2])>180);
     }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    await panel.locator('button').click();
+    if (lang==='en') {
+      const bookmark = panel.locator('h4 .reader-save');
+      await bookmark.click();
+      assert.equal(await range.inputValue(),'16000','Saving the climb keeps its settings');
+      await bookmark.click();
+    }
+    await panel.locator('.climb-head > button').click();
     assert.deepEqual(await results(),outside);
     assert.equal(await range.inputValue(),'8000');
     await open('physics','oxygen-delivery');

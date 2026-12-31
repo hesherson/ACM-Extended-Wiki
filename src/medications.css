@@ -57,7 +57,7 @@
 @media screen {
   .main.directory-ready .med-sheet {margin:0}
   .main.directory-ready .drug[id] {scroll-margin-top:calc(var(--bar) + 3.25rem)}
-  .main.directory-ready .med-card-grid {display:block;max-width:57rem;margin:0;padding:0}
+  .main.directory-ready .med-card-grid {display:block;margin:0;padding:0}
   .main .med-card-grid>.drug {
     --inset:clamp(1rem,1.6vw,1.55rem);
     display:block;min-width:0;max-width:none;padding:0;margin:0;
@@ -153,7 +153,7 @@
   .med-label {color:var(--link-ink);font:700 1.14rem/1.3 var(--label-face);overflow-wrap:anywhere}
   .med-caution .med-label {color:var(--warning)}
   .main .med-text>.fact-list {font:inherit;padding-inline-start:1.05em}
-  .med-text {display:block;font:400 1rem/1.45 Roboto,sans-serif;overflow-wrap:anywhere;max-width:68ch;text-wrap:pretty}
+  .med-text {display:block;font:400 1rem/1.45 Roboto,sans-serif;overflow-wrap:anywhere;text-wrap:pretty}
   html:lang(ar) .main :is(.med-route-key,.med-briefs,.med-indications) {direction:rtl;text-align:start}
   html:lang(ar) :is(.med-amount,.med-volume,.peak-time,.plateau-time)[translate=no] {direction:ltr;unicode-bidi:isolate}
   .main.directory-ready .med-card-grid>.drug>.med-details {margin:0;padding:0;border:none;min-width:0}

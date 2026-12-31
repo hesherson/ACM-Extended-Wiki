@@ -9,7 +9,7 @@
 .main .sec .skill-phase + :is(p,.procedure-facts,ol,ul,.item-line,.gear-set,.procedure-pair) {margin-block-start:0}
 .main .sec .skill-help {
   margin-block:1.12rem .25rem;background:none;border:0;padding:0;
-  max-inline-size:74ch;min-inline-size:0;break-inside:avoid;
+  max-inline-size:var(--reading-width,74ch);min-inline-size:0;break-inside:avoid;
 }
 .main .sec .skill-help > summary {
   display:flex;align-items:center;gap:.65rem;cursor:pointer;list-style:none;

@@ -10491,23 +10491,24 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
 
   // Fit the longest word before measuring the lines. Otherwise a few
   // letters of a long translated word can travel as a separate line.
-  function fitHeading(title) {
+  function fitHeading() {
     heading.style.removeProperty('font-size');
     if (desktop.matches) return;
-    // The bookmark lives inside the heading padding. Measure the space
-    // available to the title text, excluding that button on either side.
+    // Measure unbroken words in the actual heading. Its padding reserves
+    // the bookmark, and glyph widths can round differently at each size.
+    heading.style.overflowWrap = 'normal';
     const style = getComputedStyle(heading);
-    const width = heading.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-    const word = create('span','lesson-title-flight',title);
-    word.style.cssText = 'width:min-content;white-space:normal;overflow-wrap:normal;visibility:hidden';
-    word.style.fontSize = style.fontSize;
-    document.body.append(word);
-    const needed = word.getBoundingClientRect().width;
-    word.remove();
-    if (needed > width) {
-      const size = parseFloat(word.style.fontSize)*(width-2)/needed;
-      heading.style.fontSize = 'max(1.18rem,'+size+'px)';
+    const inset = parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+    const width = heading.clientWidth-inset;
+    if (width>0) for (let i=0;i<4;i++) {
+      const needed = heading.scrollWidth-inset;
+      if (needed<=width) break;
+      const size = parseFloat(style.fontSize);
+      const adjusted = Math.min(size-.5,size*(width-3)/needed);
+      heading.style.fontSize = 'max(1.18rem,'+adjusted+'px)';
+      if (parseFloat(style.fontSize)>=size) break;
     }
+    heading.style.removeProperty('overflow-wrap');
   }
   function compactHeading(inset) {
     if (!heading) return;
@@ -10515,7 +10516,7 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     const dock = wide.matches ? compactTitle : desktop.matches ? contents : phoneTitle;
     const title = heading.textContent;
     if (lastWidth !== rect.width || lastDock !== dock || compactText.textContent !== title) {
-      fitHeading(title);
+      fitHeading();
       rect = heading.getBoundingClientRect();
     }
     const y = Math.max(0,scrollY);
@@ -12417,7 +12418,7 @@ if (view.slug === 'physics-flight') {
       show('[data-gas]',format(100 / pressure));
     }
     listen(study,'input',updateClimb);
-    listen(study.querySelector('button'),'click',() => {
+    listen(study.querySelector('.climb-head > button'),'click',() => {
       height.value = height.defaultValue;
       for (const option of study.querySelectorAll('input[type=radio]')) option.checked = option.defaultChecked;
       updateClimb();

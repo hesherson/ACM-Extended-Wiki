@@ -19,7 +19,6 @@ body .main :is(h1,h2,h3,h4,h5,h6),.side .brand-text,.sb-cur,.drug .dn,.tb-h,.dd-
  .side .nav .grp{font:600 .76rem/1.5 Roboto,sans-serif;color:var(--cream-dim);letter-spacing:.075em;margin:1.2rem 0 .4rem}
  .side .nav a{line-height:1.35;font-size:.95rem;padding-block:.52rem}
  .side .subnav a{font-size:.875rem;padding-block:.37rem}
- .main{--reading-width:76ch}
  .main h1{font-size:clamp(2rem,3.1vw,2.75rem);font-weight:710;line-height:1.14;max-width:34ch;margin-top:0}
  .main h2{font-weight:675;font-size:clamp(1.4rem,2vw,1.7rem);line-height:1.24}
  .main h3,.main .topic-group h3[data-wiki-nav]{font-weight:625;font-size:1.24rem;line-height:1.35}

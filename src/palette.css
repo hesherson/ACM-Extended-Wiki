@@ -140,7 +140,7 @@
     --syntax-keyword:var(--heading);--syntax-function:var(--link-ink);
     --syntax-value:var(--warning);--syntax-string:var(--chart-other);--syntax-operator:var(--muted)
   }
-  html.finder :is(.brand-logo,.home-drift img),html.finder .question-box .tb-wrap::before {
+  html.finder :is(.brand-logo,.home-logo,.home-drift img) {
     filter:grayscale(1) sepia(1) saturate(5) hue-rotate(-40deg) brightness(.72)
   }
   html.finder :is(.sidebar-tools .language-flag,.palette-swatch) {filter:brightness(.72)}

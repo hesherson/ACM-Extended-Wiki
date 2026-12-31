@@ -21,7 +21,7 @@
 .main .study-facts {margin-block:0}
 .main .climb-study {
   margin-block:1.25rem .75rem;padding:1rem 1.15rem;
-  background:var(--panel-bg);max-inline-size:46rem;
+  background:var(--panel-bg);max-inline-size:var(--reading-width,46rem);
   border-inline-start:2px solid var(--accent);
   font:500 1rem/1.4 var(--label-face);
 }
@@ -29,8 +29,8 @@ html:lang(ar) .main .climb-study {direction:rtl;text-align:start}
 .climb-study :is(fieldset,legend,dl,dt,dd) {min-width:0;padding:0;margin:0;border:none}
 .climb-study .climb-head {display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-block-end:.65rem}
 .main .climb-head h4 {margin:0;font:700 1.24rem/1.25 var(--sans,Roboto,sans-serif);color:var(--heading)}
-.climb-head button {background:transparent;border:1px solid var(--rule-2);color:var(--link-ink);font:inherit;min-height:2.75rem;padding:.3rem .85rem;cursor:pointer}
-.climb-head button:hover,.climb-head button:focus-visible {background:var(--raised-bg);border-color:var(--accent)}
+.climb-head > button {background:transparent;border:1px solid var(--rule-2);color:var(--link-ink);font:inherit;min-height:2.75rem;padding:.3rem .85rem;cursor:pointer}
+.climb-head > button:hover,.climb-head > button:focus-visible {background:var(--raised-bg);border-color:var(--accent)}
 .climb-study .climb-input {display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
 .climb-study :is(output,dd) {font-variant-numeric:tabular-nums;color:var(--accent);font-size:1.32rem;font-weight:700}
 .climb-study input {accent-color:var(--accent);cursor:pointer}

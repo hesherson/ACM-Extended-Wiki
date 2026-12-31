@@ -38,6 +38,19 @@ try {
   // Check the whole rotation and travel, including the shorter returning reader layout.
   for(const [width,height] of [[320,480],[390,844],[819,390],[820,580],[1024,768],[1300,720],[1440,900],[1920,1080]]){
     await page.setViewportSize({width,height});
+    const brand=await page.locator('.start-page h1').evaluate(async h=>{
+      const logo=h.querySelector('.home-logo');
+      await logo.decode();
+      const mark=logo.getBoundingClientRect(), title=h.getBoundingClientRect();
+      const text=document.createRange();
+      text.selectNodeContents(h.lastChild);
+      const field=document.querySelector('.question-box .tb-wrap');
+      const search=field.getBoundingClientRect();
+      return mark.right<=text.getBoundingClientRect().left && title.width<=h.parentElement.clientWidth+1 &&
+        Math.abs(title.left+title.width/2-search.left-search.width/2)<2 &&
+        !getComputedStyle(field,'::before').backgroundImage.includes('acme-logo');
+    });
+    assert(brand,'Center the logo to the left of the title and keep the search field clear at '+width);
     for(const returning of [false,true]){
       const clipped=await page.evaluate(async returning=>{
         document.querySelector('.home-personal').hidden=!returning;
@@ -76,6 +89,30 @@ try {
   for(const width of widths){
     await page.setViewportSize({width,height:844});
     await fits();
+  }
+  // Direct Pressure has ordinary bullets and a second list inside Effect and Limit.
+  // Both should reach the same edge of the reading column, even when labels stack.
+  await visit('bleeding.html#direct-pressure-over-a-fracture');
+  const pressure=page.locator('.sec:has(#direct-pressure-over-a-fracture) .item-entry').first();
+  await pressure.waitFor();
+  for(const width of widths){
+    await page.setViewportSize({width,height:844});
+    await fits();
+    const layout=await pressure.evaluate(entry=>{
+      const section=entry.closest('.sec').getBoundingClientRect();
+      const intro=[...entry.querySelectorAll('.info-body > .fact-list > li')];
+      const facts=[...entry.querySelectorAll('.procedure-facts dd .fact-list > li')];
+      const rows=[entry.querySelector('p'),...intro,...facts];
+      return {
+        fills:intro.length>0 && facts.length>0 && rows.every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.left>=section.left && Math.abs(r.right-section.right)<2 && el.scrollWidth<=el.clientWidth+1;
+        }),
+        singleLine:intro.every(el=>el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).lineHeight)+1)
+      };
+    });
+    assert(layout.fills,'Fill the Direct Pressure column without overflow at '+width);
+    if(width===1920)assert(layout.singleLine,'Keep each introductory bullet on one line when space permits');
   }
   // Check individual word boundaries, including the former "DEFAUL / T" split.
   for(const file of ['accessibility','settings','obtunded']){

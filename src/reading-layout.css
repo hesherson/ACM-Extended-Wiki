@@ -8,10 +8,11 @@
  padding:0;margin:0;border:0
 }
 @media screen {
- .main{--reading-width:78ch}
+ /* The center column and its gutters set the line length. A second
+    measure would shorten each nested list, even when a line fits. */
+ .main{--reading-width:none}
  .main .lede{max-width:var(--reading-width)}
- .main :is(.sec,.info-body)>p,.main .dd-body>p,.main .reading-block>p:not(.reading-label){max-width:var(--reading-width)}
- .main :is(.sec,.info-body)>ul,.main :is(.sec,.info-body)>ol{max-width:85ch}
+ .main .sec p,.main .info-body>p,.main .dd-body>p,.main .reading-block>p:not(.reading-label){max-width:var(--reading-width)}
  .main .sec p,.main .dd-body p{line-height:1.65}
  .topic-group{margin-top:2.8rem;min-width:0}
  .main h2[id],.main h3[data-wiki-nav][id],.slow-push-guide :is(h3,h4)[id]{scroll-margin-top:7.25rem}
@@ -30,14 +31,14 @@
  .main .reading-block>p+p{margin-top:.7rem}
  .main .reading-block>ul,.main .reading-block>ol{margin:.4rem 0 .3rem;padding-left:1.2rem;line-height:1.65}
  .main .reading-block li+li{margin-top:.4rem}
- .reference-note{padding:.8rem 1rem;border-left:1px solid var(--rule-2);background:var(--med-surface);max-width:85ch;margin:1rem 0;min-width:0;border-radius:0 .25rem .25rem 0}
+ .reference-note{padding:.8rem 1rem;border-left:1px solid var(--rule-2);background:var(--med-surface);margin:1rem 0;min-width:0;border-radius:0 .25rem .25rem 0}
  .reference-note.note-caution{border-left-color:var(--warning)}
  .reference-note.note-hardcore{border-left-color:var(--label)}
  .reference-note.note-game{border-left-color:var(--accent)}
  .reference-note>p{margin:.35rem 0 0;max-width:var(--reading-width)}
  .reference-note .reading-label{margin:0}
  .note-kind{display:inline-block;margin-right:.65rem;color:var(--cream-dim);font-size:.75rem;font-weight:500;border-bottom:1px solid currentColor;line-height:1.5}
- .source-details{margin:.9rem 0 1.2rem;max-width:90ch;font-size:.875rem;color:var(--cream-dim)}
+ .source-details{margin:.9rem 0 1.2rem;font-size:.875rem;color:var(--cream-dim)}
  .source-details>summary{width:fit-content;max-width:100%;cursor:pointer;list-style:none;padding:.35rem 0;color:var(--cream-dim);line-height:1.5}
  .source-details>summary::-webkit-details-marker{display:none}
  .source-details>summary::before{content:'>';display:inline-block;width:1rem;color:var(--cream-dim)}

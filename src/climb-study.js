@@ -30,7 +30,7 @@
       show('[data-gas]',format(100 / pressure));
     }
     listen(study,'input',updateClimb);
-    listen(study.querySelector('button'),'click',() => {
+    listen(study.querySelector('.climb-head > button'),'click',() => {
       height.value = height.defaultValue;
       for (const option of study.querySelectorAll('input[type=radio]')) option.checked = option.defaultChecked;
       updateClimb();

@@ -1,7 +1,7 @@
 /* Keep the six self interaction groups in game order. Only the open
    group needs room for individual routes and a list view capture. */
 .main .ace-functions {
-  max-width:46rem;margin-block:.9rem 1.25rem;container-type:inline-size;
+  max-width:var(--reading-width,46rem);margin-block:.9rem 1.25rem;container-type:inline-size;
 }
 .main .ace-functions .ace-group {margin:0;padding:0;border:0;background:none}
 .main .ace-functions .ace-group>summary {

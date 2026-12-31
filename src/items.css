@@ -1,6 +1,6 @@
 /* The list keeps the same icon and text columns across every category. */
 .page-items [hidden] {display:none!important}
-.page-items .item-intro {max-width:68ch;margin:.65rem 0 0;line-height:1.55}
+.page-items .item-intro {max-width:var(--reading-width,68ch);margin:.65rem 0 0;line-height:1.55}
 .item-tools {position:sticky;top:0;z-index:4;background:var(--page-bg);padding:1rem 0 .36rem}
 .item-controls {display:grid;grid-template-columns:minmax(15rem,1.55fr) repeat(2,minmax(0,1fr));gap:.75rem}
 .item-query,.item-picker {display:flex;align-items:center;position:relative;min-width:0;color:var(--label)}
@@ -105,7 +105,7 @@ body .shell > .main.page-items li.item-slot {list-style:none;min-width:0;scroll-
 .item-facts > * {min-width:0;max-width:100%}
 .item-facts .item-picker {width:min(100%,24rem)}
 .item-facts .item-name {font:550 1rem/1.32 var(--label-face);color:var(--label)}
-.page-items .item-facts p {font-size:1rem;line-height:1.48;margin:0;padding:0;max-width:65ch}
+.page-items .item-facts p {font-size:1rem;line-height:1.48;margin:0;padding:0;max-width:var(--reading-width,65ch)}
 .page-items .item-facts .item-note {color:var(--label)}
 .item-facts .item-links {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem 1.35rem}
 .page-items .item-inline .item-links > * {font:600 1.02rem/1.35 var(--label-face);padding:.38rem 0}

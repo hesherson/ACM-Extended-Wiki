@@ -55,7 +55,7 @@
 
 /* Keep illustrated inventory headings separate from procedure labels. */
 .main .item-entry {
-  display:flow-root;min-width:0;max-width:54rem;padding:1.32rem 0 1.45rem;
+  display:flow-root;min-width:0;max-width:var(--reading-width,54rem);padding:1.32rem 0 1.45rem;
   margin:0;break-inside:avoid;
 }
 .main .item-entry:has(> :is(h3,h4,h5)) {margin-inline-start:calc(-1 * var(--info-inset))}
@@ -69,7 +69,7 @@
   .main .item-entry:has(> :is(h3,h4,h5))>.info-body {margin:.55rem 0 0 var(--info-inset)}
 }
 .main .item-entry>.info-body>:is(p,ol,ul) {
-  margin-block:.48rem 0;max-width:70ch;line-height:1.5;text-wrap:pretty;
+  margin-block:.48rem 0;max-width:var(--reading-width,70ch);line-height:1.5;text-wrap:pretty;
 }
 .main .item-entry>.info-body>p:not(:first-child) {margin-top:.62rem}
 /* Procedure headings and their supporting facts. */
@@ -90,8 +90,8 @@
   container:procedure / inline-size
 }
 .main .procedure-facts {
-  display:grid;grid-template-columns:minmax(7.5rem,var(--fact-label,20%)) minmax(0,1fr);
-  align-items:baseline;gap:1.2rem 1.2rem;max-width:78ch;margin:1.3rem 0;
+  display:grid;grid-template-columns:minmax(7.5rem,var(--fact-label,min(20%,9rem))) minmax(0,1fr);
+  align-items:baseline;gap:1.2rem 1.2rem;max-width:var(--reading-width,78ch);margin:1.3rem 0;
   line-height:1.5;text-wrap:pretty
 }
 .main .procedure-facts>dt {
@@ -100,9 +100,9 @@
 .main .procedure-facts>dd {margin:0;min-width:0}
 .main .procedure-facts>dd>p:only-child {margin:0}
 .main .procedure-facts:has(>dt:nth-of-type(4)),
-.main :is(.dd-body,.reading-block) .procedure-facts {--fact-label:25%}
-.main:is(.page-ventilator,.page-troubleshooting,.page-ov_intro,.page-ov_bleeding,.page-clotting) .procedure-facts {--fact-label:30%}
-.main .item-entry .procedure-facts {--fact-label:20%}
+.main :is(.dd-body,.reading-block) .procedure-facts {--fact-label:min(23%,10rem)}
+.main:is(.page-ventilator,.page-troubleshooting,.page-ov_intro,.page-ov_bleeding,.page-clotting) .procedure-facts {--fact-label:min(30%,14rem)}
+.main .item-entry .procedure-facts {--fact-label:min(20%,9rem)}
 @container procedure (max-width:34rem) {
   .main .procedure-facts {grid-template-columns:minmax(0,1fr);row-gap:.25rem}
   .main .procedure-facts>dd {margin-inline-start:.8rem}
@@ -148,7 +148,7 @@ body .main .item-actions>.game-action {
    its label when space permits, directly beneath it on a phone. */
 @media screen {
   .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) {
-    display:grid;grid-template-columns:minmax(0,1fr);gap:.74rem;margin:.72rem 0;max-width:82ch
+    display:grid;grid-template-columns:minmax(0,1fr);gap:.74rem;margin:.72rem 0
   }
   .main :is(.push-mode-grid,.push-state-grid,[data-hardcore-setting] .quick-grid) .quick-card {
     display:grid;grid-template-columns:minmax(8rem,22%) minmax(0,1fr);align-items:baseline;
@@ -171,7 +171,7 @@ body .main .item-actions>.game-action {
   .main.page-settings .settings-subsection .dd-body>:last-child {margin-bottom:.25rem}
   .main.page-settings details.dd .dd-name {flex:1 1 10rem;overflow-wrap:break-word}
   .main.page-settings details.dd .dd-tag {flex:none;white-space:nowrap;font:.91rem/1.4 var(--label-face)}
-  .main .vent-scenarios {grid-template-columns:minmax(0,1fr);gap:1.75rem;max-width:78ch}
+  .main .vent-scenarios {grid-template-columns:minmax(0,1fr);gap:1.75rem}
   .main .vent-scenarios>.icard,.main .vent-scenarios>.icard>header,.main .icard .treat,.main .icard .gate {
     background:none;border:0;box-shadow:none;margin:0;padding:0
   }
@@ -207,7 +207,7 @@ body .main .item-actions>.game-action {
    Allow controls to wrap without moving the start of the next line. */
 .main :is(ul,ol).fact-list {
   display:block;list-style:disc outside;min-width:0;margin-block:.75rem;
-  max-width:70ch;padding:0;padding-inline-start:1.28em;line-height:1.5;
+  max-width:var(--reading-width,70ch);padding:0;padding-inline-start:1.28em;line-height:1.5;
   text-wrap:pretty;overflow-wrap:break-word
 }
 .main ol.fact-list {list-style-type:decimal;padding-inline-start:1.55em}
@@ -303,7 +303,7 @@ html:lang(ar) .main :is(.item-line,.gear-set,.gear-weight,.item-copy,.item-facts
   --art-size:3.45rem;
   --art-gap:.9rem;
   --gear-offset:calc(var(--art-size) + var(--art-gap));
-  max-width:52rem;
+  max-width:var(--reading-width,52rem);
 }
 .main .item-entry[data-gear] {padding-block:1.38rem}
 .main .sec-head+.item-entry[data-gear] {padding-block-start:.18rem}

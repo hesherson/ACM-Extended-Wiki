@@ -44,7 +44,7 @@
 @media screen{
  /* Compact mode uses the existing controls and type sizes. It reduces the
     gaps between facts and avoids reserving space for full size illustrations. */
- html[data-compact] body .shell>.main:not(.page-index){padding-block:1rem 2.5rem;--gutter:clamp(.85rem,1.8vw,1.75rem);--reading-width:82ch}
+ html[data-compact] body .shell>.main:not(.page-index){padding-block:1rem 2.5rem;--gutter:clamp(.85rem,1.8vw,1.75rem)}
  html[data-compact] .main:not(.page-index) h1{font-size:clamp(1.8rem,2.7vw,2.45rem);margin-bottom:.65rem}
  html[data-compact] .main .sec{--hanging:.65rem;line-height:1.48}
  html[data-compact] .main .sec .sec-head{margin-block:.4rem .65rem}
