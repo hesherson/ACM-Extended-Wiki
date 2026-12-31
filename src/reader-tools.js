@@ -49,9 +49,10 @@ function readerTools({side,library,pages,fileOf}) {
   shelf.translate = false;
   shelf.setAttribute('aria-labelledby','bookmark-title');
   shelf.innerHTML = '<h2 id="bookmark-title"></h2><div class="bookmark-preview" aria-hidden="true" inert></div>'+
-    '<div class="bookmark-sync" hidden></div><select class="saved-filter"></select><div class="saved-rows"></div><p class="saved-empty"></p>';
+    '<div class="bookmark-sync" hidden></div><select class="saved-filter"></select><div class="saved-rows"></div><button class="saved-empty" type="button">'+icon('M4 12h16M12 4v16')+'<span></span></button>';
   const rows = shelf.querySelector('.saved-rows'), filter = shelf.querySelector('select');
   const preview = shelf.querySelector('.bookmark-preview');
+  const empty = shelf.querySelector('.saved-empty');
   const switcher = document.createElement('div');
   switcher.className = 'library-switch';
   switcher.translate = false;
@@ -61,6 +62,7 @@ function readerTools({side,library,pages,fileOf}) {
     '<button type="button" class="open-bookmarks" aria-pressed="false"><span></span><small></small></button>';
   const [topics,trigger] = switcher.children;
   topics.setAttribute('aria-controls',library.id);
+  empty.setAttribute('aria-controls',library.id);
   trigger.setAttribute('aria-controls',shelf.id);
   function labelSwitch() {
     const name = tr('Bookmarks');
@@ -124,6 +126,7 @@ function readerTools({side,library,pages,fileOf}) {
     if (!previewOnly) (on ? trigger : topics).focus({preventScroll:true});
   }
   topics.addEventListener('click',()=>showSaved(false));
+  empty.addEventListener('click',()=>showSaved(false));
   trigger.addEventListener('click',()=>showSaved(true));
   switcher.addEventListener('keydown',event=>{
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -239,13 +242,8 @@ function readerTools({side,library,pages,fileOf}) {
   }
   function render() {
     labelSwitch();
-    const empty = shelf.querySelector('.saved-empty');
     empty.hidden = !!saved.length;
-    if (!saved.length) {
-      const tip = matchMedia('(pointer:coarse)').matches
-        ? 'Select text and tap Save highlight.' : 'Right click selected text to save a highlight.';
-      empty.replaceChildren(tr('Select the bookmark beside a heading to save it here.'),document.createElement('br'),tr(tip));
-    }
+    empty.querySelector('span').textContent = tr('Go make your first bookmark!');
     const previous = filter.value;
     const groups = [...new Set(saved.map(category))].sort((a,b)=>tr(a).localeCompare(tr(b)));
     filter.replaceChildren(new Option(tr('All topics'),''));

@@ -28,7 +28,7 @@ async function entries(page, expected) {
   assert.equal(await page.locator('.open-bookmarks small').textContent(),String(expected.length || ''));
 }
 
-// Use the hosted login path without loading a remote SDK or creating a session.
+// Use the hosted login path and an empty test account without contacting Discord.
 async function signedOut(phone) {
   const page = await browser.newPage({
     viewport:phone ? {width:360,height:640} : {width:1366,height:768},
@@ -52,8 +52,10 @@ async function signedOut(phone) {
     };
     window.supabase = {createClient:()=>({auth:{
       async getSession(){return {data:{session:null}};},
-      onAuthStateChange(){window.signedOutReady = true;}
-    }})};
+      onAuthStateChange(cb){window.signedOutReady = cb;}
+    },from:()=>({
+      select(){return this;},eq(){return this;},async maybeSingle(){return {data:null};}
+    })})};
   });
   await page.goto('https://wiki.test/'+leaf);
   await page.locator('html:not([data-preparing])').waitFor();
@@ -72,7 +74,9 @@ async function signedOut(phone) {
   assert.equal(await topics.getAttribute('aria-pressed'),'false');
   if (phone) await page.locator('.requested-save').waitFor();
   assert.equal(await save.getAttribute('aria-pressed'),'false');
+  const first = page.locator('.saved-empty');
   assert(await preview.isVisible());
+  assert(await first.isHidden(),'Show only the sign in prompt while signed out');
   assert(await preview.evaluate(el=>el.inert && el.childElementCount>0 && getComputedStyle(el).pointerEvents==='none'),
     'Sample bookmarks must be inert');
   assert(await bookmarks.evaluate(button=>{
@@ -95,7 +99,31 @@ async function signedOut(phone) {
   }
   await topics.click();
   assert.equal(await bookmarks.getAttribute('aria-pressed'),'false');
-  assert(await page.locator('.side .library').isVisible());
+  const tree = page.locator('.side .library');
+  assert(await tree.isVisible());
+  const treeState = ()=>tree.evaluate(el=>[el.scrollTop,...Array.from(el.querySelectorAll('details'),d=>d.open)]);
+  const before = await treeState();
+  await bookmarks.click();
+  await page.evaluate(()=>window.signedOutReady('SIGNED_IN',{user:{id:'fixture',app_metadata:{provider:'discord'}}}));
+  await first.waitFor();
+  assert.equal(await first.textContent(),'Go make your first bookmark!');
+  const sync = page.locator('.bookmark-sync');
+  const symbol = sync.locator('[role=status] img[alt="Discord"]');
+  await symbol.evaluate(img=>img.decode());
+  assert(await symbol.isVisible());
+  assert.equal(await sync.locator('[role=status]').textContent(),'Synced');
+  assert(await sync.evaluate(el=>{
+    const r = el.getBoundingClientRect(), status = el.firstElementChild.getBoundingClientRect();
+    const button = el.lastElementChild.getBoundingClientRect();
+    const prompt = el.parentElement.querySelector('.saved-empty').getBoundingClientRect();
+    return status.left>r.left && status.right<button.left && r.right-button.right<10 &&
+      prompt.top>=r.bottom && prompt.top-r.bottom<12 && prompt.bottom<=innerHeight;
+  }),'Discord status and sign out align right above the first bookmark prompt');
+  if (phone) await first.tap();
+  else await first.click();
+  assert(await tree.isVisible());
+  assert.equal(await topics.getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await treeState(),before,'Returning to Topics preserves the expanded branches and scroll');
   await page.close();
 }
 
@@ -150,6 +178,7 @@ try {
   await p.locator('.open-topics').click();
   assert(await p.locator('.side .library').isVisible());
   await p.locator('.open-bookmarks').click();
+  assert(await dialog.locator('.saved-empty').isHidden());
   assert.deepEqual(await filter.locator('option').allTextContents(),['All topics','Airway','Breathing']);
   await filter.selectOption({label:'Breathing'});
   const visible = dialog.locator('.saved-row:visible');
@@ -161,6 +190,8 @@ try {
   for (let i=0; i<3; i++) await visible.first().locator('.saved-remove').click();
   await entries(p,[]);
   assert(await dialog.locator('.saved-empty').isVisible());
+  await dialog.locator('.saved-empty').click();
+  assert(await p.locator('.open-topics').evaluate(el=>el===document.activeElement));
   assert.equal(await p.locator('.tree-pin').count(),0);
   await p.goto(new URL('../docs/menu.html#acme-functions',import.meta.url).href);
   const numbered = p.locator('.sec-head:has(#acme-functions)');

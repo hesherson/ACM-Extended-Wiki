@@ -44,10 +44,20 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     button.addEventListener('click',fn);
     return button;
   }
+  // Unmodified white symbol from Discord's official brand assets.
+  function discordLogo(width) {
+    const logo = document.createElement('img');
+    logo.src = 'img/discord-symbol.svg';
+    logo.alt = '';
+    logo.width = width;
+    logo.height = width * .75;
+    return logo;
+  }
   function paint() {
     const a = account;
     container.hidden = !client && !failure && !requireSignIn;
     container.toggleAttribute('data-locked',!a && requireSignIn);
+    container.toggleAttribute('data-loading',!!a && !a.loaded);
     status.textContent = failure ? t('Sync failed') :
       a ? t(a.dirty || !a.loaded ? 'Syncing' : 'Synced') : '';
     container.replaceChildren(status);
@@ -58,13 +68,7 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
         const button = action('Sign in with Discord',signIn);
         button.className = 'discord-login';
         button.disabled = signingIn;
-        // Unmodified white symbol from Discord's official brand assets.
-        const logo = document.createElement('img');
-        logo.src = 'img/discord-symbol.svg';
-        logo.alt = '';
-        logo.width = 24;
-        logo.height = 18;
-        button.prepend(logo);
+        button.prepend(discordLogo(24));
         container.append(button);
         if (requested) {
           const target = document.createElement('span');
@@ -75,11 +79,16 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
       }
       return;
     }
+    const logo = discordLogo(16);
+    logo.alt = 'Discord';
+    status.prepend(logo);
     if (a.loaded && !a.dirty && deviceRows().some(row=>!a.items.some(other=>id(other) === id(row)))) {
-      container.append(action('Import device bookmarks',()=>{
+      const importButton = action('Import device bookmarks',()=>{
         replace(unique(deviceRows().concat(get())));
         changed();
-      }));
+      });
+      importButton.className = 'bookmark-import';
+      container.append(importButton);
     }
     if (!a.dirty) container.append(action('Sign out',async()=>{
       const {error} = await client.auth.signOut({scope:'local'});

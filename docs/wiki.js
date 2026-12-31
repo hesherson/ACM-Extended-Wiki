@@ -3809,10 +3809,20 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     button.addEventListener('click',fn);
     return button;
   }
+  // Unmodified white symbol from Discord's official brand assets.
+  function discordLogo(width) {
+    const logo = document.createElement('img');
+    logo.src = 'img/discord-symbol.svg';
+    logo.alt = '';
+    logo.width = width;
+    logo.height = width * .75;
+    return logo;
+  }
   function paint() {
     const a = account;
     container.hidden = !client && !failure && !requireSignIn;
     container.toggleAttribute('data-locked',!a && requireSignIn);
+    container.toggleAttribute('data-loading',!!a && !a.loaded);
     status.textContent = failure ? t('Sync failed') :
       a ? t(a.dirty || !a.loaded ? 'Syncing' : 'Synced') : '';
     container.replaceChildren(status);
@@ -3823,13 +3833,7 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
         const button = action('Sign in with Discord',signIn);
         button.className = 'discord-login';
         button.disabled = signingIn;
-        // Unmodified white symbol from Discord's official brand assets.
-        const logo = document.createElement('img');
-        logo.src = 'img/discord-symbol.svg';
-        logo.alt = '';
-        logo.width = 24;
-        logo.height = 18;
-        button.prepend(logo);
+        button.prepend(discordLogo(24));
         container.append(button);
         if (requested) {
           const target = document.createElement('span');
@@ -3840,11 +3844,16 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
       }
       return;
     }
+    const logo = discordLogo(16);
+    logo.alt = 'Discord';
+    status.prepend(logo);
     if (a.loaded && !a.dirty && deviceRows().some(row=>!a.items.some(other=>id(other) === id(row)))) {
-      container.append(action('Import device bookmarks',()=>{
+      const importButton = action('Import device bookmarks',()=>{
         replace(unique(deviceRows().concat(get())));
         changed();
-      }));
+      });
+      importButton.className = 'bookmark-import';
+      container.append(importButton);
     }
     if (!a.dirty) container.append(action('Sign out',async()=>{
       const {error} = await client.auth.signOut({scope:'local'});
@@ -4118,9 +4127,10 @@ function readerTools({side,library,pages,fileOf}) {
   shelf.translate = false;
   shelf.setAttribute('aria-labelledby','bookmark-title');
   shelf.innerHTML = '<h2 id="bookmark-title"></h2><div class="bookmark-preview" aria-hidden="true" inert></div>'+
-    '<div class="bookmark-sync" hidden></div><select class="saved-filter"></select><div class="saved-rows"></div><p class="saved-empty"></p>';
+    '<div class="bookmark-sync" hidden></div><select class="saved-filter"></select><div class="saved-rows"></div><button class="saved-empty" type="button">'+icon('M4 12h16M12 4v16')+'<span></span></button>';
   const rows = shelf.querySelector('.saved-rows'), filter = shelf.querySelector('select');
   const preview = shelf.querySelector('.bookmark-preview');
+  const empty = shelf.querySelector('.saved-empty');
   const switcher = document.createElement('div');
   switcher.className = 'library-switch';
   switcher.translate = false;
@@ -4130,6 +4140,7 @@ function readerTools({side,library,pages,fileOf}) {
     '<button type="button" class="open-bookmarks" aria-pressed="false"><span></span><small></small></button>';
   const [topics,trigger] = switcher.children;
   topics.setAttribute('aria-controls',library.id);
+  empty.setAttribute('aria-controls',library.id);
   trigger.setAttribute('aria-controls',shelf.id);
   function labelSwitch() {
     const name = tr('Bookmarks');
@@ -4193,6 +4204,7 @@ function readerTools({side,library,pages,fileOf}) {
     if (!previewOnly) (on ? trigger : topics).focus({preventScroll:true});
   }
   topics.addEventListener('click',()=>showSaved(false));
+  empty.addEventListener('click',()=>showSaved(false));
   trigger.addEventListener('click',()=>showSaved(true));
   switcher.addEventListener('keydown',event=>{
     if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
@@ -4308,13 +4320,8 @@ function readerTools({side,library,pages,fileOf}) {
   }
   function render() {
     labelSwitch();
-    const empty = shelf.querySelector('.saved-empty');
     empty.hidden = !!saved.length;
-    if (!saved.length) {
-      const tip = matchMedia('(pointer:coarse)').matches
-        ? 'Select text and tap Save highlight.' : 'Right click selected text to save a highlight.';
-      empty.replaceChildren(tr('Select the bookmark beside a heading to save it here.'),document.createElement('br'),tr(tip));
-    }
+    empty.querySelector('span').textContent = tr('Go make your first bookmark!');
     const previous = filter.value;
     const groups = [...new Set(saved.map(category))].sort((a,b)=>tr(a).localeCompare(tr(b)));
     filter.replaceChildren(new Option(tr('All topics'),''));

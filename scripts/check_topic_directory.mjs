@@ -72,6 +72,15 @@ try {
       await filter.waitFor();
       assert.equal(await rows.count(),45);
       assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      assert(await dialog.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const header = el.querySelector('header').getBoundingClientRect();
+        const list = el.querySelector('.guide-grid');
+        const grid = list.getBoundingClientRect();
+        const insets = [header.top-box.top,grid.left-box.left,box.right-grid.right,box.bottom-grid.bottom];
+        return Math.min(...insets)>=16 && Math.max(...insets)-Math.min(...insets)<1 &&
+          list.scrollWidth<=list.clientWidth+1 && getComputedStyle(list).overflowY==='auto';
+      }),'Keep the scrolling guide list inside the same inset as the header');
     };
     const branch = () => page.locator('.library').evaluate(el => [
       ...[...el.querySelectorAll('details')].map(folder => folder.open),
