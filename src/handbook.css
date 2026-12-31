@@ -309,13 +309,10 @@
   .main.page-index .lede {font-size:1rem;color:var(--muted);margin-top:.5rem}
   .main.page-index .lede b {font-weight:550;color:var(--text)}
   .main.page-index .start-guide {max-width:none;grid-template-columns:minmax(16rem,.76fr) minmax(0,1.3fr);gap:1.7rem}
-  .main.page-index .start-photo {aspect-ratio:1.62}
   .main.page-index .start-guide .task-link[href] {border-left-width:0;padding:.69rem 1.9rem .69rem .9rem}
   .main.page-index .start-guide .task-link strong {font-size:1.12rem;font-weight:600}
   .main.page-index .start-guide .task-link span {font-size:.92rem}
   .main.page-index .start-links {display:grid;grid-template-rows:repeat(6,1fr)}
-  .main.page-index .start-photos {align-self:center}
-  .main.page-index .start-photo:not([hidden]) {animation:reveal-photo .19s cubic-bezier(.2,.85,.35,1)}
   .main.page-index>.sec+.sec {margin-top:3.15rem}
   .main.page-index .sec-head:has(#quick-reference) {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
   .main.page-index .sec-head:has(#system-guides),.main.page-index .sec-head:has(#article-revision) {border-bottom:none}
@@ -324,10 +321,6 @@
   .page-glossary .glist .gt {font:625 1.13rem/1.38 Roboto,sans-serif;color:var(--link-ink);text-transform:none;letter-spacing:0}
   .page-glossary .glist .gd {font-size:1.02rem;line-height:1.58;color:var(--text)}
   .page-glossary .glist .gitem:target {background:var(--active-bg);padding-inline:1rem}
-  @keyframes reveal-photo {
-    from {opacity:.75;clip-path:inset(0 1.8% 0 0)}
-    to {opacity:1;clip-path:inset(0)}
-  }
 }
 @media screen and (max-width:760px) {
   .main.page-index .start-guide {grid-template-columns:1fr}
@@ -335,9 +328,6 @@
   .main.page-index .start-photos {display:none}
   .main.page-index .home-directory {grid-template-columns:1fr;gap:1.6rem}
   .main.page-index .home-directory a[href] {padding-block:.4rem}
-}
-@media screen and (prefers-reduced-motion:reduce) {
-  .main.page-index .start-photo:not([hidden]) {animation:none}
 }
 @media screen {
   @container wiki-table (max-width:47.5rem) {

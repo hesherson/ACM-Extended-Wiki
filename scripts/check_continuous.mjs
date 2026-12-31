@@ -80,6 +80,47 @@ async function followContents(page, id) {
   await checkLanding(page, '#' + id);
 }
 
+async function checkTreeGrid(selected) {
+  const measurements = await selected.evaluate(link => {
+    const skill = link.closest('.skill-branch');
+    const guide = skill.closest('.guide-branch');
+    const topic = guide.closest('.nav-topic');
+    const pairs = [
+      [topic.querySelector('summary'), guide.querySelector('.guide-row a')],
+      [guide.querySelector('.guide-row button'), skill.querySelector('a')],
+      [skill.querySelector('button'), skill.querySelector('.skill-links a')]
+    ];
+    const rail = document.querySelector('#sbList .nav-topic[open]');
+    if (rail?.checkVisibility()) {
+      pairs.push([rail.querySelector('summary'), rail.querySelector('a[data-a]')]);
+      for (const toggle of rail.querySelectorAll('.parts-toggle[aria-expanded=true]')) {
+        pairs.push([toggle, document.getElementById(toggle.getAttribute('aria-controls')).querySelector('a')]);
+      }
+    }
+    return pairs.map(([control, child]) => {
+      const summary = control.matches('summary');
+      const arrow = getComputedStyle(control, summary ? '::after' : '::before');
+      const box = control.getBoundingClientRect();
+      const step = parseFloat(arrow.left) + parseFloat(arrow.width) / 2;
+      const label = summary ? null : control.nextElementSibling;
+      const style = label && getComputedStyle(label);
+      return {
+        name:child.textContent.trim(), step,
+        edge:child.getBoundingClientRect().left - box.left - step,
+        stem:parseFloat(getComputedStyle(child,'::after').left),
+        height:parseFloat(getComputedStyle(child,'::after').height),
+        line:summary ? 0 : box.top + parseFloat(arrow.top) + parseFloat(arrow.height) / 2 -
+          label.getBoundingClientRect().top - parseFloat(style.paddingTop) - parseFloat(style.lineHeight) / 2
+      };
+    });
+  });
+  for (const {name,step,edge,stem,height,line} of measurements) {
+    assert(step > 0 && step % 8 === 0, name + ' should use the 8px tree grid');
+    assert(height > 0 && Math.abs(edge) <= 1 && Math.abs(stem) <= 1, name + ' should start flush with the parent arrow and branch');
+    assert(Math.abs(line) <= 1, name + ' parent arrow should align with the first line of its label');
+  }
+}
+
 async function checkSkillLink(page, file, id, parent) {
   await page.goto(new URL(file + '.html#' + id, docs).href);
   await checkLanding(page, '#' + id);
@@ -89,6 +130,7 @@ async function checkSkillLink(page, file, id, parent) {
   const guide = page.locator('#sections-' + file);
   const selected = guide.locator('.skill-links a.on[href="#' + id + '"]');
   assert(await selected.isVisible(), id + ': show the current skill and open its ancestors');
+  if (file === 'breathing') await checkTreeGrid(selected);
   assert(await selected.evaluate(link => {
     const branch = link.closest('.guide-branch');
     return branch.closest('.nav-topic').open &&

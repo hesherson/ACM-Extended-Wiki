@@ -1,6 +1,6 @@
 // Reveal short lists after their control moves. Animate only the leading
 // rows and leave layout, scrolling and keyboard selection synchronous.
-function revealWikiRows(rows, {parts = false, columns = 1, upward = false, id = 'wiki-row'} = {}) {
+function revealWikiRows(rows, {parts = false, columns = 1, upward = false, tree = false, id = 'wiki-row'} = {}) {
   if (!matchMedia('screen and (prefers-reduced-motion: no-preference)').matches ||
       document.documentElement.hasAttribute('data-resuming')) return () => {};
   const entries = [...rows];
@@ -16,10 +16,14 @@ function revealWikiRows(rows, {parts = false, columns = 1, upward = false, id = 
     for (const part of parts ? row.children : [row]) {
       if (part.hidden) continue;
       for (const old of part.getAnimations()) if (old.id === id) old.cancel();
-      animations.push(part.animate([
-        {opacity:.32,translate:upward ? '0 5px' : '0 -5px'},
-        {opacity:1,translate:'none'}
-      ],{id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'}));
+      // A tree's expanding container supplies the movement. Translating
+      // individual rows would separate the connectors between them.
+      const frames = tree ? {opacity:[.24,1]} : {
+        opacity:[.32,1],translate:[upward ? '0 5px' : '0 -5px','none']
+      };
+      animations.push(part.animate(frames,{
+        id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'
+      }));
     }
   }
   return () => animations.forEach(animation => animation.cancel());

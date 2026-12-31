@@ -2787,13 +2787,10 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .main.page-index .lede {font-size:1rem;color:var(--muted);margin-top:.5rem}
   .main.page-index .lede b {font-weight:550;color:var(--text)}
   .main.page-index .start-guide {max-width:none;grid-template-columns:minmax(16rem,.76fr) minmax(0,1.3fr);gap:1.7rem}
-  .main.page-index .start-photo {aspect-ratio:1.62}
   .main.page-index .start-guide .task-link[href] {border-left-width:0;padding:.69rem 1.9rem .69rem .9rem}
   .main.page-index .start-guide .task-link strong {font-size:1.12rem;font-weight:600}
   .main.page-index .start-guide .task-link span {font-size:.92rem}
   .main.page-index .start-links {display:grid;grid-template-rows:repeat(6,1fr)}
-  .main.page-index .start-photos {align-self:center}
-  .main.page-index .start-photo:not([hidden]) {animation:reveal-photo .19s cubic-bezier(.2,.85,.35,1)}
   .main.page-index>.sec+.sec {margin-top:3.15rem}
   .main.page-index .sec-head:has(#quick-reference) {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
   .main.page-index .sec-head:has(#system-guides),.main.page-index .sec-head:has(#article-revision) {border-bottom:none}
@@ -2802,10 +2799,6 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .page-glossary .glist .gt {font:625 1.13rem/1.38 Roboto,sans-serif;color:var(--link-ink);text-transform:none;letter-spacing:0}
   .page-glossary .glist .gd {font-size:1.02rem;line-height:1.58;color:var(--text)}
   .page-glossary .glist .gitem:target {background:var(--active-bg);padding-inline:1rem}
-  @keyframes reveal-photo {
-    from {opacity:.75;clip-path:inset(0 1.8% 0 0)}
-    to {opacity:1;clip-path:inset(0)}
-  }
 }
 @media screen and (max-width:760px) {
   .main.page-index .start-guide {grid-template-columns:1fr}
@@ -2813,9 +2806,6 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .main.page-index .start-photos {display:none}
   .main.page-index .home-directory {grid-template-columns:1fr;gap:1.6rem}
   .main.page-index .home-directory a[href] {padding-block:.4rem}
-}
-@media screen and (prefers-reduced-motion:reduce) {
-  .main.page-index .start-photo:not([hidden]) {animation:none}
 }
 @media screen {
   @container wiki-table (max-width:47.5rem) {
@@ -3045,10 +3035,6 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   :is(.side .library,.secbar .sb-list) .nav-topic>summary {
     position:relative;justify-content:flex-start
   }
-  .side .library .nav-topic>summary {padding-left:calc(.86rem + var(--subentry))}
-  :is(.side .library,.secbar .sb-list) .nav-topic>summary::after {
-    position:absolute;left:.4rem;top:calc(50% - .46rem)
-  }
   .shell .secbar .sb-caret {order:-1;margin-inline:0}
   .nav-topic .topic-label {min-width:0;overflow-wrap:anywhere}
   :is(.side .library,.secbar .sb-list) .nav-topic>summary:is(:hover,:focus-visible) {
@@ -3215,15 +3201,14 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   }
   /* Keep the chapter number, check and first line of each title on a
      fixed grid. Checking off an entry never changes its wrap or position. */
-  .shell .guide-rail .sb-list {counter-reset:chapter;--marker:1.05rem;--entry:2.18rem}
-  .shell .guide-rail .sb-list:has(.nav-topic) {--marker:2.02rem;--entry:3.15rem}
+  .shell .guide-rail .sb-list {counter-reset:chapter}
   .guide-rail .sb-list .nav-topic {counter-increment:chapter}
   .guide-rail .sb-list .nav-topic>summary {
-    position:relative;padding-left:var(--entry);color:var(--heading);
+    position:relative;color:var(--heading);
     font-weight:650;line-height:1.25
   }
   .guide-rail .sb-list .nav-topic>summary::before {
-    position:absolute;left:var(--marker);transform:translateX(-50%);color:var(--muted);
+    position:absolute;transform:translateX(-50%);color:var(--muted);
     content:counter(chapter,decimal-leading-zero);font:550 .88rem/1 var(--label-face);
     font-variant-numeric:tabular-nums
   }
@@ -3235,7 +3220,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     border:0;text-indent:calc(-1 * var(--hanging));line-height:1.36;text-wrap:pretty;
     color:var(--text);font-weight:430
   }
-  .shell .guide-rail .sb-list>a.subentry {margin-left:1.1rem;font-size:.94rem}
+  .shell .guide-rail .sb-list>a.subentry {font-size:.94rem}
   .shell .guide-rail .sb-list>a:not(.subentry):has(+.subentry) {font-weight:630;color:var(--heading)}
   .shell .guide-rail .sb-list a[data-a].viewed:not(.on) {color:var(--label)}
   .shell .guide-rail .sb-list a[data-a]:is(:hover,:focus-visible) {
@@ -3297,98 +3282,9 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .main>.topic-group>.sec+.sec,.main>.topic-group+.topic-group,.main>.sec+.sec {margin-top:3rem}
 }
 
-/* All sections are reachable directly from any guide or from Home. */
-@media screen {
-  .side .library .guide-row {display:grid;grid-template-columns:2.22rem minmax(0,1fr);align-items:stretch}
-  .side .library :is(.guide-row,.skill-branch)>button {
-    position:relative;display:grid;place-items:center;cursor:pointer;color:var(--muted);min-height:2.35rem;
-    padding:0;background:none;border:0
-  }
-  .side .library :is(.guide-row,.skill-branch)>button::before {
-    content:"";width:.85rem;height:.85rem;background:currentColor;
-    clip-path:polygon(11% 27%,89% 27%,50% 74%);transform:rotate(-90deg)
-  }
-  .side .library :is(.guide-row,.skill-branch)>button[aria-expanded=true]::before {transform:none;color:var(--accent)}
-  .side .library :is(.guide-row,.skill-branch)>button:is(:hover,:focus-visible) {color:var(--accent);background:var(--active-bg);outline-offset:-2px}
-  .side .nav.library .guide-row a {
-    margin:0;border:0;display:block;padding-left:calc(.18rem + var(--hanging));
-    overflow-wrap:break-word;font-weight:550
-  }
-  .side .library .skill-branch {
-    display:grid;grid-template-columns:minmax(0,1fr);position:relative;margin-left:.86rem
-  }
-  .side .library .skill-branch>button {
-    grid-area:1/1;align-self:start;justify-self:start;z-index:1;width:2rem;min-height:2.2rem;
-    margin-inline-start:-.35rem
-  }
-  .side .library .skill-branch>button::before {height:.75rem;width:.75rem}
-  .side .nav.library :is(.nav-topic,.medication-tree) .skill-branch>a {
-    grid-area:1/1;display:block;min-width:0;margin-left:0;padding-left:calc(1.53rem + var(--hanging));
-    border:0
-  }
-  .side .library .skill-links {margin-left:.48rem;overflow:clip}
-  .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links {display:none}
-  .side .nav.library .skill-links a {color:var(--label)}
-  .side .library .guide-branch {margin-inline-start:.5rem;position:relative}
-  .side .library .guide-branch:not(:last-child):has([aria-expanded=true])::after {
-    content:"";pointer-events:none;position:absolute;left:1.1rem;top:2rem;bottom:0;border-left:1px solid var(--tree-ink)
-  }
-  .side .library .guide-jumps {display:block;padding:0 0 .48rem .25rem;overflow:clip}
-  .side .library .guide-branch:not(:last-child) .guide-jumps {padding-bottom:0}
-  .side .library .guide-row:has([aria-expanded=false])+.guide-jumps {display:none}
-  .side .library>.guide-jumps a {
-    text-indent:calc(-1 * var(--hanging));border-left:1px solid var(--rule-2);
-    padding-left:calc(var(--subentry) + var(--hanging))
-  }
-  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a,.side .nav.library>.guide-jumps a {
-    display:block;min-height:2.18rem;line-height:1.36;font-size:.92rem;
-    padding-block:.5rem;padding-inline-end:.38rem;color:var(--text);border-left-color:transparent
-  }
-  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a:is(:hover,:focus-visible,.on),
-  .side .nav.library>.guide-jumps a:is(:hover,:focus-visible,.on) {
-    color:var(--link-ink);background:var(--active-bg)
-  }
-  .side .library .guide-jumps .jump-label {color:var(--link-ink)}
-  /* Keep one marker on the deepest visible selection, even when a reader
-     closes the current branch without leaving the article. */
-  .side .nav.library a.on,
-  .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
-  .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
-  .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
-    background:transparent;box-shadow:none
-  }
-}
 @media screen and (min-width:1010px) {
   .guide-index {width:min(77rem,calc(100vw - 2.5rem))}
   .guide-index .guide-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media screen and (max-width:819px) {
-  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a,.side .nav.library>.guide-jumps a {min-height:2.65rem;font-size:1rem;padding-block:.66rem}
-  .side .library .guide-row {grid-template-columns:2.75rem minmax(0,1fr)}
-  .side .library .skill-branch>button {min-height:2.65rem;width:2.35rem;margin-inline-start:-.53rem}
-  .side .library .guide-branch {margin-inline-start:.2rem}
-  .side .library .guide-branch:not(:last-child):has([aria-expanded=true])::after {left:1.37rem}
-  .side .library .guide-jumps {padding-inline-start:.52rem}
-}
-@media screen and (prefers-reduced-motion:no-preference) {
-  :is(.guide-row,.skill-branch)>button::before {transition:transform .22s ease-out}
-  @supports (interpolate-size:allow-keywords) {
-    .side .library :is(.guide-jumps,.skill-links) {
-      interpolate-size:allow-keywords;height:auto;
-      transition:height .28s cubic-bezier(.24,.72,.22,1),display .28s allow-discrete,opacity .2s ease-out
-    }
-    .side .library[data-restoring] :is(.guide-jumps,.skill-links) {transition:none}
-    .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links,
-    .side .library .guide-row:has([aria-expanded=false])+.guide-jumps {height:0;opacity:0}
-    @starting-style {.side .library :is(.guide-row+.guide-jumps,.skill-links) {height:0;opacity:0}}
-  }
-}
-/* Leave room for skill names in the narrow desktop directory. */
-@media screen and (min-width:820px) and (max-width:1400px) {
-  .side .nav.library .guide-jumps {--hanging:.5rem;--subentry:1rem}
-  .side .library .guide-jumps .jump-children {padding-inline-start:.72rem}
-  .side .library .guide-jumps .skill-links {margin-inline-start:.06rem}
-  .side .nav.library :is(.nav-topic,.medication-tree) .guide-jumps a {padding-inline-end:.12rem}
 }
 @media screen and (min-width:820px) and (min-height:581px) and (max-height:870px) {
   .side .side-head {padding-block:.75rem}
@@ -3423,12 +3319,6 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     min-height:clamp(1.52rem,calc(100cqh / 16 - 1px),2.43rem);
   }
   .side .library .nav-topic>div {padding-bottom:.32rem}
-  .side .nav.library .nav-topic a {
-    --branch-y:calc(.35rem + .5lh);
-    padding-block:.35rem;line-height:1.26;
-  }
-  .side .library :is(.guide-row,.skill-branch)>button {min-height:1.9rem}
-  .side .nav.library .guide-row {grid-template-columns:1.94rem minmax(0,1fr)}
 }
 @media screen and (min-width:820px) and (max-height:800px) {
   .side .side-head {padding-block:.4rem}
@@ -3450,22 +3340,14 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 @media screen and (min-width:1200px) {
   body .shell:has(.guide-rail.long-outline) {--rail:clamp(17.5rem,22.5vw,21rem)}
   .shell>.guide-rail .sb-list {
-    --row-pad:.4rem;
     padding-inline:.68rem .48rem;padding-bottom:.6rem;scroll-padding-top:4rem
   }
-  .shell .guide-rail .sb-list:not(:has(.nav-topic)) {--entry:1.68rem;--marker:.84rem;--hanging:.52rem}
-  .shell .guide-rail .sb-list:has(.nav-topic) {--marker:1.86rem;--entry:2.72rem;--hanging:.48rem}
-  .shell .guide-rail .sb-list a[data-a] {
-    --branch-y:calc(var(--row-pad) + .5lh);
-    padding-block:var(--row-pad);padding-inline-end:.22rem;
-    line-height:1.27;text-wrap:wrap
-  }
-  .shell .guide-rail .sb-list>a.subentry {margin-left:.86rem}
+  .shell .guide-rail .sb-list a[data-a] {padding-inline-end:.22rem;line-height:1.27;text-wrap:wrap}
   .shell .guide-rail .sb-list .nav-topic[open] {padding-bottom:.18rem}
   .shell .guide-rail .sb-list .nav-topic>summary {
     min-height:2.1rem;padding-block:.34rem;padding-inline-end:.22rem
   }
-  .shell>.long-outline .sb-list {--row-pad:clamp(.15rem,calc(1.75dvh - .69rem),.44rem)}
+  .shell>.long-outline .sb-list {--tree-join:clamp(.75rem,1.75dvh,1rem)}
   .shell .long-outline .sb-list a[data-a] {
     font-family:var(--label-face);font-size:.985rem;line-height:1.2
   }
@@ -3475,7 +3357,6 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .shell .long-outline .sb-list .nav-topic[open] {padding-bottom:.05rem}
 }
 @media screen and (min-width:1200px) and (max-width:1365px) and (max-height:810px) {
-  .shell>.long-outline .sb-list {--row-pad:clamp(.14rem,calc(1.75dvh - .71rem),.29rem)}
   .shell .long-outline .sb-list a[data-a] {font-size:.95rem}
 }
 
@@ -4864,7 +4745,8 @@ body .main .item-actions>.game-action {
    part of the rail, so a wrapped line stays attached to the first line. */
 @media screen {
   :root {--tree-ink:color-mix(in srgb,var(--rule-2) 80%,var(--accent))}
-  :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-rail .nav-topic)>a,.jump-label,
+  :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-row,.skill-branch,.guide-rail .nav-topic)>a,
+  .practice-entry,.jump-label,
   .guide-rail .sb-list>a.subentry,
   .main :is(li,dd)>ul.fact-list>li,
   .main .item-places>li {
@@ -4874,7 +4756,8 @@ body .main .item-actions>.game-action {
     --branch-y:calc(.52rem + .5lh);
     --branch-gap:0px
   }
-  :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-rail .nav-topic)>a::after,.jump-label::after,
+  :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-row,.skill-branch,.guide-rail .nav-topic)>a::after,
+  .practice-entry::after,.jump-label::after,
   .guide-rail .sb-list>a.subentry::after,
   .main :is(li,dd)>ul.fact-list>li::after,
   .main .item-places>li::after {
@@ -4885,38 +4768,17 @@ body .main .item-actions>.game-action {
   }
   :where(.skill-links,.guide-column,.guide-rail .nav-topic)>a:last-of-type::after,
   :is(.guide-jumps,.jump-children)>:is(a,.jump-label):not(:has(~:is(a,.jump-label,.skill-branch)))::after,
-  .guide-rail .sb-list>a.subentry:not(:has(+.subentry))::after,
+  .guide-rail .sb-list>a.subentry:not(:has(+.subentry,+button+.subentry,+.rail-parts+.subentry,+.rail-parts+button+.subentry))::after,
   .main :is(li,dd)>ul.fact-list>li:last-child::after,
   .main .item-places>li:last-child::after {
     inset-block-end:auto;height:calc(var(--branch-y) + 1px)
   }
 
-  /* Topics, the guide directory and the two levels of the compact sidebar. */
-  .side .nav.library .guide-jumps a,
   .guide-index .guide-grid .guide-column a {border-inline-start-color:transparent}
   .guide-index .guide-column {border-top:0}
   .guide-index .guide-column>a {--branch-y:calc(clamp(.21rem,.72vh,.44rem) + .5lh)}
-  .side .nav.library .guide-jumps a {--branch-y:calc(.5rem + .5lh)}
-  .guide-jumps {overflow-wrap:anywhere}
-  .guide-jumps .jump-children {padding-inline-start:1.08rem}
-  .guide-jumps .jump-label,.side .nav.library .guide-jumps a:has(+.jump-children) {
-    font-weight:650;color:var(--heading)
-  }
-  .guide-jumps .jump-label {
-    display:block;margin-left:.86rem;padding:.5rem .38rem .28rem calc(1px + var(--subentry) + var(--hanging));
-    text-indent:calc(-1 * var(--hanging));font:700 1.05rem/1.36 var(--label-face);
-    --branch-x:0px;--branch-y:calc(.5rem + .5lh)
-  }
-  .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
-  .guide-jumps .jump-children:has(~:is(a,.jump-label,.skill-branch)) {position:relative}
-  .guide-jumps .jump-children:has(~:is(a,.jump-label,.skill-branch))::before {
-    content:"";position:absolute;inset-block:0;left:.86rem;border-left:1px solid var(--tree-ink);pointer-events:none
-  }
 
   /* The check column stays clear, even for a completed two line title. */
-  .guide-rail .nav-topic>a {--branch-x:.86rem;--branch-width:1.5rem}
-  .guide-rail .sb-list>a.subentry {--branch-x:-.05rem;--branch-width:1.5rem;--branch-y:calc(.55rem + .5lh)}
-  .guide-rail .sb-list :is(.nav-topic>a,a.subentry).viewed {--branch-width:.39rem}
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
   .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
   .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {box-shadow:none}
@@ -4942,17 +4804,8 @@ body .main .item-actions>.game-action {
   .main :is(li,dd)>ul.fact-list>li:focus-within::after,
   .main .item-places>li:focus-within::after {color:var(--accent)}
 }
-@media screen and (max-width:1199px) {
-  .guide-rail .sb-list>a.subentry {--branch-y:calc(.88rem + .5lh)}
-}
 @media screen and (max-width:819px) {
-  .guide-rail .nav-topic>a {--branch-y:calc(.68rem + .5lh)}
-  .side .nav.library .guide-jumps a {--branch-y:calc(.66rem + .5lh)}
   .guide-index .guide-column>a {--branch-y:calc(.64rem + .5lh)}
-}
-@media screen and (max-width:359px) {
-  .side .nav.library .guide-jumps a {--hanging:.5rem;font-size:.94rem}
-  .guide-jumps .jump-label {--hanging:.5rem;font-size:1rem}
 }
 @media screen and (hover:hover) {
   .shell :is(.library,.guide-rail) a:hover::after,.guide-index .guide-column a:hover::after,
@@ -4963,11 +4816,111 @@ body .main .item-actions>.game-action {
   .main :is(li,dd)>ul.fact-list>li::after,.main .item-places>li::after {transition:color .16s}
 }
 
+/* Navigation geometry. Each level starts on the previous arrow axis.
+   The label and toggle share a row and keep separate click targets. */
+@media screen {
+  :is(.library,.guide-rail) {
+    --tree-unit:.5rem;
+    --tree-step:calc(2 * var(--tree-unit));
+    --tree-gutter:calc(2 * var(--tree-step));
+    --tree-join:calc(2 * var(--tree-unit));
+    --tree-arm:calc(var(--tree-step) - var(--tree-unit));
+    --tree-arrow:calc(1.5 * var(--tree-unit));
+  }
+  :is(.side .library,.secbar .sb-list) .nav-topic>summary::after {
+    position:absolute;width:var(--tree-arrow);height:var(--tree-arrow);
+    left:calc(var(--tree-step) - var(--tree-arrow)/2);top:calc(50% - var(--tree-arrow)/2)
+  }
+  .side .library .nav-topic>summary {padding-left:var(--tree-gutter)}
+  .shell :is(.library,.guide-rail) .nav-topic[open]>summary {
+    background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
+    background-size:1px calc(50% - var(--tree-unit));
+    background-position:var(--tree-step) bottom;background-repeat:no-repeat
+  }
+  .side .library .nav-topic>div:not(.guide-jumps) {padding-left:var(--tree-step)}
+  .side .library .guide-branch,.side .library .guide-row,.side .library .skill-branch {position:relative}
+  .side .library :is(.guide-row,.skill-branch) {
+    display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch
+  }
+  .side .library :is(.guide-row,.skill-branch)>button {
+    grid-area:1/1;position:relative;z-index:1;justify-self:start;width:var(--tree-gutter);
+    padding:0;background:none;border:0;color:var(--muted);cursor:pointer;outline-offset:-2px
+  }
+  .side .library :is(.guide-row,.skill-branch)>button:is(:hover,:focus-visible) {
+    color:var(--accent);background:var(--active-bg)
+  }
+  .side .library :is(.guide-row,.skill-branch)>button::before,
+  .shell .guide-rail .parts-toggle::before {
+    content:"";position:absolute;width:var(--tree-arrow);height:var(--tree-arrow);
+    left:calc(var(--tree-step) - var(--tree-arrow)/2);top:calc(var(--tree-join) - var(--tree-arrow)/2);
+    background:currentColor;clip-path:polygon(9% 24%,91% 24%,50% 76%);transform:rotate(-90deg)
+  }
+  .side .library :is(.guide-row,.skill-branch)>button[aria-expanded=true]::before,
+  .shell .guide-rail .parts-toggle[aria-expanded=true]::before {transform:rotate(0);color:var(--accent)}
+  .side .library :is(.guide-row,.skill-branch)>button::after {
+    transform:scaleY(0);transform-origin:top;
+    content:"";position:absolute;top:calc(var(--tree-join) + var(--tree-unit));bottom:0;
+    left:var(--tree-step);border-left:1px solid var(--tree-ink);pointer-events:none
+  }
+  .side .library :is(.guide-row,.skill-branch)>button[aria-expanded=true]::after {transform:scaleY(1)}
+  .side .nav.library :is(.nav-topic,.medication-tree) a,
+  .side .nav.library>.guide-jumps a,.side .nav.library .jump-label {
+    --branch-x:0px;--branch-y:var(--tree-join);--branch-width:var(--tree-arm);
+    display:block;position:relative;margin:0;border:0;min-width:0;
+    min-height:calc(2 * var(--tree-join));line-height:1.32;
+    padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
+    text-indent:calc(-1 * var(--tree-unit));text-wrap:pretty;overflow-wrap:anywhere
+  }
+  .side .nav.library :is(.guide-row,.skill-branch)>a {
+    grid-area:1/1;padding-left:calc(var(--tree-gutter) + var(--tree-unit))
+  }
+  .side .nav.library .guide-row>a {font-weight:600}
+  .side .nav.library .guide-jumps a {font-size:.92rem;color:var(--text)}
+  .side .nav.library .guide-jumps a:is(:hover,:focus-visible,.on) {
+    color:var(--link-ink);background:var(--active-bg)
+  }
+  .side .nav.library .guide-jumps a:has(+.jump-children),.side .nav.library .guide-jumps .jump-label {
+    font-weight:650;color:var(--heading)
+  }
+  .side .nav.library .guide-jumps .jump-label {font:700 1rem/1.32 var(--label-face)}
+  .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
+  .side .library :is(.guide-jumps,.skill-links,.jump-children) {
+    position:relative;overflow:clip;padding:0 0 0 var(--tree-step)
+  }
+  .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links,
+  .side .library .guide-row:has([aria-expanded=false])+.guide-jumps {display:none}
+  /* Behind each expanded subtree, continue the parent line only when
+     there is a sibling below it. The last elbow ends on its first line. */
+  .side .library :is(.guide-branch,.skill-branch):not(:last-child)>:is(.guide-jumps,.skill-links)::before,
+  .side .library .jump-children:not(:last-child)::before,
+  .guide-rail .nav-topic>.rail-parts:not(:last-child)::before,
+  .guide-rail .subentry+.rail-parts:has(+.subentry,+button+.subentry)::before {
+    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:1px solid var(--tree-ink)
+  }
+  .side .library .guide-branch:last-child>.guide-row>a::after,
+  .side .library .skill-branch:last-child>a::after {bottom:auto;height:calc(var(--branch-y) + 1px)}
+  .side .library .medication-tree>.guide-branch>.guide-row>a::after {content:none}
+  .side .library .medication-tree .guide-row>a {font-weight:650}
+  /* Keep one marker on the deepest visible selection. */
+  .side .nav.library a.on,
+  .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
+  .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
+  .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
+    background:transparent;box-shadow:none
+  }
+}
+@media screen and (max-width:819px) {
+  .library {--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step)}
+  .side .nav.library .guide-jumps a {font-size:1rem}
+}
+@media screen and (max-width:359px) {
+  .side .nav.library .guide-jumps a {font-size:.94rem}
+}
+
 /* Both trees use article headings. Parts sit under the owning topic and
    never change pagination, the lesson counter or completion markers. */
 @media screen {
   .library .medication-tree[hidden],.guide-rail .rail-parts[hidden] {display:none}
-  .side .library .medication-tree .guide-row a {font-weight:650}
   .side .nav.library:has(>.medication-tree:not([hidden])) {display:flex;flex-direction:column}
   .side .nav.library:has(>.medication-tree:not([hidden]))>* {flex:none}
   .side .library .medication-tree {order:-1;margin-bottom:.28rem}
@@ -4985,34 +4938,57 @@ body .main .item-actions>.game-action {
   }
   .shell .secbar .med-views a[aria-current=page] {background:var(--active-bg);color:var(--link-ink)}
   .shell .secbar .med-views a[aria-current=page]::before {transform:rotate(90deg)}
+  /* The button overlays the empty first column of the link. Keep progress
+     marks at the far end of rows with arrows, including unfinished topics. */
+  .shell .guide-rail .sb-list {
+    --entry:var(--tree-gutter);--marker:var(--tree-step);--hanging:var(--tree-unit)
+  }
+  .shell .guide-rail .sb-list .nav-topic>summary {padding-left:calc(3 * var(--tree-step))}
+  .shell .guide-rail .sb-list .nav-topic>summary::before {left:var(--tree-gutter)}
+  .shell .guide-rail .sb-list a[data-a] {
+    --branch-y:var(--tree-join);--branch-width:calc(var(--tree-gutter) - var(--tree-unit));
+    --branch-x:0px;min-height:calc(2 * var(--tree-join));
+    padding-block:calc(var(--tree-join) - .5lh)
+  }
+  .shell .guide-rail .sb-list :is(.nav-topic>a,a.subentry,.nav-topic>.parts-toggle,.parts-toggle:has(+.subentry),.nav-topic>.rail-parts,.subentry+.rail-parts) {
+    margin-left:var(--tree-step)
+  }
   .shell .guide-rail .parts-toggle {
-    position:absolute;z-index:1;display:grid;place-items:center;width:1.82rem;height:2.4rem;
-    margin:0;padding:0;border:0;color:var(--muted);background:none;cursor:pointer
+    position:absolute;z-index:1;cursor:pointer;margin:0;padding:0;
+    width:var(--tree-gutter);height:calc(2 * var(--tree-join));
+    border:0;background:none;color:var(--muted)
   }
-  .shell .guide-rail .nav-topic .parts-toggle {margin-left:1.06rem}
-  .shell .guide-rail .parts-toggle::before {
-    content:"";width:.4rem;height:.65rem;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)
-  }
-  .shell .guide-rail .parts-toggle[aria-expanded=true]::before {transform:rotate(90deg)}
   .shell .guide-rail .parts-toggle:is(:hover,:focus-visible,[aria-expanded=true]) {color:var(--link-ink)}
   .shell .guide-rail .parts-toggle:is(:hover,:focus-visible) {background:var(--active-bg)}
-  .shell .guide-rail .sb-list .parts-toggle + a[data-a] {padding-right:1.3rem;min-height:2.4rem}
-  .shell .guide-rail .sb-list .parts-toggle + a[data-a].viewed::before {left:auto;right:.42rem}
-  .shell .guide-rail .sb-list .parts-toggle + a[data-a]::after {--branch-width:.4rem}
-  .shell .guide-rail .sb-list .rail-parts {margin:0 0 .28rem calc(var(--entry) - .6rem)}
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a] {padding-right:calc(2.5 * var(--tree-unit))}
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a]:is(.viewed,.started)::before {left:auto;right:0}
+  .shell .guide-rail .sb-list :is(.parts-toggle+a[data-a],a[data-a].viewed,a[data-a].started)::after {
+    --branch-width:var(--tree-arm)
+  }
+  .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a[data-a] {
+    background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
+    background-size:1px calc(100% - var(--tree-join) - var(--tree-unit));
+    background-position:var(--tree-step) bottom;background-repeat:no-repeat
+  }
+  .shell .guide-rail .sb-list .rail-parts {
+    position:relative;overflow:clip;margin:0;padding-left:var(--tree-step)
+  }
   .shell .guide-rail .sb-list .rail-parts a {
-    display:block;position:relative;font:470 .92rem/1.38 Roboto,sans-serif;
-    margin:0;color:var(--text);padding:.49rem .4rem .49rem 1.45rem;text-indent:-.55rem
+    display:block;position:relative;font:470 .92rem/1.36 Roboto,sans-serif;
+    margin:0;color:var(--text);padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
+    text-indent:calc(-1 * var(--tree-unit));overflow-wrap:anywhere
   }
   .shell .guide-rail .rail-parts a::after {
-    content:"";position:absolute;inset:0 auto 0 0;width:.6rem;
+    content:"";position:absolute;inset:0 auto 0 0;width:var(--tree-arm);
     border-left:1px solid var(--tree-ink);pointer-events:none;
-    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 calc(.49rem + .5lh) / 100% 1px no-repeat
+    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 var(--tree-join) / 100% 1px no-repeat
   }
-  .shell .guide-rail .rail-parts a:last-child::after {height:calc(.49rem + .5lh + 1px)}
+  .shell .guide-rail .rail-parts a:last-child::after {height:calc(var(--tree-join) + 1px)}
   .shell .guide-rail .sb-list .rail-parts a.part-detail,.side .nav.library .skill-links a.part-detail {
-    padding-inline-start:2rem;color:var(--muted);font:500 .95rem/1.31 var(--label-face)
+    padding-inline-start:calc(var(--tree-step) + 2 * var(--tree-unit));
+    font:500 .95rem/1.31 var(--label-face)
   }
+  .shell :is(.guide-rail,.library) a.part-detail:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:is(:hover,:focus-visible,.part-current) {
     background:var(--active-bg);color:var(--heading)
   }
@@ -5022,15 +4998,33 @@ body .main .item-actions>.game-action {
   .shell .guide-rail .rail-parts a.part-current::after {--tree-ink:var(--accent)}
 }
 @media screen and (max-width:1199px) {
-  .shell .guide-rail .parts-toggle {height:2.82rem}
-  .shell .guide-rail .sb-list .rail-parts a {min-height:44px;padding-block:.73rem}
-  .shell .guide-rail .rail-parts a::after {background-position:0 calc(.73rem + .5lh)}
-  .shell .guide-rail .rail-parts a:last-child::after {height:calc(.73rem + .5lh + 1px)}
+  .guide-rail {--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step)}
   .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}
   .shell .secbar .med-views a {flex:1;min-height:44px}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .guide-rail .parts-toggle::before {transition:transform .18s ease-out}
+  :is(.guide-row,.skill-branch)>button::before,.guide-rail .parts-toggle::before {
+    transition:transform .22s cubic-bezier(.24,.72,.22,1),color .16s
+  }
+  .side .library :is(.guide-row,.skill-branch)>button::after {
+    transition:transform .16s cubic-bezier(.24,.72,.22,1)
+  }
+  @supports (interpolate-size:allow-keywords) {
+    .side .library :is(.guide-jumps,.skill-links),
+    .guide-rail .parts-toggle[data-manual]+a+.rail-parts {
+      interpolate-size:allow-keywords;height:auto;
+      transition:height .28s cubic-bezier(.24,.72,.22,1),display .28s allow-discrete,opacity .2s ease-out
+    }
+    .side .library[data-restoring] :is(.guide-jumps,.skill-links),
+    html[data-resuming] .guide-rail .parts-toggle[data-manual]+a+.rail-parts {transition:none}
+    .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links,
+    .side .library .guide-row:has([aria-expanded=false])+.guide-jumps,
+    .guide-rail .parts-toggle[data-manual]+a+.rail-parts[hidden] {height:0;opacity:0;pointer-events:none}
+    @starting-style {
+      .side .library :is(.guide-row+.guide-jumps,.skill-links),
+      .guide-rail .parts-toggle[data-manual]+a+.rail-parts {height:0;opacity:0}
+    }
+  }
 }
 @media screen and (min-width:1200px) {
   .shell>.secbar.guide-rail .sb-list {position:relative}
@@ -5828,7 +5822,6 @@ html:is(.night,.experimental) .code-view {
   }
   .experiment-bar strong {overflow-wrap:anywhere}
   .side .experiment-list .nav-topic>summary {font-weight:650}
-  .side .experiment-list .nav-topic .guide-jumps {margin-inline-start:.3rem}
   .side .experiment-list .nav-topic .guide-jumps a.on {font-weight:600}
   .experimental .side:has(.shortcuts[hidden]) .zone-tools {margin-top:var(--zone-space,0px)}
   .zone-view :is(#mainContent,#secbar,#mSearch,#statsToggle,#glpop) {display:none!important}
@@ -7290,8 +7283,13 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
   html:lang(ar) .main.page-index input.tb-q {text-align:right;direction:rtl}
   .home-guides .start-links {border:0;counter-reset:lesson}
   .main.page-index .home-guides a.task-link[href] {border:0;counter-increment:lesson}
-  .main.page-index .home-guides .start-photo {aspect-ratio:16/9}
-  .main.page-index .home-guides .start-photos {align-self:center}
+  .main.page-index .home-guides .start-photos {
+    position:relative;align-self:center;aspect-ratio:16/9;width:100%;min-width:0
+  }
+  .main.page-index .home-guides .start-photo {
+    position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto
+  }
+  .main.page-index .home-guides .start-photo[aria-hidden=true] {pointer-events:none}
   .home-guides :is(.scene-limb,.scene-chest,.scene-cpr,.scene-splint,.scene-head) img {transform:scale(2.85);transform-origin:37% 36%}
   .home-guides .scene-alarm img {transform:scale(2.25);transform-origin:50% 47%}
   .main.page-index #panel-start-here .task-link[href] {padding-inline-start:3.1rem}
@@ -7299,6 +7297,19 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
     content:counter(lesson,decimal-leading-zero);position:absolute;inset-inline-start:.8rem;top:.85rem;
     color:var(--accent);font:600 1rem/1.25 var(--label-face);font-variant-numeric:tabular-nums
   }
+}
+@media screen and (min-width:981px) {
+  /* Measure the visible gallery against all three translated lists. The
+     tallest sets the row height, even when text wraps on a narrow desktop.
+     Only the active gallery displays or requests a full size preview. */
+  .home-galleries:has(>.home-group[aria-labelledby]:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr)}
+  .home-galleries>.home-group {grid-area:1/1}
+  .main.page-index .home-galleries:has(>.home-group[aria-labelledby]:not([hidden]))>.home-group[hidden] {
+    display:block!important;visibility:hidden;pointer-events:none
+  }
+  .main.page-index .home-group[hidden] .start-photos {display:none}
+  .page-index .home-galleries .start-guide {height:100%}
+  .page-index .home-galleries .start-links {align-self:center}
 }
 @media screen and (max-width:980px) {
   .main.page-index .home-guides .start-guide {grid-template-columns:minmax(0,1fr)}

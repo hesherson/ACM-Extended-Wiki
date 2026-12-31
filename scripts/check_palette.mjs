@@ -109,13 +109,17 @@ try {
       const branch=document.querySelector('#page-bleeding').closest('.guide-branch');
       const branchBtn=branch.querySelector('button');
       branchBtn.click();
-      const rows=delays(branch.querySelector('.guide-jumps'));
+      const panel=branch.querySelector('.guide-jumps');
+      const rows=delays(panel);
+      const dropping=panel.getAnimations().some(a=>a.transitionProperty==='height');
+      const supported=CSS.supports('interpolate-size:allow-keywords');
       const focused=document.activeElement===branchBtn;
       branchBtn.click();
-      return {palette,rows,selected,focused};
+      return {palette,rows,selected,focused,dropping,supported};
     });
     await topic.click();
     assert(effects.focused && !effects.selected.length);
+    if (effects.supported) assert.equal(effects.dropping,reducedMotion==='no-preference');
     for (const delays of [effects.palette,effects.rows]) {
       if (reducedMotion==='reduce') assert.equal(delays.length,0);
       else assert(new Set(delays).size>1,'Rows should arrive in sequence');

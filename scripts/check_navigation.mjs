@@ -180,10 +180,36 @@ try {
     assert.equal(await page.locator('#sbList .parts-toggle[aria-expanded=false]').count(),0);
     assert.equal(await page.locator('#sections-breathing [inert]').count(),0);
 
+    // A repeated title activation folds the branch in place. Opening it again
+    // starts at the requested heading. Keep the phone drawer open on a fold.
+    const guideTitle=page.locator('#page-breathing');
+    const skillTitle=page.locator('#sections-breathing .skill-branch > a.on').first();
+    const contentsTitle=page.locator('#sbList .parts-toggle + a.on').first();
+    for (const title of [guideTitle,skillTitle,contentsTitle]) {
+      const right=title===contentsTitle;
+      if (!right) await drawer();
+      else if (width<1200) await page.locator('#sbNow').click();
+      const open=()=>title.evaluate(a=>a.previousElementSibling.ariaExpanded==='true');
+      assert(await open());
+      const before=await page.evaluate(()=>[location.href,scrollY,history.length]);
+      if (width>=820) await title.press('Enter');
+      else await title.click();
+      assert(!await open());
+      assert.deepEqual(await page.evaluate(()=>[location.href,scrollY,history.length]),before);
+      if (width<820) {
+        if (right) assert(await page.locator('#sbList').isVisible());
+        else assert.equal(await page.locator('#navBtn').getAttribute('aria-expanded'),'true');
+      }
+      await title.click();
+      await page.waitForTimeout(380);
+      assert(await open());
+    }
+
     // A grouped entry opens only its own children, even across guides.
+    await drawer();
     await page.locator('#page-fluids').evaluate(a=>a.closest('details').open=true);
     await page.locator('button[aria-controls="sections-fluids"]').click();
-    assert.equal(page.url(),base+'breathing.html');
+    assert.equal(page.url(),base+'breathing.html#breathing-assessment');
     const products = page.locator('#jump-fluids-topic-blood-products');
     await products.click();
     await page.waitForURL(base+'fluids.html#topic-blood-products');

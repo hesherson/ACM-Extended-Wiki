@@ -201,7 +201,9 @@ function readingPlace({side,library,pages,fileOf}) {
         if (typeof open !== 'boolean') continue;
         button.dataset.manual = '';
         button.setAttribute('aria-expanded',String(open));
-        document.getElementById(key).hidden = !open;
+        const group = document.getElementById(key);
+        group.inert = !open;
+        group.hidden = !open;
       }
     }
     if (Array.isArray(preview?.groups)) {

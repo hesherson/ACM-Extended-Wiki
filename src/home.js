@@ -102,6 +102,71 @@
   const controls = [...home.querySelectorAll('.guide-tabs button,.home-utilities button')];
   const panels = controls.map(button => document.getElementById(button.getAttribute('aria-controls')));
   const keys = panels.map(panel => panel.querySelector('h2')?.id || panel.id);
+  // A fixed frame shared by the three galleries. The destination changes
+  // immediately. Only the pictures fade, including on a tab change.
+  const galleries = [...home.querySelectorAll('.start-guide')];
+  let activePhoto, outgoing, fade, revision = 0;
+  function resetPhoto() {
+    revision++;
+    fade?.cancel();
+    fade = null;
+    outgoing?.remove();
+    outgoing = null;
+    if (activePhoto) activePhoto.style.removeProperty('opacity');
+  }
+  viewCleanup(resetPhoto);
+  listen(window,'home-motion',resetPhoto);
+  async function paint(next) {
+    if (activePhoto === next) return;
+    const old = outgoing || activePhoto;
+    const opacity = old && getComputedStyle(old).opacity;
+    resetPhoto();
+    const ticket = revision;
+    activePhoto = next;
+    if (!next || !next.getClientRects().length) return;
+    const image = next.querySelector('img');
+    image.loading = 'eager';
+    if (document.querySelector('.start-page.motion-paused') || document.documentElement.hasAttribute('data-resuming')) return;
+
+    // Preserve the last decoded picture during fast pointer and keyboard changes.
+    const previous = old?.querySelector('img');
+    if (previous?.naturalWidth && previous.src !== image.src) {
+      outgoing = document.createElement('div');
+      outgoing.className = old.className;
+      outgoing.setAttribute('aria-hidden','true');
+      outgoing.inert = true;
+      outgoing.append(previous.cloneNode());
+      outgoing.style.opacity = opacity;
+      next.parentElement.append(outgoing);
+    }
+    next.style.opacity = '0';
+    try { await image.decode(); } catch { /* Let the native image fallback show. */ }
+    if (ticket !== revision) return;
+    if (outgoing) {
+      const exit = fade = outgoing.animate({opacity:[opacity,0]},{duration:100,easing:'ease-in',fill:'forwards'});
+      try { await exit.finished; } catch { return; }
+      if (fade !== exit) return;
+      outgoing.remove();
+      outgoing = null;
+    }
+    next.style.removeProperty('opacity');
+    fade = next.animate({opacity:[0,1]},{duration:160,easing:'ease-out'});
+  }
+  for (const gallery of galleries) {
+    const tasks = gallery.querySelectorAll('[data-scene]');
+    const previews = [...gallery.querySelectorAll('[data-preview]')];
+    function preview(task) {
+      for (const el of tasks) el.classList.toggle('previewing',el === task);
+      const next = previews.find(el=>el.dataset.preview === task.dataset.scene);
+      for (const el of previews) el.hidden = el !== next;
+      paint(next);
+    }
+    for (const task of tasks) {
+      task.addEventListener('focus',()=>preview(task));
+      task.addEventListener('pointerenter',()=>preview(task));
+    }
+    tasks[0].classList.add('previewing');
+  }
   let open = -1;
   function show(i) {
     open = i;
@@ -110,6 +175,7 @@
       panels[n].hidden = i !== n;
     });
     home.classList.toggle('browsing',i >= 0);
+    paint(panels[i]?.querySelector('[data-preview]:not([hidden])'));
   }
   function fromURL() {
     const i = keys.indexOf(location.hash.slice(1));
@@ -122,6 +188,8 @@
   }
   function activate(i) {
     const target = i === open ? -1 : i;
+    const switchingGallery = panels[open]?.querySelector('.start-photos')?.getClientRects().length &&
+      panels[target]?.querySelector('.start-photos');
     const url = new URL(location.href);
     url.hash = target < 0 ? '' : keys[target];
     history.pushState(null,'',url);
@@ -134,7 +202,7 @@
     const row = control.parentElement;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     if (target < 0) window.scrollTo({top:0,behavior});
-    else if (panels[i].getBoundingClientRect().bottom > innerHeight) {
+    else if (!switchingGallery && panels[i].getBoundingClientRect().bottom > innerHeight) {
       row.scrollIntoView({block:'start',behavior});
     }
   }

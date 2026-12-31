@@ -2418,7 +2418,9 @@ function readingPlace({side,library,pages,fileOf}) {
         if (typeof open !== 'boolean') continue;
         button.dataset.manual = '';
         button.setAttribute('aria-expanded',String(open));
-        document.getElementById(key).hidden = !open;
+        const group = document.getElementById(key);
+        group.inert = !open;
+        group.hidden = !open;
       }
     }
     if (Array.isArray(preview?.groups)) {
@@ -3436,7 +3438,7 @@ const WikiField = (() => {
 
 // Reveal short lists after their control moves. Animate only the leading
 // rows and leave layout, scrolling and keyboard selection synchronous.
-function revealWikiRows(rows, {parts = false, columns = 1, upward = false, id = 'wiki-row'} = {}) {
+function revealWikiRows(rows, {parts = false, columns = 1, upward = false, tree = false, id = 'wiki-row'} = {}) {
   if (!matchMedia('screen and (prefers-reduced-motion: no-preference)').matches ||
       document.documentElement.hasAttribute('data-resuming')) return () => {};
   const entries = [...rows];
@@ -3452,10 +3454,14 @@ function revealWikiRows(rows, {parts = false, columns = 1, upward = false, id = 
     for (const part of parts ? row.children : [row]) {
       if (part.hidden) continue;
       for (const old of part.getAnimations()) if (old.id === id) old.cancel();
-      animations.push(part.animate([
-        {opacity:.32,translate:upward ? '0 5px' : '0 -5px'},
-        {opacity:1,translate:'none'}
-      ],{id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'}));
+      // A tree's expanding container supplies the movement. Translating
+      // individual rows would separate the connectors between them.
+      const frames = tree ? {opacity:[.24,1]} : {
+        opacity:[.32,1],translate:[upward ? '0 5px' : '0 -5px','none']
+      };
+      animations.push(part.animate(frames,{
+        id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'
+      }));
     }
   }
   return () => animations.forEach(animation => animation.cancel());
@@ -6412,24 +6418,6 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
 
 // Links and full-sized photos remain usable without JavaScript.
 (() => {
-  for (const gallery of document.querySelectorAll('.start-guide')) {
-    const tasks = gallery.querySelectorAll('[data-scene]');
-    const previews = gallery.querySelectorAll('[data-preview]');
-    function preview(task,requested=true) {
-      for (const el of tasks) el.classList.toggle('previewing', el === task);
-      for (const el of previews) {
-        el.hidden = el.dataset.preview !== task.dataset.scene;
-        // A selected image may still be deferred after a narrow window expands.
-        // Only request a full preview when the reader can actually see it.
-        if (requested && !el.hidden && el.getClientRects().length) el.querySelector('img').loading = 'eager';
-      }
-    }
-    tasks.forEach(task => {
-      task.addEventListener('focus', () => preview(task));
-      task.addEventListener('pointerenter', () => preview(task));
-    });
-    preview(tasks[0],false);
-  }
   if (!window.HTMLDialogElement) return;
   // Keep the link for the original file. Smaller illustrations and dynamic
   // item previews can use the viewer without a wrapper that changes layout.
@@ -6919,14 +6907,30 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
           (entry.target.contains(focus) && focus.matches('summary,button[aria-expanded=true]'))) fitGroup(entry.target);
     }
   });
+  // Native height interpolation follows nested changes and interrupted
+  // clicks. In engines without it, measure only the branch being opened.
+  function revealBranch(panel, rows = panel.children) {
+    if (panel.closest('[data-restoring],[data-resuming]') ||
+        !matchMedia('screen and (prefers-reduced-motion:no-preference)').matches) return;
+    revealWikiRows(rows,{tree:true});
+    if (CSS.supports('interpolate-size:allow-keywords')) return;
+    requestAnimationFrame(() => {
+      if (!panel.isConnected || panel.hidden || panel.inert || panel.matches('details:not([open])')) return;
+      const summary = panel.querySelector(':scope>summary');
+      const height = summary?.offsetHeight || 0;
+      if (panel.scrollHeight <= height) return;
+      for (const animation of panel.getAnimations()) if (animation.id === 'tree-drop') animation.cancel();
+      panel.animate({height:[height+'px',panel.offsetHeight+'px'],overflow:['clip','clip']},
+        {id:'tree-drop',duration:280,easing:'cubic-bezier(.24,.72,.22,1)'});
+    });
+  }
   for (const group of document.querySelectorAll('.nav-topic')) {
     // ResizeObserver always reports a first measurement. Observe a library
     // branch only after the reader asks to open it, never on article mount.
     if (!menu.contains(group)) resizing.observe(group);
-    else listen(group.querySelector('summary'),'click', event => {
-      if (!group.open && !event.defaultPrevented && !menu.hasAttribute('data-restoring')) {
-        revealWikiRows(group.querySelectorAll(':scope>div>:is(.guide-branch,a)'));
-      }
+    listen(group.querySelector('summary'),'click', event => {
+      if (group.open || event.defaultPrevented) return;
+      revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
     listen(group, 'toggle', () => {
       if (menu.contains(group) && group.open) resizing.observe(group);
@@ -6952,10 +6956,26 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       expandBranch(branch,opening);
       if (opening) {
         const links = document.getElementById(button.getAttribute('aria-controls'));
-        if (links) revealWikiRows(links.children);
+        if (links) revealBranch(links);
       }
     });
   }
+
+  // An open, selected title folds in place, including in the phone drawer.
+  // A different title must still take readers to its section even when its
+  // children are already visible because an ancestor was opened.
+  function foldCurrentTitle(event) {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const title = event.target.closest('.guide-row>a.on,.skill-branch>a.on,.parts-toggle+a.on');
+    const toggle = title?.previousElementSibling;
+    if (!toggle?.matches('button[aria-expanded=true]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    toggle.click();
+    title.focus({preventScroll:true});
+  }
+  listen(menu,'click',foldCurrentTitle);
+  if (list) listen(list,'click',foldCurrentTitle);
 
   function revealSkill() {
     if (target()?.closest('#experimental-zone')) return;
@@ -7850,13 +7870,14 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     })).filter(row => row.heading);
     const setOpen = open => {
       button.setAttribute('aria-expanded',String(open));
+      group.inert = !open;
       group.hidden = !open;
     };
     const part = {owner,button,links,setOpen};
     button.addEventListener('click',() => {
       button.dataset.manual = '';
       setOpen(group.hidden);
-      if (!group.hidden) revealWikiRows(group.children);
+      if (!group.hidden) revealBranch(group);
     });
     parts.push(part);
   }
@@ -7899,18 +7920,22 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
 
     const scope = children.matches('.skill-links') ? jump.parentElement : children;
     if (menu.contains(link)) {
+      const opening = jump.previousElementSibling?.matches('button[aria-expanded=false]');
       if (row) expandBranch(row.parentElement,true);
       for (const links of scope.querySelectorAll('.skill-links')) {
         expandBranch(links.parentElement,true);
       }
+      if (opening) revealBranch(children);
     }
     // Pin the matching entries in Contents so progress tracking won't fold
     // the other skills as soon as the first heading comes into view.
     if (row) for (const group of list.querySelectorAll('.nav-topic')) group.open = true;
     for (const part of parts) {
       if (!scope.contains(jumps.get(part.owner.dataset.a))) continue;
+      const opening = part.owner === link && part.button.getAttribute('aria-expanded') === 'false';
       part.button.dataset.manual = '';
       part.setOpen(true);
+      if (opening) revealBranch(part.owner.nextElementSibling);
       revealTopic(part.owner);
     }
   };
@@ -10134,6 +10159,71 @@ if (view.slug === 'index') {
   const controls = [...home.querySelectorAll('.guide-tabs button,.home-utilities button')];
   const panels = controls.map(button => document.getElementById(button.getAttribute('aria-controls')));
   const keys = panels.map(panel => panel.querySelector('h2')?.id || panel.id);
+  // A fixed frame shared by the three galleries. The destination changes
+  // immediately. Only the pictures fade, including on a tab change.
+  const galleries = [...home.querySelectorAll('.start-guide')];
+  let activePhoto, outgoing, fade, revision = 0;
+  function resetPhoto() {
+    revision++;
+    fade?.cancel();
+    fade = null;
+    outgoing?.remove();
+    outgoing = null;
+    if (activePhoto) activePhoto.style.removeProperty('opacity');
+  }
+  viewCleanup(resetPhoto);
+  listen(window,'home-motion',resetPhoto);
+  async function paint(next) {
+    if (activePhoto === next) return;
+    const old = outgoing || activePhoto;
+    const opacity = old && getComputedStyle(old).opacity;
+    resetPhoto();
+    const ticket = revision;
+    activePhoto = next;
+    if (!next || !next.getClientRects().length) return;
+    const image = next.querySelector('img');
+    image.loading = 'eager';
+    if (document.querySelector('.start-page.motion-paused') || document.documentElement.hasAttribute('data-resuming')) return;
+
+    // Preserve the last decoded picture during fast pointer and keyboard changes.
+    const previous = old?.querySelector('img');
+    if (previous?.naturalWidth && previous.src !== image.src) {
+      outgoing = document.createElement('div');
+      outgoing.className = old.className;
+      outgoing.setAttribute('aria-hidden','true');
+      outgoing.inert = true;
+      outgoing.append(previous.cloneNode());
+      outgoing.style.opacity = opacity;
+      next.parentElement.append(outgoing);
+    }
+    next.style.opacity = '0';
+    try { await image.decode(); } catch { /* Let the native image fallback show. */ }
+    if (ticket !== revision) return;
+    if (outgoing) {
+      const exit = fade = outgoing.animate({opacity:[opacity,0]},{duration:100,easing:'ease-in',fill:'forwards'});
+      try { await exit.finished; } catch { return; }
+      if (fade !== exit) return;
+      outgoing.remove();
+      outgoing = null;
+    }
+    next.style.removeProperty('opacity');
+    fade = next.animate({opacity:[0,1]},{duration:160,easing:'ease-out'});
+  }
+  for (const gallery of galleries) {
+    const tasks = gallery.querySelectorAll('[data-scene]');
+    const previews = [...gallery.querySelectorAll('[data-preview]')];
+    function preview(task) {
+      for (const el of tasks) el.classList.toggle('previewing',el === task);
+      const next = previews.find(el=>el.dataset.preview === task.dataset.scene);
+      for (const el of previews) el.hidden = el !== next;
+      paint(next);
+    }
+    for (const task of tasks) {
+      task.addEventListener('focus',()=>preview(task));
+      task.addEventListener('pointerenter',()=>preview(task));
+    }
+    tasks[0].classList.add('previewing');
+  }
   let open = -1;
   function show(i) {
     open = i;
@@ -10142,6 +10232,7 @@ if (view.slug === 'index') {
       panels[n].hidden = i !== n;
     });
     home.classList.toggle('browsing',i >= 0);
+    paint(panels[i]?.querySelector('[data-preview]:not([hidden])'));
   }
   function fromURL() {
     const i = keys.indexOf(location.hash.slice(1));
@@ -10154,6 +10245,8 @@ if (view.slug === 'index') {
   }
   function activate(i) {
     const target = i === open ? -1 : i;
+    const switchingGallery = panels[open]?.querySelector('.start-photos')?.getClientRects().length &&
+      panels[target]?.querySelector('.start-photos');
     const url = new URL(location.href);
     url.hash = target < 0 ? '' : keys[target];
     history.pushState(null,'',url);
@@ -10166,7 +10259,7 @@ if (view.slug === 'index') {
     const row = control.parentElement;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     if (target < 0) window.scrollTo({top:0,behavior});
-    else if (panels[i].getBoundingClientRect().bottom > innerHeight) {
+    else if (!switchingGallery && panels[i].getBoundingClientRect().bottom > innerHeight) {
       row.scrollIntoView({block:'start',behavior});
     }
   }

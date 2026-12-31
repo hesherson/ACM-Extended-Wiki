@@ -47,6 +47,50 @@ try {
         width+' empty preview column');
     }
   }
+  // All three tabs share the same frame, including where the list wraps.
+  // Rapid keyboard input must leave the most recent photo and link in sync.
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for (const width of [1024,1440]) {
+    await page.goto('about:blank');
+    await page.setViewportSize({width,height:856});
+    await visit('index.html#start-here');
+    // Leave part of the search area in view. Switching lists should not
+    // snap the tabs back to the top, even when the last row is offscreen.
+    await page.locator('.guide-tabs').evaluate(async tabs=>{
+      await new Promise(requestAnimationFrame);
+      scrollBy({top:tabs.getBoundingClientRect().top-190,behavior:'instant'});
+    });
+    let frame;
+    for (const tab of ['start-here','symptoms','quick-reference']) {
+      if (tab!=='start-here') await page.locator('#tab-'+tab).click();
+      const gallery=page.locator('#panel-'+tab+' .start-photos');
+      const visible=gallery.locator('[data-preview]:not([hidden])');
+      await visible.locator('img').evaluate(img=>img.decode());
+      await gallery.evaluate(async box=>{
+        await Promise.allSettled(box.getAnimations({subtree:true}).map(a=>a.finished));
+      });
+      const bounds=await gallery.boundingBox();
+      frame ??= bounds;
+      assert.deepEqual(bounds,frame,'The home tabs must keep the photo in one place');
+      const last=await gallery.evaluate(box=>{
+        const rows=[...box.closest('.start-guide').querySelectorAll('.task-link')];
+        for(const a of rows) a.focus({preventScroll:true});
+        return rows.at(-1).getAttribute('href');
+      });
+      assert.equal(await visible.getAttribute('href'),last);
+      await visible.locator('img').evaluate(img=>img.decode());
+      await page.waitForFunction(id=>{
+        const photos=document.querySelector('#panel-'+id+' .start-photos');
+        const current=photos.querySelector('[data-preview]:not([hidden])');
+        return !photos.querySelector('[aria-hidden=true]') && getComputedStyle(current).opacity==='1';
+      },tab);
+      assert.deepEqual(await gallery.boundingBox(),frame);
+      assert(await visible.evaluate(el=>getComputedStyle(el).clipPath==='none' &&
+        getComputedStyle(el).transform==='none'),'Preview transitions must not crop the right edge');
+    }
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await visit('index.html#start-here');
   await page.locator('#tab-start-here').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await active(),'tab-symptoms');

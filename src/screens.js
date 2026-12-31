@@ -1,23 +1,5 @@
 // Links and full-sized photos remain usable without JavaScript.
 (() => {
-  for (const gallery of document.querySelectorAll('.start-guide')) {
-    const tasks = gallery.querySelectorAll('[data-scene]');
-    const previews = gallery.querySelectorAll('[data-preview]');
-    function preview(task,requested=true) {
-      for (const el of tasks) el.classList.toggle('previewing', el === task);
-      for (const el of previews) {
-        el.hidden = el.dataset.preview !== task.dataset.scene;
-        // A selected image may still be deferred after a narrow window expands.
-        // Only request a full preview when the reader can actually see it.
-        if (requested && !el.hidden && el.getClientRects().length) el.querySelector('img').loading = 'eager';
-      }
-    }
-    tasks.forEach(task => {
-      task.addEventListener('focus', () => preview(task));
-      task.addEventListener('pointerenter', () => preview(task));
-    });
-    preview(tasks[0],false);
-  }
   if (!window.HTMLDialogElement) return;
   // Keep the link for the original file. Smaller illustrations and dynamic
   // item previews can use the viewer without a wrapper that changes layout.

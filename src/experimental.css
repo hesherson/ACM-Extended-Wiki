@@ -175,7 +175,6 @@
   }
   .experiment-bar strong {overflow-wrap:anywhere}
   .side .experiment-list .nav-topic>summary {font-weight:650}
-  .side .experiment-list .nav-topic .guide-jumps {margin-inline-start:.3rem}
   .side .experiment-list .nav-topic .guide-jumps a.on {font-weight:600}
   .experimental .side:has(.shortcuts[hidden]) .zone-tools {margin-top:var(--zone-space,0px)}
   .zone-view :is(#mainContent,#secbar,#mSearch,#statsToggle,#glpop) {display:none!important}

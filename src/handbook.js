@@ -85,14 +85,30 @@
           (entry.target.contains(focus) && focus.matches('summary,button[aria-expanded=true]'))) fitGroup(entry.target);
     }
   });
+  // Native height interpolation follows nested changes and interrupted
+  // clicks. In engines without it, measure only the branch being opened.
+  function revealBranch(panel, rows = panel.children) {
+    if (panel.closest('[data-restoring],[data-resuming]') ||
+        !matchMedia('screen and (prefers-reduced-motion:no-preference)').matches) return;
+    revealWikiRows(rows,{tree:true});
+    if (CSS.supports('interpolate-size:allow-keywords')) return;
+    requestAnimationFrame(() => {
+      if (!panel.isConnected || panel.hidden || panel.inert || panel.matches('details:not([open])')) return;
+      const summary = panel.querySelector(':scope>summary');
+      const height = summary?.offsetHeight || 0;
+      if (panel.scrollHeight <= height) return;
+      for (const animation of panel.getAnimations()) if (animation.id === 'tree-drop') animation.cancel();
+      panel.animate({height:[height+'px',panel.offsetHeight+'px'],overflow:['clip','clip']},
+        {id:'tree-drop',duration:280,easing:'cubic-bezier(.24,.72,.22,1)'});
+    });
+  }
   for (const group of document.querySelectorAll('.nav-topic')) {
     // ResizeObserver always reports a first measurement. Observe a library
     // branch only after the reader asks to open it, never on article mount.
     if (!menu.contains(group)) resizing.observe(group);
-    else listen(group.querySelector('summary'),'click', event => {
-      if (!group.open && !event.defaultPrevented && !menu.hasAttribute('data-restoring')) {
-        revealWikiRows(group.querySelectorAll(':scope>div>:is(.guide-branch,a)'));
-      }
+    listen(group.querySelector('summary'),'click', event => {
+      if (group.open || event.defaultPrevented) return;
+      revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
     listen(group, 'toggle', () => {
       if (menu.contains(group) && group.open) resizing.observe(group);
@@ -118,10 +134,26 @@
       expandBranch(branch,opening);
       if (opening) {
         const links = document.getElementById(button.getAttribute('aria-controls'));
-        if (links) revealWikiRows(links.children);
+        if (links) revealBranch(links);
       }
     });
   }
+
+  // An open, selected title folds in place, including in the phone drawer.
+  // A different title must still take readers to its section even when its
+  // children are already visible because an ancestor was opened.
+  function foldCurrentTitle(event) {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const title = event.target.closest('.guide-row>a.on,.skill-branch>a.on,.parts-toggle+a.on');
+    const toggle = title?.previousElementSibling;
+    if (!toggle?.matches('button[aria-expanded=true]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    toggle.click();
+    title.focus({preventScroll:true});
+  }
+  listen(menu,'click',foldCurrentTitle);
+  if (list) listen(list,'click',foldCurrentTitle);
 
   function revealSkill() {
     if (target()?.closest('#experimental-zone')) return;
@@ -1016,13 +1048,14 @@
     })).filter(row => row.heading);
     const setOpen = open => {
       button.setAttribute('aria-expanded',String(open));
+      group.inert = !open;
       group.hidden = !open;
     };
     const part = {owner,button,links,setOpen};
     button.addEventListener('click',() => {
       button.dataset.manual = '';
       setOpen(group.hidden);
-      if (!group.hidden) revealWikiRows(group.children);
+      if (!group.hidden) revealBranch(group);
     });
     parts.push(part);
   }
@@ -1065,18 +1098,22 @@
 
     const scope = children.matches('.skill-links') ? jump.parentElement : children;
     if (menu.contains(link)) {
+      const opening = jump.previousElementSibling?.matches('button[aria-expanded=false]');
       if (row) expandBranch(row.parentElement,true);
       for (const links of scope.querySelectorAll('.skill-links')) {
         expandBranch(links.parentElement,true);
       }
+      if (opening) revealBranch(children);
     }
     // Pin the matching entries in Contents so progress tracking won't fold
     // the other skills as soon as the first heading comes into view.
     if (row) for (const group of list.querySelectorAll('.nav-topic')) group.open = true;
     for (const part of parts) {
       if (!scope.contains(jumps.get(part.owner.dataset.a))) continue;
+      const opening = part.owner === link && part.button.getAttribute('aria-expanded') === 'false';
       part.button.dataset.manual = '';
       part.setOpen(true);
+      if (opening) revealBranch(part.owner.nextElementSibling);
       revealTopic(part.owner);
     }
   };
