@@ -127,6 +127,44 @@ async function checkTreeGrid(selected) {
       before.backgroundSize === after.backgroundSize &&
       turn.backgroundImage.includes(before.borderLeftColor);
   }), 'The active path should turn into the selected entry and stop');
+  assert(await selected.evaluate(link => {
+    const tree = link.closest('.library');
+    const equipment = [...tree.querySelectorAll('.part-phase')].filter(a => a.textContent === 'Equipment');
+    return equipment.length > 0 && equipment.every(heading => {
+      let item = heading.nextElementSibling;
+      if (!item?.classList.contains('part-item')) return false;
+      while (item && !item.classList.contains('part-phase')) {
+        if (!item.classList.contains('part-item')) return false;
+        item = item.nextElementSibling;
+      }
+      return true;
+    });
+  }), 'Indent both single item headings and inventory rows under Equipment');
+  // The procedure label, its inventory and standalone gear have different
+  // positions even though they all remain direct links to the same article.
+  const groups = await selected.evaluate(link => {
+    const rows = [link.parentElement, document.querySelector('#sbList .rail-parts:has([href="#bvm-controls"])')];
+    return rows.filter(row => row?.checkVisibility()).map(row => {
+      const title = getComputedStyle(row.previousElementSibling);
+      const [equipment,item] = row.children;
+      const label = getComputedStyle(equipment);
+      const gear = getComputedStyle(item);
+      return {
+        title: Number(title.fontWeight), item: Number(gear.fontWeight),
+        labelCase: label.textTransform, itemCase: gear.textTransform,
+        indent: parseFloat(gear.paddingLeft) - parseFloat(label.paddingLeft),
+        standalone: getComputedStyle(row.lastElementChild).paddingLeft === label.paddingLeft,
+        height: item.getBoundingClientRect().height,
+        touch: parseFloat(label.paddingLeft) >= 32
+      };
+    });
+  });
+  for (const group of groups) {
+    assert(group.title > group.item && group.labelCase === 'uppercase' && group.itemCase === 'none',
+      'Make section headings distinct from phase labels and equipment names');
+    assert(group.indent === 8 && group.standalone, 'Only indent gear listed under Equipment');
+    assert(group.touch ? group.height >= 44 : group.height <= 28, 'Keep compact rows and full tap targets');
+  }
   const [topic,guide,skill] = measurements;
   assert(topic.size > guide.size && guide.size > skill.size, 'Type should distinguish topics, guides and skills');
   assert(topic.triangle > guide.triangle && guide.triangle > skill.triangle, 'Triangles should shrink with each branch');

@@ -636,7 +636,7 @@ def build():
 
     # A single reader owns global controls. The lifetime of listeners, timers
     # and device audio inside mountGuide ends when its article is replaced.
-    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "reader")
+    permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "tree-path", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
     permanent = permanent.replace("/*SERVER_RULES*/{}", profile_options(source("content/settings.html")))
     article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",

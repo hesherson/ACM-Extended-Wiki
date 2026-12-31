@@ -4779,7 +4779,7 @@ body .main .item-actions>.game-action {
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
   .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
   .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
-    background-color:transparent;box-shadow:none;color:var(--text)
+    background-color:transparent;box-shadow:none;color:var(--heading)
   }
   .shell .guide-rail .sb-list .nav-topic>a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
     background-color:var(--tree-shade)
@@ -4903,7 +4903,9 @@ body .main .item-actions>.game-action {
   }
   .side .nav.library .guide-row>a {font-size:var(--tree-guide);font-weight:550}
   .side .nav.library .guide-jumps a {font-size:var(--tree-skill);color:var(--text)}
-  .side .nav.library .skill-branch>a {font-weight:500}
+  /* A section keeps its title treatment even when it has no children. */
+  .side .nav.library :is(.guide-jumps,.jump-children,.skill-branch)>a,
+  .shell .guide-rail .sb-list a[data-a] {font-weight:700;color:var(--heading)}
   .side .nav.library .skill-links a {font-size:var(--tree-detail)}
   .side .nav.library .guide-jumps a:is(:hover,:focus-visible,.on) {
     color:var(--link-ink);background:var(--active-bg)
@@ -4939,7 +4941,7 @@ body .main .item-actions>.game-action {
   }
   .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
   .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
-    background:transparent;color:var(--text);box-shadow:none
+    background:transparent;color:var(--heading);box-shadow:none
   }
 }
 @media screen and (max-width:819px) {
@@ -5017,59 +5019,72 @@ body .main .item-actions>.game-action {
     background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 var(--tree-join) / 100% 1px no-repeat
   }
   .shell .guide-rail .rail-parts a:last-child::after {height:calc(var(--tree-join) + 1px)}
-  .shell .guide-rail .sb-list .rail-parts a.part-detail,.side .nav.library .skill-links a.part-detail {
-    padding-inline-start:calc(var(--tree-step) + 2 * var(--tree-unit));
-    font:500 var(--tree-detail)/1.31 var(--label-face)
+  /* The same article roles drive both trees, including translated labels.
+     Extend the arm to the nested label, keeping the hit area on the stem. */
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a:is(.part-detail,.part-item) {
+    padding-inline-start:calc(var(--tree-step) + 2 * var(--tree-unit))
   }
-  .shell :is(.guide-rail,.library) a.part-detail:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a:is(.part-detail,.part-item)::after {
+    width:var(--tree-step)
+  }
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-phase {
+    font:600 var(--tree-detail)/1.32 var(--label-face);text-transform:uppercase;letter-spacing:.04em
+  }
+  .shell :is(.guide-rail,.library) a.part-phase:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
   }
   .shell .guide-rail .sb-list .rail-parts a.part-current {
-    font-weight:650;box-shadow:inset 2px 0 var(--accent)
+    font-weight:500;box-shadow:inset 2px 0 var(--accent)
   }
 
   /* Follow the selected branch. A sibling above the turn carries only
      the vertical stroke, even when its own children are expanded. */
   :is(.library,.guide-rail) {--tree-trace:linear-gradient(var(--accent),var(--accent))}
   :is(.library,.guide-rail) :is(a,.jump-label)::after {box-sizing:border-box}
-  .side .library .guide-branch:has(~.guide-branch .on)>.guide-row>a::after,
-  .side .library .skill-branch:has(~a.on,~* .on)>a::after,
-  .side .library :is(.guide-jumps,.jump-children,.skill-links)>:is(a,.jump-label):has(~a.on,~* .on)::after,
-  .side .library :is(.guide-branch,.skill-branch):has(~a.on,~* .on)>:is(.guide-jumps,.skill-links)::before,
-  .side .library .jump-children:has(~a.on,~* .on)::before,
-  .guide-rail .sb-list :is(.nav-topic,.rail-parts)>a:has(~a:is(.on,.part-current))::after,
-  .guide-rail .nav-topic>.rail-parts:has(~a.on)::before {
+  .side .library:where(:not([data-tracing])) .guide-branch:has(~.guide-branch .on)>.guide-row>a::after,
+  .side .library:where(:not([data-tracing])) .skill-branch:has(~a.on,~* .on)>a::after,
+  .side .library:where(:not([data-tracing])) :is(.guide-jumps,.jump-children,.skill-links)>:is(a,.jump-label):has(~a.on,~* .on)::after,
+  .side .library:where(:not([data-tracing])) :is(.guide-branch,.skill-branch):has(~a.on,~* .on)>:is(.guide-jumps,.skill-links)::before,
+  .side .library:where(:not([data-tracing])) .jump-children:has(~a.on,~* .on)::before,
+  .guide-rail .sb-list:where(:not([data-tracing])) :is(.nav-topic,.rail-parts)>a:has(~a:is(.on,.part-current))::after,
+  .guide-rail :where(.sb-list:not([data-tracing])) .nav-topic>.rail-parts:has(~a.on)::before {
     border-left:2px solid var(--accent)
   }
   /* Turn toward the active label at its first line. Continue below in
      neutral ink so a sibling never appears to be part of the selection. */
-  .side .nav.library :is(.nav-topic,.medication-tree) a.on::after,
-  .shell .guide-rail .sb-list :is(a.on,a.part-current)::after {
+  .side .nav.library:where(:not([data-tracing])) :is(.nav-topic,.medication-tree) a.on::after,
+  .shell .guide-rail .sb-list:where(:not([data-tracing])) :is(a.on,a.part-current)::after {
     border-left:0;
     background:
       var(--tree-trace) 0 0 / 2px var(--tree-join) no-repeat,
       var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% 2px no-repeat,
       linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / 1px 100% no-repeat
   }
-  .shell :is(.library,.guide-rail) .nav-topic[open]:has(a.on)>summary {
+  .shell :is(.library,.guide-rail .sb-list):where(:not([data-tracing])) .nav-topic[open]:has(a.on)>summary {
     background-image:var(--tree-trace);background-size:2px calc(50% - var(--tree-unit))
   }
-  .side .library .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
-  .side .library .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
+  .side .library:where(:not([data-tracing])) .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
+  .side .library:where(:not([data-tracing])) .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
     border-left:2px solid var(--accent)
   }
-  .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
+  .shell .guide-rail .sb-list:where(:not([data-tracing])) .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
     background-image:var(--tree-trace);
     background-size:2px calc(100% - var(--tree-join) - var(--tree-unit))
   }
   /* Fixed group labels have no disclosure button. Bend under the label
      to reach the next indentation without crossing the words. */
-  .side .library .guide-jumps :is(a,.jump-label):has(+.jump-children .on)::after {
+  .side .library:where(:not([data-tracing])) .guide-jumps :is(a,.jump-label):has(+.jump-children .on)::after {
     inset-block:0;height:auto;width:calc(var(--tree-step) + 2px);
     background:var(--tree-trace) left bottom / 100% 2px no-repeat;
     border-left:2px solid var(--accent)
   }
+}
+@media screen and (min-width:820px) {
+  .library .skill-links {--tree-join:.8125rem}
+}
+@media screen and (min-width:1200px) {
+  .guide-rail .rail-parts {--tree-join:.8125rem}
 }
 @media screen and (max-width:1199px) {
   .guide-rail {
@@ -5088,15 +5103,19 @@ body .main .item-actions>.game-action {
   }
   @supports (interpolate-size:allow-keywords) {
     .side .library :is(.guide-jumps,.skill-links),
-    .guide-rail .parts-toggle[data-manual]+a+.rail-parts {
+    .guide-rail .parts-toggle+a+.rail-parts {
       interpolate-size:allow-keywords;height:auto;
       transition:height .28s cubic-bezier(.24,.72,.22,1),display .28s allow-discrete,opacity .2s ease-out
     }
     .side .library[data-restoring] :is(.guide-jumps,.skill-links),
-    html[data-resuming] .guide-rail .parts-toggle[data-manual]+a+.rail-parts {transition:none}
+    html[data-resuming] .guide-rail .parts-toggle+a+.rail-parts {transition:none}
+    /* Keep the outgoing branch visible long enough to follow the stroke. */
     .side .library .skill-branch:has(>button[aria-expanded=false])>.skill-links,
     .side .library .guide-row:has([aria-expanded=false])+.guide-jumps,
-    .guide-rail .parts-toggle[data-manual]+a+.rail-parts[hidden] {height:0;opacity:0;pointer-events:none}
+    .guide-rail .parts-toggle+a+.rail-parts[hidden] {
+      height:0;opacity:0;pointer-events:none;
+      transition-timing-function:cubic-bezier(.52,.04,.48,1),linear,ease-in
+    }
     @starting-style {
       .side .library :is(.guide-row+.guide-jumps,.skill-links),
       .guide-rail .parts-toggle[data-manual]+a+.rail-parts {height:0;opacity:0}
@@ -5126,6 +5145,23 @@ body .main .item-actions>.game-action {
 }
 @media screen and (max-width:550px) {
   .shell>.secbar .med-views a {font-size:.97rem;line-height:1.22;gap:.38rem;padding:.55rem .4rem;min-width:0}
+}
+
+/* Leave all neutral connectors in place while the SVG travels over them. */
+@media screen {
+  .library {position:relative}
+  .tree-trace {
+    position:absolute;top:0;left:0;width:1px;height:1px;display:block;
+    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:2px;stroke-linecap:square
+  }
+  .side .nav.library[data-tracing] a.on,
+  .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current) {
+    box-shadow:none;transition-property:color,background-color
+  }
+  .side .nav.library[data-tracing] a.on::after,
+  .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current)::after {
+    color:var(--tree-ink);transition:none
+  }
 }
 
 /* Optional game math sits with the action it explains. */

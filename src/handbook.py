@@ -50,8 +50,8 @@ ICONS = {
 
 def part_links(rows, prefix=''):
     return ''.join(
-        f'<a href="{prefix}#{key}"' + (' class="part-detail"' if child else '') +
-        f'>{skill_name(title)}</a>' for key, title, child in rows)
+        f'<a href="{prefix}#{key}"' + (f' class="part-{role}"' if role else '') +
+        f'>{skill_name(title)}</a>' for key, title, role in rows)
 
 
 def library(current, pages, outlines):

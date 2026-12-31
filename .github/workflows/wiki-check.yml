@@ -23,6 +23,7 @@ jobs:
           node --check src/climb-study.js
           node --check src/navigation.js
           node --check src/reader.js
+          node --check src/tree-path.js
           node --check src/reading-place.js
           node --check src/reader-tools.js
           node --check src/practice.js

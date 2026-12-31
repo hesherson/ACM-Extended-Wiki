@@ -141,7 +141,14 @@ try {
       });
     });
     await page.waitForTimeout(500);
-    await page.evaluate(()=>keptLink.scrollIntoView({block:'center',behavior:'instant'}));
+    // Compact rows can leave this item above center at scrollTop 0.
+    // Keep it visible and exercise a real saved scroll offset on both layouts.
+    await page.evaluate(()=>{
+      keptLink.scrollIntoView({block:'center',behavior:'instant'});
+      if (!originalSidebar.scrollTop && !initialTree.scrollTop) {
+        initialTree.scrollTo({top:80,behavior:'instant'});
+      }
+    });
     const expected = await page.evaluate(()=>readTree());
     assert(expected.same && expected.topics.length>=3 && expected.branches.length>=6 &&
       expected.inner+expected.base>0,'Test must begin scrolled with multiple topics and nested skills open');

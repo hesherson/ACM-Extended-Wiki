@@ -24,6 +24,7 @@ class GuideOutline(HTMLParser):
         self.stack = []
         self.inserts = []
         self.parent = None
+        self.in_equipment = False
         self.feed(body)
         self.close()
 
@@ -43,29 +44,33 @@ class GuideOutline(HTMLParser):
         info = None
         if not ignored and key in self.sections:
             self.parent = key
+            self.in_equipment = False
         elif not ignored and self.parent:
             label = props.get('data-infusion') or props.get('data-infusion-name')
             if label and key:
-                self.add(key, label, pos, False)
+                self.add(key, label, pos, '')
             elif 'gear-row' in classes:
-                info = (key,pos,False)
+                info = (key,pos,'')
+            elif tag == 'div' and 'skill-phase' in classes:
+                self.in_equipment = props.get('data-phase') == 'equipment'
+                info = (key,pos,'phase')
             elif tag in ('h3','h4','h5','h6'):
                 if any('data-mixture-recipe' in p for _,_,p,_ in self.stack):
                     # The recipe selector needs its existing article anchor.
                     recipe = next(p for _,_,p,_ in self.stack if 'data-mixture-recipe' in p)
                     if 'mixture-recipe-header' in self.stack[-1][2].get('class',''):
-                        info = (recipe['id'],pos,False)
+                        info = (recipe['id'],pos,'')
                 elif not any(
                         'data-hardcore-setting' in p or 'data-capno-pattern-note' in p and tag == 'h5'
                         for _,_,p,_ in self.stack):
-                    info = (key,pos,tag in ('h5','h6'))
-            elif classes & {'skill-phase', 'skill-restriction'}:
-                info = (key,pos,True)
+                    info = (key,pos,'detail' if tag in ('h5','h6') else '')
+            elif 'skill-restriction' in classes:
+                info = (key,pos,'phase')
             elif tag == 'summary' and self.stack:
                 parent = self.stack[-1][2]
                 kinds = set(parent.get('class','').split())
                 if kinds & {'dd','skill-help','opt-legend'} and not parent.get('data-infusion-name'):
-                    info = (parent.get('id') or key,pos,'skill-help' in kinds)
+                    info = (parent.get('id') or key,pos,'phase' if 'skill-help' in kinds else '')
         self.stack.append((tag,ignored,props,info))
 
     def handle_endtag(self, tag):
@@ -76,7 +81,7 @@ class GuideOutline(HTMLParser):
         _,_,props,info = self.stack.pop()
         if not info:
             return
-        key,pos,child = info
+        key,pos,role = info
         html = self.body[pos:self.position()]
         name = re.search(r'<span class="dd-name"[^>]*>(.*?)</span>',html,re.S)
         if 'gear-row' in props.get('class','').split():
@@ -93,9 +98,9 @@ class GuideOutline(HTMLParser):
         title = plain(html)
         if not title or title.startswith('Game files'):
             return
-        self.add(key,title,pos,child)
+        self.add(key,title,pos,role)
 
-    def add(self,key,title,pos,child):
+    def add(self,key,title,pos,role):
         rows = self.headings.setdefault(self.parent,[])
         if not key:
             stem = re.sub('[^a-z0-9]+','-', title.lower()).strip('-')
@@ -107,7 +112,11 @@ class GuideOutline(HTMLParser):
                 key = base + '-' + str(n)
             self.ids.add(key)
             self.inserts.append((pos-1,' id="' + key + '"'))
-        rows.append((key,title,child))
+        # Equipment can span several item articles or list inventory rows
+        # inside one. The next phase or section ends the group.
+        if self.in_equipment and role != 'phase':
+            role = 'item'
+        rows.append((key,title,role))
 
     def result(self):
         body = self.body

@@ -32,6 +32,7 @@
         '<a href="#' + id + '">' + label + '</a>').join('') + '</div>';
     experiments.append(group);
   }
+  traceTree(experiments);
   const destinations = [...experiments.querySelectorAll('a')];
   const shortScreen = matchMedia('(min-width:820px) and (max-height:550px)');
   function fitExperiments() {

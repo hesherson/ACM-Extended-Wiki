@@ -177,6 +177,56 @@ try {
   await button.click();
   await p.locator('#wiki-language').click();
   assert(await menu.isHidden());
+  // Follow a leaf change in both trees at known animation times. The
+  // shared stem stays lit, even when the second click reverses direction.
+  const probe=await browser.newPage({viewport:{width:1440,height:900},offline:true});
+  probe.on('pageerror',e=>errors.push(e.message));
+  probe.setDefaultTimeout(5000);
+  const now=Date.now();
+  await probe.clock.install({time:new Date(now)});
+  await probe.clock.pauseAt(new Date(now+60000));
+  await probe.goto(new URL('breathing.html#chest-examination',base).href);
+  await probe.evaluate(()=>document.fonts.ready);
+  await probe.clock.runFor(720);
+  // The test clock advances JS frames. CSS disclosure transitions run
+  // on the browser clock, so let the initial branches finish unfolding.
+  await probe.evaluate(async()=>{
+    const animations=[...document.querySelectorAll('.library,#sbList')]
+      .flatMap(tree=>tree.getAnimations({subtree:true}));
+    await Promise.allSettled(animations.filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished));
+  });
+  const lengths=()=>probe.evaluate(()=>['.library','#sbList'].map(selector=>
+    document.querySelector(selector+' .tree-trace path')?.getTotalLength() ?? null));
+  const choose=async id=>{
+    await probe.evaluate(id=>document.querySelector('#sections-breathing a[href="#'+id+'"]').click(),id);
+    await probe.waitForURL(url=>url.hash==='#'+id);
+    await probe.clock.runFor(32);
+  };
+  assert.deepEqual(await lengths(),[null,null]);
+  await choose('breathing-check');
+  const samples=[];
+  for(let i=0;i<34;i++){
+    samples.push(await lengths());
+    await probe.clock.runFor(16);
+  }
+  for(const index of [0,1]){
+    const path=samples.map(row=>row[index]).filter(value=>value!==null);
+    const joint=Math.min(...path);
+    assert(joint>35 && path[0]>joint+24 && path.at(-1)>joint+3,
+      'Retract to the shared junction and then extend toward the new label');
+  }
+  await choose('chest-examination');
+  await probe.clock.runFor(80);
+  const tip=(await lengths())[0];
+  await choose('breathing-check');
+  assert(Math.abs((await lengths())[0]-tip)<20,'An interruption should continue from the moving tip');
+  await probe.clock.runFor(600);
+  assert.deepEqual(await lengths(),[null,null]);
+  assert(await probe.locator('#sections-breathing a.on[href="#breathing-check"]').isVisible());
+  await probe.emulateMedia({reducedMotion:'reduce'});
+  await choose('chest-examination');
+  assert.deepEqual(await lengths(),[null,null]);
+  await probe.close();
   assert.deepEqual(errors,[]);
   console.log('Five palettes, persistent choices, night mode, navigation, keyboard, localization and six viewport widths passed.');
 } finally {await browser.close()}

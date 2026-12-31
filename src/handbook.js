@@ -1781,5 +1781,6 @@
   // The first mention of an abbreviation can expand a heading during
   // language setup. Read its final text before showing the contents title.
   view.afterMount(track);
+  view.afterMount(() => viewCleanup(traceTree(list)));
   listen(window,'wiki-language-change',() => { if (view.ready) track(); });
 })();

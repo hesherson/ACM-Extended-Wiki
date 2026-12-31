@@ -349,6 +349,7 @@ function startReader(mountGuide, startShell) {
     place.prepare();
     mount(true,false,virtual);
     startShell();
+    traceTree(library);
     const initial = view;
     window.WikiReadingReady = () => place.ready(initial);
     if (!document.documentElement.hasAttribute('data-preparing')) window.WikiReadingReady();
