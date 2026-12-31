@@ -19,10 +19,32 @@ try {
     const tour = p.locator('dialog.quick-tour');
     const next = tour.locator('.tour-next');
     const counter = tour.locator('.tour-head span');
+    const bookmark = tour.locator('.tour-bookmark');
     const example = tour.locator('.tour-example');
+    const checkInert = async demo => {
+      assert(await demo.evaluate(el=>el.inert && el.getAttribute('aria-hidden')==='true'));
+      assert.equal(await demo.locator('a,button,input,select,textarea,[role=button],[tabindex]').count(),0);
+    };
+    const checkBookmark = async () => {
+      await checkInert(bookmark);
+      const title = (await p.locator(targets[1]).first().textContent()).trim();
+      assert(title);
+      const saved = bookmark.locator('.tour-saved-name');
+      const tab = bookmark.locator('.tour-bookmarks-tab');
+      assert.equal((await bookmark.locator('.tour-topic-name').textContent()).trim(),title);
+      assert.equal((await saved.textContent()).trim(),title);
+      assert.match(await tab.textContent(),/Bookmarks/i);
+      for (const part of [bookmark.locator('.tour-ribbon'),tab,saved]) {
+        assert(await part.evaluate(el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})),
+          'Keep the saved bookmark visible with reduced motion at '+width);
+      }
+      const a = await tab.boundingBox(), b = await saved.boundingBox();
+      assert(a.y+a.height<=b.y || b.y+b.height<=a.y || a.x+a.width<=b.x || b.x+b.width<=a.x,
+        'Keep the Bookmarks tab clear of the saved topic at '+width);
+      assert.equal(await p.locator('.saved-row,.library [data-pin=exact]').count(),0);
+    };
     const checkExample = async () => {
-      assert(await example.evaluate(el=>el.inert && el.getAttribute('aria-hidden')==='true'));
-      assert.equal(await example.locator('a,button,input,select,textarea,[role=button],[tabindex]').count(),0);
+      await checkInert(example);
       assert.match(await example.innerText(),/Direct Pressure/i);
       assert(await example.locator('.tour-excerpt').isVisible());
       assert.match(await example.locator('.tour-excerpt').textContent(),/\S+\s+\S+/);
@@ -61,7 +83,11 @@ try {
       await p.keyboard.press('Enter');
       assert.equal(await counter.textContent(),label);
       assert(await tour.isVisible());
-      if (i===1) assert.match(await tour.locator('#quick-tip').textContent(),phone ? /^Hold/ : /^Triple click/);
+      assert.equal(await bookmark.isVisible(),i===1);
+      if (i===1) {
+        assert.match(await tour.locator('#quick-tip').textContent(),phone ? /^Hold/ : /^Triple click/);
+        await checkBookmark();
+      }
       assert.equal(await example.isVisible(),i===2);
       if (i===2) await checkExample();
       const geometry = await tour.evaluate((el,selector)=>{
@@ -84,6 +110,7 @@ try {
       await press(next);
     }
     assert.equal(await tour.isVisible(),false);
+    assert.equal(await p.locator('.saved-row').count(),0);
     assert.equal(await p.locator('.open-bookmarks').getAttribute('aria-pressed'),String(!phone));
     assert.equal(await p.locator('body.nav-open,html.tour-open').count(),0);
     await start.click();
@@ -101,16 +128,39 @@ try {
     await p.keyboard.press('Escape');
     assert.equal(await tour.isVisible(),false);
     assert(await start.evaluate(el=>el===document.activeElement));
-    if (width===390) {
+    if (width===390 || width===1440) {
       await p.emulateMedia({reducedMotion:'no-preference'});
       await start.click();
       await p.clock.fastForward(2600);
       await p.keyboard.press('Enter');
       await p.keyboard.press('Escape');
       await p.clock.fastForward(400);
-      assert.equal(await p.locator('body.nav-open').count(),1);
+      assert.equal(await p.locator('body.nav-open').count(),Number(phone));
       assert(await next.evaluate(el=>el===document.activeElement));
       assert.equal(await counter.textContent(),'2 / 5');
+      // Sample the animation timeline directly so a busy browser cannot miss a click.
+      const motion = await bookmark.evaluate(el=>{
+        const animations = el.getAnimations({subtree:true});
+        const style = (sel,pseudo)=>getComputedStyle(el.querySelector(sel),pseudo);
+        const seek = ms=>animations.forEach(a=>{a.pause();a.currentTime=ms;});
+        const counts = [490,720,950].map(ms=>{
+          seek(ms);
+          return style('.tour-gesture','::after').content;
+        });
+        seek(720);
+        const holding = +style('.tour-gesture','::before').opacity>.9;
+        const before = +style('.tour-ribbon').opacity===0;
+        seek(1150);
+        const pinned = +style('.tour-ribbon').opacity===1 && +style('.tour-saved-row').opacity===0;
+        seek(2150);
+        const shown = +style('.tour-topic-row').opacity===0 && +style('.tour-saved-row').opacity===1 &&
+          style('.tour-bookmarks-tab').color===style('.tour-ribbon').color;
+        return {counts,holding,before,pinned,shown};
+      });
+      if (phone) assert(motion.holding,'Hold the topic on touch screens');
+      else assert.deepEqual(motion.counts,['"1"','"2"','"3"']);
+      assert(motion.before && motion.pinned && motion.shown,'Light the ribbon before revealing the saved row');
+      assert.equal(await p.locator('.saved-row,.library [data-pin=exact]').count(),0);
       await p.clock.fastForward(2600);
       await p.keyboard.press('Enter');
       assert.equal(await counter.textContent(),'3 / 5');

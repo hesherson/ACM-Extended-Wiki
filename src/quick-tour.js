@@ -22,6 +22,15 @@
     '<svg class="tour-leader" aria-hidden="true"><path pathLength="1"/><circle r="3"/></svg>'+
     '<div class="tour-note"><div class="tour-head"><b></b><span></span></div>'+
     '<p id="quick-tip" aria-live="polite"></p>'+
+    '<div class="tour-bookmark" hidden inert aria-hidden="true">'+
+      '<div class="tour-topic-row"><i></i><span class="tour-topic-name"></span>'+
+        '<svg class="tour-ribbon" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4-7 4z"/></svg></div>'+
+      '<div class="tour-tabs"><span class="tour-topics-tab"></span>'+
+        '<span class="tour-bookmarks-tab"><span></span><small>1</small></span></div>'+
+      '<div class="tour-saved-row"><svg viewBox="0 0 24 24"><path d="M9 5h1m4 0h1M9 10h1m4 0h1M9 15h1m4 0h1M9 20h1m4 0h1"/></svg>'+
+        '<span class="tour-saved-name"></span><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>'+
+      '<span class="tour-gesture"><svg viewBox="0 0 20 26"><path d="M2 2l16 13-7 1 4 7-4 2-4-8-5 5z"/></svg></span>'+
+    '</div>'+
     '<div class="tour-example" dir="auto" hidden inert aria-hidden="true">'+
       '<div class="tour-passage"><b></b><div><span class="tour-excerpt"></span></div></div>'+
       '<div class="tour-menu"><span class="tour-save"></span><span class="tour-copy"></span></div>'+
@@ -35,6 +44,16 @@
   const next = tour.querySelector('.tour-next'), exit = tour.querySelector('.tour-exit');
   const time = tour.querySelector('.tour-wait');
   const example = tour.querySelector('.tour-example');
+  const bookmark = tour.querySelector('.tour-bookmark');
+  // Mirror the highlighted topic without firing real gestures or opening an account.
+  function previewBookmark() {
+    const name = document.querySelector(steps[1][0]).textContent.trim();
+    bookmark.dir = getComputedStyle(side.querySelector('.library-switch')).direction;
+    bookmark.querySelector('.tour-topics-tab').textContent = tr('Topics');
+    bookmark.querySelector('.tour-bookmarks-tab span').textContent = tr('Bookmarks');
+    bookmark.querySelector('.tour-topic-name').textContent = name;
+    bookmark.querySelector('.tour-saved-name').textContent = name;
+  }
   // Simulate a selection without changing the reader's selection or saved snippets.
   function previewSnippet(coarse) {
     example.querySelector('b').textContent = tr('Direct Pressure');
@@ -100,6 +119,10 @@
       const footer = document.getElementById('statsToggle').getBoundingClientRect().top;
       const rect = target.getBoundingClientRect();
       if (rect.top<0 || rect.bottom>footer) side.scrollTop += rect.top-Math.max(10,footer/2-rect.height/2);
+      if (phone.matches) {
+        const row = target.getBoundingClientRect();
+        if (Math.max(row.top,innerHeight-row.bottom)<note.offsetHeight+24) side.scrollTop += row.top-14;
+      }
     } else if (index === 2) {
       const rect = target.getBoundingClientRect();
       const space = Math.max(rect.top, innerHeight-rect.bottom);
@@ -144,6 +167,8 @@
     const [,mouse,touch] = steps[index];
     const coarse = matchMedia('(pointer:coarse)').matches;
     tour.querySelector('p').textContent = tr(touch && coarse ? touch : mouse);
+    bookmark.hidden = index !== 1;
+    if (!bookmark.hidden) previewBookmark();
     example.hidden = index !== 2;
     if (!example.hidden) previewSnippet(coarse);
     exit.textContent = tr('Exit tour');

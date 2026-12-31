@@ -34,7 +34,36 @@
   .tour-head {font:700 .88rem/1.2 var(--label-face);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
   .tour-head span {color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tour-note p {margin:.55rem 0 .8rem;font:500 1.03rem/1.4 Roboto,sans-serif;text-wrap:pretty}
-  .tour-note:has(.tour-example:not([hidden])) {width:min(22rem,calc(100% - 20px))}
+  .tour-note:has(:is(.tour-example,.tour-bookmark):not([hidden])) {width:min(22rem,calc(100% - 20px))}
+  /* A miniature of the two library views. Keep the real switch and saves untouched. */
+  .tour-bookmark:not([hidden]) {
+    position:relative;display:grid;isolation:isolate;gap:.35rem;align-items:stretch;
+    padding:.55rem;margin-bottom:.85rem;background:var(--page-bg);color:var(--text);
+    font:700 .94rem/1.2 var(--label-face);user-select:none;pointer-events:none
+  }
+  .tour-bookmark svg {width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+  .tour-tabs {
+    position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:2px;border:1px solid var(--rule-2);color:var(--muted);text-align:center
+  }
+  .tour-tabs::before {
+    content:"";position:absolute;inset-block:2px;inset-inline-start:2px;width:calc(50% - 2px);
+    transform:translateX(100%);z-index:-1;background:var(--active-bg);box-shadow:inset 0 -2px var(--accent)
+  }
+  .tour-tabs:dir(rtl)::before {transform:translateX(-100%)}
+  .tour-tabs>span {display:flex;align-items:center;justify-content:center;gap:.32rem;min-height:2rem}
+  .tour-bookmarks-tab,.tour-ribbon {color:var(--accent)}
+  .tour-topic-row,.tour-saved-row {
+    display:grid;grid-template-columns:1.1rem 1fr 1.1rem;align-items:center;gap:.45rem;
+    min-height:2.35rem;padding-inline:.4rem;color:var(--heading);background:rgba(var(--fill-rgb),.06)
+  }
+  .tour-topic-row {text-transform:uppercase;letter-spacing:.035em}
+  .tour-topic-row i {justify-self:center;border:.27rem solid transparent;border-inline-start:.36rem solid var(--muted)}
+  .tour-bookmark .tour-ribbon {fill:currentColor}
+  .tour-saved-row {font:600 .91rem/1.3 Roboto,sans-serif}
+  .tour-saved-row svg {color:var(--muted)}
+  .tour-saved-row svg:first-child {opacity:.38;stroke-linecap:round}
+  .tour-gesture {display:none}
   .tour-example:not([hidden]) {
     margin-bottom:.85rem;padding:.8rem;background:var(--page-bg);color:var(--text);
     font:400 .95rem/1.5 Roboto,sans-serif;pointer-events:none;user-select:none
@@ -72,6 +101,48 @@
   }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
+  /* Start the gesture after the slide out drawer has settled. */
+  .opening-drawer .tour-bookmark *,.opening-drawer .tour-bookmark ::before,
+  .opening-drawer .tour-bookmark ::after {animation-play-state:paused}
+  .tour-topic-row,.tour-saved-row {grid-area:2/1}
+  .tour-gesture {
+    position:absolute;display:block;inset-inline-start:75%;top:29%;width:0;height:0;
+    animation:tour-glide 2.05s ease-in-out both
+  }
+  .tour-gesture svg {
+    display:block;width:1.1rem;height:1.4rem;fill:white;stroke:#101722;stroke-width:1.4;
+    transform-origin:2px 2px;filter:drop-shadow(0 1px 2px #0007);
+    animation:tour-press .23s .4s 3, tour-press .22s 1.62s
+  }
+  .tour-gesture::before {
+    content:"";position:absolute;width:2.15rem;height:2.15rem;top:0;left:0;translate:-50% -50%;
+    background:radial-gradient(circle,transparent 46%,var(--accent) 50% 57%,transparent 61%);opacity:0;
+    animation:tour-click .23s .4s ease-out 3,tour-click .28s 1.62s ease-out
+  }
+  .tour-ribbon {animation:tour-pin .52s .9s ease-out backwards}
+  .tour-bookmarks-tab small {animation:tour-pin .32s .9s ease-out backwards}
+  .tour-tabs::before {animation:tour-switch .25s 1.65s ease-out backwards}
+  .tour-topics-tab {animation:tour-unselect .18s 1.65s backwards}
+  .tour-bookmarks-tab {animation:tour-activate .18s 1.65s backwards}
+  .tour-topic-row {animation:tour-leave .17s 1.65s ease-in both}
+  .tour-saved-row {animation:tour-arrive .24s 1.8s ease-out backwards}
+  @keyframes tour-glide {
+    0% {inset-inline-start:77%;top:62%;opacity:0}
+    16%,58% {inset-inline-start:58%;top:72%;opacity:1}
+    79%,90% {inset-inline-start:75%;top:29%;opacity:1}
+    100% {opacity:0}
+  }
+  @keyframes tour-press {40% {transform:scale(.72)}}
+  @keyframes tour-click {from {opacity:1;transform:scale(.3)} to {opacity:0;transform:scale(1.35)}}
+  @keyframes tour-pin {
+    0% {opacity:0;transform:scale(.5)}
+    40% {opacity:1;transform:scale(1.3);filter:drop-shadow(0 0 4px var(--accent))}
+  }
+  @keyframes tour-switch {from {transform:translateX(0)}}
+  @keyframes tour-unselect {from {color:var(--accent)}}
+  @keyframes tour-activate {from {color:var(--muted)}}
+  @keyframes tour-leave {to {opacity:0;transform:translateY(-4px)}}
+  @keyframes tour-arrive {from {opacity:0;transform:translateY(6px)}}
   .tour-excerpt span {animation:tour-select 70ms var(--delay) backwards}
   .tour-menu {animation:tour-popup .18s 1.03s ease-out backwards}
   .tour-save {animation:tour-target .16s 1.36s backwards}
@@ -81,6 +152,30 @@
   @keyframes tour-target {from {background:transparent}}
   @keyframes tour-point {from {opacity:0;transform:translate(12px,-26px)}}
 }
+@media screen and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .tour-gesture::after {
+    content:"";position:absolute;left:1.25rem;top:-.6rem;opacity:0;color:var(--accent);
+    font:800 1rem/1.2 var(--title-face);text-shadow:0 1px 3px var(--page-bg);
+    animation:tour-count .69s .4s steps(1,end)
+  }
+  @keyframes tour-count {
+    0% {content:"1";opacity:1}
+    33.33% {content:"2"}
+    66.66% {content:"3"}
+  }
+}
+@media screen and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  .tour-gesture svg {display:none}
+  .tour-gesture::before {
+    background:radial-gradient(circle,var(--heading) 22%,rgba(var(--fill-rgb),.35) 25% 46%,var(--accent) 50% 57%,transparent 61%);
+    animation:tour-hold .54s .36s ease-out,tour-click .28s 1.62s ease-out
+  }
+  @keyframes tour-hold {
+    from {opacity:0;transform:scale(.65)}
+    16% {opacity:1}
+    to {opacity:1;transform:scale(1.18)}
+  }
+}
 @media screen and (max-width:819px) {
   .start-page .quick-tour-start:not([hidden]) {right:2.1rem;top:.15rem}
   .tour-actions button {min-height:44px}
@@ -88,7 +183,9 @@
 @media screen and (max-height:450px) {
   .quick-tour .tour-note {width:min(23rem,calc(100% - 20px));padding:.6rem .8rem}
   .tour-note p {margin:.32rem 0 .48rem;font-size:.98rem}
-  .tour-note:has(.tour-example:not([hidden])) {width:min(34rem,calc(100% - 20px))}
+  .tour-note:has(:is(.tour-example,.tour-bookmark):not([hidden])) {width:min(34rem,calc(100% - 20px))}
+  .tour-bookmark:not([hidden]) {padding:.25rem;gap:.15rem;margin-bottom:.48rem}
+  .tour-topic-row,.tour-saved-row,.tour-tabs>span {min-height:1.68rem}
   .tour-example:not([hidden]) {
     display:flex;gap:.75rem;align-items:center;padding:.45rem .65rem;margin-bottom:.5rem;line-height:1.3
   }
