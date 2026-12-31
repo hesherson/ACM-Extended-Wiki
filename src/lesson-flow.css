@@ -273,22 +273,25 @@
 @media screen {
   main:is(.title-compact,.moving-title)>h1 {opacity:0}
   .lesson-title-flight {
-    position:fixed;left:0;z-index:65;pointer-events:none;transform-origin:top left;
+    position:fixed;left:0;top:0;z-index:65;pointer-events:none;transform-origin:top left;
     font:800 1rem/1.08 var(--title-face);color:var(--heading);letter-spacing:-.012em;
-    text-transform:uppercase;text-wrap:balance;hyphens:none;overflow-wrap:anywhere;
-    width:max-content;
+    text-transform:uppercase;white-space:nowrap;width:max-content;
   }
-  /* Mask text passing behind the moving title on a long wheel tick. */
+  /* Shield the moving text from the article without masking the adjacent line. */
   .lesson-title-flight::before {
-    content:"";position:absolute;inset:-.06em -.12em;z-index:-1;
-    background:var(--page-bg);box-shadow:0 0 .24em .1em var(--page-bg);
-    animation:title-mask .245s ease both
+    content:"";position:absolute;inset:-.04em 0;z-index:-1;
+    background:var(--page-bg);box-shadow:0 0 .18em .05em var(--page-bg);
+    animation:title-mask .26s ease both
   }
-  @keyframes title-mask {0%,72% {opacity:1} to {opacity:0}
+  @keyframes title-mask {0%,60% {opacity:1} to {opacity:0}}
+  html.zone-view :is(.lesson-title-flight,.lesson-dock-text) {display:none}
+  .lesson-dock-text {
+    display:block;flex:none;width:max-content;white-space:nowrap;transform-origin:left center;
+    font:800 var(--dock-size,1.15rem)/1.08 var(--title-face);letter-spacing:-.012em;
+    text-transform:uppercase;color:var(--heading)
   }
-  html.zone-view .lesson-title-flight {display:none}
-  .lesson-title-bar [data-docking],
-  :is(.mbar-home,.sb-lab)[data-docking][data-lesson-title]::after {visibility:hidden}
+  html:lang(ar) :is(.lesson-title-flight,.lesson-dock-text) {direction:rtl;unicode-bidi:plaintext}
+  [data-docking]>.lesson-dock-text {visibility:hidden}
 }
 @media screen and (min-width:1200px) {
   .main.lesson-active {--compact-inset:2rem}
@@ -298,34 +301,30 @@
   }
   .lesson-title-bar>div {
     display:flex;align-items:center;height:2.6rem;padding-inline:var(--gutter);
-    background:var(--panel-bg);color:var(--heading);
-    font:800 1.15rem/1.2 var(--title-face);text-transform:uppercase;
-    opacity:0;overflow:hidden;letter-spacing:-.012em;
+    background:var(--panel-bg);opacity:0;overflow:hidden
   }
   .title-compact .lesson-title-bar>div {opacity:1}
-  .lesson-title-bar span {visibility:hidden}
-  .title-compact .lesson-title-bar span:not([data-docking]) {visibility:visible}
   body .shell>.main.lesson-active :is([id],.sec,.topic-group) {scroll-margin-top:3.5rem}
 }
 @media screen and (min-width:820px) and (max-width:1199px) {
-  .shell>.guide-rail .sb-lab[data-lesson-title] {font-size:0;max-width:37%;letter-spacing:0}
-  .guide-rail .sb-lab[data-lesson-title]::after {
-    content:attr(data-lesson-title);font:800 .96rem/1.18 var(--title-face);text-align:start;letter-spacing:-.012em
+  .shell>.guide-rail .sb-lab {transition:none}
+  .shell>.guide-rail .sb-lab[data-lesson-title] {
+    --dock-size:.96rem;display:flex;align-items:center;max-width:calc(100% - 9rem);
+    font-size:0;letter-spacing:0
   }
 }
 @media screen and (max-width:819px) {
   html:not(.zone-view) .mbar .mbar-home[data-lesson-title] {
-    font-size:0;min-width:0;letter-spacing:0;overflow:hidden
+    --dock-size:1.04rem;display:flex;align-items:center;font-size:0;min-width:0;letter-spacing:0;overflow:hidden
   }
-  html:not(.zone-view) .mbar-home[data-lesson-title]::after {
-    content:attr(data-lesson-title);display:-webkit-box;
-    -webkit-box-orient:vertical;-webkit-line-clamp:2;
-    font:800 1.04rem/1.12 var(--title-face);white-space:normal;overflow-wrap:anywhere;
-    text-transform:uppercase;letter-spacing:-.012em;
-  }
+}
+@media screen and (max-width:400px) {
+  /* Reserve the full touch targets. Use the remaining width for the title. */
+  .mbar {padding-inline:clamp(4px,calc(8vw - 22px),10px);gap:6px}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .lesson-title-bar>div {transition:opacity .18s ease-out}
-  :is(.sb-lab,.mbar-home)[data-docking]:not([data-lesson-title]) {animation:restore-dock .15s .08s ease both}
+  :is(.sb-lab,.mbar-home)[data-docking]:not([data-lesson-title]),
+  .sb-lab[data-docking]+.topic-title-window {animation:restore-dock .15s .08s ease both}
   @keyframes restore-dock {from {opacity:0}}
 }

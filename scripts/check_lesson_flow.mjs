@@ -327,6 +327,58 @@ try {
     await page.close();
     console.log('Checked single topics, section transitions, focus, scrolling, progress and print at '+width+'px.');
   }
+  // Freeze a real wrapped heading before the handoff. Every line must be
+  // aligned with the matching words in the compact bar, even on a small phone.
+  const dock = await browser.newPage({reducedMotion:'no-preference'});
+  dock.setDefaultTimeout(7000);
+  dock.on('pageerror',err=>errors.push(err.message));
+  for (const width of [320,390,820,1440]) {
+    await dock.setViewportSize({width,height:844});
+    await dock.goto(new URL('breathing.html?width='+width,docs).href);
+    await dock.waitForSelector('html:not([data-preparing])');
+    await dock.evaluate(async () => {
+      await WikiLanguage.ready;
+      await document.fonts.ready;
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (frames,options) {
+        const a=animate.call(this,frames,options);
+        if (options?.id?.startsWith('lesson-title-')) {
+          a.pause();
+          a.currentTime=options.duration-1;
+        }
+        return a;
+      };
+      scrollTo({top:270,behavior:'instant'});
+    });
+    await dock.waitForSelector('.lesson-title-flight',{state:'attached'});
+    const geometry=await dock.evaluate(()=>{
+      const text=document.querySelector('.lesson-dock-text');
+      const box=text.getBoundingClientRect(), parent=text.parentElement.getBoundingClientRect();
+      const lines=[...document.querySelectorAll('.lesson-title-flight')];
+      const range=document.createRange();
+      let cursor=0;
+      const aligned=lines.every(line=>{
+        const start=text.textContent.indexOf(line.textContent,cursor);
+        if(start<0) return false;
+        cursor=start+line.textContent.length;
+        range.setStart(text.firstChild,start);
+        range.setEnd(text.firstChild,cursor);
+        const goal=range.getBoundingClientRect();
+        range.selectNodeContents(line);
+        const actual=range.getBoundingClientRect();
+        return ['top','left','right','bottom'].every(edge=>Math.abs(goal[edge]-actual[edge])<1);
+      });
+      return {aligned,wrapped:lines.length>1,single:box.height<=24,
+        full:lines.map(el=>el.textContent).join(' ')===text.textContent,
+        fits:box.left>=parent.left-1 && box.right<=parent.right+1};
+    });
+    assert.deepEqual(geometry,{aligned:true,wrapped:true,single:true,full:true,fits:true},'Dock at '+width);
+    await dock.evaluate(()=>{
+      for(const a of document.getAnimations()) if(a.id.startsWith('lesson-title-')) a.finish();
+    });
+    await dock.waitForSelector('.lesson-title-flight',{state:'detached'});
+  }
+  await dock.close();
   // Old links in saved games, chat and bookmarks should keep the language
   // and open the same skill in its new guide without a history detour.
   const saved = await browser.newPage({reducedMotion:'reduce'});

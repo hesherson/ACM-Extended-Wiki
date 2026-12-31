@@ -1319,92 +1319,151 @@
   const strip = create('div','lesson-title-bar');
   strip.setAttribute('aria-hidden','true');
   const compactTitle = create('div');
-  const compactText = create('span');
-  compactTitle.translate = false;
-  compactTitle.append(compactText);
+  const compactText = create('span','lesson-dock-text');
+  compactText.translate = false;
+  compactText.setAttribute('aria-hidden','true');
   strip.append(compactTitle);
   heading?.before(strip);
   const phoneTitle = document.querySelector('#mbar .mbar-home');
   const contents = picker.querySelector('.sb-lab');
-  let wasCompact, previousTop, flight;
+  let wasCompact, previousTop, flight, lastWidth;
   function stopFlight() {
     if (!flight) return;
-    flight.animation.cancel();
-    flight.copy.remove();
+    for (const {animation,copy} of flight.lines) {
+      animation.cancel();
+      copy.remove();
+    }
     flight.dock.removeAttribute('data-docking');
     main.classList.remove('moving-title');
     flight = null;
+  }
+
+  // Measure the final text itself, including the actual font and the space
+  // reserved for the menu, search and lesson controls at this breakpoint.
+  function setDock(dock, title) {
+    for (const el of [phoneTitle,contents]) {
+      if (el && el !== dock) el.removeAttribute('data-lesson-title');
+    }
+    if (!dock) {
+      compactText.remove();
+      return;
+    }
+    if (dock !== compactTitle) dock.dataset.lessonTitle = title;
+    if (compactText.parentElement !== dock) dock.append(compactText);
+    compactText.style.transform = 'none';
+    const style = getComputedStyle(dock);
+    const available = dock.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const fit = Math.min(1,available / Math.max(1,Math.ceil(compactText.getBoundingClientRect().width)));
+    // Preserve the height of small lettering on narrow phones.
+    compactText.style.transform = 'scale('+fit+','+Math.max(.74,fit)+')';
+  }
+
+  const titleRange = document.createRange();
+  function textRect(node, start = 0, end = node.length) {
+    titleRange.setStart(node,start);
+    titleRange.setEnd(node,end);
+    return titleRange.getBoundingClientRect();
+  }
+  // A balanced heading may break differently at every width. Read the
+  // rendered lines without inserting spans that would change line breaking.
+  function titleLines(node) {
+    const lines = [];
+    let line;
+    for (const match of node.data.matchAll(/\S/gu)) {
+      const start = match.index, end = start + match[0].length;
+      const box = textRect(node,start,end);
+      const center = box.top + box.height/2;
+      if (!line || Math.abs(center-line.center) > box.height/2) {
+        line = {start,center};
+        lines.push(line);
+      }
+      line.end = end;
+    }
+    return lines;
   }
   function compactHeading(inset) {
     if (!heading) return;
     const rect = heading.getBoundingClientRect();
     const collapsed = rect.top < inset;
-    const title = heading.textContent.trim();
-    const first = wasCompact === undefined;
-    if (compactText.textContent !== title) {
+    const title = heading.textContent;
+    const dock = wide.matches ? compactTitle : desktop.matches ? contents : phoneTitle;
+    const changed = lastWidth !== rect.width || compactText.textContent !== title ||
+      (collapsed && wasCompact && compactText.parentElement !== dock);
+    if (changed) {
       stopFlight();
+      lastWidth = rect.width;
       compactText.textContent = title;
-      // A language change can replace the heading without crossing the bar.
-      if (wasCompact && collapsed) {
-        for (const el of [phoneTitle,contents]) if (el) el.dataset.lessonTitle = title;
-      }
     }
-    if (wasCompact === collapsed) {
+    if (wasCompact === collapsed && !changed) {
       previousTop = rect.top;
-      if (flight && !collapsed) flight.copy.style.top = rect.top+'px';
+      if (flight && !collapsed) {
+        for (const {copy} of flight.lines) copy.style.top = rect.top+'px';
+      }
       return;
     }
-    const dock = wide.matches ? compactText : desktop.matches ? contents : phoneTitle;
-    const animate = !first && dock && motion.matches && heading.animate &&
+    const animate = !changed && wasCompact !== undefined && dock && motion.matches && heading.animate &&
+      heading.childNodes.length === 1 && heading.firstChild.nodeType === Node.TEXT_NODE &&
       !document.documentElement.matches('[data-preparing],[data-resuming],[data-guide-turn],[data-swipe-commit]');
-    // Read the last painted position, even when a wheel moves the entire
-    // heading offscreen in one frame or a gesture reverses halfway through.
-    const flying = flight?.copy.getBoundingClientRect();
-    const scale = flying && flying.width / flight.copy.offsetWidth;
+    // Capture every line before reversing an unfinished flight.
+    const flying = flight?.lines.map(({copy})=>textRect(copy.firstChild));
     const startY = previousTop;
     previousTop = rect.top;
     wasCompact = collapsed;
     stopFlight();
-    const smallBox = () => {
-      const r = dock.getBoundingClientRect();
-      const size = parseFloat(getComputedStyle(dock,wide.matches ? null : '::after').fontSize);
-      return {x:r.left,y:r.top + (r.height - size*1.08)/2,scale:size / parseFloat(getComputedStyle(heading).fontSize)};
-    };
-    const source = animate && !collapsed && smallBox();
-    main.classList.toggle('title-compact',collapsed);
-    for (const el of [phoneTitle,contents]) {
-      if (!el) continue;
-      if (collapsed) el.dataset.lessonTitle = title;
-      else el.removeAttribute('data-lesson-title');
+    const lines = animate ? titleLines(heading.firstChild) : [];
+    if (collapsed) setDock(dock,title);
+    for (const line of lines) {
+      line.large = textRect(heading.firstChild,line.start,line.end);
+      line.small = textRect(compactText.firstChild,line.start,line.end);
     }
-    if (!animate || !rect.width) return;
-    const small = source || smallBox();
-    const large = {x:rect.left,y:collapsed ? startY : rect.top,scale:1};
-    const from = flying ? {x:flying.left,y:flying.top,scale} : collapsed ? large : small;
-    const to = collapsed ? small : large;
-    // One temporary text layer crosses the sticky controls. Neither the
-    // original heading nor the compact label ever changes the article flow.
-    const copy = create('span','lesson-title-flight',title);
-    copy.translate = false;
-    copy.setAttribute('aria-hidden','true');
-    Object.assign(copy.style,{maxWidth:rect.width+'px',fontSize:getComputedStyle(heading).fontSize,top:to.y+'px'});
+    main.classList.toggle('title-compact',collapsed);
+    if (!collapsed) setDock(null);
+    if (!lines.length) return;
+
     main.classList.add('moving-title');
     dock.setAttribute('data-docking','');
-    document.body.append(copy);
-    const move = (x,y,scale) => 'translate('+x+'px,'+y+'px) scale('+scale+')';
-    const animation = copy.animate([
-      {transform:move(from.x,from.y-to.y,from.scale),easing:'cubic-bezier(.22,.7,.25,1)'},
-      {transform:move(to.x,0,to.scale*(collapsed ? .95 : 1.025)),offset:.78,easing:'ease-out'},
-      {transform:move(to.x,0,to.scale)}
-    ],{id:'lesson-title-dock',duration:245,fill:'both'});
-    flight = {copy,dock,animation};
-    animation.onfinish = () => { if (flight?.animation === animation) stopFlight(); };
+    const size = getComputedStyle(heading).fontSize;
+    for (const line of lines) {
+      const copy = line.copy = create('span','lesson-title-flight',title.slice(line.start,line.end));
+      copy.translate = false;
+      copy.setAttribute('aria-hidden','true');
+      copy.style.fontSize = size;
+      document.body.append(copy);
+    }
+    // Map each line's glyph bounds to the same substring in the single
+    // line bar. Bring the lines alongside one another before they settle.
+    const top = collapsed ? 0 : rect.top;
+    const natural = lines.map(line=>textRect(line.copy.firstChild));
+    for (const [i,line] of lines.entries()) {
+      const {copy,large,small} = line;
+      const base = natural[i];
+      const move = (box,dy=0) => {
+        const sx = box.width / base.width, sy = box.height / base.height;
+        return 'translate('+(box.x-base.x*sx)+'px,'+(box.y+dy-top-base.y*sy)+'px) scale('+sx+','+sy+')';
+      };
+      copy.style.top = top+'px';
+      const largeShift = collapsed ? startY-rect.top : 0;
+      const from = flying?.[i] ? move(flying[i]) : collapsed ? move(large,largeShift) : move(small);
+      const frames = [{transform:from}];
+      if (lines.length > 1 && !flying) {
+        frames.push({transform:move(small,(large.y+largeShift-small.y)*.55),offset:collapsed ? .62 : .38});
+      }
+      frames.push({transform:collapsed ? move(small) : move(large)});
+      line.animation = copy.animate(frames,{id:i ? 'lesson-title-line' : 'lesson-title-dock',
+        duration:260,easing:'cubic-bezier(.22,.72,.28,1)',fill:'both'});
+    }
+    const current = flight = {lines,dock};
+    lines[0].animation.onfinish = () => { if (flight === current) stopFlight(); };
   }
-  listen(window,'resize',stopFlight);
-  listen(motion,'change', stopFlight);
+  function refitTitle() {
+    lastWidth = undefined;
+    scheduleTracking();
+  }
+  listen(document.fonts,'loadingdone',refitTitle);
+  listen(motion,'change',stopFlight);
   viewCleanup(() => {
     stopFlight();
-    phoneTitle?.removeAttribute('data-lesson-title');
+    setDock(null);
   });
   let current = -1;
   let frame = 0;
