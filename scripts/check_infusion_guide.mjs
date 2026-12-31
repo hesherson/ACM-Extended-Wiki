@@ -104,6 +104,26 @@ try {
   assert(!await infusion.locator('.iv-unreachable').isVisible());
   await infusion.locator('.iv-reset').click();
   assert.equal(await infusion.locator('.iv-scaled bdi').textContent(),'4.15 to 8.3mcg/min');
+  await infusion.locator('.iv-lock-bag').click();
+  await infusion.locator('.iv-lock-set').click();
+  assert(await infusion.locator('.iv-within').isVisible());
+  assert.equal(await infusion.locator('.iv-add').textContent(),'4mg');
+  assert.equal(await infusion.locator('.iv-draw').textContent(),'4mL');
+  assert.equal(await infusion.locator('.iv-rate').textContent(),'6.41mcg/min');
+  await infusion.locator('.iv-lock-bag').click();
+  await infusion.locator('.iv-lock-set').click();
+  const fixed = page.locator('#infusion-risk-magnesium');
+  await fixed.evaluate(el=>{
+    el.querySelector('.iv-set').value='60';
+    el.querySelector('.iv-lock-set').click();
+  });
+  assert.equal(await fixed.locator('.iv-lock-bag,.iv-amount').count(),0);
+  assert(await fixed.locator('.iv-set').isDisabled());
+  assert(await fixed.locator('.iv-blocked').evaluate(el=>!el.hidden));
+  assert(await fixed.locator('.iv-fix').evaluate(el=>el.hidden));
+  assert.equal(await fixed.locator('.iv-alternative:not([hidden]) bdi').textContent(),'20gtt/mL');
+  await fixed.locator('.iv-lock-set').evaluate(el=>el.click());
+  await fixed.locator('.iv-reset').evaluate(el=>el.click());
   const input = page.locator('[data-infusion-filter]');
   await revealSection(input);
   await input.fill('calcium');

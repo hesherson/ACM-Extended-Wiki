@@ -4264,10 +4264,10 @@ body .main .item-actions>.game-action {
 .iv-settings,.iv-mix,.iv-readout,.iv-values {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1rem
 }
-.iv-settings>label,.iv-readout>div,.iv-values>div,.iv-mix>div,.iv-target {
+.iv-settings>:is(label,.iv-choice,.iv-auto-amount),.iv-readout>div,.iv-values>div,.iv-mix>div,.iv-target {
   display:flex;flex-direction:column;gap:.2rem;min-width:0;align-items:start;justify-content:space-between
 }
-.iv-settings label>span:first-child,.iv-values>div>span:first-child,.iv-target>span,.iv-readout>div>span:first-child,
+.iv-settings label>span:first-child,.iv-auto-amount>span,.iv-values>div>span:first-child,.iv-target>span,.iv-readout>div>span:first-child,
 .iv-mix>div>span {
   color:var(--muted);font:650 .88rem/1.22 var(--label-face);text-transform:uppercase;letter-spacing:.035em
 }
@@ -4329,7 +4329,24 @@ body .main .item-actions>.game-action {
 .iv-fix strong {background:var(--accent);color:var(--page-bg);padding:.57rem .8rem;font-weight:700}
 .iv-fix:is(:hover,:focus-visible) strong {background:var(--heading)}
 .iv-mix b {color:var(--text);font:550 1.06rem/1.28 var(--label-face)}
-.iv-settings label:last-child:nth-child(odd) {grid-column:1/-1}
+.iv-settings:has(.iv-lock-hint):not(:has(.iv-weight)) :is(.iv-manual-amount,.iv-auto-amount),
+.iv-settings .iv-lock-hint,.iv-settings>.iv-choice:only-child {grid-column:1/-1}
+.iv-settings :is(.iv-lock,.iv-lock-hint) {display:none}
+.iv-blocked {color:var(--muted);font:500 1rem/1.32 var(--label-face)}
+.iv-blocked :is(b,bdi) {color:var(--heading)}
+.iv-alternative {display:block}
+/* No amount means no prepared bag. Keep only the available supplies,
+   reference and recovery options until a valid recipe exists. */
+.main .iv-no-recipe :is(.iv-recipe,.iv-mix,.iv-auto-amount,.iv-device,.iv-readout,.iv-toggle,.iv-math) {display:none}
+.main .iv-no-recipe .iv-stage {grid-template-columns:1fr}
+.main .iv-no-recipe .iv-tools {grid-template-columns:repeat(2,1fr)}
+.iv-field-head {display:flex;width:100%;align-items:center;justify-content:space-between;gap:.15rem}
+.iv-field-head label {display:flex;min-width:0}
+.iv-auto-amount>div {
+  display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.5rem;padding-block:.28rem;
+  color:var(--link-ink);font:700 1.25rem/1.2 var(--label-face)
+}
+.iv-auto-amount bdi {color:var(--muted);font:550 1.04rem/1.2 var(--label-face)}
 .iv-readout {background:var(--raised-bg);padding:.76rem 1rem;align-items:stretch}
 .iv-readout button.iv-target {
   padding:0;border:0;background:none;text-align:start;cursor:pointer;touch-action:manipulation;
@@ -4380,15 +4397,18 @@ body .main .item-actions>.game-action {
     border:1px solid var(--accent);background:var(--page-bg);margin-bottom:1.1rem
   }
   .med-mode::before {
-    content:"";position:absolute;inset:0 auto 0 0;width:50%;z-index:-1;
-    background:var(--accent);transform:translateX(0);transition:transform .22s cubic-bezier(.2,.8,.2,1)
+    content:"";position:absolute;inset-block:0;inset-inline:0 50%;z-index:-1;background:var(--accent);
+    transition-property:inset-inline-start,inset-inline-end;transition-duration:.24s;
+    transition-timing-function:cubic-bezier(.24,.8,.24,1);transition-delay:0s,45ms
   }
-  .is-infusing .med-mode::before,html:lang(ar) .drug:not(.is-infusing) .med-mode::before {transform:translateX(100%)}
+  .is-infusing .med-mode::before {inset-inline:50% 0;transition-delay:45ms,0s}
+  .med-mode:not(.is-changing)::before {transition:none}
   .main .med-mode button {
     display:flex;gap:.5rem;align-items:center;justify-content:center;min-height:2.88rem;
     padding:.48rem .38rem;border:0;background:transparent;cursor:pointer;
-    font:700 1.1rem/1.17 var(--label-face);color:var(--link-ink);transition:color .18s
+    font:700 1.1rem/1.17 var(--label-face);color:var(--link-ink)
   }
+  .main .med-mode.is-changing button {transition:color .18s}
   .med-mode button span {min-width:0;overflow-wrap:anywhere}
   .med-mode svg {width:1.29em;height:1.29em;flex:none}
   .main .med-mode button:hover {background:rgba(var(--fill-rgb),.08)}
@@ -4437,6 +4457,31 @@ body .main .item-actions>.game-action {
   .iv-weight-field:has(input:invalid) {border-color:var(--warning)}
   .iv-weight-field b {color:var(--muted);font-weight:500;white-space:nowrap;flex:none}
   .iv-settings select {cursor:pointer}
+  .iv-ready .iv-settings>:is(label,.iv-choice,.iv-auto-amount) {justify-content:end}
+  .iv-ready .iv-settings:has(.iv-lock) label>span:first-child,.iv-auto-amount>span {
+    display:flex;align-items:center;min-height:2rem
+  }
+  .iv-ready .iv-settings .iv-lock {
+    display:grid;place-items:center;flex:none;width:2.1rem;height:2rem;padding:0;
+    background:none;color:var(--muted);border:none;cursor:pointer;touch-action:manipulation
+  }
+  .iv-lock svg {width:1.22rem;height:1.22rem}
+  .iv-lock .iv-shackle {transform:translate(0,-2px)}
+  .iv-lock[aria-pressed=true] .iv-shackle {transform:none}
+  .iv-ready .iv-settings .iv-lock:is(:hover,:focus-visible),
+  .iv-ready .iv-settings .iv-lock[aria-pressed=true] {color:var(--link-ink);background:var(--active-bg)}
+  .iv-ready .iv-settings select:disabled {
+    appearance:none;opacity:1;color:var(--heading);-webkit-text-fill-color:currentColor;
+    background:var(--active-bg);border-color:var(--accent);cursor:default
+  }
+  .iv-ready .iv-settings .iv-lock-hint {
+    display:block;color:var(--muted);font:500 .94rem/1.26 var(--label-face)
+  }
+  .iv-ready .iv-auto-amount>div {min-height:2.72rem;align-content:center}
+  .iv-workspace:has(.iv-weight:invalid) :is(.iv-auto-amount>div,.iv-mix) {visibility:hidden}
+  @media (prefers-reduced-motion:no-preference) {
+    .iv-lock .iv-shackle {transition:transform .16s ease-out}
+  }
   .iv-ready .iv-readout {margin-top:.88rem}
   .main.directory-ready .drug:has(.med-infusion):is(.is-infusing,:not(:has(.med-mode))) .med-indications {padding-bottom:.45rem}
   .main .med-indication+.med-infusion {margin-top:.7rem}
@@ -4445,7 +4490,7 @@ body .main .item-actions>.game-action {
   @container iv-dose (width < 35rem) {
     .iv-settings,.iv-readout,.iv-mix {gap:.52rem}
     .iv-stage {column-gap:.28rem}
-    .iv-settings label>span:first-child,.iv-values>div>span:first-child,.iv-target>span,
+    .iv-settings label>span:first-child,.iv-auto-amount>span,.iv-values>div>span:first-child,.iv-target>span,
     .iv-readout>div>span:first-child,.iv-mix>div>span {font-size:.81rem}
     .iv-ready .iv-settings .iv-weight-field,.iv-ready .iv-settings select {padding:0 .38rem;font-size:1rem}
     .iv-values {padding-inline-start:.62rem;column-gap:.45rem}
@@ -4503,12 +4548,11 @@ body .main .item-actions>.game-action {
   }
   @container (width < 15rem) {
     .directory-ready .med-mode {grid-template-columns:100%;grid-auto-rows:1fr}
-    .med-mode::before {width:100%;height:50%}
-    .drug.is-infusing .med-mode::before {transform:translateY(100%)}
-    html:lang(ar) .drug:not(.is-infusing) .med-mode::before {transform:none}
+    .med-mode::before {inset-block:0 50%;inset-inline:0;transition-property:inset-block-start,inset-block-end}
+    .is-infusing .med-mode::before {inset-block:50% 0;inset-inline:0}
   }
   @media (prefers-reduced-motion:reduce) {
-    .med-mode::before,.main .med-mode button,.main .iv-track .iv-wheel {transition:none}
+    .med-mode::before,.main .med-mode.is-changing button,.main .iv-track .iv-wheel {transition:none}
   }
 }
 @media print {

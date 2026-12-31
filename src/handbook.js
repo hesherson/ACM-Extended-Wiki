@@ -428,20 +428,82 @@
     list.replaceChildren(list.querySelector('.outline-head'), list.querySelector('.med-views'), fields, index);
     rail.classList.add('med-rail');
     // Dose modes and clamp settings belong to a card, including in comparison.
+    // Measure the live fields before changing modes. Only animate this card,
+    // so a second card can change independently without cloning any inputs.
+    function doseLayout(panel) {
+      const table = panel.querySelector('.med-routes,.iv-values');
+      const title = panel.querySelector('.med-caption,.iv-title');
+      const columns = table.querySelectorAll('.med-columns>span,.iv-values>div');
+      const key = panel.closest('.drug').querySelector('.med-route-key');
+      const rect = panel.getBoundingClientRect();
+      return {
+        panel, height:rect.height, top:rect.top, key, keyHeight:key?.getBoundingClientRect().height,
+        pad:getComputedStyle(panel.parentElement).paddingBottom,
+        title, heading:title.getBoundingClientRect(), table, grid:table.getBoundingClientRect(),
+        columns:[...columns].map(el => el.getBoundingClientRect())
+      };
+    }
+    function morphDose(before, after) {
+      const {panel,table,grid} = after;
+      const timing = {duration:310,easing:'cubic-bezier(.22,.78,.23,1)'};
+      const transitions = [];
+      const tween = (el,from,to,options = timing) => {
+        transitions.push(el.animate([from,to],options));
+      };
+      // Let the rest of the card follow the new height, including when
+      // returning from a fully expanded editor or a narrow comparison.
+      if (after.key && before.keyHeight !== after.keyHeight) {
+        tween(after.key,{height:before.keyHeight+'px',overflow:'clip'},
+          {height:after.keyHeight+'px',overflow:'clip'});
+      }
+      tween(panel,{height:before.height+'px',overflow:'clip',opacity:.15},
+        {height:after.height+'px',overflow:'clip',opacity:1});
+      tween(panel.parentElement,{paddingBottom:before.pad},{paddingBottom:after.pad});
+      const shift = (x,y,scale) => 'translate('+x+'px,'+y+'px) scale('+scale+')';
+      const origin = getComputedStyle(panel).direction === 'rtl' ? 'right top' : 'left top';
+      const offset = before.top-after.top;
+      tween(after.title,{transformOrigin:origin,transform:shift(0,before.heading.top-after.heading.top-offset,.93)},
+        {transformOrigin:origin,transform:'none'});
+      const dx = before.grid.left-grid.left, dy = before.grid.top-grid.top-offset;
+      tween(table,{transform:shift(dx,dy,1)},{transform:'none'});
+      // Follow the starting edges of the three columns. On small screens
+      // where the rows stack, let each value settle into its new line.
+      const cells = table.querySelectorAll('.med-columns>span,.med-columns+.med-dose-row>span,.iv-values>div');
+      const edge = origin === 'right top' ? 'right' : 'left';
+      cells.forEach((cell,i) => {
+        const col = i % 3, old = before.columns[col], next = after.columns[col];
+        const aligned = old?.width > 2 && next?.width > 2 && old.top < before.grid.top+50 && next.top < grid.top+50;
+        const x = aligned ? old[edge]-next[edge]-dx : 0;
+        tween(cell,{transformOrigin:origin,transform:shift(x,aligned ? 0 : 7,.94)},
+          {transformOrigin:origin,transform:'none'});
+      });
+      for (const el of panel.querySelectorAll('.med-indication+.med-indication,.iv-device,.iv-editor,.iv-readout,.iv-tools,.iv-math')) {
+        tween(el,{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'},
+          {...timing,delay:44,duration:245,fill:'backwards'});
+      }
+      return transitions;
+    }
+    const doseMotion = new WeakMap();
     function showDose(card, infusion, animate = false) {
       const mode = card.querySelector('.med-mode');
       if (!mode || card.classList.contains('is-infusing') === infusion) return;
+      const motion = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const before = motion && doseLayout(card.querySelector(infusion ? '.med-single' : '.med-infusion'));
+      doseMotion.get(card)?.forEach(animation => animation.cancel());
+      doseMotion.delete(card);
+      mode.classList.toggle('is-changing',motion);
       card.classList.toggle('is-infusing', infusion);
       mode.firstElementChild.setAttribute('aria-pressed', String(!infusion));
       mode.lastElementChild.setAttribute('aria-pressed', String(infusion));
-      if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const panel = card.querySelector(infusion ? '.med-infusion' : '.med-single');
-      const fromRight = infusion !== (getComputedStyle(mode).direction === 'rtl');
-      panel.getAnimations().forEach(animation => animation.cancel());
-      panel.animate([
-        {clipPath:fromRight ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)',opacity:.55},
-        {clipPath:'inset(0 0 0 0)',opacity:1}
-      ],{duration:230,easing:'cubic-bezier(.22,.75,.24,1)'});
+      if (!motion) return;
+      const after = doseLayout(card.querySelector(infusion ? '.med-infusion' : '.med-single'));
+      const running = morphDose(before,after);
+      doseMotion.set(card,running);
+      running[0].onfinish = () => {
+        if (doseMotion.get(card) !== running) return;
+        mode.classList.remove('is-changing');
+        doseMotion.delete(card);
+      };
     }
     function infusionTerms(card) {
       return card.querySelector('.iv-estimate') ? ['Infusion','Maintenance rate','Maintain sedation']

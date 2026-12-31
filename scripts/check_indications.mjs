@@ -163,6 +163,56 @@ try {
     assert.equal(await read('.iv-drops'),'120gtt/min');
     assert(await iv.locator('.iv-unreachable').isVisible());
     assert(!await iv.locator('.iv-target').isVisible());
+    const lockBag = iv.locator('.iv-lock-bag'), lockSet = iv.locator('.iv-lock-set');
+    const set = iv.locator('.iv-set');
+    await lockBag.click();
+    assert(await bag.isDisabled());
+    assert(await iv.locator('.iv-fix-set').isVisible());
+    await lockBag.click();
+    await lockSet.press('Enter');
+    assert(await set.isDisabled());
+    assert.equal(await lockSet.getAttribute('aria-pressed'),'true');
+    assert(!await iv.locator('.iv-fix-set').isVisible());
+    assert.equal(await read('.iv-fix-bag bdi'),'50mL');
+    await lockBag.click();
+    assert(await iv.locator('.iv-auto-amount').isVisible());
+    assert(!await added.isVisible());
+    assert(!await iv.locator('.iv-unreachable').isVisible());
+    assert.equal(await read('.iv-rate'),'1.11mg/min');
+    const checkDraw = async () => {
+      const mass = parseFloat(await read('.iv-add'));
+      const draw = parseFloat(await read('.iv-draw'));
+      const drip = parseInt(await read('.iv-drops'));
+      const pct = parseInt(await read('.iv-percent'));
+      assert.equal(mass, Number(await added.inputValue()));
+      assert(Math.abs(mass - 50 * draw) < 1e-8);
+      assert(Math.abs(draw*100 - Math.round(draw*100)) < 1e-8);
+      assert.equal(drip, Math.round(24*(pct/100)**2)*5);
+      const actual = drip / 60 * mass / (Number(await bag.inputValue()) + draw);
+      const aim = Number(await iv.locator('.iv-workspace').getAttribute('data-maintenance')) * Number(await weight.inputValue()) / 83;
+      assert(actual >= aim && actual < aim * 1.01, 'Verify the unrounded B456 maintenance estimate');
+      assert.equal(await read('.iv-quick-set strong'),'60gtt/mL');
+      assert.equal(await read('.iv-quick-rate strong'),drip+'gtt/min');
+    };
+    await checkDraw();
+    await lockBag.click();
+    await bag.selectOption('1000');
+    await lockBag.click();
+    await weight.fill('105');
+    await checkDraw();
+    assert(parseFloat(await read('.iv-draw'))>10, 'Repeated draws must be possible');
+    await iv.locator('.iv-reset').click();
+    assert.equal(await weight.inputValue(),'83');
+    assert.equal(await bag.inputValue(),'1000');
+    assert.equal(await set.inputValue(),'60');
+    assert(await bag.isDisabled() && await set.isDisabled());
+    await checkDraw();
+    await lockBag.click();
+    await lockSet.click();
+    assert(await added.isEditable());
+    await iv.locator('.iv-reset').click();
+    await weight.fill('100');
+    await set.selectOption('60');
     await verifyFix('set');
     assert.equal(await bag.inputValue(),'100');
     assert.equal(await added.inputValue(),'50');
@@ -218,6 +268,7 @@ try {
     await card.locator('.med-mode button:last-child').press('Enter');
     assert.equal(new URL(p.url()).hash,'#infusion-ketamine');
     assert.equal(await card.locator('.med-mode [aria-pressed=true]').textContent(),'Infusion');
+    assert.equal(await iv.evaluate(el=>el.getAnimations().length),0,'Respect reduced motion');
     await checkFit(p,'#infusion-ketamine');
     await visit(p,'medications.html#d-ketamine+d-propofol');
     const prop = p.locator('#d-propofol');
@@ -285,6 +336,60 @@ try {
     await checkFit(p,'.med-filter');
   }
   await p.close();
+  const unavailable = await page(390);
+  await visit(unavailable,'medications.html#infusion-calcium-gluconate');
+  const example = unavailable.locator('#infusion-calcium-gluconate');
+  await example.locator('.iv-editor>summary').click();
+  await example.locator('.iv-set').selectOption('60');
+  await example.locator('.iv-amount').fill('2');
+  await example.locator('.iv-amount').fill('');
+  await example.locator('.iv-lock-set').click();
+  await unavailable.reload();
+  await example.waitFor();
+  if (!(await example.locator('.iv-editor').evaluate(el=>el.open))) {
+    await example.locator('.iv-editor>summary').click();
+  }
+  assert(await example.locator('.iv-set').isDisabled());
+  assert.equal(await example.locator('.iv-amount').inputValue(),'2');
+  await example.locator('.iv-lock-bag').click();
+  assert(await example.locator('.iv-blocked').isVisible());
+  assert.equal(await example.locator('.iv-alternative:not([hidden]) bdi').textContent(),'10gtt/mL');
+  assert.equal(await example.locator(':is(.iv-auto-amount,.iv-fix,.iv-device,.iv-mix,.iv-readout,.iv-math):visible').count(),0);
+  await example.locator('.iv-lock-bag').click();
+  assert.equal(await example.locator('.iv-amount').inputValue(),'2');
+  assert(await example.locator('.iv-mix').isVisible());
+  await unavailable.close();
+  // Both directions, the stacked comparison switch, and an RTL row.
+  for (const [width,lang,pair] of [[1440,'en-US',false],[390,'ar',false],[390,'en-US',true]]) {
+    const motion = await page(width);
+    await motion.emulateMedia({reducedMotion:'no-preference'});
+    await visit(motion,'medications.html?wiki-language='+lang+'#d-ketamine'+(pair ? '+d-propofol' : ''));
+    const mode = motion.locator('#d-ketamine .med-mode');
+    await mode.waitFor();
+    const test = await mode.evaluate(async el=>{
+      const card = el.closest('.drug');
+      const box = () => el.getBoundingClientRect();
+      const active = () => el.querySelector('[aria-pressed=true]');
+      function aligned() {
+        const bar = getComputedStyle(el,'::before');
+        const button = active().getBoundingClientRect();
+        return Math.abs(parseFloat(bar.left) + box().left + el.clientLeft - button.left) < 1.1 &&
+          Math.abs(parseFloat(bar.top) + box().top + el.clientTop - button.top) < 1.1;
+      }
+      const first = aligned();
+      el.lastElementChild.click();
+      const moving = card.querySelector('.med-infusion').getAnimations().some(a=>
+        a.effect.getKeyframes().some(k=>k.height && !k.clipPath));
+      el.firstElementChild.click();
+      el.lastElementChild.click();
+      await Promise.allSettled(card.getAnimations({subtree:true}).map(a=>a.finished));
+      return [first,moving,aligned(),el.querySelectorAll('[aria-pressed=true]').length,
+        card.querySelector('.med-infusion').getAnimations().length,
+        card.querySelector('.med-single').getClientRects().length];
+    });
+    assert.deepEqual(test,[true,true,true,1,0,0],lang+' dose morph at '+width);
+    await motion.close();
+  }
   assert.deepEqual(issues,[]);
   console.log('Checked filters for all 32 medications, matching uses, language changes, item differences and variants.');
 } finally {

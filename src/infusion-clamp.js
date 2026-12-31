@@ -43,8 +43,12 @@
   // Prefer a single change, keeping the prepared bag intact if possible.
   // A proposed amount is the total in a fresh mix, never an extra push.
   function findSetup(current, sets, bags, stock, scale, exampleMass, desired, upper, maintenance) {
+    // Zero mass asks for a fresh mix, independent of an earlier manual entry.
+    const fresh = current.bag > 0 && current.mass === 0;
+    const rateTarget = maintenance || upper != null;
     let best;
     function consider(factor, bag, mass) {
+      if (bag && !mass) return;
       const changeSet = current.factor !== factor;
       const changeBag = current.bag !== bag;
       const changeMass = current.mass !== mass;
@@ -54,8 +58,8 @@
       const match = solve(c, factor, desired, upper, maintenance);
       if (!match.valid || dropsFor(match.percent) !== match.low) return;
       const error = upper == null ? Math.abs(match.delivered / desired - 1) : 0;
-      const cost = (changeMass ? 2 : changeBag ? 1 : 0) + 8 * error +
-        (changeMass ? .25 * Math.abs(Math.log(mass / exampleMass)) : 0) +
+      const cost = (changeMass ? 2 : changeBag ? 1 : 0) + (fresh ? 32 : 8) * error +
+        (changeMass ? (fresh ? .06 : .25) * Math.abs(Math.log(mass / exampleMass)) : 0) +
         (changeBag ? .1 * Math.abs(Math.log(bag / current.bag)) : 0) +
         (changeSet ? .1 * Math.abs(Math.log(factor / current.factor)) : 0);
       if (!best || changes < best.changes || cost < best.cost) {
@@ -71,7 +75,14 @@
       consider(factor,size,exampleMass);
       // Invert R = (stock × draw / (bag + draw)) × drops / factor.
       // Check both sides of each 0.01mL syringe step at the rate boundaries.
-      const maxDraw = Math.max(exampleMass,current.mass) / stock;
+      // A reference dose alone never justifies increasing the total to
+      // reproduce an example rate. Real rate targets allow repeated draws.
+      const headroom = stock * scale * 120 / factor - desired;
+      if (headroom <= 0) return;
+      const minimumDraw = size * desired / headroom;
+      const maxDraw = rateTarget
+        ? Math.max(exampleMass / stock,Math.ceil(minimumDraw))
+        : exampleMass / stock;
       const seen = new Set();
       for (let drops = 5; drops <= 120; drops += 5) {
         for (const rate of upper == null ? [desired] : [desired,upper]) {
@@ -125,6 +136,21 @@
     const amount = panel.querySelector('.iv-amount');
     const massUnit = amount?.nextElementSibling.textContent;
     const stock = Number(panel.dataset.stock);
+    const scale = Number(panel.dataset.scale);
+    const referenceMass = Number(amount?.defaultValue);
+    const locks = [...panel.querySelectorAll('.iv-lock')];
+    const locked = () => set.disabled && bag?.disabled;
+    function labelLocks() {
+      for (const button of locks) {
+        const forSet = button.classList.contains('iv-lock-set');
+        const held = (forSet ? set : bag).disabled;
+        const key = forSet ? (held ? 'Unlock drip set' : 'Lock drip set')
+          : (held ? 'Unlock saline bag' : 'Lock saline bag');
+        button.setAttribute('aria-pressed',String(held));
+        button.title = WikiLanguage.text(key);
+        button.setAttribute('aria-label',button.title);
+      }
+    }
     const wheel = panel.querySelector('.iv-clamp');
     const track = panel.querySelector('.iv-track');
     const toggle = panel.querySelector('.iv-toggle');
@@ -137,27 +163,38 @@
     const sizes = bag ? [...bag.options].map(option => Number(option.value)) : [];
     let correction;
     function offerFix() {
-      correction = findSetup({factor:Number(set.value), bag:Number(bag?.value || 0),
-        mass:amount ? Number((quantity / Number(panel.dataset.scale)).toFixed(4)) : 0, concentration},
-        factors,sizes,stock,Number(panel.dataset.scale),Number(amount?.defaultValue),desired,upper,maintenance);
+      const current = {factor:Number(set.value),bag:Number(bag?.value || 0),
+        mass:amount ? Number((quantity / scale).toFixed(4)) : 0,concentration};
+      correction = findSetup(current,set.disabled ? [current.factor] : factors,
+        bag?.disabled ? [current.bag] : sizes,stock,scale,referenceMass,desired,upper,maintenance);
+      const blocked = !correction && (set.disabled || bag?.disabled);
       fix.hidden = !correction;
-      warning.querySelector('.iv-no-fix').hidden = !!correction;
-      if (!correction) return;
-      const {factor,bag:size,mass,match,changeSet,changeBag,changeMass} = correction;
+      // If a lock prevents a match, show the alternative as text only.
+      // No click on a suggested mix can ever override a locked supply.
+      const choice = blocked ? findSetup(current,factors,sizes,stock,scale,referenceMass,
+        desired,upper,maintenance) : correction;
+      warning.querySelector('.iv-blocked').hidden = !blocked || !choice;
+      warning.querySelector('.iv-no-fix').hidden = !!choice;
+      const alternatives = warning.querySelectorAll('.iv-alternative');
+      alternatives.forEach(row => { row.hidden = true; });
+      if (!choice) return;
+      const {factor,bag:size,mass,match,changeSet,changeBag,changeMass} = choice;
+      let i = 0;
       for (const [key,changed,value] of [['set',changeSet,factor + 'gtt/mL'],
         ['bag',changeBag,size + 'mL'],['mass',changeMass,changeMass ? mass + massUnit + ' (' + fmt(mass / stock) + 'mL)' : '']]) {
-        const row = fix.querySelector('.iv-fix-' + key);
+        const row = blocked ? alternatives[i++] : fix.querySelector('.iv-fix-' + key);
         row.hidden = !changed;
         at(row,'bdi',value);
       }
+      if (blocked) return;
       at(fix,'.iv-fix-result',match.drops + 'gtt/min · ' + match.percent + '% · ' +
         fmt(match.delivered) + unit + '/min');
     }
     fix.addEventListener('click', () => {
       if (!correction || canReach || panel.classList.contains('iv-invalid')) return;
-      set.value = correction.factor;
+      if (!set.disabled) set.value = correction.factor;
       if (bag) {
-        bag.value = correction.bag;
+        if (!bag.disabled) bag.value = correction.bag;
         amount.value = correction.mass;
       }
       changeMix();
@@ -174,21 +211,27 @@
     // Carry a mix between its card and guide in this tab. Always recalculate
     // the suggested wheel position against the current casualty on arrival.
     const mixKey = 'acme.infusion.B456.' + panel.dataset.recipe;
+    // Save the last valid manual amount even while the field is empty.
+    // A fresh calculation is derived from the supplies on arrival.
+    let manualMass = referenceMass;
     function rememberMix() {
-      if (panel.classList.contains('iv-invalid')) return;
       try {
         sessionStorage.setItem(mixKey, JSON.stringify({set:set.value, bag:bag?.value,
-          amount:amount ? Number((quantity / Number(panel.dataset.scale)).toFixed(4)) : null}));
+          setLocked:set.disabled, bagLocked:bag?.disabled,
+          amount:amount ? manualMass : null}));
       } catch { /* Local files can be opened without storage. */ }
     }
     try {
       const saved = JSON.parse(sessionStorage.getItem(mixKey));
       if (saved && [...set.options].some(o => o.value === saved.set)) {
         set.value = saved.set;
+        set.disabled = saved.setLocked === true;
         if (bag && [...bag.options].some(o => o.value === saved.bag) &&
             Number.isFinite(saved.amount) && saved.amount >= Number(amount.min)) {
           bag.value = saved.bag;
-          amount.value = saved.amount;
+          bag.disabled = saved.bagLocked === true;
+          manualMass = saved.amount;
+          amount.value = manualMass;
         }
       }
     } catch { /* Use the B456 example. */ }
@@ -199,16 +242,19 @@
       // The registry adds all draws to the saline already in the bag.
       // fn_infusionDrawResolve rounds syringe volume to hundredths of a mL.
       const draw = Math.round(mass / stock * 100 + 1e-9) / 100;
-      const valid = mass >= Number(amount.min) && Number.isFinite(draw * stock * Number(panel.dataset.scale));
+      const valid = mass >= Number(amount.min) && Number.isFinite(draw * stock * scale);
       panel.classList.toggle('iv-invalid',!valid);
       panel.querySelector('.iv-error').hidden = valid;
       if (!valid) return false;
       volume = Number(bag.value) + draw;
       const added = draw * stock;
-      quantity = added * Number(panel.dataset.scale);
+      if (!locked()) manualMass = Number(added.toFixed(4));
+      quantity = added * scale;
       concentration = quantity / volume;
       const label = String(Number(added.toFixed(4))) + massUnit;
       at(panel,'.iv-mass',label);
+      at(panel,'.iv-add',label);
+      at(panel,'.iv-draw',fmt(draw) + 'mL');
       at(panel,'.iv-size',bag.value + 'mL');
       at(panel,'.iv-product b',label + '/' + fmt(volume) + 'mL');
       at(panel,'.iv-strength b',fmt(concentration) + unit + '/mL');
@@ -219,7 +265,7 @@
     }
 
     function refresh(keepWheel = false) {
-      if (!readMix()) return;
+      labelLocks();
       if (referenceDose) {
         const dose = interval(...referenceDose.split(' to '));
         // Let a narrow dose column wrap before the unit, never inside it.
@@ -251,6 +297,23 @@
         desired = band[0] * (perKg ? kg : 1);
         upper = band[1] * (perKg ? kg : 1);
       }
+      if (amount) {
+        const auto = locked();
+        if (auto) {
+          const factor = Number(set.value), size = Number(bag.value);
+          const recipe = findSetup({factor,bag:size,mass:0},[factor],[size],
+            stock,scale,referenceMass,desired,upper,maintenance);
+          // Without a solution, retain the reference for the flow warning.
+          amount.value = recipe?.mass ?? referenceMass;
+        } else if (panel.classList.contains('iv-no-recipe')) {
+          amount.value = manualMass;
+        }
+        amount.readOnly = auto;
+        panel.querySelector('.iv-manual-amount').hidden = auto;
+        panel.querySelector('.iv-lock-hint').hidden = auto;
+        panel.querySelector('.iv-auto-amount').hidden = !auto;
+      }
+      if (!readMix()) return;
       const solution = solve(concentration,Number(set.value),desired,upper,maintenance);
       const {required,last,low,high,above,below,drops} = solution;
       canReach = solution.valid;
@@ -260,6 +323,12 @@
       at(panel,'.iv-quick-rate strong',canReach ? drops + 'gtt/min' : '—');
       panel.querySelector('.iv-quick-rate small').hidden = !canReach;
       at(panel,'.iv-quick-rate bdi',suggested + '%');
+      const noRecipe = !!locked() && !canReach;
+      panel.classList.toggle('iv-no-recipe',noRecipe);
+      if (noRecipe) {
+        at(panel,'.iv-add','—');
+        at(panel,'.iv-draw','');
+      }
       correction = null;
       if (!canReach) offerFix();
       target.hidden = !canReach;
@@ -325,6 +394,13 @@
       refresh();
       rememberMix();
     }
+    for (const button of locks) {
+      const field = button.classList.contains('iv-lock-set') ? set : bag;
+      button.addEventListener('click', () => {
+        field.disabled = !field.disabled;
+        changeMix();
+      });
+    }
     set.addEventListener('change',changeMix);
     if (amount) {
       bag.addEventListener('change',changeMix);
@@ -334,7 +410,7 @@
       });
       amount.addEventListener('blur', () => {
         if (panel.classList.contains('iv-invalid')) return;
-        amount.value = Number((quantity / Number(panel.dataset.scale)).toFixed(4));
+        amount.value = Number((quantity / scale).toFixed(4));
       });
     }
     if (target) {
@@ -354,15 +430,17 @@
     }
     toggle.addEventListener('click', () => move(dropsFor(position) ? 0 : 100));
     panel.querySelector('.iv-reset').addEventListener('click', () => {
-      set.value = set.querySelector('[selected]').value;
+      if (!set.disabled) set.value = set.querySelector('[selected]').value;
       if (amount) {
-        amount.value = amount.defaultValue;
-        bag.value = bag.querySelector('[selected]').value;
+        manualMass = referenceMass;
+        amount.value = manualMass;
+        if (!bag.disabled) bag.value = bag.querySelector('[selected]').value;
       }
       try { sessionStorage.removeItem(mixKey); } catch {}
       position = initial;
       if (weight) updateWeight(reference);
       else refresh();
+      if (set.disabled || bag?.disabled) rememberMix();
     });
     // Match the default 10% wheel step. Coalesce relayed input per frame.
     // Restrict interception to the visible clamp, leaving page scrolling free.

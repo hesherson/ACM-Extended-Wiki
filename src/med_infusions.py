@@ -171,10 +171,22 @@ def math_row(label, name, value):
     return f'<div><span>{label}</span><b class="{name}" translate="no">{value}</b></div>'
 
 
+def supply_picker(slug, key, label, choices, fallback=''):
+    field = f'iv-{key}-{slug}'
+    return f'''<div class="iv-choice">
+<div class="iv-field-head"><label for="{field}"><span class="ref-label-text">{label}</span></label>
+<button type="button" class="iv-lock iv-lock-{key}" aria-pressed="false" aria-controls="{field}" translate="no" aria-label="Lock {label.lower()}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path class="iv-shackle" d="M7 13V7a5 5 0 0 1 10 0v4"/><path d="M5 11h14v10H5zM12 14v4"/></svg></button></div>
+<select class="iv-{key}" id="{field}" translate="no" autocomplete="off">{choices}</select>{fallback}</div>'''
+
+
 def render_clamp(iv, link):
     position = round(100 * (iv.clamp / 120) ** .5)
     options = ''.join(f'<option value="{n}"{" selected" if n == iv.drop_set else ""}>{n}gtt/mL</option>'
                       for n in (10, 15, 20, 60))
+    tubing = supply_picker(iv.slug, 'set', 'Drip set', options,
+                           f'<b class="iv-static" translate="no">{iv.drop_set}gtt/mL</b>')
     estimate = bool(iv.estimate)
     per_kg = iv.slug in ('ketamine', 'propofol')
     weighted = per_kg or (not estimate and '/kg' in REFERENCES[iv.risk][-1])
@@ -215,9 +227,12 @@ def render_clamp(iv, link):
         settings += f' data-stock="{stock:g}" data-scale="{iv.quantity/float(mass):g}"'
         sizes = ''.join(f'<option value="{n}"{" selected" if n == iv.volume-iv.draw else ""}>{n}mL</option>'
                         for n in (50, 100, 250, 500, 1000))
-        mix = f'''<label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off">{sizes}</select></label>
-<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
-<input type="number" class="iv-amount" inputmode="decimal" required min="{stock/100:g}" step="{stock/100:g}" value="{mass}" autocomplete="off"><b translate="no">{label_unit}</b></span></label>'''
+        mix = supply_picker(iv.slug, 'bag', 'Saline bag', sizes)
+        mix += f'''<label class="iv-manual-amount"><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="{stock/100:g}" step="{stock/100:g}" value="{mass}" autocomplete="off"><b translate="no">{label_unit}</b></span></label>
+<div class="iv-auto-amount" hidden role="status" aria-atomic="true"><span>Add to a fresh bag</span>
+<div translate="no"><b class="iv-add"></b> <bdi class="iv-draw"></bdi></div></div>
+<small class="iv-lock-hint">Lock both to calculate the amount.</small>'''
         math += math_row('Medication volume', 'iv-eq-draw', f'{iv.amount} ÷ {stock:g}{label_unit}/mL = {iv.draw:g}mL')
         math += math_row('Final volume', 'iv-eq-volume', f'{iv.volume-iv.draw:g}mL + {iv.draw:g}mL = {iv.volume}mL')
     if iv.unit != 'mL':
@@ -256,8 +271,7 @@ def render_clamp(iv, link):
 <span class="iv-recipe"><span>{mass_summary}</span></span></summary>
 <div class="iv-console">
 <div class="iv-pad">
-<div class="iv-settings">{weight}<label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off">{options}</select>
-<b class="iv-static" translate="no">{iv.drop_set}gtt/mL</b></label>{mix}</div>
+<div class="iv-settings">{weight}{tubing}{mix}</div>
 <div class="iv-mix">
 <div class="iv-product"><span>{"Bag total" if iv.draw else "Fixed mix"}</span><b translate="no">{iv.amount}/{iv.volume}mL</b></div>
 <div class="iv-strength"><span>Concentration</span><b translate="no">{number(iv.strength)}{iv.strength_unit}/mL</b></div>
@@ -281,6 +295,10 @@ def render_clamp(iv, link):
 <span class="iv-fix-mass"><span>Change drug amount to</span> <bdi translate="no"></bdi></span>
 <small class="iv-fix-result" translate="no"></small></span><strong>Apply</strong></button>
 <span class="iv-no-fix" hidden>Outside the available settings</span>
+<div class="iv-blocked" hidden><b>No match with these locks</b>
+<span class="iv-alternative" hidden><span>Change drip set to</span> <bdi translate="no"></bdi></span>
+<span class="iv-alternative" hidden><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
+<span class="iv-alternative" hidden><span>Change drug amount to</span> <bdi translate="no"></bdi></span></div>
 </div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
 <button type="button" class="iv-target{' iv-band' if band else ''}"><span>{label}</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
