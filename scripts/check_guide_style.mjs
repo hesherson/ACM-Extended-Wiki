@@ -35,6 +35,38 @@ try {
   assert.equal(await state(),'paused');
   await motion.click();
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.home-drift img')).animationPlayState==='running');
+  // Check the whole rotation and travel, including the shorter returning reader layout.
+  for(const [width,height] of [[320,480],[390,844],[819,390],[820,580],[1024,768],[1300,720],[1440,900],[1920,1080]]){
+    await page.setViewportSize({width,height});
+    for(const returning of [false,true]){
+      const clipped=await page.evaluate(async returning=>{
+        document.querySelector('.home-personal').hidden=!returning;
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        const scene=document.querySelector('.home-drift');
+        const frame=scene.getBoundingClientRect();
+        const controls=[...document.querySelectorAll('.start-page :is(h1,.lede,.question-box,.home-motion)')]
+          .map(node=>node.getBoundingClientRect());
+        for(const item of scene.querySelectorAll('img')){
+          if(!item.offsetWidth)continue;
+          const [motion]=item.getAnimations();
+          motion.pause();
+          const {duration,delay}=motion.effect.getTiming();
+          for(const t of [0,.24,.48,.74,1]){
+            motion.currentTime=duration*t+delay;
+            const box=item.getBoundingClientRect();
+            if(box.left<frame.left || box.right>frame.right || box.top<frame.top || box.bottom>frame.bottom ||
+               controls.some(c=>box.left<c.right && box.right>c.left && box.top<c.bottom && box.bottom>c.top))
+              return item.getAttribute('src');
+          }
+          motion.play();
+        }
+        return null;
+      },returning);
+      assert.equal(clipped,null,'Keep home artwork clear of controls at '+width+' x '+height);
+    }
+  }
+  await page.locator('.home-personal').evaluate(el=>el.hidden=true);
+  await page.setViewportSize({width:1440,height:900});
   await page.locator('#q').focus();
   assert.equal(await state(),'paused');
   await page.emulateMedia({reducedMotion:'reduce'});

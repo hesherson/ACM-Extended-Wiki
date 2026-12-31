@@ -7,7 +7,22 @@
   const current=trigger.querySelector('[data-language-current]');
   const buttons=[...picker.querySelectorAll('button[data-language]')];
   const note=picker.querySelector('[data-language-note]');
+  // Match whole names in mixed labels too, with the specific presentation
+  // before its ingredient. IDs, game actions and source code remain literal.
+  const medicines = /*MEDICATION_KEYS*/[];
+  const titles = new Map(medicines.map(name => [name.toLowerCase(),name]));
+  const names = new RegExp('\\b(?:'+medicines.sort((a,b)=>b.length-a.length)
+    .map(name=>name.replace(/[()]/g,'\\$&')).join('|')+')(?![a-z])','gi');
+  function localNames(text) {
+    if(active==='en-US')return text;
+    if(active==='en-GB')return spelling(text,active);
+    return text.replace(names,word=>{
+      const name=titles.get(word.toLowerCase());
+      return read(word===word.toLowerCase()?name.toLowerCase():name)||word;
+    });
+  }
   const pairs=[
+    ['acetaminophen','paracetamol'],['epinephrine','adrenaline'],['norepinephrine','noradrenaline'],
     ['hemorrhage','haemorrhage'],['hemorrhages','haemorrhages'],['hemorrhagic','haemorrhagic'],
     ['hemorrhaging','haemorrhaging'],['hemorrhaged','haemorrhaged'],['hemoglobin','haemoglobin'],['hemothorax','haemothorax'],
     ['hemolysis','haemolysis'],['hemolytic','haemolytic'],['edema','oedema'],['edematous','oedematous'],
@@ -39,7 +54,8 @@
 
   const root=document.documentElement;
   const packs=window.WikiPacks;
-  const skip='script,style,code,pre,noscript,kbd,svg,textarea,iframe,[translate="no"],.notranslate,.game-action,.mouse-key,.question-prompt,.ver,.brand-name,.dn,.med-identity .dc,.item-copy strong,.item-place,.item-variant option,.item-preview,#opt-targets,.med-index,.item-intro b,.item-name,.item-identity,.item-switch option,#item-variant option,#item-other-variant option,.item-alternate a,.item-alternate button,.item-group .item-section-head span,.item-places,#item-places,#item-other-places,#item-source optgroup option,#item-origin';
+  const skip='script,style,code,pre,noscript,kbd,svg,textarea,iframe,[translate="no"],.notranslate,.game-action,.mouse-key,.question-prompt,.ver,.brand-name,.dn,.med-identity .dc,.item-copy strong,.item-place,.item-variant option,.item-preview,#opt-targets,.med-index,.item-intro b,.item-name,.item-switch option,#item-variant option,#item-other-variant option,.item-alternate a,.item-alternate button,.item-group .item-section-head span,.item-places,#item-places,#item-other-places,#item-source optgroup option,#item-origin';
+  const inventory='.med-curve svg title,.item-places li,#item-places li,#item-other-places li,#item-origin,.item-copy strong,.item-place,.item-variant option,.item-name,.item-identity>h2,.item-identity>span,.item-switch option,#item-variant option,#item-other-variant option,.item-alternate button,#item-source optgroup option,.skill-links [translate="no"],.rail-parts [translate="no"]';
   const labels=['aria-label','aria-valuetext','title','placeholder','alt','label'];
   const records=new WeakMap();
   let active='en-US', terms={}, revision=0;
@@ -69,7 +85,8 @@
   }
   function textFor(input) {
     if(active==='en-US')return input;
-    if(active==='en-GB')return spelling(input,active);
+    if(active==='en-GB')return input.trim()==='Acetaminophen (paracetamol)' ?
+      input.replace('Acetaminophen (paracetamol)','Paracetamol (acetaminophen)') : spelling(input,active);
     const key=clean(input);
     if(!key || /^(?:Tempus Pro, Tempus LS & LifePak$|Ventway Sparrow$|LifeWarmer Quantum$|Medical Chest |ACE Arsenal > |ACME: |(?:Basic|Advanced) Medical Supply Crate$)/.test(key))return input;
     // Use the same wording at every step and every slider position.
@@ -91,7 +108,7 @@
       else if(prefix)value=(read(prefix[1])||prefix[1])+' '+(read(prefix[2])||prefix[2]);
       else if(key.includes(' > '))value=key.split(' > ').map(part=>read(part)||part).join(' > ');
     }
-    return value ? input.replace(/\S[\s\S]*\S|\S/u,()=>value) : input;
+    return value ? input.replace(/\S[\s\S]*\S|\S/u,()=>value) : localNames(input);
   }
 
   // Values set by an interaction become the new source. Previous translations
@@ -155,6 +172,20 @@
       if(key?.nodeType===3)update(key,'',source(key),source(key));
       return;
     }
+    if(el.matches('.med-curve svg,.item-places,#item-places,#item-other-places')) {
+      for (const label of el.querySelectorAll('title,li,a'))visit(label);
+      return;
+    }
+    if(el.matches(inventory)) {
+      // Change only the drug in a game label, retaining strength, package,
+      // inventory spelling and the value used by the variant selector.
+      if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.value=el.value;
+      for(const node of el.childNodes)if(node.nodeType===3){
+        const key=source(node);
+        update(node,'',key,localNames(key));
+      }
+      return;
+    }
     if(el.matches(skip))return;
     // Missing value attributes normally inherit their visible label.
     if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.value=el.value;
@@ -185,7 +216,7 @@
     const pending=new Set(), explanations=new Set();
     for(const change of changes){
       const target=change.target.nodeType===1?change.target:change.target.parentElement;
-      if(!target?.isConnected||target.closest(skip))continue;
+      if(!target?.isConnected||(target.closest(skip)&&!target.matches(inventory+',.item-places,#item-places,#item-other-places')))continue;
       // A translated preview is already complete. Attaching it should not
       // trigger a second translation of the whole document during a drag.
       if(change.type==='childList' && [...change.addedNodes].every(node=>node.nodeType===1 && node.matches('[translate="no"]')))continue;
@@ -299,7 +330,7 @@
       url.searchParams.set('wiki-language',active);
     }
   }
-  window.WikiLanguage={text:textFor,mount,carryLanguage,get current(){return active;},
+  window.WikiLanguage={text:textFor,localNames,mount,carryLanguage,get current(){return active;},
     preview(el){if(active!=='en-US')visit(el);introduce(el);}
   };
   // Scroll only the popup. Native focus scrolling can pull the entire phone drawer along.

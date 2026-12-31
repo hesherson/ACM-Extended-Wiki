@@ -123,7 +123,7 @@ PREVIOUS_LABELS = {
 }
 
 HEAD = """<!DOCTYPE html>
-<html lang="en-US">
+<html lang="en-US" data-palette="{default_palette}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -509,19 +509,22 @@ def offline_button():
             f'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{label}</a>')
 
 
+# The first choice is the default, including the static offline pages.
 PALETTES = {
+    "colorblind": "ACME Theme",
     "solarized": "Solarized",
     "monokai": "Monokai",
     "gruvbox": "Gruvbox 8",
-    "monochrome": "Monochrome",
-    "colorblind": "Colorblind friendly"
+    "monochrome": "Monochrome"
 }
 
 
 def palette_button():
     choices = []
     for key, label in PALETTES.items():
-        name = f'<span translate="no">{label}</span>' if key in ('solarized','monokai','gruvbox') else f'<span>{label}</span>'
+        name = f'<span translate="no">{label}</span>' if key != 'monochrome' else f'<span>{label}</span>'
+        if key == 'colorblind':
+            name = f'<span>{name} <small>(colorblind friendly)</small></span>'
         choices.append(
             f'<button type="button" data-theme-choice="{key}" role="menuitemradio" aria-checked="false" tabindex="-1">'
             f'<span class="palette-swatch" aria-hidden="true" data-sample="{key}"></span>{name}</button>')
@@ -638,11 +641,14 @@ def build():
     # and device audio inside mountGuide ends when its article is replaced.
     permanent = scripts("abbreviations", "languages", "palette", "term-search", "language-search", "matching", "code-syntax", "code-explorer", "code-view", "reading-place", "swipe", "lesson-pull", "reader-tools", "field-tools", "tree-path", "reader")
     permanent = permanent.replace("/*ABBREVIATIONS*/{}", source("abbreviations.json"))
+    names = json.loads(source("locales/medication-names.json"))
+    permanent = permanent.replace("/*MEDICATION_NAMES*/{}", json.dumps(names, ensure_ascii=False))
+    permanent = permanent.replace("/*MEDICATION_KEYS*/[]", json.dumps(list(names)))
     permanent = permanent.replace("/*SERVER_RULES*/{}", profile_options(source("content/settings.html")))
     article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "infusion-guide", "infusion-clamp", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "topic-peek", "handbook",
-                      "search", "search-history", "stats", "stats-toggle")
+                      "magic-carpet", "search", "search-history", "stats", "stats-toggle")
     features = {
         "menu": ("map-reference",),
         "physics-flight": ("climb-study",),
@@ -905,7 +911,7 @@ def build():
                      ";const to=moved[location.hash.slice(1)];if(typeof to==='string')"
                      "location.replace(to+location.search+location.hash);}\n" + page_entry)
         page = (HEAD.format(title=guides[fname]["title"], css=style_url, runtime=runtime_url, guides=guides_url,
-                            page_entry=entry, canonical=PUBLIC_URL + fname)
+                            page_entry=entry, canonical=PUBLIC_URL + fname, default_palette=next(iter(PALETTES)))
                 + masthead(slug, outlines) + "\n" + guides[fname]["html"].removesuffix("</main>")
                 + FOOT.format(version=VERSION, built=built, runtime=runtime_url))
         page = page.replace("</main>", "</main>" + zone, 1)

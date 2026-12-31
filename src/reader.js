@@ -22,7 +22,7 @@ function revealWikiRows(rows, {parts = false, columns = 1, upward = false, tree 
         opacity:[.32,1],translate:[upward ? '0 5px' : '0 -5px','none']
       };
       animations.push(part.animate(frames,{
-        id,duration:155,delay:24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'
+        id,duration:tree ? 120 : 155,delay:tree ? 8+step*10 : 24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'
       }));
     }
   }

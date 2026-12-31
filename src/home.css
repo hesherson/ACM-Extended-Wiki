@@ -3,25 +3,53 @@
 @media screen {
   .start-page {position:relative;isolation:isolate}
   .start-page.ready .home-drift {
-    position:absolute;display:block;inset:0 calc(-1 * clamp(1.55rem,3vw,3.15rem));z-index:-1;
+    position:absolute;display:block;inset:0 calc(-1 * clamp(1.55rem,3vw,3.15rem));z-index:-1;container-type:size;
     overflow:clip;pointer-events:none;user-select:none;opacity:1;transition:opacity .48s ease;
     background:radial-gradient(ellipse at 50% 49%,rgba(var(--accent-rgb),.067),transparent 68%)
   }
   .home-drift img {
-    --size:12%;position:absolute;left:var(--x);top:var(--y);display:block;
-    width:min(var(--size),15svh);height:auto;aspect-ratio:1;object-fit:contain;
+    /* Half the rotated diagonal plus the largest offset in float-gear. */
+    --space:var(--sky,2.75rem);--floor:var(--space);
+    --width:min(var(--size),15svh,calc(var(--space) * .56 - 4px));
+    --reach:calc(var(--width) * .875 + 3px);
+    position:absolute;display:block;
+    left:clamp(var(--reach),var(--x),calc(100% - var(--reach)));
+    top:clamp(var(--reach),var(--y),calc(var(--floor) - var(--reach)));
+    width:var(--width);height:auto;aspect-ratio:1;object-fit:contain;
     margin:0;border:0;opacity:var(--ink,.26);filter:grayscale(.66) saturate(.62);
     animation:float-gear var(--period,22s) ease-in-out var(--offset,-3s) alternate infinite;
     transform:translate(-50%,-50%) rotate(var(--angle));transform-origin:50% 50%
   }
-  .home-drift img:nth-child(1) {--x:14%;--y:21%;--size:15%;--angle:-19deg;--period:17s;--offset:-9s;--ink:.40}
-  .home-drift img:nth-child(2) {--x:32%;--y:10%;--size:6%;--angle:63deg;--period:14s;--ink:.21}
-  .home-drift img:nth-child(3) {--x:83%;--y:19%;--size:17%;--angle:22deg;--period:22s;--offset:-6s;--ink:.36}
-  .home-drift img:nth-child(4) {--x:91%;--y:65%;--size:8%;--angle:24deg;--period:12s;--offset:-1s}
-  .home-drift img:nth-child(5) {--x:69%;--y:10%;--size:6%;--angle:18deg;--period:17s;--offset:-4s;--ink:.42}
-  .home-drift img:nth-child(6) {--x:13%;--y:78%;--size:16%;--angle:-16deg;--period:21s;--offset:-18s;--ink:.38}
-  .home-drift img:nth-child(7) {--x:4%;--y:55%;--size:10%;--angle:26deg;--period:16s;--offset:-7s}
-  .home-drift img:nth-child(8) {--x:25%;--y:19%;--size:7%;--angle:71deg;--period:14s;--offset:-6s;--ink:.19}
+  .home-drift img:nth-child(1) {--x:14%;--y:21%;--size:min(15cqw,24cqh);--angle:-19deg;--period:17s;--offset:-9s;--ink:.40}
+  .home-drift img:nth-child(2) {--x:39%;--y:10%;--size:6cqw;--angle:63deg;--period:14s;--ink:.21}
+  .home-drift img:nth-child(3) {--x:83%;--y:19%;--size:min(17cqw,28cqh);--angle:22deg;--period:22s;--offset:-6s;--ink:.36}
+  .home-drift img:nth-child(4) {--x:91%;--y:78%;--size:7cqw;--angle:24deg;--period:12s;--offset:-1s}
+  .home-drift img:nth-child(5) {--x:59%;--y:10%;--size:6cqw;--angle:18deg;--period:17s;--offset:-4s;--ink:.42}
+  .home-drift img:nth-child(6) {--x:13%;--y:83%;--size:min(10cqw,20cqh);--angle:-16deg;--period:21s;--offset:-18s;--ink:.38}
+  .home-drift img:nth-child(7) {--x:4%;--y:53%;--size:min(5cqw,12cqh);--angle:26deg;--period:16s;--offset:-7s}
+  .home-drift img:nth-child(8) {--x:28%;--y:19%;--size:7cqw;--angle:71deg;--period:14s;--offset:-6s;--ink:.19}
+  /* On short screens use the space beside the heading for the two larger items. */
+  .home-drift.flank-title img:is(:nth-child(1),:nth-child(3)) {
+    --space:min(var(--title-gap),calc(var(--search-top) - 3.25rem));--floor:var(--search-top)
+  }
+  .home-drift.flank-title img:nth-child(1) {left:clamp(var(--reach),var(--x),calc(var(--title-gap) - var(--reach)))}
+  .home-drift.flank-title img:nth-child(3) {
+    left:clamp(calc(100% - var(--title-gap) + var(--reach)),var(--x),calc(100% - var(--reach)));
+    top:max(var(--y),calc(3.25rem + var(--reach)))
+  }
+  .home-drift:not(.flank-title) img:nth-child(3) {
+    left:min(var(--x),calc(100% - clamp(3.4rem,13vw,6rem) - var(--reach)))
+  }
+  .home-drift img:is(:nth-child(4),:nth-child(6),:nth-child(7)) {
+    --space:var(--search-gap,0px);--floor:100%;
+    left:clamp(var(--reach),var(--x),calc(var(--space) - var(--reach)))
+  }
+  .home-drift img:nth-child(4) {
+    --space:min(var(--search-gap),calc(100cqh - var(--search-top)));
+    left:clamp(calc(100% - var(--search-gap) + var(--reach)),var(--x),calc(100% - var(--reach)));
+    top:clamp(calc(var(--search-top) + var(--reach)),var(--y),calc(100% - var(--reach)))
+  }
+  .home-drift:not(.flank-search) img:is(:nth-child(4),:nth-child(6),:nth-child(7)) {display:none}
   .motion-marks {position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.38;
     animation:drift-marks 19s ease-in-out infinite alternate}
   .start-page:has(.question-box:focus-within) .home-drift {opacity:.28}
@@ -49,10 +77,10 @@
 }
 @media screen and (max-width:819px) {
   .start-page.ready .home-drift {inset-inline:calc(-1 * clamp(1rem,4vw,1.75rem))}
-  .home-drift img:nth-child(2) {--size:15%}
+  .home-drift img:nth-child(2) {--size:15cqw}
   .home-drift img:nth-child(4) {display:none}
-  .home-drift img:nth-child(1) {--size:15%;--x:13%;--y:13%}
-  .home-drift img:nth-child(3) {--size:16%;--x:77%;--y:11%}
+  .home-drift img:nth-child(1) {--size:15cqw;--x:13%;--y:13%}
+  .home-drift img:nth-child(3) {--size:16cqw;--x:77%;--y:11%}
   .home-drift img:nth-child(6) {display:none}
   .home-motion:not([hidden]) {top:.15rem;right:-.65rem}
 }

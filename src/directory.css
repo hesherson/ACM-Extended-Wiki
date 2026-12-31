@@ -162,6 +162,7 @@
       transition:height .29s cubic-bezier(.24,.72,.22,1),content-visibility .29s allow-discrete
     }
     :is(.nav-topic,.main details)[open]::details-content {height:auto}
+    .nav-topic::details-content {transition-duration:.21s}
   }
   @keyframes reveal-link {
     from {opacity:0;transform:translateY(-.46rem)}
@@ -214,7 +215,7 @@
     color:var(--heading);background:rgba(var(--fill-rgb),.065)
   }
   .shell .guide-rail .sb-list a[data-a].on {
-    color:var(--heading);font-weight:600;background:rgba(var(--accent-rgb),.16);
+    color:var(--heading);background:rgba(var(--accent-rgb),.16);
     box-shadow:inset 2px 0 var(--accent)
   }
   .guide-rail .sb-list a[data-a]::before {
@@ -278,7 +279,7 @@
   .side .shortcuts :is(a,button) {padding-block:.36rem}
 }
 @media screen and (min-width:820px) and (max-width:1199px) {
-  :root {--directory:clamp(14.4rem,26vw,16.5rem)}
+  :root {--directory:clamp(17rem,28vw,19rem)}
 }
 
 /* On a desktop, spend the available height on topics. The directory can
@@ -334,7 +335,7 @@
   .shell .guide-rail .sb-list .nav-topic>summary {
     min-height:2.1rem;padding-block:.34rem;padding-inline-end:.22rem
   }
-  .shell>.long-outline .sb-list {--tree-join:clamp(.75rem,1.75dvh,1rem)}
+  .shell>.long-outline .sb-list {--tree-join:clamp(.8125rem,1.63dvh,1rem)}
   .shell .long-outline .sb-list a[data-a] {
     font-family:var(--label-face);line-height:1.2
   }

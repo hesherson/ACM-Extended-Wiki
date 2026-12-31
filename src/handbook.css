@@ -135,7 +135,7 @@
 }
 /* The guide directory stays in reach while the article scrolls. */
 @media screen and (min-width:820px) {
-  :root {--bar:3.5rem;--directory:clamp(14.4rem,18vw,16.8rem);--rail:clamp(15.75rem,19vw,18rem)}
+  :root {--bar:3.5rem;--directory:clamp(18rem,22vw,21rem);--rail:clamp(15.75rem,19vw,18rem)}
   body .shell {
     display:grid;grid-template-columns:var(--directory) minmax(0,1fr);
     grid-template-rows:auto 1fr;align-items:start;min-height:100dvh;max-width:106rem;margin:0 auto
@@ -234,7 +234,7 @@
   :root {--bar:6.5rem}
   .shell {display:block;padding-top:58px}
   .mbar .mbar-home {font:800 1.05rem/1.2 var(--title-face);letter-spacing:.005em;color:var(--heading);text-transform:none}
-  .shell .side {display:flex;flex-direction:column;gap:1rem;height:100dvh;max-height:100dvh;overscroll-behavior:contain}
+  .shell .side {width:min(23rem,calc(100vw - 1.5rem));display:flex;flex-direction:column;gap:1rem;height:100dvh;max-height:100dvh;overscroll-behavior:contain}
   .shell .side>* {flex:none}
   .shell .side .side-head {display:block;padding:0}
   .side .tb-res {width:min(275px,76vw);left:0}

@@ -62,7 +62,7 @@
   const footer = side.querySelector('#statsToggle') || side.querySelector('.sidebar-tools');
   function fitGroup(group) {
     if (!group.open || !group.isConnected || group.closest('[data-restoring]')) return;
-    if (group.closest('#sbList') && !group.querySelector('a.on') && !group.contains(document.activeElement)) return;
+    if (list?.contains(group) && !group.contains(document.activeElement)) return;
     const panel = menu.contains(group)
       ? (desktop.matches && getComputedStyle(menu).overflowY !== 'visible' ? menu : side) : list;
     if (!panel?.clientHeight || panel.inert) return;
@@ -81,8 +81,7 @@
     for (const entry of entries) {
       // Sidebar size changes from new content must never move a reader's place.
       const focus = document.activeElement;
-      if (!menu.contains(entry.target) ||
-          (entry.target.contains(focus) && focus.matches('summary,button[aria-expanded=true]'))) fitGroup(entry.target);
+      if (entry.target.contains(focus) && focus.matches('summary,button[aria-expanded=true]')) fitGroup(entry.target);
     }
   });
   // Native height interpolation follows nested changes and interrupted
@@ -99,7 +98,7 @@
       if (panel.scrollHeight <= height) return;
       for (const animation of panel.getAnimations()) if (animation.id === 'tree-drop') animation.cancel();
       panel.animate({height:[height+'px',panel.offsetHeight+'px'],overflow:['clip','clip']},
-        {id:'tree-drop',duration:280,easing:'cubic-bezier(.24,.72,.22,1)'});
+        {id:'tree-drop',duration:210,easing:'cubic-bezier(.24,.72,.22,1)'});
     });
   }
   for (const group of document.querySelectorAll('.nav-topic')) {
@@ -155,12 +154,19 @@
   listen(menu,'click',foldCurrentTitle);
   if (list) listen(list,'click',foldCurrentTitle);
 
+  const skills = new Map([...menu.querySelectorAll('.skill-links a[href^="#"]')].map(a => [a.hash,a]));
+  let activeSkill = menu.querySelector('.skill-links a.on');
+  function selectSkill(next) {
+    if (activeSkill === next) return;
+    activeSkill?.classList.remove('on');
+    activeSkill = next;
+    activeSkill?.classList.add('on');
+  }
   function revealSkill() {
     if (target()?.closest('#experimental-zone')) return;
-    const selected = [...menu.querySelectorAll('.skill-links a[href^="#"]')].find(link => link.hash === location.hash);
-    for (const link of menu.querySelectorAll('.skill-links a.on')) link.classList.remove('on');
+    const selected = skills.get(location.hash);
+    selectSkill(selected);
     if (!selected) return;
-    selected.classList.add('on');
     // Only a fresh bookmark should choose which branches the reader sees.
     if (view.initial && !view.resuming && !view.ready) {
       revealTopic(selected);
@@ -334,7 +340,7 @@
     rail.classList.toggle('open', !list.hidden);
     if (open) {
       revealTopic(list.querySelector('a.on'));
-      position(list.querySelector('a.on'), list.querySelector('.med-index') || list);
+      position(list.querySelector('.rail-parts:not([hidden]) .part-current') || list.querySelector('a.on'), list.querySelector('.med-index') || list);
     }
   }
   function layout() {
@@ -585,14 +591,15 @@
       const supply = create('div','med-supply');
       stock.before(supply);
       supply.append(create('span','supply-label','Supplied as'), stock);
-      const names = WikiMatch.normalize([name.textContent, data.aliases].join(' ')).split(' ');
+      const original = name.textContent;
+      const names = WikiMatch.normalize([original, data.aliases].join(' ')).split(' ');
       const uses = [...card.querySelectorAll('.med-use,.iv-purpose')].map(node =>
         ({node, effects:node.dataset.effects.split('|')}));
       const filters = new Set(uses.flatMap(use => use.effects));
       const descriptions = WikiMatch.normalize([data.class, data.category,
         ...indications(card), ...filters, ...infusionTerms(card),
         card.querySelector('.med-infusion') ? 'drip rate' : ''].join(' ')).split(' ');
-      return {link, card, name, data, names, descriptions, uses, filters};
+      return {link, card, name, original, data, names, descriptions, uses, filters};
     });
     // English keys stay stable across language changes. Sort only the labels.
     const filterKeys = [...new Set(entries.flatMap(entry => [...entry.filters]))];
@@ -639,7 +646,7 @@
     // Both searches use the same names, aliases, translated uses and exact match rules.
     function exactDrug(query, matches) {
       const name = WikiMatch.expand(query);
-      return name && matches.find(entry => WikiMatch.normalize(entry.name.textContent) === name);
+      return name && matches.find(entry => WikiMatch.normalize(entry.original) === name);
     }
     function exactIndication(query) {
       const term = query.trim().toLowerCase();
@@ -661,7 +668,7 @@
       const purpose = entries.find(({data}) => data.category.toLowerCase() === typed ||
         WikiLanguage.text(data.category).toLowerCase() === typed)?.data.category;
       const medicineQuery = !purpose && words.length && entries.some(entry =>
-        words.every(word => WikiMatch.normalize(entry.name.textContent).split(' ').includes(word)));
+        words.every(word => WikiMatch.normalize(entry.original).split(' ').includes(word)));
       return entries.filter(({data,names,descriptions,localized}) => {
         if (purpose) return data.category === purpose;
         if (medicineQuery) return words.every(word => names.includes(word));
@@ -916,7 +923,7 @@
       const fragment = location.hash.slice(1).split('+');
       const pair = !el && fragment.length === 2 && fragment[0] !== fragment[1] &&
         fragment.every(key => byId.has(key));
-      const selected = byId.get(el?.closest('.drug')?.id || fragment[0]) || entries[0];
+      const selected = byId.get(el?.closest('.drug')?.id || fragment[0]) || byId.get(cards[0].id);
       const other = pair ? byId.get(fragment[1]) : null;
       const wasPair = !!secondary;
       if (!pair && el?.closest('.drug')) {
@@ -981,11 +988,25 @@
     indication.addEventListener('change', () => filter());
     listen(window, 'wiki-language-change', () => {
       sortIndications();
+      const order = new Intl.Collator(WikiLanguage.current,{sensitivity:'base',numeric:true});
       for (const entry of entries) {
-        const {data,card,filters} = entry;
-        entry.localized = [WikiLanguage.text(data.class), WikiLanguage.text(data.category),
+        const {data,card,filters,original,name,choice,link} = entry;
+        const title = WikiLanguage.text(original);
+        // Keep the bookmark and the controls attached to the existing card.
+        name.firstChild.data = title;
+        link.querySelector('span').textContent = title;
+        choice.querySelector('span').textContent = title;
+        entry.localized = [title, WikiLanguage.text(data.class), WikiLanguage.text(data.category),
           ...indications(card), ...infusionTerms(card).map(key => WikiLanguage.text(key)),
           ...Array.from(filters,key => WikiLanguage.text(key))].join(' ').toLowerCase();
+      }
+      entries.sort((a,b) => order.compare(a.name.textContent,b.name.textContent));
+      index.append(...entries.map(entry => entry.link));
+      choices.append(...entries.map(entry => entry.choice));
+      label.textContent = byId.get(primary).name.textContent;
+      if (secondary) {
+        left.setAttribute('aria-description',label.textContent);
+        right.setAttribute('aria-description',byId.get(secondary).name.textContent);
       }
       filter(false);
       if (trigger) updateChoices();
@@ -1047,6 +1068,7 @@
       link, heading:document.getElementById(link.hash.slice(1))
     })).filter(row => row.heading);
     const setOpen = open => {
+      if (group.hidden === !open && button.getAttribute('aria-expanded') === String(open)) return;
       button.setAttribute('aria-expanded',String(open));
       group.inert = !open;
       group.hidden = !open;
@@ -1064,28 +1086,28 @@
     const destination = parts.find(part => part.links.some(row => row.heading === linked));
     if (destination) destination.setOpen(true);
   });
+  // Follow the article only when the reader isn't browsing the outline.
+  // Keep the selected row inside the sticky header and the lower edge.
+  function followRow(link,instant) {
+    if (!wide.matches || list.hasAttribute('data-restoring') || !link ||
+        (!instant && list.matches(':hover,:has(:focus-visible)'))) return;
+    const box = list.getBoundingClientRect(), row = link.getBoundingClientRect();
+    const top = panelTop(list,box);
+    if (!row.height) return;
+    const margin = Math.min(28,Math.max(0,(box.bottom-top-row.height)/2));
+    const above = row.top-top-margin, below = row.bottom-box.bottom+margin;
+    const delta = above < 0 ? above : below > 0 ? below : 0;
+    if (delta) moveTree(list,list.scrollTop+delta,instant);
+    else stopTree(list);
+  }
   let currentPart;
-  function markPart(item,line) {
-    const branch = item.parts;
-    let current;
-    if (branch && branch.button.getAttribute('aria-expanded') === 'true') {
-      const linked = target();
-      for (const row of branch.links) {
-        const box = row.heading.getBoundingClientRect();
-        if (box.height && box.top <= line) current = row;
-        if (box.height && row.heading === linked && box.top >= 0 && box.top < innerHeight) {
-          current = row;
-          break;
-        }
-      }
+  function markPart(row) {
+    if (currentPart !== row) {
+      currentPart?.link.classList.remove('part-current');
+      currentPart = row;
+      currentPart?.link.classList.add('part-current');
     }
-    if (current === currentPart) return;
-    currentPart?.link.classList.remove('part-current');
-    currentPart = current;
-    if (current) {
-      current.link.classList.add('part-current');
-      if (wide.matches && !list.matches(':hover,:focus-within')) position(current.link,list);
-    }
+    selectSkill(row && skills.get(row.link.hash));
   }
   const jumps = new Map([...menu.querySelectorAll('[data-jump]')].map(a => [a.dataset.jump,a]));
   // A parent label opens its whole subtree. Leaf links, search and history
@@ -1120,9 +1142,15 @@
   const stops = [...list.querySelectorAll('[data-a]')].map(link => ({
     link, heading:document.getElementById(link.dataset.a)
   })).filter(item => item.heading);
+  // Both trees read the same ordered headings, even if one tree is folded.
+  const readings = new Map();
   for (const item of stops) {
-    item.section = item.heading.closest('section');
+    item.section = item.heading.closest('section.sec');
     item.parts = parts.find(row=>row.owner === item.link);
+    if (!readings.has(item.section)) readings.set(item.section,[]);
+    const rows = readings.get(item.section);
+    rows.push({item,heading:item.heading});
+    for (const part of item.parts?.links || []) rows.push({item,part,heading:part.heading});
   }
   if (!stops.length) return;
   const count = list.querySelector('.guide-count');
@@ -1139,8 +1167,12 @@
   const groups = [...main.querySelectorAll(':scope > .topic-group')];
   main.classList.add('lesson-active');
   let selected, turnFrame, arrival, titleSlide, departure;
+  let requested, landed;
   function displayLesson(section, outgoing) {
-    if (selected !== section) selected?.querySelectorAll('video').forEach(clip => clip.pause());
+    if (selected !== section) {
+      selected?.querySelectorAll('video').forEach(clip => clip.pause());
+      requested = null;
+    }
     selected = section;
     for (const step of sections) {
       step.hidden = step !== section && step !== outgoing;
@@ -1156,6 +1188,19 @@
     titleSlide?.cancel();
     departure?.cancel();
   }
+  // A fragment owns the selection only during the trip to its destination.
+  // In particular, scrolling back past a link must not reselect it.
+  function requestHeading(anchor) {
+    requested = readings.get(selected)?.find(row => row.heading === anchor);
+    landed = undefined;
+  }
+  listen(document,'click',event => {
+    const link = event.target.closest('a[href]');
+    if (event.defaultPrevented || !link?.hash || link.href !== location.href ||
+        event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    requestHeading(target());
+    scheduleTracking();
+  });
   function followLocation(event) {
     if (target()?.closest('#experimental-zone') && selected) return;
     const previous = selected;
@@ -1164,6 +1209,9 @@
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
     displayLesson(section || sections[0]);
+    if (event?.isTrusted || (!event && !view.resuming && !view.fromHistory && !view.previous)) {
+      requestHeading(anchor);
+    }
     if (event?.type === 'hashchange' && selected !== previous) window.WikiPageEntry(selected);
   }
   // Unhide fragment destinations before other controls open and position them.
@@ -1468,7 +1516,7 @@
     leaving.setAttribute('aria-hidden','true');
     leaving.translate = false;
     titleWindow.append(leaving);
-    const timing = {duration:245,easing:'cubic-bezier(.22,.72,.24,1)'};
+    const timing = {duration:180,easing:'cubic-bezier(.22,.72,.24,1)'};
     const shift = sign => 'translateY('+sign*direction*115+'%)';
     const exit = leaving.animate([{transform:'none',opacity:1},{transform:shift(-1),opacity:0}],timing);
     exit.onfinish = () => leaving.remove();
@@ -1716,16 +1764,53 @@
     view.slideTitle(previousTitle,direction);
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
-    const linked = target();
     for (const part of parts) {
-      const direct = part.links.some(row=>row.heading === linked);
-      if (direct || !part.button.hasAttribute('data-manual')) part.setOpen(part.owner === link || direct);
+      if (!part.button.hasAttribute('data-manual')) part.setOpen(part.owner === link);
     }
     for (const [id,jump] of jumps) active(jump, id === heading.id);
-    if (wide.matches && !list.hasAttribute('data-restoring')) {
-      revealTopic(link);
-      position(link, list);
+    if (wide.matches && !list.hasAttribute('data-restoring')) revealTopic(link);
+  }
+  function readingAt(rows,inset,total) {
+    const y = Math.max(0,scrollY);
+    const remaining = Math.max(0,total-y);
+    const line = Math.max(56,inset+32);
+    if (requested && landed === undefined) {
+      const el = requested.heading;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop);
+      const goal = Math.min(total,Math.max(0,y+el.getBoundingClientRect().top-margin));
+      if (Math.abs(y-goal) <= 1) landed = y;
+      return requested;
     }
+    if (requested && Math.abs(y-landed) <= 1) return requested;
+
+    // Share the remaining scroll distance between the last headings.
+    // Include the previous one if it would get less than 12px before
+    // the next highlight. Earlier titles keep their natural positions.
+    const tail = [];
+    let index = 0, room = total;
+    for (let i=rows.length-1; i>=0; i--) {
+      const box = rows[i].heading.getBoundingClientRect();
+      if (!box.height) continue;
+      const left = remaining + line - box.top;
+      if (left < 12 * (tail.length+1)) {
+        tail.push(i);
+        continue;
+      }
+      room = Math.min(room,left);
+      if (box.top <= line) {
+        index = i;
+        break;
+      }
+    }
+    if (total > 0 && tail.length) {
+      const gap = Math.min(88,room/(tail.length+1));
+      index = tail.find((_,i) => remaining <= (i+.5)*gap) ?? index;
+    }
+    // Several short links can share one landing at the bottom. Moving
+    // back up from any of them must never select a later sibling.
+    if (requested && y < landed && index > rows.indexOf(requested)) return requested;
+    requested = null;
+    return rows[index];
   }
   function track() {
     frame = 0;
@@ -1735,25 +1820,18 @@
     compactHeading(bar);
     const inset = wide.matches && main.classList.contains('title-compact')
       ? compactTitle.offsetHeight : bar;
-    const local = stops.filter(item => selected.contains(item.heading));
-    if (!local.length) return;
-    const line = inset + 42;
-    const total = document.documentElement.scrollHeight - innerHeight;
+    const rows = readings.get(selected);
+    if (!rows?.length) return;
+    const total = Math.max(0,document.documentElement.scrollHeight-innerHeight);
     const atEnd = total > 0 && scrollY >= total - 2;
-    let here = local[0];
-    if (atEnd) {
-      const linked = target();
-      const requested = local.find(item => item.heading === linked);
-      here = requested && linked.getBoundingClientRect().top >= inset - 1 ? requested : local.at(-1);
-    } else {
-      for (const item of local) {
-        if (item.heading.getBoundingClientRect().top > line) break;
-        here = item;
-      }
-    }
+    const {item:here,part} = readingAt(rows,inset,total);
     const index = stops.indexOf(here);
-    if (current !== index || label.textContent !== here.heading.textContent) mark(index);
-    markPart(here,line);
+    const first = current < 0;
+    const changed = current !== index || label.textContent !== here.heading.textContent;
+    const follow = changed || currentPart !== part;
+    if (changed) mark(index);
+    markPart(part);
+    if (follow) followRow(part && !part.link.parentElement.hidden ? part.link : here.link,first);
     const head = selected.getBoundingClientRect().top;
     const bottom = tails.get(selected)?.getBoundingClientRect().top ?? selected.getBoundingClientRect().bottom;
     const travel = bottom - head - (innerHeight - inset);
@@ -1770,9 +1848,24 @@
   listen(window, 'scroll',() => {
     main.classList.add('reading-scroll');
     view.clearTimeout(still);
-    still = view.setTimeout(() => main.classList.remove('reading-scroll'),110);
+    still = view.setTimeout(() => {
+      main.classList.remove('reading-scroll');
+      releaseJump();
+    },110);
     scheduleTracking();
   },{passive:true});
+  // A wheel, touch or keyboard interruption can stop a native smooth
+  // jump before its endpoint. Resume tracking the visible article then.
+  function releaseJump() {
+    if (!requested || landed !== undefined) return;
+    requested = null;
+    scheduleTracking();
+  }
+  listen(window,'wheel',releaseJump,{passive:true});
+  listen(window,'touchmove',releaseJump,{passive:true});
+  listen(window,'keydown',event => {
+    if (['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)) releaseJump();
+  });
   listen(window, 'resize',scheduleTracking);
   listen(window, 'hashchange',scheduleTracking);
   listen(window, 'pageshow',scheduleTracking);

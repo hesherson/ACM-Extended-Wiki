@@ -59,7 +59,7 @@ try {
     await search.fill('Adenosine');
     assert.deepEqual(await rows(p),[]);
     await p.locator('.med-clear').click();
-    assert.deepEqual(await rows(p),list);
+    assert.deepEqual((await rows(p)).sort(),[...list].sort(),'Keep the same medicines when names reorder');
     assert.equal(await select.inputValue(),'');
     await select.selectOption('Seizures');
     await p.locator('.med-index a[href="#d-midazolam"]').click();
@@ -94,7 +94,23 @@ try {
     assert.equal(await rateState(),'match');
     assert.equal(await read('.iv-size'),'100mL');
     assert.equal(await read('.iv-added .iv-mass'),'50mg');
-    assert.equal(await read('.iv-live strong'),await read('.iv-rate'));
+    for (const reading of ['.iv-percent','.iv-target','.iv-drops','.iv-rate']) {
+      assert(await iv.locator(reading).isVisible(),reading+' must stay visible with Edit mix closed');
+    }
+    const height = (await iv.boundingBox()).height;
+    await iv.locator('[data-step="1"]').click();
+    assert.equal(await read('.iv-percent'),'59%');
+    assert.equal(await read('.iv-drops'),'40gtt/min','Clamp steps are finer than drip steps');
+    await iv.locator('[data-step="1"]').click();
+    assert.equal(await read('.iv-percent'),'60%');
+    assert.equal(await read('.iv-drops'),'45gtt/min');
+    assert.equal(await read('.iv-rate'),'1.11mg/min');
+    assert.equal(await read('.iv-target b'),'58% · 40gtt/min');
+    assert.equal((await iv.boundingBox()).height,height,'Changing the wheel should not insert a second readout');
+    await iv.locator('[data-step="-1"]').click();
+    assert.equal(await read('.iv-percent'),'59%');
+    await iv.locator('.iv-target').click();
+    assert.equal(await read('.iv-percent'),'58%');
     assert.equal(await iv.locator('.iv-values>div').count(),4);
     assert.equal(await p.locator('#infusion-calcium-chloride .iv-reference strong').textContent(),'1g');
     assert.equal(await p.locator('#infusion-calcium-chloride .iv-size').textContent(),'100mL');
@@ -264,11 +280,11 @@ try {
     assert.equal(await read('.iv-rate'),'0.99mg/min');
     await wheel.hover();
     await p.mouse.wheel(0,-100);
-    await p.waitForFunction(()=>document.querySelector('#infusion-ketamine .iv-percent').textContent==='68%');
+    await p.waitForFunction(()=>document.querySelector('#infusion-ketamine .iv-percent').textContent==='59%');
     await wheel.press('ArrowUp');
-    assert.equal(await read('.iv-percent'),'69%');
+    assert.equal(await read('.iv-percent'),'60%');
     await iv.locator('.iv-math summary').click();
-    assert.match(await read('.iv-eq-clamp'),/69%.*55gtt/);
+    assert.match(await read('.iv-eq-clamp'),/60%.*45gtt/);
     assert.match(await read('.iv-eq-setting'),/40gtt.*58%/);
     await iv.locator('.iv-math summary').click();
     await iv.locator('.iv-reset').click();
@@ -360,7 +376,7 @@ try {
     await p.waitForFunction(code=>document.documentElement.lang===code,lang);
     assert.equal(await options(p).inputValue(),'Raised intracranial pressure');
     assert.equal(await p.locator('.med-filter span').innerText(), await options(p).locator('option:checked').textContent());
-    assert.deepEqual(await rows(p),list);
+    assert.deepEqual((await rows(p)).sort(),[...list].sort(),'Keep the same medicines when names reorder');
     await checkFit(p,'.med-filter');
   }
   await p.close();
@@ -426,8 +442,8 @@ try {
         const panel = iv.getBoundingClientRect();
         const pos = sel => rtl ? panel.right - rect(sel).right : rect(sel).left - panel.left;
         return {
-          height:panel.height, top:rect('.iv-track').top-panel.top, row:rect('.iv-quick-rate strong').top-panel.top,
-          set:pos('.iv-quick-set strong'), rate:pos('.iv-quick-rate strong'),
+          height:panel.height, top:rect('.iv-track').top-panel.top, row:rect('.iv-percent').top-panel.top,
+          set:pos('.iv-quick-set strong'), rate:pos('.iv-percent'),
           width:rect('.iv-track').width, size:rect('.iv-track').height
         };
       }
@@ -471,7 +487,7 @@ try {
       assert(near(first.top,compact.top) && lead.top>compact.top && lead.top<open.top);
       assert(near(compact.row,first.row) && near(first.row,open.row),'Keep readings level when headings wrap');
       assert(near(lead.set,compact.set) && near(lead.rate,compact.rate),'Clamp must lead both readings');
-      assert(push.rate>lead.rate && near(push.set,lead.set),'Drip rate moves before the set');
+      assert(push.rate>lead.rate && near(push.set,lead.set),'Clamp percentage moves before the set');
       assert(spread.set>lead.set && spread.rate<open.rate && spread.set<open.set);
       assert(near(reverse.top,spread.top) && near(resume.top,spread.top));
       assert(near(lead.width/lead.size,open.width/open.size),'Clamp keeps its proportions');

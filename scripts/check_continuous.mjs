@@ -123,7 +123,8 @@ async function checkTreeGrid(selected) {
     const before = getComputedStyle(link.previousElementSibling,'::after');
     const after = getComputedStyle(link.nextElementSibling,'::after');
     const turn = getComputedStyle(link,'::after');
-    return before.borderLeftWidth === '2px' && after.borderLeftWidth === '1px' &&
+    return before.borderLeftWidth === '2px' && after.borderLeftWidth === before.borderLeftWidth &&
+      before.borderLeftColor !== after.borderLeftColor && turn.backgroundSize.endsWith('2px 100%') &&
       before.backgroundSize === after.backgroundSize &&
       turn.backgroundImage.includes(before.borderLeftColor);
   }), 'The active path should turn into the selected entry and stop');
@@ -150,21 +151,30 @@ async function checkTreeGrid(selected) {
       const label = getComputedStyle(equipment);
       const gear = getComputedStyle(item);
       return {
-        title: Number(title.fontWeight), item: Number(gear.fontWeight),
+        title: Number(title.fontWeight), titleCase:title.textTransform, item: Number(gear.fontWeight),
         labelCase: label.textTransform, itemCase: gear.textTransform,
         indent: parseFloat(gear.paddingLeft) - parseFloat(label.paddingLeft),
         standalone: getComputedStyle(row.lastElementChild).paddingLeft === label.paddingLeft,
         height: item.getBoundingClientRect().height,
-        touch: parseFloat(label.paddingLeft) >= 32
+        touch: innerWidth < (row.closest('.library') ? 820 : 1200)
       };
     });
   });
   for (const group of groups) {
-    assert(group.title > group.item && group.labelCase === 'uppercase' && group.itemCase === 'none',
+    assert(group.title > group.item && group.title < 600 && group.titleCase === 'none' && group.labelCase === 'none' && group.itemCase === 'none',
       'Make section headings distinct from phase labels and equipment names');
     assert(group.indent === 8 && group.standalone, 'Only indent gear listed under Equipment');
-    assert(group.touch ? group.height >= 44 : group.height <= 28, 'Keep compact rows and full tap targets');
+    assert(group.touch ? group.height >= 44 : Math.abs(group.height - 30) <= 1, 'Allow space between entries and keep full tap targets');
   }
+  assert(await selected.evaluate(link => {
+    const section = getComputedStyle(link.closest('.nav-topic').querySelector('.topic-label'));
+    const siblings = [...link.closest('.guide-branch').querySelectorAll('a')].filter(a => a.checkVisibility());
+    return section.textTransform === 'uppercase' && Number(section.fontWeight) >= 700 && siblings.every(a => {
+      const style = getComputedStyle(a);
+      return style.textTransform === 'none' && Number(style.fontWeight) < 600 &&
+        Math.abs(a.getBoundingClientRect().height - parseFloat(style.minHeight)) < 1;
+    });
+  }), 'Reserve bold capitals for the root and keep nested links on a single line');
   const [topic,guide,skill] = measurements;
   assert(topic.size > guide.size && guide.size > skill.size, 'Type should distinguish topics, guides and skills');
   assert(topic.triangle > guide.triangle && guide.triangle > skill.triangle, 'Triangles should shrink with each branch');
@@ -200,6 +210,58 @@ async function checkSkillLink(page, file, id, parent) {
   if (await drawer.isVisible()) await page.keyboard.press('Escape');
 }
 
+async function checkReadingPath(page) {
+  await page.evaluate(() => document.fonts.ready);
+  if (page.viewportSize().width === 1440) {
+    const guide = page.locator('#page-breathing');
+    await guide.evaluate(row => {
+      const tree = row.closest('.library');
+      tree.scrollTop += row.getBoundingClientRect().top - tree.getBoundingClientRect().top;
+    });
+    const box = await guide.boundingBox();
+    assert(Math.abs(box.height - 36) <= 1 && await guide.evaluate(a => a.scrollWidth <= a.clientWidth),
+      'Keep a long guide name on a single padded row');
+    assert(await guide.evaluate(el => {
+      const skill = el.closest('.guide-branch').querySelector('.skill-branch:has(a.on)');
+      const levels = [el.closest('.nav-topic>div'),skill.closest('.guide-jumps'),skill.querySelector('.skill-links')];
+      return levels.every(level => {
+        const style = getComputedStyle(level);
+        return style.backgroundClip === 'content-box' && /rgba.+0\.\d+\)/.test(style.backgroundColor);
+      });
+    }), 'Layer the shading from the stem inward at every depth');
+    await page.mouse.move(box.x + box.width / 2, box.y + 16);
+    for (const [delta,selector] of [[120,'[data-jump="breathing-assessment"]'],[-120,'#page-breathing']]) {
+      await page.mouse.wheel(0,delta);
+      await page.waitForFunction(selector => {
+        const row = document.querySelector(selector), tree = row.closest('.library');
+        return Math.abs(row.getBoundingClientRect().top - tree.getBoundingClientRect().top) <= 1;
+      },selector,{timeout:3000});
+    }
+  }
+
+  // Reverse past the original fragment while it is still visible. Both
+  // trees follow the article, without rewrapping or moving the left tree.
+  const layout = () => page.evaluate(() => [
+    document.querySelector('.library').scrollTop, document.querySelector('.side').scrollTop,
+    ...[...document.querySelectorAll('#sections-breathing a,#sbList a')].map(a =>
+      [a.offsetHeight,getComputedStyle(a).fontWeight])
+  ]);
+  const initial = await layout();
+  const prefix = 'part-positive-pressure-and-circulation-';
+  for (const id of [prefix+'procedure','restrictions-bvm',prefix+'oxygen-tank-d',
+                    'restrictions-bvm',prefix+'procedure',prefix+'equipment']) {
+    await page.evaluate(id => {
+      const heading = document.getElementById(id);
+      const top = scrollY + heading.getBoundingClientRect().top - parseFloat(getComputedStyle(heading).scrollMarginTop);
+      scrollTo({top:id.endsWith('oxygen-tank-d') ? document.scrollingElement.scrollHeight : top + 10,
+        behavior:'instant'});
+    },id);
+    await page.waitForFunction(id => ['#sections-breathing .skill-links a.on','#sbList a.part-current']
+      .every(selector => document.querySelector(selector)?.hash === '#' + id),id,{timeout:3000});
+    assert.deepEqual(await layout(),initial,'Changing the active step must preserve wrapping and sidebar position');
+  }
+}
+
 async function finishSection(page, id) {
   // Count the last lines of content without relying on the height of the Next control.
   await page.locator('#' + id).evaluate(heading => {
@@ -213,7 +275,7 @@ async function finishSection(page, id) {
 
 // A branch spans the gap to the next item. Its last connection stops
 // alongside the first line, even when the label or value wraps.
-async function checkBranch(rows) {
+async function checkBranch(rows, stroke='2px') {
   const sizes = await rows.evaluateAll(items => items.map(row => {
     const joint = getComputedStyle(row, '::after');
     return {height:row.getBoundingClientRect().height, line:parseFloat(getComputedStyle(row).lineHeight),
@@ -225,9 +287,10 @@ async function checkBranch(rows) {
   for (const [index, joint] of sizes.entries()) {
     if (index === turn) {
       assert.equal(joint.width,'0px');
-      assert.match(joint.paint,/^2px [\d.]+px, 100% 2px, 1px 100%$/, 'Turn into the selected label');
+      assert.match(joint.paint,/^2px [\d.]+px, 100% 2px, 2px 100%$/, 'Turn into the selected label');
     } else {
-      assert.equal(joint.width,index < turn ? '2px' : '1px', 'Trace the spine only above the active entry');
+      assert.equal(joint.width,stroke, 'Keep the entire spine at the same weight');
+      assert.equal(joint.paint,'100% '+stroke,'Center the arm without changing its weight');
     }
   }
   const last = sizes.pop();
@@ -331,6 +394,27 @@ try {
     assert.equal(await sidebar.getAttribute('aria-current'), 'location');
     if (width < 820) assert.equal(await drawer.getAttribute('aria-expanded'), 'false');
     await checkSkillLink(page, 'breathing', 'bvm-controls', 'positive-pressure-and-circulation');
+    await checkReadingPath(page);
+    if (width === 1440) {
+      await page.goto(new URL('airway.html#recovery-position', docs).href);
+      await page.locator('#sbList .part-current[href="#recovery-position"]').waitFor();
+      await page.evaluate(() => scrollBy({top:-10,behavior:'instant'}));
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.equal(await page.locator('#sbList .part-current').getAttribute('href'),'#recovery-position',
+        'Scrolling up from a shared landing must not select a later heading');
+    }
+    const settingsId = 'hardcore-group-trauma-and-recovery';
+    await page.goto(new URL('settings.html#'+settingsId,docs).href);
+    await checkLanding(page,'#'+settingsId);
+    await checkCurrent(page,settingsId);
+    const subheads = await page.locator('#sbList a[data-a^="hardcore-group-"],#sbList a[data-a="native-hardcore-settings"]')
+      .evaluateAll(links => links.map(a => a.dataset.a));
+    assert.equal(subheads.length,5);
+    for (const id of [...subheads,...subheads.slice(0,-1).reverse()]) {
+      await page.evaluate(id => document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'}),id);
+      await page.waitForFunction(id => document.querySelector('#sbList a[data-a].on')?.dataset.a === id &&
+        document.querySelector('.library [data-jump].on')?.dataset.jump === id,id,{timeout:3000});
+    }
     await checkSkillLink(page, 'chest', 'chest-tube', 'thoracostomy');
     await checkSkillLink(page, 'airway', 'tube-depth', skill);
     await page.goto(new URL('airway.html?learn=1', docs).href);
@@ -439,7 +523,7 @@ try {
       });
     }), 'Give Limit, Release and Hardcore separate labels and aligned instructions');
     const limits = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first().locator('dd').nth(1);
-    await checkBranch(limits.locator('ul.fact-list > li'));
+    await checkBranch(limits.locator('ul.fact-list > li'),'1px');
     if (width === 390) {
       await page.goto(new URL('bleeding.html?wiki-language=de#direct-pressure-over-a-fracture', docs).href);
       const facts = page.locator('.sec:has(#direct-pressure-over-a-fracture) .procedure-facts').first();

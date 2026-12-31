@@ -415,10 +415,20 @@
 
   const first = panel(false), right = panel(true);
   // Sort the translated headings and optgroups in the reader's language.
-  // Inventory names stay as printed in game, so their order never changes.
+  // Keep item keys and variant values stable while sorting localized names.
   listen(window, 'wiki-language-change', ({detail:locale}) => {
     const collator = new Intl.Collator(locale,{sensitivity:'base',numeric:true});
     groups.sort((a,b) => collator.compare(a.heading.textContent,b.heading.textContent));
+    for (const group of groups) {
+      if (group.name !== 'Medication') continue;
+      const names = new Map(group.entries.map(entry => [entry,WikiLanguage.localNames(entry.title)]));
+      group.entries.sort((a,b) => collator.compare(names.get(a),names.get(b)));
+      if (!search.value.trim()) order(group.list,group.entries.map(entry => entry.row));
+      for (const panel of [first,right]) {
+        const options = [...panel.choice.children].find(option => directory.get(option.firstElementChild?.value)?.group === group);
+        if (options) order(options,[...options.children].sort((a,b) => collator.compare(a.text,b.text)));
+      }
+    }
     for (const picker of [category,first.choice,right.choice]) {
       const selected = picker.value;
       const options = [...picker.children];

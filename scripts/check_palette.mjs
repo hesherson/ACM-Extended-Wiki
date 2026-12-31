@@ -22,7 +22,17 @@ try {
   const button=p.locator('#paletteBtn'), menu=p.locator('#paletteMenu');
   const bg=()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   await open('ventilator.html#start-and-reassess');
-  assert.equal(await bg(),paper.solarized);
+  assert.equal(await bg(),paper.colorblind);
+  const defaultChoice = menu.locator('[data-theme-choice]').first();
+  assert.equal(await defaultChoice.textContent(),'ACME Theme (colorblind friendly)');
+  assert.equal(await defaultChoice.getAttribute('aria-checked'),'true');
+  await p.evaluate(()=>localStorage.setItem('acm.palette','obsolete'));
+  await open('ventilator.html#start-and-reassess');
+  assert.equal(await bg(),paper.colorblind);
+  const staticPage=await browser.newPage({javaScriptEnabled:false,offline:true});
+  await staticPage.goto(new URL('index.html',base).href);
+  assert.equal(await staticPage.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),paper.colorblind);
+  await staticPage.close();
   for (const [key,value] of Object.entries(paper)) {
     const pos=()=>p.evaluate(()=>[location.href,scrollY,document.querySelector('.library').scrollTop]);
     const before=await pos();
@@ -50,6 +60,7 @@ try {
   assert.equal(await bg(),paper.colorblind);
   await button.press('Enter');
   await p.keyboard.press('Home');
+  await p.keyboard.press('ArrowDown');
   await p.keyboard.press('ArrowDown');
   await p.keyboard.press('Enter');
   assert.equal(await bg(),paper.monokai);
@@ -173,7 +184,7 @@ try {
   assert.deepEqual(selection,{leaf:true,parent:true,guide:true,closed:true,restored:true});
   await open('accessibility.html?wiki-language=de#wiki-controls');
   assert.notEqual(await button.getAttribute('aria-label'),'Color theme');
-  assert.notEqual(await menu.locator('[data-theme-choice=colorblind]').textContent(),'Colorblind friendly');
+  assert.equal(await defaultChoice.textContent(),'ACME Theme (bei Farbsehschwäche)');
   await button.click();
   await p.locator('#wiki-language').click();
   assert(await menu.isHidden());

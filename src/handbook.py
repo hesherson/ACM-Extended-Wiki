@@ -48,10 +48,14 @@ ICONS = {
 }
 
 
+def tree_label(content):
+    return f'<span class="tree-label"><span>{content}</span></span>'
+
+
 def part_links(rows, prefix=''):
     return ''.join(
         f'<a href="{prefix}#{key}"' + (f' class="part-{role}"' if role else '') +
-        f'>{skill_name(title)}</a>' for key, title, role in rows)
+        f'>{tree_label(skill_name(title))}</a>' for key, title, role in rows)
 
 
 def library(current, pages, outlines):
@@ -70,7 +74,7 @@ def library(current, pages, outlines):
             key = f'jump-{slug}-{anchor}'
             label = f' id="{key}"' if is_parent else ''
             if level == 'group':
-                headings.append(f'<span class="jump-label"{label}>{escape(name)}</span>')
+                headings.append(f'<span class="jump-label"{label}>{tree_label(escape(name))}</span>')
             else:
                 local = f' data-jump="{anchor}"' if slug == current else ''
                 if anchor in skills:
@@ -79,10 +83,10 @@ def library(current, pages, outlines):
                     headings.append(
                         f'<div class="skill-branch"><button type="button" aria-expanded="false" '
                         f'aria-labelledby="{key}" aria-controls="skills-{key}"></button>'
-                        f'<a href="{prefix}#{anchor}"{local} id="{key}">{escape(name)}</a>'
+                        f'<a href="{prefix}#{anchor}"{local} id="{key}">{tree_label(escape(name))}</a>'
                         f'<div id="skills-{key}" class="skill-links">{children}</div></div>')
                 else:
-                    headings.append(f'<a href="{prefix}#{anchor}"{local}{label}>{escape(name)}</a>')
+                    headings.append(f'<a href="{prefix}#{anchor}"{local}{label}>{tree_label(escape(name))}</a>')
             if is_parent:
                 headings.append(f'<div class="jump-children" role="group" aria-labelledby="{key}">')
             elif level == 'sub' and not next_is_child:
@@ -106,7 +110,7 @@ def library(current, pages, outlines):
         return (f'<div class="guide-branch"><div class="guide-row">'
                 f'<button type="button" aria-labelledby="page-{key}" aria-controls="sections-{key}" '
                 f'aria-expanded="{expanded}"></button>'
-                f'<a href="{file}" id="page-{key}"{active}>{escape(title)}</a></div>'
+                f'<a href="{file}" id="page-{key}"{active}>{tree_label(escape(title))}</a></div>'
                 f'<div class="guide-jumps" id="sections-{key}">{jumps(slug, marks)}</div></div>')
 
     groups = []
@@ -192,7 +196,7 @@ def contents(slug, outline):
             if parts:
                 out.append(f'<button class="parts-toggle" type="button" aria-label="{escape(label)}" '
                            f'aria-expanded="false" aria-controls="outline-{anchor}"></button>')
-            out.append(f'<a href="#{anchor}" data-a="{anchor}"{child}>{escape(label)}</a>')
+            out.append(f'<a href="#{anchor}" data-a="{anchor}"{child}>{tree_label(escape(label))}</a>')
             if parts:
                 out.append(f'<div class="rail-parts" id="outline-{anchor}" hidden>{part_links(parts)}</div>')
     if grouped:

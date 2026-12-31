@@ -279,12 +279,21 @@ def render_clamp(iv, link):
 {heading}
 <div class="iv-quick-bag">{supply}</div>
 <div class="iv-quick-set"><span>Drip set</span><strong translate="no">{iv.drop_set}gtt/mL</strong>{example_label}</div>
-<div class="iv-quick-rate"><span>Drip rate</span><strong translate="no">{iv.clamp}gtt/min</strong>
-<small><span>Clamp</span> <bdi translate="no">{position}%</bdi></small></div>
+<div class="iv-quick-clamp"><span>Clamp</span>
+<div class="iv-stepper" translate="no">
+<button type="button" data-step="-1" aria-label="Clamp −1%">−</button>
+<strong class="iv-percent">{position}%</strong>
+<button type="button" data-step="1" aria-label="Clamp +1%">+</button>
+</div></div>
+</div>
+<div class="iv-readout" aria-live="polite" aria-atomic="true">
+<button type="button" class="iv-target{' iv-band' if band else ''}"><span>{label}</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
+<div class="iv-quick-rate"><span>Drip rate</span><strong class="iv-drops" translate="no">{iv.clamp}gtt/min</strong></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong>
+<small class="iv-status">{details}</small></div>
 </div>
 <details class="iv-editor">
-<summary><span class="iv-edit-name">{"Edit mix" if iv.draw else "Adjust clamp"}</span>
-<span class="iv-live"><span>Actual rate</span><strong translate="no">{iv.rate}</strong></span></summary>
+<summary><span class="iv-edit-name">{"Edit mix" if iv.draw else "Adjust clamp"}</span></summary>
 <div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings">{weight}{tubing}{mix}</div>
@@ -315,13 +324,6 @@ def render_clamp(iv, link):
 <span class="iv-alternative" hidden><span>Change drip set to</span> <bdi translate="no"></bdi></span>
 <span class="iv-alternative" hidden><span>Change saline bag to</span> <bdi translate="no"></bdi></span>
 <span class="iv-alternative" hidden><span>Change drug amount to</span> <bdi translate="no"></bdi></span></div>
-</div>
-<div class="iv-readout" aria-live="polite" aria-atomic="true">
-<button type="button" class="iv-target{' iv-band' if band else ''}"><span>{label}</span><b translate="no">{position}% · {iv.clamp}gtt/min</b></button>
-<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">{iv.rate}</strong>
-<small class="iv-status">{details}</small></div>
-<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">{position}%</span> · <span class="iv-drops">{iv.clamp}gtt/min</span></b></div>
-
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
 <button type="button" class="iv-reset">Reset</button>{link}</div>

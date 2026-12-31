@@ -16,6 +16,16 @@ const queries = tasks.flatMap(({ ask, href, aliases }) => {
 });
 // Keep uncurated searches working when the question list changes.
 queries.push(
+  {query:'Why is direct pressure special?', href:'bleeding.html#direct-pressure-over-a-fracture'},
+  {query:'What makes holding pressure useful?', href:'bleeding.html#direct-pressure-over-a-fracture'},
+  {query:'Can I do something else while applying pressure?', href:'bleeding.html#direct-pressure-over-a-fracture'},
+  {query:'What is the point of a calcium infusion over push dose?', href:'fluids.html#calcium-delivery'},
+  {query:'Calcium gluconate bolus vs drip', href:'fluids.html#calcium-delivery'},
+  {query:'What if I infuse calcium instead of pushing it?', href:'fluids.html#calcium-delivery'},
+  {query:'Why is my IV dripping so slowly?', href:'flight.html#poiseuille'},
+  {query:'How do I control the drip rate on my IV?', href:'drip.html#pfc-and-tfc'},
+  {query:'What is the purpose of a chest seal?', href:'chest.html#chest-seal'},
+  {query:'Why should I choose ketamine instead of fentanyl?', href:'medications.html#d-ketamine+d-fentanyl'},
   {query:'pressure bandage vs elastic wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
   {query:'bandage vs wrap', href:'items.html#item-pressure-bandage+item-elastic-wrap'},
   {query:'fentanly', href:'medications.html#d-fentanyl'},
@@ -70,6 +80,16 @@ async function search(page, query, href) {
       'Search extends past the viewport for ' + query);
   }
   return first;
+}
+
+async function checkQuestionAnswers(page) {
+  const pressure = await search(page,'Why is direct pressure special?', 'bleeding.html#direct-pressure-over-a-fracture');
+  assert.match(await pressure.locator('.answer').innerText(),/one hand free.*both hands/);
+  const calcium = await search(page,'What is the point of a calcium infusion over push dose?', 'fluids.html#calcium-delivery');
+  assert.match(await calcium.locator('.answer').innerText(),/roller clamp.*elemental calcium/);
+  await calcium.click();
+  await waitForGuide(page,'fluids.html#calcium-delivery');
+  await page.locator('#calcium-delivery').waitFor({state:'visible'});
 }
 
 async function checkKeyboard(page) {
@@ -249,6 +269,7 @@ try {
     await page.goto(home);
     await checkRankings(page);
     await checkKeyboard(page);
+    await checkQuestionAnswers(page);
     await checkPair(page, 'Compare ketamine and propofol', 'd-ketamine', 'd-propofol');
     await checkPair(page, 'Morphine vs fentanyl', 'd-morphine', 'd-fentanyl');
     await checkRecovery(page, width < 820);

@@ -1,6 +1,93 @@
+// Follow a row without recentering the tree. A second wheel tick retargets
+// the current motion. Native touch, trackpad and scrollbar input take over.
+const movingTrees = new WeakMap();
+function stopTree(tree) {
+  const move = movingTrees.get(tree);
+  if (!move) return;
+  cancelAnimationFrame(move.frame);
+  movingTrees.delete(tree);
+}
+function moveTree(tree,top,instant) {
+  stopTree(tree);
+  const from = tree.scrollTop;
+  const to = Math.max(0,Math.min(top,tree.scrollHeight-tree.clientHeight));
+  if (instant || Math.abs(to-from)<2 || matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    tree.scrollTop = to;
+    return;
+  }
+  const move = {to,at:from};
+  movingTrees.set(tree,move);
+  const start = performance.now(), duration = Math.min(160,85+Math.abs(to-from)*.45);
+  function tick(now) {
+    if (!tree.isConnected || tree.scrollTop !== move.at) return stopTree(tree);
+    const t = Math.min(1,Math.max(0,now-start)/duration);
+    tree.scrollTop = to+(from-to)*(1-t)**3;
+    move.at = tree.scrollTop;
+    if (t < 1) move.frame = requestAnimationFrame(tick);
+    else movingTrees.delete(tree);
+  }
+  move.frame = requestAnimationFrame(tick);
+}
+
+// Only discrete mouse wheel ticks step between actual row tops. Preserve
+// fractional deltas, page scrolling, horizontal gestures and browser zoom.
+function stepTree(tree,event) {
+  const mode = event.deltaMode, delta = event.deltaY, size = Math.abs(delta);
+  const coarse = mode === WheelEvent.DOM_DELTA_LINE ||
+    (mode === WheelEvent.DOM_DELTA_PIXEL && size >= 100 && (size%100 === 0 || size%120 === 0));
+  if (!coarse || !delta || event.deltaX || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+      !event.cancelable || event.defaultPrevented || tree.scrollHeight <= tree.clientHeight ||
+      getComputedStyle(tree).overflowY === 'visible') return stopTree(tree);
+  event.preventDefault();
+  const dir = Math.sign(delta), move = movingTrees.get(tree);
+  const start = move && (move.to-tree.scrollTop)*dir>0 ? move.to : tree.scrollTop;
+  const head = tree.querySelector('.outline-head');
+  const edge = head && getComputedStyle(head).position === 'sticky'
+    ? head.getBoundingClientRect().bottom : tree.getBoundingClientRect().top;
+  // Measuring a link inside closed <details> can force skipped content
+  // to report a real box, creating phantom stops over the following topic.
+  const rows = tree.querySelectorAll('summary, :is(a,.jump-label):not(details:not([open]) *,[hidden] *,[inert] *)');
+  let count = mode === WheelEvent.DOM_DELTA_LINE ? 1 : size/(size%120 === 0 ? 120 : 100);
+  for (let i=dir>0 ? 0 : rows.length-1; i>=0 && i<rows.length; i+=dir) {
+    const rect = rows[i].getBoundingClientRect();
+    if (!rect.height) continue;
+    const top = tree.scrollTop+rect.top-edge;
+    if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top);
+  }
+  moveTree(tree,dir>0 ? tree.scrollHeight : 0);
+}
+
+// Fit modest overruns within the line. Long translations can still be
+// read at normal height by hovering or focusing without moving the row.
+function fitTreeLabels(tree) {
+  const observer = new ResizeObserver(changes => {
+    const labels = new Set(changes.filter(change => change.contentRect.width)
+      .map(change => change.target.closest('.tree-label')));
+    const widths = [...labels].map(label => [label,label.clientWidth,label.firstChild.offsetWidth]);
+    for (const [label,space,width] of widths) {
+      if (!space || !width) continue;
+      const fit = Math.max(.83,Math.min(1,space/width));
+      const overflow = Math.ceil(width*fit-space);
+      if (fit < 1) label.style.setProperty('--fit',fit);
+      else label.style.removeProperty('--fit');
+      label.toggleAttribute('data-long',overflow > 1);
+      if (overflow > 1) {
+        label.style.setProperty('--pan',-overflow+'px');
+        label.style.setProperty('--read-time',Math.max(350,overflow*11)+'ms');
+      }
+    }
+  });
+  for (const label of tree.querySelectorAll('.tree-label')) {
+    observer.observe(label);
+    observer.observe(label.firstChild);
+  }
+  return observer;
+}
+
 // The CSS connectors stay in charge at rest. While the selection moves,
 // trace just the lit portion over the same joints in the scrolling tree.
 function traceTree(tree) {
+  const labels = fitTreeLabels(tree);
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   const stroke = document.createElementNS(svg.namespaceURI,'path');
@@ -115,7 +202,7 @@ function traceTree(tree) {
       const old = route(previous,origin), incoming = route(next,origin);
       const end = Math.min(old.length*extent,old.visible);
       const junction = Math.min(end,sharedLength(old.segments,incoming.segments));
-      const duration = pixels => pixels > 0 ? Math.min(245,85+8*Math.sqrt(pixels)) : 0;
+      const duration = pixels => pixels > 0 ? Math.min(148,34+8*Math.sqrt(pixels)) : 0;
       back ??= duration(end-junction);
       forward ??= duration(incoming.length-junction);
       const elapsed = Math.max(0,now-began);
@@ -123,7 +210,7 @@ function traceTree(tree) {
       const returning = elapsed < back;
       const t = returning ? elapsed/back : (elapsed-back)/forward;
       const path = returning ? old : incoming;
-      const eased = t*t*(3-2*t);
+      const eased = returning ? t*(1.12-.12*t) : 1-(1-t)**2;
       const distance = returning ? end-(end-junction)*eased : junction+(incoming.length-junction)*eased;
       draw(path,distance);
       shown = returning ? previous : next;
@@ -132,7 +219,13 @@ function traceTree(tree) {
     }
     paint(began);
   }
+  const controls = new AbortController();
+  const {signal} = controls;
+  tree.addEventListener('wheel',event => stepTree(tree,event),{passive:false,signal});
+  for (const type of ['pointerdown','touchstart','keydown']) {
+    tree.addEventListener(type,() => stopTree(tree),{passive:true,signal});
+  }
   const observer = new MutationObserver(update);
   observer.observe(tree,{subtree:true,attributeFilter:['open','hidden','inert','class','aria-expanded']});
-  return () => { observer.disconnect(); finish(); };
+  return () => { controls.abort(); stopTree(tree); observer.disconnect(); labels.disconnect(); finish(); };
 }

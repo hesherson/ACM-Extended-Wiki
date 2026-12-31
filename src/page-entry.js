@@ -3,13 +3,13 @@
 (() => {
   const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  // A blocked storage area or an obsolete name must still render Solarized.
+  // Leave the generated default in place if storage is blocked or a choice is obsolete.
   let palette;
   try {
     palette = localStorage.getItem('acm.palette');
     root.classList.toggle('night',localStorage.getItem('pillarNight') === '1');
   } catch {}
-  root.dataset.palette = (/*PALETTES*/[]).includes(palette) ? palette : 'solarized';
+  if ((/*PALETTES*/[]).includes(palette)) root.dataset.palette = palette;
   // Set the palette before the first paint, including shared preview links.
   const zoneLink = /^(?:#experimental-zone|#torso-zones|#efast|#wound-locations|#why-the-side-matters|#efast-controls)$/.test(location.hash);
   root.classList.toggle('experimental', zoneLink);

@@ -2,6 +2,22 @@
   const home = document.querySelector('.start-page');
   const button = home.querySelector('.home-motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // A saved reading position shortens the hero, even at the same viewport size.
+  const scene = home.querySelector('.home-drift');
+  const title = home.querySelector('h1'), search = home.querySelector('.question-box');
+  const measure = new ResizeObserver(() => {
+    const frame = scene.getBoundingClientRect(), heading = title.getBoundingClientRect();
+    const box = search.getBoundingClientRect();
+    if (!frame.width || !box.width) return;
+    const sky = heading.top-frame.top, titleGap = heading.left-frame.left, searchGap = box.left-frame.left;
+    scene.style.setProperty('--sky',sky+'px');
+    scene.style.setProperty('--title-gap',titleGap+'px');
+    scene.style.setProperty('--search-top',box.top-frame.top+'px');
+    scene.style.setProperty('--search-gap',searchGap+'px');
+    scene.classList.toggle('flank-title',titleGap > sky);
+    scene.classList.toggle('flank-search',searchGap >= 68);
+  });
+  for (const node of [scene,title,search]) measure.observe(node);
   let paused = false;
   try { paused = localStorage.getItem('acmePauseHome') === '1'; } catch {}
   function update() {

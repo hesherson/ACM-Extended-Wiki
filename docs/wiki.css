@@ -2613,7 +2613,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 }
 /* The guide directory stays in reach while the article scrolls. */
 @media screen and (min-width:820px) {
-  :root {--bar:3.5rem;--directory:clamp(14.4rem,18vw,16.8rem);--rail:clamp(15.75rem,19vw,18rem)}
+  :root {--bar:3.5rem;--directory:clamp(18rem,22vw,21rem);--rail:clamp(15.75rem,19vw,18rem)}
   body .shell {
     display:grid;grid-template-columns:var(--directory) minmax(0,1fr);
     grid-template-rows:auto 1fr;align-items:start;min-height:100dvh;max-width:106rem;margin:0 auto
@@ -2712,7 +2712,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   :root {--bar:6.5rem}
   .shell {display:block;padding-top:58px}
   .mbar .mbar-home {font:800 1.05rem/1.2 var(--title-face);letter-spacing:.005em;color:var(--heading);text-transform:none}
-  .shell .side {display:flex;flex-direction:column;gap:1rem;height:100dvh;max-height:100dvh;overscroll-behavior:contain}
+  .shell .side {width:min(23rem,calc(100vw - 1.5rem));display:flex;flex-direction:column;gap:1rem;height:100dvh;max-height:100dvh;overscroll-behavior:contain}
   .shell .side>* {flex:none}
   .shell .side .side-head {display:block;padding:0}
   .side .tb-res {width:min(275px,76vw);left:0}
@@ -3175,6 +3175,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
       transition:height .29s cubic-bezier(.24,.72,.22,1),content-visibility .29s allow-discrete
     }
     :is(.nav-topic,.main details)[open]::details-content {height:auto}
+    .nav-topic::details-content {transition-duration:.21s}
   }
   @keyframes reveal-link {
     from {opacity:0;transform:translateY(-.46rem)}
@@ -3227,7 +3228,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     color:var(--heading);background:rgba(var(--fill-rgb),.065)
   }
   .shell .guide-rail .sb-list a[data-a].on {
-    color:var(--heading);font-weight:600;background:rgba(var(--accent-rgb),.16);
+    color:var(--heading);background:rgba(var(--accent-rgb),.16);
     box-shadow:inset 2px 0 var(--accent)
   }
   .guide-rail .sb-list a[data-a]::before {
@@ -3291,7 +3292,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .side .shortcuts :is(a,button) {padding-block:.36rem}
 }
 @media screen and (min-width:820px) and (max-width:1199px) {
-  :root {--directory:clamp(14.4rem,26vw,16.5rem)}
+  :root {--directory:clamp(17rem,28vw,19rem)}
 }
 
 /* On a desktop, spend the available height on topics. The directory can
@@ -3347,7 +3348,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .shell .guide-rail .sb-list .nav-topic>summary {
     min-height:2.1rem;padding-block:.34rem;padding-inline-end:.22rem
   }
-  .shell>.long-outline .sb-list {--tree-join:clamp(.75rem,1.75dvh,1rem)}
+  .shell>.long-outline .sb-list {--tree-join:clamp(.8125rem,1.63dvh,1rem)}
   .shell .long-outline .sb-list a[data-a] {
     font-family:var(--label-face);line-height:1.2
   }
@@ -4236,7 +4237,21 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 .iv-values strong,.iv-readout :is(strong,b) {color:var(--heading);font:700 1.21rem/1.25 var(--label-face)}
 .iv-values strong {font-family:Roboto,sans-serif}
 .iv-values small {font:500 1rem/1.21 var(--label-face);color:var(--muted)}
-.iv-values .iv-quick-rate strong {color:var(--link-ink)}
+/* One control for fine changes, beside the draggable game clamp. */
+.iv-stepper {
+  display:flex;align-self:center;align-items:center;justify-content:center;max-width:100%;
+  gap:.18rem;line-height:1
+}
+.iv-values .iv-percent {color:var(--link-ink);min-width:4.2ch;line-height:1.25}
+.iv-stepper button {display:none}
+.main .iv-ready .iv-stepper button {
+  display:grid;place-items:center;flex:none;min-width:0;width:clamp(1.55rem,7.5cqi,2rem);height:2rem;
+  border:0;padding:0;cursor:pointer;background:var(--active-bg);color:var(--link-ink);
+  font:600 1.25rem/1 var(--label-face);touch-action:manipulation
+}
+.main .iv-ready .iv-stepper button:is(:hover,:focus-visible):enabled {background:var(--accent);color:var(--page-bg)}
+.main .iv-ready .iv-stepper button:disabled {opacity:.36;cursor:default}
+.iv-values>div>strong {align-self:center}
 .iv-stage .iv-device {grid-column:2;grid-row:1/span 2;align-self:center}
 .iv-stage :is(.iv-clamp,summary,input,select),.iv-fix {scroll-margin-block-start:calc(var(--bar) + 7.5rem)}
 .iv-stage:has(.iv-editor:is([open],.iv-moving)) {grid-template-columns:minmax(0,1fr) minmax(4rem,22%);gap:.7rem .8rem}
@@ -4246,7 +4261,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   grid-column:1/-1;--vacated:calc(var(--clamp-width) + var(--clamp-gap));
   --flow-gap:calc(var(--reading-gap) + var(--vacated) / 3)
 }
-.iv-stage:has(.iv-editor:is([open],.iv-moving)) .iv-device {grid-row:2;padding-top:2rem}
+.iv-stage:has(.iv-editor:is([open],.iv-moving)) .iv-device {grid-row:3;padding-top:2rem}
 .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-device {min-height:0}
 .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-track {height:6.8rem}
 .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-device>span {display:none}
@@ -4257,38 +4272,24 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   font:600 1.04rem/1.25 var(--label-face);color:var(--link-ink);background:transparent
 }
 .iv-edit-name {display:inline-flex;align-items:center;gap:.48rem}
-.iv-live {display:none}
-.iv-ready .iv-live {
-  display:flex;gap:.15rem .5rem;align-items:baseline;flex-wrap:wrap;
-  margin-inline-start:auto;font:550 .97rem/1.22 var(--label-face);color:var(--text)
-}
-.iv-live strong {font:700 1.1rem/1.25 var(--label-face)}
-.iv-live>span {color:var(--text)}
 .iv-values .iv-added bdi {color:var(--heading)}
 .iv-reference strong {text-wrap:balance}
 .iv-values .iv-kg {color:var(--muted)}
 .main .iv-editor>summary::-webkit-details-marker {display:none}
 .main .iv-editor>summary:hover .iv-edit-name {color:var(--heading)}
-.iv-editor:is([open],.iv-moving) .iv-live,.iv-manual .iv-live,
-.iv-invalid :is(.iv-live,.iv-added),.iv-no-recipe :is(.iv-live,.iv-added),
-.iv-workspace:has(.iv-weight:invalid) .iv-live {display:none}
+.iv-invalid .iv-added,.iv-no-recipe .iv-added {display:none}
 /* The editor moves as one unit. Keep the full layout during the return
    trip while the native disclosure already reports its closed state. */
 .main .iv-workspace .iv-editor::details-content {transition:none}
 .main .iv-workspace .iv-editor.iv-moving::details-content {height:auto;content-visibility:visible}
 .iv-workspace:has(.iv-moving) {overflow:clip;overflow-anchor:none}
-.iv-workspace:has(.iv-moving:not([open])) :is(.iv-console,.iv-tools,.iv-math,.iv-readout) {pointer-events:none}
-@media (prefers-reduced-motion:no-preference) {
-  .iv-editor:not([open],.iv-moving) .iv-live {animation:iv-live-in .15s ease-out}
-  @keyframes iv-live-in {from {opacity:0;transform:translateX(-.22rem)}}
-}
+.iv-workspace:has(.iv-moving:not([open])) :is(.iv-console,.iv-tools,.iv-math) {pointer-events:none}
 .iv-console {padding-top:.32rem}
 .iv-extra {display:flex;flex-wrap:wrap;gap:.36rem 1rem}
 .iv-extra:empty {display:none}
 .iv-extra>div {display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem;color:var(--muted);font:500 1rem/1.25 var(--label-face)}
 .iv-extra :is(strong,bdi) {font-weight:600;color:var(--heading)}
-.iv-ready:not(:has(.iv-editor:is([open],.iv-moving))) :is(.iv-tools,.iv-math),
-.iv-ready:not(.iv-manual):not(:has(.iv-editor:is([open],.iv-moving))) .iv-readout {display:none}
+.iv-ready:not(:has(.iv-editor:is([open],.iv-moving))) :is(.iv-tools,.iv-math) {display:none}
 .iv-unreachable {margin:.52rem 0;padding:.3rem 0 .3rem .8rem;border-inline-start:2px solid var(--warning)}
 .iv-reason b,.iv-no-fix {font:600 1rem/1.32 var(--label-face);color:var(--warning)}
 .main .iv-fix {
@@ -4310,7 +4311,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 .iv-alternative {display:block}
 /* No amount means no prepared bag. Keep only the available supplies,
    reference and recovery options until a valid recipe exists. */
-.main .iv-no-recipe :is(.iv-mix,.iv-auto-amount,.iv-device,.iv-readout,.iv-toggle,.iv-math) {display:none}
+.main .iv-no-recipe :is(.iv-mix,.iv-auto-amount,.iv-quick-clamp,.iv-device,.iv-readout,.iv-toggle,.iv-math) {display:none}
 .main .iv-no-recipe .iv-stage {grid-template-columns:1fr;--clamp-width:0px;--clamp-gap:0px}
 .main .iv-no-recipe .iv-tools {grid-template-columns:repeat(2,1fr)}
 .iv-field-head {display:flex;width:100%;align-items:center;justify-content:space-between;gap:.15rem}
@@ -4320,16 +4321,22 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   color:var(--link-ink);font:700 1.25rem/1.2 var(--label-face)
 }
 .iv-auto-amount bdi {color:var(--muted);font:550 1.04rem/1.2 var(--label-face)}
-.iv-readout {background:var(--raised-bg);padding:.76rem 1rem;align-items:stretch}
+/* Keep the live readings beside the target while the mix opens. Reserve
+   the same clamp gutter in both states so the numbers never slide away. */
+.iv-readout {
+  grid-column:1/-1;grid-row:2;margin-inline-end:calc(var(--clamp-width) + var(--clamp-gap));
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.24fr);align-items:start;
+  border-inline-start:2px solid var(--rule-2);padding:.42rem 0 .42rem .94rem
+}
+.iv-readout .iv-quick-rate {justify-content:start}
+.iv-readout .iv-quick-rate strong {color:var(--heading)}
+.iv-readout:has(.iv-target[hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
 .iv-readout button.iv-target {
   padding:0;border:0;background:none;text-align:start;cursor:pointer;touch-action:manipulation;
   text-decoration:underline dotted 1px color-mix(in srgb,var(--link-ink) 50%,transparent);text-underline-offset:.24em
 }
 .iv-readout button.iv-target b {color:var(--link-ink)}
 .iv-readout button.iv-target:hover {text-decoration:underline solid 2px var(--link-ink)}
-.iv-readout .iv-current {flex-direction:row;justify-content:start;align-items:baseline;gap:.2rem .5rem;flex-wrap:wrap}
-.iv-readout .iv-current b {font-size:1rem}
-.iv-readout:has(.iv-current:not([hidden])) .iv-delivery {grid-area:1/2/3/3}
 .iv-readout .iv-status:not(:has(span:not([hidden]))) {display:none}
 .iv-status,.iv-error {font:550 .96rem/1.25 var(--label-face)}
 .iv-error {color:var(--warning)}
@@ -4344,25 +4351,25 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   [data-rate-state=match] {--rate-color:var(--rate-good)}
   [data-rate-state=near] {--rate-color:var(--rate-near)}
   [data-rate-state=off] {--rate-color:var(--rate-off)}
-  [data-rate-state] :is(.iv-delivery,.iv-live) {
+  [data-rate-state] .iv-delivery {
     position:relative;isolation:isolate;padding:.28rem .68rem;
     color:var(--rate-color);border-inline-start:2px solid currentColor
   }
   [data-rate-state] .iv-delivery {margin-block:-.28rem}
-  [data-rate-state] .iv-status,[data-rate-state] .iv-live strong,
+  [data-rate-state] .iv-status,
   .iv-readout .iv-delivery .iv-rate {color:inherit}
-  [data-rate-state] :is(.iv-delivery,.iv-live)::before {
+  [data-rate-state] .iv-delivery::before {
     content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
     background:linear-gradient(90deg,currentColor,transparent);opacity:var(--rate-tint)
   }
-  html:lang(ar) [data-rate-state] :is(.iv-delivery,.iv-live)::before {transform:scaleX(-1)}
+  html:lang(ar) [data-rate-state] .iv-delivery::before {transform:scaleX(-1)}
   @media (prefers-reduced-motion:no-preference) {
-    [data-rate-state] :is(.iv-delivery,.iv-live) {transition:color .18s ease-out}
-    [data-rate-state] :is(.iv-delivery,.iv-live)::before {transition:opacity .18s ease-out}
+    [data-rate-state] .iv-delivery {transition:color .18s ease-out}
+    [data-rate-state] .iv-delivery::before {transition:opacity .18s ease-out}
   }
 }
 .iv-workspace:has(.iv-weight:invalid) :is(.iv-values,.iv-readout,.iv-math),
-.iv-invalid :is(.iv-mix,.iv-readout,.iv-math,.iv-quick-rate,.iv-unreachable),.iv-workspace:has(.iv-weight:invalid) .iv-unreachable {visibility:hidden}
+.iv-invalid :is(.iv-mix,.iv-readout,.iv-math,.iv-quick-clamp,.iv-unreachable),.iv-workspace:has(.iv-weight:invalid) .iv-unreachable {visibility:hidden}
 .iv-invalid .iv-weight-field:has(.iv-amount) {border-color:var(--warning)}
 .iv-error {margin-top:.48rem}
 .iv-ready .iv-tools {display:grid;grid-template-columns:repeat(3,1fr);background:var(--raised-bg)}
@@ -4483,7 +4490,6 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   @media (prefers-reduced-motion:no-preference) {
     .iv-lock .iv-shackle {transition:transform .16s ease-out}
   }
-  .iv-ready .iv-readout {margin-top:.88rem}
   .main.directory-ready .drug:has(.med-infusion):is(.is-infusing,:not(:has(.med-mode))) .med-indications {padding-bottom:.45rem}
   .main .med-indication+.med-infusion {margin-top:.7rem}
   .main .iv-math>summary,.main .iv-more>summary {padding-inline-start:0}
@@ -4508,44 +4514,43 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     .iv-values strong {font-family:var(--label-face)}
     .iv-values small {font-size:.96rem}
     .iv-mix b {font-size:1rem}
-    .iv-readout {gap:.32rem .5rem;padding:.65rem}
-    .iv-readout .iv-current b {font-size:.97rem}
     .iv-equations>div {grid-template-columns:1fr}
-    .iv-target.iv-band {grid-column:1/-1}
-    .iv-readout:has(.iv-band:not([hidden])) .iv-current {grid-row:2;grid-column:1}
-    .iv-readout:has(.iv-band:not([hidden])) .iv-delivery {grid-area:2/2/3/3}
-    .iv-readout:has(.iv-band:not([hidden]),.iv-target[hidden]):has(.iv-current[hidden]) .iv-delivery {
-      grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:.1rem .7rem
+    .iv-readout {grid-template-columns:repeat(2,minmax(0,1fr));padding-inline-start:.62rem;row-gap:.7rem}
+    .iv-readout button.iv-target {
+      grid-column:1/-1;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:.16rem .62rem;
+      min-height:2rem
     }
-    .iv-readout:has(.iv-band:not([hidden])):has(.iv-current[hidden]) .iv-status {
-      grid-row:1/span 2;grid-column:2;align-self:center
-    }
+    .iv-target b {overflow-wrap:normal}
     .iv-ready .iv-tools :is(button,a) {font-size:.96rem}
   }
   @container iv-dose (width < 24rem) {
-    .iv-ready .iv-live {margin-inline-start:0}
     .iv-values strong {font-size:1.04rem}
     .iv-values small {font-size:.88rem}
-    .iv-values .iv-quick-rate strong,.iv-values .iv-quick-set strong {overflow-wrap:normal}
+    .iv-values .iv-quick-set strong {overflow-wrap:normal}
     .iv-stage:has(.iv-editor:is([open],.iv-moving)) {gap:.3rem .62rem}
   }
-  @container iv-dose (width < 19.6rem) {
+  @container iv-dose (17.5rem <= width < 21rem) {
+    .iv-stage {--clamp-width:2rem}
+    .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-track {height:6.3rem}
+    .iv-readout {margin-inline-end:0}
+    .iv-stage .iv-device {grid-row:1}
+    .iv-stage:has(.iv-editor:is([open],.iv-moving)) {grid-template-columns:minmax(0,1fr) 3.3rem;column-gap:.36rem}
+  }
+  @container iv-dose (width < 17.5rem) {
     .iv-stage {--clamp-width:0px;--clamp-gap:0px}
     .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) {grid-template-columns:1fr}
     .iv-stage:has(.iv-editor:is([open],.iv-moving)) {grid-template-columns:minmax(0,1fr) 3.3rem;column-gap:.36rem}
     .iv-stage:not(:has(.iv-editor:is([open],.iv-moving))) .iv-device {display:none}
     .iv-settings,.iv-mix {gap:.45rem .32rem}
     .iv-mix b {font-size:.93rem}
-    .iv-readout {grid-template-columns:1fr}
     .iv-ready .iv-settings select {padding-inline:.2rem}
-    .iv-readout:has(.iv-band:not([hidden]),.iv-current:not([hidden])) :is(.iv-current,.iv-delivery) {grid-area:auto}
-    .iv-readout:has(.iv-band:not([hidden])):has(.iv-current[hidden]) .iv-delivery {display:flex}
     .iv-ready .iv-tools {grid-template-columns:1fr 1fr}
     .iv-ready .iv-tools>:last-child {grid-column:1/-1}
     .main .iv-fix {flex-wrap:wrap}
   }
   @container iv-dose (width < 16.2rem) {
-    .iv-settings,.iv-mix,.iv-values {grid-template-columns:1fr}
+    .iv-settings,.iv-mix,.iv-values,.iv-readout,.iv-readout:has(.iv-target[hidden]) {grid-template-columns:1fr}
+    .iv-readout {padding-inline-start:.42rem}
     .iv-values>div {grid-row:auto;grid-template-rows:auto;gap:.05rem;justify-items:start;text-align:start}
     .iv-values>div+div::before,.iv-values .iv-into {display:none}
     .comparing .iv-values>div:first-child {grid-template-rows:minmax(2rem,auto) auto minmax(1.1rem,auto)}
@@ -4820,6 +4825,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);
     transform:translateY(-.1rem) rotate(-45deg)
   }
+  #paletteMenu small {display:block;color:var(--muted);font:500 .9rem/1.22 var(--label-face)}
   #paletteMenu .palette-swatch {
     display:block;width:100%;height:1.06rem;
     background:linear-gradient(90deg,var(--page-bg) 0 22%,var(--heading) 22% 40%,
@@ -4902,7 +4908,6 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     }
   }
 
-  .shell :is(.library,.guide-rail) a:is(.on,:focus-visible)::after,
   .guide-index .guide-column a:is(.on,:focus-visible)::after,
   .main :is(li,dd)>ul.fact-list>li:focus-within::after,
   .main .item-places>li:focus-within::after {color:var(--accent)}
@@ -4911,11 +4916,11 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .guide-index .guide-column>a {--branch-y:calc(.64rem + .5lh)}
 }
 @media screen and (hover:hover) {
-  .shell :is(.library,.guide-rail) a:hover::after,.guide-index .guide-column a:hover::after,
+  .guide-index .guide-column a:hover::after,
   .main :is(li,dd)>ul.fact-list>li:hover::after,.main .item-places>li:hover::after {color:var(--accent)}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .library a::after,.guide-rail a::after,.guide-index .guide-column a::after,
+  .guide-index .guide-column a::after,
   .main :is(li,dd)>ul.fact-list>li::after,.main .item-places>li::after {transition:color .16s}
 }
 
@@ -4933,12 +4938,14 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     --tree-skill:.84375rem;
     --tree-detail:.8125rem;
     --tree-arrow:.625rem;
-    --tree-shade:rgba(var(--fill-rgb),.036);
+    --tree-stroke:2px;
+    --tree-ink:color-mix(in srgb,var(--rule-2) 86%,var(--accent));
+    --tree-shade:rgba(var(--fill-rgb),.068);
   }
   /* Layer each shade from its branch line inward. Leave the parent gutter
      visible, including between a wrapped heading and the first child. */
   :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.library,.guide-rail) {
-    --tree-shade:rgb(0 0 0 / .13)
+    --tree-shade:rgb(0 0 0 / .23)
   }
   .side .library .nav-topic>div,
   .side .library :is(.guide-jumps,.jump-children,.skill-links) {
@@ -4950,7 +4957,48 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     background-color:var(--tree-shade)
   }
   .side .nav.library>.nav-topic>summary,.shell .guide-rail .sb-list .nav-topic>summary {
-    font-size:var(--tree-topic);font-weight:650
+    font-size:var(--tree-topic);font-weight:700
+  }
+  /* Only root sections use bold capitals. The rest of the hierarchy uses
+     the author’s casing so equipment names and units remain legible. */
+  .side .nav.library .nav-topic>summary,
+  .side .nav.library .medication-tree .guide-row>a,
+  .shell .guide-rail .sb-list .nav-topic>summary {
+    font-family:var(--label-face);text-transform:uppercase;letter-spacing:.045em
+  }
+  :is(.side .nav.library,.shell .guide-rail .sb-list) .nav-topic>summary .topic-label {
+    font-family:inherit;letter-spacing:inherit;text-transform:inherit;
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .side .nav.library :is(a,.jump-label),
+  .shell .guide-rail .sb-list :is(a[data-a],.rail-parts a) {
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  /* Fit the label separately from its row so neither the branch nor the
+     triangle moves while the name is revealed. */
+  :is(.library,.guide-rail) .tree-label {
+    display:block;margin-left:calc(-1 * var(--tree-unit));text-indent:0;
+    overflow:clip;white-space:nowrap;line-height:inherit
+  }
+  :is(.library,.guide-rail) .tree-label>span {
+    display:block;width:max-content;transform-origin:left;transform:scaleX(var(--fit,1))
+  }
+  .tree-label[data-long] {mask-image:linear-gradient(90deg,#000 calc(100% - 1rem),transparent)}
+  @media (hover:hover) {
+    :is(a,.jump-label):is(:hover,:focus-visible)>.tree-label[data-long] {
+      mask-image:linear-gradient(90deg,transparent,#000 1rem)
+    }
+    :is(a,.jump-label):is(:hover,:focus-visible)>.tree-label[data-long]>span {translate:var(--pan)}
+  }
+  @media (hover:none) {
+    .tree-label[data-long] {overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+    .tree-label[data-long]>span {transform:none;margin-inline-end:1rem}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .tree-label[data-long]>span {transition:translate .18s ease-out}
+    :is(a,.jump-label):is(:hover,:focus-visible,:active)>.tree-label[data-long]>span {
+      transition:translate var(--read-time) ease-in-out .22s
+    }
   }
   /* Only the visible triangles shrink. The button and pivot keep their grid. */
   .side .library .guide-row>button,.shell .guide-rail .parts-toggle {--tree-arrow:.5625rem}
@@ -4962,7 +5010,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .side .library .nav-topic>summary {padding-left:var(--tree-gutter)}
   .shell :is(.library,.guide-rail) .nav-topic[open]>summary {
     background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
-    background-size:1px calc(50% - var(--tree-unit));
+    background-size:var(--tree-stroke) calc(50% - var(--tree-unit));
     background-position:var(--tree-step) bottom;background-repeat:no-repeat
   }
   .side .library .nav-topic>div:not(.guide-jumps) {padding-left:var(--tree-step)}
@@ -4988,7 +5036,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .side .library :is(.guide-row,.skill-branch)>button::after {
     transform:scaleY(0);transform-origin:top;
     content:"";position:absolute;top:calc(var(--tree-join) + var(--tree-unit));bottom:0;
-    left:var(--tree-step);border-left:1px solid var(--tree-ink);pointer-events:none
+    left:var(--tree-step);border-left:var(--tree-stroke) solid var(--tree-ink);pointer-events:none
   }
   .side .library :is(.guide-row,.skill-branch)>button[aria-expanded=true]::after {transform:scaleY(1)}
   .side .nav.library :is(.nav-topic,.medication-tree) a,
@@ -4997,24 +5045,33 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     display:block;position:relative;margin:0;border:0;min-width:0;
     min-height:calc(2 * var(--tree-join));line-height:1.32;
     padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
-    text-indent:calc(-1 * var(--tree-unit));text-wrap:pretty;overflow-wrap:anywhere
+    text-indent:calc(-1 * var(--tree-unit));font-family:var(--label-face);font-weight:400
   }
   .side .nav.library :is(.guide-row,.skill-branch)>a {
     grid-area:1/1;padding-left:calc(var(--tree-gutter) + var(--tree-unit))
   }
-  .side .nav.library .guide-row>a {font-size:var(--tree-guide);font-weight:550}
+  /* Leave the triangle column clear on sibling links without children. */
+  .side .nav.library :is(.guide-jumps,.jump-children):has(>.skill-branch)>a {
+    padding-left:calc(var(--tree-gutter) + var(--tree-unit));
+    --branch-width:calc(var(--tree-gutter) - var(--tree-unit))
+  }
+  .side .nav.library .guide-row>a {font-size:var(--tree-guide);font-weight:500}
   .side .nav.library .guide-jumps a {font-size:var(--tree-skill);color:var(--text)}
-  /* A section keeps its title treatment even when it has no children. */
+  /* Keep sibling rows consistent, including ones without children. */
   .side .nav.library :is(.guide-jumps,.jump-children,.skill-branch)>a,
-  .shell .guide-rail .sb-list a[data-a] {font-weight:700;color:var(--heading)}
+  .shell .guide-rail .sb-list a[data-a] {font-family:var(--label-face);font-weight:450;color:var(--heading)}
   .side .nav.library .skill-links a {font-size:var(--tree-detail)}
+  .side .nav.library .skill-links a,
+  .shell .guide-rail .sb-list .rail-parts a {
+    --tree-indent:calc(var(--tree-step) + 2 * var(--tree-unit))
+  }
   .side .nav.library .guide-jumps a:is(:hover,:focus-visible,.on) {
     color:var(--link-ink);background:var(--active-bg)
   }
   .side .nav.library .guide-jumps a:has(+.jump-children),.side .nav.library .guide-jumps .jump-label {
-    font-weight:650;color:var(--heading)
+    font-weight:500;color:var(--heading)
   }
-  .side .nav.library .guide-jumps .jump-label {font:650 var(--tree-guide)/1.32 var(--label-face)}
+  .side .nav.library .guide-jumps .jump-label {font:500 var(--tree-guide)/1.32 var(--label-face)}
   .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
   .side .library :is(.guide-jumps,.skill-links,.jump-children) {
     position:relative;overflow:clip;padding:0 0 0 var(--tree-step)
@@ -5027,12 +5084,12 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .side .library .jump-children:not(:last-child)::before,
   .guide-rail .nav-topic>.rail-parts:not(:last-child)::before,
   .guide-rail .subentry+.rail-parts:has(+.subentry,+button+.subentry)::before {
-    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:1px solid var(--tree-ink)
+    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:var(--tree-stroke) solid var(--tree-ink)
   }
   .side .library .guide-branch:last-child>.guide-row>a::after,
   .side .library .skill-branch:last-child>a::after {bottom:auto;height:calc(var(--branch-y) + 1px)}
   .side .library .medication-tree>.guide-branch>.guide-row>a::after {content:none}
-  .side .nav.library .medication-tree .guide-row>a {font-size:var(--tree-topic);font-weight:650}
+  .side .nav.library .medication-tree .guide-row>a {font-size:var(--tree-topic);font-weight:700}
   /* Keep one marker on the deepest visible selection. */
   .side .nav.library a.on,
   .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
@@ -5050,6 +5107,11 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
   }
+}
+
+@media screen and (max-width:380px) {
+  .shell .side {padding-inline:.5rem}
+  .library {--tree-step:1rem;--tree-gutter:3rem;--tree-join:1.5rem}
 }
 
 /* Both trees use article headings. Parts sit under the owning topic and
@@ -5103,46 +5165,57 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   }
   .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a[data-a] {
     background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
-    background-size:1px calc(100% - var(--tree-join) - var(--tree-unit));
+    background-size:var(--tree-stroke) calc(100% - var(--tree-join) - var(--tree-unit));
     background-position:var(--tree-step) bottom;background-repeat:no-repeat
   }
   .shell .guide-rail .sb-list .rail-parts {
     position:relative;overflow:clip;margin:0;padding-left:var(--tree-step)
   }
   .shell .guide-rail .sb-list .rail-parts a {
-    display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 Roboto,sans-serif;
+    display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 var(--label-face);
     margin:0;color:var(--text);padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
     text-indent:calc(-1 * var(--tree-unit));overflow-wrap:anywhere
   }
   .shell .guide-rail .rail-parts a::after {
     content:"";position:absolute;inset:0 auto 0 0;width:var(--tree-arm);
-    border-left:1px solid var(--tree-ink);pointer-events:none;
-    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 var(--tree-join) / 100% 1px no-repeat
+    border-left:var(--tree-stroke) solid var(--tree-ink);pointer-events:none;
+    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat
   }
   .shell .guide-rail .rail-parts a:last-child::after {height:calc(var(--tree-join) + 1px)}
   /* The same article roles drive both trees, including translated labels.
      Extend the arm to the nested label, keeping the hit area on the stem. */
-  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a:is(.part-detail,.part-item) {
-    padding-inline-start:calc(var(--tree-step) + 2 * var(--tree-unit))
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a {
+    padding-inline-start:var(--tree-indent)
   }
-  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a:is(.part-detail,.part-item)::after {
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a::after {
     width:var(--tree-step)
   }
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-item {
+    padding-inline-start:calc(var(--tree-indent) + var(--tree-unit))
+  }
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-item::after {
+    width:calc(var(--tree-step) + var(--tree-unit))
+  }
   :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-phase {
-    font:600 var(--tree-detail)/1.32 var(--label-face);text-transform:uppercase;letter-spacing:.04em
+    font:450 var(--tree-detail)/1.32 var(--label-face)
   }
   .shell :is(.guide-rail,.library) a.part-phase:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
   }
   .shell .guide-rail .sb-list .rail-parts a.part-current {
-    font-weight:500;box-shadow:inset 2px 0 var(--accent)
+    box-shadow:inset 2px 0 var(--accent)
   }
 
   /* Follow the selected branch. A sibling above the turn carries only
      the vertical stroke, even when its own children are expanded. */
   :is(.library,.guide-rail) {--tree-trace:linear-gradient(var(--accent),var(--accent))}
-  :is(.library,.guide-rail) :is(a,.jump-label)::after {box-sizing:border-box}
+  /* Give both halves of every junction the same weight and centerline.
+     The active route changes ink only, including when the SVG takes over. */
+  .shell :is(.library,.guide-rail) :is(a,.jump-label)::after {
+    box-sizing:border-box;border-inline-start-width:var(--tree-stroke);
+    background-position:0 calc(var(--tree-join) - 1px);background-size:100% var(--tree-stroke)
+  }
   .side .library:where(:not([data-tracing])) .guide-branch:has(~.guide-branch .on)>.guide-row>a::after,
   .side .library:where(:not([data-tracing])) .skill-branch:has(~a.on,~* .on)>a::after,
   .side .library:where(:not([data-tracing])) :is(.guide-jumps,.jump-children,.skill-links)>:is(a,.jump-label):has(~a.on,~* .on)::after,
@@ -5150,7 +5223,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .side .library:where(:not([data-tracing])) .jump-children:has(~a.on,~* .on)::before,
   .guide-rail .sb-list:where(:not([data-tracing])) :is(.nav-topic,.rail-parts)>a:has(~a:is(.on,.part-current))::after,
   .guide-rail :where(.sb-list:not([data-tracing])) .nav-topic>.rail-parts:has(~a.on)::before {
-    border-left:2px solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent)
   }
   /* Turn toward the active label at its first line. Continue below in
      neutral ink so a sibling never appears to be part of the selection. */
@@ -5158,34 +5231,36 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .shell .guide-rail .sb-list:where(:not([data-tracing])) :is(a.on,a.part-current)::after {
     border-left:0;
     background:
-      var(--tree-trace) 0 0 / 2px var(--tree-join) no-repeat,
-      var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% 2px no-repeat,
-      linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / 1px 100% no-repeat
+      var(--tree-trace) 0 0 / var(--tree-stroke) var(--tree-join) no-repeat,
+      var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat,
+      linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / var(--tree-stroke) 100% no-repeat
   }
   .shell :is(.library,.guide-rail .sb-list):where(:not([data-tracing])) .nav-topic[open]:has(a.on)>summary {
-    background-image:var(--tree-trace);background-size:2px calc(50% - var(--tree-unit))
+    background-image:var(--tree-trace)
   }
   .side .library:where(:not([data-tracing])) .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
   .side .library:where(:not([data-tracing])) .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
-    border-left:2px solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent)
   }
   .shell .guide-rail .sb-list:where(:not([data-tracing])) .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
-    background-image:var(--tree-trace);
-    background-size:2px calc(100% - var(--tree-join) - var(--tree-unit))
+    background-image:var(--tree-trace)
   }
   /* Fixed group labels have no disclosure button. Bend under the label
      to reach the next indentation without crossing the words. */
   .side .library:where(:not([data-tracing])) .guide-jumps :is(a,.jump-label):has(+.jump-children .on)::after {
     inset-block:0;height:auto;width:calc(var(--tree-step) + 2px);
     background:var(--tree-trace) left bottom / 100% 2px no-repeat;
-    border-left:2px solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent)
   }
 }
 @media screen and (min-width:820px) {
-  .library .skill-links {--tree-join:.8125rem}
+  .library {--tree-join:1.125rem}
+  .side .nav.library>.nav-topic[open]>summary {min-height:2.375rem}
+  .library .skill-links {--tree-join:.9375rem}
 }
 @media screen and (min-width:1200px) {
-  .guide-rail .rail-parts {--tree-join:.8125rem}
+  .guide-rail:not(.long-outline) {--tree-join:1.125rem}
+  .guide-rail .rail-parts {--tree-join:.9375rem}
 }
 @media screen and (max-width:1199px) {
   .guide-rail {
@@ -5197,7 +5272,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   :is(.guide-row,.skill-branch)>button::before,.guide-rail .parts-toggle::before {
-    transition:transform .22s cubic-bezier(.24,.72,.22,1),color .16s
+    transition:transform .16s cubic-bezier(.24,.72,.22,1),color .12s
   }
   .side .library :is(.guide-row,.skill-branch)>button::after {
     transition:transform .16s cubic-bezier(.24,.72,.22,1)
@@ -5206,7 +5281,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     .side .library :is(.guide-jumps,.skill-links),
     .guide-rail .parts-toggle+a+.rail-parts {
       interpolate-size:allow-keywords;height:auto;
-      transition:height .28s cubic-bezier(.24,.72,.22,1),display .28s allow-discrete,opacity .2s ease-out
+      transition:height .21s cubic-bezier(.24,.72,.22,1),display .21s allow-discrete,opacity .15s ease-out
     }
     .side .library[data-restoring] :is(.guide-jumps,.skill-links),
     html[data-resuming] .guide-rail .parts-toggle+a+.rail-parts {transition:none}
@@ -5253,15 +5328,11 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .library {position:relative}
   .tree-trace {
     position:absolute;top:0;left:0;width:1px;height:1px;display:block;
-    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:2px;stroke-linecap:square
+    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:var(--tree-stroke);stroke-linecap:square
   }
   .side .nav.library[data-tracing] a.on,
   .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current) {
     box-shadow:none;transition-property:color,background-color
-  }
-  .side .nav.library[data-tracing] a.on::after,
-  .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current)::after {
-    color:var(--tree-ink);transition:none
   }
 }
 
@@ -5549,7 +5620,8 @@ html:not(.show-stats) .side .browse-code,.view-code {display:none!important}
   }
   /* The last shortcut gets both columns. The shared shortcut rules set its type and spacing. */
   .side .shortcuts .browse-code {
-    grid-column:1/-1;justify-self:stretch;text-align:start;appearance:none;
+    grid-column:1/-1;justify-self:stretch;min-width:0;
+    justify-content:center;text-align:center;appearance:none;
     border:0;background:transparent;outline-offset:-2px
   }
   html.show-stats .main .sec-head:has(>.view-code) {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
@@ -7351,25 +7423,53 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
 @media screen {
   .start-page {position:relative;isolation:isolate}
   .start-page.ready .home-drift {
-    position:absolute;display:block;inset:0 calc(-1 * clamp(1.55rem,3vw,3.15rem));z-index:-1;
+    position:absolute;display:block;inset:0 calc(-1 * clamp(1.55rem,3vw,3.15rem));z-index:-1;container-type:size;
     overflow:clip;pointer-events:none;user-select:none;opacity:1;transition:opacity .48s ease;
     background:radial-gradient(ellipse at 50% 49%,rgba(var(--accent-rgb),.067),transparent 68%)
   }
   .home-drift img {
-    --size:12%;position:absolute;left:var(--x);top:var(--y);display:block;
-    width:min(var(--size),15svh);height:auto;aspect-ratio:1;object-fit:contain;
+    /* Half the rotated diagonal plus the largest offset in float-gear. */
+    --space:var(--sky,2.75rem);--floor:var(--space);
+    --width:min(var(--size),15svh,calc(var(--space) * .56 - 4px));
+    --reach:calc(var(--width) * .875 + 3px);
+    position:absolute;display:block;
+    left:clamp(var(--reach),var(--x),calc(100% - var(--reach)));
+    top:clamp(var(--reach),var(--y),calc(var(--floor) - var(--reach)));
+    width:var(--width);height:auto;aspect-ratio:1;object-fit:contain;
     margin:0;border:0;opacity:var(--ink,.26);filter:grayscale(.66) saturate(.62);
     animation:float-gear var(--period,22s) ease-in-out var(--offset,-3s) alternate infinite;
     transform:translate(-50%,-50%) rotate(var(--angle));transform-origin:50% 50%
   }
-  .home-drift img:nth-child(1) {--x:14%;--y:21%;--size:15%;--angle:-19deg;--period:17s;--offset:-9s;--ink:.40}
-  .home-drift img:nth-child(2) {--x:32%;--y:10%;--size:6%;--angle:63deg;--period:14s;--ink:.21}
-  .home-drift img:nth-child(3) {--x:83%;--y:19%;--size:17%;--angle:22deg;--period:22s;--offset:-6s;--ink:.36}
-  .home-drift img:nth-child(4) {--x:91%;--y:65%;--size:8%;--angle:24deg;--period:12s;--offset:-1s}
-  .home-drift img:nth-child(5) {--x:69%;--y:10%;--size:6%;--angle:18deg;--period:17s;--offset:-4s;--ink:.42}
-  .home-drift img:nth-child(6) {--x:13%;--y:78%;--size:16%;--angle:-16deg;--period:21s;--offset:-18s;--ink:.38}
-  .home-drift img:nth-child(7) {--x:4%;--y:55%;--size:10%;--angle:26deg;--period:16s;--offset:-7s}
-  .home-drift img:nth-child(8) {--x:25%;--y:19%;--size:7%;--angle:71deg;--period:14s;--offset:-6s;--ink:.19}
+  .home-drift img:nth-child(1) {--x:14%;--y:21%;--size:min(15cqw,24cqh);--angle:-19deg;--period:17s;--offset:-9s;--ink:.40}
+  .home-drift img:nth-child(2) {--x:39%;--y:10%;--size:6cqw;--angle:63deg;--period:14s;--ink:.21}
+  .home-drift img:nth-child(3) {--x:83%;--y:19%;--size:min(17cqw,28cqh);--angle:22deg;--period:22s;--offset:-6s;--ink:.36}
+  .home-drift img:nth-child(4) {--x:91%;--y:78%;--size:7cqw;--angle:24deg;--period:12s;--offset:-1s}
+  .home-drift img:nth-child(5) {--x:59%;--y:10%;--size:6cqw;--angle:18deg;--period:17s;--offset:-4s;--ink:.42}
+  .home-drift img:nth-child(6) {--x:13%;--y:83%;--size:min(10cqw,20cqh);--angle:-16deg;--period:21s;--offset:-18s;--ink:.38}
+  .home-drift img:nth-child(7) {--x:4%;--y:53%;--size:min(5cqw,12cqh);--angle:26deg;--period:16s;--offset:-7s}
+  .home-drift img:nth-child(8) {--x:28%;--y:19%;--size:7cqw;--angle:71deg;--period:14s;--offset:-6s;--ink:.19}
+  /* On short screens use the space beside the heading for the two larger items. */
+  .home-drift.flank-title img:is(:nth-child(1),:nth-child(3)) {
+    --space:min(var(--title-gap),calc(var(--search-top) - 3.25rem));--floor:var(--search-top)
+  }
+  .home-drift.flank-title img:nth-child(1) {left:clamp(var(--reach),var(--x),calc(var(--title-gap) - var(--reach)))}
+  .home-drift.flank-title img:nth-child(3) {
+    left:clamp(calc(100% - var(--title-gap) + var(--reach)),var(--x),calc(100% - var(--reach)));
+    top:max(var(--y),calc(3.25rem + var(--reach)))
+  }
+  .home-drift:not(.flank-title) img:nth-child(3) {
+    left:min(var(--x),calc(100% - clamp(3.4rem,13vw,6rem) - var(--reach)))
+  }
+  .home-drift img:is(:nth-child(4),:nth-child(6),:nth-child(7)) {
+    --space:var(--search-gap,0px);--floor:100%;
+    left:clamp(var(--reach),var(--x),calc(var(--space) - var(--reach)))
+  }
+  .home-drift img:nth-child(4) {
+    --space:min(var(--search-gap),calc(100cqh - var(--search-top)));
+    left:clamp(calc(100% - var(--search-gap) + var(--reach)),var(--x),calc(100% - var(--reach)));
+    top:clamp(calc(var(--search-top) + var(--reach)),var(--y),calc(100% - var(--reach)))
+  }
+  .home-drift:not(.flank-search) img:is(:nth-child(4),:nth-child(6),:nth-child(7)) {display:none}
   .motion-marks {position:absolute;inset:0;width:100%;height:100%;color:var(--accent);opacity:.38;
     animation:drift-marks 19s ease-in-out infinite alternate}
   .start-page:has(.question-box:focus-within) .home-drift {opacity:.28}
@@ -7397,10 +7497,10 @@ html.scan-expanded .efast-stage iframe {position:fixed;inset:0;height:100dvh;wid
 }
 @media screen and (max-width:819px) {
   .start-page.ready .home-drift {inset-inline:calc(-1 * clamp(1rem,4vw,1.75rem))}
-  .home-drift img:nth-child(2) {--size:15%}
+  .home-drift img:nth-child(2) {--size:15cqw}
   .home-drift img:nth-child(4) {display:none}
-  .home-drift img:nth-child(1) {--size:15%;--x:13%;--y:13%}
-  .home-drift img:nth-child(3) {--size:16%;--x:77%;--y:11%}
+  .home-drift img:nth-child(1) {--size:15cqw;--x:13%;--y:13%}
+  .home-drift img:nth-child(3) {--size:16cqw;--x:77%;--y:11%}
   .home-drift img:nth-child(6) {display:none}
   .home-motion:not([hidden]) {top:.15rem;right:-.65rem}
 }
@@ -7936,7 +8036,7 @@ html:has(#item-detail[open]) {overflow:hidden}
 .opt-picker{grid-area:1/2;position:relative;overflow-wrap:anywhere}
 .opt-inspector{grid-area:2/2}
 /* Leave room for the desktop scrollbar at the 1200px guide breakpoint. */
-@container options (width > 36rem){
+@container options (width > 32rem){
   .opt-stage:has(#opt-help:not([hidden])) .opt-picker{display:none}
 }
 .opt-bar #opt-category{font-weight:600;appearance:none;padding-inline-start:2.2rem;text-overflow:ellipsis}
@@ -8017,7 +8117,7 @@ html:has(#item-detail[open]) {overflow:hidden}
   .opt-nav,.opt-example{gap:.4rem}
   .opt-nav button{min-width:2.4rem;padding-inline:.4rem}
 }
-@container options (max-width:36rem){
+@container options (max-width:32rem){
   .opt-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:.5rem}
   .opt-picker,.opt-game,.opt-inspector{grid-area:auto}
   #opt-section{margin-bottom:.2rem}

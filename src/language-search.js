@@ -43,7 +43,10 @@ window.WikiLanguageSearch = (() => {
     'fentanyl': 'fentanilo|fentanil|fentanila|фентаніл|фентанил|фентанілу|фентанила|fentanilu|フェンタニル|펜타닐|芬太尼|فنتانيل|الفنتانيل',
     'morphine': 'morphin|morfina|морфін|морфин|morfin|モルヒネ|모르핀|吗啡|مورفين|المورفين',
     'ketamine': 'ketamin|ketamina|cetamina|кетамін|кетамин|ケタミン|케타민|氯胺酮|كيتامين|الكيتامين',
-    'epinephrine': 'adrenalin|adrenalina|epinefrina|адреналін|адреналин|アドレナリン|에피네프린|肾上腺素|أدرينالين',
+    'epinephrine': 'adrenaline|adrenalin|adrenalina|epinefrina|адреналін|адреналин|アドレナリン|에피네프린|肾上腺素|أدرينالين',
+    'norepinephrine': 'noradrenaline',
+    'acetaminophen': 'paracetamol',
+    'magnesium sulfate': 'magnesium sulphate',
     'Tempus monitor': 'patientenmonitor|monitor anschließen|monitore|überwachung|monitor de paciente|monitor de signos vitales|moniteur|moniteur patient|monitor multiparamétrico|monitor paziente|kardiomonitor|монітор|монитор|patiëntmonitor|hasta monitörü|生体モニター|モニター|환자 모니터|监护仪|جهاز المراقبة',
     'pulse oximeter': 'pulsoximeter|pulsioximetro|oxymètre de pouls|oxímetro de pulso|pulsossimetro|pulsoksymetr|пульсоксиметр|saturatiemeter|nabız oksimetresi|パルスオキシメーター|산소포화도 측정기|血氧仪|مقياس التأكسج',
     'fentanyl dose': 'fentanyldosis|wie hoch ist die dosis von fentanyl|フェンタニルの用量|펜타닐 용량|芬太尼剂量',
@@ -227,17 +230,32 @@ window.WikiLanguageSearch = (() => {
   }
   const aliases = new Map();
   let longest = 1;
+  function add(alias,english) {
+    const words = tokens(alias);
+    aliases.set(words.join(' '), english);
+    longest = Math.max(longest, words.length);
+  }
   for (const [english, list] of Object.entries(terms)) {
-    for (const alias of list.split('|')) {
-      const words = tokens(alias);
-      aliases.set(words.join(' '), english);
-      longest = Math.max(longest, words.length);
+    for (const alias of list.split('|')) add(alias,english);
+  }
+  // Share the same names with the cards. Keep distinct forms such as the
+  // cardiac vial and the lozenge intact when matching a longer question.
+  const translatedNames = /*MEDICATION_NAMES*/{};
+  const canonicalDrugs = new Set();
+  for (const [title, labels] of Object.entries(translatedNames)) {
+    const name = title.toLowerCase().replace(/ \(txa\)$/,'');
+    canonicalDrugs.add(name);
+    for (const label of labels) {
+      if (!label || label === title) continue;
+      add(label,name);
+      const plain = label.replace(/\s*[（(]TXA[)）]$/i,'');
+      if (plain && plain !== label) add(plain,name);
     }
   }
 
   // Prefer complete action names over individual words. A mixed query can
   // still contain a brand name, number or unit outside the translated span.
-  return function translate(query) {
+  function translate(query) {
     const words = tokens(query);
     const answer = answers.get(words.join(' '));
     if (answer) return answer;
@@ -260,5 +278,11 @@ window.WikiLanguageSearch = (() => {
       }
     }
     return translated ? result.join(' ') : query;
+  }
+  // A glossary lookup needs an exact name, never a whole search intent.
+  translate.medication = query => {
+    const name = aliases.get(tokens(query).join(' '));
+    return canonicalDrugs.has(name) ? name : undefined;
   };
+  return translate;
 })();

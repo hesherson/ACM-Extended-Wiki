@@ -117,22 +117,37 @@ async function checkExplorer(width) {
   assert.equal(page.url(), url, 'Exploring code should preserve the original guide fragment');
   assert(await title.isVisible(), 'Closing the explorer should return to Direct Pressure');
   if (phone) await page.locator('#navBtn').tap();
-  await shortcut.waitFor();
-  await page.evaluate(() => document.fonts.ready);
-  assert(await shortcut.evaluate(button => {
-    const row = button.getBoundingClientRect();
-    const group = button.closest('.shortcuts');
-    const item = group.querySelector('a[href="items.html"]');
-    const label = button.querySelector('span');
-    const range = document.createRange();
-    range.selectNodeContents(label);
-    return range.getClientRects().length === 1 &&
-      Math.abs(row.width - group.clientWidth) <= 1 &&
-      Math.abs(row.height - item.getBoundingClientRect().height) <= 1 &&
-      Math.abs(button.querySelector('svg').getBoundingClientRect().left -
-        item.querySelector('svg').getBoundingClientRect().left) <= 1 &&
-      getComputedStyle(button).font === getComputedStyle(item).font;
-  }), 'Source code must match the other shortcuts and fit on one line at ' + width);
+  async function checkShortcut() {
+    await shortcut.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert(await shortcut.evaluate(button => {
+      const group = button.closest('.shortcuts');
+      const row = button.getBoundingClientRect();
+      const item = group.querySelector('a[href="items.html"]');
+      const label = button.querySelector('span');
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const edges = [...button.children].map(node => node.getBoundingClientRect()).filter(r => r.width);
+      const left = Math.min(...edges.map(r => r.left)), right = Math.max(...edges.map(r => r.right));
+      return label.textContent === WikiLanguage.text('Source Code Explorer') &&
+        range.getClientRects().length === 1 &&
+        Math.abs(row.width - group.clientWidth) <= 1 &&
+        Math.abs(left + right - row.left - row.right) <= 2 &&
+        Math.abs(row.height - item.getBoundingClientRect().height) <= 1 &&
+        getComputedStyle(button).font === getComputedStyle(item).font;
+    }), 'Center Source Code Explorer across both columns at ' + page.viewportSize().width);
+  }
+  await checkShortcut();
+  assert.equal(await shortcut.innerText(), 'Source Code Explorer');
+  await page.locator('#statsToggle').evaluate(button => button.click());
+  assert(await shortcut.isHidden());
+  await page.locator('#statsToggle').evaluate(button => button.click());
+  await checkShortcut();
+  if (!phone) {
+    await page.setViewportSize({width:820,height:600});
+    await checkShortcut();
+    await page.setViewportSize({width,height:900});
+  }
   await shortcut.click();
   await dialog.waitFor();
   await dialog.locator('[data-code-close]').click();
@@ -146,6 +161,8 @@ async function checkExplorer(width) {
       await page.locator('#wiki-language').tap();
       await page.locator('button[data-language="'+locale+'"]').tap();
       await page.waitForFunction(code => document.documentElement.lang === code,locale);
+      await checkShortcut();
+      assert.notEqual(await shortcut.innerText(), 'Source Code Explorer');
       assert(await page.locator('.shortcuts').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
         'Shortcut text must fit in the drawer for ' + locale);
     }

@@ -12,7 +12,8 @@ const errors = [];
 async function checkDirectory(page) {
   const cards = await page.locator('.drug[id]').evaluateAll(cards =>
     cards.map(c => [c.id,c.querySelector('.dn').textContent.trim(),c.querySelector('.med-vial').src]));
-  cards.sort((a,b) => a[1].localeCompare(b[1],'en',{sensitivity:'base',numeric:true}));
+  const locale = await page.locator('html').getAttribute('lang');
+  cards.sort((a,b) => a[1].localeCompare(b[1],locale,{sensitivity:'base',numeric:true}));
   assert.equal(cards.length,32);
   const index = page.locator('.med-index');
   assert(await index.isVisible(),'The list must be visible on entry');
@@ -50,7 +51,7 @@ try {
     const input = page.locator('.med-search input');
     await page.goto(url.href);
     await page.evaluate(() => window.WikiLanguage.ready);
-    const expected = await checkDirectory(page);
+    let expected = await checkDirectory(page);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await input.fill('Fentanyl');
     assert.deepEqual(await index.locator('a:visible').evaluateAll(list => list.map(a => a.hash)),
@@ -77,6 +78,9 @@ try {
       await page.locator('#wiki-language').click();
       await page.locator('button[data-language="de"]').click();
       await page.waitForFunction(() => document.documentElement.lang === 'de');
+      expected = await page.evaluate(rows => rows.map(([id,name,src]) => [id,WikiLanguage.text(name),src])
+        .sort((a,b) => a[1].localeCompare(b[1],'de',{sensitivity:'base',numeric:true})),expected);
+      assert.equal(expected.find(([id]) => id === 'd-paracetamol')[1],'Paracetamol');
       assert.equal(await page.locator('.med-index').isVisible(),false,'Comparison uses the full reading area');
     }
     await checkSelector(page,'left',expected,'d-morphine');
@@ -88,6 +92,46 @@ try {
     if (width === 1440) assert.deepEqual(await checkDirectory(page),expected);
     await page.close();
   }
+
+  const local = await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'});
+  local.on('pageerror',e => errors.push(e.message));
+  await local.goto(url.href+'#d-paracetamol+d-epinephrine');
+  await local.waitForSelector('button[data-compare-right]');
+  async function selectLanguage(code) {
+    await local.locator('#wiki-language').click();
+    await local.locator('button[data-language="'+code+'"]').click();
+    await local.waitForFunction(language => WikiLanguage.current === language,code);
+  }
+  const codes = await local.locator('[data-language-picker] button[data-language]').evaluateAll(all => all.map(b => b.dataset.language));
+  for (const code of codes) {
+    await selectLanguage(code);
+    const rows = await local.locator('.med-index a').evaluateAll(links => links.map(a => {
+      const id = a.hash.slice(1);
+      return [id, a.textContent, document.querySelector('#'+id+' .dn').textContent,
+        document.querySelector('#choice-'+id).textContent];
+    }));
+    assert.equal(rows.length,32);
+    const order = new Intl.Collator(code,{sensitivity:'base',numeric:true});
+    assert.deepEqual(rows,[...rows].sort((a,b) => order.compare(a[1],b[1])),code+' medication order');
+    for (const [id,title,card,choice] of rows) {
+      assert(title && title === card && title === choice,code+' '+id+' text must agree');
+    }
+    assert.equal(new URL(local.url()).hash,'#d-paracetamol+d-epinephrine');
+  }
+  await selectLanguage('en-GB');
+  for (const [id,name] of [['paracetamol','Paracetamol'],['epinephrine','Adrenaline'],['norepinephrine','Noradrenaline']]) {
+    assert.equal(await local.locator('#d-'+id+' .dn').textContent(),name);
+  }
+  await local.locator('button[data-compare-close]').click();
+  await local.locator('button[data-compare-with]').waitFor();
+  for (const name of ['Acetaminophen','Paracetamol','Adrenaline','Epinephrine','Noradrenaline','Norepinephrine']) {
+    await local.locator('.med-search input').fill(name);
+    const id = /^(?:acet|para)/i.test(name) ? 'paracetamol' : /^nor/i.test(name) ? 'norepinephrine' : 'epinephrine';
+    assert(await local.locator('#d-'+id+' .dn').isVisible(),name);
+  }
+  await selectLanguage('en-US');
+  assert.equal(await local.locator('#d-paracetamol .dn').textContent(),'Acetaminophen');
+  await local.close();
 
   const plain = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:800}});
   await plain.goto(url.href);

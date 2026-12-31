@@ -5,6 +5,50 @@ import json
 import re
 
 
+# Older prose uses synonyms even when the card already has a local name.
+# Replace the ingredient stem only, retaining inflection and surrounding copy.
+_LOCAL_STEMS = {
+    'de': {'epinephrin': 'adrenalin', 'morphium': 'morphin'},
+    'es': {'epinefrina': 'adrenalina', 'acetaminofén': 'paracetamol', 'acetaminofeno': 'paracetamol'},
+    'fr': {'épinéphrine': 'adrénaline', 'acétaminophène': 'paracétamol'},
+    'it': {'epinefrina': 'adrenalina', 'acetaminofene': 'paracetamolo'},
+    'nl': {'epinefrine': 'adrenaline', 'acetaminofen': 'paracetamol'},
+    'pl': {'epinefryn': 'adrenalin', 'acetaminofen': 'paracetamol'},
+    'pt': {'epinefrina': 'adrenalina', 'acetaminofeno': 'paracetamol', 'acetaminofen': 'paracetamol'},
+    'tr': {'epinefrin': 'adrenalin', 'asetaminofen': 'parasetamol'},
+    'ru': {'эпинефрин': 'адреналин', 'ацетаминофен': 'парацетамол'},
+    'uk': {'епінефрин': 'адреналін', 'ацетамінофен': 'парацетамол'},
+    'ar': {'إبينفرين': 'أدرينالين', 'أسيتامينوفين': 'باراسيتامول'},
+    'ja': {'ノレピネフリン': 'ノルアドレナリン', 'エピネフリン': 'アドレナリン'},
+}
+
+
+def localize_medicines(entries, medicines, code, i):
+    # Limit replacements to labels whose source actually names a medicine.
+    # Match whole English words before stems such as German Epinephrin.
+    display = {key.lower(): names[i] for key, names in medicines.items()}
+    source = re.compile(r'(?<![a-z])(?:' + '|'.join(map(re.escape, sorted(display, key=len, reverse=True))) + r')(?![a-z])', re.I)
+    aliases = _LOCAL_STEMS.get(code, {})
+    stems = re.compile('|'.join(map(re.escape, aliases)), re.I) if aliases else None
+
+    def replace(match):
+        word = match.group()
+        value = (display if match.re is source else aliases)[word.lower()]
+        if word[0].isupper() or code == 'de' and match.re is source:
+            return value[0].upper() + value[1:]
+        return value[0].lower() + value[1:]
+
+    for key, text in entries.items():
+        if not source.search(key):
+            continue
+        text = source.sub(replace, text)
+        entries[key] = stems.sub(replace, text) if stems else text
+    for name, labels in medicines.items():
+        entries[name] = labels[i]
+        entries[name.lower()] = labels[i] if code == 'de' else labels[i][:1].lower() + labels[i][1:]
+    entries['Acetaminophen (paracetamol)'] = entries['Acetaminophen']
+
+
 def write_languages(output, languages):
     here = Path(__file__).parent / 'locales'
     target = Path(output) / 'locales'
@@ -30,6 +74,10 @@ def write_languages(output, languages):
                 raise ValueError(f'{name}: conflicting labels for {key}')
             ui[key] = translations
 
+    # These are display names, never card IDs or item class names.
+    medicines = read(here / 'medication-names.json')
+    if any(len(values) != len(codes) or not all(values) for values in medicines.values()):
+        raise ValueError('Missing local medication name')
     english = read(here.parent / 'abbreviations.json')
     vocabulary = read(here / 'abbreviations.json')
     versions = {}
@@ -42,6 +90,7 @@ def write_languages(output, languages):
         # placement of controls need not match those in older paragraphs.
         entries.update(read(here / 'facts' / (code + '.json')))
         entries.update({key: labels[i] for key, labels in ui.items()})
+        localize_medicines(entries, medicines, code, i)
         for key, text in entries.items():
             if not text.strip() or re.findall(r'\[\d+\]', key) != re.findall(r'\[\d+\]', text):
                 raise ValueError(f'{code}: invalid translation for {key!r}')

@@ -25,7 +25,9 @@ window.WikiTerms = (() => {
       const short = title.match(/^(.*?) \(([^)]+)\)$/);
       const long = short?.[1] || title;
       const code = names.get(clean(short?.[2] || title)) || names.get(clean(long));
-      for (const word of [title,long,WikiLanguage.text(title),short?.[2],code]) {
+      const localTitle = WikiLanguage.text(title);
+      const parts = localTitle.normalize('NFKC').match(/^(.*?)\s*\(([^)]+)\)$/);
+      for (const word of [title,long,short?.[2],localTitle,parts?.[1],parts?.[2],code]) {
         if (word) slugs.set(clean(word),slug);
       }
     }
@@ -40,7 +42,8 @@ window.WikiTerms = (() => {
     const pair = target.match(/^(.+) ([^ ]+)$/);
     if (pair && names.has(pair[1]) && names.get(pair[1]) === names.get(pair[2])) target = pair[1];
     const code = names.get(target);
-    const slug = slugs.get(target) || (code && slugs.get(clean(code)));
+    const slug = slugs.get(target) || (code && slugs.get(clean(code))) ||
+      slugs.get(WikiLanguageSearch.medication(target));
     return {code,slug,asked};
   }
   function definition(slug) {

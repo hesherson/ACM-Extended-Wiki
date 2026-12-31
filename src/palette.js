@@ -82,9 +82,9 @@
   window.addEventListener('hashchange',() => close());
   window.addEventListener('wiki-language-change',() => close());
   window.addEventListener('storage',event => {
-    if (event.key !== 'acm.palette' && event.key !== 'pillarNight') return;
+    if (event.key !== null && event.key !== 'acm.palette' && event.key !== 'pillarNight') return;
     const theme = localStorage.getItem('acm.palette');
     const valid = options.some(opt=>opt.dataset.themeChoice === theme);
-    apply(valid ? theme : 'solarized',localStorage.getItem('pillarNight')==='1',false);
+    apply(valid ? theme : options[0].dataset.themeChoice,localStorage.getItem('pillarNight')==='1',false);
   });
 })();

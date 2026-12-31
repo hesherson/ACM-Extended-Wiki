@@ -26,7 +26,7 @@ const WikiCode = (() => {
     button.className = sidebar ? 'browse-code' : 'view-code';
     button.dataset.sourceTopic = key;
     button.setAttribute('aria-haspopup','dialog');
-    button.innerHTML = glyph+'<span>'+(sidebar ? 'Source code' : 'View code')+'</span>';
+    button.innerHTML = glyph+'<span>'+(sidebar ? 'Source Code Explorer' : 'View code')+'</span>';
     return button;
   }
   document.querySelector('.side .shortcuts')?.append(shortcut('',true));

@@ -13,7 +13,7 @@
 .opt-picker{grid-area:1/2;position:relative;overflow-wrap:anywhere}
 .opt-inspector{grid-area:2/2}
 /* Leave room for the desktop scrollbar at the 1200px guide breakpoint. */
-@container options (width > 36rem){
+@container options (width > 32rem){
   .opt-stage:has(#opt-help:not([hidden])) .opt-picker{display:none}
 }
 .opt-bar #opt-category{font-weight:600;appearance:none;padding-inline-start:2.2rem;text-overflow:ellipsis}
@@ -94,7 +94,7 @@
   .opt-nav,.opt-example{gap:.4rem}
   .opt-nav button{min-width:2.4rem;padding-inline:.4rem}
 }
-@container options (max-width:36rem){
+@container options (max-width:32rem){
   .opt-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:.5rem}
   .opt-picker,.opt-game,.opt-inspector{grid-area:auto}
   #opt-section{margin-bottom:.2rem}

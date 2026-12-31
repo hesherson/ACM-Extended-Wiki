@@ -114,10 +114,17 @@
   });
   function quickMatch(raw,entered) {
     const phrase = questionKey(entered);
-    if (/\b(?:settings?|configure|multiplier|inventory|arsenal|stock|weight|versus|vs)\b/.test(raw)) return;
-    return shortcuts.find(route => (route.example && questionKey(WikiLanguage.text(route.example)) === phrase) ||
+    if (/\b(?:settings?|configure|multiplier|inventory|arsenal|stock|weight)\b/.test(raw)) return;
+    const compare = /\b(?:versus|vs|compare|difference between)\b/.test(raw);
+    return shortcuts.find(route => {
+      if (route.delivery) {
+        if (/\b(?:chloride|cacl2)\b.*\bgluconate\b|\bgluconate\b.*\b(?:chloride|cacl2)\b/.test(raw)) return false;
+        if (namedDrugs(raw).some(({r})=> !r.a.startsWith('d-calcium-'))) return false;
+      } else if (compare) return false;
+      return (route.example && questionKey(WikiLanguage.text(route.example)) === phrase) ||
       route.groups.every(group=>group.test(raw)) ||
-      (route.title.length > 5 && questionKey(WikiLanguage.text(route.title)) === phrase));
+      (route.title.length > 5 && questionKey(WikiLanguage.text(route.title)) === phrase);
+    });
   }
   function answerFor(href) {
     const answer = shortcuts.find(entry=>entry.href === href)?.answer;
@@ -232,7 +239,96 @@
     }
     return hits;
   }
+  // Rank the concepts in a question even when its wording or order differs
+  // from a heading. Use the same catalog offline, without fetching an answer.
+  const conversational = /\b(?:why|how|what|which|when|where|explain|wondering|point|purpose|difference|advantage|benefit|special|instead|rather|help me|can i|could i|should i)\b/;
+  const filler = new Set(('about actually again also anyone anybody basically best better could different exactly explain '+
+    'game give good happen happens having help hey just know like makes mean means need point purpose really reason '+
+    'special tell there thing things useful using use want way which wondering work works benefit benefits advantage advantages '+
+    'supposed meant someone player guys something understand').split(' '));
+  const equivalents = {
+    applying:'apply',applied:'apply',put:'apply',putting:'apply',holding:'hold',keeping:'keep',
+    bleeding:'bleed',bleeds:'bleed',hemorrhage:'bleed',wounds:'wound',
+    bags:'bag',fluids:'fluid',lines:'line',sizes:'gauge',veins:'vein',
+    choosing:'choose',pick:'choose',picking:'choose',select:'choose',size:'gauge',bore:'gauge',
+    placement:'place',inserting:'place',insert:'place',setting:'set',adjusting:'adjust',change:'adjust',
+    bolus:'push',pushing:'push',drip:'infusion',infuse:'infusion',infusing:'infusion',infusions:'infusion',
+    medications:'medication',meds:'medication',drug:'medication',dosing:'dose',dosage:'dose',
+    tourniquets:'tourniquet',patients:'casualty',patient:'casualty',teammate:'casualty',
+    breaths:'breath',lungs:'lung',readings:'reading',sounds:'sound',masks:'mask',devices:'device'
+  };
+  function concepts(phrase) {
+    return [...new Set(wordsOf(phrase).filter(w=>!filler.has(w)).map(w=>equivalents[w] || w))];
+  }
+  function rephrase(text) {
+    return text.replace(/\b(?:instead of|rather than|compared (?:with|to)|as opposed to)\b/g,' vs ')
+      .replace(/\b(?:speed up|slow down|turn up|turn down)\b/g,'adjust')
+      .replace(/\b(?:giving|give|run|running) (?:an? )?drip\b/g,'infusion')
+      .replace(/\b(?:drops? per minute|gtt min)\b/g,'drip rate')
+      .replace(/\b(?:pressing|press|pushing) (?:down )?(?:directly )?on (?:a |the )?(?:bleed|wound)\b/g,'direct pressure')
+      .replace(/\b(?:finger|manual) pressure\b/g,'direct pressure')
+      .replace(/\b(?:quick shot|single dose|iv push)\b/g,'push')
+      .replace(/\b(?:can t|won t|isn t|aren t|doesn t|didn t|unable to|cannot)\b/g,'not')
+      .replace(/\b(?:getting|turning|going) (?:any )?worse\b/g,'worsening');
+  }
+  let conceptsIndex;
+  function relatedQuestions(text) {
+    const wanted = concepts(text).map(word => {
+      if (word.length < 5 || vocabulary.has(word)) return word;
+      // Correct a typo only if there is a single plausible heading word.
+      let correction;
+      for (const term of vocabulary) {
+        if (!WikiMatch.near(word,term)) continue;
+        if (correction) return word;
+        correction = term;
+      }
+      return correction || word;
+    });
+    if (!wanted.length || wanted.length > 18) return [];
+    if (!conceptsIndex) {
+      const mapped = new Map();
+      function index(r,label) {
+        const tokens = concepts(label);
+        if (!tokens.length) return;
+        const key = r.f+'#'+r.a;
+        if (!mapped.has(key)) mapped.set(key,{r,phrases:[]});
+        mapped.get(key).phrases.push(tokens);
+      }
+      for (const {record:r} of search) {
+        if (!r.a || r.f === 'glossary.html' || r.f === 'items.html') continue;
+        index(r,r.h);
+        for (const phrase of r.phrases || []) index(r,phrase);
+      }
+      for (const {r,terms} of tasks) for (const term of terms) index(r,term.phrase);
+      conceptsIndex = [...mapped.values()];
+    }
+    const hits = [];
+    for (const {r,phrases} of conceptsIndex) {
+      let best = 0;
+      for (const tokens of phrases) {
+        if (tokens.includes('not') !== wanted.includes('not')) continue;
+        const overlap = wanted.filter(word => tokens.includes(word)).length;
+        const required = Math.max(Math.min(2,wanted.length),Math.ceil(wanted.length*.65));
+        if (overlap < required) continue;
+        const score = 112*overlap/wanted.length + 34*overlap/tokens.length;
+        best = Math.max(best,score);
+      }
+      if (best) hits.push({r,s:best});
+    }
+    return hits;
+  }
+
   const medications = IDX.filter(r => r.f === 'medications.html' && r.a.startsWith('d-'));
+  // English ranking strips non-Latin letters. Match the visible prefix
+  // while the reader is still typing, before a full alias is available.
+  const localDrugs = new Map();
+  listen(window, 'wiki-language-change', () => {
+    localDrugs.clear();
+    for (const card of medications) {
+      const title = WikiLanguage.text(card.h);
+      if (title !== card.h) localDrugs.set(questionKey(title),card);
+    }
+  });
   // Only medication names belong in comparisons. Card aliases also
   // include indications such as pain or VF, which can match many drugs.
   const drugAliases = new Set(['paracetamol','otfc','adrenaline','epi','epipen','noradrenaline',
@@ -270,11 +366,13 @@
   }
   const vocabulary = new Set(search.flatMap(s => s.heading.split(' ')).filter(w => w.length > 4));
   function equipmentPair(raw) {
-    const parts = raw.replace(/^.*\b(?:compare|difference between)\s+/, '').split(/\s+(?:vs|versus|or|and|with)\s+/);
+    const parts = raw.replace(/^.*\b(?:compare|difference between)\s+/, '')
+      .replace(/^(?:why|when|what|how) (?:would |should |can |do )?(?:i |we |you )?(?:use |choose |pick |apply )?/,'')
+      .split(/\s+(?:vs|versus|or|and|with)\s+/);
     if (parts.length !== 2 || !/\b(?:vs|versus|compare|difference|or)\b/.test(raw)) return null;
     const choices = parts.map(part => {
       const phrase = wordsOf(part).join(' ');
-      const alias = {bandage:'pressure bandage', wrap:'elastic wrap', 'trauma dressing':'emergency trauma dressing',
+      const alias = {tourniquet:'tourniquet cat',bandage:'pressure bandage', wrap:'elastic wrap', 'trauma dressing':'emergency trauma dressing',
         blood:'stored whole blood', saline:'normal saline'};
       const requested = alias[phrase] || phrase;
       if (!requested) return null;
@@ -287,6 +385,14 @@
   }
   function run(){
     const entered = q.value.trim();
+    if (/^magic\s+carpet$/i.test(entered)) {
+      stopResults();
+      qr.replaceChildren();
+      q.value = '';
+      dismiss();
+      flyCarpet();
+      return;
+    }
     // Wound markers are single letters, which the general search omits.
     const marker = entered.match(/\[\s*([cws])\s*\]/i);
     if (marker) {
@@ -325,7 +431,15 @@
     const gearWords = queryWords.filter(word => !/^(?:find|inventory|items?|gear|picture|supplies)$/.test(word));
     const words = lookingForGear && gearWords.length ? gearWords : queryWords;
     const v = words.join(' ');
+    const prefix = questionKey(entered);
+    const suggestions = [];
+    if (prefix.length >= 2 && !lookingForGear) {
+      for (const [title,r] of localDrugs) {
+        if (title.startsWith(prefix)) suggestions.push({r,s:title === prefix ? 155 : 60});
+      }
+    }
     if (v.length < 2 && !definition) {
+      if (suggestions.length) return render(suggestions);
       const quick = entered && quickMatch(raw,entered);
       if (quick) return render([quick]);
       if (entered && !raw) {
@@ -340,11 +454,15 @@
     }
     const stripped = raw.replace(/^(?:how|where|what) (?:(?:do|can|should|would|could) (?:i|we|you) |to )?/, '');
     const hits = questionHits(raw, stripped, words);
+    hits.push(...suggestions);
     const destination = findRoute(entered, translated) || (shortQuery && findRoute(code,code));
     if (definition) hits.push({r:definition,s:term.code ? 120 : 30});
     const drug = drugNames.get(v) || (shortQuery && drugNames.get(code));
     if (drug && !lookingForGear) hits.push({r:drug,s:155});
-    const quick = quickMatch(raw,entered) || (shortQuery && quickMatch(code,entered));
+    const asking = conversational.test(raw) || /[?？؟]/.test(entered);
+    const intent = asking ? rephrase(raw) : raw;
+    const quick = quickMatch(raw,entered) || (shortQuery && quickMatch(code,entered)) ||
+      (intent !== raw && quickMatch(intent,entered));
     const exactTask = !!destination || hits.some(h => h.s >= 280);
     if (quick && !exactTask && !definition) {
       // When the step is unambiguous, unrelated partial questions add noise.
@@ -369,7 +487,10 @@
     }
     // Curated phrases such as “blood vs plasma” have a dedicated explanation.
     // Only infer a pair when the question has no exact destination.
-    const pair = exactTask ? null : pairHit(raw) || equipmentPair(raw);
+    const pair = exactTask ? null : pairHit(intent) || equipmentPair(intent);
+    if (asking && !exactTask && !pair && !lookingForGear && !definition && !drug) {
+      hits.push(...relatedQuestions(intent));
+    }
     if (pair) hits.push(pair);
     else if (/\b(dose|doses|dosage)\b/.test(raw)) {
       for (const [name,r] of drugNames) {

@@ -61,7 +61,6 @@
     }
   }
 
-  .shell :is(.library,.guide-rail) a:is(.on,:focus-visible)::after,
   .guide-index .guide-column a:is(.on,:focus-visible)::after,
   .main :is(li,dd)>ul.fact-list>li:focus-within::after,
   .main .item-places>li:focus-within::after {color:var(--accent)}
@@ -70,11 +69,11 @@
   .guide-index .guide-column>a {--branch-y:calc(.64rem + .5lh)}
 }
 @media screen and (hover:hover) {
-  .shell :is(.library,.guide-rail) a:hover::after,.guide-index .guide-column a:hover::after,
+  .guide-index .guide-column a:hover::after,
   .main :is(li,dd)>ul.fact-list>li:hover::after,.main .item-places>li:hover::after {color:var(--accent)}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .library a::after,.guide-rail a::after,.guide-index .guide-column a::after,
+  .guide-index .guide-column a::after,
   .main :is(li,dd)>ul.fact-list>li::after,.main .item-places>li::after {transition:color .16s}
 }
 
@@ -92,12 +91,14 @@
     --tree-skill:.84375rem;
     --tree-detail:.8125rem;
     --tree-arrow:.625rem;
-    --tree-shade:rgba(var(--fill-rgb),.036);
+    --tree-stroke:2px;
+    --tree-ink:color-mix(in srgb,var(--rule-2) 86%,var(--accent));
+    --tree-shade:rgba(var(--fill-rgb),.068);
   }
   /* Layer each shade from its branch line inward. Leave the parent gutter
      visible, including between a wrapped heading and the first child. */
   :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.library,.guide-rail) {
-    --tree-shade:rgb(0 0 0 / .13)
+    --tree-shade:rgb(0 0 0 / .23)
   }
   .side .library .nav-topic>div,
   .side .library :is(.guide-jumps,.jump-children,.skill-links) {
@@ -109,7 +110,48 @@
     background-color:var(--tree-shade)
   }
   .side .nav.library>.nav-topic>summary,.shell .guide-rail .sb-list .nav-topic>summary {
-    font-size:var(--tree-topic);font-weight:650
+    font-size:var(--tree-topic);font-weight:700
+  }
+  /* Only root sections use bold capitals. The rest of the hierarchy uses
+     the author’s casing so equipment names and units remain legible. */
+  .side .nav.library .nav-topic>summary,
+  .side .nav.library .medication-tree .guide-row>a,
+  .shell .guide-rail .sb-list .nav-topic>summary {
+    font-family:var(--label-face);text-transform:uppercase;letter-spacing:.045em
+  }
+  :is(.side .nav.library,.shell .guide-rail .sb-list) .nav-topic>summary .topic-label {
+    font-family:inherit;letter-spacing:inherit;text-transform:inherit;
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .side .nav.library :is(a,.jump-label),
+  .shell .guide-rail .sb-list :is(a[data-a],.rail-parts a) {
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  /* Fit the label separately from its row so neither the branch nor the
+     triangle moves while the name is revealed. */
+  :is(.library,.guide-rail) .tree-label {
+    display:block;margin-left:calc(-1 * var(--tree-unit));text-indent:0;
+    overflow:clip;white-space:nowrap;line-height:inherit
+  }
+  :is(.library,.guide-rail) .tree-label>span {
+    display:block;width:max-content;transform-origin:left;transform:scaleX(var(--fit,1))
+  }
+  .tree-label[data-long] {mask-image:linear-gradient(90deg,#000 calc(100% - 1rem),transparent)}
+  @media (hover:hover) {
+    :is(a,.jump-label):is(:hover,:focus-visible)>.tree-label[data-long] {
+      mask-image:linear-gradient(90deg,transparent,#000 1rem)
+    }
+    :is(a,.jump-label):is(:hover,:focus-visible)>.tree-label[data-long]>span {translate:var(--pan)}
+  }
+  @media (hover:none) {
+    .tree-label[data-long] {overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+    .tree-label[data-long]>span {transform:none;margin-inline-end:1rem}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .tree-label[data-long]>span {transition:translate .18s ease-out}
+    :is(a,.jump-label):is(:hover,:focus-visible,:active)>.tree-label[data-long]>span {
+      transition:translate var(--read-time) ease-in-out .22s
+    }
   }
   /* Only the visible triangles shrink. The button and pivot keep their grid. */
   .side .library .guide-row>button,.shell .guide-rail .parts-toggle {--tree-arrow:.5625rem}
@@ -121,7 +163,7 @@
   .side .library .nav-topic>summary {padding-left:var(--tree-gutter)}
   .shell :is(.library,.guide-rail) .nav-topic[open]>summary {
     background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
-    background-size:1px calc(50% - var(--tree-unit));
+    background-size:var(--tree-stroke) calc(50% - var(--tree-unit));
     background-position:var(--tree-step) bottom;background-repeat:no-repeat
   }
   .side .library .nav-topic>div:not(.guide-jumps) {padding-left:var(--tree-step)}
@@ -147,7 +189,7 @@
   .side .library :is(.guide-row,.skill-branch)>button::after {
     transform:scaleY(0);transform-origin:top;
     content:"";position:absolute;top:calc(var(--tree-join) + var(--tree-unit));bottom:0;
-    left:var(--tree-step);border-left:1px solid var(--tree-ink);pointer-events:none
+    left:var(--tree-step);border-left:var(--tree-stroke) solid var(--tree-ink);pointer-events:none
   }
   .side .library :is(.guide-row,.skill-branch)>button[aria-expanded=true]::after {transform:scaleY(1)}
   .side .nav.library :is(.nav-topic,.medication-tree) a,
@@ -156,24 +198,33 @@
     display:block;position:relative;margin:0;border:0;min-width:0;
     min-height:calc(2 * var(--tree-join));line-height:1.32;
     padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
-    text-indent:calc(-1 * var(--tree-unit));text-wrap:pretty;overflow-wrap:anywhere
+    text-indent:calc(-1 * var(--tree-unit));font-family:var(--label-face);font-weight:400
   }
   .side .nav.library :is(.guide-row,.skill-branch)>a {
     grid-area:1/1;padding-left:calc(var(--tree-gutter) + var(--tree-unit))
   }
-  .side .nav.library .guide-row>a {font-size:var(--tree-guide);font-weight:550}
+  /* Leave the triangle column clear on sibling links without children. */
+  .side .nav.library :is(.guide-jumps,.jump-children):has(>.skill-branch)>a {
+    padding-left:calc(var(--tree-gutter) + var(--tree-unit));
+    --branch-width:calc(var(--tree-gutter) - var(--tree-unit))
+  }
+  .side .nav.library .guide-row>a {font-size:var(--tree-guide);font-weight:500}
   .side .nav.library .guide-jumps a {font-size:var(--tree-skill);color:var(--text)}
-  /* A section keeps its title treatment even when it has no children. */
+  /* Keep sibling rows consistent, including ones without children. */
   .side .nav.library :is(.guide-jumps,.jump-children,.skill-branch)>a,
-  .shell .guide-rail .sb-list a[data-a] {font-weight:700;color:var(--heading)}
+  .shell .guide-rail .sb-list a[data-a] {font-family:var(--label-face);font-weight:450;color:var(--heading)}
   .side .nav.library .skill-links a {font-size:var(--tree-detail)}
+  .side .nav.library .skill-links a,
+  .shell .guide-rail .sb-list .rail-parts a {
+    --tree-indent:calc(var(--tree-step) + 2 * var(--tree-unit))
+  }
   .side .nav.library .guide-jumps a:is(:hover,:focus-visible,.on) {
     color:var(--link-ink);background:var(--active-bg)
   }
   .side .nav.library .guide-jumps a:has(+.jump-children),.side .nav.library .guide-jumps .jump-label {
-    font-weight:650;color:var(--heading)
+    font-weight:500;color:var(--heading)
   }
-  .side .nav.library .guide-jumps .jump-label {font:650 var(--tree-guide)/1.32 var(--label-face)}
+  .side .nav.library .guide-jumps .jump-label {font:500 var(--tree-guide)/1.32 var(--label-face)}
   .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
   .side .library :is(.guide-jumps,.skill-links,.jump-children) {
     position:relative;overflow:clip;padding:0 0 0 var(--tree-step)
@@ -186,12 +237,12 @@
   .side .library .jump-children:not(:last-child)::before,
   .guide-rail .nav-topic>.rail-parts:not(:last-child)::before,
   .guide-rail .subentry+.rail-parts:has(+.subentry,+button+.subentry)::before {
-    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:1px solid var(--tree-ink)
+    content:"";position:absolute;inset:0 auto 0 0;pointer-events:none;border-left:var(--tree-stroke) solid var(--tree-ink)
   }
   .side .library .guide-branch:last-child>.guide-row>a::after,
   .side .library .skill-branch:last-child>a::after {bottom:auto;height:calc(var(--branch-y) + 1px)}
   .side .library .medication-tree>.guide-branch>.guide-row>a::after {content:none}
-  .side .nav.library .medication-tree .guide-row>a {font-size:var(--tree-topic);font-weight:650}
+  .side .nav.library .medication-tree .guide-row>a {font-size:var(--tree-topic);font-weight:700}
   /* Keep one marker on the deepest visible selection. */
   .side .nav.library a.on,
   .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
@@ -209,6 +260,11 @@
     --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
   }
+}
+
+@media screen and (max-width:380px) {
+  .shell .side {padding-inline:.5rem}
+  .library {--tree-step:1rem;--tree-gutter:3rem;--tree-join:1.5rem}
 }
 
 /* Both trees use article headings. Parts sit under the owning topic and
@@ -262,46 +318,57 @@
   }
   .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a[data-a] {
     background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
-    background-size:1px calc(100% - var(--tree-join) - var(--tree-unit));
+    background-size:var(--tree-stroke) calc(100% - var(--tree-join) - var(--tree-unit));
     background-position:var(--tree-step) bottom;background-repeat:no-repeat
   }
   .shell .guide-rail .sb-list .rail-parts {
     position:relative;overflow:clip;margin:0;padding-left:var(--tree-step)
   }
   .shell .guide-rail .sb-list .rail-parts a {
-    display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 Roboto,sans-serif;
+    display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 var(--label-face);
     margin:0;color:var(--text);padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
     text-indent:calc(-1 * var(--tree-unit));overflow-wrap:anywhere
   }
   .shell .guide-rail .rail-parts a::after {
     content:"";position:absolute;inset:0 auto 0 0;width:var(--tree-arm);
-    border-left:1px solid var(--tree-ink);pointer-events:none;
-    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 var(--tree-join) / 100% 1px no-repeat
+    border-left:var(--tree-stroke) solid var(--tree-ink);pointer-events:none;
+    background:linear-gradient(var(--tree-ink),var(--tree-ink)) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat
   }
   .shell .guide-rail .rail-parts a:last-child::after {height:calc(var(--tree-join) + 1px)}
   /* The same article roles drive both trees, including translated labels.
      Extend the arm to the nested label, keeping the hit area on the stem. */
-  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a:is(.part-detail,.part-item) {
-    padding-inline-start:calc(var(--tree-step) + 2 * var(--tree-unit))
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a {
+    padding-inline-start:var(--tree-indent)
   }
-  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a:is(.part-detail,.part-item)::after {
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a::after {
     width:var(--tree-step)
   }
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-item {
+    padding-inline-start:calc(var(--tree-indent) + var(--tree-unit))
+  }
+  :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-item::after {
+    width:calc(var(--tree-step) + var(--tree-unit))
+  }
   :is(.shell .guide-rail .sb-list .rail-parts,.side .nav.library .skill-links) a.part-phase {
-    font:600 var(--tree-detail)/1.32 var(--label-face);text-transform:uppercase;letter-spacing:.04em
+    font:450 var(--tree-detail)/1.32 var(--label-face)
   }
   .shell :is(.guide-rail,.library) a.part-phase:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
   }
   .shell .guide-rail .sb-list .rail-parts a.part-current {
-    font-weight:500;box-shadow:inset 2px 0 var(--accent)
+    box-shadow:inset 2px 0 var(--accent)
   }
 
   /* Follow the selected branch. A sibling above the turn carries only
      the vertical stroke, even when its own children are expanded. */
   :is(.library,.guide-rail) {--tree-trace:linear-gradient(var(--accent),var(--accent))}
-  :is(.library,.guide-rail) :is(a,.jump-label)::after {box-sizing:border-box}
+  /* Give both halves of every junction the same weight and centerline.
+     The active route changes ink only, including when the SVG takes over. */
+  .shell :is(.library,.guide-rail) :is(a,.jump-label)::after {
+    box-sizing:border-box;border-inline-start-width:var(--tree-stroke);
+    background-position:0 calc(var(--tree-join) - 1px);background-size:100% var(--tree-stroke)
+  }
   .side .library:where(:not([data-tracing])) .guide-branch:has(~.guide-branch .on)>.guide-row>a::after,
   .side .library:where(:not([data-tracing])) .skill-branch:has(~a.on,~* .on)>a::after,
   .side .library:where(:not([data-tracing])) :is(.guide-jumps,.jump-children,.skill-links)>:is(a,.jump-label):has(~a.on,~* .on)::after,
@@ -309,7 +376,7 @@
   .side .library:where(:not([data-tracing])) .jump-children:has(~a.on,~* .on)::before,
   .guide-rail .sb-list:where(:not([data-tracing])) :is(.nav-topic,.rail-parts)>a:has(~a:is(.on,.part-current))::after,
   .guide-rail :where(.sb-list:not([data-tracing])) .nav-topic>.rail-parts:has(~a.on)::before {
-    border-left:2px solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent)
   }
   /* Turn toward the active label at its first line. Continue below in
      neutral ink so a sibling never appears to be part of the selection. */
@@ -317,34 +384,36 @@
   .shell .guide-rail .sb-list:where(:not([data-tracing])) :is(a.on,a.part-current)::after {
     border-left:0;
     background:
-      var(--tree-trace) 0 0 / 2px var(--tree-join) no-repeat,
-      var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% 2px no-repeat,
-      linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / 1px 100% no-repeat
+      var(--tree-trace) 0 0 / var(--tree-stroke) var(--tree-join) no-repeat,
+      var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat,
+      linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / var(--tree-stroke) 100% no-repeat
   }
   .shell :is(.library,.guide-rail .sb-list):where(:not([data-tracing])) .nav-topic[open]:has(a.on)>summary {
-    background-image:var(--tree-trace);background-size:2px calc(50% - var(--tree-unit))
+    background-image:var(--tree-trace)
   }
   .side .library:where(:not([data-tracing])) .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
   .side .library:where(:not([data-tracing])) .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
-    border-left:2px solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent)
   }
   .shell .guide-rail .sb-list:where(:not([data-tracing])) .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
-    background-image:var(--tree-trace);
-    background-size:2px calc(100% - var(--tree-join) - var(--tree-unit))
+    background-image:var(--tree-trace)
   }
   /* Fixed group labels have no disclosure button. Bend under the label
      to reach the next indentation without crossing the words. */
   .side .library:where(:not([data-tracing])) .guide-jumps :is(a,.jump-label):has(+.jump-children .on)::after {
     inset-block:0;height:auto;width:calc(var(--tree-step) + 2px);
     background:var(--tree-trace) left bottom / 100% 2px no-repeat;
-    border-left:2px solid var(--accent)
+    border-left:var(--tree-stroke) solid var(--accent)
   }
 }
 @media screen and (min-width:820px) {
-  .library .skill-links {--tree-join:.8125rem}
+  .library {--tree-join:1.125rem}
+  .side .nav.library>.nav-topic[open]>summary {min-height:2.375rem}
+  .library .skill-links {--tree-join:.9375rem}
 }
 @media screen and (min-width:1200px) {
-  .guide-rail .rail-parts {--tree-join:.8125rem}
+  .guide-rail:not(.long-outline) {--tree-join:1.125rem}
+  .guide-rail .rail-parts {--tree-join:.9375rem}
 }
 @media screen and (max-width:1199px) {
   .guide-rail {
@@ -356,7 +425,7 @@
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   :is(.guide-row,.skill-branch)>button::before,.guide-rail .parts-toggle::before {
-    transition:transform .22s cubic-bezier(.24,.72,.22,1),color .16s
+    transition:transform .16s cubic-bezier(.24,.72,.22,1),color .12s
   }
   .side .library :is(.guide-row,.skill-branch)>button::after {
     transition:transform .16s cubic-bezier(.24,.72,.22,1)
@@ -365,7 +434,7 @@
     .side .library :is(.guide-jumps,.skill-links),
     .guide-rail .parts-toggle+a+.rail-parts {
       interpolate-size:allow-keywords;height:auto;
-      transition:height .28s cubic-bezier(.24,.72,.22,1),display .28s allow-discrete,opacity .2s ease-out
+      transition:height .21s cubic-bezier(.24,.72,.22,1),display .21s allow-discrete,opacity .15s ease-out
     }
     .side .library[data-restoring] :is(.guide-jumps,.skill-links),
     html[data-resuming] .guide-rail .parts-toggle+a+.rail-parts {transition:none}
@@ -412,14 +481,10 @@
   .library {position:relative}
   .tree-trace {
     position:absolute;top:0;left:0;width:1px;height:1px;display:block;
-    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:2px;stroke-linecap:square
+    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:var(--tree-stroke);stroke-linecap:square
   }
   .side .nav.library[data-tracing] a.on,
   .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current) {
     box-shadow:none;transition-property:color,background-color
-  }
-  .side .nav.library[data-tracing] a.on::after,
-  .shell .guide-rail .sb-list[data-tracing] :is(a.on,a.part-current)::after {
-    color:var(--tree-ink);transition:none
   }
 }

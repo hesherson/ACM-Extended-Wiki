@@ -190,12 +190,11 @@
         if (!from.height || !to.height) return;
         const x = from.edge-to.edge, y = from.top-to.top;
         if (Math.abs(x)+Math.abs(y) < .25) return;
-        const delay = el.matches('.iv-quick-rate') ? 95 : el.matches('.iv-quick-set') ? 135 :
+        const delay = el.matches('.iv-quick-clamp') ? 95 : el.matches('.iv-quick-set') ? 135 :
           el.matches('.iv-quick-bag') ? 155 : 0;
         tween(el,{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'},delay,total-delay);
       });
-      for (const el of panel.querySelectorAll('.iv-console,.iv-tools,.iv-math,.iv-readout')) {
-        if (el.matches('.iv-readout') && panel.classList.contains('iv-manual')) continue;
+      for (const el of panel.querySelectorAll('.iv-console,.iv-tools,.iv-math')) {
         tween(el,{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'},65,220);
       }
       running[0].onfinish = settle;
@@ -245,6 +244,10 @@
     }
     const wheel = panel.querySelector('.iv-clamp');
     const track = panel.querySelector('.iv-track');
+    const stepButtons = panel.querySelectorAll('.iv-stepper button');
+    for (const button of stepButtons) {
+      button.addEventListener('click', () => move(position + Number(button.dataset.step)));
+    }
     const toggle = panel.querySelector('.iv-toggle');
     const target = panel.querySelector('.iv-target');
     const warning = panel.querySelector('.iv-unreachable');
@@ -418,9 +421,9 @@
       highStep = high;
       at(panel,'.iv-kg',fmt(kg) + 'kg');
       at(panel,'.iv-quick-set strong',set.value + 'gtt/mL');
-      at(panel,'.iv-quick-rate strong',canReach ? drops + 'gtt/min' : '—');
-      panel.querySelector('.iv-quick-rate small').hidden = !canReach;
-      at(panel,'.iv-quick-rate bdi',suggested + '%');
+      for (const button of stepButtons) {
+        button.setAttribute('aria-label',WikiLanguage.text('Clamp') + (button.dataset.step === '1' ? ' +1%' : ' −1%'));
+      }
       const noRecipe = !!locked() && !canReach;
       panel.classList.toggle('iv-no-recipe',noRecipe);
       if (noRecipe) {
@@ -460,7 +463,8 @@
       at(panel,'.iv-percent',percent + '%');
       at(panel,'.iv-drops',drops + 'gtt/min');
       at(panel,'.iv-rate',rate);
-      at(panel,'.iv-live strong',rate);
+      stepButtons[0].disabled = percent === 0;
+      stepButtons[1].disabled = percent === 100;
       at(panel,'.iv-flow',fmt(flow * 60) + 'mL/h');
       at(panel,'.iv-duration',time);
       toggle.firstElementChild.hidden = !drops;
@@ -468,9 +472,6 @@
       at(panel,'.iv-eq-clamp','120 × (' + percent + '%)² ≈ ' + drops + 'gtt/min');
       at(panel,'.iv-eq-flow',drops + ' ÷ ' + set.value + ' ≈ ' + fmt(flow) + 'mL/min');
       at(panel,'.iv-eq-dose',fmt(quantity) + ' ÷ ' + fmt(volume) + ' × ' + drops + ' ÷ ' + set.value + ' ≈ ' + rate);
-      const manual = canReach && position !== suggested;
-      panel.classList.toggle('iv-manual',manual);
-      panel.querySelector('.iv-current').hidden = canReach && !manual;
       // Distance is in B456 drip steps, never an invented dose margin.
       // Compare a band against both ends, or a single example against the
       // closest setting computed above. A closed or blocked line cannot match.
@@ -542,17 +543,15 @@
       else refresh();
       if (set.disabled || bag?.disabled) rememberMix();
     });
-    // Match the default 10% wheel step. Coalesce relayed input per frame.
-    // Restrict interception to the visible clamp, leaving page scrolling free.
-    let pending = false, drag = null, latched = false;
+    // Use B456's finest Scroll step (0.01). The browser delivers each
+    // tick to this one handler, so rapid ticks need no duplicate filtering.
+    let drag = null, latched = null;
     wheel.addEventListener('wheel', event => {
       if (event.ctrlKey || event.metaKey || !event.deltaY) return;
       event.preventDefault();
       event.stopPropagation();
-      if (pending || drag || latched) return;
-      pending = true;
-      move(position - Math.sign(event.deltaY) * 10);
-      requestAnimationFrame(() => { pending = false; });
+      if (drag || latched) return;
+      move(position - Math.sign(event.deltaY));
     },{passive:false});
     wheel.addEventListener('keydown', event => {
       const values = {ArrowUp:position+1, ArrowRight:position+1, ArrowDown:position-1,
@@ -565,11 +564,19 @@
     function seek(event) {
       const box = track.getBoundingClientRect();
       if (!box.height) return;
+      // Grabbing the wheel keeps its initial setting. On the compact track,
+      // allow one pixel per percent so every setting can be reached.
+      const held = drag || latched;
+      if (held?.grip != null) {
+        const travel = Math.max(100, .663 * box.height);
+        move(Math.round(held.grip + (held.y - event.clientY) * 100 / travel));
+        return;
+      }
       move(Math.round((.849 - (event.clientY - box.top) / box.height) * 100 / .663));
     }
     function release() {
       drag = null;
-      latched = false;
+      latched = null;
       wheel.classList.remove('is-held');
     }
     wheel.addEventListener('pointerdown', event => {
@@ -579,18 +586,22 @@
       if (latched) { seek(event); release(); return; }
       wheel.setPointerCapture(event.pointerId);
       drag = {id:event.pointerId, y:event.clientY, start:event.timeStamp, moved:false};
+      const box = track.getBoundingClientRect();
+      const center = box.top + box.height * (.849 - .00663 * position);
+      if (Math.abs(event.clientY - center) <= box.height * .08) drag.grip = position;
       wheel.classList.add('is-held');
       seek(event);
     });
     wheel.addEventListener('pointermove', event => {
       if (!latched && event.pointerId !== drag?.id) return;
-      if (drag && Math.abs(event.clientY - drag.y) > 3) drag.moved = true;
+      const before = position;
       seek(event);
+      if (drag && (position !== before || Math.abs(event.clientY - drag.y) > 3)) drag.moved = true;
     });
     wheel.addEventListener('pointerup', event => {
       if (event.pointerId !== drag?.id) return;
       if (event.pointerType === 'mouse' && !drag.moved && event.timeStamp - drag.start < 250) {
-        latched = true;
+        latched = drag;
         drag = null;
       } else release();
     });

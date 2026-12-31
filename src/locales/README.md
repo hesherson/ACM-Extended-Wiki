@@ -5,6 +5,7 @@ Select the flag beside the current language to switch languages. The picker save
 ## Editing a translation
 
 * Use the original English text as the key. Preserve capitalization and replace repeated spaces with a single space.
+* Put the local display name for each medication in `medication-names.json`. Keep the English key and the card ID stable. British names live in `languages.js`. Check the list, comparison, glossary, Items and search using both the local and original names.
 * For shared menus, edit `navigation.json` or `interface.json`. Each row follows the order in `LANGUAGES` in `build.py`.
 * Put reviewed sentences, definitions, item purposes and search questions in `facts/de.json` for German or the corresponding file for another language. These entries take precedence over older corrections in `de-edits.json` and automatic wording in `guides/de.json`. Shared labels take precedence over all three.
 * Read the surrounding instructions. For instance, a lead may refer to an ECG view or a cable. Name the correct one in the target language. Check the actual menu, the search result and the inline definition together.
