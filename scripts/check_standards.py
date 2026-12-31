@@ -264,6 +264,22 @@ def check_infusion(anchor, panel):
     require(workspace.get('data-unit') == expected and int(workspace.get('data-volume')) == volume
             and isclose(float(workspace.get('data-quantity')), quantity), f"{anchor}: recipe and controls disagree")
 
+    if len(cells) == 6:
+        bags = list(field('iv-bag').iter('option'))
+        require([int(b.get('value')) for b in bags] == [50, 100, 250, 500, 1000]
+                and [b.get('value') for b in bags if 'selected' in b.attrib] == ['100'],
+                f"{anchor}: check saline sizes")
+        draw = float(cells[2].removesuffix('mL'))
+        dose_input = field('iv-amount')
+        # Original recipe and editable stock must agree in both label and output units.
+        require(isclose(draw + 100, volume) and isclose(float(dose_input.get('value')), float(mass))
+                and isclose(float(workspace.get('data-stock')) * draw, float(mass))
+                and isclose(float(workspace.get('data-scale')) * float(mass), quantity)
+                and isclose(float(dose_input.get('step')) * 100, float(workspace.get('data-stock'))),
+                f"{anchor}: check syringe volume, draw resolution and medication units")
+    else:
+        require('iv-bag' not in fields and 'iv-amount' not in fields and 'data-stock' not in workspace.attrib,
+                f"{anchor}: no mixing controls for fixed products")
     options = list(field('iv-set').iter('option'))
     selected = [int(opt.get('value')) for opt in options if 'selected' in opt.attrib]
     require([int(opt.get('value')) for opt in options] == [10, 15, 20, 60] and len(selected) == 1
@@ -277,7 +293,8 @@ def check_infusion(anchor, panel):
     require(drops > 0 and iv_text(field('iv-drops')) == f"{drops}gtt/min", f"{anchor}: check drip rate")
     dose, result_unit = re.fullmatch(r'([\d.]+)(mg|mcg|mL)/min', iv_text(field('iv-rate'))).groups()
     rate = quantity / volume * drops / drop_set
-    require(result_unit == expected and abs(float(dose) - rate) <= (.005 if rate >= 1 else rate * .005),
+    digits = 2 if rate >= .1 else 1 - int(f'{rate:e}'.split('e')[1])
+    require(result_unit == expected and isclose(float(dose),round(rate, digits),abs_tol=1e-8),
             f"{anchor}: rate does not match the example")
     if anchor in estimates:
         target = estimates[anchor]
@@ -289,7 +306,7 @@ def check_infusion(anchor, panel):
             require(field('iv-weight').get('value') == '83', f"{anchor}: check the default weight")
         require(workspace.get('data-weighted') == ('0' if fixed else '1')
                 and isclose(float(workspace.get('data-maintenance')), target, rel_tol=1e-6)
-                and iv_text(field('iv-estimate')).endswith(f'≈{target:.3g}mg/min'),
+                and iv_text(field('iv-estimate')).endswith(f'≈{target:.2g}mg/min'),
                 f"{anchor}: check the B456 maintenance estimate at 83kg")
         require(quantity / volume * (drops - 5) / drop_set < target <= rate
                 and iv_text(field('iv-target')).endswith(f"{position}% · {drops}gtt/min"),

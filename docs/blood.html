@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=de27fb170397" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=ae9eeffb494b" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"877c9dcbae03","es":"18a5fb07d7b6","fr":"917d2618751b","it":"97064465c096","nl":"929fb2029c91","pl":"9a2d25ea5015","pt":"9e8e772ecf71","tr":"a590046c7977","ru":"a63151f736fc","uk":"769e71ca467f","ar":"2379b67fd488","zh-CN":"b6e60fd78890","ja":"823909c6c8b4","ko":"b3d02a1d2c9c"};
+  const versions = {"de":"d4dc783e8d3b","es":"fd1f68badca0","fr":"d3c6de74b8ff","it":"92e7befb8734","nl":"c87661a9fb07","pl":"ac23d5bdca1d","pt":"14df7c0b9a74","tr":"69a034adb04f","ru":"bca67fe3a2bc","uk":"8a253502642f","ar":"a205c162ee31","zh-CN":"faf361aaed12","ja":"90a1fc5ef4ff","ko":"148fef1a3b62"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=1714ede8d1cb">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=8d57ed89a808" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=5029d80c5dc2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=a2016bee8e49" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -368,6 +368,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=de27fb170397"></script>
+<script src="wiki.js?v=ae9eeffb494b"></script>
 </body>
 </html>

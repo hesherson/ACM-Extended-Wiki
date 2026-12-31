@@ -464,10 +464,6 @@
         if (!main.classList.contains('comparing'))
           history.replaceState(history.state, '', '#' + (infusion ? panel.id : card.id));
       });
-      const facts = panel.querySelector('.iv-facts');
-      facts.addEventListener('click', () => {
-        facts.setAttribute('aria-expanded', String(facts.getAttribute('aria-expanded') !== 'true'));
-      });
     }
     const indications = card => [...card.querySelectorAll('.med-use,.iv-purpose')].map(use => use.textContent);
     const entries = links.map(link => {

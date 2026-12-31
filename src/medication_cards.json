@@ -86,6 +86,7 @@
         ]
       }
     ],
+    "infusion": {"effect": "Each 1g supplies 273mg of elemental calcium for clotting and heart contraction."},
     "effect": "Supplies 273mg of elemental calcium to help blood clot and the heart contract.",
     "caution": "Rapid delivery can cause cardiac arrest.",
     "interactions": [
@@ -102,6 +103,7 @@
         ]
       }
     ],
+    "infusion": {"effect": "Each 3g supplies 279mg of elemental calcium for clotting and heart contraction."},
     "effect": "Supplies 279mg of elemental calcium to help blood clot and the heart contract.",
     "caution": "Giving 3g in 120s exceeds the default rate limit and risks cardiac arrest.",
     "interactions": [

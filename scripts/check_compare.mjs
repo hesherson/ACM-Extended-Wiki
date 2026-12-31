@@ -358,15 +358,14 @@ try {
     await checkCards(page, 'd-esketamine', 'd-calcium-chloride');
     await page.goto(medications + '#d-hypertonic-saline-3+d-mannitol');
     const saline = page.locator('#d-hypertonic-saline-3');
-    assert(!await saline.locator('.med-briefs').isVisible());
-    await saline.locator('.iv-facts').click();
+    await saline.locator('.med-briefs').waitFor();
     await checkCards(page, 'd-hypertonic-saline-3', 'd-mannitol');
     assert.match(await page.locator('#d-hypertonic-saline-3 .med-related').innerText(),/23.4% push[\s\S]+30mL[\s\S]+0.96mmHg/i);
     const mannitol = page.locator('#d-mannitol');
     assert.match(await mannitol.locator('.med-related').innerText(),/20% push[\s\S]+250mL/i);
     assert.match(await mannitol.locator('.med-effect').innerText(),/0\.8mmHg/);
     await mannitol.locator('.med-mode button:last-child').click();
-    await mannitol.locator('.iv-facts').click();
+    assert(await mannitol.locator('.med-briefs').isVisible());
     assert.match(await mannitol.locator('.med-effect').innerText(),/up to 8mmHg/);
     assert.equal(await mannitol.locator('.med-related').isVisible(),false);
     assert.equal(await mannitol.locator('.iv-product b').first().textContent(),'100g/500mL');

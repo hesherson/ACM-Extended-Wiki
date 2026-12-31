@@ -23,7 +23,7 @@ try {
   assert.equal(await cardiac.locator('th a').getAttribute('href'),'medications.html#d-epinephrine-cardiac-vial');
   assert.equal(await cardiac.locator('td a').textContent(),'1mg/mL');
   assert.equal(await page.locator('#infusion-risk-epinephrine .dd-name').textContent(),'Epinephrine');
-  assert.equal(await page.locator('#infusion-risk-norepinephrine .infusion-summary').textContent(),'Rate example 6.41mcg/min');
+  assert.equal(await page.locator('#infusion-risk-norepinephrine .infusion-summary').textContent(),'Rate range 0.05 to 0.1mcg/kg/min');
   assert.equal(await page.locator('#infusion-risk-ketamine .infusion-summary').textContent(),'Estimated maintenance ≈0.92mg/min');
   const recipe = page.locator('#recipe-filter');
   await revealSection(recipe);
@@ -47,7 +47,7 @@ try {
   assert.deepEqual(await page.locator('.recipe-list summary:visible strong').allTextContents(),
     ['Epinephrine']);
   assert.deepEqual(await page.locator('.recipe-list summary:visible bdi:last-child').allTextContents(),
-    ['≈ 9.91mcg/mL']);
+    ['≈ 9.90mcg/mL']);
   await recipe.press('ArrowDown');
   assert(await page.locator('#infusion-epinephrine summary').evaluate(el=>el === document.activeElement));
   await page.keyboard.press('Enter');
@@ -83,6 +83,12 @@ try {
   await page.locator('#infusion-norepinephrine .recipe-links a[href^="#infusion-risk"]').click();
   await page.locator('#infusion-risk-norepinephrine[open] .iv-more[open]').waitFor();
   const infusion = page.locator('#infusion-risk-norepinephrine');
+  assert(await infusion.locator('.med-effect').isVisible());
+  assert(await infusion.locator('.iv-within').isVisible());
+  await infusion.locator('.iv-clamp').press('End');
+  assert(await infusion.locator('.iv-over').isVisible());
+  await infusion.locator('.iv-clamp').press('Home');
+  assert(await infusion.locator('.iv-under').isVisible());
   await infusion.locator('.iv-weight').fill('100');
   assert.equal(await infusion.locator('.iv-scaled bdi').textContent(),'5 to 10mcg/min');
   assert.equal(await infusion.locator('.iv-band b').textContent(),'29% to 35% · 10 to 15gtt/min');
@@ -136,8 +142,8 @@ try {
   for (const id of ids) {
     const card = await selectMedication(page, id);
     if (id === 'd-hypertonic-saline-3' || id === 'd-magnesium-sulfate') {
-      assert(!await card.locator('.med-briefs').isVisible(), id + ': bag effects start collapsed');
-      await card.locator('.iv-facts').click();
+      assert(await card.locator('.med-briefs').isVisible(), id + ': bag effects are visible');
+      assert.equal(await card.locator('.iv-bag,.iv-amount').count(),0);
     }
     const vial = card.locator('.med-vial');
     await vial.scrollIntoViewIfNeeded();

@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=de27fb170397" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=ae9eeffb494b" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"877c9dcbae03","es":"18a5fb07d7b6","fr":"917d2618751b","it":"97064465c096","nl":"929fb2029c91","pl":"9a2d25ea5015","pt":"9e8e772ecf71","tr":"a590046c7977","ru":"a63151f736fc","uk":"769e71ca467f","ar":"2379b67fd488","zh-CN":"b6e60fd78890","ja":"823909c6c8b4","ko":"b3d02a1d2c9c"};
+  const versions = {"de":"d4dc783e8d3b","es":"fd1f68badca0","fr":"d3c6de74b8ff","it":"92e7befb8734","nl":"c87661a9fb07","pl":"ac23d5bdca1d","pt":"14df7c0b9a74","tr":"69a034adb04f","ru":"bca67fe3a2bc","uk":"8a253502642f","ar":"a205c162ee31","zh-CN":"faf361aaed12","ja":"90a1fc5ef4ff","ko":"148fef1a3b62"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,8 +113,8 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=1714ede8d1cb">
-<script id="guide-data" async fetchpriority="low" src="guides.js?v=8d57ed89a808" onerror="this.dataset.failed=1"></script>
+<link rel="stylesheet" href="wiki.css?v=5029d80c5dc2">
+<script id="guide-data" async fetchpriority="low" src="guides.js?v=a2016bee8e49" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Skip to content</a>
@@ -468,13 +468,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </div>
 <p class="infusion-empty" data-infusion-empty hidden>No matches. Try another drug or clear the search.</p>
 <details class="dd infusion-guide" id="infusion-risk-amiodarone" data-infusion-name="Amiodarone">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Amiodarone</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">14.56mg/min</b></span></span><span class="infusion-category">Rhythm</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="150" data-volume="103" data-unit="mg" data-position="91" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Amiodarone</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">150mg</b></span></span><span class="infusion-category">Rhythm</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="amiodarone" data-quantity="150" data-volume="103" data-unit="mg" data-position="91" data-stock="50" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="150mg">150mg</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">14.56mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">10gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="150mg">150mg</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">150mg/103mL</b></div>
+<b class="iv-static" translate="no">10gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.5" step="0.5" value="150" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">150mg/103mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">1.46mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
@@ -482,17 +488,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">91%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">100gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">14.56mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">14.56mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-amiodarone"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">150mg ÷ 103mL ≈ 1.46mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">14.56mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins 18s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">150mg ÷ 50mg/mL = 3mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 3mL = 103mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">150mg ÷ 103mL ≈ 1.46mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">100gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(100 ÷ 120) ≈ 91%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">14.56mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins 18s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-amiodarone"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Improves the chance of successful defibrillation in VF or pulseless VT. Slows the pulse in AFib without ending the arrhythmia. Can restore sinus rhythm in atrial tachycardia or SVT.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Giving amiodarone too fast can lower blood pressure. As it builds up, it can trigger torsades de pointes.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>Below 25 mg/min:</b> below the specific fast infusion penalty.</li> <li>The source example is <b>150 mg over 10 minutes = 15 mg/min</b>.</li> <li>The drug effect reference is 150 mg.</li></ul></div>
@@ -504,13 +514,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 300 s.</li> <li>A blank timer gives 3 s.</li> <li>With Hardcore off, the game calculates push rate effects over at least 600 s.</li></ul> <a href="infusions.html#slow-push-amiodarone">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 1 to 2.5 mg/L</span><button type="button" class="infusion-level-action" data-explore-infusion="amiodarone" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationToxicityTick.sqf" aria-haspopup="dialog">Active overdose burden</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-calcium-chloride" data-infusion-name="Calcium chloride">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Calcium chloride</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">100mg/min</b></span></span><span class="infusion-category">Electrolyte</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="1000" data-volume="110" data-unit="mg" data-position="96" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Calcium chloride</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1g</b></span></span><span class="infusion-category">Electrolyte</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="calcium-chloride" data-quantity="1000" data-volume="110" data-unit="mg" data-position="96" data-stock="0.1" data-scale="1000" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">100mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">10gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">1g/110mL</b></div>
+<b class="iv-static" translate="no">10gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.001" step="0.001" value="1" autocomplete="off"><b translate="no">g</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">1g/110mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">9.09mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96" tabindex="0">
@@ -518,17 +534,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">96%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">110gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">100mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">96% · 110gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">100mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">96%</span> · <span class="iv-drops">110gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-calcium-chloride"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mg ÷ 110mL ≈ 9.09mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">96% ≈ 110gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">110 ÷ 10 = 11mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">100mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">660mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">1g ÷ 0.1g/mL = 10mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 10mL = 110mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mg ÷ 110mL ≈ 9.09mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">110gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(110 ÷ 120) ≈ 96%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">96% ≈ 110gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">110 ÷ 10 = 11mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">100mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">660mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-calcium-chloride"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Each 1g supplies 273mg of elemental calcium for clotting and heart contraction.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Rapid delivery can cause cardiac arrest.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>1 g</b> is the native replacement reference.</li> <li>One slow arithmetic example is 1 g over 10 min = <b>100 mg/min of calcium chloride</b>, or 27.3 mg/min elemental calcium.</li> <li>The model’s elemental fraction is 0.273.</li></ul></div>
@@ -540,13 +560,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 300 s.</li> <li>A blank timer gives 3 s.</li> <li>With Hardcore off, the game calculates push rate effects over at least 300 s.</li></ul> <a href="infusions.html#slow-push-calcium-chloride">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> Caution boundary: 1 mg/dL excess</span><button type="button" class="infusion-level-action" data-explore-infusion="calcium-chloride" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_applyCalciumCredit.sqf" aria-haspopup="dialog">Calcium replacement credit</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-calcium-gluconate" data-infusion-name="Calcium gluconate">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Calcium gluconate</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">230.77mg/min</b></span></span><span class="infusion-category">Electrolyte</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="3000" data-volume="130" data-unit="mg" data-position="91" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Calcium gluconate</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">3g</b></span></span><span class="infusion-category">Electrolyte</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="calcium-gluconate" data-quantity="3000" data-volume="130" data-unit="mg" data-position="91" data-stock="0.1" data-scale="1000" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="3g">3g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">230.77mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">10gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="3g">3g</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">3g/130mL</b></div>
+<b class="iv-static" translate="no">10gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.001" step="0.001" value="3" autocomplete="off"><b translate="no">g</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">3g/130mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">23.08mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
@@ -554,17 +580,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">91%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">100gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">230.77mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">230.77mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-calcium-gluconate"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">3000mg ÷ 130mL ≈ 23.08mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">230.77mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">13mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">3g ÷ 0.1g/mL = 30mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 30mL = 130mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">3000mg ÷ 130mL ≈ 23.08mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">100gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(100 ÷ 120) ≈ 91%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">230.77mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">13mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-calcium-gluconate"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Each 3g supplies 279mg of elemental calcium for clotting and heart contraction.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Giving 3g in 120s exceeds the default rate limit and risks cardiac arrest.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>3 g</b> gives about the same replacement credit as 1 g of CaCl₂.</li> <li>Over 10 min, that is <b>300 mg/min of gluconate</b>, or 27.9 mg/min elemental calcium.</li> <li>The elemental fraction is 0.093.</li></ul></div>
@@ -576,13 +606,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 120 s.</li> <li>A blank timer gives 3 s.</li> <li>With Hardcore off, the game calculates push rate effects over at least 180 s.</li></ul> <a href="infusions.html#slow-push-calcium-gluconate">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> Caution boundary: 1 mg/dL excess</span><button type="button" class="infusion-level-action" data-explore-infusion="calcium-gluconate" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_applyCalciumCredit.sqf" aria-haspopup="dialog">Calcium replacement credit</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-ceftriaxone" data-infusion-name="Ceftriaxone">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ceftriaxone</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">33.33mg/min</b></span></span><span class="infusion-category">Finite treatment</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="1000" data-volume="110" data-unit="mg" data-position="68" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ceftriaxone</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1g</b></span></span><span class="infusion-category">Finite treatment</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="ceftriaxone" data-quantity="1000" data-volume="110" data-unit="mg" data-position="68" data-stock="0.1" data-scale="1000" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">33.33mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15" selected>15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">15gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">1g/110mL</b></div>
+<b class="iv-static" translate="no">15gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.001" step="0.001" value="1" autocomplete="off"><b translate="no">g</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">1g/110mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">9.09mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" tabindex="0">
@@ -590,17 +626,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">68%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">55gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">33.33mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">68% · 55gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">33.33mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">68%</span> · <span class="iv-drops">55gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-ceftriaxone"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mg ÷ 110mL ≈ 9.09mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">68% ≈ 55gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">55 ÷ 15 = 3.67mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">33.33mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">220mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">30mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">1g ÷ 0.1g/mL = 10mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 10mL = 110mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mg ÷ 110mL ≈ 9.09mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">55gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(55 ÷ 120) ≈ 68%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">68% ≈ 55gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">55 ÷ 15 = 3.67mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">33.33mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">220mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">30mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-ceftriaxone"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Reduces the risk of wound infection and gradually clears existing infections. Protection lasts 60mins by default.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Mixing either calcium salt into the same syringe triggers a warning.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0 to 1 g delivered:</b> builds toward the <b>1 g</b> game reference as effect develops.</li> <li>The preparation example uses 10 mL from the 100 mg/mL stock.</li></ul></div>
@@ -612,13 +652,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <span class="infusion-target"><b>Game level:</b> 20 to 150 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="ceftriaxone" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button> · <button type="button" data-code-path="addons/core/ACM_Medication.hpp" aria-haspopup="dialog">Native medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_initInfusionConfig.sqf" aria-haspopup="dialog">Preparation amounts</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_infusionDeliver.sqf" aria-haspopup="dialog">Admitted medication</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/infection/functions/fnc_getAntibioticLevel.sqf" aria-haspopup="dialog">Antibiotic course</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-epinephrine" data-infusion-name="Epinephrine">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Epinephrine</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">4.95mcg/min</b></span></span><span class="infusion-category">Pressor</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="1000" data-volume="101" data-unit="mcg" data-position="29" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Epinephrine</span><span class="infusion-summary"><span>Heart rate effect</span> <b translate="no">0.5 to 15mcg/min</b></span></span><span class="infusion-category">Pressor</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="epinephrine" data-quantity="1000" data-volume="101" data-unit="mcg" data-position="29" data-stock="1" data-scale="1000" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Heart rate effect</span><strong translate="no" data-range="0.5 to 15mcg/min">0.5 to 15mcg/min</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">4.95mcg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Heart rate effect</span><strong translate="no" data-range="0.5 to 15mcg/min">0.5 to 15mcg/min</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">1mg/101mL</b></div>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.01" step="0.01" value="1" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">1mg/101mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">9.9mcg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29" tabindex="0">
@@ -626,17 +672,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">29%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">10gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">4.95mcg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">29% · 10gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">4.95mcg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">29%</span> · <span class="iv-drops">10gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-epinephrine"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mcg ÷ 101mL ≈ 9.9mcg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">29% ≈ 10gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">10 ÷ 20 = 0.5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">4.95mcg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">30mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">202mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">1mg ÷ 1mg/mL = 1mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 1mL = 101mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mcg ÷ 101mL ≈ 9.9mcg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">10gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(10 ÷ 120) ≈ 29%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">29% ≈ 10gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">10 ÷ 20 = 0.5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">4.95mcg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">30mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">202mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-epinephrine"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Raises blood pressure and can speed up the pulse.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">High rates can trigger an arrhythmia.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0 to 0.5 mcg/min:</b> below the added epinephrine heart rate drive onset.</li> <li><b>0.5 to 15 mcg/min:</b> that drive rises toward its full +50 BPM target adjustment.</li> <li>These are effect bands, not a universally safe titration range.</li></ul></div>
@@ -648,15 +698,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note">Measured epinephrine pushes use a separate pressure effect. <a href="infusions.html#slow-medication-pushes">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.02 to 0.2 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="epinephrine" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_initRhythmThresholdRuntime.sqf" aria-haspopup="dialog">Rhythm gates</button> · <button type="button" data-code-path="addons/acm_extended/XEH_preInit.sqf" aria-haspopup="dialog">Addon Options defaults</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_tbiVolumeFraction.sqf" aria-haspopup="dialog">Circulating volume</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-esmolol" data-infusion-name="Esmolol premix">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Esmolol premix</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">3.33mg/min</b></span></span><span class="infusion-category">Rhythm</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="2500" data-volume="250" data-unit="mg" data-position="41" data-per-kg="0.5" data-reference-unit="mg" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Esmolol premix</span><span class="infusion-summary"><span>Dose range</span> <b translate="no">0.25 to 0.5mg/kg</b></span></span><span class="infusion-category">Rhythm</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="esmolol" data-quantity="2500" data-volume="250" data-unit="mg" data-position="41" data-per-kg="0.25,0.5" data-reference-unit="mg" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.25 to 0.5mg/kg">0.25 to 0.5mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">3.33mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60" selected>60gtt/mL</option></select>
 <b class="iv-static" translate="no">60gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="0.5mg/kg">0.5mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">2.5g/250mL</b></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Fixed mix</span><b translate="no">2.5g/250mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">10mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="41" tabindex="0">
@@ -664,17 +718,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">41%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">20gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">3.33mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">41% · 20gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">3.33mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">41%</span> · <span class="iv-drops">20gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-esmolol"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.5mg/kg</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">2500mg ÷ 250mL ≈ 10mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">41% ≈ 20gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">20 ÷ 60 = 0.333mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">3.33mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">20mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">750mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.25 to 0.5mg/kg</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">2500mg ÷ 250mL ≈ 10mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">20gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(20 ÷ 120) ≈ 41%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">41% ≈ 20gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">20 ÷ 60 = 0.33mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">3.33mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">20mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">750mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-esmolol"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Slows the pulse in AFib without ending the arrhythmia. Can restore sinus rhythm in atrial tachycardia or SVT.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">As esmolol builds up, heart rate and blood pressure can fall too far.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><p>At 83 kg, the <b>0.5 to 2 mcg/mL</b> display band corresponds to a steady input of <b>1.60 to 6.39 mg/min</b>, or 9.6 to 38.4 mL/h of the 10 mg/mL premix.</p></div>
@@ -686,15 +744,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 60 s.</li> <li>A blank timer gives 3 s.</li> <li>With Hardcore off, the game calculates push rate effects over at least 60 s.</li></ul> <a href="infusions.html#slow-push-esmolol">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.5 to 2 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="esmolol" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationInteractions.sqf" aria-haspopup="dialog">Drug interactions</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-fentanyl" data-infusion-name="Fentanyl">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Fentanyl</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">1.47mcg/min</b></span></span><span class="infusion-category">Analgesia</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="100" data-volume="102" data-unit="mcg" data-position="50" data-per-kg="0.5,1.0" data-reference-unit="mcg" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Fentanyl</span><span class="infusion-summary"><span>Dose range</span> <b translate="no">0.5 to 1mcg/kg</b></span></span><span class="infusion-category">Analgesia</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="fentanyl" data-quantity="100" data-volume="102" data-unit="mcg" data-position="50" data-per-kg="0.5,1.0" data-reference-unit="mcg" data-stock="50" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.5 to 1mcg/kg">0.5 to 1mcg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">1.47mcg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.5 to 1mcg/kg">0.5 to 1mcg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">100mcg/102mL</b></div>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.5" step="0.5" value="100" autocomplete="off"><b translate="no">mcg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">100mcg/102mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">0.98mcg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
@@ -702,17 +766,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">50%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">30gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">1.47mcg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">50% · 30gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">1.47mcg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">50%</span> · <span class="iv-drops">30gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-fentanyl"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.5 to 1mcg/kg</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">100mcg ÷ 102mL ≈ 0.98mcg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">50% ≈ 30gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">30 ÷ 20 = 1.5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">1.47mcg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">90mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">68mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.5 to 1mcg/kg</b></div><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">100mcg ÷ 50mcg/mL = 2mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 2mL = 102mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">100mcg ÷ 102mL ≈ 0.98mcg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">30gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(30 ÷ 120) ≈ 50%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">50% ≈ 30gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">30 ÷ 20 = 1.5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">1.47mcg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">90mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">68mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-fentanyl"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Relieves pain without inducing sedation on its own.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Combining injected fentanyl with fentanyl lozenges or morphine can slow or stop breathing.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0.5 to 1 mcg/kg IV/IO</b> spans the pain relief references: <b>41.5 to 83 mcg at 83 kg</b>.</li> <li>The 100 mcg recipe amount is the bag’s content example, not a guaranteed safe exposure.</li></ul></div>
@@ -724,13 +792,17 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>Rapid Hardcore pushes can further depress breathing and pressure.</li> <li>Overdose and interactions apply in both modes.</li></ul> <a href="infusions.html#slow-push-fentanyl">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.001 to 0.003 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="fentanyl" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/core/ACM_Medication.hpp" aria-haspopup="dialog">Native medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationToxicityTick.sqf" aria-haspopup="dialog">Active overdose burden</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_isOverdosed.sqf" aria-haspopup="dialog">Conditional instability</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationInteractions.sqf" aria-haspopup="dialog">Drug interactions</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-hts3" data-infusion-name="Hypertonic saline 3%">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Hypertonic saline 3%</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">10mL/min</b></span></span><span class="infusion-category">Osmotherapy</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="250" data-volume="250" data-unit="mL" data-position="91" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Hypertonic saline 3%</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">250mL</b></span></span><span class="infusion-category">Osmotherapy</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="hypertonic-saline-3" data-quantity="250" data-volume="250" data-unit="mL" data-position="91" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="250mL">250mL</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">10mL/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
 <b class="iv-static" translate="no">10gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="250mL">250mL</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">7.5g/250mL</b></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Fixed mix</span><b translate="no">7.5g/250mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">30mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
@@ -738,17 +810,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">91%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">100gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">10mL/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">10mL/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-hypertonic-saline-3"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">25mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Required flow</span><b class="iv-eq-required" translate="no">100gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(100 ÷ 120) ≈ 91%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">25mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-hypertonic-saline-3"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">A full bag can lower ICP by up to 8mmHg and raises sodium.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Once sodium reaches 160mEq/L, further doses no longer lower ICP. The limit is 155mEq/L in Hardcore TBI.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0 to 250 mL</b> spans zero to the osmotherapy reference volume, containing up to <b>7.5 g NaCl</b>.</li> <li>At default settings, 250 mL can lower the ICP proxy by up to 8 mmHg and add 3 mEq/L to the sodium proxy, subject to its floors and ceiling.</li></ul></div>
@@ -761,16 +837,20 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <span class="infusion-target"><b>Game level:</b> No serum target in this model</span><button type="button" class="infusion-level-action" data-explore-infusion="hts3" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf" aria-haspopup="dialog">Osmotherapy</button> · <button type="button" data-code-path="addons/acm_extended/XEH_preInit.sqf" aria-haspopup="dialog">Addon Options defaults</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_initInfusionConfig.sqf" aria-haspopup="dialog">Preparation amounts</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-ketamine" data-infusion-name="Ketamine">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ketamine</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈0.92mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="50" data-volume="101" data-unit="mg" data-position="58" data-maintenance="0.9198908827255736" data-weighted="1" data-no-glossary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="ketamine" data-quantity="50" data-volume="101" data-unit="mg" data-position="58" data-maintenance="0.9198908827255736" data-weighted="1" data-stock="50" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.92mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.92mg/min</strong></div><button type="button" class="iv-target">
-<span>Set clamp to</span><b translate="no">58% · 40gtt/min</b></button>
-<div class="iv-unreachable" hidden><b>The target exceeds full flow.</b> <span>Use a smaller drip set.</span></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">50mg/101mL</b></div>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.5" step="0.5" value="50" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">50mg/101mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">0.5mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" tabindex="0">
@@ -778,17 +858,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">58%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">40gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">0.99mg/min</strong></div>
+<button type="button" class="iv-target"><span>Set clamp to</span><b translate="no">58% · 40gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.99mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">58%</span> · <span class="iv-drops">40gtt/min</span></b></div>
+<div class="iv-status"><span class="iv-below" hidden>Below the estimate</span></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
-<span class="iv-below" hidden>Below the estimate</span><details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Estimated maintenance</span><b class="iv-eq-target" translate="no">≈0.92mg/min ≈55.2mg/h</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">1.86mL/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(40 ÷ 120) ≈ 58%</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">50mg ÷ 101mL ≈ 0.495mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">58% ≈ 40gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">40 ÷ 20 = 2mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.99mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">120mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">50mins 30s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>After induction with this drug alone.</span><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-ketamine"><span>Medications</span> &gt; <span>Infusion</span></a></div>
+<details class="iv-math"><summary>Med math</summary>
+<div class="iv-equations"><div><span>Estimated maintenance</span><b class="iv-eq-target" translate="no">≈0.92mg/min ≈55.19mg/h</b></div><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">50mg ÷ 50mg/mL = 1mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 1mL = 101mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">50mg ÷ 101mL ≈ 0.5mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">40gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(40 ÷ 120) ≈ 58%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">58% ≈ 40gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">40 ÷ 20 = 2mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.99mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">120mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">50mins 30s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>After induction with this drug alone.</span><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-ketamine"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Maintains sedation after induction. Lower rates can still relieve pain.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">High doses can stop breathing.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0.1 to 0.2 mg/kg IV/IO</b> spans the pain relief references: <b>8.3 to 16.6 mg at 83 kg</b>.</li> <li>At full effect, ketamine alone reaches the default induction level near <b>1.75 mg/kg</b>, or 145.25 mg at 83 kg.</li></ul></div>
@@ -800,15 +884,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 30 s.</li> <li>A blank timer gives 3 s.</li> <li>Earlier doses still contribute to sedation.</li></ul> <a href="infusions.html#slow-push-ketamine">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.5 to 3 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="ketamine" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationToxicityTick.sqf" aria-haspopup="dialog">Active overdose burden</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_sedationPhysiology.sqf" aria-haspopup="dialog">Sedation physiology</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_sedationComponents.sqf" aria-haspopup="dialog">Combined sedation</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-lidocaine" data-infusion-name="Lidocaine">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Lidocaine</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">1.9mg/min</b></span></span><span class="infusion-category">Rhythm</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="100" data-volume="105" data-unit="mg" data-position="58" data-per-kg="1.0" data-reference-unit="mg" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Lidocaine</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1mg/kg</b></span></span><span class="infusion-category">Rhythm</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="lidocaine" data-quantity="100" data-volume="105" data-unit="mg" data-position="58" data-per-kg="1.0" data-reference-unit="mg" data-stock="20" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1mg/kg">1mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">1.9mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1mg/kg">1mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">100mg/105mL</b></div>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.2" step="0.2" value="100" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">100mg/105mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">0.95mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58" tabindex="0">
@@ -816,17 +906,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">58%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">40gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">1.9mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">58% · 40gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">1.9mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">58%</span> · <span class="iv-drops">40gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-lidocaine"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 1mg/kg</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">100mg ÷ 105mL ≈ 0.952mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">58% ≈ 40gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">40 ÷ 20 = 2mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">1.9mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">120mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">52mins 30s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 1mg/kg</b></div><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">100mg ÷ 20mg/mL = 5mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 5mL = 105mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">100mg ÷ 105mL ≈ 0.95mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">40gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(40 ÷ 120) ≈ 58%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">58% ≈ 40gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">40 ÷ 20 = 2mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">1.9mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">120mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">52mins 30s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-lidocaine"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">May stop VT with a pulse and improve shock success in VF or pulseless VT.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Local relief applies only at the injection site. Toxicity can cause seizures.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><p>One IV reference is <b>1 mg/kg</b>, or 83 mg at 83 kg. The bag preparation uses 100 mg.</p></div>
@@ -838,15 +932,17 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 60 s.</li> <li>A blank timer gives 3 s.</li> <li>With Hardcore off, the game calculates push rate effects over at least 120 s.</li></ul> <a href="infusions.html#slow-push-lidocaine">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> Caution boundary: 5 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="lidocaine" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_lidoToxTick.sqf" aria-haspopup="dialog">Lidocaine toxicity</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-magnesium" data-infusion-name="Magnesium sulfate premix">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Magnesium sulfate premix</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">200mg/min</b></span></span><span class="infusion-category">Rhythm</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="2000" data-volume="50" data-unit="mg" data-position="91" data-band="200,400" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Magnesium sulfate premix</span><span class="infusion-summary"><span>Rate range</span> <b translate="no">200 to 400mg/min</b></span></span><span class="infusion-category">Rhythm</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="magnesium-sulfate" data-quantity="2000" data-volume="50" data-unit="mg" data-position="91" data-band="200,400" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Rate range</span><strong translate="no" data-range="200 to 400mg/min">200 to 400mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
 <b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Rate example</span><strong translate="no" data-range="200 to 400mg/min">200 to 400mg/min</strong></div><button type="button" class="iv-target iv-band" hidden>
-<span>Clamp setting</span><b translate="no"></b></button>
-<div class="iv-unreachable" hidden>No clamp setting matches this range with this drip set.</div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">2g/50mL</b></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Fixed mix</span><b translate="no">2g/50mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">40mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
@@ -854,17 +950,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">91%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">100gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">200mg/min</strong></div>
+<button type="button" class="iv-target iv-band"><span>Clamp setting</span><b translate="no">91% · 100gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">200mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
+<div class="iv-status"><span class="iv-under" hidden>Below range</span><span class="iv-over" hidden>Above range</span><span class="iv-within" hidden>Within range</span></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-magnesium-sulfate"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">2000mg ÷ 50mL ≈ 40mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 20 = 5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">200mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">300mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">2000mg ÷ 50mL ≈ 40mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">100gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(100 ÷ 120) ≈ 91%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 20 = 5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">200mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">300mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-magnesium-sulfate"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Can stop torsades de pointes and reduce the chance it returns. Slower infusions take longer to reach peak effect.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Rapid delivery can lower heart rate and blood pressure.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li>The reference is <b>2 g</b>.</li> <li>At <b>200 to 400 mg/min</b>, a 2 g dose takes 10 min at the lower rate and 5 min at the higher rate.</li> <li>At 40 mg/mL, this is <b>300 to 600 mL/h</b> for a finite bag.</li></ul></div>
@@ -876,13 +976,17 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note">Only the premixed bag is available. Both modes use actual infusion flow. <a href="infusions.html#slow-push-magnesium">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 2 to 4 mg/dL (game proxy)</span><button type="button" class="infusion-level-action" data-explore-infusion="magnesium" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-mannitol" data-infusion-name="Mannitol 20%">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Mannitol 20%</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">10mL/min</b></span></span><span class="infusion-category">Osmotherapy</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="500" data-volume="500" data-unit="mL" data-position="91" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Mannitol 20%</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">500mL</b></span></span><span class="infusion-category">Osmotherapy</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="mannitol" data-quantity="500" data-volume="500" data-unit="mL" data-position="91" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="500mL">500mL</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">10mL/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
 <b class="iv-static" translate="no">10gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="500mL">500mL</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">100g/500mL</b></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Fixed mix</span><b translate="no">100g/500mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">200mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" tabindex="0">
@@ -890,17 +994,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">91%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">100gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">10mL/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">91% · 100gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">10mL/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">91%</span> · <span class="iv-drops">100gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-mannitol"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">50mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Required flow</span><b class="iv-eq-required" translate="no">100gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(100 ÷ 120) ≈ 91%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">91% ≈ 100gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">100 ÷ 10 = 10mL/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">600mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">50mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-mannitol"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">A full bag lowers ICP by up to 8mmHg without raising sodium.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Once sodium reaches 160mEq/L, further doses no longer lower ICP. The limit is 155mEq/L in Hardcore TBI.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0 to 500 mL</b> spans zero to the default osmotherapy reference, or <b>0 to 100 g</b> at 200 mg/mL.</li> <li>The full reference can lower the ICP proxy by up to 8 mmHg while the model permits benefit.</li></ul></div>
@@ -912,15 +1020,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <span class="infusion-target"><b>Game level:</b> No serum target in this model</span><button type="button" class="infusion-level-action" data-explore-infusion="mannitol" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_tbiApplyOsmotherapy.sqf" aria-haspopup="dialog">Osmotherapy</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_initInfusionConfig.sqf" aria-haspopup="dialog">Preparation amounts</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-midazolam" data-infusion-name="Midazolam">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Midazolam</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈0.0307mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="5" data-volume="105" data-unit="mg" data-position="35" data-maintenance="0.030738106331434086" data-weighted="0" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Midazolam</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈0.031mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="midazolam" data-quantity="5" data-volume="105" data-unit="mg" data-position="35" data-maintenance="0.030738106331434086" data-weighted="0" data-stock="1" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.031mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
-<div class="iv-settings"><span class="iv-fixed">Weight does not change this rate.</span><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈0.0307mg/min</strong></div><button type="button" class="iv-target">
-<span>Set clamp to</span><b translate="no">35% · 15gtt/min</b></button>
-<div class="iv-unreachable" hidden><b>The target exceeds full flow.</b> <span>Use a smaller drip set.</span></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">5mg/105mL</b></div>
+<div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.01" step="0.01" value="5" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">5mg/105mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">0.048mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" tabindex="0">
@@ -928,17 +1040,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">35%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">15gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">0.0357mg/min</strong></div>
+<button type="button" class="iv-target"><span>Set clamp to</span><b translate="no">35% · 15gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.036mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">35%</span> · <span class="iv-drops">15gtt/min</span></b></div>
+<div class="iv-status"><span class="iv-below" hidden>Below the estimate</span></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
-<span class="iv-below" hidden>Below the estimate</span><details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Estimated maintenance</span><b class="iv-eq-target" translate="no">≈0.0307mg/min ≈1.84mg/h</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">0.646mL/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(15 ÷ 120) ≈ 35%</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">5mg ÷ 105mL ≈ 0.0476mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">35% ≈ 15gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">15 ÷ 20 = 0.75mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.0357mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">45mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">140mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>After induction with this drug alone.</span><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-midazolam"><span>Medications</span> &gt; <span>Infusion</span></a></div>
+<details class="iv-math"><summary>Med math</summary>
+<div class="iv-equations"><div><span>Estimated maintenance</span><b class="iv-eq-target" translate="no">≈0.031mg/min ≈1.84mg/h</b></div><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">5mg ÷ 1mg/mL = 5mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 5mL = 105mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">5mg ÷ 105mL ≈ 0.048mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">15gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(15 ÷ 120) ≈ 35%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">35% ≈ 15gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">15 ÷ 20 = 0.75mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.036mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">45mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">140mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>After induction with this drug alone.</span><span class="iv-fixed">Weight does not change this rate.</span><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-midazolam"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Maintains sedation without relieving pain.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Can slow or stop breathing as the dose builds up.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li>At full effect, <b>5 mg IV</b> gives half an induction equivalent.</li> <li>With default settings, 10 mg alone reaches one equivalent.</li></ul></div>
@@ -950,15 +1066,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>Rapid Hardcore pushes can further depress breathing and pressure.</li> <li>Overdose and interactions apply in both modes.</li></ul> <a href="infusions.html#slow-push-midazolam">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.05 to 0.25 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="midazolam" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_sedationComponents.sqf" aria-haspopup="dialog">Combined sedation</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_sedationPhysiology.sqf" aria-haspopup="dialog">Sedation physiology</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_handleOverdose.sqf" aria-haspopup="dialog">Supported overdose handlers</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_isOverdosed.sqf" aria-haspopup="dialog">Conditional instability</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationToxicityTick.sqf" aria-haspopup="dialog">Active overdose burden</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-morphine" data-infusion-name="Morphine">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Morphine</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">0.049mg/min</b></span></span><span class="infusion-category">Analgesia</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="10" data-volume="102" data-unit="mg" data-position="29" data-per-kg="0.05,0.1" data-reference-unit="mg" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Morphine</span><span class="infusion-summary"><span>Dose range</span> <b translate="no">0.05 to 0.1mg/kg</b></span></span><span class="infusion-category">Analgesia</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="morphine" data-quantity="10" data-volume="102" data-unit="mg" data-position="29" data-per-kg="0.05,0.1" data-reference-unit="mg" data-stock="5" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.05 to 0.1mg/kg">0.05 to 0.1mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><div class="iv-example"><span>Rate example</span><strong translate="no">0.049mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Dose range</span><strong translate="no" data-range="0.05 to 0.1mg/kg">0.05 to 0.1mg/kg</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">10mg/102mL</b></div>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.05" step="0.05" value="10" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">10mg/102mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">0.098mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29" tabindex="0">
@@ -966,17 +1088,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">29%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">10gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">0.049mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">29% · 10gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.049mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">29%</span> · <span class="iv-drops">10gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-morphine"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.05 to 0.1mg/kg</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">10mg ÷ 102mL ≈ 0.098mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">29% ≈ 10gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">10 ÷ 20 = 0.5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.049mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">30mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">204mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.05 to 0.1mg/kg</b></div><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">10mg ÷ 5mg/mL = 2mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 2mL = 102mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">10mg ÷ 102mL ≈ 0.098mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">10gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(10 ÷ 120) ≈ 29%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">29% ≈ 10gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">10 ÷ 20 = 0.5mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.049mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">30mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">204mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-morphine"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Relieves pain as the dose builds up.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Fentanyl increases the risk of slow breathing.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0.05 to 0.1 mg/kg IV/IO</b> spans the pain relief references: <b>4.15 to 8.3 mg at 83 kg</b>.</li> <li>The preparation example contains 10 mg.</li></ul></div>
@@ -988,17 +1114,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>Rapid Hardcore pushes can further depress breathing and pressure.</li> <li>Overdose and interactions apply in both modes.</li></ul> <a href="infusions.html#slow-push-morphine">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.01 to 0.08 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="morphine" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/core/ACM_Medication.hpp" aria-haspopup="dialog">Native medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationToxicityTick.sqf" aria-haspopup="dialog">Active overdose burden</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_isOverdosed.sqf" aria-haspopup="dialog">Conditional instability</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationInteractions.sqf" aria-haspopup="dialog">Drug interactions</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-norepinephrine" data-infusion-name="Norepinephrine">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Norepinephrine</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">6.41mcg/min</b></span></span><span class="infusion-category">Pressor</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="4000" data-volume="104" data-unit="mcg" data-position="29" data-per-kg="0.05,0.1" data-reference-unit="mcg/min" data-band="0.05,0.1" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Norepinephrine</span><span class="infusion-summary"><span>Rate range</span> <b translate="no">0.05 to 0.1mcg/kg/min</b></span></span><span class="infusion-category">Pressor</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="norepinephrine" data-quantity="4000" data-volume="104" data-unit="mcg" data-position="29" data-per-kg="0.05,0.1" data-reference-unit="mcg/min" data-band="0.05,0.1" data-stock="1" data-scale="1000" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Rate range</span><strong translate="no" data-range="0.05 to 0.1mcg/kg/min">0.05 to 0.1mcg/kg/min</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60" selected>60gtt/mL</option></select>
-<b class="iv-static" translate="no">60gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Rate example</span><strong translate="no" data-range="0.05 to 0.1mcg/kg/min">0.05 to 0.1mcg/kg/min</strong></div><div class="iv-scaled"><span>At this weight</span><bdi translate="no"></bdi></div><button type="button" class="iv-target iv-band" hidden>
-<span>Clamp setting</span><b translate="no"></b></button>
-<div class="iv-unreachable" hidden>No clamp setting matches this range with this drip set.</div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">4mg/104mL</b></div>
+<b class="iv-static" translate="no">60gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.01" step="0.01" value="4" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">4mg/104mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">38.46mcg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="29" tabindex="0">
@@ -1006,17 +1136,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">29%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">10gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">6.41mcg/min</strong></div>
+<button type="button" class="iv-target iv-band"><span>Clamp setting</span><b translate="no">29% · 10gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">6.41mcg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">29%</span> · <span class="iv-drops">10gtt/min</span></b></div>
+<div class="iv-status"><span class="iv-under" hidden>Below range</span><span class="iv-over" hidden>Above range</span><span class="iv-within" hidden>Within range</span></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-norepinephrine"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.05 to 0.1mcg/kg/min</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">4000mcg ÷ 104mL ≈ 38.46mcg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">29% ≈ 10gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">10 ÷ 60 = 0.167mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">6.41mcg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">10mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">624mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>At this weight</span><b class="iv-eq-weight" translate="no">83kg × 0.05 to 0.1mcg/kg/min</b></div><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">4mg ÷ 1mg/mL = 4mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 4mL = 104mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">4000mcg ÷ 104mL ≈ 38.46mcg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">10gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(10 ÷ 120) ≈ 29%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">29% ≈ 10gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">10 ÷ 60 = 0.17mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">6.41mcg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">10mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">624mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-norepinephrine"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Raises mean arterial pressure and supports blood flow to the brain.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Low blood volume, low calcium or acidosis can limit the rise in blood pressure.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0.05 to 0.1 mcg/kg/min</b> × 83kg = <b>4.15 to 8.3 mcg/min</b></li> <li>The 4 mg preparation is the bag total.</li></ul></div>
@@ -1028,13 +1162,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>The syringe suggests 60 s.</li> <li>A blank timer gives 3 s.</li> <li>With Hardcore off, the game calculates push rate effects over at least 60 s.</li></ul> <a href="infusions.html#slow-push-norepinephrine">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> 0.01 to 0.1 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="norepinephrine" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/functions/fn_initDrugPhysiologyConfig.sqf" aria-haspopup="dialog">Drug thresholds</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_circHandle.sqf" aria-haspopup="dialog">Circulation effects</button> · <button type="button" data-code-path="addons/acm_extended/XEH_preInit.sqf" aria-haspopup="dialog">Addon Options defaults</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_handleOverdose.sqf" aria-haspopup="dialog">Supported overdose handlers</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_tbiVolumeFraction.sqf" aria-haspopup="dialog">Circulating volume</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-ondansetron" data-infusion-name="Ondansetron">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ondansetron</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">0.157mg/min</b></span></span><span class="infusion-category">Finite treatment</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="4" data-volume="102" data-unit="mg" data-position="82" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Ondansetron</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">4mg</b></span></span><span class="infusion-category">Finite treatment</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="ondansetron" data-quantity="4" data-volume="102" data-unit="mg" data-position="82" data-stock="2" data-scale="1" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="4mg">4mg</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">0.16mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20" selected>20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">20gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="4mg">4mg</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">4mg/102mL</b></div>
+<b class="iv-static" translate="no">20gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.02" step="0.02" value="4" autocomplete="off"><b translate="no">mg</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">4mg/102mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">0.039mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82" tabindex="0">
@@ -1042,17 +1182,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">82%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">80gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">0.157mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">82% · 80gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">0.16mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">82%</span> · <span class="iv-drops">80gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-ondansetron"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">4mg ÷ 102mL ≈ 0.0392mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">82% ≈ 80gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">80 ÷ 20 = 4mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.157mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">240mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">25mins 30s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">4mg ÷ 2mg/mL = 2mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 2mL = 102mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">4mg ÷ 102mL ≈ 0.039mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">80gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(80 ÷ 120) ≈ 82%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">82% ≈ 80gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">80 ÷ 20 = 4mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">0.16mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">240mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">25mins 30s</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-ondansetron"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Reduces nausea from opioids, ketamine, esketamine, amiodarone and lidocaine.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Above 8mg, a heart rate below 50BPM can trigger instability.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><p><b>0 to 4 mg current IV equivalent:</b> builds toward one reference dose for nausea. The preparation example contains <b>4 mg</b>.</p></div>
@@ -1065,16 +1209,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <span class="infusion-target"><b>Game level:</b> 0.02 to 0.15 mcg/mL</span><button type="button" class="infusion-level-action" data-explore-infusion="ondansetron" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/core/ACM_Medication.hpp" aria-haspopup="dialog">Native medication data</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_isOverdosed.sqf" aria-haspopup="dialog">Conditional instability</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_handleOverdose.sqf" aria-haspopup="dialog">Supported overdose handlers</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-propofol" data-infusion-name="Propofol">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Propofol</span><span class="infusion-summary"><span>Estimated maintenance</span> <b translate="no">≈3mg/min</b></span></span><span class="infusion-category">Sedation</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="500" data-volume="50" data-unit="mg" data-position="41" data-maintenance="2.99522437025172" data-weighted="1" data-no-glossary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="propofol" data-quantity="500" data-volume="50" data-unit="mg" data-position="41" data-maintenance="2.99522437025172" data-weighted="1" data-no-glossary>
+<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈3mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Weight</span><span class="iv-weight-field">
 <input type="number" class="iv-weight" inputmode="decimal" min="0.1" step="0.1" required value="83" autocomplete="off"><b translate="no">kg</b></span>
 <b class="iv-static" translate="no">83kg</b></label><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10">10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60" selected>60gtt/mL</option></select>
 <b class="iv-static" translate="no">60gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-estimate"><span>Estimated maintenance</span><strong translate="no">≈3mg/min</strong></div><button type="button" class="iv-target">
-<span>Set clamp to</span><b translate="no">41% · 20gtt/min</b></button>
-<div class="iv-unreachable" hidden><b>The target exceeds full flow.</b> <span>Use a smaller drip set.</span></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">500mg/50mL</b></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Fixed mix</span><b translate="no">500mg/50mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">10mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="41" tabindex="0">
@@ -1082,17 +1228,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">41%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">20gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">3.33mg/min</strong></div>
+<button type="button" class="iv-target"><span>Set clamp to</span><b translate="no">41% · 20gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">3.33mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">41%</span> · <span class="iv-drops">20gtt/min</span></b></div>
+<div class="iv-status"><span class="iv-below" hidden>Below the estimate</span></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
-<span class="iv-below" hidden>Below the estimate</span><details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Estimated maintenance</span><b class="iv-eq-target" translate="no">≈3mg/min ≈180mg/h</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">0.3mL/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(20 ÷ 120) ≈ 41%</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">500mg ÷ 50mL ≈ 10mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">41% ≈ 20gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">20 ÷ 60 = 0.333mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">3.33mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">20mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">150mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>After induction with this drug alone.</span><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-propofol"><span>Medications</span> &gt; <span>Infusion</span></a></div>
+<details class="iv-math"><summary>Med math</summary>
+<div class="iv-equations"><div><span>Estimated maintenance</span><b class="iv-eq-target" translate="no">≈3mg/min ≈179.71mg/h</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">500mg ÷ 50mL ≈ 10mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">20gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(20 ÷ 120) ≈ 41%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">41% ≈ 20gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">20 ÷ 60 = 0.33mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">3.33mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">20mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">150mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>After induction with this drug alone.</span><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-propofol"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Maintains sedation without relieving pain.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">Propofol can stop breathing. Blood pressure drops more when blood volume is low.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0 to 100 mg at 83 kg</b> spans zero to one drug effect equivalent.</li> <li>At full effect, <b>100 mg alone</b> gives one induction equivalent; the reference scales with body weight.</li></ul></div>
@@ -1104,13 +1254,19 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 </dl>
 <div class="infusion-mode-note"><ul class="fact-list"><li>Rapid Hardcore pushes can further depress breathing and pressure.</li> <li>Overdose and interactions apply in both modes.</li></ul> <a href="infusions.html#slow-push-propofol">Push timing &gt;</a></div><span class="infusion-target"><b>Game level:</b> No serum target in this model</span><button type="button" class="infusion-level-action" data-explore-infusion="propofol" hidden>Plot this infusion &gt;</button><p class="source-note" data-extra-stats>B456 · <button type="button" data-code-path="addons/acm_extended/config.cpp" aria-haspopup="dialog">Extended medication data</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_sedationComponents.sqf" aria-haspopup="dialog">Combined sedation</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_sedationPhysiology.sqf" aria-haspopup="dialog">Sedation physiology</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_handleOverdose.sqf" aria-haspopup="dialog">Supported overdose handlers</button> · <button type="button" data-code-path="addons/circulation/functions/fnc_isOverdosed.sqf" aria-haspopup="dialog">Conditional instability</button> · <button type="button" data-code-path="addons/acm_extended/functions/fn_medicationToxicityTick.sqf" aria-haspopup="dialog">Active overdose burden</button>.</p></details></div></details>
 <details class="dd infusion-guide" id="infusion-risk-txa" data-infusion-name="Tranexamic acid (TXA)">
-<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Tranexamic acid (TXA)</span><span class="infusion-summary"><span>Rate example</span> <b translate="no">100mg/min</b></span></span><span class="infusion-category">Finite treatment</span></summary>
-<div class="dd-body"><div class="iv-workspace" data-quantity="1000" data-volume="110" data-unit="mg" data-position="96" data-no-glossary>
+<summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">Tranexamic acid (TXA)</span><span class="infusion-summary"><span>Reference dose</span> <b translate="no">1g</b></span></span><span class="infusion-category">Finite treatment</span></summary>
+<div class="dd-body"><div class="iv-workspace" data-recipe="tranexamic-acid-txa" data-quantity="1000" data-volume="110" data-unit="mg" data-position="96" data-stock="0.1" data-scale="1000" data-no-glossary>
+<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div><div class="iv-example"><span>Rate example</span><strong translate="no">100mg/min</strong></div></div>
+<div class="iv-console">
 <div class="iv-pad">
 <div class="iv-settings"><label><span class="ref-label-text">Drip set</span><select class="iv-set" translate="no" autocomplete="off"><option value="10" selected>10gtt/mL</option><option value="15">15gtt/mL</option><option value="20">20gtt/mL</option><option value="60">60gtt/mL</option></select>
-<b class="iv-static" translate="no">10gtt/mL</b></label></div>
-<div class="iv-values"><div class="iv-reference"><span>Reference dose</span><strong translate="no" data-range="1g">1g</strong></div></div>
-<div class="iv-product"><span>Bag total</span> <b translate="no">1g/110mL</b></div>
+<b class="iv-static" translate="no">10gtt/mL</b></label><label><span class="ref-label-text">Saline bag</span><select class="iv-bag" translate="no" autocomplete="off"><option value="50">50mL</option><option value="100" selected>100mL</option><option value="250">250mL</option><option value="500">500mL</option><option value="1000">1000mL</option></select></label>
+<label><span class="ref-label-text">Drug added</span><span class="iv-weight-field">
+<input type="number" class="iv-amount" inputmode="decimal" required min="0.001" step="0.001" value="1" autocomplete="off"><b translate="no">g</b></span></label></div>
+<div class="iv-mix">
+<div class="iv-product"><span>Bag total</span><b translate="no">1g/110mL</b></div>
+<div class="iv-strength"><span>Concentration</span><b translate="no">9.09mg/mL</b></div>
+</div>
 </div>
 <div class="iv-device">
 <div class="iv-clamp" role="slider" aria-label="Roller clamp" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96" tabindex="0">
@@ -1118,17 +1274,21 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <img class="iv-frame" src="img/mod/roller_clamp_bg.png" alt="" width="2048" height="2048" draggable="false">
 <img class="iv-wheel" src="img/mod/roller_clamp_whl.png" alt="" width="2048" height="2048" draggable="false">
 </div></div><span>Scroll or drag</span></div>
+</div>
+<div class="iv-error" role="alert" hidden>Enter an amount above 0.</div>
 <div class="iv-readout" aria-live="polite" aria-atomic="true">
-<div><span>Clamp</span><b class="iv-percent" translate="no">96%</b></div>
-<div><span>Drip rate</span><b class="iv-drops" translate="no">110gtt/min</b></div>
-<div><span>Actual rate</span><strong class="iv-rate" translate="no">100mg/min</strong></div>
+<button type="button" class="iv-target"><span>Closest setting</span><b translate="no">96% · 110gtt/min</b></button>
+<div class="iv-unreachable" hidden><span>No matching setting</span><b hidden>Above the clamp maximum</b><b hidden>Below the smallest drip step</b><b hidden>No clamp setting matches this range with this drip set.</b></div>
+<div class="iv-delivery"><span>Actual rate</span><strong class="iv-rate" translate="no">100mg/min</strong></div>
+<div class="iv-current" hidden><span>Clamp</span> <b translate="no"><span class="iv-percent">96%</span> · <span class="iv-drops">110gtt/min</span></b></div>
+<div class="iv-status"></div>
 </div>
 <div class="iv-tools"><button class="iv-toggle" type="button"><span>Close clamp</span><span hidden>Open clamp</span></button>
-<button type="button" class="iv-reset">Reset</button></div>
+<button type="button" class="iv-reset">Reset</button><a class="iv-open" href="medications.html#infusion-tranexamic-acid-txa"><span>Medications</span> &gt; <span>Infusion</span></a></div>
 <details class="iv-math"><summary>Med math</summary>
-<div class="iv-equations"><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mg ÷ 110mL ≈ 9.09mg/mL</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">96% ≈ 110gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">110 ÷ 10 = 11mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">100mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">660mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
+<div class="iv-equations"><div><span>Medication volume</span><b class="iv-eq-draw" translate="no">1g ÷ 0.1g/mL = 10mL</b></div><div><span>Final volume</span><b class="iv-eq-volume" translate="no">100mL + 10mL = 110mL</b></div><div><span>Concentration</span><b class="iv-concentration" translate="no">1000mg ÷ 110mL ≈ 9.09mg/mL</b></div><div><span>Required flow</span><b class="iv-eq-required" translate="no">110gtt/min</b></div><div><span>Clamp setting</span><b class="iv-eq-setting" translate="no">√(110 ÷ 120) ≈ 96%</b></div><div><span>Clamp</span><b class="iv-eq-clamp" translate="no">96% ≈ 110gtt/min</b></div><div><span>Flow</span><b class="iv-eq-flow" translate="no">110 ÷ 10 = 11mL/min</b></div><div><span>Dose rate</span><b class="iv-eq-dose" translate="no">100mg/min</b></div><div><span>Flow at this setting</span><b class="iv-flow" translate="no">660mL/h</b></div><div><span>Bag duration</span><b class="iv-duration" translate="no">10mins</b></div></div><div class="iv-assumptions"><b>ACME defaults</b><span>The clamp rounds flow to 5gtt/min steps.</span><span>These rates assume full flow.</span></div></details>
 </div>
-<a class="iv-open" href="medications.html#infusion-tranexamic-acid-txa"><span>Medications</span> &gt; <span>Infusion</span></a>
+<div class="med-briefs"><div class="med-brief med-effect"><span class="med-label">Effect</span><span class="med-text">Stabilizes existing clots without replacing lost blood.</span></div><div class="med-brief med-caution"><span class="med-label">Caution</span><span class="med-text">TXA is less effective if the first dose comes more than 1h after bleeding starts. A first dose at 3h 30mins or later has no effect.</span></div></div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h4>Reference range</h4><ul class="fact-list"><li><b>0 to 1 g delivered:</b> builds toward one medication reference as the dose takes effect.</li> <li><b>1 g</b> is the preparation example and effect reference; it describes a finite hemorrhage adjunct.</li></ul></div>
@@ -1199,18 +1359,18 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
 <p class="infusion-empty" data-recipe-empty hidden>No matches. Try another drug or clear the search.</p>
 <p data-recipe-intro>Only normal saline accepts injectable drugs. The recipes below start with 100 mL and include the volume of each syringe.</p><div aria-label="Complete saline medication infusion list" class="scroll" role="region" tabindex="0"><table role="table" class="t"><thead><tr><th scope="col">Medication</th><th scope="col">Stock concentration</th><th scope="col">Amount in this recipe</th><th scope="col">Draw for this example</th><th scope="col">Final volume with 100 mL saline</th><th scope="col">Example bag concentration</th><th scope="col">Purpose and reassessment</th></tr></thead><tbody role="rowgroup">
 <tr data-infusion="Amiodarone" id="infusion-amiodarone" data-art="img/mod/vial_amiodarone_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-amiodarone">Amiodarone</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">50 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">150 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">3 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">103 mL</div></td><td data-concentration-mg="1.4563106796116505" title="Unrounded: 150 mg ÷ 103 mL = 1.4563107 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 1.46 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Monitor pressure during rhythm control.</div></td></tr>
-<tr data-infusion="Calcium chloride" id="infusion-calcium-chloride" data-art="img/mod/vial_calciumchloride_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-calcium-chloride">Calcium chloride</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">10 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">110 mL</div></td><td data-concentration-mg="9.090909090909092" title="Unrounded: 1000 mg ÷ 110 mL = 9.0909091 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.10 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check the site and total dose during calcium replacement.</div></td></tr>
+<tr data-infusion="Calcium chloride" id="infusion-calcium-chloride" data-art="img/mod/vial_calciumchloride_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-calcium-chloride">Calcium chloride</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">10 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">110 mL</div></td><td data-concentration-mg="9.090909090909092" title="Unrounded: 1000 mg ÷ 110 mL = 9.0909091 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.09 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check the site and total dose during calcium replacement.</div></td></tr>
 <tr data-infusion="Calcium gluconate" id="infusion-calcium-gluconate" data-art="img/mod/vial_calcium_gluconate_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-calcium-gluconate">Calcium gluconate</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">3 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">30 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">130 mL</div></td><td data-concentration-mg="23.076923076923077" title="Unrounded: 3000 mg ÷ 130 mL = 23.076923 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 23.08 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Replacement credit for 3 g ≈ 1 g CaCl₂.</div></td></tr>
-<tr data-infusion="Ceftriaxone" id="infusion-ceftriaxone" data-art="img/mod/vial_ceftriaxone_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-ceftriaxone">Ceftriaxone</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">10 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">110 mL</div></td><td data-concentration-mg="9.090909090909092" title="Unrounded: 1000 mg ÷ 110 mL = 9.0909091 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.10 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Reassess evacuation during the antibiotic course.</div></td></tr>
-<tr data-infusion="Epinephrine" id="infusion-epinephrine" data-art="img/mod/vial_epinephrine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-epinephrine">Epinephrine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">1 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">1 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">101 mL</div></td><td data-concentration-mg="0.009900990099009901" title="Unrounded: 1 mg ÷ 101 mL = 0.0099009901 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.91 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check rate, rhythm and perfusion during pressure support.</div></td></tr>
-<tr data-infusion="Fentanyl" id="infusion-fentanyl" data-art="img/mod/vial_fentanyl_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-fentanyl">Fentanyl</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">50 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">100 mcg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">2 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">102 mL</div></td><td data-concentration-mg="0.000980392156862745" title="Unrounded: 0.1 mg ÷ 102 mL = 0.00098039216 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 0.99 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check breathing and sedation during pain relief.</div></td></tr>
+<tr data-infusion="Ceftriaxone" id="infusion-ceftriaxone" data-art="img/mod/vial_ceftriaxone_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-ceftriaxone">Ceftriaxone</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">10 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">110 mL</div></td><td data-concentration-mg="9.090909090909092" title="Unrounded: 1000 mg ÷ 110 mL = 9.0909091 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.09 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Reassess evacuation during the antibiotic course.</div></td></tr>
+<tr data-infusion="Epinephrine" id="infusion-epinephrine" data-art="img/mod/vial_epinephrine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-epinephrine">Epinephrine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">1 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">1 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">101 mL</div></td><td data-concentration-mg="0.009900990099009901" title="Unrounded: 1 mg ÷ 101 mL = 0.0099009901 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.90 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check rate, rhythm and perfusion during pressure support.</div></td></tr>
+<tr data-infusion="Fentanyl" id="infusion-fentanyl" data-art="img/mod/vial_fentanyl_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-fentanyl">Fentanyl</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">50 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">100 mcg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">2 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">102 mL</div></td><td data-concentration-mg="0.000980392156862745" title="Unrounded: 0.1 mg ÷ 102 mL = 0.00098039216 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 0.98 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check breathing and sedation during pain relief.</div></td></tr>
 <tr data-infusion="Ketamine" id="infusion-ketamine" data-art="img/mod/vial_ketamine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-ketamine">Ketamine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">50 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">50 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">1 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">101 mL</div></td><td data-concentration-mg="0.49504950495049505" title="Unrounded: 50 mg ÷ 101 mL = 0.49504950 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 0.50 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check breathing and response to pain relief or sedation.</div></td></tr>
-<tr data-infusion="Lidocaine" id="infusion-lidocaine" data-art="img/mod/vial_lidocaine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-lidocaine">Lidocaine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">20 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">100 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">5 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">105 mL</div></td><td data-concentration-mg="0.9523809523809523" title="Unrounded: 100 mg ÷ 105 mL = 0.95238095 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 0.96 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Track the total dose used for ventricular rhythm control.</div></td></tr>
+<tr data-infusion="Lidocaine" id="infusion-lidocaine" data-art="img/mod/vial_lidocaine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-lidocaine">Lidocaine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">20 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">100 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">5 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">105 mL</div></td><td data-concentration-mg="0.9523809523809523" title="Unrounded: 100 mg ÷ 105 mL = 0.95238095 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 0.95 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Track the total dose used for ventricular rhythm control.</div></td></tr>
 <tr data-infusion="Midazolam" id="infusion-midazolam" data-art="img/mod/vial_midazolam_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-midazolam">Midazolam</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">1 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">5 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">5 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">105 mL</div></td><td data-concentration-mg="0.047619047619047616" title="Unrounded: 5 mg ÷ 105 mL = 0.047619048 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 47.62 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check ventilation and the combined sedative effect.</div></td></tr>
 <tr data-infusion="Morphine" id="infusion-morphine" data-art="img/mod/vial_morphine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-morphine">Morphine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">5 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">10 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">2 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">102 mL</div></td><td data-concentration-mg="0.09803921568627451" title="Unrounded: 10 mg ÷ 102 mL = 0.098039216 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 98.04 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check breathing and pressure during pain relief.</div></td></tr>
-<tr data-infusion="Norepinephrine" id="infusion-norepinephrine" data-art="img/mod/vial_norepinephrine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-norepinephrine">Norepinephrine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">1 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">4 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">4 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">104 mL</div></td><td data-concentration-mg="0.038461538461538464" title="Unrounded: 4 mg ÷ 104 mL = 0.038461538 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 38.47 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check the pressure response and infusion site.</div></td></tr>
+<tr data-infusion="Norepinephrine" id="infusion-norepinephrine" data-art="img/mod/vial_norepinephrine_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-norepinephrine">Norepinephrine</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">1 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">4 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">4 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">104 mL</div></td><td data-concentration-mg="0.038461538461538464" title="Unrounded: 4 mg ÷ 104 mL = 0.038461538 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 38.46 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Check the pressure response and infusion site.</div></td></tr>
 <tr data-infusion="Ondansetron" id="infusion-ondansetron" data-art="img/mod/vial_ondansetron_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-ondansetron">Ondansetron</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">2 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">4 mg</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">2 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">102 mL</div></td><td data-concentration-mg="0.0392156862745098" title="Unrounded: 4 mg ÷ 102 mL = 0.039215686 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 39.22 mcg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Nausea treatment; reassess the symptom</div></td></tr>
-<tr data-infusion="Tranexamic acid (TXA)" id="infusion-tranexamic-acid-txa" data-art="img/mod/vial_txa_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-txa">Tranexamic acid (TXA)</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">10 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">110 mL</div></td><td data-concentration-mg="9.090909090909092" title="Unrounded: 1000 mg ÷ 110 mL = 9.0909091 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.10 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Continue bleeding control after reaching the dose limit.</div></td></tr>
+<tr data-infusion="Tranexamic acid (TXA)" id="infusion-tranexamic-acid-txa" data-art="img/mod/vial_txa_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><a href="#infusion-risk-txa">Tranexamic acid (TXA)</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Stock concentration</span><div class="table-value">100 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Amount in this recipe</span><div class="table-value">1 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Draw for this example</span><div class="table-value">10 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Final volume with 100 mL saline</span><div class="table-value">110 mL</div></td><td data-concentration-mg="9.090909090909092" title="Unrounded: 1000 mg ÷ 110 mL = 9.0909091 mg/mL" role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Example bag concentration</span><div class="table-value">≈ 9.09 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Purpose and reassessment</span><div class="table-value">Continue bleeding control after reaching the dose limit.</div></td></tr>
 </tbody></table></div>
 </div><h4 id="part-full-infusion-list-premixed-bags-and-propofol-bottles">Premixed bags and propofol bottles</h4><div class="info-body"><p>ACME counts the fluid in each premixed bag as <a href="fluids.html#normal-saline">saline</a> and applies the drug separately.</p><div aria-label="Premixed bags and propofol bottles" class="scroll" role="region" tabindex="0"><table role="table" class="t"><thead><tr><th scope="col">Medication</th><th scope="col">Contents</th><th scope="col">Volume</th><th scope="col">Concentration</th><th scope="col">Use</th></tr></thead><tbody role="rowgroup">
 <tr data-infusion="Esmolol" id="infusion-esmolol" data-art="img/mod/esmololbagiv_ca.png" role="row"><th scope="row" role="rowheader"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Medication</span><div class="table-value"><img alt="Original esmolol premix bag artwork" class="premix-thumb" height="60" loading="lazy" src="img/mod/esmololbagiv_ca.png" width="45"/><a href="#infusion-risk-esmolol">Esmolol</a></div></th><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Contents</span><div class="table-value">2.5 g</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Volume</span><div class="table-value">250 mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Concentration</span><div class="table-value">10 mg/mL</div></td><td role="cell"><span class="mobile-column-label" aria-hidden="true" data-no-glossary>Use</span><div class="table-value">Check pressure and rhythm during rate control with the premixed bag. The vial is a separate item.</div></td></tr>
@@ -1322,6 +1482,6 @@ See <a href="#slow-medication-pushes">push timing and stopping a partial syringe
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=de27fb170397"></script>
+<script src="wiki.js?v=ae9eeffb494b"></script>
 </body>
 </html>

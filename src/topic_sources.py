@@ -442,7 +442,7 @@ def med_sources(body):
         if f'id="infusion-{slug}"' in body:
             if name in ('ketamine', 'propofol', 'midazolam'):
                 records.extend(named('sedationThreshold sedationActive sedationComponents medicationKineticEffect circulation/getMedicationEffect'))
-            records.extend(named('infusionFlow clampPositionToDrops dropsToClampPosition scrollClamp placeClampWheel infusionDeliver'))
+            records.extend(named('initMedicationRegistry infusionDrawResolve infusionRegisterCore clampPositionToDrops infusionFlow dropsToClampPosition scrollClamp placeClampWheel infusionDeliver'))
             if name in ('ketamine', 'midazolam', 'propofol'):
                 records.extend(named('core/medicationLocal:152 generateTargetVitals:27'))
         if name in times:

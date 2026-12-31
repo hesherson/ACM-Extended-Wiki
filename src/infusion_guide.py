@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 from guide_facts import fact_block, fact_list
 from med_infusions import BY_RISK, render_clamp
+from med_cards import CARDS
 from infusion_explorer import load_levels, level_label
 
 SOURCES = {
@@ -37,6 +38,10 @@ def render_infusion_guide():
         iv = BY_RISK[row["id"]]
         rate_link = (f'<a class="iv-open" href="medications.html#infusion-{iv.slug}">'
                      '<span>Medications</span> &gt; <span>Infusion</span></a>')
+        card = CARDS['d-' + iv.slug]
+        notes = {**card, **card.get('infusion', {})}
+        brief = ''.join(f'<div class="med-brief med-{key}"><span class="med-label">{key.title()}</span>'
+                        f'<span class="med-text">{escape(notes[key])}</span></div>' for key in ('effect', 'caution'))
         target = escape(level_label(level))
         links = []
         for key in row["sources"]:
@@ -51,8 +56,8 @@ def render_infusion_guide():
         # The explanatory fields contain intentional, locally authored inline markup.
         cards.append(f'''<details class="dd infusion-guide" id="infusion-risk-{escape(row['id'])}" data-infusion-name="{escape(row['name'])}">
 <summary><span class="dd-mark"></span><span class="infusion-heading"><span class="dd-name">{escape(row['name'])}</span><span class="infusion-summary">{iv.guide_summary()}</span></span><span class="infusion-category">{escape(row['group'])}</span></summary>
-<div class="dd-body">{render_clamp(iv)}
-{rate_link}
+<div class="dd-body">{render_clamp(iv, rate_link)}
+<div class="med-briefs">{brief}</div>
 <details class="iv-more" open><summary>Effects and limits</summary>
 <div class="infusion-bands">
 <div class="infusion-band band-reference"><h3>Reference range</h3>{fact_block(row['reference'])}</div>
