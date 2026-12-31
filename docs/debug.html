@@ -8,12 +8,12 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=00938bc95c23" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=222bd0bf2336" as="script" fetchpriority="high">
 <script>
 /* Load only the selected dictionary, from the wiki itself. Script tags also
    work when readers open the offline copy directly from disk. */
 window.WikiPacks = (() => {
-  const versions = {"de":"9a2773816ea4","es":"a1e90f4186d9","fr":"83fbbd436cc6","it":"1a3062001807","nl":"9efe2374e928","pl":"8112d2f4c5f4","pt":"18c132beb408","tr":"e082fe8fbe6c","ru":"d0d3a7ea209f","uk":"03cb6291e44b","ar":"c64251f37721","zh-CN":"865cec4fac2e","ja":"e68638ada110","ko":"c0f71fa6363d"};
+  const versions = {"de":"5aa7190eb556","es":"c34b4196150a","fr":"d2d29d3066a7","it":"5af49b2d34e6","nl":"75f7d5a30d7c","pl":"9866f6d4e8a9","pt":"4a4676ca3043","tr":"776f2cd47207","ru":"45efca912b29","uk":"1e9f1398b4f0","ar":"db962f6bb4ec","zh-CN":"f11b3ad3d023","ja":"f82209f031f7","ko":"bce3d4ef2af7"};
   const cache = new Map(), pending = new Map(), abbreviations = new Map();
   const key = 'acmWikiLanguage';
   const english = code => code === 'en-US' || code === 'en-GB';
@@ -113,7 +113,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=46dde3d03502">
+<link rel="stylesheet" href="wiki.css?v=835c7187955a">
 <script id="guide-data" async fetchpriority="low" src="guides.js?v=49be35ae4644" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
@@ -642,6 +642,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=00938bc95c23"></script>
+<script src="wiki.js?v=222bd0bf2336"></script>
 </body>
 </html>

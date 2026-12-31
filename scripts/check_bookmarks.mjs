@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
 import {chromium} from 'playwright';
 
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || undefined});
@@ -25,6 +26,77 @@ async function entries(page, expected) {
   const paths = await links.evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')));
   assert.deepEqual(paths.sort(),[...expected].sort(),'Each bookmark must appear exactly once');
   assert.equal(await page.locator('.open-bookmarks small').textContent(),String(expected.length || ''));
+}
+
+// Use the hosted login path without loading a remote SDK or creating a session.
+async function signedOut(phone) {
+  const page = await browser.newPage({
+    viewport:phone ? {width:360,height:640} : {width:1366,height:768},
+    hasTouch:phone,isMobile:phone,reducedMotion:'reduce',serviceWorkers:'block'
+  });
+  page.setDefaultTimeout(4500);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>{
+    const url = new URL(route.request().url());
+    if (url.origin==='https://wiki.test') return route.fulfill({path:resolve(import.meta.dirname,'../docs',url.pathname.slice(1))});
+    if (url.hostname.endsWith('.supabase.co') && url.pathname==='/auth/v1/settings')
+      return route.fulfill({json:{external:{discord:true}},headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'apikey'}});
+    return route.abort();
+  });
+  await page.addInitScript(()=>{
+    const append = HTMLHeadElement.prototype.append;
+    HTMLHeadElement.prototype.append = function(...nodes) {
+      const script = nodes[0];
+      if (script instanceof HTMLScriptElement && script.src.endsWith('/supabase.js')) return script.onload();
+      return append.apply(this,nodes);
+    };
+    window.supabase = {createClient:()=>({auth:{
+      async getSession(){return {data:{session:null}};},
+      onAuthStateChange(){window.signedOutReady = true;}
+    }})};
+  });
+  await page.goto('https://wiki.test/'+leaf);
+  await page.locator('html:not([data-preparing])').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const topics = page.locator('.topic-bar .library-switch .open-topics');
+  const bookmarks = page.locator('.topic-bar .library-switch .open-bookmarks');
+  const save = page.locator('.sec-head [data-bookmark="'+section+'"]');
+  const login = page.locator('.discord-login');
+  const preview = page.locator('.bookmark-preview');
+  assert.equal(await topics.getAttribute('aria-pressed'),'true');
+  if (phone) await save.tap();
+  else await bookmarks.click();
+  await page.waitForFunction(()=>window.signedOutReady);
+  await login.waitFor();
+  assert.equal(await bookmarks.getAttribute('aria-pressed'),'true');
+  assert.equal(await topics.getAttribute('aria-pressed'),'false');
+  if (phone) await page.locator('.requested-save').waitFor();
+  assert.equal(await save.getAttribute('aria-pressed'),'false');
+  assert(await preview.isVisible());
+  assert(await preview.evaluate(el=>el.inert && el.childElementCount>0 && getComputedStyle(el).pointerEvents==='none'),
+    'Sample bookmarks must be inert');
+  assert(await bookmarks.evaluate(button=>{
+    const track = button.parentElement;
+    const indicator = getComputedStyle(track,'::before');
+    const left = track.getBoundingClientRect().left+track.clientLeft+parseFloat(indicator.left)+new DOMMatrix(indicator.transform).e;
+    const bounds = button.getBoundingClientRect();
+    return Math.abs(bounds.left-left)<1 && Math.abs(bounds.width-parseFloat(indicator.width))<1;
+  }), 'The slider must line up with the selected button');
+  assert.match(await login.locator('img').getAttribute('src'),/discord-symbol\.svg$/);
+  await login.locator('img').evaluate(img=>img.decode());
+  assert(await login.locator('img').isVisible());
+  for (const el of [topics,bookmarks,login,page.locator('.bookmark-sync [role=status]')]) {
+    assert(await el.evaluate(node=>{
+      const rect = node.getBoundingClientRect();
+      return rect.width>0 && rect.height>0 && rect.left>=0 && rect.right<=innerWidth &&
+        rect.top>=0 && rect.bottom<=innerHeight && node.scrollWidth<=node.clientWidth+1 &&
+        node.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    }), 'The library controls and login must fit without clipping or overlap');
+  }
+  await topics.click();
+  assert.equal(await bookmarks.getAttribute('aria-pressed'),'false');
+  assert(await page.locator('.side .library').isVisible());
+  await page.close();
 }
 
 const triple = async el=>{
@@ -75,7 +147,7 @@ try {
   assert.equal(await save.evaluate(btn=>getComputedStyle(btn.parentElement.querySelector('h2,h3')).color),'rgb(255, 255, 255)');
   await p.locator('.open-bookmarks').click();
   assert(await p.locator('.side .library').isHidden(),'Bookmarks replace the topic tree');
-  await p.locator('.open-bookmarks').click();
+  await p.locator('.open-topics').click();
   assert(await p.locator('.side .library').isVisible());
   await p.locator('.open-bookmarks').click();
   assert.deepEqual(await filter.locator('option').allTextContents(),['All topics','Airway','Breathing']);
@@ -126,6 +198,8 @@ try {
   assert.match(await panel.locator('.saved-row a').innerText(),/\p{Script=Arabic}/u);
   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth));
   await phone.close();
+  await signedOut(false);
+  await signedOut(true);
   assert.deepEqual(errors,[]);
-  console.log('Bookmark gestures, parent markers, persistence, filters and the Arabic phone drawer passed.');
+  console.log('Bookmark gestures, parent markers, persistence, filters, Arabic drawer and signed out preview passed.');
 } finally {await browser.close();}

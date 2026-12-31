@@ -923,7 +923,7 @@ def build():
     for slug, body in bodies.items():
         for m in re.finditer(r'(?:src|href)="img/([^"]+)"', body):
             want.add(m.group(1))
-    for chrome in ("acme-favicon.png", "acme-logo.png", "stats-nerd.png"):
+    for chrome in ("acme-favicon.png", "acme-logo.png", "stats-nerd.png", "discord-symbol.svg"):
         want.add(chrome)
     broken = sorted(want - have)
     unused = sorted(have - want)

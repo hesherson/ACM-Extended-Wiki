@@ -676,9 +676,16 @@
         // Measure the separate glyphs so the animated phrase fits without clipping.
         morph.append(chunk);
         const size = parseFloat(getComputedStyle(prompt).fontSize);
-        const scale = Math.min(1, (prompt.clientWidth - 6) / chunk.getBoundingClientRect().width);
-        if (scale * size < minSize) {chunk.remove();return false;}
-        if (scale < 1) chunk.style.fontSize = (scale * size - .1) + 'px';
+        // Font hinting rounds each animated glyph independently. Check the
+        // rendered result as well as the estimate on long questions.
+        const available = prompt.clientWidth - 6;
+        let width = chunk.offsetWidth, fitted = size;
+        for (let attempt = 0; width > available && fitted > minSize && attempt < 3; attempt++) {
+          fitted = Math.max(minSize,fitted * available / width - .1);
+          chunk.style.fontSize = fitted+'px';
+          width = chunk.offsetWidth;
+        }
+        if (width > prompt.clientWidth) {chunk.remove();return false;}
       }
       if (!old) {
         morph.replaceChildren(chunk);

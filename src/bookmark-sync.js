@@ -46,15 +46,25 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
   }
   function paint() {
     const a = account;
-    container.hidden = !client && !failure;
+    container.hidden = !client && !failure && !requireSignIn;
+    container.toggleAttribute('data-locked',!a && requireSignIn);
     status.textContent = failure ? t('Sync failed') :
       a ? t(a.dirty || !a.loaded ? 'Syncing' : 'Synced') : '';
     container.replaceChildren(status);
     if (failure) container.append(action('Retry',opened));
     if (!a) {
-      if (client && !signingIn) {
+      if ((client || requireSignIn) && !failure) {
+        status.textContent = t('Save topics and highlights across devices.');
         const button = action('Sign in with Discord',signIn);
         button.className = 'discord-login';
+        button.disabled = signingIn;
+        // Unmodified white symbol from Discord's official brand assets.
+        const logo = document.createElement('img');
+        logo.src = 'img/discord-symbol.svg';
+        logo.alt = '';
+        logo.width = 24;
+        logo.height = 18;
+        button.prepend(logo);
         container.append(button);
         if (requested) {
           const target = document.createElement('span');
@@ -78,6 +88,11 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     }));
   }
   async function signIn() {
+    if (signingIn) return;
+    if (!client) {
+      await opened();
+      if (!client || account || signingIn) return;
+    }
     signingIn = true;
     paint();
     try {
@@ -250,6 +265,8 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
       return;
     }
     if (connecting) return connecting;
+    failure = false;
+    paint();
     connecting = connect().catch(()=>{
       failure = requireSignIn || !!here.searchParams.get('code');
       paint();

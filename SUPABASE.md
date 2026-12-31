@@ -1,5 +1,7 @@
 # Discord bookmarks
 
+The [white Discord symbol](https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d7f4ef6498ac018f2c55_Symbol.svg) comes from [Discord’s brand assets](https://discord.com/branding). Keep the artwork unchanged.
+
 The published wiki uses the public project URL and publishable key in [bookmark-sync.js](src/bookmark-sync.js). Opening Bookmarks checks whether Supabase has Discord enabled. Readers with a session also reconnect on page load. The offline copy always uses device storage.
 
 ## Connect Discord

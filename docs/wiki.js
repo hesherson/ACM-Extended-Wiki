@@ -3794,15 +3794,25 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
   }
   function paint() {
     const a = account;
-    container.hidden = !client && !failure;
+    container.hidden = !client && !failure && !requireSignIn;
+    container.toggleAttribute('data-locked',!a && requireSignIn);
     status.textContent = failure ? t('Sync failed') :
       a ? t(a.dirty || !a.loaded ? 'Syncing' : 'Synced') : '';
     container.replaceChildren(status);
     if (failure) container.append(action('Retry',opened));
     if (!a) {
-      if (client && !signingIn) {
+      if ((client || requireSignIn) && !failure) {
+        status.textContent = t('Save topics and highlights across devices.');
         const button = action('Sign in with Discord',signIn);
         button.className = 'discord-login';
+        button.disabled = signingIn;
+        // Unmodified white symbol from Discord's official brand assets.
+        const logo = document.createElement('img');
+        logo.src = 'img/discord-symbol.svg';
+        logo.alt = '';
+        logo.width = 24;
+        logo.height = 18;
+        button.prepend(logo);
         container.append(button);
         if (requested) {
           const target = document.createElement('span');
@@ -3826,6 +3836,11 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
     }));
   }
   async function signIn() {
+    if (signingIn) return;
+    if (!client) {
+      await opened();
+      if (!client || account || signingIn) return;
+    }
     signingIn = true;
     paint();
     try {
@@ -3998,6 +4013,8 @@ function wikiBookmarkSync({container, get, replace, getDevice, pages, open, t}) 
       return;
     }
     if (connecting) return connecting;
+    failure = false;
+    paint();
     connecting = connect().catch(()=>{
       failure = requireSignIn || !!here.searchParams.get('code');
       paint();
@@ -4079,26 +4096,57 @@ function readerTools({side,library,pages,fileOf}) {
   shelf.className = 'saved-topics';
   shelf.translate = false;
   shelf.setAttribute('aria-labelledby','bookmark-title');
-  shelf.innerHTML = '<header><h2 id="bookmark-title"></h2></header>'+
+  shelf.innerHTML = '<h2 id="bookmark-title"></h2><div class="bookmark-preview" aria-hidden="true" inert></div>'+
     '<div class="bookmark-sync" hidden></div><select class="saved-filter"></select><div class="saved-rows"></div><p class="saved-empty"></p>';
   const rows = shelf.querySelector('.saved-rows'), filter = shelf.querySelector('select');
-  const trigger = document.createElement('button');
-  trigger.className = 'open-bookmarks';
-  trigger.type = 'button';
-  trigger.translate = false;
+  const preview = shelf.querySelector('.bookmark-preview');
+  const switcher = document.createElement('div');
+  switcher.className = 'library-switch';
+  switcher.translate = false;
+  switcher.setAttribute('role','group');
+  library.id ||= 'topic-library';
+  switcher.innerHTML = '<button type="button" class="open-topics" aria-pressed="true"></button>'+
+    '<button type="button" class="open-bookmarks" aria-pressed="false"><span></span><small></small></button>';
+  const [topics,trigger] = switcher.children;
+  topics.setAttribute('aria-controls',library.id);
   trigger.setAttribute('aria-controls',shelf.id);
-  trigger.setAttribute('aria-pressed','false');
-  trigger.innerHTML = bookmark+'<span></span><small></small>';
-  const shelfTitle = shelf.querySelector('h2');
   function labelSwitch() {
-    const name = tr(shelf.hidden ? 'Bookmarks' : 'Topics');
+    const name = tr('Bookmarks');
     trigger.title = name;
-    trigger.setAttribute('aria-label',shelf.hidden ? name+' ('+saved.length+')' : name);
+    trigger.setAttribute('aria-label',name+(saved.length ? ' ('+saved.length+')' : ''));
     trigger.querySelector('span').textContent = name;
-    trigger.querySelector('small').textContent = shelf.hidden && saved.length || '';
-    shelfTitle.textContent = tr('My Bookmarks');
+    trigger.querySelector('small').textContent = saved.length || '';
+    topics.textContent = tr('Topics');
+    switcher.setAttribute('aria-label',topics.textContent+' / '+name);
+    shelf.querySelector('h2').textContent = tr('My Bookmarks');
+    const directory = side.querySelector('.view-topics');
+    if (directory) directory.title = tr('View all guides');
+    // Illustrate the actual library without exposing any personal selections.
+    preview.replaceChildren();
+    for (const href of ['airway.html#airway-collapse','bleeding.html#direct-pressure-over-a-fracture',
+      'chest.html#chest-seal','menu.html#acme-functions','breathing.html#breathing-assessment',
+      'airway.html#surgical-airway','chest.html#needle-decompression','airway.html#endotracheal-tube-checks']) {
+      const sample = document.createElement('div');
+      sample.innerHTML = bookmark+'<span></span><small></small>';
+      sample.querySelector('span').textContent = tr(titles.get(href) || titles.get(href.split('#')[0]));
+      sample.querySelector('small').textContent = tr(category({href}));
+      preview.append(sample);
+    }
   }
   let libraryTop = 0, sideTop = 0, savedTop = 0;
+  function fitShelf() {
+    if (shelf.hidden || !shelf.offsetHeight || side.scrollHeight <= side.clientHeight) return;
+    const start = switcher.getBoundingClientRect().top - side.getBoundingClientRect().top;
+    const end = shelf.getBoundingClientRect().bottom;
+    const footer = side.querySelector('#statsToggle:not([hidden])') || side.querySelector('.sidebar-tools');
+    const limit = Math.min(side.getBoundingClientRect().bottom,footer.getBoundingClientRect().top);
+    const shift = Math.min(start-6,end-limit+8);
+    if (start < 0 || shift > 0) side.scrollBy({
+      top:start < 0 ? start-6 : shift,
+      behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'
+    });
+  }
+  window.addEventListener('resize',()=>{if (!shelf.hidden) requestAnimationFrame(fitShelf);});
   function showSaved(on) {
     if (on === !shelf.hidden) return;
     if (on) {
@@ -4109,21 +4157,27 @@ function readerTools({side,library,pages,fileOf}) {
     trigger.setAttribute('aria-pressed',String(on));
     shelf.hidden = !on;
     shelf.toggleAttribute('open',on);
-    const directory = side.querySelector('.topic-bar .view-topics');
+    topics.setAttribute('aria-pressed',String(!on));
     if (on) {
-      shelfTitle.after(trigger);
       rows.scrollTop = savedTop;
       sync?.opened();
+      fitShelf();
     } else {
       sync?.dismissed?.();
-      directory.before(trigger);
       library.scrollTop = libraryTop;
       side.scrollTop = sideTop;
     }
-    labelSwitch();
-    trigger.focus({preventScroll:true});
+    (on ? trigger : topics).focus({preventScroll:true});
   }
-  trigger.addEventListener('click',()=>showSaved(shelf.hidden));
+  topics.addEventListener('click',()=>showSaved(false));
+  trigger.addEventListener('click',()=>showSaved(true));
+  switcher.addEventListener('keydown',event=>{
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rtl = getComputedStyle(switcher).direction === 'rtl';
+    showSaved(event.key === 'End' || event.key === (rtl ? 'ArrowLeft' : 'ArrowRight'));
+  });
   window.addEventListener('keydown',event=>{
     if (event.key !== 'Escape' || shelf.hidden || !shelf.getClientRects().length ||
         document.querySelector('dialog[open]') || !side.contains(event.target)) return;
@@ -4448,7 +4502,9 @@ function readerTools({side,library,pages,fileOf}) {
     const base = fileNow+'#';
     const all = side.querySelector('.view-topics');
     if (all && !trigger.isConnected) {
-      all.before(trigger);
+      all.parentElement.querySelector('strong').replaceWith(switcher);
+      all.innerHTML = icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',16);
+      all.title = tr('View all guides');
       library.before(shelf);
     }
     // Keep the guide title a single text node for the scroll animation.
@@ -11441,9 +11497,16 @@ function flyCarpet() {
         // Measure the separate glyphs so the animated phrase fits without clipping.
         morph.append(chunk);
         const size = parseFloat(getComputedStyle(prompt).fontSize);
-        const scale = Math.min(1, (prompt.clientWidth - 6) / chunk.getBoundingClientRect().width);
-        if (scale * size < minSize) {chunk.remove();return false;}
-        if (scale < 1) chunk.style.fontSize = (scale * size - .1) + 'px';
+        // Font hinting rounds each animated glyph independently. Check the
+        // rendered result as well as the estimate on long questions.
+        const available = prompt.clientWidth - 6;
+        let width = chunk.offsetWidth, fitted = size;
+        for (let attempt = 0; width > available && fitted > minSize && attempt < 3; attempt++) {
+          fitted = Math.max(minSize,fitted * available / width - .1);
+          chunk.style.fontSize = fitted+'px';
+          width = chunk.offsetWidth;
+        }
+        if (width > prompt.clientWidth) {chunk.remove();return false;}
       }
       if (!old) {
         morph.replaceChildren(chunk);
