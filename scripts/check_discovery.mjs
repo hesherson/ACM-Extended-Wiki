@@ -109,7 +109,13 @@ try {
   // Short lists now fit with search still visible. Test the header
   // shortcut in a short viewport where the search really scrolls away.
   await page.setViewportSize({width:390,height:550});
-  await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+  await page.evaluate(async()=>{
+    // Let the hash navigation position the tabs before simulating the reader's scroll.
+    await new Promise(requestAnimationFrame);
+    scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+  });
+  assert(await page.locator('#q').evaluate(q=>q.getBoundingClientRect().bottom<=58),
+    'The home search field should be above the mobile header');
   await page.locator('#mSearch').waitFor();
   await page.locator('#mSearch').click();
   await page.locator('#mSearch').waitFor({state:'hidden'});

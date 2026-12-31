@@ -9064,72 +9064,107 @@ function flyCarpet() {
     ctx.restore();
   }
 
-  function rug(t,scale,bank,turn) {
+  // Folded metal film keeps its creases as it flexes. Build a fixed slope
+  // map once, then move reflections over it as the sheet banks.
+  function makeFoil() {
+    const w = size < 230 ? 256 : 448, h = w*9/16;
+    const surface = document.createElement('canvas');
+    surface.width = w;
+    surface.height = h;
+    const paint = surface.getContext('2d');
+    const image = paint.createImageData(w,h);
+    const pixels = new Uint32Array(image.data.buffer);
+    const slope = new Int16Array(w*h);
+    let seed = 77;
+    function random() {
+      seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+      return seed/4294967296 - .5;
+    }
+    // Piecewise planar wrinkles at several sizes, with the straight
+    // creases left by unfolding the blanket from its packet.
+    for (let step = w/8; step >= 1; step /= 2) {
+      const stride = Math.ceil(w/step)+3;
+      const amplitude = 81*Math.pow(step/(w/8),.32);
+      const grid = Float32Array.from({length:stride*stride},random);
+      for (let y=0,i=0; y<h; y++) {
+        const b = (y+.19*step)/step, row = Math.floor(b), v = b-row;
+        for (let x=0; x<w; x++,i++) {
+          const a = (x+.37*step)/step, col = Math.floor(a), u = a-col;
+          const k = row*stride+col;
+          const tl = grid[k], tr = grid[k+1], bl = grid[k+stride], br = grid[k+stride+1];
+          const facet = u+v<1 ? tl+(tr-tl)*u+(bl-tl)*v : br+(bl-br)*(1-u)+(tr-br)*(1-v);
+          slope[i] += (facet+.65*Math.abs(facet))*amplitude;
+        }
+      }
+    }
+    function fold(a) {
+      const d = a - Math.round(a);
+      return (Math.floor(a)%2 ? 1 : -1)*(20+160*d/(.01+Math.abs(d))*Math.exp(-Math.abs(d)*26));
+    }
+    const columns = Float32Array.from({length:w},(_,x)=>fold(x*8/w));
+    for (let y=0,i=0; y<h; y++) {
+      const line = fold(y*4/h);
+      for (let x=0; x<w; x++,i++) slope[i] += columns[x]+line;
+    }
+    // A cool silver face and the warm reverse where the thin edges curl.
+    const silver = new Uint32Array(512), gold = new Uint32Array(512);
+    const rgb = (r,g,b) => 0xff000000 | Math.min(255,b)<<16 | Math.min(255,g)<<8 | Math.min(255,r);
+    for (let i=0;i<512;i++) {
+      const a = i*tau/512;
+      const light = clamp(.59+.30*Math.cos(a)+.19*Math.sin(3*a)+.10*Math.sin(6*a)+.045*Math.sin(10*a));
+      const specular = 65*Math.pow(light,8);
+      silver[i] = rgb(23+236*light,31+231*light,43+222*light);
+      gold[i] = rgb(80+252*light,39+194*light+specular,9+81*light+specular*2);
+    }
+    return {surface,w,h,shade(phase,bank,yaw) {
+      for (let x=0;x<w;x++) {
+        const u = 2*x/w-1;
+        const tilt = phase+4.4*u;
+        const shine = Math.round(136*Math.cos(tilt)+111*u*u*u+120*bank+78*yaw);
+        const lip = h*(.018+.102*Math.pow(Math.abs(u),7)+.014*Math.sin(tilt*2));
+        const edge = h*(.012+.094*Math.pow(Math.max(0,-u),5));
+        for (let y=0,i=x;y<h;y++,i+=w) {
+          const reverse = y<lip || y>h-edge || x<2 || x>=w-2;
+          pixels[i] = reverse ? gold[(slope[i]-shine)&511] : silver[(slope[i]+shine)&511];
+        }
+      }
+      paint.putImageData(image,0,0);
+    }};
+  }
+  let foil;
+  function blanket(t,scale,bank,turn) {
+    foil ??= makeFoil();
     const phase = t*tau*4.3, yaw = -.24 + turn*1.94;
     const cs = Math.cos(yaw), sn = Math.sin(yaw);
     const pitch = .62+.14*Math.sin(t*tau*1.5);
     const up = Math.sin(pitch), depth = Math.cos(pitch);
-    // Project the woven surface, border and fringes with the same moving
-    // cross sections. Positive u is the leading edge.
     function point(u,v) {
+      v *= 1+.009*Math.sin(47*u)+.006*Math.cos(89*u);
       const z = u*sn+v*cs;
       const height = .085*Math.sin(4.4*u+phase) + .13*u*u*u*u +
-        v*(bank+.06*Math.cos(3*u+phase)) + .035*v*v;
-      const k = size*.5*scale/(1+(z*depth-height*up)*.18);
+        v*(bank+.06*Math.cos(3*u+phase)) + .035*v*v +
+        .014*Math.cos(17*u+phase*2)*v + .045*Math.sin(8*u-phase)*u*u;
+      const k = size*.5*scale/(1+(u*sn*depth-height*up)*.18);
       return [(u*cs-v*sn)*k,-(z*up+height*depth)*k];
     }
-    function patch(color,points) {
-      ctx.beginPath();
-      for (const [u,v] of points) ctx.lineTo(...point(u,v));
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
+    foil.shade(phase,bank,yaw);
+    // Draw narrow projected strips back to front so the folds can overlap.
+    const strips = 64, sw = foil.w/strips;
+    for (let i=0;i<strips;i++) {
+      const j = sn>0 ? strips-1-i : i;
+      const u = 2*j/strips-1, du = 2/strips;
+      const [x,y] = point(u,.58);
+      const [bx,by] = point(u,-.58);
+      const [ax,ay] = point(u+du,0);
+      const [mx,my] = point(u,0);
+      ctx.save();
+      ctx.transform(ax-mx,ay-my,bx-x,by-y,x,y);
+      ctx.drawImage(foil.surface,j*sw,0,sw,foil.h,-.06,0,1.12,1);
+      ctx.restore();
     }
-    function panel(color,length,width) {
-      const vertices = [];
-      for (let i=-24;i<=24;i++) vertices.push([length*i/24,width]);
-      for (let i=24;i>=-24;i--) vertices.push([length*i/24,-width]);
-      patch(color,vertices);
-    }
-    function diamond(color,x,y,w,h) {
-      patch(color,[[x-w,y],[x,y-h],[x+w,y],[x,y+h]]);
-    }
-    const gold='#efb94f', ink='#102e4f', red='#a83348', cream='#fff1bf';
-    for (const end of [-1,1]) {
-      for (let j=-10;j<=10;j++) {
-        const v = j*.054, u = end*(1.1+.022*Math.cos(j+phase));
-        const tip = v+.018*Math.sin(j*1.5+phase);
-        patch(j%2 ? gold : cream,[[end*.98,v-.009],[end*.98,v+.009],[u,tip+.015],[u,tip-.015]]);
-      }
-    }
-    panel('#632139',1,.58);
-    panel(gold,.985,.565);
-    panel(ink,.965,.545);
-    for (const sign of [-1,1]) {
-      for (let j=-9;j<=9;j++) diamond(j%2 ? gold : '#6dc9c1',j*.093,sign*.5,.043,.03);
-      for (let j=-5;j<=5;j++) diamond(j%2 ? gold : cream,sign*.916,j*.094,.034,.042);
-    }
-    panel(gold,.865,.447);
-    panel(red,.845,.427);
-    for (const end of [-1,1]) {
-      diamond('#6d203a',end*.625,0,.19,.36);
-      diamond(gold,end*.625,0,.135,.245);
-      diamond(ink,end*.625,0,.111,.198);
-      diamond(cream,end*.625,0,.04,.076);
-      for (let j=-2;j<=2;j++) diamond(gold,j*.24,end*.33,.046,.04);
-    }
-    diamond(cream,0,0,.46,.392);
-    diamond(gold,0,0,.43,.36);
-    diamond(ink,0,0,.39,.327);
-    diamond('#287084',0,0,.33,.27);
-    patch(cream,[[-.155,-.047],[.155,-.047],[.155,.047],[-.155,.047]]);
-    patch(cream,[[-.047,-.155],[.047,-.155],[.047,.155],[-.047,.155]]);
-    // The shade travels along the folds, from nose to trailing edge.
-    for (let i=-22;i<22;i++) {
-      const u = i/22, next = (i+1)/22;
-      const slope = Math.cos(4.4*u+phase);
-      patch(slope<0 ? 'rgba(24,4,20,'+(-slope*.32)+')' : 'rgba(255,230,153,'+(slope*.21)+')',
-        [[u,-.58],[u,.58],[next,.58],[next,-.58]]);
+    for (const [u,v,offset] of [[-.62,.23,.3],[.42,-.31,3.4],[.84,.45,2]]) {
+      const flare = Math.pow(Math.max(0,Math.sin(phase+offset)),20);
+      if (flare>.01) sparkle(...point(u,v),size*.034*scale*flare,flare*.92);
     }
   }
   function draw(now) {
@@ -9144,7 +9179,7 @@ function flyCarpet() {
     ctx.clearRect(-size,-size,side,side);
     if (t < 1) {
       const bank = .14*Math.cos(tau*t*1.35)+.37*Math.sin(turn*Math.PI);
-      rug(t,scale,bank,turn);
+      blanket(t,scale,bank,turn);
     }
     const light = reduced.matches ? elapsed/450 : (elapsed-4050)/640;
     if (light>0 && light<1) {

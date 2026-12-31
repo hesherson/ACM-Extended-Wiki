@@ -262,6 +262,29 @@ try {
   await outline.first().locator('summary').click();
   assert.equal(await opened.count(), count, 'Guide topics expand independently');
   await animated.close();
+  const flight = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+  await flight.clock.install();
+  await flight.goto(home);
+  const blanket = flight.locator('canvas[data-magic-carpet]');
+  await flight.locator('#q').fill('Magic Carpet');
+  await flight.clock.fastForward(1550);
+  assert(await blanket.evaluate(c=>{
+    const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    let silver=0, gold=0;
+    for (let i=0;i<pixels.length;i+=4) {
+      if (pixels[i+3]<240) continue;
+      if (pixels[i]>145 && Math.abs(pixels[i]-pixels[i+2])<22) silver++;
+      if (pixels[i]-pixels[i+2]>75) gold++;
+    }
+    return silver>gold && gold>50;
+  }), 'The blanket has a silver face and a gold reverse');
+  await flight.clock.fastForward(3400);
+  assert.equal(await blanket.count(),0);
+  await flight.emulateMedia({reducedMotion:'reduce'});
+  await flight.locator('#q').fill('magic carpet');
+  await flight.clock.fastForward(550);
+  assert.equal(await blanket.count(),0,'Reduced motion skips the flight');
+  await flight.close();
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', hasTouch:width < 820 });
     const errors = [];
