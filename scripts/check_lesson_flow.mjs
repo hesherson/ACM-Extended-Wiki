@@ -348,6 +348,8 @@ try {
         }
         return a;
       };
+      // A font finishing in the same frame must not consume the first scroll.
+      document.fonts.dispatchEvent(new Event('loadingdone'));
       scrollTo({top:270,behavior:'instant'});
     });
     await dock.waitForSelector('.lesson-title-flight',{state:'attached'});

@@ -1455,11 +1455,18 @@
     const current = flight = {lines,dock};
     lines[0].animation.onfinish = () => { if (flight === current) stopFlight(); };
   }
-  function refitTitle() {
-    lastWidth = undefined;
-    scheduleTracking();
-  }
-  listen(document.fonts,'loadingdone',refitTitle);
+  // Font readiness can land between a scroll event and its first frame.
+  // Refit an already docked title without resetting the scroll transition.
+  listen(document.fonts,'loadingdone',() => {
+    if (!wasCompact) return;
+    const refit = () => {
+      if (wasCompact && !flight && compactText.isConnected) {
+        setDock(compactText.parentElement,heading.textContent);
+      }
+    };
+    if (flight) flight.lines[0].animation.addEventListener('finish',refit,{once:true});
+    else refit();
+  });
   listen(motion,'change',stopFlight);
   viewCleanup(() => {
     stopFlight();
