@@ -134,17 +134,6 @@ try {
     await page.locator('#menu-keys').waitFor();
     // Only the heading's original position controls expansion. A short
     // reverse scroll down the article must keep the compact title in place.
-    await page.evaluate(() => {
-      window.titleTurns = [];
-      const animate = Element.prototype.animate;
-      Element.prototype.animate = function (frames, options) {
-        if (options?.id === 'lesson-title-dock') {
-          const transforms = frames.map(key => new DOMMatrix(key.transform));
-          titleTurns.push({start:transforms[0].a,end:transforms.at(-1).a,dy:transforms[0].f});
-        }
-        return animate.call(this,frames,options);
-      };
-    });
     for (const top of [0,180,115,0]) {
       await page.evaluate(top => scrollTo({top,behavior:'instant'}),top);
       await page.waitForFunction(top => document.querySelector('main').classList.contains('title-compact') === !!top,top);
@@ -155,12 +144,13 @@ try {
         assert.equal(label,(await page.locator('main>h1').textContent()).trim());
       }
     }
-    if (!motion) assert.equal(await page.evaluate(() => titleTurns.length),0);
+    if (!motion) {
+      await page.evaluate(()=>scrollTo({top:33,behavior:'instant'}));
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.equal(await page.locator('.lesson-title-flight').count(),0);
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    }
     if (width >= 1200) {
-      const turns = await page.evaluate(() => titleTurns.slice(-2));
-      assert.equal(turns.length,2,'Morph the title in and out of the compact bar');
-      assert(turns[0].start > turns[0].end && turns[0].dy > 0,'Heading moves up and shrinks');
-      assert(turns[1].start < turns[1].end && turns[1].dy < 0,'Returning to the heading expands it');
       assert.equal(await page.locator('.lesson-title-bar>div').evaluate(el=>getComputedStyle(el).opacity),'0');
       const edge = await page.locator('#sbList').boundingBox();
       assert.equal(edge.y+edge.height,844,'Extend the outline divider to the bottom of a short guide');
@@ -327,11 +317,18 @@ try {
     await page.close();
     console.log('Checked single topics, section transitions, focus, scrolling, progress and print at '+width+'px.');
   }
-  // Freeze a real wrapped heading before the handoff. Every line must be
-  // aligned with the matching words in the compact bar, even on a small phone.
+  // Wrapped lines follow scroll in both directions, including a stop halfway.
   const dock = await browser.newPage({reducedMotion:'no-preference'});
   dock.setDefaultTimeout(7000);
   dock.on('pageerror',err=>errors.push(err.message));
+  const at = top => dock.evaluate(async top => {
+    scrollTo({top,behavior:'instant'});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    return [...document.querySelectorAll('.lesson-title-flight')].map(el=>{
+      const {top,left,width,height}=el.getBoundingClientRect();
+      return {top,left,width,height,visibility:getComputedStyle(el).visibility};
+    });
+  },top);
   for (const width of [320,390,820,1440]) {
     await dock.setViewportSize({width,height:844});
     await dock.goto(new URL('breathing.html?width='+width,docs).href);
@@ -339,47 +336,62 @@ try {
     await dock.evaluate(async () => {
       await WikiLanguage.ready;
       await document.fonts.ready;
-      const animate = Element.prototype.animate;
-      Element.prototype.animate = function (frames,options) {
-        const a=animate.call(this,frames,options);
-        if (options?.id?.startsWith('lesson-title-')) {
-          a.pause();
-          a.currentTime=options.duration-1;
-        }
-        return a;
-      };
-      // A font finishing in the same frame must not consume the first scroll.
-      document.fonts.dispatchEvent(new Event('loadingdone'));
-      scrollTo({top:270,behavior:'instant'});
     });
-    await dock.waitForSelector('.lesson-title-flight',{state:'attached'});
-    const geometry=await dock.evaluate(()=>{
+    await at(0);
+    const early = await at(14), middle = await at(44);
+    assert(early.length >= 2 && middle.length === early.length,'Wrapped title at '+width);
+    assert(middle.every(line=>line.visibility==='visible'),'Visible in transit at '+width);
+    await dock.waitForTimeout(330);
+    assert.deepEqual(await at(44),middle,'Hold position when scrolling stops at '+width);
+    const late = await at(70);
+    for (const key of ['top','height']) {
+      assert(early[0][key] > middle[0][key] && middle[0][key] > late[0][key],
+        'Gradual movement and shrinkage at '+width);
+    }
+    assert.deepEqual(await at(44),middle,'Reverse without jumping at '+width);
+    if (width < 820) {
+      const distance = (await dock.locator('main>h1').boundingBox()).height+32;
+      const crossing = await at(Math.round(distance*.8));
+      for (const control of await dock.locator('#mbar button,.lesson-controls button').all()) {
+        const box = await control.boundingBox();
+        if (box) assert(crossing.every(line=>line.top>=box.y+box.height || line.top+line.height<=box.y ||
+          line.left>=box.x+box.width || line.left+line.width<=box.x),
+          'Keep the phone controls clear at '+width);
+      }
+    }
+    assert.deepEqual(await at(180),[]);
+    const geometry = await dock.evaluate(()=>{
       const text=document.querySelector('.lesson-dock-text');
       const box=text.getBoundingClientRect(), parent=text.parentElement.getBoundingClientRect();
-      const lines=[...document.querySelectorAll('.lesson-title-flight')];
-      const range=document.createRange();
-      let cursor=0;
-      const aligned=lines.every(line=>{
-        const start=text.textContent.indexOf(line.textContent,cursor);
-        if(start<0) return false;
-        cursor=start+line.textContent.length;
-        range.setStart(text.firstChild,start);
-        range.setEnd(text.firstChild,cursor);
-        const goal=range.getBoundingClientRect();
-        range.selectNodeContents(line);
-        const actual=range.getBoundingClientRect();
-        return ['top','left','right','bottom'].every(edge=>Math.abs(goal[edge]-actual[edge])<1);
-      });
-      return {aligned,wrapped:lines.length>1,single:box.height<=24,
-        full:lines.map(el=>el.textContent).join(' ')===text.textContent,
+      return {single:box.height<=24,full:text.textContent===document.querySelector('main>h1').textContent,
         fits:box.left>=parent.left-1 && box.right<=parent.right+1};
     });
-    assert.deepEqual(geometry,{aligned:true,wrapped:true,single:true,full:true,fits:true},'Dock at '+width);
-    await dock.evaluate(()=>{
-      for(const a of document.getAnimations()) if(a.id.startsWith('lesson-title-')) a.finish();
-    });
-    await dock.waitForSelector('.lesson-title-flight',{state:'detached'});
+    assert.deepEqual(geometry,{single:true,full:true,fits:true},'Dock at '+width);
+    assert.deepEqual(await at(44),middle,'Expand along the same path at '+width);
+    await dock.evaluate(()=>document.fonts.dispatchEvent(new Event('loadingdone')));
+    assert.deepEqual(await at(44),middle,'Preserve position after a font refresh at '+width);
+    assert.deepEqual(await at(0),[]);
+    assert.equal(await dock.locator('main.moving-title,main.title-compact').count(),0);
   }
+  // Jump straight into a long guide from the tablet sidebar. Space for
+  // both arrows must be reserved before the compact label is measured.
+  await dock.setViewportSize({width:820,height:844});
+  await dock.goto(new URL('index.html#home',docs).href);
+  await dock.waitForFunction(()=>window.WikiGuides && document.getElementById('page-cbrn'));
+  await dock.evaluate(()=>document.getElementById('page-cbrn').click());
+  await at(0);
+  await at(200);
+  await dock.waitForTimeout(260);
+  assert(await dock.locator('.lesson-dock-text').evaluate(el=>
+    el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right+1),
+    'A quick guide switch keeps the whole title visible');
+  await dock.setViewportSize({width:1440,height:844});
+  await dock.goto(new URL('injuries.html?wiki-language=de',docs).href);
+  await dock.waitForSelector('html:not([data-preparing])');
+  await dock.evaluate(async()=>{await WikiLanguage.ready;await document.fonts.ready});
+  const wrapped = await at(52);
+  assert(wrapped.length>1 && wrapped.at(-1).top+wrapped.at(-1).height <=
+    (await dock.locator('main > .lede').boundingBox()).y,'Keep the introduction clear of the moving title');
   await dock.close();
   // Old links in saved games, chat and bookmarks should keep the language
   // and open the same skill in its new guide without a history detour.

@@ -220,7 +220,8 @@
   .guide-rail .outline-head .guide-count {grid-column:2;grid-row:1}
 }
 @media screen and (max-width:1199px) {
-  .shell>.guide-rail:has(.lesson-controls) .sb-now {padding-inline-end:6rem}
+  /* Reserve both arrow buttons immediately when switching guides. */
+  .shell>.guide-rail:has(.lesson-controls) .sb-now {padding-inline-end:6rem;transition:none}
   .guide-rail .topic-title-window {
     flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);
     align-items:center;overflow:clip;pointer-events:none;
@@ -277,21 +278,19 @@
     font:800 1rem/1.08 var(--title-face);color:var(--heading);letter-spacing:-.012em;
     text-transform:uppercase;white-space:nowrap;width:max-content;
   }
-  /* Shield the moving text from the article without masking the adjacent line. */
-  .lesson-title-flight::before {
-    content:"";position:absolute;inset:-.04em 0;z-index:-1;
-    background:var(--page-bg);box-shadow:0 0 .18em .05em var(--page-bg);
-    animation:title-mask .26s ease both
-  }
-  @keyframes title-mask {0%,60% {opacity:1} to {opacity:0}}
-  html.zone-view :is(.lesson-title-flight,.lesson-dock-text) {display:none}
+  html.zone-view :is(.lesson-title-flight,.lesson-dock-text),
+  body.nav-open .lesson-title-flight,
+  body:has(.swipe-tracking) .lesson-title-flight {visibility:hidden}
   .lesson-dock-text {
     display:block;flex:none;width:max-content;white-space:nowrap;transform-origin:left center;
     font:800 var(--dock-size,1.15rem)/1.08 var(--title-face);letter-spacing:-.012em;
     text-transform:uppercase;color:var(--heading)
   }
   html:lang(ar) :is(.lesson-title-flight,.lesson-dock-text) {direction:rtl;unicode-bidi:plaintext}
-  [data-docking]>.lesson-dock-text {visibility:hidden}
+}
+@media screen and (max-width:1199px) {
+  body:has(.guide-rail.open) .lesson-title-flight {visibility:hidden}
+  .guide-rail.open .topic-title-window {opacity:1!important}
 }
 @media screen and (min-width:1200px) {
   .main.lesson-active {--compact-inset:2rem}
@@ -322,9 +321,6 @@
   /* Reserve the full touch targets. Use the remaining width for the title. */
   .mbar {padding-inline:clamp(4px,calc(8vw - 22px),10px);gap:6px}
 }
-@media screen and (prefers-reduced-motion:no-preference) {
-  .lesson-title-bar>div {transition:opacity .18s ease-out}
-  :is(.sb-lab,.mbar-home)[data-docking]:not([data-lesson-title]),
-  .sb-lab[data-docking]+.topic-title-window {animation:restore-dock .15s .08s ease both}
-  @keyframes restore-dock {from {opacity:0}}
+@media print {
+  .lesson-title-flight,.lesson-dock-text {display:none}
 }

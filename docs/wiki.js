@@ -7523,18 +7523,17 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
   heading?.before(strip);
   const phoneTitle = document.querySelector('#mbar .mbar-home');
   const contents = picker.querySelector('.sb-lab');
-  let wasCompact, previousTop, flight, lastWidth;
+  let flight, lastWidth, lastHeight, lastDock, lastProgress;
   function stopFlight() {
     if (!flight) return;
-    for (const {animation,copy} of flight.lines) {
-      animation.cancel();
-      copy.remove();
-    }
-    flight.dock.removeAttribute('data-docking');
+    for (const {copy} of flight.lines) copy.remove();
+    flight.dock.style.removeProperty('opacity');
+    contents.style.removeProperty('width');
+    contents.style.removeProperty('opacity');
+    titleWindow.style.removeProperty('opacity');
     main.classList.remove('moving-title');
     flight = null;
   }
-
   // Measure the final text itself, including the actual font and the space
   // reserved for the menu, search and lesson controls at this breakpoint.
   function setDock(dock, title) {
@@ -7578,48 +7577,31 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
     }
     return lines;
   }
-  function compactHeading(inset) {
-    if (!heading) return;
-    const rect = heading.getBoundingClientRect();
-    const collapsed = rect.top < inset;
-    const title = heading.textContent;
-    const dock = wide.matches ? compactTitle : desktop.matches ? contents : phoneTitle;
-    const changed = lastWidth !== rect.width || compactText.textContent !== title ||
-      (collapsed && wasCompact && compactText.parentElement !== dock);
-    if (changed) {
-      stopFlight();
-      lastWidth = rect.width;
-      compactText.textContent = title;
-    }
-    if (wasCompact === collapsed && !changed) {
-      previousTop = rect.top;
-      if (flight && !collapsed) {
-        for (const {copy} of flight.lines) copy.style.top = rect.top+'px';
-      }
-      return;
-    }
-    const animate = !changed && wasCompact !== undefined && dock && motion.matches && heading.animate &&
-      heading.childNodes.length === 1 && heading.firstChild.nodeType === Node.TEXT_NODE &&
-      !document.documentElement.matches('[data-preparing],[data-resuming],[data-guide-turn],[data-swipe-commit]');
-    // Capture every line before reversing an unfinished flight.
-    const flying = flight?.lines.map(({copy})=>textRect(copy.firstChild));
-    const startY = previousTop;
-    previousTop = rect.top;
-    wasCompact = collapsed;
-    stopFlight();
-    const lines = animate ? titleLines(heading.firstChild) : [];
-    if (collapsed) setDock(dock,title);
+  const mix = (a,b,t) => a+(b-a)*t;
+  function ramp(start,end,value) {
+    const t = Math.max(0,Math.min(1,(value-start)/(end-start)));
+    return t*t*(3-2*t);
+  }
+  // Measure both endpoints once. The heading stays in the document, but its
+  // start is the unscrolled position, even if we came from a saved paragraph.
+  function measureTitle(dock, title, y) {
+    setDock(null);
+    const phone = dock === phoneTitle;
+    const tablet = dock === contents;
+    const before = tablet && contents.getBoundingClientRect().width;
+    const lines = titleLines(heading.firstChild);
+    const size = getComputedStyle(heading).fontSize;
+    const bar = picker.getBoundingClientRect();
+    const arrow = picker.querySelector('.sb-caret').getBoundingClientRect();
+    const controls = rail.querySelector('.lesson-controls')?.getBoundingClientRect();
+    setDock(dock,title);
+    const after = tablet && contents.getBoundingClientRect().width;
     for (const line of lines) {
       line.large = textRect(heading.firstChild,line.start,line.end);
+      line.large.y += y;
       line.small = textRect(compactText.firstChild,line.start,line.end);
     }
-    main.classList.toggle('title-compact',collapsed);
-    if (!collapsed) setDock(null);
-    if (!lines.length) return;
-
-    main.classList.add('moving-title');
-    dock.setAttribute('data-docking','');
-    const size = getComputedStyle(heading).fontSize;
+    setDock(null);
     for (const line of lines) {
       const copy = line.copy = create('span','lesson-title-flight',title.slice(line.start,line.end));
       copy.translate = false;
@@ -7627,44 +7609,101 @@ form.addEventListener("input",update);form.addEventListener("change",update);for
       copy.style.fontSize = size;
       document.body.append(copy);
     }
-    // Map each line's glyph bounds to the same substring in the single
-    // line bar. Bring the lines alongside one another before they settle.
-    const top = collapsed ? 0 : rect.top;
-    const natural = lines.map(line=>textRect(line.copy.firstChild));
-    for (const [i,line] of lines.entries()) {
-      const {copy,large,small} = line;
-      const base = natural[i];
-      const move = (box,dy=0) => {
-        const sx = box.width / base.width, sy = box.height / base.height;
-        return 'translate('+(box.x-base.x*sx)+'px,'+(box.y+dy-top-base.y*sy)+'px) scale('+sx+','+sy+')';
-      };
-      copy.style.top = top+'px';
-      const largeShift = collapsed ? startY-rect.top : 0;
-      const from = flying?.[i] ? move(flying[i]) : collapsed ? move(large,largeShift) : move(small);
-      const frames = [{transform:from}];
-      if (lines.length > 1 && !flying) {
-        frames.push({transform:move(small,(large.y+largeShift-small.y)*.55),offset:collapsed ? .62 : .38});
-      }
-      frames.push({transform:collapsed ? move(small) : move(large)});
-      line.animation = copy.animate(frames,{id:i ? 'lesson-title-line' : 'lesson-title-dock',
-        duration:260,easing:'cubic-bezier(.22,.72,.28,1)',fill:'both'});
-    }
-    const current = flight = {lines,dock};
-    lines[0].animation.onfinish = () => { if (flight === current) stopFlight(); };
+    for (const line of lines) line.base = textRect(line.copy.firstChild);
+    main.classList.add('moving-title');
+    return {lines,dock,phone,tablet,before,after,bar,header:phone && dock.getBoundingClientRect(),
+      left:arrow.right+8,right:(controls?.left || bar.right)-6};
   }
-  // Font readiness can land between a scroll event and its first frame.
-  // Refit an already docked title without resetting the scroll transition.
-  listen(document.fonts,'loadingdone',() => {
-    if (!wasCompact) return;
-    const refit = () => {
-      if (wasCompact && !flight && compactText.isConnected) {
-        setDock(compactText.parentElement,heading.textContent);
-      }
-    };
-    if (flight) flight.lines[0].animation.addEventListener('finish',refit,{once:true});
-    else refit();
-  });
-  listen(motion,'change',stopFlight);
+
+  // Position is a pure function of scroll distance. Nothing keeps playing
+  // between scroll events. Align wrapped words before closing the line gaps.
+  function positionTitle(t) {
+    const {lines,dock,phone,tablet,before,after,bar,header,left,right} = flight;
+    const first = lines[0].large;
+    const wideBar = !phone && !tablet;
+    const across = lines.length > 1 ? ramp(0,wideBar ? .7 : .76,t) : t;
+    const rise = lines.length > 1 ? ramp(wideBar ? .16 : .35,1,t) : t;
+    // On desktop the first paragraph scrolls right under the heading.
+    // Give the paragraph room by lifting the title early in the scroll.
+    const lift = wideBar ? 1-(1-t)*(1-t) : t;
+    let x1 = Infinity, x2 = -Infinity, top = Infinity, bottom = -Infinity;
+    for (const line of lines) {
+      const {large,small} = line;
+      line.x = mix(large.x,small.x,across);
+      line.y = mix(first.y,small.y,lift)+(large.y-first.y)*(1-rise);
+      line.w = mix(large.width,small.width,across);
+      line.h = mix(large.height,small.height,across);
+      x1 = Math.min(x1,line.x);
+      x2 = Math.max(x2,line.x+line.w);
+      top = Math.min(top,line.y);
+      bottom = Math.max(bottom,line.y+line.h);
+    }
+
+    let fit = 1, start = x1;
+    if (phone) {
+      // The title crosses Contents on its way to the phone header. Keep
+      // the triangle and both navigation arrows clear at every position.
+      const crossing = (1-ramp(bar.bottom-8,bar.bottom+10,top))*ramp(bar.top-6,bar.top+10,bottom);
+      const width = x2-x1;
+      // The menu and search buttons sit farther in than the arrows.
+      const entering = 1-ramp(bar.top-4,bar.top+14,top);
+      const safeLeft = mix(left,header.left,entering);
+      const natural = mix(x1,header.left,entering);
+      fit = mix(1,Math.min(1,header.width/width),entering);
+      fit = mix(fit,Math.min(fit,(right-safeLeft)/width),crossing);
+      start = mix(natural,Math.max(safeLeft,Math.min(natural,right-width*fit)),crossing);
+      titleWindow.style.opacity = contents.style.opacity = 1-crossing;
+      dock.style.opacity = ramp(bar.top,bar.top+32,top);
+    } else if (tablet) {
+      contents.style.width = mix(before,after,ramp(0,.66,t))+'px';
+      contents.style.opacity = 1-ramp(.04,.43,t);
+    } else {
+      dock.style.opacity = ramp(.05,.83,t);
+    }
+    for (const {copy,base,x,y,w,h} of lines) {
+      const sx = w*fit/base.width, sy = h/base.height;
+      const tx = start+(x-x1)*fit-base.x*sx;
+      copy.style.transform = 'translate('+tx+'px,'+(y-base.y*sy)+'px) scale('+sx+','+sy+')';
+    }
+  }
+
+  function compactHeading(inset) {
+    if (!heading) return;
+    const rect = heading.getBoundingClientRect();
+    const dock = wide.matches ? compactTitle : desktop.matches ? contents : phoneTitle;
+    const title = heading.textContent;
+    const y = Math.max(0,scrollY);
+    const distance = Math.min(140,Math.max(80,rect.height+32),
+      Math.max(1,document.documentElement.scrollHeight-innerHeight));
+    const gradual = motion.matches && heading.childNodes.length === 1 &&
+      heading.firstChild.nodeType === Node.TEXT_NODE && title.trim();
+    const progress = gradual ? Math.min(1,y/distance) : Number(rect.top<inset);
+    const changed = lastWidth !== rect.width || lastHeight !== rect.height ||
+      lastDock !== dock || compactText.textContent !== title;
+    if (!changed && progress === lastProgress) return;
+    if (changed) {
+      stopFlight();
+      lastWidth = rect.width;
+      lastHeight = rect.height;
+      lastDock = dock;
+      compactText.textContent = title;
+    }
+    lastProgress = progress;
+    main.classList.toggle('title-compact',progress === 1);
+    if (progress === 0 || progress === 1) {
+      stopFlight();
+      setDock(progress ? dock : null,title);
+      return;
+    }
+    if (!flight) flight = measureTitle(dock,title,y);
+    positionTitle(progress);
+  }
+  function refitTitle() {
+    lastWidth = undefined;
+    scheduleTracking();
+  }
+  listen(document.fonts,'loadingdone',refitTitle);
+  listen(motion,'change',refitTitle);
   viewCleanup(() => {
     stopFlight();
     setDock(null);
