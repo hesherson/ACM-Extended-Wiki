@@ -5,17 +5,19 @@
   .snippet-boxes {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}
   .snippet-boxes i {position:absolute;background:rgba(255,197,51,.2)}
   html.finder .snippet-boxes i {background:transparent;box-sizing:border-box;border:1px solid #fff}
-  .snippet-menu:not([hidden]) {
-    display:flex;position:fixed;z-index:1100;gap:.25rem;padding:.25rem;
+  .snippet-menu {position:fixed;z-index:1100}
+  .snippet-menu:not([hidden]),.tour-menu {
+    display:flex;gap:.25rem;padding:.25rem;
     max-width:calc(100vw - 16px);background:var(--raised-bg);border:1px solid var(--control-edge);
     box-shadow:0 .5rem 1.25rem #0005
   }
-  .snippet-menu button {
-    cursor:pointer;font:600 1rem/1.25 var(--label-face);min-height:44px;min-width:0;overflow-wrap:anywhere;
+  .snippet-menu button {cursor:pointer}
+  .snippet-menu button,.tour-menu > span {
+    box-sizing:border-box;font:600 1rem/1.25 var(--label-face);min-height:44px;min-width:0;overflow-wrap:anywhere;
     padding:.5rem .75rem;background:transparent;color:var(--heading);border:0
   }
-  .snippet-menu .snippet-save {color:var(--accent)}
-  .snippet-menu button:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--accent) 15%,transparent)}
+  .snippet-menu .snippet-save,.tour-menu .tour-save {color:var(--accent)}
+  .snippet-menu button:is(:hover,:focus-visible),.tour-menu .tour-save {background:color-mix(in srgb,var(--accent) 15%,transparent)}
 }
 @media print {
   .snippet-menu,.snippet-boxes {display:none!important}

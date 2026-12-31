@@ -12714,7 +12714,11 @@ if (view.slug === 'index') {
   tour.innerHTML = '<div class="tour-spot" aria-hidden="true"></div>'+
     '<svg class="tour-leader" aria-hidden="true"><path pathLength="1"/><circle r="3"/></svg>'+
     '<div class="tour-note"><div class="tour-head"><b></b><span></span></div>'+
-    '<p id="quick-tip" aria-live="polite"></p><div class="tour-actions">'+
+    '<p id="quick-tip" aria-live="polite"></p>'+
+    '<div class="tour-example" dir="auto" hidden inert aria-hidden="true">'+
+      '<div class="tour-passage"><b></b><div><span class="tour-excerpt"></span></div></div>'+
+      '<div class="tour-menu"><span class="tour-save"></span><span class="tour-copy"></span></div>'+
+    '</div><div class="tour-actions">'+
     '<button class="tour-exit" type="button"></button><button class="tour-next" type="button"></button>'+
     '</div><div class="tour-wait" aria-hidden="true"></div></div>';
   document.body.append(tour);
@@ -12723,6 +12727,25 @@ if (view.slug === 'index') {
   const line = tour.querySelector('path'), dot = tour.querySelector('circle');
   const next = tour.querySelector('.tour-next'), exit = tour.querySelector('.tour-exit');
   const time = tour.querySelector('.tour-wait');
+  const example = tour.querySelector('.tour-example');
+  // Simulate a selection without changing the reader's selection or saved snippets.
+  function previewSnippet(coarse) {
+    example.querySelector('b').textContent = tr('Direct Pressure');
+    const text = tr('Open the bandage menu on the bleeding body part.');
+    const words = Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(document.documentElement.lang,{granularity:'word'}).segment(text),w=>w.segment)
+      : Array.from(text);
+    example.querySelector('.tour-excerpt').replaceChildren(...words.map((word,i)=>{
+      const span = document.createElement('span');
+      span.textContent = word;
+      span.style.setProperty('--delay', (200+750*i/words.length)+'ms');
+      return span;
+    }));
+    example.querySelector('.tour-save').textContent = tr('Save highlight');
+    const copy = example.querySelector('.tour-copy');
+    copy.textContent = tr('Copy');
+    copy.hidden = coarse;
+  }
   let index = 0, saved, frame, target, started, remaining, timer, locked;
   const minimum = 2500;
   function drawer(wanted) {
@@ -12772,7 +12795,9 @@ if (view.slug === 'index') {
       if (rect.top<0 || rect.bottom>footer) side.scrollTop += rect.top-Math.max(10,footer/2-rect.height/2);
     } else if (index === 2) {
       const rect = target.getBoundingClientRect();
-      if (rect.top<4 || rect.bottom>innerHeight-98) side.scrollTop += rect.top-24;
+      const space = Math.max(rect.top, innerHeight-rect.bottom);
+      if (rect.top<4 || rect.bottom>innerHeight-98 || (phone.matches && space<note.offsetHeight+24))
+        side.scrollTop += rect.top-14;
     } else if (!index) {
       const rect = target.getBoundingClientRect();
       if (rect.top<55 || rect.bottom>innerHeight-40)
@@ -12810,7 +12835,10 @@ if (view.slug === 'index') {
     tour.querySelector('.tour-head b').textContent = tr('Quick tour');
     tour.querySelector('.tour-head span').textContent = (index+1)+' / '+steps.length;
     const [,mouse,touch] = steps[index];
-    tour.querySelector('p').textContent = tr(touch && matchMedia('(pointer:coarse)').matches ? touch : mouse);
+    const coarse = matchMedia('(pointer:coarse)').matches;
+    tour.querySelector('p').textContent = tr(touch && coarse ? touch : mouse);
+    example.hidden = index !== 2;
+    if (!example.hidden) previewSnippet(coarse);
     exit.textContent = tr('Exit tour');
     exit.hidden = index === steps.length-1;
     next.textContent = tr(exit.hidden ? 'Finish tour' : 'Next tip');

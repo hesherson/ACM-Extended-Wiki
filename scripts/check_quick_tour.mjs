@@ -19,6 +19,34 @@ try {
     const tour = p.locator('dialog.quick-tour');
     const next = tour.locator('.tour-next');
     const counter = tour.locator('.tour-head span');
+    const example = tour.locator('.tour-example');
+    const checkExample = async () => {
+      assert(await example.evaluate(el=>el.inert && el.getAttribute('aria-hidden')==='true'));
+      assert.equal(await example.locator('a,button,input,select,textarea,[role=button],[tabindex]').count(),0);
+      assert.match(await example.innerText(),/Direct Pressure/i);
+      assert(await example.locator('.tour-excerpt').isVisible());
+      assert.match(await example.locator('.tour-excerpt').textContent(),/\S+\s+\S+/);
+      assert(await example.locator('.tour-excerpt span').first().evaluate(el=>{
+        const style = getComputedStyle(el);
+        return !matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          (style.backgroundColor!=='rgba(0, 0, 0, 0)' && style.color!==style.backgroundColor);
+      }),'Show the selected words without animation in reduced motion');
+      const save = example.locator('.tour-menu .tour-save');
+      const copy = example.locator('.tour-menu .tour-copy');
+      assert(await save.isVisible());
+      assert.equal(await save.textContent(),'Save highlight');
+      assert.equal(await copy.isVisible(),!phone);
+      if (!phone) assert.equal(await copy.textContent(),'Copy');
+      assert(await example.evaluate(el=>{
+        const note = el.closest('.tour-note').getBoundingClientRect();
+        return [el,...el.querySelectorAll('.tour-excerpt,.tour-menu,.tour-save,.tour-copy')].every(node=>{
+          const r = node.getBoundingClientRect();
+          return !r.width || (r.left>=note.left && r.right<=note.right && r.top>=note.top && r.bottom<=note.bottom);
+        });
+      }),'Keep the example and its menu inside the tip at '+width);
+      assert(await p.evaluate(()=>getSelection().isCollapsed && !CSS.highlights?.has('wiki-snippet')));
+      assert.equal(await p.locator('.saved-row[data-snippet],.snippet-menu:visible').count(),0);
+    };
     const press = b => b.evaluate(el=>el.click());
     assert.equal(await tour.isVisible(),false);
     if (!phone) await p.locator('.open-bookmarks').click();
@@ -33,7 +61,9 @@ try {
       await p.keyboard.press('Enter');
       assert.equal(await counter.textContent(),label);
       assert(await tour.isVisible());
-      if (i===1) assert.match(await tour.locator('p').textContent(),phone ? /^Hold/ : /^Triple click/);
+      if (i===1) assert.match(await tour.locator('#quick-tip').textContent(),phone ? /^Hold/ : /^Triple click/);
+      assert.equal(await example.isVisible(),i===2);
+      if (i===2) await checkExample();
       const geometry = await tour.evaluate((el,selector)=>{
         const spot = el.querySelector('.tour-spot').getBoundingClientRect();
         const note = el.querySelector('.tour-note').getBoundingClientRect();
@@ -84,6 +114,8 @@ try {
       await p.clock.fastForward(2600);
       await p.keyboard.press('Enter');
       assert.equal(await counter.textContent(),'3 / 5');
+      await p.clock.fastForward(2300);
+      await checkExample();
     }
     await p.close();
   }
