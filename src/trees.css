@@ -38,7 +38,12 @@
   /* The check column stays clear, even for a completed two line title. */
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
   .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
-  .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {box-shadow:none}
+  .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
+    background-color:transparent;box-shadow:none;color:var(--text)
+  }
+  .shell .guide-rail .sb-list .nav-topic>a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
+    background-color:var(--tree-shade)
+  }
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].viewed::before {top:var(--branch-y)}
 
   /* Children of steps and labels use the bullet gutter. Keep ordered
@@ -82,8 +87,33 @@
     --tree-gutter:calc(2 * var(--tree-step));
     --tree-join:calc(2 * var(--tree-unit));
     --tree-arm:calc(var(--tree-step) - var(--tree-unit));
-    --tree-arrow:calc(1.5 * var(--tree-unit));
+    --tree-topic:.9375rem;
+    --tree-guide:.875rem;
+    --tree-skill:.84375rem;
+    --tree-detail:.8125rem;
+    --tree-arrow:.625rem;
+    --tree-shade:rgba(var(--fill-rgb),.036);
   }
+  /* Layer each shade from its branch line inward. Leave the parent gutter
+     visible, including between a wrapped heading and the first child. */
+  :root:where(:not([data-palette]),[data-palette=solarized]):not(.night) :is(.library,.guide-rail) {
+    --tree-shade:rgb(0 0 0 / .13)
+  }
+  .side .library .nav-topic>div,
+  .side .library :is(.guide-jumps,.jump-children,.skill-links) {
+    background-color:var(--tree-shade);background-clip:content-box
+  }
+  .shell .guide-rail .sb-list .nav-topic>a[data-a]:not(.on,:hover,:focus-visible),
+  .shell .guide-rail .sb-list .nav-topic>.rail-parts,
+  .shell .guide-rail .sb-list .rail-parts>a:not(.part-current,:hover,:focus-visible) {
+    background-color:var(--tree-shade)
+  }
+  .side .nav.library>.nav-topic>summary,.shell .guide-rail .sb-list .nav-topic>summary {
+    font-size:var(--tree-topic);font-weight:650
+  }
+  /* Only the visible triangles shrink. The button and pivot keep their grid. */
+  .side .library .guide-row>button,.shell .guide-rail .parts-toggle {--tree-arrow:.5625rem}
+  .side .library .skill-branch>button {--tree-arrow:.5rem}
   :is(.side .library,.secbar .sb-list) .nav-topic>summary::after {
     position:absolute;width:var(--tree-arrow);height:var(--tree-arrow);
     left:calc(var(--tree-step) - var(--tree-arrow)/2);top:calc(50% - var(--tree-arrow)/2)
@@ -131,15 +161,17 @@
   .side .nav.library :is(.guide-row,.skill-branch)>a {
     grid-area:1/1;padding-left:calc(var(--tree-gutter) + var(--tree-unit))
   }
-  .side .nav.library .guide-row>a {font-weight:600}
-  .side .nav.library .guide-jumps a {font-size:.92rem;color:var(--text)}
+  .side .nav.library .guide-row>a {font-size:var(--tree-guide);font-weight:550}
+  .side .nav.library .guide-jumps a {font-size:var(--tree-skill);color:var(--text)}
+  .side .nav.library .skill-branch>a {font-weight:500}
+  .side .nav.library .skill-links a {font-size:var(--tree-detail)}
   .side .nav.library .guide-jumps a:is(:hover,:focus-visible,.on) {
     color:var(--link-ink);background:var(--active-bg)
   }
   .side .nav.library .guide-jumps a:has(+.jump-children),.side .nav.library .guide-jumps .jump-label {
     font-weight:650;color:var(--heading)
   }
-  .side .nav.library .guide-jumps .jump-label {font:700 1rem/1.32 var(--label-face)}
+  .side .nav.library .guide-jumps .jump-label {font:650 var(--tree-guide)/1.32 var(--label-face)}
   .side .nav.library .guide-jumps :is(a,.jump-label):has(+.jump-children .on) {color:var(--link-ink)}
   .side .library :is(.guide-jumps,.skill-links,.jump-children) {
     position:relative;overflow:clip;padding:0 0 0 var(--tree-step)
@@ -157,21 +189,24 @@
   .side .library .guide-branch:last-child>.guide-row>a::after,
   .side .library .skill-branch:last-child>a::after {bottom:auto;height:calc(var(--branch-y) + 1px)}
   .side .library .medication-tree>.guide-branch>.guide-row>a::after {content:none}
-  .side .library .medication-tree .guide-row>a {font-weight:650}
+  .side .nav.library .medication-tree .guide-row>a {font-size:var(--tree-topic);font-weight:650}
   /* Keep one marker on the deepest visible selection. */
   .side .nav.library a.on,
   .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
+  .side .nav.library :is(.nav-topic,.medication-tree) a.on,
+  .shell .guide-rail .sb-list .rail-parts a.part-current {
+    background-color:rgba(var(--accent-rgb),.16);color:var(--heading)
+  }
   .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
   .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
-    background:transparent;box-shadow:none
+    background:transparent;color:var(--text);box-shadow:none
   }
 }
 @media screen and (max-width:819px) {
-  .library {--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step)}
-  .side .nav.library .guide-jumps a {font-size:1rem}
-}
-@media screen and (max-width:359px) {
-  .side .nav.library .guide-jumps a {font-size:.94rem}
+  .library {
+    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
+    --tree-detail:var(--tree-skill)
+  }
 }
 
 /* Both trees use article headings. Parts sit under the owning topic and
@@ -203,6 +238,7 @@
   .shell .guide-rail .sb-list .nav-topic>summary {padding-left:calc(3 * var(--tree-step))}
   .shell .guide-rail .sb-list .nav-topic>summary::before {left:var(--tree-gutter)}
   .shell .guide-rail .sb-list a[data-a] {
+    font-size:var(--tree-guide);
     --branch-y:var(--tree-join);--branch-width:calc(var(--tree-gutter) - var(--tree-unit));
     --branch-x:0px;min-height:calc(2 * var(--tree-join));
     padding-block:calc(var(--tree-join) - .5lh)
@@ -231,7 +267,7 @@
     position:relative;overflow:clip;margin:0;padding-left:var(--tree-step)
   }
   .shell .guide-rail .sb-list .rail-parts a {
-    display:block;position:relative;font:470 .92rem/1.36 Roboto,sans-serif;
+    display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 Roboto,sans-serif;
     margin:0;color:var(--text);padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
     text-indent:calc(-1 * var(--tree-unit));overflow-wrap:anywhere
   }
@@ -243,19 +279,63 @@
   .shell .guide-rail .rail-parts a:last-child::after {height:calc(var(--tree-join) + 1px)}
   .shell .guide-rail .sb-list .rail-parts a.part-detail,.side .nav.library .skill-links a.part-detail {
     padding-inline-start:calc(var(--tree-step) + 2 * var(--tree-unit));
-    font:500 .95rem/1.31 var(--label-face)
+    font:500 var(--tree-detail)/1.31 var(--label-face)
   }
   .shell :is(.guide-rail,.library) a.part-detail:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
-  .shell .guide-rail .sb-list .rail-parts a:is(:hover,:focus-visible,.part-current) {
+  .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
   }
   .shell .guide-rail .sb-list .rail-parts a.part-current {
-    color:var(--link-ink);font-weight:650;box-shadow:inset 2px 0 var(--accent)
+    font-weight:650;box-shadow:inset 2px 0 var(--accent)
   }
-  .shell .guide-rail .rail-parts a.part-current::after {--tree-ink:var(--accent)}
+
+  /* Follow the selected branch. A sibling above the turn carries only
+     the vertical stroke, even when its own children are expanded. */
+  :is(.library,.guide-rail) {--tree-trace:linear-gradient(var(--accent),var(--accent))}
+  :is(.library,.guide-rail) :is(a,.jump-label)::after {box-sizing:border-box}
+  .side .library .guide-branch:has(~.guide-branch .on)>.guide-row>a::after,
+  .side .library .skill-branch:has(~a.on,~* .on)>a::after,
+  .side .library :is(.guide-jumps,.jump-children,.skill-links)>:is(a,.jump-label):has(~a.on,~* .on)::after,
+  .side .library :is(.guide-branch,.skill-branch):has(~a.on,~* .on)>:is(.guide-jumps,.skill-links)::before,
+  .side .library .jump-children:has(~a.on,~* .on)::before,
+  .guide-rail .sb-list :is(.nav-topic,.rail-parts)>a:has(~a:is(.on,.part-current))::after,
+  .guide-rail .nav-topic>.rail-parts:has(~a.on)::before {
+    border-left:2px solid var(--accent)
+  }
+  /* Turn toward the active label at its first line. Continue below in
+     neutral ink so a sibling never appears to be part of the selection. */
+  .side .nav.library :is(.nav-topic,.medication-tree) a.on::after,
+  .shell .guide-rail .sb-list :is(a.on,a.part-current)::after {
+    border-left:0;
+    background:
+      var(--tree-trace) 0 0 / 2px var(--tree-join) no-repeat,
+      var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% 2px no-repeat,
+      linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / 1px 100% no-repeat
+  }
+  .shell :is(.library,.guide-rail) .nav-topic[open]:has(a.on)>summary {
+    background-image:var(--tree-trace);background-size:2px calc(50% - var(--tree-unit))
+  }
+  .side .library .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
+  .side .library .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
+    border-left:2px solid var(--accent)
+  }
+  .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
+    background-image:var(--tree-trace);
+    background-size:2px calc(100% - var(--tree-join) - var(--tree-unit))
+  }
+  /* Fixed group labels have no disclosure button. Bend under the label
+     to reach the next indentation without crossing the words. */
+  .side .library .guide-jumps :is(a,.jump-label):has(+.jump-children .on)::after {
+    inset-block:0;height:auto;width:calc(var(--tree-step) + 2px);
+    background:var(--tree-trace) left bottom / 100% 2px no-repeat;
+    border-left:2px solid var(--accent)
+  }
 }
 @media screen and (max-width:1199px) {
-  .guide-rail {--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step)}
+  .guide-rail {
+    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
+    --tree-detail:var(--tree-skill)
+  }
   .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}
   .shell .secbar .med-views a {flex:1;min-height:44px}
 }

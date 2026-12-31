@@ -302,7 +302,7 @@
   .shell .side .sidebar-tools {padding-block:0}
   .side .nav.library {container-type:size;padding-bottom:0}
   .side .nav.library>.nav-topic>summary {
-    font-size:.965rem;line-height:1.25;padding-block:.12rem;
+    line-height:1.25;padding-block:.12rem;
     min-height:clamp(1.52rem,calc(100cqh / 16 - 1px),2.43rem);
   }
   .side .library .nav-topic>div {padding-bottom:.32rem}
@@ -336,15 +336,12 @@
   }
   .shell>.long-outline .sb-list {--tree-join:clamp(.75rem,1.75dvh,1rem)}
   .shell .long-outline .sb-list a[data-a] {
-    font-family:var(--label-face);font-size:.985rem;line-height:1.2
+    font-family:var(--label-face);line-height:1.2
   }
   .shell .long-outline .sb-list .nav-topic>summary {
-    min-height:1.75rem;padding-block:.18rem;font:700 1.02rem/1.2 var(--label-face)
+    min-height:1.75rem;padding-block:.18rem;font-family:var(--label-face);line-height:1.2
   }
   .shell .long-outline .sb-list .nav-topic[open] {padding-bottom:.05rem}
-}
-@media screen and (min-width:1200px) and (max-width:1365px) and (max-height:810px) {
-  .shell .long-outline .sb-list a[data-a] {font-size:.95rem}
 }
 
 /* The separator is the next group's top border. Use the same one pixel

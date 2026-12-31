@@ -408,10 +408,10 @@
 }
 @media screen and (min-width:820px) {
   .side .shortcuts {border-bottom-color:var(--rule-2)}
-  .side .nav.library .nav-topic summary {font-size:clamp(.95rem,1.16vw,1.04rem);padding-block:.64rem;min-height:2.68rem}
+  .side .nav.library .nav-topic summary {padding-block:.64rem;min-height:2.68rem}
 }
 @media screen and (max-width:819px) {
-  .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {font-size:1rem;min-height:2.82rem;padding-block:.68rem}
+  .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {min-height:2.82rem;padding-block:.68rem}
   .side .shortcuts {padding-bottom:.7rem}
   .shell .side {gap:.65rem}
   .shell .side .nav.library {padding-top:0}

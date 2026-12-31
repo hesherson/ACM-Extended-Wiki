@@ -20,12 +20,12 @@
   .side .saved-topics:not([hidden]) {display:block;padding:0;background:none;margin:0 0 .3rem;border:0}
   .side .library .saved-topics>summary {
     display:flex;align-items:center;gap:.8rem;padding:.68rem .6rem;
-    font:600 1rem/1.35 Roboto,sans-serif;color:var(--heading);cursor:pointer;list-style:none
+    font:650 var(--tree-topic)/1.35 Roboto,sans-serif;color:var(--heading);cursor:pointer;list-style:none
   }
   .side .library .saved-topics>summary::after {display:none}
   .side .library .saved-topics>summary::before {
     content:"";display:block;width:0;height:0;flex:none;
-    border-left:.4rem solid var(--muted);border-block:.34rem solid transparent
+    border-left:.3125rem solid var(--muted);border-block:.25rem solid transparent
   }
   .side .library .saved-topics[open]>summary::before {transform:rotate(90deg);border-left-color:var(--accent)}
   .side .library .saved-topics[open]>summary {color:var(--link-ink)}
@@ -37,7 +37,7 @@
   .saved-row .saved-grip {cursor:grab;touch-action:none;user-select:none;stroke-linecap:round}
   .saved-grip:disabled {opacity:.32;cursor:auto}
   .moving .saved-grip {cursor:grabbing;color:var(--accent)}
-  .side .nav.library .saved-row a {padding:.45rem 0;text-decoration:none;line-height:1.38;overflow-wrap:anywhere}
+  .side .nav.library .saved-row a {font-size:var(--tree-guide);padding:.45rem 0;text-decoration:none;line-height:1.38;overflow-wrap:anywhere}
   .saved-row button {min-width:1.85rem}
   .reader-return:not([hidden]) {
     display:flex;position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));z-index:44;

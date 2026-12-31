@@ -106,17 +106,35 @@ async function checkTreeGrid(selected) {
       const style = label && getComputedStyle(label);
       return {
         name:child.textContent.trim(), step,
+        size:parseFloat(getComputedStyle(label || control).fontSize),
+        childSize:parseFloat(getComputedStyle(child).fontSize),
+        triangle:parseFloat(arrow.width), target:Math.min(box.width,box.height),
         edge:child.getBoundingClientRect().left - box.left - step,
-        stem:parseFloat(getComputedStyle(child,'::after').left),
+        stem:parseFloat(getComputedStyle(child,'::after').left) + parseFloat(getComputedStyle(child).borderLeftWidth),
         height:parseFloat(getComputedStyle(child,'::after').height),
         line:summary ? 0 : box.top + parseFloat(arrow.top) + parseFloat(arrow.height) / 2 -
           label.getBoundingClientRect().top - parseFloat(style.paddingTop) - parseFloat(style.lineHeight) / 2
       };
     });
   });
-  for (const {name,step,edge,stem,height,line} of measurements) {
+  // Breath controls has entries on both sides. Only the spine above
+  // the selection should be highlighted, never a sibling's horizontal arm.
+  assert(await selected.evaluate(link => {
+    const before = getComputedStyle(link.previousElementSibling,'::after');
+    const after = getComputedStyle(link.nextElementSibling,'::after');
+    const turn = getComputedStyle(link,'::after');
+    return before.borderLeftWidth === '2px' && after.borderLeftWidth === '1px' &&
+      before.backgroundSize === after.backgroundSize &&
+      turn.backgroundImage.includes(before.borderLeftColor);
+  }), 'The active path should turn into the selected entry and stop');
+  const [topic,guide,skill] = measurements;
+  assert(topic.size > guide.size && guide.size > skill.size, 'Type should distinguish topics, guides and skills');
+  assert(topic.triangle > guide.triangle && guide.triangle > skill.triangle, 'Triangles should shrink with each branch');
+  for (const {name,step,edge,stem,height,line,size,childSize,triangle,target} of measurements) {
+    assert(childSize <= size && childSize >= 13, name + ' should stay readable within the parent level');
+    assert(triangle <= 10 && (step < 24 || target >= 44), name + ' needs a small triangle with a full tap area');
     assert(step > 0 && step % 8 === 0, name + ' should use the 8px tree grid');
-    assert(height > 0 && Math.abs(edge) <= 1 && Math.abs(stem) <= 1, name + ' should start flush with the parent arrow and branch');
+    assert(height > 0 && Math.abs(edge) <= 1 && Math.abs(stem) < .5, name + ' should start flush with the parent arrow and branch');
     assert(Math.abs(line) <= 1, name + ' parent arrow should align with the first line of its label');
   }
 }
@@ -162,9 +180,18 @@ async function checkBranch(rows) {
     const joint = getComputedStyle(row, '::after');
     return {height:row.getBoundingClientRect().height, line:parseFloat(getComputedStyle(row).lineHeight),
       top:parseFloat(joint.top), stem:parseFloat(joint.height), width:joint.borderInlineStartWidth,
-      pointer:joint.pointerEvents};
+      selected:row.matches('a.on,a.part-current'), paint:joint.backgroundSize, pointer:joint.pointerEvents};
   }));
-  assert(sizes.length >= 2 && sizes.every(s => s.width === '1px' && s.pointer === 'none'));
+  const turn = sizes.findIndex(s => s.selected);
+  assert(sizes.length >= 2 && sizes.every(s => s.pointer === 'none'));
+  for (const [index, joint] of sizes.entries()) {
+    if (index === turn) {
+      assert.equal(joint.width,'0px');
+      assert.match(joint.paint,/^2px [\d.]+px, 100% 2px, 1px 100%$/, 'Turn into the selected label');
+    } else {
+      assert.equal(joint.width,index < turn ? '2px' : '1px', 'Trace the spine only above the active entry');
+    }
+  }
   const last = sizes.pop();
   assert(sizes.every(s => s.top + s.stem >= s.height - 1), 'Continue the rail on wrapped entries');
   assert(last.top + last.stem < last.height - last.line / 3, 'Stop the rail at its last entry');

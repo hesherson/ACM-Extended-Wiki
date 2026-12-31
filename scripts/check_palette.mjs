@@ -29,6 +29,13 @@ try {
     await button.click();
     await menu.locator('[data-theme-choice='+key+']').click();
     assert.equal(await bg(),value);
+    assert(await p.locator('#sections-ventilator').evaluate(panel=>{
+      const branch=panel.closest('.nav-topic').querySelector(':scope > div');
+      return [branch,panel,panel.querySelector('.jump-children'),panel.querySelector('.skill-links')].every(level=>{
+        const css=getComputedStyle(level);
+        return css.backgroundColor!=='rgba(0, 0, 0, 0)' && css.backgroundClip==='content-box';
+      });
+    }),key+' nested shading should start at the branch line');
     assert.deepEqual(await pos(),before);
     assert(await menu.isHidden());
     assert.equal(await menu.locator('[aria-checked=true]').getAttribute('data-theme-choice'),key);
@@ -132,6 +139,10 @@ try {
     el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight)+1),'The outline title should fit beside the arrows');
   await p.locator('.guide-rail .rail-parts a').first().click();
   await p.locator('.guide-rail .rail-parts a.part-current').waitFor();
+  assert(await p.locator('.guide-rail .rail-parts a.part-current').first().evaluate(leaf=>{
+    const parent=leaf.closest('.rail-parts').previousElementSibling;
+    return getComputedStyle(parent).backgroundColor!==getComputedStyle(leaf).backgroundColor;
+  }),'Highlight the current entry without also highlighting the parent');
   const selection=await p.evaluate(()=>{
     const library=document.querySelector('.side .library');
     const item=library.querySelector('.skill-links a.on');
