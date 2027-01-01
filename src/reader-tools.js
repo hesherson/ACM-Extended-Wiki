@@ -387,6 +387,9 @@ function readerTools({side,library,pages,fileOf}) {
     const id = idOf(item);
     if (swallow?.id === id && performance.now() < swallow.until) {
       swallow = null;
+    } else if (event.target.closest('.med-ripple-row')) {
+      // Repeated taps on these two names are reserved for the visual effect.
+      return;
     } else if (event.detail < 2 || sequence !== id) {
       sequence = id;
       // A narrow desktop drawer disappears on navigation. Only there,

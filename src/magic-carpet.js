@@ -3,27 +3,70 @@ let cancelFlight;
 viewCleanup(() => cancelFlight?.());
 function flyCarpet() {
   cancelFlight?.();
+  const stage = document.createElement('div');
+  stage.className = 'carpet-stage';
+  stage.setAttribute('aria-hidden','true');
   const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden','true');
   canvas.dataset.magicCarpet = '';
-  canvas.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;z-index:2000';
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-  const size = Math.round(Math.max(144,Math.min(336,innerWidth*.39,innerHeight*.52)));
-  const side = size*2, dpr = Math.min(devicePixelRatio,2);
-  canvas.width = canvas.height = Math.ceil(side*dpr);
-  canvas.style.width = canvas.style.height = side+'px';
-  ctx.scale(dpr,dpr);
-  ctx.translate(size,size);
-  document.body.append(canvas);
+  const root = document.documentElement;
+  const rider = new Image();
+  const sound = new Audio();
+  const sky = document.createElement('div');
+  const consoleLine = document.createElement('div');
+  const events = new AbortController();
+  const options = {signal:events.signal,capture:true};
+  let size, side, left, width, height, frame;
   const start = performance.now();
-  let frame;
+  const duration = reduced.matches ? 450 : 12000;
+  const deadline = setTimeout(stop,duration);
   function stop() {
+    events.abort();
+    clearTimeout(deadline);
     cancelAnimationFrame(frame);
-    canvas.remove();
+    sound.pause();
+    stage.remove();
+    root.classList.remove('carpet-glitch');
     cancelFlight = null;
   }
   cancelFlight = stop;
+  window.addEventListener('keydown',e => { if (e.key === 'Escape') stop(); },options);
+  window.addEventListener('pointerdown',stop,options);
+  window.addEventListener('pagehide',stop,options);
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); },options);
+  reduced.addEventListener('change',stop,options);
+  if (!reduced.matches) {
+    rider.src = 'img/carpet-medic.webp';
+    // Start inside the search gesture. Both fades and 25% volume are baked in for mobile playback.
+    sound.src = 'audio/carpet-flight.mp3';
+    sound.play().catch(() => {}); // Browsers can disable sound for the site.
+    sky.className = 'carpet-sky';
+    consoleLine.className = 'carpet-log';
+    consoleLine.translate = false;
+    stage.append(sky,consoleLine);
+    root.classList.add('carpet-glitch');
+  }
+  stage.append(canvas);
+  document.body.append(stage);
+  function resize() {
+    height = stage.clientHeight;
+    const rail = document.getElementById('sideNav')?.getBoundingClientRect();
+    left = rail && rail.right < stage.clientWidth*.5 ? Math.max(0,rail.right) : 0;
+    width = stage.clientWidth-left;
+    // Crop the flight at the actual sidebar edge, including on wide monitors.
+    stage.style.setProperty('--sun-x',(left+width*.28)+'px');
+    size = reduced.matches ? 64 : Math.round(Math.min(418,width*.51,height*.52));
+    side = size*1.6;
+    const dpr = Math.min(devicePixelRatio,2);
+    canvas.width = canvas.height = Math.ceil(side*dpr);
+    canvas.style.width = canvas.style.height = side+'px';
+    ctx.scale(dpr,dpr);
+    ctx.translate(side/2,side/2);
+  }
+  resize();
+  window.addEventListener('resize',resize,options);
 
   const tau = Math.PI*2;
   const ease = t => t*t*(3-2*t);
@@ -118,20 +161,21 @@ function flyCarpet() {
     }};
   }
   let foil;
-  function blanket(t,scale,bank,turn) {
+  function blanket(seconds,bank,turn) {
     foil ??= makeFoil();
-    const phase = t*tau*4.3, yaw = -.24 + turn*1.94;
+    const phase = seconds*3.7, yaw = -.15 + turn*(Math.PI+.3);
     const cs = Math.cos(yaw), sn = Math.sin(yaw);
-    const pitch = .62+.14*Math.sin(t*tau*1.5);
+    const pitch = .46+.07*Math.sin(seconds*1.8);
     const up = Math.sin(pitch), depth = Math.cos(pitch);
     function point(u,v) {
       v *= 1+.009*Math.sin(47*u)+.006*Math.cos(89*u);
       const z = u*sn+v*cs;
-      const height = .085*Math.sin(4.4*u+phase) + .13*u*u*u*u +
+      // The weight of the passenger steadies the center of the foil.
+      const lift = .10*u*u*Math.sin(4.4*u+phase) + .13*u*u*u*u +
         v*(bank+.06*Math.cos(3*u+phase)) + .035*v*v +
         .014*Math.cos(17*u+phase*2)*v + .045*Math.sin(8*u-phase)*u*u;
-      const k = size*.5*scale/(1+(u*sn*depth-height*up)*.18);
-      return [(u*cs-v*sn)*k,-(z*up+height*depth)*k];
+      const k = size*.5/(1+(u*sn*depth-lift*up)*.18);
+      return [(u*cs-v*sn)*k,-(z*up+lift*depth)*k];
     }
     foil.shade(phase,bank,yaw);
     // Draw narrow projected strips back to front so the folds can overlap.
@@ -148,32 +192,88 @@ function flyCarpet() {
       ctx.drawImage(foil.surface,j*sw,0,sw,foil.h,-.06,0,1.12,1);
       ctx.restore();
     }
+    if (rider.naturalWidth) {
+      // The knee and boot sit on the same projected plane as the foil. Turn
+      // the rider about the vertical axis with the sheet on the return pass.
+      const [kx,ky] = point(-.24,0), [fx,fy] = point(.35,0);
+      ctx.save();
+      ctx.translate((kx+fx)/2,(ky+fy)/2);
+      ctx.rotate(Math.atan2((fy-ky)*cs,Math.abs(fx-kx)+size*.03));
+      const shadow = ctx.createRadialGradient(0,0,0,0,0,size*.32);
+      shadow.addColorStop(0,'#120b09de');
+      shadow.addColorStop(1,'#120b0900');
+      ctx.save();
+      ctx.scale(.52+.48*Math.abs(cs),.22);
+      ctx.fillStyle = shadow;
+      ctx.fillRect(-size*.33,-size*.33,size*.66,size*.66);
+      ctx.restore();
+      const h = size*.665, w = h*rider.naturalWidth/rider.naturalHeight;
+      ctx.scale(Math.sign(cs)*Math.max(.53,Math.abs(cs)),1);
+      ctx.drawImage(rider,-w*.55,-h*.964,w,h);
+      ctx.restore();
+      // A glint hides the instant when the cutout changes facing.
+      const wink = Math.pow(Math.sin(Math.PI*turn),12);
+      if (wink>.01) sparkle(0,-h*.52,size*.29*wink,wink);
+    }
     for (const [u,v,offset] of [[-.62,.23,.3],[.42,-.31,3.4],[.84,.45,2]]) {
       const flare = Math.pow(Math.max(0,Math.sin(phase+offset)),20);
-      if (flare>.01) sparkle(...point(u,v),size*.034*scale*flare,flare*.92);
+      if (flare>.01) sparkle(...point(u,v),size*.034*flare,flare*.92);
     }
   }
+  // The log is just part of the gag. Keep the wiki and its search index intact.
+  const messages = [
+    [0,'ACME > 0 bugs found'],
+    [.97,'ACME > 1 bug found'],
+    [2.1,'ACME > 1 bug fixed'],
+    [3.7,'ACME > 65,535 new bugs'],
+    [6.25,'ACME > Working as intended.'],
+    [7.7,'']
+  ];
   function draw(now) {
-    const elapsed = now-start;
-    const t = reduced.matches ? 1 : clamp(elapsed/4200);
-    const turn = ease(clamp((t-.48)/.44));
-    const away = ease(clamp((t-.59)/.41));
-    const scale = (.78+.26*Math.sin(Math.PI*t))*(1-away);
-    const x = innerWidth*(-.29+1.85*t-.81*t*t) - size*.35*(1-turn)*(1-t);
-    const y = innerHeight*(.64-.14*t-.26*turn+.068*Math.sin(tau*(1.45*t-.08))*(1-turn));
-    canvas.style.transform = 'translate3d('+(x-size)+'px,'+(y-size)+'px,0)';
-    ctx.clearRect(-size,-size,side,side);
-    if (t < 1) {
-      const bank = .14*Math.cos(tau*t*1.35)+.37*Math.sin(turn*Math.PI);
-      blanket(t,scale,bank,turn);
+    const seconds = Math.max(0,(now-start)/1000);
+    if (!stage.isConnected || now-start >= duration) return stop();
+    const progress = (from,to) => clamp((seconds-from)/(to-from));
+    ctx.clearRect(-side/2,-side/2,side,side);
+    let x = width*.5, y = height*.45;
+    if (!reduced.matches) {
+      while (messages.length && seconds >= messages[0][0]) consoleLine.textContent = messages.shift()[1];
+      // Accelerate out from behind the rail, dip, then kick up into a loop.
+      const pass = progress(.15,7.87);
+      const across = Math.sin(pass*Math.PI/2);
+      const jump = Math.sin(Math.PI*progress(3.71,6.34));
+      const flip = ease(progress(4.31,5.83));
+      const turn = ease(progress(7.45,8.29));
+      const away = ease(progress(8,11.33));
+      const far = width*.84-size*.31;
+      const arc = across*far-(1-across)*size*.64;
+      x = arc+(width*.28-arc)*away;
+      y = height*(.31+.31*Math.sin(pass*2.15)-.275*jump*jump+.035*Math.sin(seconds*1.94));
+      y += (height*.31-y)*away;
+      const scale = (.64+.37*Math.sin(pass*2.1)+.11*jump)*(1-away);
+      const lean = .16*Math.cos(pass*3.7)+.10*Math.sin(seconds*2.14)-.19*Math.sin(turn*Math.PI);
+      const bank = .095*Math.cos(seconds*1.46)+.22*Math.sin(turn*Math.PI);
+      if (scale>.004) {
+        ctx.save();
+        if (x<side/2) {
+          ctx.beginPath();
+          ctx.rect(-x,-side/2,side,side);
+          ctx.clip();
+        }
+        ctx.rotate(lean-tau*flip);
+        ctx.scale(scale,scale);
+        ctx.translate(0,size*.26);
+        blanket(seconds,bank,turn);
+        ctx.restore();
+      }
+      sky.style.opacity = ease(progress(6.76,9.95))*(1-ease(progress(10.89,12)));
     }
-    const light = reduced.matches ? elapsed/450 : (elapsed-4050)/640;
+    canvas.style.transform = 'translate3d('+(left+x-side/2)+'px,'+(y-side/2)+'px,0)';
+    const light = reduced.matches ? seconds/.45 : progress(11.1,12);
     if (light>0 && light<1) {
       const flash = Math.sin(Math.PI*light);
-      sparkle(0,0,18*flash,flash);
-      if (!reduced.matches) sparkle(-15,10,5*flash,flash*.85);
+      sparkle(0,0,26*flash,flash);
+      if (!reduced.matches) sparkle(-20,14,6*flash,flash*.85);
     }
-    if (light >= 1 || !canvas.isConnected) return stop();
     frame = requestAnimationFrame(draw);
   }
   draw(start);

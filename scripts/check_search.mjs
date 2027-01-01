@@ -265,10 +265,41 @@ try {
   const flight = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
   await flight.clock.install();
   await flight.goto(home);
+  // The virtual clock advances canvas frames but not the browser's audio clock.
+  await flight.evaluate(()=>{
+    const playing = new Set();
+    let starts = 0;
+    HTMLMediaElement.prototype.play = async function() {
+      if (this.src.endsWith('/audio/carpet-flight.mp3')) {
+        starts++;
+        playing.add(this);
+      }
+    };
+    HTMLMediaElement.prototype.pause = function() { playing.delete(this); };
+    window.flightAudio = () => ({starts, playing:playing.size});
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function(image,...args) {
+      if (image.src?.endsWith('/img/carpet-medic.webp')) window.riderDrawn = true;
+      // A local file image taints the destination. Sample the foil before compositing.
+      if (this.canvas.hasAttribute('data-magic-carpet') && image instanceof HTMLCanvasElement)
+        window.foilSurface = image;
+      return draw.call(this,image,...args);
+    };
+  });
   const blanket = flight.locator('canvas[data-magic-carpet]');
-  await flight.locator('#q').fill('Magic Carpet');
-  await flight.clock.fastForward(1550);
-  assert(await blanket.evaluate(c=>{
+  const trigger = (text='magic carpet') => flight.locator('#q').fill(text);
+  async function checkFlight(active, starts) {
+    if (active) await flight.locator('html.carpet-glitch canvas[data-magic-carpet]').waitFor({state:'attached',timeout:5000});
+    assert.equal(await blanket.count(), active ? 1 : 0);
+    assert.equal(await flight.locator('html.carpet-glitch').count(), active ? 1 : 0);
+    assert.deepEqual(await flight.evaluate(()=>window.flightAudio()), {starts, playing:active ? 1 : 0});
+  }
+  await trigger('Magic Carpet');
+  await flight.waitForFunction(()=>window.riderDrawn, null, {timeout:5000});
+  await flight.clock.fastForward(3000);
+  await checkFlight(true,1);
+  assert(await flight.evaluate(()=>{
+    const c=window.foilSurface;
     const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
     let silver=0, gold=0;
     for (let i=0;i<pixels.length;i+=4) {
@@ -278,12 +309,30 @@ try {
     }
     return silver>gold && gold>50;
   }), 'The blanket has a silver face and a gold reverse');
-  await flight.clock.fastForward(3400);
-  assert.equal(await blanket.count(),0);
+  await flight.clock.fastForward(9000);
+  await checkFlight(false,1);
+  await flight.clock.pauseAt(new Date(await flight.evaluate(()=>Date.now()+2000)));
+  await trigger();
+  await flight.clock.fastForward(11999);
+  await checkFlight(true,2);
+  await flight.clock.fastForward(1);
+  await checkFlight(false,2);
+  await trigger();
+  await trigger();
+  await checkFlight(true,4);
+  await flight.keyboard.press('Escape');
+  await checkFlight(false,4);
   await flight.emulateMedia({reducedMotion:'reduce'});
-  await flight.locator('#q').fill('magic carpet');
+  await trigger();
   await flight.clock.fastForward(550);
-  assert.equal(await blanket.count(),0,'Reduced motion skips the flight');
+  await checkFlight(false,4);
+  await flight.emulateMedia({reducedMotion:'no-preference'});
+  await trigger();
+  await checkFlight(true,5);
+  await flight.locator('#q').fill('Fentanyl');
+  await flight.locator('#q').press('Enter');
+  await flight.locator('main.page-medications').waitFor();
+  await checkFlight(false,5);
   await flight.close();
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', hasTouch:width < 820 });

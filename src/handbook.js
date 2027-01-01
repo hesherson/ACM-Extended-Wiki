@@ -625,6 +625,7 @@
         card.querySelector('.med-infusion') ? 'drip rate' : ''].join(' ')).split(' ');
       return {link, card, name, original, data, names, descriptions, uses, filters};
     });
+    const pulseChoice = medicationRipple(entries);
     // English keys stay stable across language changes. Sort only the labels.
     const filterKeys = [...new Set(entries.flatMap(entry => [...entry.filters]))];
     indication.append(new Option('All indications',''), ...filterKeys.map(key => new Option(key,key)));
@@ -889,6 +890,7 @@
     }
     function accept(entry) {
       if (!entry || !results.includes(entry)) return;
+      pulseChoice(entry);
       const first = trigger === left;
       closePicker(true);
       if (first) choose(entry.card.id,secondary);
@@ -964,6 +966,7 @@
       actions.hidden = !pair;
       showInteractions(primary,secondary);
       for (const entry of entries) {
+        if (entry.ripple) entry.ripple.disabled = !!pair;
         fold(entry.card, entry !== selected && entry !== other);
         entry.card.classList.toggle('compare-first', !!pair && entry === selected);
         entry.card.classList.toggle('compare-second', entry === other);
@@ -1017,7 +1020,7 @@
         const {data,card,filters,original,name,choice,link} = entry;
         const title = WikiLanguage.text(original);
         // Keep the bookmark and the controls attached to the existing card.
-        const label = [...name.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+        const label = [...(entry.ripple || name).childNodes].find(node => node.nodeType === Node.TEXT_NODE);
         if (label) label.data = title;
         link.querySelector('span').textContent = title;
         choice.querySelector('span').textContent = title;
