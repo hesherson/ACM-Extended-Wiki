@@ -335,3 +335,29 @@
 @media print {
   .lesson-title-flight,.lesson-dock-text {display:none}
 }
+
+/* Center an in-page reference below the fixed controls. A page turn
+   still starts at the first heading and Back retains the saved offset. */
+@media screen {
+  body .shell>.main.lesson-active .sec :is(h2,h3,h4,h5,.gear-row,.skill-phase,dt,summary,details.dd,tr,.mixture-recipe)[id]:is(:target,[data-guide-anchor]):not(.sec-head>*,[data-guide-anchor=past]),
+  body .shell>.main.page-glossary .gitem[id]:is(:target,[data-guide-anchor]) {
+    scroll-margin-top:max(var(--bar),calc(50dvh + max(1.3rem,var(--bar)/2) - .5lh))
+  }
+  .guide-wipe {
+    position:absolute;pointer-events:none;z-index:3;
+    left:min(var(--mark-x),100%);max-width:max(0px,100% - var(--mark-x));
+    background:color-mix(in srgb,var(--accent) 24%,transparent);
+    box-shadow:inset 0 -2px color-mix(in srgb,var(--accent) 72%,transparent)
+  }
+  @keyframes guide-wipe {
+    0% {clip-path:inset(0 100% 0 0);animation-timing-function:cubic-bezier(.4,0,.86,.48)}
+    8% {clip-path:inset(0 94% 0 0);animation-timing-function:cubic-bezier(.14,.85,.18,1)}
+    14%,83% {clip-path:inset(0);animation-timing-function:cubic-bezier(.45,0,.82,.45)}
+    94% {clip-path:inset(0 0 0 6%);animation-timing-function:cubic-bezier(.16,.84,.2,1)}
+    100% {clip-path:inset(0 0 0 100%)}
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .guide-wipe {animation:guide-wipe 2.65s both}
+  html:lang(ar) .guide-wipe {transform:scaleX(-1)}
+}

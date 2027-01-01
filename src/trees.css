@@ -183,7 +183,7 @@
     filter:drop-shadow(var(--tree-halo))
   }
   .shell :is(.skill-links,.rail-parts) .tree-end {left:var(--tree-step)}
-  .shell .guide-rail .sb-list :is(.parts-toggle+a,a.started,a.viewed)>.tree-end {left:var(--tree-arm)}
+  .shell .guide-rail .sb-list .parts-toggle+a>.tree-end {left:var(--tree-arm)}
   [data-tracing] .tree-end,.medication-tree>.guide-branch>.guide-row .tree-end {visibility:hidden}
   .tree-trace circle {fill:var(--accent);stroke:none}
   @media (prefers-contrast:more), (forced-colors:active) {
@@ -232,15 +232,15 @@
   .side .library .guide-branch,.side .library .guide-row,.side .library .skill-branch {position:relative}
   /* Keep the original controls in their own branch. A long skill can sit
      below its guide, and each releases as its final row scrolls past. */
-  .side .library {isolation:isolate;--pin-top:0px}
+  .side .library {isolation:isolate;--pin-top:0px;--pin-space:0px}
   .side .library :is(.guide-branch[data-tall]>.guide-row,.nav-topic[data-tall]:not(:has(.guide-branch[data-tall]))>summary) {
     position:sticky;top:var(--pin-top);z-index:5;background-color:var(--panel-bg)
   }
   .shell .side .nav.library .skill-branch[data-tall]>:is(button,a) {
-    position:sticky;top:calc(var(--pin-top) + 2 * var(--tree-join));z-index:3
+    position:sticky;top:calc(var(--pin-top) + var(--pin-space));z-index:3
   }
   .shell .side .nav.library .skill-branch[data-tall]>button[aria-controls] {z-index:4}
-  .shell .side .nav.library .skill-branch[data-tall]>a {
+  .shell .side .nav.library .skill-branch[data-stuck]>a {
     background-color:var(--panel-bg);
     background-image:var(--tree-grain),linear-gradient(var(--tree-shade),var(--tree-shade))
   }
@@ -333,12 +333,12 @@
     background-color:rgba(var(--accent-rgb),.16);color:var(--heading)
   }
   .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
-  .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
+  .side .nav.library .skill-branch:not([data-stuck]):has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
     background:transparent;color:var(--heading);box-shadow:none
   }
 }
 @media screen and (max-width:819px) {
-  .side .library {--pin-top:-1.3rem}
+  .side .library {--pin-top:-1.3rem;--max-trim:2px}
   .library {
     --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
@@ -391,11 +391,14 @@
   }
   .shell .guide-rail .parts-toggle:is(:hover,:focus-visible,[aria-expanded=true]) {color:var(--link-ink)}
   .shell .guide-rail .parts-toggle:is(:hover,:focus-visible) {background:var(--active-bg)}
-  .shell .guide-rail .sb-list .parts-toggle+a[data-a] {padding-right:calc(2.5 * var(--tree-unit))}
-  .shell .guide-rail .sb-list .parts-toggle+a[data-a]:is(.viewed,.started)::before {left:auto;right:0}
-  .shell .guide-rail .sb-list :is(.parts-toggle+a[data-a],a[data-a].viewed,a[data-a].started)::after {
-    --branch-width:var(--tree-arm)
+  /* Reading progress has a permanent column, independent of the arm,
+     animated dot and saved bookmark. No labels shift as checks appear. */
+  .shell .guide-rail .sb-list a[data-a] {padding-inline-end:1.625rem}
+  .shell .guide-rail .sb-list a[data-a]:is(.viewed,.started)::before {
+    left:auto;right:0;top:var(--tree-join)
   }
+  .shell .guide-rail .sb-list a[data-a]>.tree-pin {inset-inline-end:1.625rem;top:var(--tree-join)}
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a]::after {--branch-width:var(--tree-arm)}
   .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a[data-a] {
     background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
     background-size:var(--tree-stroke) calc(100% - var(--tree-join) - var(--tree-unit));
@@ -430,6 +433,43 @@
   .shell :is(.guide-rail,.library) a.part-phase:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
+  }
+
+  /* Dock the current section below the desktop guide controls. On a
+     phone the controls scroll out with the rest of the drawer. */
+  .shell .guide-rail .sb-list {
+    --pin-bg:var(--panel-bg);--rest-join:var(--tree-join);isolation:isolate
+  }
+  .shell .guide-rail .sb-list .outline-head {z-index:7}
+  .shell .guide-rail .sb-list .nav-topic[open]>summary {
+    position:sticky;top:var(--outline-cap,0px);z-index:5
+  }
+  .shell .guide-rail .sb-list .nav-topic>summary[data-stuck] {background-color:var(--pin-bg)}
+  .shell .guide-rail .sb-list .nav-topic>summary[data-stuck]:is(:hover,:focus-visible) {
+    background-color:color-mix(in srgb,var(--pin-bg),var(--accent) 12%)
+  }
+  .shell .guide-rail .sb-list .parts-toggle[data-stuck] {z-index:4}
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a][data-stuck] {
+    z-index:3;background-color:var(--pin-bg);transition-property:color
+  }
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a][data-stuck]:is(.on,:hover,:focus-visible) {
+    background-color:color-mix(in srgb,var(--pin-bg),var(--accent) 12%)
+  }
+  /* Shrink just the padding of a pinned subtitle. The margin occupies
+     exactly the same space so the rows underneath retain their positions. */
+  .side .library .skill-branch {--rest-join:var(--tree-join)}
+  .shell .side .library .skill-branch[data-stuck]>:is(button,a),
+  .shell .guide-rail .sb-list :is(.parts-toggle,a[data-a])[data-stuck] {
+    --trim:calc(var(--tuck) * min(var(--max-trim,3px), max(0px, var(--rest-join) - .75rem)));
+    --tree-join:calc(var(--rest-join) - var(--trim));
+    margin-bottom:calc(2 * var(--trim))
+  }
+  .shell .side .library .guide-branch[data-stuck]>.guide-row,
+  .shell .side .nav.library .skill-branch[data-stuck]>a,
+  .shell .side .library .nav-topic[data-stuck]>summary,
+  .shell .guide-rail .sb-list .nav-topic[open]>summary[data-stuck],
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a][data-stuck] {
+    box-shadow:0 6px 8px -5px rgb(0 0 0 / .54)
   }
 
   /* Follow the selected branch. A sibling above the turn carries only
@@ -487,12 +527,13 @@
   .library .skill-links {--tree-join:.9375rem}
 }
 @media screen and (min-width:1200px) {
+  .shell .guide-rail .sb-list {--pin-bg:var(--page-bg)}
   .guide-rail:not(.long-outline) {--tree-join:1.125rem}
   .guide-rail .rail-parts {--tree-join:.9375rem}
 }
 @media screen and (max-width:1199px) {
   .guide-rail {
-    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
+    --max-trim:2px;--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
   }
   .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}

@@ -114,6 +114,9 @@
     color:var(--heading)
   }
   :is(main,dialog:not(.search-split)) .search-hit {animation:answer-light 2.65s ease both}
+  main:is(.lesson-active,.page-glossary) .search-hit {
+    animation:none;background-color:transparent;box-shadow:none
+  }
   .search-muted {animation:answer-shade 2.65s ease both}
   @keyframes answer-shade {0%,100% {opacity:1} 7%,74% {opacity:.44}}
   @keyframes answer-light {

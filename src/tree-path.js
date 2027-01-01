@@ -4,6 +4,8 @@ const movingTrees = new WeakMap();
 // The left tree survives article swaps. Each expanded title owns its return
 // point, measured from the visible top so changes further up do not shift it.
 const treeReturns = new Map();
+const outlineReturns = new Map();
+const rowShifts = new WeakMap();
 function stopTree(tree) {
   const move = movingTrees.get(tree);
   if (!move) return;
@@ -45,18 +47,58 @@ function libraryWindow(tree) {
 
 // A sticky title moves independently of its branch. Use the branch itself
 // for scroll targets, while painting the trace against the visible title.
-function treeRowTop(row) {
+function treeRowTop(row, rect = row.getBoundingClientRect()) {
   const branch = row.matches('.guide-row>a') ? row.parentElement.parentElement : row.parentElement;
-  if (branch.hasAttribute('data-tall') && row.matches('summary,.guide-row>a,.skill-branch>a')) {
+  if (row.matches('summary') || (branch.hasAttribute('data-tall') && row.matches('.guide-row>a,.skill-branch>a'))) {
     return branch.getBoundingClientRect().top + branch.clientTop;
   }
-  return row.getBoundingClientRect().top;
+  return rect.top - (rowShifts.get(row) || 0);
+}
+
+function outlineWindow(list) {
+  const box = list.getBoundingClientRect(), head = list.querySelector('.outline-head');
+  const top = getComputedStyle(head).position === 'sticky' ? head.getBoundingClientRect().bottom : box.top;
+  return {panel:list,top,height:box.bottom-top};
+}
+
+// Count only the headings above this row. The same insets drive wheel
+// stops, article tracking and explicit clicks on a branch.
+function treeInset(row) {
+  const guide = row.closest('.guide-branch[data-tall]');
+  const group = row.closest('.sb-list .nav-topic');
+  const children = row.closest('.rail-parts,.skill-links');
+  let inset = 0;
+  if (group && row !== group.firstElementChild) inset += group.firstElementChild.getBoundingClientRect().height;
+  if (guide && !row.closest('.guide-row')) inset += guide.firstElementChild.getBoundingClientRect().height;
+  if (children) inset += children.previousElementSibling.getBoundingClientRect().height;
+  return inset;
+}
+
+// Keep each control in its original slot. The amount removed from a
+// pinned row's padding is added to its bottom margin so siblings never jump.
+function dockRow(row, distance, compact, shift = false) {
+  const stuck = distance > .5;
+  if (!stuck && !row.hasAttribute('data-stuck')) return;
+  row.toggleAttribute('data-stuck',stuck);
+  if (compact) {
+    if (stuck) row.style.setProperty('--tuck',Math.min(1,distance/28).toFixed(3));
+    else row.style.removeProperty('--tuck');
+  }
+  if (shift) {
+    row.style.translate = stuck ? '0 '+distance+'px' : '';
+    rowShifts.set(row,stuck ? distance : 0);
+  }
 }
 
 function pinLibrary(tree,side) {
-  // Recheck only branches that actually change height, including restored
-  // guides. A resized viewport can make an existing long list fit again.
-  const roots = '.guide-branch,.skill-branch,.nav-topic';
+  function update() {
+    if (!tree.clientHeight) return;
+    for (const branch of tree.querySelectorAll('[data-tall]')) {
+      const skill = branch.matches('.skill-branch');
+      const row = skill ? branch.querySelector(':scope>a') : branch.firstElementChild;
+      dockRow(branch,row.getBoundingClientRect().top-branch.getBoundingClientRect().top-branch.clientTop,skill);
+    }
+  }
   const observer = new ResizeObserver(entries => {
     if (tree.hidden || !tree.clientHeight) return;
     const {height} = libraryWindow(tree);
@@ -64,14 +106,54 @@ function pinLibrary(tree,side) {
       ? tree.querySelectorAll('[data-tall],.guide-branch:has(>.guide-row>[aria-expanded=true]),.skill-branch:has(>[aria-expanded=true]),.nav-topic[open]')
       : entries.map(e=>e.target);
     for (const branch of changed) {
-      const tall = branch.offsetHeight>height+1 &&
-        (!branch.matches('.nav-topic') || treeReturns.has(branch.firstElementChild));
-      branch.toggleAttribute('data-tall',tall);
+      const topic = branch.matches('.nav-topic');
+      const pin = topic ? branch.offsetHeight>height+1 && treeReturns.has(branch.firstElementChild)
+        : branch.offsetHeight > branch.firstElementChild.offsetHeight+1;
+      branch.toggleAttribute('data-tall',pin);
+      if (!pin) dockRow(branch,0,true);
     }
+    update();
   });
   observer.observe(tree);
   observer.observe(side);
-  for (const branch of tree.querySelectorAll(roots)) observer.observe(branch);
+  for (const branch of tree.querySelectorAll('.guide-branch,.skill-branch,.nav-topic')) observer.observe(branch);
+  tree.addEventListener('scroll',update,{passive:true});
+  side.addEventListener('scroll',update,{passive:true});
+}
+
+function pinOutline(list) {
+  const head = list.querySelector('.outline-head');
+  const summaries = [...list.querySelectorAll('.nav-topic>summary')];
+  const panels = [...list.querySelectorAll('.rail-parts')];
+  function update() {
+    if (!list.clientHeight) return;
+    const {top} = outlineWindow(list);
+    const cap = top-list.getBoundingClientRect().top-parseFloat(getComputedStyle(list).paddingTop);
+    list.style.setProperty('--outline-cap',cap+'px');
+    for (const summary of summaries) {
+      dockRow(summary,summary.getBoundingClientRect().top-treeRowTop(summary),false);
+    }
+    // Each outline entry is a button, link and sibling list. Move the two
+    // controls as one and release them at the bottom of their own list.
+    for (const panel of panels) {
+      const owner = panel.previousElementSibling;
+      if (panel.hidden && !owner.hasAttribute('data-stuck')) continue;
+      const box = panel.getBoundingClientRect(), edge = top+treeInset(owner);
+      const shift = box.bottom > edge && box.height && !panel.hidden
+        ? Math.max(0,Math.min(box.height,edge-treeRowTop(owner))) : 0;
+      dockRow(owner,shift,true,true);
+      dockRow(owner.previousElementSibling,shift,true,true);
+    }
+  }
+  const observer = new ResizeObserver(update);
+  for (const node of [list,head,...summaries.map(row=>row.parentElement),...panels]) observer.observe(node);
+  list.addEventListener('scroll',update,{passive:true});
+  update();
+  return () => {
+    list.removeEventListener('scroll',update);
+    observer.disconnect();
+    outlineReturns.clear();
+  };
 }
 
 // Only discrete mouse wheel ticks step between actual row tops. Preserve
@@ -96,11 +178,7 @@ function stepTree(tree,event) {
   for (let i=dir>0 ? 0 : rows.length-1; i>=0 && i<rows.length; i+=dir) {
     const rect = rows[i].getBoundingClientRect();
     if (!rect.height) continue;
-    const guide = rows[i].closest('.guide-branch[data-tall]');
-    const skill = rows[i].closest('.skill-branch[data-tall]');
-    const inset = (guide && !rows[i].closest('.guide-row') ? guide.firstElementChild.offsetHeight : 0)
-      + (skill && rows[i].closest('.skill-links') ? skill.firstElementChild.offsetHeight : 0);
-    const top = tree.scrollTop+(guide || skill ? treeRowTop(rows[i]) : rect.top)-edge-inset;
+    const top = tree.scrollTop+treeRowTop(rows[i],rect)-edge-treeInset(rows[i]);
     if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top);
   }
   moveTree(tree,dir>0 ? tree.scrollHeight : 0);

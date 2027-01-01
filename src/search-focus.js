@@ -89,16 +89,18 @@ const SearchFocus = (() => {
       view.clearTimeout(timer);
       for (const el of marked) el.classList.remove('search-hit','search-muted');
       marked = [];
+      view.searchJump = false;
     }
     function receive() {
       const job = pending;
       if (!job || job.file!==view.slug+'.html' || location.hash!==job.hash) return;
       pending = null;
       clear();
+      view.searchJump = true;
       // The guide expands the requested lesson, positions its anchor and
       // translates it before we measure the selected sentence.
       view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
-        if (location.hash!==job.hash || performance.now()-job.time>4000) return;
+        if (location.hash!==job.hash || performance.now()-job.time>4000) return clear();
         let first;
         const pair = job.hash.includes('+');
         const interaction = pair && document.querySelector('.pair-interaction[data-pair]:not([hidden])');
@@ -126,12 +128,16 @@ const SearchFocus = (() => {
           marked.push(...targets,...peers);
           first ||= targets[0];
         }
-        if (!first) return;
+        if (!first) return clear();
         if (!pair && !first.closest('dialog')) {
           const box = first.getBoundingClientRect();
           const top = window.innerWidth<1200 ? document.querySelector('#secbar')?.getBoundingClientRect().bottom || 90 : 56;
-          if (box.top<top || box.bottom>innerHeight-20)
+          if (first.closest('.lesson-active,.page-glossary')) {
+            window.scrollBy({top:box.top-Math.max(top+8,(innerHeight+top-box.height)/2),behavior:'instant'});
+            view.flashText(marked.filter(node=>node.classList.contains('search-hit')));
+          } else if (box.top<top || box.bottom>innerHeight-20) {
             first.scrollIntoView({block:'center',behavior:'instant'});
+          }
         }
         timer = view.setTimeout(clear,2700);
       }));

@@ -69,6 +69,10 @@
   listen(document,'pointerdown',hide);
   listen(window,'wiki-language-change',hide);
   listen(window,'resize',hide);
-  listen(window,'scroll',hide,{capture:true,passive:true});
+  listen(window,'scroll',()=>{
+    // Scrolling a link into reach can dispatch the final scroll event
+    // just after pointerover. Keep its pending preview under the pointer.
+    if (peek || !link?.matches(':hover')) hide();
+  },{capture:true,passive:true});
   viewCleanup(hide);
 })();

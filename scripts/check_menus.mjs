@@ -123,7 +123,22 @@ try {
       e.offsetHeight && e.offsetHeight<120 && ['sticky','fixed'].includes(getComputedStyle(e).position)
       && e.getBoundingClientRect().top<100 && e.getBoundingClientRect().right>innerWidth/2
       && e.getBoundingClientRect().left<innerWidth/2).map(e=>e.getBoundingClientRect().bottom)));
-    assert(top>=floor-1 && top<400, 'Direct link obscured at '+width+' ('+top+' vs '+floor+')');
+    const middle = await anchor.evaluate(el=>el.getBoundingClientRect().top+el.offsetHeight/2);
+    assert(top>=floor-1 && Math.abs(middle-(860+floor)/2)<12,
+      'Center BVM controls below the pinned titles at '+width+' ('+middle+' vs '+floor+')');
+    await page.locator('.guide-wipe').first().waitFor({state:'attached',timeout:3500});
+    assert(await anchor.evaluate(el=>{
+      const word=document.createRange();
+      word.selectNodeContents(el);
+      const text=word.getBoundingClientRect(), mark=document.querySelector('.guide-wipe').getBoundingClientRect();
+      return Math.abs(mark.width-text.width-6)<1 && Math.abs(mark.left-text.left+3)<1 &&
+        Math.abs(mark.top-text.top+2)<1;
+    }),'The highlight should fit the text and leave the rest of the row clear');
+    assert(await anchor.evaluate(el=>el.closest('article').textContent.includes('BVM ventilation visual cue')),
+      'Keep ventilation settings with BVM controls');
+    if (width===390) assert(await page.locator('.breath-inputs dd').evaluateAll(rows=>
+      rows.every(row=>row.getBoundingClientRect().top>=row.previousElementSibling.getBoundingClientRect().bottom)),
+      'Place each control above its explanation on narrow screens');
     const photo=page.locator('.breath-inputs img');
     await photo.evaluate(img=>img.decode());
     assert(Math.abs((await anchor.boundingBox()).y-top)<1,'Image moved heading');

@@ -339,6 +339,46 @@ try {
       await page.waitForTimeout(320);
       assert(Math.abs(await level())<1,'The folded skill must remain in reach');
     }
+    await page.setViewportSize({width,height:630});
+    await page.goto(base+'infusions.html#infusion-dose-ranges');
+    await page.waitForSelector('html:not([data-preparing])');
+    if (width<1200) await page.locator('#sbNow').click();
+    const partButton = page.locator('#sbList [aria-controls="outline-infusion-dose-ranges"]');
+    const scrollList = async y=>{
+      await page.locator('#sbList').evaluate((list,y)=>list.scrollTop=y,y);
+      await page.waitForTimeout(110);
+    };
+    const readRow = ()=>partButton.evaluate(button=>{
+      const list=button.closest('#sbList'), head=list.querySelector('.outline-head');
+      const parent=button.closest('details').firstElementChild;
+      const top=getComputedStyle(head).position==='sticky' ? head.getBoundingClientRect().bottom : list.getBoundingClientRect().top;
+      const title=button.nextElementSibling, row=title.getBoundingClientRect(), box=button.getBoundingClientRect();
+      return {top:row.top, height:row.height, list:list.scrollHeight,
+        aligned:Math.abs(parent.getBoundingClientRect().top-top)<1 &&
+          Math.abs(row.top-parent.getBoundingClientRect().bottom)<1 && Math.abs(box.top-row.top)<1,
+        shadow:getComputedStyle(title).boxShadow!=='none',
+        clickable:document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===button};
+    });
+    await page.waitForTimeout(300);
+    if (await partButton.getAttribute('aria-expanded')==='true') await partButton.click();
+    await page.waitForTimeout(320);
+    await scrollList(width<1200 ? 220 : 0);
+    const original = await readRow();
+    await partButton.click();
+    await page.waitForTimeout(360);
+    const spread = await readRow();
+    assert(spread.aligned && spread.height===original.height,'Opening leaves the subtitle at full size');
+    await scrollList(width<1200 ? 705 : 492);
+    const docked = await readRow();
+    assert(docked.aligned && docked.shadow && docked.clickable,'Pin the real title and triangle under the chapter');
+    assert(docked.height<spread.height && docked.list===spread.list,'Only the pinned title compacts');
+    if (width<1200) assert(docked.height>=44,'Keep a touch sized button');
+    await scrollList(0);
+    assert.equal((await readRow()).height,spread.height,'Release at full size');
+    await scrollList(width<1200 ? 705 : 492);
+    await partButton.click();
+    await page.waitForTimeout(340);
+    assert(Math.abs((await readRow()).top-original.top)<1,'Restore the guide outline after collapse');
     await page.close();
     console.log('Verified downloads, shared resources, cached pages and preview at',width);
   }

@@ -47,7 +47,93 @@
     form.addEventListener("submit", function (event) { event.preventDefault(); update(); });
     update();
   }
+  // Paint above the actual words. Wrapping the text would disturb saved
+  // ranges, translations and controls inside headings.
+  let marks = [], marked, timer, paintFrame;
+  function clearMarks() {
+    cancelAnimationFrame(paintFrame);
+    view.clearTimeout(timer);
+    for (const mark of marks) mark.remove();
+    marks = [];
+  }
+  function clearAnchor() {
+    clearMarks();
+    marked?.removeAttribute('data-guide-anchor');
+    marked = null;
+  }
+  function markText(el) {
+    const lines = [], range = document.createRange();
+    const walker = document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.data.trim() || node.parentElement.closest('[aria-hidden=true],.reader-save,.gear-weight,.wiki-visually-hidden')) continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width<1 || rect.height<2 || rect.bottom<0 || rect.top>innerHeight) continue;
+        const mid = rect.top+rect.height/2;
+        const line = lines.find(r=>mid>=r.top && mid<=r.bottom);
+        if (line) {
+          line.left = Math.min(line.left,rect.left);
+          line.right = Math.max(line.right,rect.right);
+          line.top = Math.min(line.top,rect.top);
+          line.bottom = Math.max(line.bottom,rect.bottom);
+        } else lines.push({left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom});
+      }
+    }
+    for (const line of lines) {
+      const mark = document.createElement('span');
+      mark.className = 'guide-wipe';
+      mark.setAttribute('aria-hidden','true');
+      const left = Math.max(0,line.left-3);
+      mark.style.setProperty('--mark-x',left+scrollX+'px');
+      Object.assign(mark.style,{
+        top:line.top+scrollY-2+'px',
+        width:Math.min(document.documentElement.clientWidth-left,line.right-left+3)+'px',
+        height:line.bottom-line.top+4+'px'
+      });
+      marks.push(mark);
+    }
+  }
+  view.flashText = targets => {
+    clearMarks();
+    // Start the reading interval after the scroll, even on a long jump.
+    let last, still = 0;
+    function paint() {
+      still = last === scrollY ? still+1 : 0;
+      last = scrollY;
+      if (still<2 || document.documentElement.hasAttribute('data-preparing')) {
+        paintFrame = requestAnimationFrame(paint);
+        return;
+      }
+      for (const el of targets) if (el.isConnected) markText(el);
+      if (!marks.length) return;
+      document.body.append(...marks);
+      timer = view.setTimeout(clearMarks,2700);
+    }
+    paintFrame = requestAnimationFrame(paint);
+  };
+  function showLabel(target) {
+    if (!target.closest('main.lesson-active .sec,.page-glossary .gitem')) return;
+    let label = target;
+    if (target.matches('.gear-row')) label = target.querySelector('strong');
+    else if (target.matches('.gitem')) label = target.querySelector('.gt');
+    else if (target.matches('details')) label = target.querySelector('summary');
+    else if (target.matches('tr')) label = target.cells[0];
+    else if (target.matches('.mixture-recipe')) label = target.querySelector('h3,h4,h5,strong');
+    else if (target.matches('.item-line:has(.gear-set)>:is(h3,h4,h5)')) label = target.parentElement.querySelector('.gear-row strong');
+    else if (!target.matches('h2,h3,h4,h5,summary,dt,.skill-phase')) return;
+    if (!label) return;
+    marked = target;
+    target.setAttribute('data-guide-anchor','');
+    view.flashText([label]);
+  }
+  viewCleanup(clearAnchor);
+  listen(window,'resize',clearMarks);
+  listen(window,'wiki-language-change',()=>{ if (marks.length) clearMarks(); });
+  listen(document,'pointerdown',clearMarks,{passive:true});
+  listen(window,'keydown',event=>{if (event.key==='Escape') clearMarks();});
   function revealAnchor(event) {
+    clearAnchor();
     if (event?.isTrusted && Number.isFinite(history.state?.guideY) && document.querySelector('main.lesson-active:not([hidden])')) {
       const url = location.href, y = history.state.guideY;
       view.restorePanels(document.getElementById('mainContent'),history.state.guideOpen);
@@ -64,6 +150,7 @@
     // A fragment change can already have positioned an open section. Avoid
     // repeating that scroll on the next frame after the reader has moved.
     const swipe = document.documentElement.hasAttribute('data-swipe-commit');
+    const snippet = view.tools.openingSnippet();
     var requested = location.hash;
     var visible = event && target.getClientRects().length > 0;
     var scrollY = window.scrollY;
@@ -78,6 +165,8 @@
       if (location.hash !== requested) return;
       if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       if (!event && view.previous && view.tools.restore(target.closest('.sec'),target,view.previous)) return;
+      if (snippet || view.searchJump) return;
+      if (!swipe && !turning) showLabel(target);
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -86,6 +175,16 @@
     if (turning) view.afterMount(positionAnchor);
     else requestAnimationFrame(positionAnchor);
   }
+  // Reopening the current fragment does not fire hashchange.
+  listen(document,'click',event=>{
+    const link = event.target.closest('a[href]');
+    if (!link?.hash || link.href !== location.href || event.defaultPrevented || event.button ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || link.closest('[data-snippet]')) return;
+    const el = document.getElementById(link.hash.slice(1));
+    if (!el?.closest('main.lesson-active,.page-glossary')) return;
+    clearAnchor();
+    if (!view.searchJump) showLabel(el);
+  });
   listen(window, "hashchange", revealAnchor);
   revealAnchor();
   var printDetails = [];

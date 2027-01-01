@@ -561,7 +561,7 @@ function readerTools({side,library,pages,fileOf}) {
   },true);
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
-  return {mount, remember, restore, recalled, syncReturn,
+  return {mount, remember, restore, recalled, syncReturn, openingSnippet:()=>!!pendingSnippet,
     scissors,
     // A tour visits the tree without cancelling a pending Discord save.
     previewTopics() {

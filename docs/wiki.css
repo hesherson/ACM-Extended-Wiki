@@ -3102,6 +3102,9 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     color:var(--heading)
   }
   :is(main,dialog:not(.search-split)) .search-hit {animation:answer-light 2.65s ease both}
+  main:is(.lesson-active,.page-glossary) .search-hit {
+    animation:none;background-color:transparent;box-shadow:none
+  }
   .search-muted {animation:answer-shade 2.65s ease both}
   @keyframes answer-shade {0%,100% {opacity:1} 7%,74% {opacity:.44}}
   @keyframes answer-light {
@@ -3777,6 +3780,11 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 }
 @media screen {
   .main .item-entry:has(> :is(h3,h4,h5))>.info-body {margin:.55rem 0 0 var(--info-inset)}
+  /* Give each item a distinct start on the existing guide line. */
+  .main .sec .item-entry+.item-entry {margin-block-start:.75rem}
+  .main .item-entry>.info-body:has(>.item-line)::before {
+    background:linear-gradient(var(--accent) 1.7rem,color-mix(in srgb,var(--accent) 48%,var(--rule)) 1.7rem)
+  }
 }
 .main .item-entry>.info-body>:is(p,ol,ul) {
   margin-block:.48rem 0;max-width:var(--reading-width,70ch);line-height:1.5;text-wrap:pretty;
@@ -3789,10 +3797,10 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 .main .sec-head+.item-entry:has(.item-line,.procedure-facts) {padding-block-start:0}
 .main .item-entry>.info-body:has(>.item-line,>.procedure-facts) {margin-block:0}
 .main .item-line {
-  display:flex;align-items:center;flex-wrap:wrap;gap:.42rem .55rem;break-after:avoid
+  display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;break-after:avoid
 }
 .main .item-line>:is(h3,h4,h5) {
-  margin:0 .32rem 0 0;font:700 1.1rem/1.36 Roboto,sans-serif;
+  margin:0 .32rem 0 0;font:800 1.34rem/1.2 var(--title-face);
   color:var(--heading);letter-spacing:0;text-transform:none;min-width:0
 }
 .main .item-line .clinical-icon {width:1.6rem;height:1.6rem;margin:0}
@@ -3829,7 +3837,7 @@ body .main .game-action,body .main a .game-action {
   overflow-wrap:anywhere;hyphens:none;
 }
 body .main .item-actions>.game-action {
-  display:inline-block;max-width:100%;padding:.15em .37em
+  display:inline-block;max-width:100%;padding:.15em .37em;text-wrap:balance
 }
 @media print {
   .main .game-action {print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -3976,17 +3984,21 @@ body .main .item-actions>.game-action {
 
 /* The item and the action have different roles. Give the icon a fixed track
    and keep the name, controls and reading column on a common start line. */
-.main .item-line {
-  flex-direction:column;
-  align-items:flex-start;
-  gap:.48rem;
-}
 .main .item-actions,
 .main .item-line>.item-actions {
   display:flex;
   flex-wrap:wrap;
   gap:.37rem .48rem;
   align-items:baseline;
+}
+/* Line up alternative actions beneath a shared label. Keep their actual
+   black game menus sized to the text, even when two fit on the same row. */
+@media screen {
+  .main .item-line>.item-actions:has(>.game-action:nth-child(4)) {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
+    place-items:start;align-self:stretch;gap:.55rem .72rem;min-width:0
+  }
+  .main .item-line>.item-actions:has(>.game-action:nth-child(4))>.action-label {grid-column:1/-1}
 }
 .main .action-label {
   font:700 1rem/1.3 var(--label-face);
@@ -4054,14 +4066,15 @@ html:lang(ar) .main :is(.item-line,.gear-set,.gear-weight,.item-copy,.item-facts
 .main .item-line:has(>.gear-icon)>.item-actions {grid-column:2;margin-block-start:.24rem}
 .main .item-entry[data-gear] .info-body>.item-line {margin-bottom:.78rem}
 .main .item-entry[data-gear] .info-body>:is(ul,ol,p,dl) {margin-inline-start:var(--gear-offset)}
-.main .item-entry[data-gear] .procedure-facts {gap:.68rem 1rem;margin-block:.85rem 0;line-height:1.47}
+.main .item-entry[data-gear] .procedure-facts {gap:.95rem 1rem;margin-block:1.4rem 0;line-height:1.5}
 .main .item-entry[data-gear] .procedure-facts>dt {font-size:1.025rem}
 .main .gear-set {display:grid;gap:.55rem;margin:.75rem 0 1rem;break-inside:avoid}
 .main .gear-row {--art-size:2.8rem}
 .main .gear-row>strong {font-size:1.18rem}
 .main .gear-set .item-actions {margin-inline-start:calc(2.8rem + var(--art-gap))}
-.main .item-line>.gear-set {margin:0;width:100%}
-.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:calc(2.8rem + var(--art-gap))}
+.main .item-line>.gear-set {margin:0;width:100%;gap:.88rem}
+.main .item-line>.gear-set .gear-row>strong {font-size:1.27rem}
+.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:calc(3.2rem + var(--art-gap))}
 .main .info-body:has(>.gear-set) {container:procedure / inline-size}
 @container procedure (max-width:39rem) {
   .main .item-entry[data-gear] .item-line:has(>.gear-icon),.main .gear-row {
@@ -4070,8 +4083,8 @@ html:lang(ar) .main :is(.item-line,.gear-set,.gear-weight,.item-copy,.item-facts
   }
   .main .item-entry[data-gear] .info-body>:is(ul,ol,p,dl) {margin-inline-start:0}
   .main .item-entry[data-gear] .item-line>:is(h3,h4,h5) {font-size:1.24rem}
-  .main .item-entry[data-gear] .procedure-facts {row-gap:.18rem}
-  .main .item-entry[data-gear] .procedure-facts>dd+dt {margin-top:.58rem}
+  .main .item-entry[data-gear] .procedure-facts {row-gap:.22rem}
+  .main .item-entry[data-gear] .procedure-facts>dd+dt {margin-top:.95rem}
   .main .item-line:has(>.gear-icon)>.item-actions {grid-column:1/-1;margin-block-start:.42rem}
   .main .gear-set .item-actions,.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:0}
 }
@@ -5390,7 +5403,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     filter:drop-shadow(var(--tree-halo))
   }
   .shell :is(.skill-links,.rail-parts) .tree-end {left:var(--tree-step)}
-  .shell .guide-rail .sb-list :is(.parts-toggle+a,a.started,a.viewed)>.tree-end {left:var(--tree-arm)}
+  .shell .guide-rail .sb-list .parts-toggle+a>.tree-end {left:var(--tree-arm)}
   [data-tracing] .tree-end,.medication-tree>.guide-branch>.guide-row .tree-end {visibility:hidden}
   .tree-trace circle {fill:var(--accent);stroke:none}
   @media (prefers-contrast:more), (forced-colors:active) {
@@ -5439,15 +5452,15 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .side .library .guide-branch,.side .library .guide-row,.side .library .skill-branch {position:relative}
   /* Keep the original controls in their own branch. A long skill can sit
      below its guide, and each releases as its final row scrolls past. */
-  .side .library {isolation:isolate;--pin-top:0px}
+  .side .library {isolation:isolate;--pin-top:0px;--pin-space:0px}
   .side .library :is(.guide-branch[data-tall]>.guide-row,.nav-topic[data-tall]:not(:has(.guide-branch[data-tall]))>summary) {
     position:sticky;top:var(--pin-top);z-index:5;background-color:var(--panel-bg)
   }
   .shell .side .nav.library .skill-branch[data-tall]>:is(button,a) {
-    position:sticky;top:calc(var(--pin-top) + 2 * var(--tree-join));z-index:3
+    position:sticky;top:calc(var(--pin-top) + var(--pin-space));z-index:3
   }
   .shell .side .nav.library .skill-branch[data-tall]>button[aria-controls] {z-index:4}
-  .shell .side .nav.library .skill-branch[data-tall]>a {
+  .shell .side .nav.library .skill-branch[data-stuck]>a {
     background-color:var(--panel-bg);
     background-image:var(--tree-grain),linear-gradient(var(--tree-shade),var(--tree-shade))
   }
@@ -5540,12 +5553,12 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     background-color:rgba(var(--accent-rgb),.16);color:var(--heading)
   }
   .side .nav.library .guide-row:has(>[aria-expanded=true]):has(+.guide-jumps .on) a.on,
-  .side .nav.library .skill-branch:has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
+  .side .nav.library .skill-branch:not([data-stuck]):has(>[aria-expanded=true]):has(>.skill-links .on)>a.on {
     background:transparent;color:var(--heading);box-shadow:none
   }
 }
 @media screen and (max-width:819px) {
-  .side .library {--pin-top:-1.3rem}
+  .side .library {--pin-top:-1.3rem;--max-trim:2px}
   .library {
     --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
@@ -5598,11 +5611,14 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   }
   .shell .guide-rail .parts-toggle:is(:hover,:focus-visible,[aria-expanded=true]) {color:var(--link-ink)}
   .shell .guide-rail .parts-toggle:is(:hover,:focus-visible) {background:var(--active-bg)}
-  .shell .guide-rail .sb-list .parts-toggle+a[data-a] {padding-right:calc(2.5 * var(--tree-unit))}
-  .shell .guide-rail .sb-list .parts-toggle+a[data-a]:is(.viewed,.started)::before {left:auto;right:0}
-  .shell .guide-rail .sb-list :is(.parts-toggle+a[data-a],a[data-a].viewed,a[data-a].started)::after {
-    --branch-width:var(--tree-arm)
+  /* Reading progress has a permanent column, independent of the arm,
+     animated dot and saved bookmark. No labels shift as checks appear. */
+  .shell .guide-rail .sb-list a[data-a] {padding-inline-end:1.625rem}
+  .shell .guide-rail .sb-list a[data-a]:is(.viewed,.started)::before {
+    left:auto;right:0;top:var(--tree-join)
   }
+  .shell .guide-rail .sb-list a[data-a]>.tree-pin {inset-inline-end:1.625rem;top:var(--tree-join)}
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a]::after {--branch-width:var(--tree-arm)}
   .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a[data-a] {
     background-image:linear-gradient(var(--tree-ink),var(--tree-ink));
     background-size:var(--tree-stroke) calc(100% - var(--tree-join) - var(--tree-unit));
@@ -5637,6 +5653,43 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .shell :is(.guide-rail,.library) a.part-phase:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
+  }
+
+  /* Dock the current section below the desktop guide controls. On a
+     phone the controls scroll out with the rest of the drawer. */
+  .shell .guide-rail .sb-list {
+    --pin-bg:var(--panel-bg);--rest-join:var(--tree-join);isolation:isolate
+  }
+  .shell .guide-rail .sb-list .outline-head {z-index:7}
+  .shell .guide-rail .sb-list .nav-topic[open]>summary {
+    position:sticky;top:var(--outline-cap,0px);z-index:5
+  }
+  .shell .guide-rail .sb-list .nav-topic>summary[data-stuck] {background-color:var(--pin-bg)}
+  .shell .guide-rail .sb-list .nav-topic>summary[data-stuck]:is(:hover,:focus-visible) {
+    background-color:color-mix(in srgb,var(--pin-bg),var(--accent) 12%)
+  }
+  .shell .guide-rail .sb-list .parts-toggle[data-stuck] {z-index:4}
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a][data-stuck] {
+    z-index:3;background-color:var(--pin-bg);transition-property:color
+  }
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a][data-stuck]:is(.on,:hover,:focus-visible) {
+    background-color:color-mix(in srgb,var(--pin-bg),var(--accent) 12%)
+  }
+  /* Shrink just the padding of a pinned subtitle. The margin occupies
+     exactly the same space so the rows underneath retain their positions. */
+  .side .library .skill-branch {--rest-join:var(--tree-join)}
+  .shell .side .library .skill-branch[data-stuck]>:is(button,a),
+  .shell .guide-rail .sb-list :is(.parts-toggle,a[data-a])[data-stuck] {
+    --trim:calc(var(--tuck) * min(var(--max-trim,3px), max(0px, var(--rest-join) - .75rem)));
+    --tree-join:calc(var(--rest-join) - var(--trim));
+    margin-bottom:calc(2 * var(--trim))
+  }
+  .shell .side .library .guide-branch[data-stuck]>.guide-row,
+  .shell .side .nav.library .skill-branch[data-stuck]>a,
+  .shell .side .library .nav-topic[data-stuck]>summary,
+  .shell .guide-rail .sb-list .nav-topic[open]>summary[data-stuck],
+  .shell .guide-rail .sb-list .parts-toggle+a[data-a][data-stuck] {
+    box-shadow:0 6px 8px -5px rgb(0 0 0 / .54)
   }
 
   /* Follow the selected branch. A sibling above the turn carries only
@@ -5694,12 +5747,13 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .library .skill-links {--tree-join:.9375rem}
 }
 @media screen and (min-width:1200px) {
+  .shell .guide-rail .sb-list {--pin-bg:var(--page-bg)}
   .guide-rail:not(.long-outline) {--tree-join:1.125rem}
   .guide-rail .rail-parts {--tree-join:.9375rem}
 }
 @media screen and (max-width:1199px) {
   .guide-rail {
-    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
+    --max-trim:2px;--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
   }
   .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}
@@ -6324,9 +6378,18 @@ html.experimental .code-view {
 }
 @media print {.menu-preview {display:none!important}}
 
-.main .breath-inputs {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem}
-.main .breath-inputs dl {flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:fit-content(36%) 1fr;gap:1em .8em;margin:.7rem 0}
+.main .breath-inputs {display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;margin-block:1.2rem}
+.main .breath-inputs dl {
+  flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:minmax(7.5rem,9rem) minmax(0,1fr);
+  gap:1.15em 1em;margin:0
+}
 .main .breath-inputs :is(dd,dt) {font:inherit;margin:0;padding:0;line-height:1.54;min-width:0}
+.main .breath-inputs dd {text-wrap:pretty}
+@container procedure (max-width:39rem) {
+  .main .breath-inputs dl {grid-template-columns:minmax(0,1fr);row-gap:.36rem}
+  .main .breath-inputs dd {margin-inline-start:.85rem}
+  .main .breath-inputs dd+dt {margin-block-start:.75rem}
+}
 .main .breath-inputs dt .mouse-key {font-size:1.05em}
 .main .breath-inputs .mouse-key svg {width:1.2em;height:1.5em}
 .main .breath-inputs .game-shot {flex:1 1 12rem;margin:0}
@@ -7090,6 +7153,32 @@ body .main .ace-group>summary .game-action {
   .lesson-title-flight,.lesson-dock-text {display:none}
 }
 
+/* Center an in-page reference below the fixed controls. A page turn
+   still starts at the first heading and Back retains the saved offset. */
+@media screen {
+  body .shell>.main.lesson-active .sec :is(h2,h3,h4,h5,.gear-row,.skill-phase,dt,summary,details.dd,tr,.mixture-recipe)[id]:is(:target,[data-guide-anchor]):not(.sec-head>*,[data-guide-anchor=past]),
+  body .shell>.main.page-glossary .gitem[id]:is(:target,[data-guide-anchor]) {
+    scroll-margin-top:max(var(--bar),calc(50dvh + max(1.3rem,var(--bar)/2) - .5lh))
+  }
+  .guide-wipe {
+    position:absolute;pointer-events:none;z-index:3;
+    left:min(var(--mark-x),100%);max-width:max(0px,100% - var(--mark-x));
+    background:color-mix(in srgb,var(--accent) 24%,transparent);
+    box-shadow:inset 0 -2px color-mix(in srgb,var(--accent) 72%,transparent)
+  }
+  @keyframes guide-wipe {
+    0% {clip-path:inset(0 100% 0 0);animation-timing-function:cubic-bezier(.4,0,.86,.48)}
+    8% {clip-path:inset(0 94% 0 0);animation-timing-function:cubic-bezier(.14,.85,.18,1)}
+    14%,83% {clip-path:inset(0);animation-timing-function:cubic-bezier(.45,0,.82,.45)}
+    94% {clip-path:inset(0 0 0 6%);animation-timing-function:cubic-bezier(.16,.84,.2,1)}
+    100% {clip-path:inset(0 0 0 100%)}
+  }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .guide-wipe {animation:guide-wipe 2.65s both}
+  html:lang(ar) .guide-wipe {transform:scaleX(-1)}
+}
+
 /* The pull cue stays within the article and below the sticky navigation. */
 .lesson-pull {display:none}
 @media screen {
@@ -7776,13 +7865,15 @@ body .main .ace-group>summary .game-action {
 }
 @media print {.quick-tour-start,dialog.quick-tour {display:none!important}}
 
-/* Procedure labels use the same type and left edge as the other facts. */
+/* Separate the phases of a procedure from the facts beneath each one. */
 .main .sec .skill-phase,
 .main .sec .skill-help > summary {
   color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);
   letter-spacing:.006em;overflow-wrap:anywhere;text-wrap:balance;
 }
-.main .sec .skill-phase {margin:1.22rem 0 .48rem;break-after:avoid}
+.main .sec .skill-phase {
+  margin:1.9rem 0 .62rem;break-after:avoid;text-transform:uppercase;letter-spacing:.035em
+}
 .main .sec .skill-phase:first-child {margin-block-start:0}
 .main .sec .skill-phase + :is(p,.procedure-facts,ol,ul,.item-line,.gear-set,.procedure-pair) {margin-block-start:0}
 .main .sec .skill-help {
@@ -7805,7 +7896,6 @@ body .main .ace-group>summary .game-action {
   margin-inline-start:clamp(.65rem,1.25vw,1.35rem)
 }
 .main .sec .skill-help > :is(p,dl):last-child {margin-block-end:0}
-.main .sec .skill-phase[data-phase=confirmation] {color:var(--heading)}
 @media print {
   .main .sec .skill-phase,.main .sec .skill-help > summary {color:inherit}
   .main .sec .skill-help > summary {min-height:0;padding:0}

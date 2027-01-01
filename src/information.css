@@ -71,6 +71,11 @@
 }
 @media screen {
   .main .item-entry:has(> :is(h3,h4,h5))>.info-body {margin:.55rem 0 0 var(--info-inset)}
+  /* Give each item a distinct start on the existing guide line. */
+  .main .sec .item-entry+.item-entry {margin-block-start:.75rem}
+  .main .item-entry>.info-body:has(>.item-line)::before {
+    background:linear-gradient(var(--accent) 1.7rem,color-mix(in srgb,var(--accent) 48%,var(--rule)) 1.7rem)
+  }
 }
 .main .item-entry>.info-body>:is(p,ol,ul) {
   margin-block:.48rem 0;max-width:var(--reading-width,70ch);line-height:1.5;text-wrap:pretty;
@@ -83,10 +88,10 @@
 .main .sec-head+.item-entry:has(.item-line,.procedure-facts) {padding-block-start:0}
 .main .item-entry>.info-body:has(>.item-line,>.procedure-facts) {margin-block:0}
 .main .item-line {
-  display:flex;align-items:center;flex-wrap:wrap;gap:.42rem .55rem;break-after:avoid
+  display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;break-after:avoid
 }
 .main .item-line>:is(h3,h4,h5) {
-  margin:0 .32rem 0 0;font:700 1.1rem/1.36 Roboto,sans-serif;
+  margin:0 .32rem 0 0;font:800 1.34rem/1.2 var(--title-face);
   color:var(--heading);letter-spacing:0;text-transform:none;min-width:0
 }
 .main .item-line .clinical-icon {width:1.6rem;height:1.6rem;margin:0}
@@ -123,7 +128,7 @@ body .main .game-action,body .main a .game-action {
   overflow-wrap:anywhere;hyphens:none;
 }
 body .main .item-actions>.game-action {
-  display:inline-block;max-width:100%;padding:.15em .37em
+  display:inline-block;max-width:100%;padding:.15em .37em;text-wrap:balance
 }
 @media print {
   .main .game-action {print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -270,17 +275,21 @@ body .main .item-actions>.game-action {
 
 /* The item and the action have different roles. Give the icon a fixed track
    and keep the name, controls and reading column on a common start line. */
-.main .item-line {
-  flex-direction:column;
-  align-items:flex-start;
-  gap:.48rem;
-}
 .main .item-actions,
 .main .item-line>.item-actions {
   display:flex;
   flex-wrap:wrap;
   gap:.37rem .48rem;
   align-items:baseline;
+}
+/* Line up alternative actions beneath a shared label. Keep their actual
+   black game menus sized to the text, even when two fit on the same row. */
+@media screen {
+  .main .item-line>.item-actions:has(>.game-action:nth-child(4)) {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));
+    place-items:start;align-self:stretch;gap:.55rem .72rem;min-width:0
+  }
+  .main .item-line>.item-actions:has(>.game-action:nth-child(4))>.action-label {grid-column:1/-1}
 }
 .main .action-label {
   font:700 1rem/1.3 var(--label-face);
@@ -348,14 +357,15 @@ html:lang(ar) .main :is(.item-line,.gear-set,.gear-weight,.item-copy,.item-facts
 .main .item-line:has(>.gear-icon)>.item-actions {grid-column:2;margin-block-start:.24rem}
 .main .item-entry[data-gear] .info-body>.item-line {margin-bottom:.78rem}
 .main .item-entry[data-gear] .info-body>:is(ul,ol,p,dl) {margin-inline-start:var(--gear-offset)}
-.main .item-entry[data-gear] .procedure-facts {gap:.68rem 1rem;margin-block:.85rem 0;line-height:1.47}
+.main .item-entry[data-gear] .procedure-facts {gap:.95rem 1rem;margin-block:1.4rem 0;line-height:1.5}
 .main .item-entry[data-gear] .procedure-facts>dt {font-size:1.025rem}
 .main .gear-set {display:grid;gap:.55rem;margin:.75rem 0 1rem;break-inside:avoid}
 .main .gear-row {--art-size:2.8rem}
 .main .gear-row>strong {font-size:1.18rem}
 .main .gear-set .item-actions {margin-inline-start:calc(2.8rem + var(--art-gap))}
-.main .item-line>.gear-set {margin:0;width:100%}
-.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:calc(2.8rem + var(--art-gap))}
+.main .item-line>.gear-set {margin:0;width:100%;gap:.88rem}
+.main .item-line>.gear-set .gear-row>strong {font-size:1.27rem}
+.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:calc(3.2rem + var(--art-gap))}
 .main .info-body:has(>.gear-set) {container:procedure / inline-size}
 @container procedure (max-width:39rem) {
   .main .item-entry[data-gear] .item-line:has(>.gear-icon),.main .gear-row {
@@ -364,8 +374,8 @@ html:lang(ar) .main :is(.item-line,.gear-set,.gear-weight,.item-copy,.item-facts
   }
   .main .item-entry[data-gear] .info-body>:is(ul,ol,p,dl) {margin-inline-start:0}
   .main .item-entry[data-gear] .item-line>:is(h3,h4,h5) {font-size:1.24rem}
-  .main .item-entry[data-gear] .procedure-facts {row-gap:.18rem}
-  .main .item-entry[data-gear] .procedure-facts>dd+dt {margin-top:.58rem}
+  .main .item-entry[data-gear] .procedure-facts {row-gap:.22rem}
+  .main .item-entry[data-gear] .procedure-facts>dd+dt {margin-top:.95rem}
   .main .item-line:has(>.gear-icon)>.item-actions {grid-column:1/-1;margin-block-start:.42rem}
   .main .gear-set .item-actions,.main .item-line:has(>.gear-set)>.item-actions {margin-inline-start:0}
 }

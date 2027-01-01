@@ -1,10 +1,12 @@
-/* Procedure labels use the same type and left edge as the other facts. */
+/* Separate the phases of a procedure from the facts beneath each one. */
 .main .sec .skill-phase,
 .main .sec .skill-help > summary {
   color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);
   letter-spacing:.006em;overflow-wrap:anywhere;text-wrap:balance;
 }
-.main .sec .skill-phase {margin:1.22rem 0 .48rem;break-after:avoid}
+.main .sec .skill-phase {
+  margin:1.9rem 0 .62rem;break-after:avoid;text-transform:uppercase;letter-spacing:.035em
+}
 .main .sec .skill-phase:first-child {margin-block-start:0}
 .main .sec .skill-phase + :is(p,.procedure-facts,ol,ul,.item-line,.gear-set,.procedure-pair) {margin-block-start:0}
 .main .sec .skill-help {
@@ -27,7 +29,6 @@
   margin-inline-start:clamp(.65rem,1.25vw,1.35rem)
 }
 .main .sec .skill-help > :is(p,dl):last-child {margin-block-end:0}
-.main .sec .skill-phase[data-phase=confirmation] {color:var(--heading)}
 @media print {
   .main .sec .skill-phase,.main .sec .skill-help > summary {color:inherit}
   .main .sec .skill-help > summary {min-height:0;padding:0}

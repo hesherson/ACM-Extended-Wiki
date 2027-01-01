@@ -47,7 +47,7 @@
       else if (parent.classList.contains('med-index')) parent = list;
     }
     const link = el.getBoundingClientRect(), box = parent.getBoundingClientRect();
-    const top = panelTop(parent, box);
+    const top = panelTop(parent, box) + (parent===list ? treeInset(el) : 0);
     if (link.bottom > box.bottom || link.top < top)
       parent.scrollTop += link.top - top - (box.bottom - top) * .4;
   };
@@ -64,17 +64,20 @@
     listen(side,type,() => stopTree(side),{capture:true,passive:true});
   }
   function frameBranch(title, content, opening) {
-    if (!menu.contains(title) || menu.hasAttribute('data-restoring')) return;
-    const {panel,top,height} = libraryWindow(menu);
+    const outline = list?.contains(title);
+    const tree = outline ? list : menu;
+    if (!tree.contains(title) || tree.hasAttribute('data-restoring')) return;
+    const returns = outline ? outlineReturns : treeReturns;
+    const {panel,top,height} = outline ? outlineWindow(list) : libraryWindow(menu);
     stopTree(panel);
     if (!opening) {
       // Read the original row position, even if its button is pinned or
       // the reader has scrolled hundreds of rows into a nested branch.
       let target;
-      for (const [anchor,offset] of treeReturns) {
+      for (const [anchor,offset] of returns) {
         if (anchor !== title && !content.contains(anchor)) continue;
         if (anchor === title || target == null) target = treeRowTop(anchor)-offset;
-        treeReturns.delete(anchor);
+        returns.delete(anchor);
       }
       // A parent or deep link can open a skill without a saved position.
       // Keep that skill where its pinned control was when it was folded.
@@ -87,14 +90,16 @@
     if (!row.height || row.bottom <= top || row.top >= top+height) return;
     // Measure the open rows on the first layout. Nested lists can still
     // report zero visible height while their contents are already laid out.
-    let full = row.height + content.scrollHeight;
+    let full = content.matches('details')
+      ? [...content.children].reduce((total,el)=>total+(el.matches('.parts-toggle') ? 0 : el.offsetHeight),0)
+      : row.height + content.scrollHeight;
     for (const sub of content.querySelectorAll('.skill-links:not([inert])')) {
       full += sub.scrollHeight-sub.clientHeight;
     }
-    if (full <= height+1) return;
     const parent = title.closest('.skill-branch')?.closest('.guide-branch');
-    const inset = parent ? parent.querySelector('.guide-row').offsetHeight : 0;
-    if (!treeReturns.has(title)) treeReturns.set(title,row.top-top);
+    const inset = parent ? parent.querySelector('.guide-row').offsetHeight : treeInset(title);
+    if (full <= height-inset+1) return;
+    if (!returns.has(title)) returns.set(title,row.top-top);
     moveTree(panel,panel.scrollTop+treeRowTop(title)-top-inset,false,true);
     return true;
   }
@@ -174,8 +179,8 @@
         frameBranch(summary,group,false);
         return foldChildren(group);
       }
-      if (menu.contains(group)) requestAnimationFrame(() => {
-        if (group.open) frameBranch(summary,summary.nextElementSibling,true);
+      requestAnimationFrame(() => {
+        if (group.open) frameBranch(summary,menu.contains(group) ? summary.nextElementSibling : group,true);
       });
       revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
@@ -1168,8 +1173,12 @@
     const part = {owner,button,links,setOpen};
     button.addEventListener('click',() => {
       button.dataset.manual = '';
+      if (!group.hidden) frameBranch(owner,group,false);
       setOpen(group.hidden);
-      if (!group.hidden) revealBranch(group);
+      if (!group.hidden) {
+        frameBranch(owner,group,true);
+        revealBranch(group);
+      }
     });
     parts.push(part);
   }
@@ -1184,7 +1193,7 @@
     if (!wide.matches || list.hasAttribute('data-restoring') || !link ||
         (!instant && list.matches(':hover,:has(:focus-visible)'))) return;
     const box = list.getBoundingClientRect(), row = link.getBoundingClientRect();
-    const top = panelTop(list,box);
+    const top = panelTop(list,box)+treeInset(link);
     if (!row.height) return;
     const margin = Math.min(28,Math.max(0,(box.bottom-top-row.height)/2));
     const above = row.top-top-margin, below = row.bottom-box.bottom+margin;
@@ -1219,7 +1228,10 @@
       const opening = part.owner === link && part.button.getAttribute('aria-expanded') === 'false';
       part.button.dataset.manual = '';
       part.setOpen(true);
-      if (opening) revealBranch(part.owner.nextElementSibling);
+      if (opening) {
+        frameBranch(part.owner,part.owner.nextElementSibling,true);
+        revealBranch(part.owner.nextElementSibling);
+      }
       revealTopic(part.owner);
     }
   };
@@ -1870,7 +1882,11 @@
       if (Math.abs(y-goal) <= 1) landed = y;
       return requested;
     }
-    if (requested && Math.abs(y-landed) <= 1) return requested;
+    // The linked title starts in the middle of the viewport. Keep the
+    // active path with it as it travels up to the normal reading line.
+    // Small corrections after landing should not select a neighbor.
+    if (requested && (Math.abs(y-landed)<=16 ||
+        (y>landed && requested.heading.getBoundingClientRect().top>line))) return requested;
 
     // Share the remaining scroll distance between the last headings.
     // Include the previous one if it would get less than 12px before
@@ -1898,6 +1914,9 @@
     // Several short links can share one landing at the bottom. Moving
     // back up from any of them must never select a later sibling.
     if (requested && y < landed && index > rows.indexOf(requested)) return requested;
+    // Once the reader moves on, the old fragment must no longer change
+    // the scroll margin for returning to that row in the normal flow.
+    if (requested?.heading.hasAttribute('data-guide-anchor')) requested.heading.dataset.guideAnchor = 'past';
     requested = null;
     return rows[index];
   }
@@ -1962,6 +1981,7 @@
   listen(wide, 'change',() => { current = -1; scheduleTracking(); });
   // The first mention of an abbreviation can expand a heading during
   // language setup. Read its final text before showing the contents title.
+  view.afterMount(() => viewCleanup(pinOutline(list)));
   view.afterMount(track);
   view.afterMount(() => viewCleanup(traceTree(list)));
   listen(window,'wiki-language-change',() => { if (view.ready) track(); });

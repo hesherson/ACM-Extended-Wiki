@@ -76,6 +76,7 @@ function readingPlace({side,library,pages,fileOf}) {
       returns:[...treeReturns].map(([title,offset])=>[title.id || id(title.parentElement),offset,!title.id]),
       expanded:branches.filter(el=>el.getAttribute('aria-expanded')==='true').map(el=>el.getAttribute('aria-controls')),
       outline:opened(outline()), rail:list?.scrollTop || 0,
+      outlineReturns:[...outlineReturns].map(([row,offset])=>[row.dataset.a || id(row.parentElement),offset,row.matches('summary')]),
       parts:Object.fromEntries([...document.querySelectorAll('#sbList .parts-toggle[data-manual]')]
         .map(button=>[button.getAttribute('aria-controls'),button.getAttribute('aria-expanded')==='true'])),
       disclosures:details().map(el=>el.open),
@@ -203,6 +204,13 @@ function readingPlace({side,library,pages,fileOf}) {
     }
     if (Array.isArray(entry.outline)) {
       for (const el of outline()) el.open = entry.outline.includes(id(el));
+    }
+    if (list && entry.outlineReturns) {
+      for (const [key,offset,summary] of entry.outlineReturns) {
+        const row = list.querySelector('a[data-a="'+CSS.escape(key)+'"]');
+        const title = summary ? row?.closest('.nav-topic')?.firstElementChild : row;
+        if (title && Number.isFinite(offset)) outlineReturns.set(title,offset);
+      }
     }
     if (list && (entry.parts || entry.outline)) {
       for (const button of list.querySelectorAll('.parts-toggle')) {

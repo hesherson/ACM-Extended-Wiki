@@ -36,9 +36,18 @@
 }
 @media print {.menu-preview {display:none!important}}
 
-.main .breath-inputs {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem}
-.main .breath-inputs dl {flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:fit-content(36%) 1fr;gap:1em .8em;margin:.7rem 0}
+.main .breath-inputs {display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;margin-block:1.2rem}
+.main .breath-inputs dl {
+  flex:2 1 22rem;min-width:0;display:grid;grid-template-columns:minmax(7.5rem,9rem) minmax(0,1fr);
+  gap:1.15em 1em;margin:0
+}
 .main .breath-inputs :is(dd,dt) {font:inherit;margin:0;padding:0;line-height:1.54;min-width:0}
+.main .breath-inputs dd {text-wrap:pretty}
+@container procedure (max-width:39rem) {
+  .main .breath-inputs dl {grid-template-columns:minmax(0,1fr);row-gap:.36rem}
+  .main .breath-inputs dd {margin-inline-start:.85rem}
+  .main .breath-inputs dd+dt {margin-block-start:.75rem}
+}
 .main .breath-inputs dt .mouse-key {font-size:1.05em}
 .main .breath-inputs .mouse-key svg {width:1.2em;height:1.5em}
 .main .breath-inputs .game-shot {flex:1 1 12rem;margin:0}
