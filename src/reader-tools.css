@@ -15,6 +15,12 @@
     flex:none;align-self:flex-start;width:2.25rem;margin-block:-.17rem;
     margin-inline-start:-.54rem;margin-inline-end:-.32rem
   }
+  /* Wrap View code before it can squeeze the heading away at large text sizes. */
+  .show-stats .shell .main .lesson-step > .sec-head:has(>.view-code) {flex-wrap:wrap}
+  .show-stats .shell .main .lesson-step > .sec-head>.reader-save+:is(h2,h3) {
+    flex:1 1 min(12rem,calc(100% - 2.25rem))
+  }
+  .show-stats .main .sec-head>.view-code {max-width:100%;overflow-wrap:anywhere}
   .main .sec-head>.reader-save svg {width:1.28rem;height:1.28rem}
   .main .sec-head>.reader-save+:is(h2,h3) {flex:1;min-width:0}
   .main .reader-save:is([aria-pressed=true],:hover,:focus-visible),.saved-row button:hover {color:var(--accent)}

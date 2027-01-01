@@ -166,6 +166,14 @@ try {
     for (const size of ['100%', '200%']) {
       await page.evaluate(size => { document.documentElement.style.fontSize = size; }, size);
       await revealSection(select);
+      const heading = page.locator('#infusion-dose-ranges');
+      assert(await heading.evaluate(el=>{
+        const box = node=>node.getBoundingClientRect();
+        const title = box(el), save = box(el.parentElement.querySelector('.reader-save'));
+        const code = box(el.parentElement.querySelector('.view-code'));
+        return title.width>=140 && save.top<title.bottom && save.bottom>title.top &&
+          (code.top>=title.bottom || code.left>=title.right-1) && code.right<=innerWidth;
+      }), 'Keep the bookmark by the heading and leave room for View code at '+width+' '+size);
       for (const row of data.rows) {
         await select.selectOption(row.id);
         assert.deepEqual(await page.evaluate(overflow), [], `${row.id} at ${width} ${size}`);
