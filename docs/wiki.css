@@ -2694,6 +2694,11 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
     display:flex;flex-direction:column;align-items:stretch;padding:0 .9rem;gap:0;overflow:visible;
     background:var(--panel-bg);border:0;border-right:1px solid var(--rule)
   }
+  /* Keep a wheel over the fixed shortcuts from scrolling the article.
+     The language and palette menus can extend past the sidebar edge. */
+  body .shell>.side:not(:has(.sidebar-tools [open],#paletteBtn[aria-expanded=true])) {
+    overflow:auto;overscroll-behavior-y:contain
+  }
   .side .side-head {padding:1.28rem .22rem 1.1rem;flex:none}
   .side .tb-wrap {width:100%;flex:none}
   .side .tb-res {position:fixed}
@@ -2721,7 +2726,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   body .shell>.main {grid-row:1/-1}
   .shell>.secbar {grid-column:3;grid-row:1/-1;border:0;padding:0;background:none;box-shadow:none}
   .shell>.secbar .sb-now {display:none}
-  .shell>.secbar .sb-list {position:static;display:block;box-shadow:none;box-sizing:border-box;height:100dvh;max-height:100dvh;margin:0;padding:2.65rem 1rem 2rem .88rem;border:0;border-left:1px solid var(--rule);background:none}
+  .shell>.secbar .sb-list {position:static;display:block;overscroll-behavior-y:contain;box-shadow:none;box-sizing:border-box;height:100dvh;max-height:100dvh;margin:0;padding:2.65rem 1rem 2rem .88rem;border:0;border-left:1px solid var(--rule);background:none}
   .shell>.secbar .sb-list[hidden] {display:none}
   .shell>.secbar.med-rail .sb-list {padding-bottom:1rem}
 }

@@ -295,8 +295,8 @@ function startReader(mountGuide, startShell) {
     const complete = () => { if (turn === transition) stopTurn(); };
     transition.finished.then(complete,complete);
   }
-  // Only an explicit selection from search or saved content follows the
-  // destination. Scrolling an article never takes over the topic tree.
+  // Search and saved links reveal the destination immediately. Ordinary
+  // links leave the tree in place until the reader scrolls the article.
   function followResult() {
     tools.showTopics();
     const id = pending;

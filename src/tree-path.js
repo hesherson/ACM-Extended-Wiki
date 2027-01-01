@@ -12,7 +12,7 @@ function stopTree(tree) {
   cancelAnimationFrame(move.frame);
   movingTrees.delete(tree);
 }
-function moveTree(tree,top,instant,growing = false,travelTime) {
+function moveTree(tree,top,{instant,growing,travelTime,wheel} = {}) {
   stopTree(tree);
   const from = tree.scrollTop;
   // An opening branch provides more scroll range with each frame. Let
@@ -22,7 +22,7 @@ function moveTree(tree,top,instant,growing = false,travelTime) {
     tree.scrollTop = to;
     return;
   }
-  const move = {to,at:from};
+  const move = {to,at:from,wheel};
   movingTrees.set(tree,move);
   // Give a result the full scroll interval after its article has mounted.
   let start = travelTime ? undefined : performance.now();
@@ -174,7 +174,9 @@ function stepTree(tree,event) {
       getComputedStyle(tree).overflowY === 'visible') return stopTree(tree);
   event.preventDefault();
   const dir = Math.sign(delta), move = movingTrees.get(tree);
-  const start = move && (move.to-tree.scrollTop)*dir>0 ? move.to : tree.scrollTop;
+  // Accumulate rapid wheel ticks, but take over a follow animation at
+  // the row the reader can see, even when moving in the same direction.
+  const start = move?.wheel && (move.to-tree.scrollTop)*dir>0 ? move.to : tree.scrollTop;
   const head = tree.querySelector('.outline-head');
   const edge = head && getComputedStyle(head).position === 'sticky'
     ? head.getBoundingClientRect().bottom : tree.getBoundingClientRect().top;
@@ -186,9 +188,9 @@ function stepTree(tree,event) {
     const rect = rows[i].getBoundingClientRect();
     if (!rect.height) continue;
     const top = tree.scrollTop+treeRowTop(rows[i],rect)-edge-treeInset(rows[i]);
-    if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top);
+    if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top,{wheel:true});
   }
-  moveTree(tree,dir>0 ? tree.scrollHeight : 0);
+  moveTree(tree,dir>0 ? tree.scrollHeight : 0,{wheel:true});
 }
 
 // Fit modest overruns within the line. Long translations can still be

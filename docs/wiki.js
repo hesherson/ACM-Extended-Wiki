@@ -5451,7 +5451,7 @@ function stopTree(tree) {
   cancelAnimationFrame(move.frame);
   movingTrees.delete(tree);
 }
-function moveTree(tree,top,instant,growing = false,travelTime) {
+function moveTree(tree,top,{instant,growing,travelTime,wheel} = {}) {
   stopTree(tree);
   const from = tree.scrollTop;
   // An opening branch provides more scroll range with each frame. Let
@@ -5461,7 +5461,7 @@ function moveTree(tree,top,instant,growing = false,travelTime) {
     tree.scrollTop = to;
     return;
   }
-  const move = {to,at:from};
+  const move = {to,at:from,wheel};
   movingTrees.set(tree,move);
   // Give a result the full scroll interval after its article has mounted.
   let start = travelTime ? undefined : performance.now();
@@ -5613,7 +5613,9 @@ function stepTree(tree,event) {
       getComputedStyle(tree).overflowY === 'visible') return stopTree(tree);
   event.preventDefault();
   const dir = Math.sign(delta), move = movingTrees.get(tree);
-  const start = move && (move.to-tree.scrollTop)*dir>0 ? move.to : tree.scrollTop;
+  // Accumulate rapid wheel ticks, but take over a follow animation at
+  // the row the reader can see, even when moving in the same direction.
+  const start = move?.wheel && (move.to-tree.scrollTop)*dir>0 ? move.to : tree.scrollTop;
   const head = tree.querySelector('.outline-head');
   const edge = head && getComputedStyle(head).position === 'sticky'
     ? head.getBoundingClientRect().bottom : tree.getBoundingClientRect().top;
@@ -5625,9 +5627,9 @@ function stepTree(tree,event) {
     const rect = rows[i].getBoundingClientRect();
     if (!rect.height) continue;
     const top = tree.scrollTop+treeRowTop(rows[i],rect)-edge-treeInset(rows[i]);
-    if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top);
+    if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top,{wheel:true});
   }
-  moveTree(tree,dir>0 ? tree.scrollHeight : 0);
+  moveTree(tree,dir>0 ? tree.scrollHeight : 0,{wheel:true});
 }
 
 // Fit modest overruns within the line. Long translations can still be
@@ -6134,8 +6136,8 @@ function startReader(mountGuide, startShell) {
     const complete = () => { if (turn === transition) stopTurn(); };
     transition.finished.then(complete,complete);
   }
-  // Only an explicit selection from search or saved content follows the
-  // destination. Scrolling an article never takes over the topic tree.
+  // Search and saved links reveal the destination immediately. Ordinary
+  // links leave the tree in place until the reader scrolls the article.
   function followResult() {
     tools.showTopics();
     const id = pending;
@@ -9886,7 +9888,6 @@ function medicationRipple(entries) {
     if (link.bottom > box.bottom || link.top < top)
       parent.scrollTop += link.top - top - (box.bottom - top) * .4;
   };
-  // Only the right outline follows ordinary reading progress.
   function revealTopic(link) {
     const group = link?.closest('.nav-topic');
     if (group) group.open = true;
@@ -9935,7 +9936,7 @@ function medicationRipple(entries) {
     const inset = parent ? parent.querySelector('.guide-row').offsetHeight : treeInset(title);
     if (full <= height-inset+1) return;
     if (!returns.has(title)) returns.set(title,row.top-top);
-    moveTree(panel,panel.scrollTop+treeRowTop(title)-top-inset,false,true);
+    moveTree(panel,panel.scrollTop+treeRowTop(title)-top-inset,{growing:true});
     return true;
   }
   function fitGroup(group) {
@@ -10110,8 +10111,10 @@ function medicationRipple(entries) {
   // title click: that would fold an open branch or expand every sibling.
   view.revealResult = () => {
     const page = side.querySelector('.guide-row a[href="'+view.slug+'.html"],.shortcuts a[href="'+view.slug+'.html"]');
-    const row = view.resultRow?.() || page;
-    if (!row) return;
+    revealLibraryRow(view.resultRow?.() || page);
+  };
+  function revealLibraryRow(row, reading = false) {
+    if (!row || menu.hasAttribute('data-restoring') || !menu.clientHeight) return;
     const topic = row.closest('.nav-topic');
     const guide = row.closest('.guide-branch');
     const skill = row.closest('.skill-branch');
@@ -10134,11 +10137,16 @@ function medicationRipple(entries) {
       + (skill && row.closest('.skill-links') ? skill.querySelector(':scope>a').offsetHeight : 0);
     const offset = treeRowTop(row)-top;
     const space = Math.max(0,height-inset-row.offsetHeight);
-    const margin = Math.min(16,space/2);
+    // Keep one adjacent row in view while reading. A distant jump gets
+    // more context, but stepping down a long list never recenters it.
+    const margin = Math.min(reading ? row.offsetHeight : 16,space/2);
+    const first = inset+margin, last = inset+space-margin;
     stopTree(panel);
-    if (offset<inset+margin || offset>height-row.offsetHeight-margin)
-      moveTree(panel,panel.scrollTop+offset-inset-space*.42,false,true,260);
-  };
+    if (offset >= first && offset <= last) return;
+    const nearby = reading && offset >= inset-space && offset <= height+space;
+    const goal = nearby ? Math.max(first,Math.min(offset,last)) : inset+space*.42;
+    moveTree(panel,panel.scrollTop+offset-goal,{growing:true,travelTime:nearby ? 155 : 260});
+  }
 
   let showDirectory = side.querySelector('.view-topics');
   if (!showDirectory) {
@@ -11066,7 +11074,7 @@ function medicationRipple(entries) {
     const margin = Math.min(28,Math.max(0,(box.bottom-top-row.height)/2));
     const above = row.top-top-margin, below = row.bottom-box.bottom+margin;
     const delta = above < 0 ? above : below > 0 ? below : 0;
-    if (delta) moveTree(list,list.scrollTop+delta,instant);
+    if (delta) moveTree(list,list.scrollTop+delta,{instant});
     else stopTree(list);
   }
   let currentPart;
@@ -11741,8 +11749,47 @@ function medicationRipple(entries) {
     stopFlight();
     setDock(null);
   });
+  // Only a new reading gesture takes the tree back from a reader browsing
+  // it. A scroll event alone could be momentum, history or a layout change.
+  let readingFrom, followedRow;
+  let browsingOutline = false, draggingPage = false;
+  function pauseReading() {
+    readingFrom = followedRow = undefined;
+    draggingPage = false;
+  }
+  function readInput(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.closest?.('.side,#secbar,dialog,input,textarea,select,[contenteditable]')) return;
+    readingFrom ??= scrollY;
+    releaseJump();
+  }
+  for (const tree of [side,list]) {
+    for (const type of ['wheel','pointerdown','touchstart','keydown','focusin']) {
+      listen(tree,type,event => {
+        pauseReading();
+        if (tree === list && (type === 'wheel' || type === 'touchstart' || type === 'keydown' ||
+            event.target === list)) browsingOutline = true;
+      },{capture:true,passive:true});
+    }
+  }
+  listen(window,'hashchange',() => { pauseReading(); browsingOutline = false; });
+  // A reader can hold the scrollbar thumb still, then drag it farther
+  // without another wheel event or pointer press.
+  listen(window,'pointerdown',event => {
+    pauseReading();
+    draggingPage = event.target === document.documentElement;
+    if (draggingPage || event.button === 1) readInput(event);
+  },{passive:true});
+  for (const type of ['pointerup','pointercancel','blur']) {
+    listen(window,type,() => { draggingPage = false; });
+  }
   let current = -1;
   let frame = 0;
+  function showParts(link) {
+    for (const part of parts) {
+      if (!part.button.hasAttribute('data-manual')) part.setOpen(part.owner === link);
+    }
+  }
   function mark(index) {
     const {heading,link} = stops[index];
     const previousTitle = label.textContent;
@@ -11752,9 +11799,7 @@ function medicationRipple(entries) {
     view.slideTitle(previousTitle,direction);
     count.textContent = (index + 1) + ' of ' + stops.length;
     for (const item of stops) active(item.link, item.link === link);
-    for (const part of parts) {
-      if (!part.button.hasAttribute('data-manual')) part.setOpen(part.owner === link);
-    }
+    if (!browsingOutline) showParts(link);
     for (const [id,jump] of jumps) active(jump, id === heading.id);
   }
   function readingAt(rows,inset,total) {
@@ -11819,14 +11864,27 @@ function medicationRipple(entries) {
     if (!rows?.length) return;
     const total = Math.max(0,document.documentElement.scrollHeight-innerHeight);
     const atEnd = total > 0 && scrollY >= total - 2;
-    const {item:here,part} = readingAt(rows,inset,total);
+    const row = readingAt(rows,inset,total);
+    const {item:here,part} = row;
     const index = stops.indexOf(here);
     const first = current < 0;
     const changed = current !== index || label.textContent !== here.heading.textContent;
-    const follow = changed || currentPart !== part;
+    const reading = readingFrom !== undefined && scrollY !== readingFrom &&
+      !document.documentElement.matches('[data-resuming],[data-guide-turn],[data-swipe-commit]');
+    const catchUp = reading && !followedRow;
+    const follow = changed || currentPart !== part || catchUp;
+    if (reading) {
+      readingFrom = scrollY;
+      if (browsingOutline && !changed) showParts(here.link);
+      browsingOutline = false;
+    }
     if (changed) mark(index);
     markPart(part);
-    if (follow) followRow(part && !part.link.parentElement.hidden ? part.link : here.link,first);
+    if (follow && !browsingOutline) followRow(part && !part.link.parentElement.hidden ? part.link : here.link,first);
+    if (reading && followedRow !== row) {
+      followedRow = row;
+      revealLibraryRow(activeSkill || jumps.get(here.heading.id),true);
+    }
     const head = selected.getBoundingClientRect().top;
     const bottom = tails.get(selected)?.getBoundingClientRect().top ?? selected.getBoundingClientRect().bottom;
     const travel = bottom - head - (innerHeight - inset);
@@ -11845,6 +11903,7 @@ function medicationRipple(entries) {
     view.clearTimeout(still);
     still = view.setTimeout(() => {
       main.classList.remove('reading-scroll');
+      if (!draggingPage) readingFrom = undefined;
       releaseJump();
     },110);
     scheduleTracking();
@@ -11856,10 +11915,12 @@ function medicationRipple(entries) {
     requested = null;
     scheduleTracking();
   }
-  listen(window,'wheel',releaseJump,{passive:true});
-  listen(window,'touchmove',releaseJump,{passive:true});
+  listen(window,'wheel',event => {
+    if (event.deltaY) readInput(event);
+  },{passive:true});
+  listen(window,'touchmove',readInput,{passive:true});
   listen(window,'keydown',event => {
-    if (['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)) releaseJump();
+    if (['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)) readInput(event);
   });
   listen(window, 'resize',scheduleTracking);
   listen(window, 'hashchange',scheduleTracking);

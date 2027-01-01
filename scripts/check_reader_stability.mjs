@@ -149,6 +149,104 @@ async function linkMoves(){
   await p.close();
 }
 
+async function visibleBranch(p,hash) {
+  await p.waitForFunction(hash=>{
+    if (document.querySelector('html[data-guide-turn],main.reading-scroll')) return false;
+    const target=document.querySelector('.library .skill-links a.on[href="'+hash+'"]');
+    if (!target || target.closest('[inert]')) return false;
+    const r=target.getBoundingClientRect();
+    // A row behind a sticky ancestor or outside the scrolling pane is not usable.
+    return r.height>0 && [r.top+2,r.bottom-2].every(y=>target.contains(document.elementFromPoint(r.left+r.width/2,y)));
+  },hash);
+}
+
+async function readingBranch(motion) {
+  const p=await open(1440,720,'breathing.html#positive-pressure-and-circulation',motion);
+  const tree=p.locator('.library');
+  await tree.locator('details:has(#page-breathing)>summary').click();
+  await tree.locator('details:has(#page-airway)>summary').click();
+  await p.locator('#page-breathing').waitFor({state:'hidden'});
+  const read=async hash=>{
+    await p.mouse.move(640,260);
+    const delta=await p.locator('main '+hash).evaluate(el=>Math.round(el.getBoundingClientRect().top)-40);
+    await p.mouse.wheel(0,delta);
+    await visibleBranch(p,hash);
+  };
+  await read('#restrictions-bvm');
+  assert(await p.locator('#page-airway').isVisible(),'Reading should leave unrelated topics open');
+  assert(await tree.evaluate(el=>el.scrollTop>0));
+
+  // Neither a fixed sidebar control nor a trackpad gesture at the
+  // outline boundary should scroll the article behind it.
+  const articleY=await p.evaluate(()=>scrollY);
+  await p.locator('.open-topics').hover();
+  await p.mouse.wheel(0,133);
+  await p.locator('#sbList').hover();
+  await p.mouse.wheel(0,133);
+  await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(()=>scrollY),articleY,'Sidebar input escaped into the article');
+
+  // Browse away, then simulate the tail of an article scroll. Reading
+  // progress must continue without pulling the tree away from the reader.
+  const box=await tree.boundingBox();
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  // Cover both native trackpad movement and the tree's discrete wheel steps.
+  await p.mouse.wheel(0,motion==='reduce' ? -801 : -20*120);
+  await p.waitForFunction(()=>document.querySelector('.library').scrollTop===0);
+  await p.locator('main #nrb-mask').evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-40,behavior:'instant'}));
+  await p.waitForFunction(()=>document.querySelector('#sbList a.part-current[href="#nrb-mask"]') &&
+    !document.querySelector('main.reading-scroll'));
+  await p.mouse.move(640,260);
+  // Allow the whole follow animation to run if it was incorrectly queued.
+  await p.waitForTimeout(400);
+  assert.equal(await tree.evaluate(el=>el.scrollTop),0,'Browsing the tree must override article inertia');
+
+  // Resume even when the first deliberate wheel tick stays within one heading.
+  await p.mouse.wheel(0,90);
+  await visibleBranch(p,'#nrb-mask');
+  await read('#bvm-controls');
+  assert(await p.locator('#page-airway').isVisible());
+
+  if (motion==='no-preference') {
+    // Interrupt a long automatic trip with a single tick in the same
+    // direction. The wheel must step from the visible row, not the target.
+    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await p.mouse.wheel(0,-801);
+    await p.waitForFunction(()=>document.querySelector('.library').scrollTop===0);
+    await p.mouse.move(640,260);
+    await tree.evaluate(el=>{
+      el.addEventListener('scroll',()=>{
+        el.dataset.takeover=String(el.scrollTop);
+        el.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}));
+      },{once:true});
+    });
+    await p.mouse.wheel(0,52);
+    await p.locator('.library[data-takeover]').waitFor();
+    await p.waitForTimeout(380);
+    const distance=await tree.evaluate(el=>el.scrollTop-Number(el.dataset.takeover));
+    assert(distance>=0 && distance<=42,'One manual tick skipped '+distance+'px');
+  }
+  await p.close();
+}
+
+// A pause while holding the page scrollbar is still the same gesture.
+// Overlay scrollbars may have no physical gutter for the mouse to grab.
+async function scrollbarDrag() {
+  const p=await open(1440,760,'breathing.html#positive-pressure-and-circulation','no-preference');
+  const gutter=await p.evaluate(()=>innerWidth-document.documentElement.clientWidth);
+  if (gutter) {
+    const x=1440-Math.ceil(gutter/2);
+    await p.mouse.move(x,74);
+    await p.mouse.down();
+    await p.mouse.move(x,203,{steps:5});
+    await p.waitForFunction(()=>scrollY>400 && !document.querySelector('main.reading-scroll'));
+    await p.mouse.move(x,750,{steps:6});
+    await p.mouse.up();
+    await visibleBranch(p,'#part-positive-pressure-and-circulation-oxygen-tank-d');
+  }
+  await p.close();
+}
+
 async function searchBranch(motion) {
   const p=await open(1440,760,'airway.html#tube-depth',motion);
   const original=p.locator('.library #sections-airway .skill-links a[href$="#tube-depth"]');
@@ -157,14 +255,8 @@ async function searchBranch(motion) {
   await p.locator('.side #q').fill('Breath controls');
   await p.locator('#qr a[href="breathing.html#bvm-controls"]').click();
   await p.locator('main .search-hit').first().waitFor();
-  await p.waitForFunction(()=>{
-    if (location.hash!=='#bvm-controls' || document.querySelector('html[data-guide-turn],main.reading-scroll')) return false;
-    const target=document.querySelector('.library .skill-links a.on[href="#bvm-controls"]');
-    if (!target || target.closest('[inert]')) return false;
-    const r=target.getBoundingClientRect();
-    // A row behind a sticky ancestor or outside the scrolling pane is not usable.
-    return r.height>0 && [r.top+2,r.bottom-2].every(y=>target.contains(document.elementFromPoint(r.left+r.width/2,y)));
-  });
+  await visibleBranch(p,'#bvm-controls');
+  assert.equal(new URL(p.url()).hash,'#bvm-controls');
   assert(await original.isVisible(),'Search should preserve the previously expanded guide');
   assert(await p.locator('main #bvm-controls').isVisible());
   await p.close();
@@ -235,8 +327,12 @@ try {
     await menu(width,height);
   }
   await historyTurns();
+  await scrollbarDrag();
   await linkMoves();
-  for (const motion of ['reduce','no-preference']) await searchBranch(motion);
+  for (const motion of ['reduce','no-preference']) {
+    await searchBranch(motion);
+    await readingBranch(motion);
+  }
   assert.deepEqual(errors,[]);
-  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history, local links and sidebar search passed.');
+  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history, local links, sidebar search and manual scroll takeover passed.');
 } finally {await browser.close();}
