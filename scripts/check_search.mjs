@@ -214,6 +214,26 @@ async function checkNeckJoke() {
   page.setDefaultTimeout(5000);
   await page.clock.install();
   await page.goto(new URL('bleeding.html',home).href);
+  // Playwright's clock advances the dialog timers, not media or compositor time.
+  await page.evaluate(() => {
+    window.slams = {tracks:0, peaks:[]};
+    HTMLMediaElement.prototype.play = async function() {
+      if (this.src.endsWith('/audio/neck-slam.mp3')) slams.tracks++;
+    };
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(...args) {
+      const animation = animate.apply(this,args);
+      if (animation.id === 'neck-shake' && this.matches('.neck-message')) {
+        let peak = 0;
+        for (const {transform} of animation.effect.getKeyframes()) {
+          const {m41,m42} = new DOMMatrix(transform === 'none' ? undefined : transform);
+          if (!m41 && !m42 && peak) { slams.peaks.push(peak); peak = 0; }
+          peak = Math.max(peak,Math.hypot(m41,m42));
+        }
+      }
+      return animation;
+    };
+  });
   const input = page.locator('#q');
   const result = page.locator('#qr a[data-neck-joke]');
   const dialog = page.locator('dialog.neck-joke[open]');
@@ -230,10 +250,14 @@ async function checkNeckJoke() {
   assert.equal(await dialog.count(),0,'Typing alone should not interrupt the guide');
   await input.press('Enter');
   await dialog.locator('.neck-guide').waitFor();
+  assert.equal(await page.evaluate(() => slams.tracks),1,'Start the impact track with the guide');
   assert.equal(await dialog.locator('.neck-guide h2').textContent(),'Neck Tourniquet');
   await page.clock.fastForward(3600);
   const message = await dialog.locator('.neck-message > span').allTextContents();
   assert.equal(message.join(' '),"NO YOU CAN'T TQ THE NECK DUMBASS!");
+  const peaks = await page.evaluate(() => slams.peaks);
+  assert.equal(peaks.length,message.length,'One shake for each word');
+  assert(peaks.at(-1) > Math.max(...peaks.slice(0,-1)),'The last word shakes hardest');
   await page.clock.fastForward(2000);
   await page.locator('dialog.neck-joke').waitFor({state:'detached'});
   await page.locator('.question-box #q').waitFor();
@@ -242,6 +266,8 @@ async function checkNeckJoke() {
   await input.fill(phrases[2]);
   await result.click();
   await dialog.waitFor();
+  await page.clock.fastForward(2000);
+  assert.deepEqual(await page.evaluate(() => slams),{tracks:1,peaks},'Reduced motion skips sound and shake');
   await page.keyboard.press('Escape');
   await page.locator('dialog.neck-joke').waitFor({state:'detached'});
   assert.equal(await page.locator('#veil.on, body.nav-open, main[inert]').count(),0);

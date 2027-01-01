@@ -3204,7 +3204,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .neck-guide span,.neck-guide i {display:inline-block;font-style:normal}
   /* Match the reserved scrollbar gutter without resizing the article beneath it. */
   html:has(.neck-joke[open] .neck-guide[hidden]) {background:#050406}
-  dialog.neck-joke:has(.neck-guide[hidden]) {width:100vw}
+  dialog.neck-joke:has(.neck-guide[hidden]) {width:100vw;background:#050406}
   .neck-message {
     position:absolute;inset:0;display:grid;align-content:center;justify-items:center;
     background:radial-gradient(ellipse at center,#250507,#050406 74%);
@@ -3221,8 +3221,9 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   .neck-block {animation:neck-unhook .23s 1.3s ease-out forwards}
   .neck-loading {animation:neck-load .86s linear infinite,neck-enter .22s 1.3s ease-in reverse forwards}
   .neck-guide,.neck-joke::backdrop {animation:neck-dark .34s 1.84s ease-in forwards}
-  .neck-message span {animation:neck-slam .32s var(--beat) ease-in both}
-  .neck-message:not(:empty) {animation:neck-enter .24s 2.8s ease-in reverse forwards}
+  .neck-message span {animation:neck-slam var(--slam-time) var(--beat) ease-in both}
+  .neck-message span:last-child {--squash:.71;--bounce:1.13}
+  .neck-message:not(:empty) {animation:neck-enter .24s var(--fade-at) ease-in reverse forwards}
   @keyframes neck-enter {from {opacity:0} to {opacity:1}}
   @keyframes neck-load {from {background-position:100% 50%} to {background-position:0 50%}}
   @keyframes neck-unhook {to {border-color:transparent}}
@@ -3234,8 +3235,8 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
   @keyframes neck-slam {
     0% {opacity:0;transform:scale(3.5)}
     35% {opacity:.8}
-    54% {opacity:1;transform:scale(1.06,.8)}
-    72% {transform:scale(.98,1.08)}
+    54% {opacity:1;transform:scale(1.06,var(--squash,.8))}
+    72% {transform:scale(.98,var(--bounce,1.08))}
     88% {transform:scale(1.01,.98)}
     100% {transform:none}
   }

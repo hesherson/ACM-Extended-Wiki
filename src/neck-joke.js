@@ -27,6 +27,38 @@ const NeckJoke = (() => {
     }
   }
 
+  // The audio track includes the opening guide. Each thump lands at the
+  // compression frame of neck-slam, 54% of the way through the word.
+  const revealAt = 2240, spacing = 140, slamTime = 320;
+  function shake(message) {
+    const count = message.childElementCount;
+    const impact = slamTime * .54;
+    const duration = impact + (count - 1) * spacing + 240;
+    const frames = [];
+    for (let i = 0; i < count; i++) {
+      const time = impact + i * spacing;
+      const last = i === count - 1;
+      const force = last ? 2 : 1;
+      const side = i % 2 ? -1 : 1;
+      function kick(ms,x,y) {
+        frames.push({
+          offset:(time + ms) / duration,
+          transform:`translate3d(${x * side * force}px,${y * force}px,0)`
+        });
+      }
+      kick(-10,0,0);
+      kick(4,1.5,3.5);
+      kick(30,-1,-2);
+      kick(58,.6,1);
+      if (last) {
+        kick(94,-.45,-.8);
+        kick(143,.25,.4);
+      }
+      kick(last ? 240 : 110,0,0);
+    }
+    message.animate(frames,{id:'neck-shake',duration});
+  }
+
   function open(view) {
     if (view.signal.aborted || document.querySelector('.neck-joke[open]')) return;
     if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
@@ -50,9 +82,23 @@ const NeckJoke = (() => {
     document.body.append(dialog);
     dialog.showModal();
 
+    // Start playback inside the user gesture, including on phones. The mix
+    // peaks at 25% even on devices where media volume is hardware controlled.
+    const sound = reduced ? null : new Audio('audio/neck-slam.mp3');
+    const started = performance.now();
+    const silence = () => sound?.pause();
+    if (sound) {
+      sound.play().catch(() => {}); // Keep the animation if a browser blocks audio.
+      window.addEventListener('pagehide',silence);
+      document.addEventListener('visibilitychange',silence);
+    }
+
     // Native modal focus blocks the underlying shortcuts. Returning via the
     // ordinary Home link also restores the sidebar and the offline reader.
     function remove() {
+      silence();
+      window.removeEventListener('pagehide',silence);
+      document.removeEventListener('visibilitychange',silence);
       dialog.close();
       dialog.remove();
       view.signal.removeEventListener('abort',remove);
@@ -64,17 +110,28 @@ const NeckJoke = (() => {
     }
     dialog.addEventListener('cancel',event => { event.preventDefault(); home(); });
     view.signal.addEventListener('abort',remove,{once:true});
-    view.setTimeout(() => {
+    function reveal() {
       if (!dialog.open) return;
+      // The audio clock includes device startup latency. Wait for its cue,
+      // but never strand the reader if the track is blocked or stalled.
+      const late = performance.now() - started - revealAt;
+      if (sound && !sound.paused && sound.currentTime * 1000 < revealAt) {
+        if (late < 450) return view.requestAnimationFrame(reveal);
+        silence();
+      }
       guide.hidden = true;
       const message = dialog.querySelector('.neck-message');
+      message.style.setProperty('--fade-at',Math.max(2300,2800 - late)+'ms');
+      message.style.setProperty('--slam-time',slamTime+'ms');
       for (const [i,word] of "NO YOU CAN'T TQ THE NECK DUMBASS!".split(' ').entries()) {
         const line = document.createElement('span');
-        line.style.setProperty('--beat',i*140+'ms');
+        line.style.setProperty('--beat',i*spacing+'ms');
         line.textContent = word;
         message.append(line,' ');
       }
-    },reduced ? 1300 : 2240);
+      if (!reduced) shake(message);
+    }
+    view.setTimeout(reveal,reduced ? 1300 : revealAt);
     view.setTimeout(home,reduced ? 4100 : 5300);
   }
   return {matches,open};
