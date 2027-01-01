@@ -387,6 +387,7 @@
   }
   .shell .guide-rail .sb-list .rail-parts a {
     display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 var(--label-face);
+    min-height:calc(2 * var(--tree-join));
     margin:0;color:var(--text);padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
     text-indent:calc(-1 * var(--tree-unit));overflow-wrap:anywhere
   }

@@ -73,6 +73,7 @@ function readingPlace({side,library,pages,fileOf}) {
       landmark:landmark(step),
       y:window.scrollY, side:side.scrollTop, top:library.scrollTop,
       topicVersion:2, topics:opened(topics),
+      returns:[...treeReturns].map(([title,offset])=>[title.id || id(title.parentElement),offset,!title.id]),
       expanded:branches.filter(el=>el.getAttribute('aria-expanded')==='true').map(el=>el.getAttribute('aria-controls')),
       outline:opened(outline()), rail:list?.scrollTop || 0,
       parts:Object.fromEntries([...document.querySelectorAll('#sbList .parts-toggle[data-manual]')]
@@ -158,6 +159,12 @@ function readingPlace({side,library,pages,fileOf}) {
     restoring = true;
     root.setAttribute('data-resuming','');
     library.setAttribute('data-restoring','');
+    treeReturns.clear();
+    for (const [key,offset,summary] of entry.returns || []) {
+      const link = document.getElementById(key);
+      const title = summary ? link?.closest('.nav-topic')?.querySelector('summary') : link;
+      if (library.contains(title) && Number.isFinite(offset)) treeReturns.set(title,offset);
+    }
     if (Array.isArray(entry.topics)) {
       const saved = new Set(entry.topics);
       // Groups use their first guide as the key. Physics previously led

@@ -1,6 +1,9 @@
 // Follow a row without recentering the tree. A second wheel tick retargets
 // the current motion. Native touch, trackpad and scrollbar input take over.
 const movingTrees = new WeakMap();
+// The left tree survives article swaps. Each expanded title owns its return
+// point, measured from the visible top so changes further up do not shift it.
+const treeReturns = new Map();
 function stopTree(tree) {
   const move = movingTrees.get(tree);
   if (!move) return;
@@ -138,7 +141,12 @@ function traceTree(tree) {
     const top = topic?.querySelector('summary').getBoundingClientRect();
     let bottom = topic ? topic.getBoundingClientRect().bottom-origin.top : Infinity;
     const unit = parseFloat(getComputedStyle(document.documentElement).fontSize)/2;
-    let start = top ? top.top + top.height/2 + unit - origin.top : null;
+    // CSS paints each branch and the SVG on their own pixel boundaries.
+    // Rounding their difference instead can shift a shared stem by a pixel.
+    const scale = window.devicePixelRatio || 1;
+    const snap = value => Math.round(value*scale)/scale;
+    const left = snap(origin.left), baseline = snap(origin.top);
+    let start = top ? snap(top.top + top.height/2 + unit) - baseline : null;
     for (const [index,row] of rows.entries()) {
       const box = row.getBoundingClientRect();
       if (!box.height) break;
@@ -147,13 +155,13 @@ function traceTree(tree) {
       const panel = row.closest('.skill-links,.guide-jumps,.rail-parts');
       if (panel) bottom = Math.min(bottom,panel.getBoundingClientRect().bottom-origin.top);
       const css = getComputedStyle(row);
-      const x = Math.round(box.left-origin.left)+1;
-      const y = Math.round(box.top-origin.top+parseFloat(css.paddingTop)+parseFloat(css.lineHeight)/2);
+      const x = snap(box.left)-left+1;
+      const y = snap(box.top+parseFloat(css.paddingTop)+parseFloat(css.lineHeight)/2)-baseline;
       const group = rows[index+1] && row.nextElementSibling?.matches('.jump-children');
-      const joint = group ? Math.round(box.bottom-origin.top)-1 : y;
+      const joint = group ? snap(box.bottom)-baseline-1 : y;
       if (start !== null) {
         if (joint > bottom) visible = Math.min(visible,length+Math.max(0,bottom-start));
-        const width = group ? rows[index+1].getBoundingClientRect().left-box.left :
+        const width = group ? snap(rows[index+1].getBoundingClientRect().left)-snap(box.left) :
           parseFloat(getComputedStyle(row,'::after').width)-1;
         line(x,start,0,joint-start);
         line(x,joint,width,0);

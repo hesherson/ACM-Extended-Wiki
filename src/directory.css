@@ -330,7 +330,7 @@
 @media screen and (min-width:1200px) {
   body .shell:has(.guide-rail.long-outline) {--rail:clamp(17.5rem,22.5vw,21rem)}
   .shell>.guide-rail .sb-list {
-    padding-inline:.68rem .48rem;padding-bottom:.6rem;scroll-padding-top:4rem
+    padding-inline:.6875rem .48rem;padding-bottom:.6rem;scroll-padding-top:4rem
   }
   .shell .guide-rail .sb-list a[data-a] {padding-inline-end:.22rem;line-height:1.27;text-wrap:wrap}
   .shell .guide-rail .sb-list .nav-topic[open] {padding-bottom:.18rem}

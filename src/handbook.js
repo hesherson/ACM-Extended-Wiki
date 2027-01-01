@@ -59,6 +59,53 @@
   // Track the expanding rows so the last link stays above the language control.
   const side = menu.closest('.side');
   const footer = side.querySelector('#statsToggle') || side.querySelector('.sidebar-tools');
+  let growing;
+  function stopExpansion() {
+    growing?.disconnect();
+    growing = null;
+    stopTree(side);
+  }
+  // The entire drawer scrolls on phones and short landscape screens.
+  // Let a new gesture take over, even during the first frames of opening.
+  for (const type of ['wheel','pointerdown','touchstart','keydown']) {
+    listen(side,type,stopExpansion,{capture:true,passive:true});
+  }
+  function frameBranch(title, content, opening) {
+    if (!menu.contains(title) || menu.hasAttribute('data-restoring')) return;
+    stopExpansion();
+    const panel = getComputedStyle(menu).overflowY === 'visible' ? side : menu;
+    stopTree(panel);
+    const box = panel.getBoundingClientRect(), row = title.getBoundingClientRect();
+    if (!opening) {
+      // Folding an ancestor can close several nested return points at once.
+      const saved = treeReturns.get(title);
+      let target;
+      for (const [anchor,offset] of treeReturns) {
+        if (anchor !== title && !content.contains(anchor)) continue;
+        target ??= anchor.getBoundingClientRect().top - offset;
+        treeReturns.delete(anchor);
+      }
+      if (target != null) moveTree(panel,panel.scrollTop+(saved == null ? target : row.top-saved)-box.top);
+      return;
+    }
+    const bottom = panel === side && getComputedStyle(footer).position === 'sticky'
+      ? Math.min(box.bottom,footer.getBoundingClientRect().top) : box.bottom;
+    if (!row.height || row.bottom <= box.top || row.top >= bottom) return;
+    const offset = row.top-box.top;
+    // Wait for the opening animation to actually fill the viewport. Short
+    // branches, previews and leaf navigation never reposition the tree.
+    growing = new ResizeObserver(() => {
+      const top = title.getBoundingClientRect().top;
+      if (content.getBoundingClientRect().bottom-top > bottom-box.top+1) {
+        if (!treeReturns.has(title)) treeReturns.set(title,offset);
+        moveTree(panel,panel.scrollTop+top-box.top);
+      } else if (content.getAnimations({subtree:true}).some(a =>
+        a.transitionProperty === 'height' || a.id === 'tree-drop')) return;
+      growing.disconnect();
+      growing = null;
+    });
+    growing.observe(content);
+  }
   function fitGroup(group) {
     if (!group.open || !group.isConnected || group.closest('[data-restoring]')) return;
     // Pointer and touch users own the scroll position. Reveal a new
@@ -130,6 +177,7 @@
     if (!menu.contains(group)) resizing.observe(group);
     listen(group.querySelector('summary'),'click', event => {
       if (event.defaultPrevented) return;
+      frameBranch(event.currentTarget,group,!group.open);
       if (group.open) return foldChildren(group);
       revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
@@ -154,6 +202,7 @@
       const group = branch.closest('.nav-topic');
       if (group) resizing.observe(group);
       const opening = button.getAttribute('aria-expanded') !== 'true';
+      frameBranch(button.nextElementSibling,branch,opening);
       expandBranch(branch,opening);
       if (!opening) return foldChildren(branch);
       const links = document.getElementById(button.getAttribute('aria-controls'));
@@ -1148,6 +1197,9 @@
     const scope = children.matches('.skill-links') ? jump.parentElement : children;
     if (menu.contains(link)) {
       const opening = jump.previousElementSibling?.matches('button[aria-expanded=false]');
+      if (opening || scope.querySelector('.skill-branch > button[aria-expanded=false]')) {
+        frameBranch(jump,children,true);
+      }
       if (row) expandBranch(row.parentElement,true);
       for (const links of scope.querySelectorAll('.skill-links')) {
         expandBranch(links.parentElement,true);

@@ -188,8 +188,8 @@ try {
     await verifyTree(first);
     await page.goForward();
     await verifyTree(second);
-    // A guide name opens every skill in just that guide without moving
-    // the library or treating the first nested step as the destination.
+    // An offscreen activation opens every skill without moving the
+    // library or treating the first nested step as the destination.
     expected.branches = await page.locator('.library button[aria-controls]').evaluateAll(buttons =>
       buttons.filter(b => b.ariaExpanded === 'true' || b.closest('#sections-breathing'))
         .map(b => b.getAttribute('aria-controls')));
@@ -271,6 +271,35 @@ try {
     }
     assert.equal(await page.locator('.offline-download:visible').count(),0);
     assert.equal(await page.evaluate(()=>performance.getEntriesByType('navigation').length),1);
+    // A long explicit expansion gets the available tree height. A phone
+    // can close its drawer during navigation, but keeps both positions.
+    await page.goto(base+'index.html#home');
+    await page.waitForSelector('html:not([data-preparing])');
+    await page.evaluate(()=>document.fonts.ready);
+    await drawer();
+    const zeus = page.locator('#page-zeus');
+    const training = page.locator('.library details:has(#page-zeus) summary');
+    await training.click();
+    await page.waitForTimeout(350);
+    await zeus.scrollIntoViewIfNeeded();
+    const treeSpot = () => zeus.evaluate(row=>{
+      const tree=row.closest('.library'), drawer=tree.closest('.side');
+      const panel=getComputedStyle(tree).overflowY==='visible' ? drawer : tree;
+      return [row.getBoundingClientRect().top-panel.getBoundingClientRect().top,tree.scrollTop,drawer.scrollTop];
+    });
+    const originalSpot = await treeSpot();
+    assert(originalSpot[0]>60,'Start near the bottom of the list');
+    await zeus.click();
+    await page.waitForSelector('#sections-zeus:not([inert])');
+    await drawer();
+    await page.waitForTimeout(450);
+    assert(Math.abs((await treeSpot())[0])<1,'Long guide title should lead the visible tree at '+width);
+    const article = await page.evaluate(()=>[location.href,scrollY]);
+    await zeus.click();
+    await page.waitForTimeout(350);
+    assert.deepEqual(await treeSpot(),originalSpot,'Folding returns the exact sidebar offset at '+width);
+    assert.deepEqual(await page.evaluate(()=>[location.href,scrollY]),article);
+    assert.equal(await page.locator('#sections-zeus button[aria-expanded=true]').count(),0);
     await page.close();
     console.log('Verified downloads, shared resources, cached pages and preview at',width);
   }

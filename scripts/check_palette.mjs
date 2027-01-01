@@ -228,7 +228,8 @@ try {
   assert(await menu.isHidden());
   // Follow a leaf change in both trees at known animation times. The
   // shared stem stays lit, even when the second click reverses direction.
-  const probe=await browser.newPage({viewport:{width:1440,height:900},offline:true});
+  // At 1920px the right rail starts on a half pixel.
+  const probe=await browser.newPage({viewport:{width:1920,height:900},offline:true});
   probe.on('pageerror',e=>errors.push(e.message));
   probe.setDefaultTimeout(5000);
   const now=Date.now();
@@ -253,6 +254,18 @@ try {
   };
   assert.deepEqual(await lengths(),[null,null]);
   await choose('breathing-check');
+  for (const selector of ['.library','#sbList']) {
+    const aligned = await probe.locator(selector).evaluate(tree=>{
+      const svg=tree.querySelector('.tree-trace'), path=svg.querySelector('path');
+      const origin=Math.round(svg.getBoundingClientRect().left);
+      const stem=tree.querySelector('a.on').getBoundingClientRect();
+      const row=tree.querySelector('.tree-end').parentElement.getBoundingClientRect();
+      const start=path.getPointAtLength(0), tip=path.getPointAtLength(path.getTotalLength());
+      return origin+start.x===Math.round(stem.left)+1 &&
+        origin+tip.x>=Math.round(row.left)+1 && row.height===Math.round(row.height);
+    });
+    assert(aligned,selector+' should keep the animated stroke on the static branch grid');
+  }
   const samples=[];
   for(let i=0;i<34;i++){
     samples.push(await lengths());

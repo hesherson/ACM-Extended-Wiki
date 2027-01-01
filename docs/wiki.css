@@ -3658,7 +3658,7 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 @media screen and (min-width:1200px) {
   body .shell:has(.guide-rail.long-outline) {--rail:clamp(17.5rem,22.5vw,21rem)}
   .shell>.guide-rail .sb-list {
-    padding-inline:.68rem .48rem;padding-bottom:.6rem;scroll-padding-top:4rem
+    padding-inline:.6875rem .48rem;padding-bottom:.6rem;scroll-padding-top:4rem
   }
   .shell .guide-rail .sb-list a[data-a] {padding-inline-end:.22rem;line-height:1.27;text-wrap:wrap}
   .shell .guide-rail .sb-list .nav-topic[open] {padding-bottom:.18rem}
@@ -5594,6 +5594,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   }
   .shell .guide-rail .sb-list .rail-parts a {
     display:block;position:relative;border:0;font:400 var(--tree-detail)/1.36 var(--label-face);
+    min-height:calc(2 * var(--tree-join));
     margin:0;color:var(--text);padding:calc(var(--tree-join) - .5lh) .25rem calc(var(--tree-join) - .5lh) calc(var(--tree-step) + var(--tree-unit));
     text-indent:calc(-1 * var(--tree-unit));overflow-wrap:anywhere
   }

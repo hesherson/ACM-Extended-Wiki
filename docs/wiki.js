@@ -3299,6 +3299,7 @@ function readingPlace({side,library,pages,fileOf}) {
       landmark:landmark(step),
       y:window.scrollY, side:side.scrollTop, top:library.scrollTop,
       topicVersion:2, topics:opened(topics),
+      returns:[...treeReturns].map(([title,offset])=>[title.id || id(title.parentElement),offset,!title.id]),
       expanded:branches.filter(el=>el.getAttribute('aria-expanded')==='true').map(el=>el.getAttribute('aria-controls')),
       outline:opened(outline()), rail:list?.scrollTop || 0,
       parts:Object.fromEntries([...document.querySelectorAll('#sbList .parts-toggle[data-manual]')]
@@ -3384,6 +3385,12 @@ function readingPlace({side,library,pages,fileOf}) {
     restoring = true;
     root.setAttribute('data-resuming','');
     library.setAttribute('data-restoring','');
+    treeReturns.clear();
+    for (const [key,offset,summary] of entry.returns || []) {
+      const link = document.getElementById(key);
+      const title = summary ? link?.closest('.nav-topic')?.querySelector('summary') : link;
+      if (library.contains(title) && Number.isFinite(offset)) treeReturns.set(title,offset);
+    }
     if (Array.isArray(entry.topics)) {
       const saved = new Set(entry.topics);
       // Groups use their first guide as the key. Physics previously led
@@ -5402,6 +5409,9 @@ const WikiField = (() => {
 // Follow a row without recentering the tree. A second wheel tick retargets
 // the current motion. Native touch, trackpad and scrollbar input take over.
 const movingTrees = new WeakMap();
+// The left tree survives article swaps. Each expanded title owns its return
+// point, measured from the visible top so changes further up do not shift it.
+const treeReturns = new Map();
 function stopTree(tree) {
   const move = movingTrees.get(tree);
   if (!move) return;
@@ -5539,7 +5549,12 @@ function traceTree(tree) {
     const top = topic?.querySelector('summary').getBoundingClientRect();
     let bottom = topic ? topic.getBoundingClientRect().bottom-origin.top : Infinity;
     const unit = parseFloat(getComputedStyle(document.documentElement).fontSize)/2;
-    let start = top ? top.top + top.height/2 + unit - origin.top : null;
+    // CSS paints each branch and the SVG on their own pixel boundaries.
+    // Rounding their difference instead can shift a shared stem by a pixel.
+    const scale = window.devicePixelRatio || 1;
+    const snap = value => Math.round(value*scale)/scale;
+    const left = snap(origin.left), baseline = snap(origin.top);
+    let start = top ? snap(top.top + top.height/2 + unit) - baseline : null;
     for (const [index,row] of rows.entries()) {
       const box = row.getBoundingClientRect();
       if (!box.height) break;
@@ -5548,13 +5563,13 @@ function traceTree(tree) {
       const panel = row.closest('.skill-links,.guide-jumps,.rail-parts');
       if (panel) bottom = Math.min(bottom,panel.getBoundingClientRect().bottom-origin.top);
       const css = getComputedStyle(row);
-      const x = Math.round(box.left-origin.left)+1;
-      const y = Math.round(box.top-origin.top+parseFloat(css.paddingTop)+parseFloat(css.lineHeight)/2);
+      const x = snap(box.left)-left+1;
+      const y = snap(box.top+parseFloat(css.paddingTop)+parseFloat(css.lineHeight)/2)-baseline;
       const group = rows[index+1] && row.nextElementSibling?.matches('.jump-children');
-      const joint = group ? Math.round(box.bottom-origin.top)-1 : y;
+      const joint = group ? snap(box.bottom)-baseline-1 : y;
       if (start !== null) {
         if (joint > bottom) visible = Math.min(visible,length+Math.max(0,bottom-start));
-        const width = group ? rows[index+1].getBoundingClientRect().left-box.left :
+        const width = group ? snap(rows[index+1].getBoundingClientRect().left)-snap(box.left) :
           parseFloat(getComputedStyle(row,'::after').width)-1;
         line(x,start,0,joint-start);
         line(x,joint,width,0);
@@ -9452,6 +9467,53 @@ function medicationRipple(entries) {
   // Track the expanding rows so the last link stays above the language control.
   const side = menu.closest('.side');
   const footer = side.querySelector('#statsToggle') || side.querySelector('.sidebar-tools');
+  let growing;
+  function stopExpansion() {
+    growing?.disconnect();
+    growing = null;
+    stopTree(side);
+  }
+  // The entire drawer scrolls on phones and short landscape screens.
+  // Let a new gesture take over, even during the first frames of opening.
+  for (const type of ['wheel','pointerdown','touchstart','keydown']) {
+    listen(side,type,stopExpansion,{capture:true,passive:true});
+  }
+  function frameBranch(title, content, opening) {
+    if (!menu.contains(title) || menu.hasAttribute('data-restoring')) return;
+    stopExpansion();
+    const panel = getComputedStyle(menu).overflowY === 'visible' ? side : menu;
+    stopTree(panel);
+    const box = panel.getBoundingClientRect(), row = title.getBoundingClientRect();
+    if (!opening) {
+      // Folding an ancestor can close several nested return points at once.
+      const saved = treeReturns.get(title);
+      let target;
+      for (const [anchor,offset] of treeReturns) {
+        if (anchor !== title && !content.contains(anchor)) continue;
+        target ??= anchor.getBoundingClientRect().top - offset;
+        treeReturns.delete(anchor);
+      }
+      if (target != null) moveTree(panel,panel.scrollTop+(saved == null ? target : row.top-saved)-box.top);
+      return;
+    }
+    const bottom = panel === side && getComputedStyle(footer).position === 'sticky'
+      ? Math.min(box.bottom,footer.getBoundingClientRect().top) : box.bottom;
+    if (!row.height || row.bottom <= box.top || row.top >= bottom) return;
+    const offset = row.top-box.top;
+    // Wait for the opening animation to actually fill the viewport. Short
+    // branches, previews and leaf navigation never reposition the tree.
+    growing = new ResizeObserver(() => {
+      const top = title.getBoundingClientRect().top;
+      if (content.getBoundingClientRect().bottom-top > bottom-box.top+1) {
+        if (!treeReturns.has(title)) treeReturns.set(title,offset);
+        moveTree(panel,panel.scrollTop+top-box.top);
+      } else if (content.getAnimations({subtree:true}).some(a =>
+        a.transitionProperty === 'height' || a.id === 'tree-drop')) return;
+      growing.disconnect();
+      growing = null;
+    });
+    growing.observe(content);
+  }
   function fitGroup(group) {
     if (!group.open || !group.isConnected || group.closest('[data-restoring]')) return;
     // Pointer and touch users own the scroll position. Reveal a new
@@ -9523,6 +9585,7 @@ function medicationRipple(entries) {
     if (!menu.contains(group)) resizing.observe(group);
     listen(group.querySelector('summary'),'click', event => {
       if (event.defaultPrevented) return;
+      frameBranch(event.currentTarget,group,!group.open);
       if (group.open) return foldChildren(group);
       revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
@@ -9547,6 +9610,7 @@ function medicationRipple(entries) {
       const group = branch.closest('.nav-topic');
       if (group) resizing.observe(group);
       const opening = button.getAttribute('aria-expanded') !== 'true';
+      frameBranch(button.nextElementSibling,branch,opening);
       expandBranch(branch,opening);
       if (!opening) return foldChildren(branch);
       const links = document.getElementById(button.getAttribute('aria-controls'));
@@ -10541,6 +10605,9 @@ function medicationRipple(entries) {
     const scope = children.matches('.skill-links') ? jump.parentElement : children;
     if (menu.contains(link)) {
       const opening = jump.previousElementSibling?.matches('button[aria-expanded=false]');
+      if (opening || scope.querySelector('.skill-branch > button[aria-expanded=false]')) {
+        frameBranch(jump,children,true);
+      }
       if (row) expandBranch(row.parentElement,true);
       for (const links of scope.querySelectorAll('.skill-links')) {
         expandBranch(links.parentElement,true);
