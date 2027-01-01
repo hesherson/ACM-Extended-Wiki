@@ -409,5 +409,5 @@ const GuideAnswers = (() => {
     return bestFact(r,q,h);
   }
   for (const r of IDX) for (const [phrase,index] of r.queries||[]) aliases.set(key(phrase),{r,index});
-  return {answer,lookup,equipment,named,question,placement,exact:text=>aliases.get(key(text))?.r};
+  return {answer,lookup,equipment,named,question,placement,factText:row=>line(['',...row.slice(1)]),exact:text=>aliases.get(key(text))?.r};
 })();

@@ -103,3 +103,75 @@
   .tb-res > a {position:relative;background-color:var(--panel-bg)}
   .tb-res > a:focus-visible {z-index:3}
 }
+
+/* Point to the answer in place. No wrappers or padding changes in the guide:
+   reflow would disturb saved snippets and the reader's anchor position. */
+@media screen {
+  .search-hit {
+    --spotlight:color-mix(in srgb,var(--accent) 19%,transparent);
+    background-color:var(--spotlight);
+    box-shadow:0 0 0 4px var(--spotlight),-7px 0 0 -1px var(--accent);
+    color:var(--heading)
+  }
+  :is(main,dialog:not(.search-split)) .search-hit {animation:answer-light 2.65s ease both}
+  .search-muted {animation:answer-shade 2.65s ease both}
+  @keyframes answer-shade {0%,100% {opacity:1} 7%,74% {opacity:.44}}
+  @keyframes answer-light {
+    0%,100% {background-color:transparent;box-shadow:none}
+    7%,74% {background-color:var(--spotlight);box-shadow:0 0 0 4px var(--spotlight),-7px 0 0 -1px var(--accent)}
+  }
+
+  .tb-res a .answer.split-preview {display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .split-preview>span+span {border-inline-start:1px solid var(--rule-2);padding-inline-start:1rem}
+  .split-preview strong {display:block;color:var(--heading);font-size:1.04em;margin-block-end:.25rem}
+  #sideNav .tb-res .answer.split-preview {grid-template-columns:1fr;gap:.6rem}
+  #sideNav .split-preview>span+span {border:0;padding:0}
+  html:has(.search-split[open]) {overflow:hidden}
+  dialog.search-split {
+    --space:clamp(1rem,3vw,2rem);
+    width:min(54rem,calc(100vw - 2rem));max-width:none;max-height:88dvh;
+    padding:0;background:var(--page-bg);border:1px solid var(--rule-2);
+    color:var(--text);overflow:auto;overscroll-behavior:contain;margin:auto
+  }
+  .search-split::backdrop {background:rgba(var(--scrim-rgb),.77)}
+  .search-split header {
+    position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+    padding:.6rem var(--space);background:var(--panel-bg)
+  }
+  .search-split h2 {font:800 1.3rem/1.15 var(--title-face);text-transform:uppercase;color:var(--heading);margin:0}
+  .search-split button {
+    background:none;border:none;font:600 1rem/1.2 var(--label-face);color:var(--link-ink);
+    padding:.7rem .3rem;cursor:pointer
+  }
+  .search-split .split-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:var(--space) 0}
+  .search-split .split-topic {
+    display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:1rem;min-width:0;
+    padding-inline:var(--space);align-content:start;overflow-wrap:anywhere
+  }
+  .split-topic+.split-topic {border-inline-start:1px solid var(--rule)}
+  .search-split h3 {margin:0;font:750 clamp(1.15rem,3vw,1.6rem)/1.12 var(--title-face)}
+  .search-split a {color:var(--link-ink);text-decoration:underline dotted var(--rule-2) 1px;text-underline-offset:.2em}
+  .search-split a:hover,.search-split button:hover {color:var(--heading);text-decoration:underline}
+  .search-split strong {
+    display:block;margin-block-end:.25rem;color:var(--muted);font:650 .94rem/1.24 var(--label-face);
+    text-transform:uppercase;letter-spacing:.025em
+  }
+  .search-split .search-hit {box-shadow:inset 3px 0 var(--accent);padding:.8rem 1rem;align-self:stretch}
+  .search-split .search-hit strong {color:var(--heading)}
+  .search-split p {margin:0;font:400 1rem/1.48 Roboto,sans-serif;text-wrap:pretty}
+}
+@media screen and (max-width:560px) {
+  dialog.search-split {width:calc(100vw - 1rem);--space:.75rem;max-height:94dvh}
+  .search-split .search-hit {padding:.6rem .5rem}
+  .search-split p,.search-split strong,.tb-res a .answer.split-preview {font-size:.91rem;line-height:1.36}
+  .tb-res a .answer.split-preview {gap:.6rem}
+  .split-preview>span+span {padding-inline-start:.6rem}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  dialog.search-split[open] {animation:split-in .18s ease-out}
+  @keyframes split-in {from {opacity:0;transform:translateY(5px)}}
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  :is(main,dialog:not(.search-split)) .search-hit,.search-muted {animation:none}
+  .search-muted {opacity:.6}
+}

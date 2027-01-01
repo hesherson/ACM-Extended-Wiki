@@ -149,6 +149,105 @@ async function checkPair(page, query, left, right) {
   assert.equal(await page.locator('.drug:visible').count(), 2, query);
 }
 
+async function checkSearchFocus(width) {
+  const page = await browser.newPage({viewport:{width,height:900},hasTouch:width<820,reducedMotion:'no-preference'});
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(5000);
+  await page.clock.install();
+  const dialog = page.locator('dialog.search-split');
+  for (const query of ['Direct Pressure vs Bandages and what makes them unique',
+      'CPR vs Direct Pressure','IV vs IO','How are a tourniquet and bandages different?']) {
+    await page.goto(explicitHome);
+    const input = page.locator('.question-box #q');
+    await input.fill(query);
+    await input.press('Enter');
+    await dialog.waitFor();
+    const topics = dialog.locator('.split-topic:visible');
+    assert.equal(await topics.count(),2,query);
+    const links = new Set();
+    for (const topic of await topics.all()) {
+      assert(await topic.locator('.search-hit:visible').count(),query);
+      const href = await topic.locator('a[href*=".html#"]:visible').first().getAttribute('href');
+      assert.match(href,/\.html#.+/,query);
+      links.add(href);
+    }
+    assert.equal(links.size,2,'Each column links to its own guide topic');
+    assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'The split view fits the viewport');
+    if (query.startsWith('CPR')) assert.match(await topics.last().innerText(),/CPR or bagging/);
+    if (query.startsWith('Direct Pressure')) {
+      assert.match(await topics.first().locator('.search-hit').innerText(),/28%/);
+      assert.match(await topics.last().innerText(),/another player/i);
+      await topics.last().locator('a[href$="#item-trauma-dressing"]').click();
+      await waitForGuide(page,'bleeding.html#item-trauma-dressing');
+      const hit = page.locator('main .search-hit').filter({hasText:'One dressing covers several wounds'});
+      await hit.waitFor();
+      assert(await hit.evaluate(el=>el.getBoundingClientRect().top<innerHeight),'The linked passage is in view');
+      continue;
+    }
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+  }
+  const pressure = 'bleeding.html#direct-pressure-over-a-fracture';
+  await search(page,'Why is direct pressure special?',pressure);
+  await page.keyboard.press('Enter');
+  await waitForGuide(page,pressure);
+  await page.locator('main .search-hit:visible').first().waitFor();
+  assert(await page.locator('main .search-muted:visible').count(),'The surrounding text dims briefly');
+  const highlights = await page.locator('main .search-hit').allTextContents();
+  assert.match(highlights.join(' '),/one hand free/);
+  assert.match(highlights.join(' '),/both hands/);
+  assert.equal(await page.locator('main figcaption.search-hit').count(),0);
+  await page.clock.fastForward(3100);
+  assert.equal(await page.locator('main :is(.search-hit,.search-muted)').count(),0,'Clear the search focus');
+  const fentanyl = 'medications.html#d-fentanyl';
+  await search(page,'What is fentanyl’s dose?',fentanyl);
+  await page.keyboard.press('Enter');
+  await waitForGuide(page,fentanyl);
+  await page.locator('#d-fentanyl .search-hit:visible').first().waitFor();
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
+async function checkNeckJoke() {
+  const page = await browser.newPage({viewport:{width:1440,height:860},reducedMotion:'no-preference'});
+  page.setDefaultTimeout(5000);
+  await page.clock.install();
+  await page.goto(new URL('bleeding.html',home).href);
+  const input = page.locator('#q');
+  const result = page.locator('#qr a[data-neck-joke]');
+  const dialog = page.locator('dialog.neck-joke[open]');
+  const phrases = ['How do i tourniquet the neck?', 'Can I tourniquet the neck?', 'Neck tourniquet'];
+  for (const [i,ordinary] of ['neck injury','limb tourniquet','tourniquet'].entries()) {
+    await input.fill(phrases[i]);
+    assert(await result.isVisible(),phrases[i]);
+    assert.equal(await result.getAttribute('href'),'index.html#home');
+    await input.fill(ordinary);
+    assert.equal(await result.count(),0,ordinary);
+    assert(await page.locator('#qr a[href]').first().isVisible(),ordinary);
+  }
+  await input.fill(phrases[0]);
+  assert.equal(await dialog.count(),0,'Typing alone should not interrupt the guide');
+  await input.press('Enter');
+  await dialog.locator('.neck-guide').waitFor();
+  assert.equal(await dialog.locator('.neck-guide h2').textContent(),'Neck Tourniquet');
+  await page.clock.fastForward(3600);
+  const message = await dialog.locator('.neck-message > span').allTextContents();
+  assert.equal(message.join(' '),"NO YOU CAN'T TQ THE NECK DUMBASS!");
+  await page.clock.fastForward(2000);
+  await page.locator('dialog.neck-joke').waitFor({state:'detached'});
+  await page.locator('.question-box #q').waitFor();
+  assert.equal(await input.inputValue(),'');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await input.fill(phrases[2]);
+  await result.click();
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.neck-joke').waitFor({state:'detached'});
+  assert.equal(await page.locator('#veil.on, body.nav-open, main[inert]').count(),0);
+  await page.close();
+}
+
 async function checkRecovery(page, touch) {
   const input = page.locator('#q');
   const results = page.locator('#qr');
@@ -334,7 +433,9 @@ try {
   await flight.locator('main.page-medications').waitFor();
   await checkFlight(false,5);
   await flight.close();
+  await checkNeckJoke();
   for (const width of [1440, 390]) {
+    await checkSearchFocus(width);
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', hasTouch:width < 820 });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

@@ -1937,7 +1937,422 @@ const GuideAnswers = (() => {
     return bestFact(r,q,h);
   }
   for (const r of IDX) for (const [phrase,index] of r.queries||[]) aliases.set(key(phrase),{r,index});
-  return {answer,lookup,equipment,named,question,placement,exact:text=>aliases.get(key(text))?.r};
+  return {answer,lookup,equipment,named,question,placement,factText:row=>line(['',...row.slice(1)]),exact:text=>aliases.get(key(text))?.r};
+})();
+
+// Search intent lasts for one navigation, including a change of guide in
+// the offline reader. Never store the highlight in history or saved text.
+const SearchFocus = (() => {
+  let pending;
+  const rows = 'p,li,dd,td,.table-value,figcaption,.gd,.item-actions,.gear-weight,.item-place,.med-brief,.med-dose-row,.iv-estimate,.iv-quick-clamp,.iv-quick-set,.med-use,.pair-interaction,#opt-text';
+  const clean = s => s.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'')
+    .replace(/[^\p{L}\p{N}%]+/gu,' ').trim();
+  const words = s => new Set(clean(s).split(' ').filter(t=>t.length>1 && !/^(?:of|an|in|to|on|and|the|is|for|can|it|with|you|your|or|as|are|how|do|what)$/.test(t)));
+  function similarity(a,b) {
+    if (!a.size || !b.size) return 0;
+    let shared = 0;
+    for (const word of a) if (b.has(word)) shared++;
+    return 2*shared/(a.size+b.size);
+  }
+  function select(scope,request) {
+    const {kind,answers,terms} = request;
+    // Preserve inline glossary links, button targets and snippet ranges.
+    const candidates = [...scope.querySelectorAll(rows)].filter(node =>
+      !node.closest('nav,aside,button,summary:not(.item-card),.reader-save,.related-links') &&
+      !node.querySelector(rows) && node.getClientRects().length && node.textContent.trim());
+    const visible = selector => [...scope.querySelectorAll(selector)].filter(n=>n.getClientRects().length);
+    const drug = scope.matches('.drug');
+    const selector = {
+      dose:'.med-dose',peak:'.med-peak',duration:'.med-plateau',warning:'.med-caution',
+      interaction:'.med-related',infusion:'.iv-estimate',effect:'.med-effect',purpose:'.med-effect'
+    }[kind];
+    let targets = [];
+    if (request.anchor?.id.startsWith('opt-') && scope.querySelector('#opt-text')) {
+      targets = visible('#opt-meta span:first-child,#opt-text');
+    } else if (drug) {
+      const estimates = visible('.iv-estimate');
+      if (estimates.length && !['warning','interaction','effect'].includes(kind)) {
+        targets = estimates;
+      } else if (['dose','peak','duration'].includes(kind)) {
+        const indications = visible('.med-indication');
+        const matches = indications.filter(group => {
+          const title = clean(group.querySelector('.med-use')?.textContent || '');
+          return title && answers.some(line => line.startsWith(title));
+        });
+        const groups = matches.length ? matches : indications;
+        targets = groups.flatMap(group => [...group.querySelectorAll(selector)]).filter(el=>el.getClientRects().length);
+      } else targets = visible(selector || '.med-effect');
+    } else if (scope.matches('.item-panel,.item-slot')) {
+      targets = visible(kind === 'weight' ? '.gear-weight' : kind === 'location' ?
+        '.item-place,[id$="-places"]' : '.item-use,[id$="-purpose"]');
+    }
+    if (!targets.length) {
+      const cues = answers.map(words);
+      const phrases = new Set();
+      for (const cue of cues) {
+        const list = [...cue];
+        for (let i=2;i<list.length;i++) phrases.add(list.slice(i-2,i+1).join(' '));
+      }
+      const query = words(terms);
+      const ranked = candidates.map(node => {
+        const text = clean(node.innerText);
+        const tokens = words(text);
+        const direct = text.length>9 && answers.some(a=>a===text || a.includes(text) || text.includes(a));
+        const match = Math.max(0,...cues.map(cue=>similarity(cue,tokens)));
+        // Captions and menu buttons repeat the topic name. Give prose the
+        // lead unless a reader actually asked for an action or photo.
+        const ancillary = node.matches('figcaption,.item-actions') && !['action','how'].includes(kind);
+        const sequence = [...tokens].join(' ');
+        const phrase = [...phrases].some(group=>sequence.includes(group));
+        const score = match + (phrase ? .35 : 0) + similarity(query,tokens)*(cues.length ? .22 : .7);
+        return {node,score:(direct ? 2 : 0)+score*(ancillary ? .28 : 1)};
+      }).sort((a,b)=>b.score-a.score);
+      const best = ranked[0]?.score || 0;
+      if (best>.18) {
+        const start = ranked[0].node.getBoundingClientRect().top;
+        targets = ranked.filter(r=>r.score>=best*.76 &&
+          Math.abs(r.node.getBoundingClientRect().top-start)<innerHeight*.55).slice(0,2).map(r=>r.node);
+      }
+      else {
+        const heading = request.anchor?.matches('h1,h2,h3,h4,dt,summary') ? request.anchor : null;
+        if (heading) targets = [heading];
+      }
+    }
+    const peers = candidates.filter(node=>!targets.some(t=>t.contains(node)||node.contains(t)));
+    // Don't dim unrelated medication cards, or another procedure under
+    // the same lesson when a broad search chose a particular item.
+    const block = targets[0]?.closest('.item-entry,.gitem,#opt-meta') || scope;
+    return {targets,peers:peers.filter(node=>block.contains(node))};
+  }
+
+  function mount(view) {
+    let marked = [], timer;
+    function clear() {
+      view.clearTimeout(timer);
+      for (const el of marked) el.classList.remove('search-hit','search-muted');
+      marked = [];
+    }
+    function receive() {
+      const job = pending;
+      if (!job || job.file!==view.slug+'.html' || location.hash!==job.hash) return;
+      pending = null;
+      clear();
+      // The guide expands the requested lesson, positions its anchor and
+      // translates it before we measure the selected sentence.
+      view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
+        if (location.hash!==job.hash || performance.now()-job.time>4000) return;
+        let first;
+        const pair = job.hash.includes('+');
+        const interaction = pair && document.querySelector('.pair-interaction[data-pair]:not([hidden])');
+        if (interaction && interaction.getClientRects().length && interaction.textContent.trim()) {
+          interaction.classList.add('search-hit');
+          marked.push(interaction);
+          first = interaction;
+        }
+        const panels = document.querySelectorAll('#item-detail[open] .item-panel');
+        const scopes = new Set();
+        for (const [i,id] of job.hash.slice(1).split('+').entries()) {
+          const anchor = document.getElementById(id);
+          if (!anchor) continue;
+          const scope = panels[i] || anchor.closest('.item-entry,.item-slot,.drug,.gitem,.lesson-step,.sec') ||
+            anchor.closest('article,section') || anchor;
+          if (scopes.has(scope)) continue;
+          scopes.add(scope);
+          const {targets,peers} = select(scope,{...job,anchor});
+          if (!targets.length) continue;
+          const focused = targets.find(node=>node.matches('dd,dd *'));
+          const label = focused?.closest('dd')?.previousElementSibling;
+          if (label?.matches('dt')) targets.push(label);
+          for (const node of targets) node.classList.add('search-hit');
+          for (const node of peers) node.classList.add('search-muted');
+          marked.push(...targets,...peers);
+          first ||= targets[0];
+        }
+        if (!first) return;
+        if (!pair && !first.closest('dialog')) {
+          const box = first.getBoundingClientRect();
+          const top = window.innerWidth<1200 ? document.querySelector('#secbar')?.getBoundingClientRect().bottom || 90 : 56;
+          if (box.top<top || box.bottom>innerHeight-20)
+            first.scrollIntoView({block:'center',behavior:'instant'});
+        }
+        timer = view.setTimeout(clear,2700);
+      }));
+    }
+    view.cleanup(clear);
+    view.listen(window,'hashchange',()=>{clear();receive();});
+    view.listen(window,'keydown',event=>{if(event.key==='Escape') clear();});
+    view.listen(document,'pointerdown',clear,{passive:true});
+    view.afterMount(receive);
+    return (href,question,lines) => {
+      const url = new URL(href,location.href);
+      if (!url.hash) return;
+      const answers = lines.map(clean).filter(Boolean);
+      pending = {file:url.pathname.split('/').pop(),hash:url.hash,answers,time:performance.now(),
+        kind:question.kind,terms:question.typed};
+      receive();
+    };
+  }
+  return {mount};
+})();
+
+// Compare excerpts from the same local guide index that supplies search answers.
+// Require two named subjects so a partial query never invents a comparison.
+const GuideComparison = (() => {
+  const aliases = new Map(Object.entries({
+    bandage:'pressure bandage',bandages:'pressure bandage',bandaging:'pressure bandage',
+    dressings:'pressure bandage','pressure bandages':'pressure bandage','trauma dressing':'etd',
+    pressure:'direct pressure','applying direct pressure':'direct pressure',
+    cpr:'start cpr',ncd:'needle decompression','finger thoracostomy':'thoracostomy',
+    'chest tube':'chest tube kit',bvm:'pocket bvm or bag valve mask',nrb:'non rebreather mask',
+    tq:'tourniquet',tourniquets:'tourniquet','limb tourniquet':'tourniquet',
+    'fresh blood':'fresh whole blood','stored blood':'stored whole blood',saline:'normal saline'
+  }));
+  let topics;
+  function directory(normalize) {
+    const map = new Map();
+    for (const r of IDX) {
+      if (!r.a || !r.facts?.length || /^(?:topic-|stats-|opt-)/.test(r.a)) continue;
+      const short = r.h.match(/^(.+?) \(([A-Z0-9]{2,8})\)$/);
+      for (const name of short ? [r.h,short[1],short[2]] : [r.h]) {
+        const key = normalize(name);
+        if (!map.has(key)) map.set(key,r);
+      }
+    }
+    return map;
+  }
+
+  function resolve(part,normalize) {
+    const name = part.trim().replace(/^(?:using |applying |giving )?(?:an? |the )/,'');
+    const key = aliases.get(name) || name;
+    topics ||= directory(normalize);
+    const item = GuideAnswers.equipment(key);
+    const record = topics.get(key) || item;
+    if (!record) {
+      const slug = WikiTerms.lookup(name).slug;
+      const entry = slug && WikiTerms.definition(slug);
+      if (!entry) return;
+      const points = [...entry.body.querySelectorAll('li')];
+      const rows = (points.length ? points : [entry.body]).map(el=>({label:'',text:el.textContent}));
+      return {record:{f:'glossary.html',a:'term-'+slug},title:entry.title,rows,href:'glossary.html#term-'+slug};
+    }
+    const bandages = /^(?:bandages|dressings|bandaging)$/.test(name);
+    const title = WikiLanguage.text(bandages ? 'Bandages' : record.h);
+    const rows = (record.facts || []).filter(([label])=>!/^(\[HARDCORE\]|Photo|Equipment|Action$)/.test(label))
+      .map(row=>({label:row[0],text:GuideAnswers.factText(row),source:row.slice(1).join(' ').toLowerCase()}));
+    if (!rows.length && record.answers?.purpose) {
+      for (const text of record.answers.purpose) rows.push({label:'Use',text:WikiLanguage.text(text)});
+    }
+    if (!rows.length) return;
+    // Keep the two kinds of dressings distinct when the query names the family.
+    if (bandages) {
+      const etd = topics.get('etd');
+      if (item?.answers?.purpose && etd) {
+        rows.splice(0,rows.length,
+          {label:record.h,text:WikiLanguage.text(item.answers.purpose[0])},
+          ...etd.facts.filter(([label])=>label==='Advantage'||label==='Limit').map(row=>({
+            label:etd.h,text:GuideAnswers.factText(row),href:etd.f+'#'+etd.a
+          })));
+      }
+    }
+    return {record,title,rows,item,bandages,name,href:record.f+'#'+record.a};
+  }
+
+  function choose(topic,other) {
+    const common = new Set(other.rows.map(row=>row.text));
+    const unique = topic.rows.filter(row=>!common.has(row.text));
+    const facts = unique.length ? unique : topic.rows;
+    const selected = [];
+    const take = pattern => {
+      if (selected.length>=3) return;
+      const next = facts.find(row=>pattern.test(row.label) && !selected.some(s=>s.text===row.text));
+      if (next) selected.push(next);
+    };
+    take(/^(Advantage|What it is|Use|Effect|Purpose|Indication|Pressure Bandage)$/);
+    if (!selected.length) take(/^(Requirements|Cause|Action|Why it’s used|)$/);
+    if (!selected.length) take(/./);
+    // Prefer a line that actually relates the two subjects (holding
+    // pressure while bandaging, for example). Match on the source, then
+    // display the same fact from the reader's chosen language pack.
+    const names = other.bandages || other.record.a==='item-pressure-bandage'
+      ? ['bandage','dressing'] : [other.name,other.record.h?.toLowerCase()];
+    for (const row of facts) {
+      if (selected.length>=3 || !row.source || selected.includes(row)) continue;
+      if (/\bmenu\b/.test(row.source)) continue;
+      const words = ' '+row.source.replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
+      if (names.some(name=>name && name.length>=3 && words.includes(' '+name+' ')))
+        selected.push(row);
+    }
+    take(/^(Use|Effect|Why it’s used|Confirmation|Conversion|Emergency Trauma Dressing \(ETD\))$/);
+    take(/^(Limit|Restrictions|Disadvantage|Caution|Warning|Emergency Trauma Dressing \(ETD\))$/);
+    while (selected.length<Math.min(3,facts.length)) {
+      const next = facts.find(row=>!selected.some(s=>s.text===row.text));
+      if (!next) break;
+      selected.push(next);
+    }
+    return {...topic,points:selected};
+  }
+
+  function find(raw,{normalize}) {
+    if (!/\b(?:vs|versus|compare|differences?|different|differ|unique|better than|or)\b/.test(raw)) return;
+    const text = raw.replace(/\s+/g,' ')
+      .replace(/^(?:what makes|how are) (.+) (?:unique|different|special)$/,'$1')
+      .replace(/^(?:what|which)(?: one)? is better /,'')
+      .replace(/^(?:what|which) (?:are|is) (?:the )?(?:pros and cons|advantages and disadvantages) of /,'')
+      .replace(/^(?:how (?:do|does|are) )?(.+?) (?:and|or) (.+?) (?:compare|differ)$/,'$1 vs $2')
+      .replace(/ (?:and )?(?:what makes (?:them|each|the two)|how (?:do )?they differ|which (?:is|one)|pros and cons)\b.*$/,'')
+      .replace(/^(?:.*?\b(?:compare|differences? between) |(?:why|when|what|how) (?:(?:would|should|can|do|does|is|are) )?(?:(?:i|we|you) )?(?:(?:use|give|choose|pick|apply) )?)/,'')
+      .replace(/^(?:using |use |applying )/,'').trim();
+    const divider = /\s+(?:vs|versus|better than|or)\s+/;
+    const parts = text.split(divider.test(text) ? divider : /\s+(?:and|with|to)\s+/);
+    if (parts.length!==2) return;
+    const [left,right] = parts.map(part=>resolve(part,normalize));
+    // Dedicated item and drug comparisons include inventory and dose controls.
+    if (!left || !right || left.href===right.href ||
+        left.item && right.item && !left.bandages && !right.bandages ||
+        left.record.f==='fluids.html' && right.record.f==='fluids.html' && !/\b(?:fresh|stored)\b/.test(raw)) return;
+    return [choose(left,right),choose(right,left)];
+  }
+
+  function preview(pair,esc) {
+    return '<span class="tb-h">'+esc(WikiLanguage.text('Compare'))+'</span>'+
+      '<span class="answer split-preview" translate="no">'+pair.map(topic=>
+        '<span><strong>'+esc(topic.title)+'</strong>'+esc(topic.points[0].text)+'</span>').join('')+'</span>';
+  }
+  function open(view,pair,focusAnswer) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'search-split';
+    dialog.setAttribute('aria-labelledby','split-title');
+    dialog.setAttribute('translate','no');
+    function add(parent,tag,text) {
+      const el = document.createElement(tag);
+      if (text) el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    const header = add(dialog,'header');
+    add(header,'h2',WikiLanguage.text('Compare')).id = 'split-title';
+    const close = add(header,'button',WikiLanguage.text('Close'));
+    close.autofocus = true;
+    close.onclick = () => dialog.close();
+    const grid = add(dialog,'div');
+    grid.className = 'split-grid';
+    for (const topic of pair) {
+      const column = add(grid,'section');
+      column.className = 'split-topic';
+      function link(parent,title,href,lines) {
+        const a = add(parent,'a',title);
+        a.href = href;
+        a.onclick = ev => {
+          if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+          focusAnswer(href,{typed:title},lines);
+          dialog.close();
+        };
+      }
+      link(add(column,'h3'),topic.title,topic.href,[topic.points[0].text]);
+      topic.points.forEach(({label,text,href},i)=>{
+        const group = add(column,'div');
+        if (!i) group.className = 'search-hit';
+        if (label && label!==topic.points[i-1]?.label) {
+          const name = add(group,'strong');
+          if (href) link(name,WikiLanguage.text(label),href,[text]);
+          else name.textContent = WikiLanguage.text(label);
+        }
+        add(group,'p',text);
+      });
+    }
+    const remove = ()=>dialog.remove();
+    view.signal.addEventListener('abort',remove,{once:true});
+    dialog.onclose = () => {
+      view.signal.removeEventListener('abort',remove);
+      remove();
+    };
+    dialog.onclick = ev => { if (ev.target===dialog) dialog.close(); };
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  return {find,preview,open};
+})();
+
+// A search result only. It never becomes a real guide, history target or bookmark.
+const NeckJoke = (() => {
+  function matches(text) {
+    // Require a phrase connecting the two terms. A list of injuries or
+    // unrelated equipment in the same question should still be searchable.
+    return /\bneck (?:tourniquets?|tqs?)\b/.test(text) ||
+      /\b(?:tourniquets?|tqs?) (?:(?:around|round|on|onto|to|for|over|at|across) )?(?:(?:the|a|an|my|your|their|his|her|our|someone|somebody|own|player|buddy|friend|teammate|patient|casualty) ){0,2}neck\b/.test(text);
+  }
+
+  function tumble(guide) {
+    for (const line of guide.querySelectorAll('h1,h2,strong,small,b')) {
+      const words = line.textContent.split(' ');
+      line.replaceChildren();
+      for (const word of words) {
+        const group = document.createElement('span');
+        for (const letter of word) {
+          const glyph = document.createElement('i');
+          glyph.textContent = letter;
+          glyph.style.setProperty('--delay',Math.round(Math.random()*220)+'ms');
+          glyph.style.setProperty('--drift',Math.round(Math.random()*140-70)+'px');
+          glyph.style.setProperty('--spin',Math.round(Math.random()*330-165)+'deg');
+          group.append(glyph);
+        }
+        if (line.childNodes.length) line.append(' ');
+        line.append(group);
+      }
+    }
+  }
+
+  function open(view) {
+    if (view.signal.aborted || document.querySelector('.neck-joke[open]')) return;
+    if (document.body.classList.contains('nav-open')) document.getElementById('navScrim').click();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'neck-joke';
+    dialog.lang = 'en';
+    dialog.dir = 'ltr';
+    dialog.translate = false;
+    dialog.setAttribute('aria-label','Neck Tourniquet');
+    dialog.innerHTML = '<div class="neck-guide" aria-hidden="true"><div>' +
+      '<h1>Bleeding control</h1><h2>Neck Tourniquet</h2>' +
+      '<div class="neck-block"><b>Equipment</b>' +
+      '<div class="neck-gear"><img src="img/items/tourniquet_ca.png" width="64" height="64" alt="">' +
+      '<strong>Tourniquet (CAT)</strong><small>Weight: 45g / 1MU</small></div>' +
+      '<b>Requirements</b><div class="neck-loading"></div>' +
+      '<b>Procedure</b><div class="neck-loading"></div></div></div></div>' +
+      '<div class="neck-message" role="status"></div>';
+    const guide = dialog.querySelector('.neck-guide');
+    if (!reduced) tumble(guide);
+    document.body.append(dialog);
+    dialog.showModal();
+
+    // Native modal focus blocks the underlying shortcuts. Returning via the
+    // ordinary Home link also restores the sidebar and the offline reader.
+    function remove() {
+      dialog.close();
+      dialog.remove();
+      view.signal.removeEventListener('abort',remove);
+    }
+    function home() {
+      if (!dialog.open) return;
+      remove();
+      document.querySelector('#sideNav .brand-text[href="index.html"]').click();
+    }
+    dialog.addEventListener('cancel',event => { event.preventDefault(); home(); });
+    view.signal.addEventListener('abort',remove,{once:true});
+    view.setTimeout(() => {
+      if (!dialog.open) return;
+      guide.hidden = true;
+      const message = dialog.querySelector('.neck-message');
+      for (const [i,word] of "NO YOU CAN'T TQ THE NECK DUMBASS!".split(' ').entries()) {
+        const line = document.createElement('span');
+        line.style.setProperty('--beat',i*140+'ms');
+        line.textContent = word;
+        message.append(line,' ');
+      }
+    },reduced ? 1300 : 2240);
+    view.setTimeout(home,reduced ? 4100 : 5300);
+  }
+  return {matches,open};
 })();
 
 // Read only, offline lexer for the shipped SQF and Arma configs. Inspect the
@@ -11116,6 +11531,7 @@ function flyCarpet() {
 /* Shared offline search for the start page and the guide directory. */
 (() => {
   'use strict';
+  const focusAnswer = SearchFocus.mount(view);
   var q=document.getElementById('q'), qr=document.getElementById('qr');
   function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   // Keep short action names such as IV and IO distinct from word fragments.
@@ -11277,9 +11693,13 @@ function flyCarpet() {
       if (animate) previous.set(row,row.getBoundingClientRect().top);
     }
     stopResults();
-    const next = selected.map(({href,html}) => {
+    const next = selected.map(({href,html,comparison,neckJoke}) => {
       const row = rows.get(href) || document.createElement('a');
       if (!row.hasAttribute('href')) row.setAttribute('href',href);
+      row.topicPair = comparison;
+      row.toggleAttribute('data-neck-joke',!!neckJoke);
+      if (comparison || neckJoke) row.setAttribute('aria-haspopup','dialog');
+      else row.removeAttribute('aria-haspopup');
       // Leave the translated spans alone for a result whose text didn't change.
       if (row.resultMarkup !== html) {
         row.innerHTML = html;
@@ -11486,9 +11906,18 @@ function flyCarpet() {
         h:'[' + type + '] ' + meaning}}, ...tasks.filter(t => t.r.f === 'clotting.html')]);
       return;
     }
+    if (NeckJoke.matches(normalize(entered))) {
+      return placeMatches([{href:'index.html#home',neckJoke:true,
+        html:'<span class="tb-p">Bleeding control</span><span class="tb-h">Neck Tourniquet</span>'}]);
+    }
     const directExample = exactExamples.get(entered.toLowerCase()) || localQuestions.get(questionKey(entered));
     if (directExample) {render([directExample]);return;}
     const translated = window.WikiLanguageSearch?.(entered) ?? entered;
+    const compareText = rephrase(normalize(translated));
+    const comparison = !pairHit(compareText) && GuideComparison.find(compareText,questionTools);
+    if (comparison) return placeMatches([{
+      href:comparison[0].href,html:GuideComparison.preview(comparison,esc),comparison
+    }]);
     const term = WikiTerms.lookup(entered);
     const definition = term.slug && definitions.find(r => r.a === 'term-'+term.slug);
     if (term.asked && definition) return render([{r:definition}]);
@@ -11875,7 +12304,27 @@ function flyCarpet() {
   listen(veil, 'click',dismiss);
   // Fragment links stay in the current document, so pageshow will not clear the overlay.
   listen(qr, 'click', ev => {
-    if (ev.target.closest('a[href]') && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) dismiss();
+    const link = ev.target.closest('a[href]');
+    if (!link || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    if (link.topicPair || link.hasAttribute('data-neck-joke')) {
+      ev.preventDefault();
+      dismiss();
+      if (link.topicPair) GuideComparison.open(view,link.topicPair,focusAnswer);
+      else {
+        q.value = '';
+        NeckJoke.open(view);
+      }
+      return;
+    }
+    if (q.value.trim() && !link.hasAttribute('data-suggestion')) {
+      const request = query || GuideAnswers.question(normalize(q.value),q.value.trim(),questionTools);
+      const href = link.getAttribute('href');
+      const lines = [...link.querySelectorAll('.answer > span')].map(el=>el.textContent);
+      const answer = link.querySelector('.answer')?.textContent;
+      if (!lines.length && answer) lines.push(...answer.split(/(?<=[.!?])\s+/));
+      focusAnswer(href,request,lines.length ? lines : GuideAnswers.answer(href,request,questionTools) || []);
+    }
+    dismiss();
   });
   listen(document, 'click',function(ev){
     if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil,#mSearch')) { qr.hidden=true; focusMode(false); }
@@ -11930,7 +12379,7 @@ function flyCarpet() {
   // Capture before dismiss hides the list and resets its scroll position.
   listen(results, 'click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || link.href === location.href || !q.value.trim() || event.defaultPrevented ||
+    if (!link || link.hasAttribute("aria-haspopup") || link.href === location.href || !q.value.trim() || event.defaultPrevented ||
         event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const wikiSearch = {query:q.value, href:link.getAttribute('href'), scroll:results.scrollTop};
     history.replaceState({...history.state, wikiSearch}, '');

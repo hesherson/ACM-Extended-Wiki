@@ -1,6 +1,7 @@
 /* Shared offline search for the start page and the guide directory. */
 (() => {
   'use strict';
+  const focusAnswer = SearchFocus.mount(view);
   var q=document.getElementById('q'), qr=document.getElementById('qr');
   function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   // Keep short action names such as IV and IO distinct from word fragments.
@@ -162,9 +163,13 @@
       if (animate) previous.set(row,row.getBoundingClientRect().top);
     }
     stopResults();
-    const next = selected.map(({href,html}) => {
+    const next = selected.map(({href,html,comparison,neckJoke}) => {
       const row = rows.get(href) || document.createElement('a');
       if (!row.hasAttribute('href')) row.setAttribute('href',href);
+      row.topicPair = comparison;
+      row.toggleAttribute('data-neck-joke',!!neckJoke);
+      if (comparison || neckJoke) row.setAttribute('aria-haspopup','dialog');
+      else row.removeAttribute('aria-haspopup');
       // Leave the translated spans alone for a result whose text didn't change.
       if (row.resultMarkup !== html) {
         row.innerHTML = html;
@@ -371,9 +376,18 @@
         h:'[' + type + '] ' + meaning}}, ...tasks.filter(t => t.r.f === 'clotting.html')]);
       return;
     }
+    if (NeckJoke.matches(normalize(entered))) {
+      return placeMatches([{href:'index.html#home',neckJoke:true,
+        html:'<span class="tb-p">Bleeding control</span><span class="tb-h">Neck Tourniquet</span>'}]);
+    }
     const directExample = exactExamples.get(entered.toLowerCase()) || localQuestions.get(questionKey(entered));
     if (directExample) {render([directExample]);return;}
     const translated = window.WikiLanguageSearch?.(entered) ?? entered;
+    const compareText = rephrase(normalize(translated));
+    const comparison = !pairHit(compareText) && GuideComparison.find(compareText,questionTools);
+    if (comparison) return placeMatches([{
+      href:comparison[0].href,html:GuideComparison.preview(comparison,esc),comparison
+    }]);
     const term = WikiTerms.lookup(entered);
     const definition = term.slug && definitions.find(r => r.a === 'term-'+term.slug);
     if (term.asked && definition) return render([{r:definition}]);
@@ -760,7 +774,27 @@
   listen(veil, 'click',dismiss);
   // Fragment links stay in the current document, so pageshow will not clear the overlay.
   listen(qr, 'click', ev => {
-    if (ev.target.closest('a[href]') && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) dismiss();
+    const link = ev.target.closest('a[href]');
+    if (!link || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    if (link.topicPair || link.hasAttribute('data-neck-joke')) {
+      ev.preventDefault();
+      dismiss();
+      if (link.topicPair) GuideComparison.open(view,link.topicPair,focusAnswer);
+      else {
+        q.value = '';
+        NeckJoke.open(view);
+      }
+      return;
+    }
+    if (q.value.trim() && !link.hasAttribute('data-suggestion')) {
+      const request = query || GuideAnswers.question(normalize(q.value),q.value.trim(),questionTools);
+      const href = link.getAttribute('href');
+      const lines = [...link.querySelectorAll('.answer > span')].map(el=>el.textContent);
+      const answer = link.querySelector('.answer')?.textContent;
+      if (!lines.length && answer) lines.push(...answer.split(/(?<=[.!?])\s+/));
+      focusAnswer(href,request,lines.length ? lines : GuideAnswers.answer(href,request,questionTools) || []);
+    }
+    dismiss();
   });
   listen(document, 'click',function(ev){
     if(!ev.target.closest('.tb-wrap') && !ev.target.closest('.tb-veil,#mSearch')) { qr.hidden=true; focusMode(false); }

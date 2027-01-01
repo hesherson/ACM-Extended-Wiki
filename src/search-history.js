@@ -26,7 +26,7 @@
   // Capture before dismiss hides the list and resets its scroll position.
   listen(results, 'click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || link.href === location.href || !q.value.trim() || event.defaultPrevented ||
+    if (!link || link.hasAttribute("aria-haspopup") || link.href === location.href || !q.value.trim() || event.defaultPrevented ||
         event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const wikiSearch = {query:q.value, href:link.getAttribute('href'), scroll:results.scrollTop};
     history.replaceState({...history.state, wikiSearch}, '');

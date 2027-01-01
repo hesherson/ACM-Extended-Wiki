@@ -66,6 +66,9 @@ jobs:
           node --check src/term-search.js
           node --check src/answer-search.js
           node --check src/search.js
+          node --check src/search-compare.js
+          node --check src/search-focus.js
+          node --check src/neck-joke.js
           node --check src/search-history.js
           node --check src/language-search.js
           node --check src/matching.js
