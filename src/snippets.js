@@ -205,21 +205,20 @@ function wikiSnippets({save,remove,find}) {
     }
     schedule();
   }
-  function reveal(item) {
+  function resolve(item) {
     refresh();
-    const range = marks.get(item.snippet?.id)?.range;
-    if (!range) return false;
-    for (let el=range.startContainer.parentElement; el && el!==main; el=el.parentElement) {
-      if (el.matches('details')) el.open = true;
+    const mark = marks.get(item.snippet.id);
+    if (!mark) return;
+    // A selection can start outside a disclosure and end inside it.
+    const panels = new Set();
+    for (const part of mark.parts) {
+      for (let el=part.startContainer.parentElement; el && el!==main; el=el.parentElement) {
+        if (el.matches('details:not([open])')) panels.add(el);
+      }
     }
-    requestAnimationFrame(()=>{
-      const rect = range.getBoundingClientRect();
-      if (!rect.height || !main?.contains(range.startContainer)) return;
-      window.scrollBy({top:rect.top-Math.max(128,(innerHeight-rect.height)/2),
-        behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
-      schedule();
-    });
-    return true;
+    for (const panel of panels) panel.open = true;
+    schedule();
+    return mark.parts;
   }
   function mount(view) {
     main = document.getElementById('mainContent');
@@ -279,5 +278,5 @@ function wikiSnippets({save,remove,find}) {
       frame = 0;
     });
   }
-  return {mount,refresh,reveal};
+  return {mount,refresh,resolve};
 }

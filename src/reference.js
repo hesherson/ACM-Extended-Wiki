@@ -58,20 +58,30 @@
   }
   function clearAnchor() {
     clearMarks();
+    view.savedLanding = null;
     marked?.removeAttribute('data-guide-anchor');
     marked = null;
   }
-  function markText(el) {
-    const lines = [], range = document.createRange();
+  function textParts(el) {
+    const parts = [];
     const walker = document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
       if (!node.data.trim() || node.parentElement.closest('[aria-hidden=true],.reader-save,.gear-weight,.wiki-visually-hidden')) continue;
+      const range = document.createRange();
       range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
+      parts.push(range);
+    }
+    return parts;
+  }
+  function markText(parts) {
+    const lines = [];
+    for (const part of parts) {
+      for (const rect of part.getClientRects()) {
         if (rect.width<1 || rect.height<2 || rect.bottom<0 || rect.top>innerHeight) continue;
         const mid = rect.top+rect.height/2;
-        const line = lines.find(r=>mid>=r.top && mid<=r.bottom);
+        const line = lines.findLast(r=>mid>=r.top && mid<=r.bottom &&
+          rect.left<=r.right+6 && rect.right>=r.left-6);
         if (line) {
           line.left = Math.min(line.left,rect.left);
           line.right = Math.max(line.right,rect.right);
@@ -94,39 +104,89 @@
       marks.push(mark);
     }
   }
-  view.flashText = targets => {
+  view.flashText = (targets,selection) => {
     clearMarks();
     // Start the reading interval after the scroll, even on a long jump.
     let last, still = 0;
     function paint() {
       still = last === scrollY ? still+1 : 0;
       last = scrollY;
-      if (still<2 || document.documentElement.hasAttribute('data-preparing')) {
+      if (still<2 || document.documentElement.matches('[data-preparing],[data-link-move]')) {
         paintFrame = requestAnimationFrame(paint);
         return;
       }
-      for (const el of targets) if (el.isConnected) markText(el);
+      if (selection) markText(selection);
+      else for (const el of targets) if (el.isConnected) markText(textParts(el));
       if (!marks.length) return;
       document.body.append(...marks);
       timer = view.setTimeout(clearMarks,2700);
     }
     paintFrame = requestAnimationFrame(paint);
   };
-  function showLabel(target) {
-    if (!target.closest('main.lesson-active .sec,.page-glossary .gitem')) return;
+  function labelFor(target) {
     let label = target;
-    if (target.matches('.gear-row')) label = target.querySelector('strong');
+    if (target.matches('.drug')) label = target.querySelector('.med-identity .dn');
+    else if (target.matches('.item-slot')) label = target.querySelector('.item-copy strong');
+    else if (target.matches('.gear-row')) label = target.querySelector('strong');
     else if (target.matches('.gitem')) label = target.querySelector('.gt');
     else if (target.matches('details')) label = target.querySelector('summary');
     else if (target.matches('tr')) label = target.cells[0];
     else if (target.matches('.mixture-recipe')) label = target.querySelector('h3,h4,h5,strong');
     else if (target.matches('.item-line:has(.gear-set)>:is(h3,h4,h5)')) label = target.parentElement.querySelector('.gear-row strong');
-    else if (!target.matches('h2,h3,h4,h5,summary,dt,.skill-phase')) return;
+    else if (!target.matches('h1,h2,h3,h4,h5,summary,dt,.skill-phase')) return;
+    return label;
+  }
+  function showLabel(target) {
+    if (!target.closest('main.lesson-active .sec,.page-glossary .gitem')) return;
+    const label = labelFor(target);
     if (!label) return;
     marked = target;
     target.setAttribute('data-guide-anchor','');
     view.flashText([label]);
   }
+  // Read the bounds of the saved text itself. A full DOM range may
+  // include whole intervening list items, icons and disclosure controls.
+  view.focusSaved = (target,selection) => {
+    clearAnchor();
+    const label = target && labelFor(target);
+    const parts = selection || (label && textParts(label));
+    if (!parts?.length) return;
+    const url = location.href;
+    const jump = document.documentElement.dataset.linkMove === 'layout';
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let previous, frames = 0;
+    function align() {
+      if (location.href!==url) return;
+      let top = Infinity, bottom = -Infinity;
+      for (const part of parts) for (const rect of part.getClientRects()) {
+        if (!rect.width || !rect.height) continue;
+        top = Math.min(top,rect.top);
+        bottom = Math.max(bottom,rect.bottom);
+      }
+      if (!Number.isFinite(top)) return;
+      // Let newly opened panels reach their final height before scrolling.
+      const mid = scrollY+(top+bottom)/2;
+      if (!jump && mid!==previous && frames++<18) {
+        previous = mid;
+        paintFrame = requestAnimationFrame(align);
+        return;
+      }
+      let inset = 0;
+      for (const bar of document.querySelectorAll('.mbar,#secbar,.lesson-title-bar,.item-tools')) {
+        if (!bar.offsetHeight || (bar.id==='secbar' && innerWidth>=1200)) continue;
+        const style = getComputedStyle(bar);
+        if (style.position==='sticky' || style.position==='fixed')
+          inset = Math.max(inset,(parseFloat(style.top)||0)+bar.offsetHeight);
+      }
+      const space = innerHeight-inset;
+      const goal = bottom-top>space-24 ? scrollY+top-inset-12 : mid-(innerHeight+inset)/2;
+      const y = Math.max(0,Math.min(goal,document.scrollingElement.scrollHeight-innerHeight));
+      view.savedLanding = {target,y};
+      window.scrollTo({top:y,behavior:jump || reduced?'instant':'smooth'});
+      view.flashText([],parts);
+    }
+    align();
+  };
   viewCleanup(clearAnchor);
   listen(window,'resize',clearMarks);
   listen(window,'wiki-language-change',()=>{ if (marks.length) clearMarks(); });
@@ -150,7 +210,7 @@
     // A fragment change can already have positioned an open section. Avoid
     // repeating that scroll on the next frame after the reader has moved.
     const swipe = document.documentElement.hasAttribute('data-swipe-commit');
-    const snippet = view.tools.openingSnippet();
+    const saved = view.tools.openingSaved();
     var requested = location.hash;
     var visible = event && target.getClientRects().length > 0;
     var scrollY = window.scrollY;
@@ -159,27 +219,29 @@
     }
     // The preview replays hashchange to open the saved topic after reload.
     // Let it restore the paragraph without starting a second anchor scroll.
-    if (event?.isTrusted === false || (!event && view.resuming)) return;
+    if ((event?.isTrusted === false && !event.guideLink) || (!event && view.resuming)) return;
+    const jump = document.documentElement.dataset.linkMove === 'layout';
     const turning = !event && document.documentElement.hasAttribute('data-guide-turn');
     function positionAnchor() {
       if (location.hash !== requested) return;
-      if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
+      if (!jump && visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       if (!event && view.previous && view.tools.restore(target.closest('.sec'),target,view.previous)) return;
-      if (snippet || view.searchJump) return;
-      if (!swipe && !turning) showLabel(target);
+      if (saved || view.searchJump) return;
+      if (!swipe && (!turning || jump)) showLabel(target);
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } else target.scrollIntoView({ block: "start", behavior: swipe || turning ? "instant" : "auto" });
+      } else target.scrollIntoView({ block: "start", behavior: swipe || turning || jump ? "instant" : "auto" });
     }
-    if (turning) view.afterMount(positionAnchor);
+    if (jump) view.atLanding(positionAnchor);
+    else if (turning) view.afterMount(positionAnchor);
     else requestAnimationFrame(positionAnchor);
   }
   // Reopening the current fragment does not fire hashchange.
   listen(document,'click',event=>{
     const link = event.target.closest('a[href]');
     if (!link?.hash || link.href !== location.href || event.defaultPrevented || event.button ||
-        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || link.closest('[data-snippet]')) return;
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || view.tools.openingSaved()) return;
     const el = document.getElementById(link.hash.slice(1));
     if (!el?.closest('main.lesson-active,.page-glossary')) return;
     clearAnchor();

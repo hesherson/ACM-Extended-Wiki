@@ -258,7 +258,6 @@
   function revealSkill() {
     if (target()?.closest('#experimental-zone')) return;
     const selected = skills.get(location.hash);
-    selectSkill(selected);
     if (!selected) return;
     // Only a fresh bookmark should choose which branches the reader sees.
     if (view.initial && !view.resuming && !view.ready) {
@@ -269,7 +268,7 @@
       if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
     }
   }
-  listen(window, 'hashchange', revealSkill);
+  // Commit the parent and leaf together in track(), after positioning.
   revealSkill();
 
   let showDirectory = side.querySelector('.view-topics');
@@ -1299,16 +1298,14 @@
   });
   function followLocation(event) {
     if (target()?.closest('#experimental-zone') && selected) return;
-    const previous = selected;
     stopLessonMotion();
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
     displayLesson(section || sections[0]);
-    if (event?.isTrusted || (!event && !view.resuming && !view.fromHistory && !view.previous)) {
+    if (event?.isTrusted || event?.guideLink || (!event && !view.resuming && !view.fromHistory && !view.previous)) {
       requestHeading(anchor);
     }
-    if (event?.type === 'hashchange' && selected !== previous) window.WikiPageEntry(selected);
   }
   // Unhide fragment destinations before other controls open and position them.
   followLocation();
@@ -1327,7 +1324,6 @@
     const resume = sections.indexOf(next) < sections.indexOf(selected) && view.tools.recalled(link.hash,view.slug);
     history.replaceState({...history.state,guideY:scrollY},'');
     history.pushState(null,'',link.hash);
-    revealSkill();
     const previous = selected;
     const reverse = sections.indexOf(next) < sections.indexOf(previous);
     const origin = previous.getBoundingClientRect().top + shift;
@@ -1354,7 +1350,7 @@
     const travel = Math.sign(end-start) * Math.min(Math.abs(end-start),innerHeight * 1.15);
     const remainder = end - start - travel;
     window.scrollTo({top:start,behavior:'instant'});
-    const duration = 540;
+    const duration = 400;
     // Hand the visible footer title to the incoming heading in place. Its
     // natural position is farther down, beyond the footer and section gap.
     const from = !reverse && previous.querySelector('.lesson-next strong')?.getBoundingClientRect();
@@ -1878,7 +1874,8 @@
     if (requested && landed === undefined) {
       const el = requested.heading;
       const margin = parseFloat(getComputedStyle(el).scrollMarginTop);
-      const goal = Math.min(total,Math.max(0,y+el.getBoundingClientRect().top-margin));
+      const goal = view.savedLanding?.target===el ? view.savedLanding.y :
+        Math.min(total,Math.max(0,y+el.getBoundingClientRect().top-margin));
       if (Math.abs(y-goal) <= 1) landed = y;
       return requested;
     }
@@ -1982,7 +1979,13 @@
   // The first mention of an abbreviation can expand a heading during
   // language setup. Read its final text before showing the contents title.
   view.afterMount(() => viewCleanup(pinOutline(list)));
-  view.afterMount(track);
+  view.syncReading = () => {
+    cancelAnimationFrame(frame);
+    track();
+  };
+  view.afterMount(() => {
+    if (document.documentElement.dataset.linkMove !== 'layout') track();
+  });
   view.afterMount(() => viewCleanup(traceTree(list)));
   listen(window,'wiki-language-change',() => { if (view.ready) track(); });
 })();

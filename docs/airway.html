@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="img/acme-favicon.png">
 <link rel="preload" as="font" type="font/ttf" href="Barlow-ExtraBold.ttf" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="RobotoCondensed.woff2" crossorigin>
-<link rel="preload" href="wiki.js?v=3e8ce21612ad" as="script" fetchpriority="high">
+<link rel="preload" href="wiki.js?v=ad7de7af2feb" as="script" fetchpriority="high">
 <script>
 if(location.hash){const moved={"positive-pressure-amp-venous-return":"breathing.html","positive-pressure-and-circulation":"breathing.html","bvm":"breathing.html","bvm-controls":"breathing.html","nrb-mask":"breathing.html","oxygen-tubing":"breathing.html","capnography-etco2-amp-waveform":"breathing.html","capnography":"breathing.html","capnography-explorer":"breathing.html","capno-pattern":"breathing.html","capno-rate":"breathing.html","capno-peak":"breathing.html","capno-severity":"breathing.html","capno-title":"breathing.html","capno-desc":"breathing.html","capno-time":"breathing.html","capno-readout":"breathing.html","topic-breathing-support":"breathing.html","breathing-check":"breathing.html","chest-examination":"breathing.html","chest-seals-and-thoracostomy":"chest.html","chest-seal":"chest.html","thoracostomy":"chest.html","chest-tube":"chest.html","fluid-drainage":"chest.html","incision-closure":"chest.html","burping-a-chest-seal":"chest.html","seal-corner":"chest.html","seal-position":"chest.html","tension-pneumothorax-amp-needle-decompression":"chest.html","needle-decompression":"chest.html","how-pneumothorax-improves":"chest.html","topic-chest-injuries":"chest.html"};const to=moved[location.hash.slice(1)];if(typeof to==='string')location.replace(to+location.search+location.hash);}
 /* Load only the selected dictionary, from the wiki itself. Script tags also
@@ -104,7 +104,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
   window.addEventListener('hashchange', () => {
     if (root.classList.contains('zone-view')) return;
     const main = document.getElementById('mainContent');
-    if (!main || main.hidden) return;
+    if (!main || main.hidden || main.classList.contains('lesson-active')) return;
     const sheet = main.querySelector('.med-card-grid');
     // A URL fragment can open a lesson, a pair, a glossary entry or a
     // nested item. Fade only the reading surface and keep the rails still.
@@ -114,7 +114,7 @@ window.WikiPacks.load(window.WikiPacks.initial);
 })();
 
 </script>
-<link rel="stylesheet" href="wiki.css?v=b7f86c8bb9d5">
+<link rel="stylesheet" href="wiki.css?v=c577de9c4186">
 <script id="guide-data" async fetchpriority="low" src="guides.js?v=7f7f1b117882" onerror="this.dataset.failed=1"></script>
 </head>
 <body>
@@ -562,6 +562,6 @@ window.WikiPacks.load(window.WikiPacks.initial);
     <button type="button" class="glpop-x">Close</button>
   </div>
 </div>
-<script src="wiki.js?v=3e8ce21612ad"></script>
+<script src="wiki.js?v=ad7de7af2feb"></script>
 </body>
 </html>

@@ -120,7 +120,7 @@
     font-size:var(--tree-topic);font-weight:700
   }
   /* Only root sections use bold capitals. The rest of the hierarchy uses
-     the author’s casing so equipment names and units remain legible. */
+     the authorÃ¢â‚¬â„¢s casing so equipment names and units remain legible. */
   .side .nav.library .nav-topic>summary,
   .side .nav.library .medication-tree .guide-row>a,
   .shell .guide-rail .sb-list .nav-topic>summary {
@@ -234,14 +234,19 @@
      below its guide, and each releases as its final row scrolls past. */
   .side .library {isolation:isolate;--pin-top:0px;--pin-space:0px}
   .side .library :is(.guide-branch[data-tall]>.guide-row,.nav-topic[data-tall]:not(:has(.guide-branch[data-tall]))>summary) {
-    position:sticky;top:var(--pin-top);z-index:5;background-color:var(--panel-bg)
+    position:sticky;top:var(--pin-top)
+  }
+  /* Keep resting titles below the moving stroke. Only pinned titles
+     need to hide the rows and connectors that slide beneath them. */
+  .side .library :is(.guide-branch[data-stuck]>.guide-row,.nav-topic[data-stuck]>summary) {
+    z-index:5;background-color:var(--panel-bg)
   }
   .shell .side .nav.library .skill-branch[data-tall]>:is(button,a) {
-    position:sticky;top:calc(var(--pin-top) + var(--pin-space));z-index:3
+    position:sticky;top:calc(var(--pin-top) + var(--pin-space))
   }
-  .shell .side .nav.library .skill-branch[data-tall]>button[aria-controls] {z-index:4}
+  .shell .side .nav.library .skill-branch[data-stuck]>button[aria-controls] {z-index:4}
   .shell .side .nav.library .skill-branch[data-stuck]>a {
-    background-color:var(--panel-bg);
+    z-index:3;background-color:var(--panel-bg);
     background-image:var(--tree-grain),linear-gradient(var(--tree-shade),var(--tree-shade))
   }
   .side .library .guide-branch[data-tall] .guide-jumps {scroll-margin-top:calc(2 * var(--tree-join))}
@@ -442,9 +447,9 @@
   }
   .shell .guide-rail .sb-list .outline-head {z-index:7}
   .shell .guide-rail .sb-list .nav-topic[open]>summary {
-    position:sticky;top:var(--outline-cap,0px);z-index:5
+    position:sticky;top:var(--outline-cap,0px)
   }
-  .shell .guide-rail .sb-list .nav-topic>summary[data-stuck] {background-color:var(--pin-bg)}
+  .shell .guide-rail .sb-list .nav-topic>summary[data-stuck] {z-index:5;background-color:var(--pin-bg)}
   .shell .guide-rail .sb-list .nav-topic>summary[data-stuck]:is(:hover,:focus-visible) {
     background-color:color-mix(in srgb,var(--pin-bg),var(--accent) 12%)
   }
@@ -494,6 +499,10 @@
   }
   /* Turn toward the active label at its first line. Continue below in
      neutral ink so a sibling never appears to be part of the selection. */
+  /* Pinned controls cover the moving SVG, so their own elbows and
+     stems stay lit while the rest of the branch is tracing. */
+  .side .nav.library :is(.guide-branch[data-stuck]>.guide-row,.skill-branch[data-stuck])>a.on::after,
+  .shell .guide-rail .sb-list a.on[data-stuck]::after,
   .side .nav.library:where(:not([data-tracing])) :is(.nav-topic,.medication-tree) a.on::after,
   .shell .guide-rail .sb-list:where(:not([data-tracing])) :is(a.on,a.part-current)::after {
     border-left:0;
@@ -503,13 +512,18 @@
       var(--tree-trace) 0 calc(var(--tree-join) - 1px) / 100% var(--tree-stroke) no-repeat,
       linear-gradient(var(--tree-ink),var(--tree-ink)) 0 0 / var(--tree-stroke) 100% no-repeat
   }
+  .shell .library .nav-topic[data-stuck]:has(a.on)>summary,
+  .shell .guide-rail .sb-list .nav-topic:has(a.on)>summary[data-stuck],
   .shell :is(.library,.guide-rail .sb-list):where(:not([data-tracing])) .nav-topic[open]:has(a.on)>summary {
     background-image:var(--tree-trace)
   }
+  .side .library .guide-branch[data-stuck]>.guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
+  .side .library .skill-branch[data-stuck]:has(>.skill-links .on)>button[aria-expanded=true]::after,
   .side .library:where(:not([data-tracing])) .guide-row:has(+.guide-jumps .on)>button[aria-expanded=true]::after,
   .side .library:where(:not([data-tracing])) .skill-branch:has(>.skill-links .on)>button[aria-expanded=true]::after {
     border-left:var(--tree-stroke) solid var(--accent);box-shadow:var(--tree-halo)
   }
+  .shell .guide-rail .sb-list .parts-toggle[aria-expanded=true]+a.on[data-stuck]:has(+.rail-parts .part-current),
   .shell .guide-rail .sb-list:where(:not([data-tracing])) .parts-toggle[aria-expanded=true]+a.on:has(+.rail-parts .part-current) {
     background-image:var(--tree-trace)
   }
@@ -601,7 +615,7 @@
   .library {position:relative}
   .tree-trace {
     position:absolute;top:0;left:0;width:1px;height:1px;display:block;
-    overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--accent);stroke-width:var(--tree-stroke);stroke-linecap:square;
+    overflow:visible;pointer-events:none;z-index:2;fill:none;stroke:var(--accent);stroke-width:var(--tree-stroke);stroke-linecap:square;
     filter:drop-shadow(var(--tree-halo))
   }
   .side .nav.library[data-tracing] a.on,

@@ -34,7 +34,7 @@ function revealWikiRows(rows, {parts = false, columns = 1, upward = false, tree 
 function guideLifetime(file, initial, fromHistory) {
   const controller = new AbortController();
   const {signal} = controller;
-  const disposers = [], mounted = [];
+  const disposers = [], mounted = [], landings = [];
   const cleanup = fn => disposers.push(fn);
   function listen(target, type, fn, options) {
     const config = typeof options === 'boolean' ? {capture:options} : options;
@@ -74,6 +74,16 @@ function guideLifetime(file, initial, fromHistory) {
     ResizeObserver:observer(window.ResizeObserver),
     IntersectionObserver:observer(window.IntersectionObserver),
     afterMount:fn => mounted.push(fn),
+    // Resolve the final text position after every control has reacted to
+    // the link, but before the browser captures the incoming article.
+    atLanding(fn) {
+      if (document.documentElement.dataset.linkMove === 'layout') landings.push(fn);
+      else frame(fn);
+    },
+    land() {
+      for (const fn of landings.splice(0)) fn();
+      this.syncReading?.();
+    },
     finish() { this.ready = true; for (const fn of mounted) fn(); },
     dispose() {
       controller.abort();
@@ -103,8 +113,7 @@ function startReader(mountGuide, startShell) {
     data.addEventListener('error',() => resolve(null),{once:true});
   });
 
-  // Relative fragment links remain native on the active guide. Change only
-  // the departing and arriving branches, never their disclosure state.
+  // Change only the departing and arriving branches, never their disclosure state.
   function branch(name, active) {
     const link = side.querySelector('.shortcuts a[href="'+name+'"],.guide-row a[href="'+name+'"]');
     if (!link) return;
@@ -211,21 +220,13 @@ function startReader(mountGuide, startShell) {
       side.scrollTop = position[1];
     }
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (direction) {
-        view.slideTitle?.(oldTitle,direction);
-        if (document.documentElement.hasAttribute('data-guide-turn')) return;
-        // Let the anchor restore its saved offset before transforming the
-        // article. Both callbacks run before the first paint of this guide.
-        view.requestAnimationFrame(() => {
-          main.animate([{opacity:0,transform:'translateY('+direction*80+'px)'},{opacity:1,transform:'none'}],
-            {duration:460,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
-        });
-      } else window.WikiPageEntry(main);
+      if (direction) view.slideTitle?.(oldTitle,direction);
+      else window.WikiPageEntry(main);
     }
   }
 
   // Keep the live sidebars in place. Capture the old article without
-  // duplicating controls, IDs or media while the next guide fades in.
+  // duplicating controls, IDs or media while the next guide slides into view.
   const root = document.documentElement;
   let turn;
   function stopTurn() {
@@ -233,13 +234,88 @@ function startReader(mountGuide, startShell) {
     turn.skipTransition();
     turn = null;
     root.removeAttribute('data-guide-turn');
+    root.removeAttribute('data-link-move');
     root.style.removeProperty('--guide-offset');
     root.style.removeProperty('--guide-top');
-    root.style.removeProperty('--guide-crop');
+    root.style.removeProperty('--guide-out-top');
+    root.style.removeProperty('--guide-rise');
   }
   function cancelGuideTurn() {
     pending++;
     stopTurn();
+  }
+  function moveArticle(swap,current,direction,jump,shift = 0) {
+    if (root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+    const main = document.getElementById('mainContent');
+    const top = main.getBoundingClientRect().top + shift;
+    const lesson = jump && main.querySelector('.lesson-step:not([hidden])');
+    const bar = innerWidth < 1200 && document.getElementById('secbar');
+    const inset = bar ? bar.getBoundingClientRect().bottom : 0;
+    root.style.setProperty('--guide-top',inset+'px');
+    root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
+    if (jump) root.dataset.linkMove = 'capture';
+    const update = () => {
+      if (!current()) return;
+      if (jump) root.dataset.linkMove = 'layout';
+      swap();
+      if (jump) {
+        view.land();
+        root.dataset.linkMove = 'moving';
+      }
+      // Both captures share the incoming origin. Correct the old snapshot
+      // for the scroll difference, including interrupted pull gestures.
+      const incoming = document.getElementById('mainContent').getBoundingClientRect().top;
+      const distance = Math.max(0,innerHeight-inset);
+      const same = lesson && lesson.isConnected && !lesson.hidden;
+      const delta = top-incoming;
+      // A saved quote can be below the viewport even if the enclosing
+      // heading is above it. Follow the measured words in that case.
+      if (same && delta) {
+        direction = Math.sign(delta);
+        root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
+      }
+      const rise = same && Math.abs(delta)<=distance ? delta : direction*(distance+24);
+      root.style.setProperty('--guide-offset',delta+'px');
+      root.style.setProperty('--guide-out-top',top+'px');
+      root.style.setProperty('--guide-rise',rise+'px');
+    };
+    let transition;
+    if (document.startViewTransition) {
+      transition = document.startViewTransition(update);
+      transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
+    } else {
+      // Older browsers keep the destination opaque during the short glide.
+      update();
+      const slide = document.getElementById('mainContent').animate(
+        {translate:['0 '+direction*64+'px','none']},
+        {duration:400,easing:'cubic-bezier(.35,.02,.2,1)'});
+      transition = {skipTransition:()=>slide.cancel(),finished:slide.finished.catch(()=>{})};
+    }
+    turn = transition;
+    const complete = () => { if (turn === transition) stopTurn(); };
+    transition.finished.then(complete,complete);
+  }
+  function jumpWithin(url,target,link) {
+    const id = pending, oldURL = location.href;
+    const current = () => pending === id && location.href === oldURL;
+    const previous = document.querySelector('main.lesson-active .lesson-step:not([hidden])');
+    const above = previous && !previous.contains(target)
+      ? target.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING
+      : target.getBoundingClientRect().top < innerHeight/2;
+    moveArticle(() => {
+      if (url.hash !== location.hash) {
+        if (!link.getAttribute('href').startsWith('#')) place.rememberEntry(document.getElementById('mainContent'));
+        const next = new URL(oldURL);
+        next.hash = url.hash;
+        history.pushState(null,'',next);
+      }
+      // Native fragment navigation would scroll to an intermediate heading.
+      // Notify the existing controls once, including repeat visits.
+      const event = new HashChangeEvent('hashchange',{oldURL,newURL:location.href});
+      event.guideLink = true;
+      window.dispatchEvent(event);
+      if (!url.hash) scrollTo({top:0,behavior:'instant'});
+    },current,above ? -1 : 1,true);
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
@@ -257,28 +333,10 @@ function startReader(mountGuide, startShell) {
         // Use the new guide's outline only after the requested navigation wins.
         if (branchLink) view.expandSelection?.(branchLink);
       };
-      if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
-          root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return swap();
-      }
-      const main = document.getElementById('mainContent');
-      const top = main.getBoundingClientRect().top + shift;
-      const bar = innerWidth < 1200 && document.getElementById('secbar');
-      const inset = bar ? bar.getBoundingClientRect().bottom : 0;
-      root.style.setProperty('--guide-top',inset+'px');
-      root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
-      const transition = turn = document.startViewTransition(() => {
-        if (!current()) return;
-        swap();
-        // The browser places both captures at the incoming article's origin.
-        // Offset the old one by the change in scroll and any unfinished pull.
-        const incoming = document.getElementById('mainContent').getBoundingClientRect().top;
-        root.style.setProperty('--guide-offset',(top-incoming)+'px');
-        root.style.setProperty('--guide-crop',Math.max(0,inset-incoming)+'px');
-      });
-      // An interrupted snapshot rejects ready even when the cancellation is intentional.
-      transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
-      transition.finished.then(() => { if (turn === transition) stopTurn(); });
+      if (!window.WikiGuides?.[name] || entry || fromHistory || root.classList.contains('zone-view')) return swap();
+      const order = [...pages];
+      const travel = direction || (order.indexOf(name) < order.indexOf(file) ? -1 : 1);
+      moveArticle(swap,current,travel,!direction,shift);
     };
     const expanding = branchLink && library.contains(branchLink) && view.openLibrary(branchLink);
     if (!window.WikiGuides) catalog.then(show);
@@ -321,15 +379,26 @@ function startReader(mountGuide, startShell) {
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download')) return;
     const branchLink = library.contains(link) || link.matches('#sbList a[data-a]') ? link : null;
-    if (link.getAttribute('href').startsWith('#')) {
-      if (library.contains(link)) view.openLibrary(link);
-      if (branchLink) view.expandSelection?.(branchLink);
-      return;
-    }
     const url = new URL(link.href);
     if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
     const name = fileOf(url);
     if (!pages.has(name)) return;
+    const local = link.getAttribute('href').startsWith('#');
+    if (local || (branchLink && name === file)) {
+      if (library.contains(link)) view.openLibrary(link);
+      if (branchLink) view.expandSelection?.(branchLink);
+    }
+    if (name === file && !root.classList.contains('zone-view') && !root.hasAttribute('data-swipe-commit')) {
+      const saved = link.closest('.saved-row,#home-saved-list');
+      const target = url.hash ? document.getElementById(url.hash.slice(1)) :
+        (saved || branchLink) && document.querySelector('#mainContent h1');
+      if (target && (target.closest('main.lesson-active,main.page-glossary') || saved)) {
+        event.preventDefault();
+        jumpWithin(url,target,link);
+        return;
+      }
+    }
+    if (local) return;
     if (url.hash && url.href === location.href) return;
     event.preventDefault();
     if (url.hash && ((name === file && url.search === location.search) ||

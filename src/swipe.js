@@ -113,7 +113,7 @@ function startSlide(main, destination, direction) {
 // the article, even if the reader starts swiping during the demonstration.
 let swipeHintSeen = false;
 function offerSwipeHint(view, main) {
-  if (swipeHintSeen || !navigator.maxTouchPoints) return;
+  if (swipeHintSeen || !navigator.maxTouchPoints || view.tools.openingSaved()) return;
   const key = 'acm.swipeHint.1';
   try { if (localStorage.getItem(key)) return; } catch {}
   const events = new AbortController();

@@ -74,6 +74,81 @@ async function menu(width,height) {
   await p.close();
 }
 
+async function linkMoves(){
+  const p=await open(1440,860,'breathing.html#bvm-controls','no-preference');
+  await p.waitForSelector('#sbList a.part-current[href="#bvm-controls"]');
+  const watch=await p.evaluateHandle(()=>{
+    const root=document.documentElement;
+    const held=['#bvm-controls','#sbList a[href="#bvm-controls"]','.library .skill-links a[href$="#bvm-controls"]']
+      .map(selector=>document.querySelector(selector));
+    const active=()=>Array.from(document.querySelectorAll(
+      '#sbList a.part-current,.library .skill-links a.on,#sbList a.on,.library .skill-branch > a.on'
+    ),a=>a.hash);
+    const state={held,active};
+    new MutationObserver(()=>{
+      if(!state.seen)return;
+      if(root.dataset.linkMove==='moving')state.directions.add(root.dataset.guideTurn);
+      for(const hash of active())state.seen.add(hash);
+    }).observe(root,{subtree:true,attributes:true,attributeFilter:['class','data-link-move','data-guide-turn']});
+    return state;
+  });
+  const jump=async(hash,direction)=>{
+    const start=await watch.evaluate(s=>{
+      s.directions=new Set();
+      s.seen=new Set();
+      return s.active();
+    });
+    await p.locator('#sbList a[href="'+hash+'"]').click();
+    await p.waitForFunction(({s,hash})=>s.directions.size && location.hash===hash &&
+      !document.documentElement.hasAttribute('data-guide-turn') && s.active().includes(hash),{s:watch,hash});
+    const end=await watch.evaluate(s=>({
+      held:s.held.every(node=>node?.isConnected),seen:[...s.seen],directions:[...s.directions]
+    }));
+    assert(end.held,'A local link rebuilt the article or a sidebar at '+hash);
+    assert.deepEqual(end.directions,[direction],'Wrong direction at '+hash);
+    assert.deepEqual(end.seen.filter(id=>id!==hash && !start.includes(id)),[],'Unrelated entry selected before '+hash);
+  };
+  await jump('#part-positive-pressure-and-circulation-requirements','previous');
+  await jump('#bvm-controls','next');
+  const centered=await p.evaluate(()=>scrollY);
+  await p.evaluate(()=>scrollBy({top:96,behavior:'instant'}));
+  await jump('#bvm-controls','previous');
+  assert(Math.abs(await p.evaluate(()=>scrollY)-centered)<2,'Repeat click did not center the same heading');
+  await jump('#breathing-assessment','previous');
+
+  // Cancel a capture before the browser can paint it. Only the second
+  // destination may win, and the old title must stay gone after its fade.
+  if (await p.evaluate(()=>!!document.startViewTransition)) {
+    await p.evaluate(()=>{
+      const click=hash=>document.querySelector('.library a[href$="'+hash+'"]').click();
+      const sample=event=>{
+        if (event.animationName!=='guide-in') return;
+        document.removeEventListener('animationstart',sample);
+        const animations=document.getAnimations().filter(a=>a.effect.pseudoElement?.startsWith('::view-transition'));
+        for (const anim of animations) {
+          anim.pause();
+          anim.currentTime=260;
+        }
+        const title=getComputedStyle(document.documentElement,'::view-transition-old(guide-masthead)');
+        window.landingFrame={
+          old:Number(title.opacity),
+          durations:animations.filter(a=>/^guide-(in|out)$/.test(a.animationName)).map(a=>a.effect.getTiming().duration),
+          extraFade:document.getAnimations().some(a=>a.id==='guide-entry')
+        };
+        for (const anim of animations) anim.play();
+      };
+      document.addEventListener('animationstart',sample);
+      click('#bvm-controls');
+      click('#airway-collapse');
+    });
+    await p.waitForFunction(()=>location.hash==='#airway-collapse' && window.landingFrame &&
+      !document.documentElement.hasAttribute('data-guide-turn'));
+    assert.deepEqual(await p.evaluate(()=>window.landingFrame),{old:0,durations:[400,400],extraFade:false});
+    assert(await watch.evaluate(s=>s.held[2].isConnected),'The library was rebuilt across guides');
+  }
+  await p.close();
+}
+
 async function historyTurns(){
   const p=await open(1440,760,'airway.html','no-preference');
   const topic=async id=>{
@@ -139,6 +214,7 @@ try {
     await menu(width,height);
   }
   await historyTurns();
+  await linkMoves();
   assert.deepEqual(errors,[]);
-  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns and reading history passed.');
+  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history and local links passed.');
 } finally {await browser.close();}

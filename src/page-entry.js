@@ -46,7 +46,7 @@
   window.addEventListener('hashchange', () => {
     if (root.classList.contains('zone-view')) return;
     const main = document.getElementById('mainContent');
-    if (!main || main.hidden) return;
+    if (!main || main.hidden || main.classList.contains('lesson-active')) return;
     const sheet = main.querySelector('.med-card-grid');
     // A URL fragment can open a lesson, a pair, a glossary entry or a
     // nested item. Fade only the reading surface and keep the rails still.

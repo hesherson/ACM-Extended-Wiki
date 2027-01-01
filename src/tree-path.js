@@ -26,7 +26,10 @@ function moveTree(tree,top,instant,growing = false) {
   movingTrees.set(tree,move);
   const start = performance.now(), duration = growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45);
   function tick(now) {
-    if (!tree.isConnected || tree.scrollTop !== move.at) return stopTree(tree);
+    // A collapsing branch can shorten the scroll range faster than the
+    // return animation. Keep going if the browser clamped the last frame.
+    if (!tree.isConnected || (tree.scrollTop !== move.at &&
+        Math.abs(tree.scrollTop - Math.min(move.at,tree.scrollHeight-tree.clientHeight))>1)) return stopTree(tree);
     const t = Math.min(1,Math.max(0,now-start)/duration);
     tree.scrollTop = to+(from-to)*(1-t)**3;
     move.at = tree.scrollTop;
@@ -327,14 +330,14 @@ function traceTree(tree) {
     stroke.setAttribute('d',d);
   }
 
-  let destination = selection(), shown = destination, fraction = 1, frame;
+  let destination = selection(), shown = destination, reach = Infinity, frame;
   mark(destination);
   function finish() {
     cancelAnimationFrame(frame);
     tree.removeAttribute('data-tracing');
     svg.remove();
     shown = destination;
-    fraction = 1;
+    reach = Infinity;
   }
   function update() {
     const next = selection();
@@ -346,16 +349,22 @@ function traceTree(tree) {
         !tree.getClientRects().length || document.hidden) return finish();
 
     // Retarget from the lit tip on a second click, even during retraction.
-    const previous = shown, extent = fraction;
-    tree.setAttribute('data-tracing','');
-    if (!svg.isConnected) tree.append(svg);
+    // Track pixels already drawn. A panel unfolding above the old leaf
+    // can lengthen its stem, but must not pull a retracting tip forward.
+    const previous = shown;
+    let extent = reach;
+    if (!svg.isConnected) {
+      tree.setAttribute('data-tracing','');
+      tree.append(svg);
+    }
     const began = performance.now();
     let back, forward;
     function paint(now) {
       if (!motion.matches || !tree.isConnected || tree.hidden) return finish();
       const origin = svg.getBoundingClientRect();
       const old = route(previous,origin), incoming = route(next,origin);
-      const end = Math.min(old.length*extent,old.visible);
+      const end = Math.min(extent,old.length,old.visible);
+      extent = end;
       const junction = Math.min(end,sharedLength(old.segments,incoming.segments));
       const duration = pixels => pixels > 0 ? Math.min(148,34+8*Math.sqrt(pixels)) : 0;
       back ??= duration(end-junction);
@@ -369,7 +378,7 @@ function traceTree(tree) {
       const distance = returning ? end-(end-junction)*eased : junction+(incoming.length-junction)*eased;
       draw(path,distance);
       shown = returning ? previous : next;
-      fraction = path.length ? Math.min(distance,path.visible)/path.length : 0;
+      reach = Math.min(distance,path.visible);
       frame = requestAnimationFrame(paint);
     }
     paint(began);

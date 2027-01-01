@@ -43,6 +43,33 @@ async function saved(page,expected) {
   assert.deepEqual(ranges,expected);
 }
 
+// Check each line against the saved range, including a repeated word
+// within one paragraph and inline glossary text wrapped on a phone.
+async function focused(page,minimumLines=1) {
+  await page.locator('.guide-wipe').nth(minimumLines-1).waitFor();
+  const result = await page.evaluate(name=>{
+    const range = [...CSS.highlights.get(name)][0];
+    const rect = range.getBoundingClientRect();
+    const bar = document.querySelector(innerWidth<1200 ? '#secbar' : '.lesson-title-bar');
+    const center = (innerHeight + bar.getBoundingClientRect().bottom)/2;
+    const fragments = [...range.getClientRects()].filter(r=>r.width && r.height);
+    const wipes = [...document.querySelectorAll('.guide-wipe')].map(el=>el.getBoundingClientRect());
+    // Inline elements can report overlapping rectangles for the same words.
+    const contains = (box,r)=>box.top<=r.top && box.bottom>=r.bottom && box.left<=r.left && box.right>=r.right;
+    return {
+      offset:Math.abs((rect.top+rect.bottom)/2-center),
+      covered:fragments.every(r=>wipes.some(box=>contains(box,r))),
+      exact:wipes.every(box=>{
+        const line = fragments.filter(r=>contains(box,r));
+        return line.length>0 && Math.abs(box.left-Math.min(...line.map(r=>r.left))+3)<1.5 &&
+          Math.abs(box.right-Math.max(...line.map(r=>r.right))-3)<1.5;
+      })
+    };
+  },mark);
+  assert(result.offset<2,'Center the exact selection below the pinned heading');
+  assert(result.covered && result.exact,'Highlight only the saved words on each line');
+}
+
 async function finderPadding(page,minimumLines) {
   await page.locator('html.finder .snippet-boxes i').nth(minimumLines-1).waitFor();
   assert(await page.evaluate(name=>{
@@ -65,6 +92,14 @@ try {
   await p.mouse.click(...await select(text,offset),{button:'right'});
   await save.click();
   await saved(p,[['the',offset]]);
+  await p.locator('.open-bookmarks').click();
+  // Reopening the same fragment must replay the effect, even without hashchange.
+  for (let i=0;i<2;i++) {
+    await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await row.locator('a').click();
+    await focused(p);
+  }
+  await p.locator('.open-topics').click();
   await p.reload();
   await ready(p);
   await saved(p,[['the',offset]]);
@@ -99,6 +134,9 @@ try {
   await homeClip.locator('.snippet-scissors').waitFor();
   assert.equal(await homeClip.locator('span').textContent(),quote);
   assert.equal(await homeClip.evaluate(el=>getComputedStyle(el,'::before').display),'none');
+  await homeClip.click();
+  await saved(p,[[quote,0]]);
+  await focused(p);
   await p.locator('.shortcuts a[href="items.html"]').click();
   await p.locator('.page-items').waitFor();
   await saved(p,[]);
@@ -107,10 +145,7 @@ try {
   assert.match(await row.locator('a').getAttribute('aria-label'),/^Snippet/);
   await row.locator('a').click();
   await saved(p,[[quote,0]]);
-  await p.waitForFunction(name=>{
-    const rect = [...CSS.highlights.get(name)][0].getBoundingClientRect();
-    return rect.height && rect.top>100 && rect.bottom<innerHeight;
-  },mark);
+  await focused(p);
   await p.locator('#nightBtn').click();
   await finderPadding(p,1);
   assert.equal(await text.evaluate((e,name)=>getComputedStyle(e,'::highlight('+name+')').color,mark),'rgb(255, 255, 255)');
@@ -129,6 +164,11 @@ try {
   await phone.locator('.snippet-save').tap();
   await saved(phone,[[quote,0]]);
   await phone.evaluate(()=>document.documentElement.classList.add('finder'));
+  await phone.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  await phone.locator('#navBtn').tap();
+  await phone.locator('.open-bookmarks').tap();
+  await phone.locator('.saved-row[data-snippet] a').tap();
+  await focused(phone,2);
   await finderPadding(phone,2);
   assert.equal(await phone.locator('.snippet-boxes').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
   assert.deepEqual(errors,[]);

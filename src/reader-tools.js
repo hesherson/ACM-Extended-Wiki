@@ -150,23 +150,30 @@ function readerTools({side,library,pages,fileOf}) {
   function persist() {
     if (!sync?.changed()) write('localStorage',key,saved);
   }
-  let pendingSnippet;
+  // Home and the sidebar share the same saved destinations. Wait for
+  // the target article and fragment, including repeated clicks on a URL.
+  let pendingSave, currentView;
   function revealSaved() {
-    const item = pendingSnippet;
-    if (!item || item.href.split('#')[0] !== fileNow) return;
-    requestAnimationFrame(()=>{
-      if (item !== pendingSnippet || item.href.split('#')[0] !== fileNow ||
-          item.href !== fileNow + location.hash) return;
-      pendingSnippet = null;
-      snippets.reveal(item);
+    const item = pendingSave, view = currentView;
+    if (!item || item.href !== fileNow + location.hash) return;
+    view.atLanding(()=>{
+      if (item !== pendingSave || item.href !== fileNow + location.hash) return;
+      pendingSave = null;
+      const target = location.hash ? document.getElementById(location.hash.slice(1))
+        : document.querySelector('#mainContent h1');
+      const parts = item.snippet && snippets.resolve(item);
+      view.focusSaved(target,parts);
     });
   }
   document.addEventListener('click',event=>{
     const link = event.target.closest('a[href]');
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    pendingSave = null;
+    if (!link.closest('.saved-row,#home-saved-list')) return;
     const id = link.closest('[data-snippet]')?.dataset.snippet;
-    pendingSnippet = id && saved.find(i=>i.snippet?.id === id);
-    if (pendingSnippet) revealSaved();
+    pendingSave = saved.find(item=>id ? item.snippet?.id === id :
+      !item.snippet && item.href === link.getAttribute('href'));
+    // The reader dispatches a landing event even for the current saved URL.
   },true);
   window.addEventListener('hashchange',revealSaved);
   function filterRows() {
@@ -454,6 +461,7 @@ function readerTools({side,library,pages,fileOf}) {
     return button;
   }
   function mount(view) {
+    currentView = view;
     fileNow = view.slug+'.html';
     const main = document.getElementById('mainContent');
     const base = fileNow+'#';
@@ -561,7 +569,7 @@ function readerTools({side,library,pages,fileOf}) {
   },true);
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
-  return {mount, remember, restore, recalled, syncReturn, openingSnippet:()=>!!pendingSnippet,
+  return {mount, remember, restore, recalled, syncReturn, openingSaved:()=>pendingSave?.href === fileNow+location.hash,
     scissors,
     // A tour visits the tree without cancelling a pending Discord save.
     previewTopics() {

@@ -2040,7 +2040,7 @@ const SearchFocus = (() => {
       view.searchJump = true;
       // The guide expands the requested lesson, positions its anchor and
       // translates it before we measure the selected sentence.
-      view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
+      function selectAnswer() {
         if (location.hash!==job.hash || performance.now()-job.time>4000) return clear();
         let first;
         const pair = job.hash.includes('+');
@@ -2081,7 +2081,9 @@ const SearchFocus = (() => {
           }
         }
         timer = view.setTimeout(clear,2700);
-      }));
+      }
+      if (document.documentElement.dataset.linkMove === 'layout') view.atLanding(selectAnswer);
+      else view.requestAnimationFrame(() => view.requestAnimationFrame(selectAnswer));
     }
     view.cleanup(clear);
     view.listen(window,'hashchange',()=>{clear();receive();});
@@ -2094,7 +2096,8 @@ const SearchFocus = (() => {
       const answers = lines.map(clean).filter(Boolean);
       pending = {file:url.pathname.split('/').pop(),hash:url.hash,answers,time:performance.now(),
         kind:question.kind,terms:question.typed};
-      receive();
+      // Repeat links within a guide also pass through the reader's landing event.
+      if (!document.getElementById(url.hash.slice(1))?.closest('main.lesson-active,main.page-glossary')) receive();
     };
   }
   return {mount};
@@ -3626,7 +3629,7 @@ function startSlide(main, destination, direction) {
 // the article, even if the reader starts swiping during the demonstration.
 let swipeHintSeen = false;
 function offerSwipeHint(view, main) {
-  if (swipeHintSeen || !navigator.maxTouchPoints) return;
+  if (swipeHintSeen || !navigator.maxTouchPoints || view.tools.openingSaved()) return;
   const key = 'acm.swipeHint.1';
   try { if (localStorage.getItem(key)) return; } catch {}
   const events = new AbortController();
@@ -4181,21 +4184,20 @@ function wikiSnippets({save,remove,find}) {
     }
     schedule();
   }
-  function reveal(item) {
+  function resolve(item) {
     refresh();
-    const range = marks.get(item.snippet?.id)?.range;
-    if (!range) return false;
-    for (let el=range.startContainer.parentElement; el && el!==main; el=el.parentElement) {
-      if (el.matches('details')) el.open = true;
+    const mark = marks.get(item.snippet.id);
+    if (!mark) return;
+    // A selection can start outside a disclosure and end inside it.
+    const panels = new Set();
+    for (const part of mark.parts) {
+      for (let el=part.startContainer.parentElement; el && el!==main; el=el.parentElement) {
+        if (el.matches('details:not([open])')) panels.add(el);
+      }
     }
-    requestAnimationFrame(()=>{
-      const rect = range.getBoundingClientRect();
-      if (!rect.height || !main?.contains(range.startContainer)) return;
-      window.scrollBy({top:rect.top-Math.max(128,(innerHeight-rect.height)/2),
-        behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
-      schedule();
-    });
-    return true;
+    for (const panel of panels) panel.open = true;
+    schedule();
+    return mark.parts;
   }
   function mount(view) {
     main = document.getElementById('mainContent');
@@ -4255,7 +4257,7 @@ function wikiSnippets({save,remove,find}) {
       frame = 0;
     });
   }
-  return {mount,refresh,reveal};
+  return {mount,refresh,resolve};
 }
 
 // Only public project configuration belongs here. See SUPABASE.md.
@@ -4723,23 +4725,30 @@ function readerTools({side,library,pages,fileOf}) {
   function persist() {
     if (!sync?.changed()) write('localStorage',key,saved);
   }
-  let pendingSnippet;
+  // Home and the sidebar share the same saved destinations. Wait for
+  // the target article and fragment, including repeated clicks on a URL.
+  let pendingSave, currentView;
   function revealSaved() {
-    const item = pendingSnippet;
-    if (!item || item.href.split('#')[0] !== fileNow) return;
-    requestAnimationFrame(()=>{
-      if (item !== pendingSnippet || item.href.split('#')[0] !== fileNow ||
-          item.href !== fileNow + location.hash) return;
-      pendingSnippet = null;
-      snippets.reveal(item);
+    const item = pendingSave, view = currentView;
+    if (!item || item.href !== fileNow + location.hash) return;
+    view.atLanding(()=>{
+      if (item !== pendingSave || item.href !== fileNow + location.hash) return;
+      pendingSave = null;
+      const target = location.hash ? document.getElementById(location.hash.slice(1))
+        : document.querySelector('#mainContent h1');
+      const parts = item.snippet && snippets.resolve(item);
+      view.focusSaved(target,parts);
     });
   }
   document.addEventListener('click',event=>{
     const link = event.target.closest('a[href]');
     if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    pendingSave = null;
+    if (!link.closest('.saved-row,#home-saved-list')) return;
     const id = link.closest('[data-snippet]')?.dataset.snippet;
-    pendingSnippet = id && saved.find(i=>i.snippet?.id === id);
-    if (pendingSnippet) revealSaved();
+    pendingSave = saved.find(item=>id ? item.snippet?.id === id :
+      !item.snippet && item.href === link.getAttribute('href'));
+    // The reader dispatches a landing event even for the current saved URL.
   },true);
   window.addEventListener('hashchange',revealSaved);
   function filterRows() {
@@ -5027,6 +5036,7 @@ function readerTools({side,library,pages,fileOf}) {
     return button;
   }
   function mount(view) {
+    currentView = view;
     fileNow = view.slug+'.html';
     const main = document.getElementById('mainContent');
     const base = fileNow+'#';
@@ -5134,7 +5144,7 @@ function readerTools({side,library,pages,fileOf}) {
   },true);
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
-  return {mount, remember, restore, recalled, syncReturn, openingSnippet:()=>!!pendingSnippet,
+  return {mount, remember, restore, recalled, syncReturn, openingSaved:()=>pendingSave?.href === fileNow+location.hash,
     scissors,
     // A tour visits the tree without cancelling a pending Discord save.
     previewTopics() {
@@ -5448,7 +5458,10 @@ function moveTree(tree,top,instant,growing = false) {
   movingTrees.set(tree,move);
   const start = performance.now(), duration = growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45);
   function tick(now) {
-    if (!tree.isConnected || tree.scrollTop !== move.at) return stopTree(tree);
+    // A collapsing branch can shorten the scroll range faster than the
+    // return animation. Keep going if the browser clamped the last frame.
+    if (!tree.isConnected || (tree.scrollTop !== move.at &&
+        Math.abs(tree.scrollTop - Math.min(move.at,tree.scrollHeight-tree.clientHeight))>1)) return stopTree(tree);
     const t = Math.min(1,Math.max(0,now-start)/duration);
     tree.scrollTop = to+(from-to)*(1-t)**3;
     move.at = tree.scrollTop;
@@ -5749,14 +5762,14 @@ function traceTree(tree) {
     stroke.setAttribute('d',d);
   }
 
-  let destination = selection(), shown = destination, fraction = 1, frame;
+  let destination = selection(), shown = destination, reach = Infinity, frame;
   mark(destination);
   function finish() {
     cancelAnimationFrame(frame);
     tree.removeAttribute('data-tracing');
     svg.remove();
     shown = destination;
-    fraction = 1;
+    reach = Infinity;
   }
   function update() {
     const next = selection();
@@ -5768,16 +5781,22 @@ function traceTree(tree) {
         !tree.getClientRects().length || document.hidden) return finish();
 
     // Retarget from the lit tip on a second click, even during retraction.
-    const previous = shown, extent = fraction;
-    tree.setAttribute('data-tracing','');
-    if (!svg.isConnected) tree.append(svg);
+    // Track pixels already drawn. A panel unfolding above the old leaf
+    // can lengthen its stem, but must not pull a retracting tip forward.
+    const previous = shown;
+    let extent = reach;
+    if (!svg.isConnected) {
+      tree.setAttribute('data-tracing','');
+      tree.append(svg);
+    }
     const began = performance.now();
     let back, forward;
     function paint(now) {
       if (!motion.matches || !tree.isConnected || tree.hidden) return finish();
       const origin = svg.getBoundingClientRect();
       const old = route(previous,origin), incoming = route(next,origin);
-      const end = Math.min(old.length*extent,old.visible);
+      const end = Math.min(extent,old.length,old.visible);
+      extent = end;
       const junction = Math.min(end,sharedLength(old.segments,incoming.segments));
       const duration = pixels => pixels > 0 ? Math.min(148,34+8*Math.sqrt(pixels)) : 0;
       back ??= duration(end-junction);
@@ -5791,7 +5810,7 @@ function traceTree(tree) {
       const distance = returning ? end-(end-junction)*eased : junction+(incoming.length-junction)*eased;
       draw(path,distance);
       shown = returning ? previous : next;
-      fraction = path.length ? Math.min(distance,path.visible)/path.length : 0;
+      reach = Math.min(distance,path.visible);
       frame = requestAnimationFrame(paint);
     }
     paint(began);
@@ -5843,7 +5862,7 @@ function revealWikiRows(rows, {parts = false, columns = 1, upward = false, tree 
 function guideLifetime(file, initial, fromHistory) {
   const controller = new AbortController();
   const {signal} = controller;
-  const disposers = [], mounted = [];
+  const disposers = [], mounted = [], landings = [];
   const cleanup = fn => disposers.push(fn);
   function listen(target, type, fn, options) {
     const config = typeof options === 'boolean' ? {capture:options} : options;
@@ -5883,6 +5902,16 @@ function guideLifetime(file, initial, fromHistory) {
     ResizeObserver:observer(window.ResizeObserver),
     IntersectionObserver:observer(window.IntersectionObserver),
     afterMount:fn => mounted.push(fn),
+    // Resolve the final text position after every control has reacted to
+    // the link, but before the browser captures the incoming article.
+    atLanding(fn) {
+      if (document.documentElement.dataset.linkMove === 'layout') landings.push(fn);
+      else frame(fn);
+    },
+    land() {
+      for (const fn of landings.splice(0)) fn();
+      this.syncReading?.();
+    },
     finish() { this.ready = true; for (const fn of mounted) fn(); },
     dispose() {
       controller.abort();
@@ -5912,8 +5941,7 @@ function startReader(mountGuide, startShell) {
     data.addEventListener('error',() => resolve(null),{once:true});
   });
 
-  // Relative fragment links remain native on the active guide. Change only
-  // the departing and arriving branches, never their disclosure state.
+  // Change only the departing and arriving branches, never their disclosure state.
   function branch(name, active) {
     const link = side.querySelector('.shortcuts a[href="'+name+'"],.guide-row a[href="'+name+'"]');
     if (!link) return;
@@ -6020,21 +6048,13 @@ function startReader(mountGuide, startShell) {
       side.scrollTop = position[1];
     }
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      if (direction) {
-        view.slideTitle?.(oldTitle,direction);
-        if (document.documentElement.hasAttribute('data-guide-turn')) return;
-        // Let the anchor restore its saved offset before transforming the
-        // article. Both callbacks run before the first paint of this guide.
-        view.requestAnimationFrame(() => {
-          main.animate([{opacity:0,transform:'translateY('+direction*80+'px)'},{opacity:1,transform:'none'}],
-            {duration:460,easing:'cubic-bezier(.22,.72,.24,1)',id:'guide-entry'});
-        });
-      } else window.WikiPageEntry(main);
+      if (direction) view.slideTitle?.(oldTitle,direction);
+      else window.WikiPageEntry(main);
     }
   }
 
   // Keep the live sidebars in place. Capture the old article without
-  // duplicating controls, IDs or media while the next guide fades in.
+  // duplicating controls, IDs or media while the next guide slides into view.
   const root = document.documentElement;
   let turn;
   function stopTurn() {
@@ -6042,13 +6062,88 @@ function startReader(mountGuide, startShell) {
     turn.skipTransition();
     turn = null;
     root.removeAttribute('data-guide-turn');
+    root.removeAttribute('data-link-move');
     root.style.removeProperty('--guide-offset');
     root.style.removeProperty('--guide-top');
-    root.style.removeProperty('--guide-crop');
+    root.style.removeProperty('--guide-out-top');
+    root.style.removeProperty('--guide-rise');
   }
   function cancelGuideTurn() {
     pending++;
     stopTurn();
+  }
+  function moveArticle(swap,current,direction,jump,shift = 0) {
+    if (root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+    const main = document.getElementById('mainContent');
+    const top = main.getBoundingClientRect().top + shift;
+    const lesson = jump && main.querySelector('.lesson-step:not([hidden])');
+    const bar = innerWidth < 1200 && document.getElementById('secbar');
+    const inset = bar ? bar.getBoundingClientRect().bottom : 0;
+    root.style.setProperty('--guide-top',inset+'px');
+    root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
+    if (jump) root.dataset.linkMove = 'capture';
+    const update = () => {
+      if (!current()) return;
+      if (jump) root.dataset.linkMove = 'layout';
+      swap();
+      if (jump) {
+        view.land();
+        root.dataset.linkMove = 'moving';
+      }
+      // Both captures share the incoming origin. Correct the old snapshot
+      // for the scroll difference, including interrupted pull gestures.
+      const incoming = document.getElementById('mainContent').getBoundingClientRect().top;
+      const distance = Math.max(0,innerHeight-inset);
+      const same = lesson && lesson.isConnected && !lesson.hidden;
+      const delta = top-incoming;
+      // A saved quote can be below the viewport even if the enclosing
+      // heading is above it. Follow the measured words in that case.
+      if (same && delta) {
+        direction = Math.sign(delta);
+        root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
+      }
+      const rise = same && Math.abs(delta)<=distance ? delta : direction*(distance+24);
+      root.style.setProperty('--guide-offset',delta+'px');
+      root.style.setProperty('--guide-out-top',top+'px');
+      root.style.setProperty('--guide-rise',rise+'px');
+    };
+    let transition;
+    if (document.startViewTransition) {
+      transition = document.startViewTransition(update);
+      transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
+    } else {
+      // Older browsers keep the destination opaque during the short glide.
+      update();
+      const slide = document.getElementById('mainContent').animate(
+        {translate:['0 '+direction*64+'px','none']},
+        {duration:400,easing:'cubic-bezier(.35,.02,.2,1)'});
+      transition = {skipTransition:()=>slide.cancel(),finished:slide.finished.catch(()=>{})};
+    }
+    turn = transition;
+    const complete = () => { if (turn === transition) stopTurn(); };
+    transition.finished.then(complete,complete);
+  }
+  function jumpWithin(url,target,link) {
+    const id = pending, oldURL = location.href;
+    const current = () => pending === id && location.href === oldURL;
+    const previous = document.querySelector('main.lesson-active .lesson-step:not([hidden])');
+    const above = previous && !previous.contains(target)
+      ? target.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING
+      : target.getBoundingClientRect().top < innerHeight/2;
+    moveArticle(() => {
+      if (url.hash !== location.hash) {
+        if (!link.getAttribute('href').startsWith('#')) place.rememberEntry(document.getElementById('mainContent'));
+        const next = new URL(oldURL);
+        next.hash = url.hash;
+        history.pushState(null,'',next);
+      }
+      // Native fragment navigation would scroll to an intermediate heading.
+      // Notify the existing controls once, including repeat visits.
+      const event = new HashChangeEvent('hashchange',{oldURL,newURL:location.href});
+      event.guideLink = true;
+      window.dispatchEvent(event);
+      if (!url.hash) scrollTo({top:0,behavior:'instant'});
+    },current,above ? -1 : 1,true);
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
@@ -6066,28 +6161,10 @@ function startReader(mountGuide, startShell) {
         // Use the new guide's outline only after the requested navigation wins.
         if (branchLink) view.expandSelection?.(branchLink);
       };
-      if (!direction || !document.startViewTransition || !window.WikiGuides?.[name] ||
-          root.hasAttribute('data-swipe-commit') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        return swap();
-      }
-      const main = document.getElementById('mainContent');
-      const top = main.getBoundingClientRect().top + shift;
-      const bar = innerWidth < 1200 && document.getElementById('secbar');
-      const inset = bar ? bar.getBoundingClientRect().bottom : 0;
-      root.style.setProperty('--guide-top',inset+'px');
-      root.dataset.guideTurn = direction > 0 ? 'next' : 'previous';
-      const transition = turn = document.startViewTransition(() => {
-        if (!current()) return;
-        swap();
-        // The browser places both captures at the incoming article's origin.
-        // Offset the old one by the change in scroll and any unfinished pull.
-        const incoming = document.getElementById('mainContent').getBoundingClientRect().top;
-        root.style.setProperty('--guide-offset',(top-incoming)+'px');
-        root.style.setProperty('--guide-crop',Math.max(0,inset-incoming)+'px');
-      });
-      // An interrupted snapshot rejects ready even when the cancellation is intentional.
-      transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
-      transition.finished.then(() => { if (turn === transition) stopTurn(); });
+      if (!window.WikiGuides?.[name] || entry || fromHistory || root.classList.contains('zone-view')) return swap();
+      const order = [...pages];
+      const travel = direction || (order.indexOf(name) < order.indexOf(file) ? -1 : 1);
+      moveArticle(swap,current,travel,!direction,shift);
     };
     const expanding = branchLink && library.contains(branchLink) && view.openLibrary(branchLink);
     if (!window.WikiGuides) catalog.then(show);
@@ -6130,15 +6207,26 @@ function startReader(mountGuide, startShell) {
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download')) return;
     const branchLink = library.contains(link) || link.matches('#sbList a[data-a]') ? link : null;
-    if (link.getAttribute('href').startsWith('#')) {
-      if (library.contains(link)) view.openLibrary(link);
-      if (branchLink) view.expandSelection?.(branchLink);
-      return;
-    }
     const url = new URL(link.href);
     if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
     const name = fileOf(url);
     if (!pages.has(name)) return;
+    const local = link.getAttribute('href').startsWith('#');
+    if (local || (branchLink && name === file)) {
+      if (library.contains(link)) view.openLibrary(link);
+      if (branchLink) view.expandSelection?.(branchLink);
+    }
+    if (name === file && !root.classList.contains('zone-view') && !root.hasAttribute('data-swipe-commit')) {
+      const saved = link.closest('.saved-row,#home-saved-list');
+      const target = url.hash ? document.getElementById(url.hash.slice(1)) :
+        (saved || branchLink) && document.querySelector('#mainContent h1');
+      if (target && (target.closest('main.lesson-active,main.page-glossary') || saved)) {
+        event.preventDefault();
+        jumpWithin(url,target,link);
+        return;
+      }
+    }
+    if (local) return;
     if (url.hash && url.href === location.href) return;
     event.preventDefault();
     if (url.hash && ((name === file && url.search === location.search) ||
@@ -6246,20 +6334,30 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
   }
   function clearAnchor() {
     clearMarks();
+    view.savedLanding = null;
     marked?.removeAttribute('data-guide-anchor');
     marked = null;
   }
-  function markText(el) {
-    const lines = [], range = document.createRange();
+  function textParts(el) {
+    const parts = [];
     const walker = document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
       if (!node.data.trim() || node.parentElement.closest('[aria-hidden=true],.reader-save,.gear-weight,.wiki-visually-hidden')) continue;
+      const range = document.createRange();
       range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
+      parts.push(range);
+    }
+    return parts;
+  }
+  function markText(parts) {
+    const lines = [];
+    for (const part of parts) {
+      for (const rect of part.getClientRects()) {
         if (rect.width<1 || rect.height<2 || rect.bottom<0 || rect.top>innerHeight) continue;
         const mid = rect.top+rect.height/2;
-        const line = lines.find(r=>mid>=r.top && mid<=r.bottom);
+        const line = lines.findLast(r=>mid>=r.top && mid<=r.bottom &&
+          rect.left<=r.right+6 && rect.right>=r.left-6);
         if (line) {
           line.left = Math.min(line.left,rect.left);
           line.right = Math.max(line.right,rect.right);
@@ -6282,39 +6380,89 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
       marks.push(mark);
     }
   }
-  view.flashText = targets => {
+  view.flashText = (targets,selection) => {
     clearMarks();
     // Start the reading interval after the scroll, even on a long jump.
     let last, still = 0;
     function paint() {
       still = last === scrollY ? still+1 : 0;
       last = scrollY;
-      if (still<2 || document.documentElement.hasAttribute('data-preparing')) {
+      if (still<2 || document.documentElement.matches('[data-preparing],[data-link-move]')) {
         paintFrame = requestAnimationFrame(paint);
         return;
       }
-      for (const el of targets) if (el.isConnected) markText(el);
+      if (selection) markText(selection);
+      else for (const el of targets) if (el.isConnected) markText(textParts(el));
       if (!marks.length) return;
       document.body.append(...marks);
       timer = view.setTimeout(clearMarks,2700);
     }
     paintFrame = requestAnimationFrame(paint);
   };
-  function showLabel(target) {
-    if (!target.closest('main.lesson-active .sec,.page-glossary .gitem')) return;
+  function labelFor(target) {
     let label = target;
-    if (target.matches('.gear-row')) label = target.querySelector('strong');
+    if (target.matches('.drug')) label = target.querySelector('.med-identity .dn');
+    else if (target.matches('.item-slot')) label = target.querySelector('.item-copy strong');
+    else if (target.matches('.gear-row')) label = target.querySelector('strong');
     else if (target.matches('.gitem')) label = target.querySelector('.gt');
     else if (target.matches('details')) label = target.querySelector('summary');
     else if (target.matches('tr')) label = target.cells[0];
     else if (target.matches('.mixture-recipe')) label = target.querySelector('h3,h4,h5,strong');
     else if (target.matches('.item-line:has(.gear-set)>:is(h3,h4,h5)')) label = target.parentElement.querySelector('.gear-row strong');
-    else if (!target.matches('h2,h3,h4,h5,summary,dt,.skill-phase')) return;
+    else if (!target.matches('h1,h2,h3,h4,h5,summary,dt,.skill-phase')) return;
+    return label;
+  }
+  function showLabel(target) {
+    if (!target.closest('main.lesson-active .sec,.page-glossary .gitem')) return;
+    const label = labelFor(target);
     if (!label) return;
     marked = target;
     target.setAttribute('data-guide-anchor','');
     view.flashText([label]);
   }
+  // Read the bounds of the saved text itself. A full DOM range may
+  // include whole intervening list items, icons and disclosure controls.
+  view.focusSaved = (target,selection) => {
+    clearAnchor();
+    const label = target && labelFor(target);
+    const parts = selection || (label && textParts(label));
+    if (!parts?.length) return;
+    const url = location.href;
+    const jump = document.documentElement.dataset.linkMove === 'layout';
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let previous, frames = 0;
+    function align() {
+      if (location.href!==url) return;
+      let top = Infinity, bottom = -Infinity;
+      for (const part of parts) for (const rect of part.getClientRects()) {
+        if (!rect.width || !rect.height) continue;
+        top = Math.min(top,rect.top);
+        bottom = Math.max(bottom,rect.bottom);
+      }
+      if (!Number.isFinite(top)) return;
+      // Let newly opened panels reach their final height before scrolling.
+      const mid = scrollY+(top+bottom)/2;
+      if (!jump && mid!==previous && frames++<18) {
+        previous = mid;
+        paintFrame = requestAnimationFrame(align);
+        return;
+      }
+      let inset = 0;
+      for (const bar of document.querySelectorAll('.mbar,#secbar,.lesson-title-bar,.item-tools')) {
+        if (!bar.offsetHeight || (bar.id==='secbar' && innerWidth>=1200)) continue;
+        const style = getComputedStyle(bar);
+        if (style.position==='sticky' || style.position==='fixed')
+          inset = Math.max(inset,(parseFloat(style.top)||0)+bar.offsetHeight);
+      }
+      const space = innerHeight-inset;
+      const goal = bottom-top>space-24 ? scrollY+top-inset-12 : mid-(innerHeight+inset)/2;
+      const y = Math.max(0,Math.min(goal,document.scrollingElement.scrollHeight-innerHeight));
+      view.savedLanding = {target,y};
+      window.scrollTo({top:y,behavior:jump || reduced?'instant':'smooth'});
+      view.flashText([],parts);
+    }
+    align();
+  };
   viewCleanup(clearAnchor);
   listen(window,'resize',clearMarks);
   listen(window,'wiki-language-change',()=>{ if (marks.length) clearMarks(); });
@@ -6338,7 +6486,7 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
     // A fragment change can already have positioned an open section. Avoid
     // repeating that scroll on the next frame after the reader has moved.
     const swipe = document.documentElement.hasAttribute('data-swipe-commit');
-    const snippet = view.tools.openingSnippet();
+    const saved = view.tools.openingSaved();
     var requested = location.hash;
     var visible = event && target.getClientRects().length > 0;
     var scrollY = window.scrollY;
@@ -6347,27 +6495,29 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
     }
     // The preview replays hashchange to open the saved topic after reload.
     // Let it restore the paragraph without starting a second anchor scroll.
-    if (event?.isTrusted === false || (!event && view.resuming)) return;
+    if ((event?.isTrusted === false && !event.guideLink) || (!event && view.resuming)) return;
+    const jump = document.documentElement.dataset.linkMove === 'layout';
     const turning = !event && document.documentElement.hasAttribute('data-guide-turn');
     function positionAnchor() {
       if (location.hash !== requested) return;
-      if (visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
+      if (!jump && visible && window.scrollY !== scrollY && !target.matches('.directory-ready .drug')) return;
       if (!event && view.previous && view.tools.restore(target.closest('.sec'),target,view.previous)) return;
-      if (snippet || view.searchJump) return;
-      if (!swipe && !turning) showLabel(target);
+      if (saved || view.searchJump) return;
+      if (!swipe && (!turning || jump)) showLabel(target);
       // Medication selection replaces the card. All guide anchors stay in the article.
       if (target.matches('.directory-ready .drug')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
-      } else target.scrollIntoView({ block: "start", behavior: swipe || turning ? "instant" : "auto" });
+      } else target.scrollIntoView({ block: "start", behavior: swipe || turning || jump ? "instant" : "auto" });
     }
-    if (turning) view.afterMount(positionAnchor);
+    if (jump) view.atLanding(positionAnchor);
+    else if (turning) view.afterMount(positionAnchor);
     else requestAnimationFrame(positionAnchor);
   }
   // Reopening the current fragment does not fire hashchange.
   listen(document,'click',event=>{
     const link = event.target.closest('a[href]');
     if (!link?.hash || link.href !== location.href || event.defaultPrevented || event.button ||
-        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || link.closest('[data-snippet]')) return;
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || view.tools.openingSaved()) return;
     const el = document.getElementById(link.hash.slice(1));
     if (!el?.closest('main.lesson-active,.page-glossary')) return;
     clearAnchor();
@@ -9916,7 +10066,6 @@ function medicationRipple(entries) {
   function revealSkill() {
     if (target()?.closest('#experimental-zone')) return;
     const selected = skills.get(location.hash);
-    selectSkill(selected);
     if (!selected) return;
     // Only a fresh bookmark should choose which branches the reader sees.
     if (view.initial && !view.resuming && !view.ready) {
@@ -9927,7 +10076,7 @@ function medicationRipple(entries) {
       if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
     }
   }
-  listen(window, 'hashchange', revealSkill);
+  // Commit the parent and leaf together in track(), after positioning.
   revealSkill();
 
   let showDirectory = side.querySelector('.view-topics');
@@ -10957,16 +11106,14 @@ function medicationRipple(entries) {
   });
   function followLocation(event) {
     if (target()?.closest('#experimental-zone') && selected) return;
-    const previous = selected;
     stopLessonMotion();
     const anchor = target() || main.querySelector('.lesson-nav:not([hidden])');
     const section = sections.find(step => step.contains(anchor)) ||
       anchor?.closest('.topic-group')?.querySelector('.sec');
     displayLesson(section || sections[0]);
-    if (event?.isTrusted || (!event && !view.resuming && !view.fromHistory && !view.previous)) {
+    if (event?.isTrusted || event?.guideLink || (!event && !view.resuming && !view.fromHistory && !view.previous)) {
       requestHeading(anchor);
     }
-    if (event?.type === 'hashchange' && selected !== previous) window.WikiPageEntry(selected);
   }
   // Unhide fragment destinations before other controls open and position them.
   followLocation();
@@ -10985,7 +11132,6 @@ function medicationRipple(entries) {
     const resume = sections.indexOf(next) < sections.indexOf(selected) && view.tools.recalled(link.hash,view.slug);
     history.replaceState({...history.state,guideY:scrollY},'');
     history.pushState(null,'',link.hash);
-    revealSkill();
     const previous = selected;
     const reverse = sections.indexOf(next) < sections.indexOf(previous);
     const origin = previous.getBoundingClientRect().top + shift;
@@ -11012,7 +11158,7 @@ function medicationRipple(entries) {
     const travel = Math.sign(end-start) * Math.min(Math.abs(end-start),innerHeight * 1.15);
     const remainder = end - start - travel;
     window.scrollTo({top:start,behavior:'instant'});
-    const duration = 540;
+    const duration = 400;
     // Hand the visible footer title to the incoming heading in place. Its
     // natural position is farther down, beyond the footer and section gap.
     const from = !reverse && previous.querySelector('.lesson-next strong')?.getBoundingClientRect();
@@ -11536,7 +11682,8 @@ function medicationRipple(entries) {
     if (requested && landed === undefined) {
       const el = requested.heading;
       const margin = parseFloat(getComputedStyle(el).scrollMarginTop);
-      const goal = Math.min(total,Math.max(0,y+el.getBoundingClientRect().top-margin));
+      const goal = view.savedLanding?.target===el ? view.savedLanding.y :
+        Math.min(total,Math.max(0,y+el.getBoundingClientRect().top-margin));
       if (Math.abs(y-goal) <= 1) landed = y;
       return requested;
     }
@@ -11640,7 +11787,13 @@ function medicationRipple(entries) {
   // The first mention of an abbreviation can expand a heading during
   // language setup. Read its final text before showing the contents title.
   view.afterMount(() => viewCleanup(pinOutline(list)));
-  view.afterMount(track);
+  view.syncReading = () => {
+    cancelAnimationFrame(frame);
+    track();
+  };
+  view.afterMount(() => {
+    if (document.documentElement.dataset.linkMove !== 'layout') track();
+  });
   view.afterMount(() => viewCleanup(traceTree(list)));
   listen(window,'wiki-language-change',() => { if (view.ready) track(); });
 })();

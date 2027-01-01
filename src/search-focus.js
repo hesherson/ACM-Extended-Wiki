@@ -99,7 +99,7 @@ const SearchFocus = (() => {
       view.searchJump = true;
       // The guide expands the requested lesson, positions its anchor and
       // translates it before we measure the selected sentence.
-      view.requestAnimationFrame(() => view.requestAnimationFrame(() => {
+      function selectAnswer() {
         if (location.hash!==job.hash || performance.now()-job.time>4000) return clear();
         let first;
         const pair = job.hash.includes('+');
@@ -140,7 +140,9 @@ const SearchFocus = (() => {
           }
         }
         timer = view.setTimeout(clear,2700);
-      }));
+      }
+      if (document.documentElement.dataset.linkMove === 'layout') view.atLanding(selectAnswer);
+      else view.requestAnimationFrame(() => view.requestAnimationFrame(selectAnswer));
     }
     view.cleanup(clear);
     view.listen(window,'hashchange',()=>{clear();receive();});
@@ -153,7 +155,8 @@ const SearchFocus = (() => {
       const answers = lines.map(clean).filter(Boolean);
       pending = {file:url.pathname.split('/').pop(),hash:url.hash,answers,time:performance.now(),
         kind:question.kind,terms:question.typed};
-      receive();
+      // Repeat links within a guide also pass through the reader's landing event.
+      if (!document.getElementById(url.hash.slice(1))?.closest('main.lesson-active,main.page-glossary')) receive();
     };
   }
   return {mount};
