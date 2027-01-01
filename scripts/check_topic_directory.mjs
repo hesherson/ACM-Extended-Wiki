@@ -110,11 +110,12 @@ try {
     assert(await rows.first().evaluate(el => document.activeElement === el));
     await page.keyboard.press('ArrowUp');
     assert(await filter.evaluate(el => document.activeElement === el));
+    assert.deepEqual(await branch(),before,'Typing must leave the sidebar intact');
     await filter.press('Enter');
     await waitForGuide(page,'airway.html#accuvac');
     await closed();
     await page.locator('main #accuvac').waitFor();
-    assert.deepEqual(await branch(),before,'Filtering must leave the sidebar intact');
+    await page.waitForSelector('.library .nav-topic[open] #sections-airway:not([inert]) .skill-links:not([inert]) a.on[href="#accuvac"]',{state:'attached'});
     await directory();
     await filter.fill('Recovery position');
     await rows.first().click();

@@ -36,7 +36,7 @@ A player should be able to recognize an item, find its control and understand th
 * Keep at least two complete shortcuts visible on a 390 × 844 phone. Show the search button in the phone header when the main search field scrolls away. Keep Start here in learning order, with the matching game image and a direct link to each skill. Show the next lesson only to readers following this path.
 * Place the matching screenshot beside the steps it illustrates or directly after them at narrow widths. Keep text alternatives for small controls at least 44px tall. Balance short captions.
 
-* Keep View all searchable down to the individual skill. Group results by topic and show the guide and section under each match. Search should leave the sidebar branches as the reader set them.
+* Keep View all searchable down to the individual skill. Group results by topic and show the guide and section under each match. Typing a search leaves the sidebar unchanged. Choosing a search result, bookmark or snippet returns to Topics, expands only the path to that entry and smoothly scrolls it into view. Keep every other open branch intact. On phones, prepare the same path in the closed drawer.
 
 ## Match the server and recognize the result
 

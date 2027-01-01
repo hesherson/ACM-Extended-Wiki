@@ -132,7 +132,40 @@ const triple = async el=>{
   await el.click({clickCount:3});
 };
 
+// Returning to Topics must restore earlier branches at full height. A
+// bookmark farther down the tree must be measured below those branches.
+async function followBookmarks() {
+  const page = await open(false);
+  await page.setViewportSize({width:1440,height:700});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const links = ['physics.html#pendulum','fluids.html#calcium-delivery',leaf];
+  await page.evaluate(links=>{
+    localStorage.setItem('acm.saved.1:'+new URL('.',location.href).pathname,
+      JSON.stringify(links.map(href=>({href,label:href}))));
+  },links);
+  await page.reload();
+  await page.waitForSelector('html:not([data-preparing])');
+  for (const href of links) {
+    await page.locator('.open-bookmarks').click();
+    await page.locator('.saved-row a[href="'+href+'"]').click();
+    const hash = new URL(href,page.url()).hash;
+    await page.waitForFunction(hash=>location.hash===hash && !document.documentElement.hasAttribute('data-guide-turn'),hash);
+    const row=page.locator('.library .skill-links a.on[href="'+hash+'"]');
+    await row.waitFor();
+    assert(await row.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return [r.top+2,r.bottom-2].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+    }),'The exact bookmark must clear the pinned rows and footer at '+href);
+  }
+  for (const href of links) {
+    const link=page.locator('.library .skill-links a[href$="'+new URL(href,page.url()).hash+'"]');
+    assert(await link.isVisible(),'Keep the other saved paths open');
+  }
+  await page.close();
+}
+
 try {
+  await followBookmarks();
   const p = await open(false);
   const step = p.locator('#sections-airway .skill-links a[href="#tube-depth"]');
   const skill = p.locator('#jump-airway-endotracheal-tube-checks');

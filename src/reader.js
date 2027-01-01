@@ -295,7 +295,16 @@ function startReader(mountGuide, startShell) {
     const complete = () => { if (turn === transition) stopTurn(); };
     transition.finished.then(complete,complete);
   }
-  function jumpWithin(url,target,link) {
+  // Only an explicit selection from search or saved content follows the
+  // destination. Scrolling an article never takes over the topic tree.
+  function followResult() {
+    tools.showTopics();
+    const id = pending;
+    view.atLanding(() => {
+      if (id === pending) view.revealResult();
+    });
+  }
+  function jumpWithin(url,target,link,follow) {
     const id = pending, oldURL = location.href;
     const current = () => pending === id && location.href === oldURL;
     const previous = document.querySelector('main.lesson-active .lesson-step:not([hidden])');
@@ -315,11 +324,12 @@ function startReader(mountGuide, startShell) {
       event.guideLink = true;
       window.dispatchEvent(event);
       if (!url.hash) scrollTo({top:0,behavior:'instant'});
+      if (follow) followResult();
     },current,above ? -1 : 1,true);
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
-  function navigate(url, name, fromHistory, direction = 0, entry = null, branchLink = null) {
+  function navigate(url, name, fromHistory, {direction = 0, entry = null, branchLink, follow} = {}) {
     cancelGuideTurn();
     const id = pending, origin = location.href;
     const current = () => pending === id && location.href === origin;
@@ -332,6 +342,7 @@ function startReader(mountGuide, startShell) {
         display(url,name,fromHistory,direction,entry);
         // Use the new guide's outline only after the requested navigation wins.
         if (branchLink) view.expandSelection?.(branchLink);
+        if (follow) followResult();
       };
       if (!window.WikiGuides?.[name] || entry || fromHistory || root.classList.contains('zone-view')) return swap();
       const order = [...pages];
@@ -383,21 +394,23 @@ function startReader(mountGuide, startShell) {
     if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
     const name = fileOf(url);
     if (!pages.has(name)) return;
+    const saved = link.closest('.saved-row,#home-saved-list');
+    const follow = !!(saved || link.closest('#qr,.guide-results,.split-topic'));
     const local = link.getAttribute('href').startsWith('#');
     if (local || (branchLink && name === file)) {
       if (library.contains(link)) view.openLibrary(link);
       if (branchLink) view.expandSelection?.(branchLink);
     }
     if (name === file && !root.classList.contains('zone-view') && !root.hasAttribute('data-swipe-commit')) {
-      const saved = link.closest('.saved-row,#home-saved-list');
       const target = url.hash ? document.getElementById(url.hash.slice(1)) :
-        (saved || branchLink) && document.querySelector('#mainContent h1');
+        (follow || branchLink) && document.querySelector('#mainContent h1');
       if (target && (target.closest('main.lesson-active,main.page-glossary') || saved)) {
         event.preventDefault();
-        jumpWithin(url,target,link);
+        jumpWithin(url,target,link,follow);
         return;
       }
     }
+    if (follow && name === file) tools.showTopics();
     if (local) return;
     if (url.hash && url.href === location.href) return;
     event.preventDefault();
@@ -410,7 +423,10 @@ function startReader(mountGuide, startShell) {
     const direction = link.matches('.lesson-next') ? 1 :
       link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
     const entry = link.hasAttribute('data-continue-reading') && place.latest();
-    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null,branchLink);
+    navigate(url,name,false,{
+      direction, branchLink, follow,
+      entry:entry && entry.file === name && entry.hash === url.hash ? entry : null
+    });
   });
   function begin() {
     const virtual = place.file !== file;

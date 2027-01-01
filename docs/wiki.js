@@ -2082,7 +2082,7 @@ const SearchFocus = (() => {
         }
         timer = view.setTimeout(clear,2700);
       }
-      if (document.documentElement.dataset.linkMove === 'layout') view.atLanding(selectAnswer);
+      if (document.querySelector('main.lesson-active') || document.documentElement.dataset.linkMove === 'layout') view.atLanding(selectAnswer);
       else view.requestAnimationFrame(() => view.requestAnimationFrame(selectAnswer));
     }
     view.cleanup(clear);
@@ -4676,13 +4676,17 @@ function readerTools({side,library,pages,fileOf}) {
     });
   }
   window.addEventListener('resize',()=>{if (!shelf.hidden) requestAnimationFrame(fitShelf);});
-  function showSaved(on,previewOnly=false) {
+  function showSaved(on,previewOnly=false,focus=true) {
     if (on === !shelf.hidden) return;
     if (on) {
       libraryTop = library.scrollTop;
       sideTop = side.scrollTop;
     }
-    else savedTop = rows.scrollTop;
+    // Restore old branches at their full height before measuring the next
+    // result. Otherwise every open list replays its entrance from zero.
+    const restore = !on && !library.hasAttribute('data-restoring');
+    if (!on) savedTop = rows.scrollTop;
+    if (restore) library.setAttribute('data-restoring','');
     trigger.setAttribute('aria-pressed',String(on));
     shelf.hidden = !on;
     shelf.toggleAttribute('open',on);
@@ -4697,8 +4701,9 @@ function readerTools({side,library,pages,fileOf}) {
       if (!previewOnly) sync?.dismissed?.();
       library.scrollTop = libraryTop;
       side.scrollTop = sideTop;
+      if (restore) library.removeAttribute('data-restoring');
     }
-    if (!previewOnly) (on ? trigger : topics).focus({preventScroll:true});
+    if (focus && !previewOnly) (on ? trigger : topics).focus({preventScroll:true});
   }
   topics.addEventListener('click',()=>showSaved(false));
   empty.addEventListener('click',()=>showSaved(false));
@@ -5144,7 +5149,9 @@ function readerTools({side,library,pages,fileOf}) {
   },true);
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
-  return {mount, remember, restore, recalled, syncReturn, openingSaved:()=>pendingSave?.href === fileNow+location.hash,
+  return {mount, remember, restore, recalled, syncReturn,
+    showTopics:()=>showSaved(false,false,shelf.contains(document.activeElement)),
+    openingSaved:()=>pendingSave?.href === fileNow+location.hash,
     scissors,
     // A tour visits the tree without cancelling a pending Discord save.
     previewTopics() {
@@ -5444,7 +5451,7 @@ function stopTree(tree) {
   cancelAnimationFrame(move.frame);
   movingTrees.delete(tree);
 }
-function moveTree(tree,top,instant,growing = false) {
+function moveTree(tree,top,instant,growing = false,travelTime) {
   stopTree(tree);
   const from = tree.scrollTop;
   // An opening branch provides more scroll range with each frame. Let
@@ -5456,14 +5463,18 @@ function moveTree(tree,top,instant,growing = false) {
   }
   const move = {to,at:from};
   movingTrees.set(tree,move);
-  const start = performance.now(), duration = growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45);
+  // Give a result the full scroll interval after its article has mounted.
+  let start = travelTime ? undefined : performance.now();
+  const duration = travelTime ?? (growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45));
   function tick(now) {
     // A collapsing branch can shorten the scroll range faster than the
     // return animation. Keep going if the browser clamped the last frame.
     if (!tree.isConnected || (tree.scrollTop !== move.at &&
         Math.abs(tree.scrollTop - Math.min(move.at,tree.scrollHeight-tree.clientHeight))>1)) return stopTree(tree);
+    start ??= now;
     const t = Math.min(1,Math.max(0,now-start)/duration);
-    tree.scrollTop = to+(from-to)*(1-t)**3;
+    const ease = travelTime ? t*t*(3-2*t) : 1-(1-t)**3;
+    tree.scrollTop = from+(to-from)*ease;
     move.at = tree.scrollTop;
     if (t < 1 || (growing && move.at < to-1 && now-start<220)) move.frame = requestAnimationFrame(tick);
     else movingTrees.delete(tree);
@@ -6123,7 +6134,16 @@ function startReader(mountGuide, startShell) {
     const complete = () => { if (turn === transition) stopTurn(); };
     transition.finished.then(complete,complete);
   }
-  function jumpWithin(url,target,link) {
+  // Only an explicit selection from search or saved content follows the
+  // destination. Scrolling an article never takes over the topic tree.
+  function followResult() {
+    tools.showTopics();
+    const id = pending;
+    view.atLanding(() => {
+      if (id === pending) view.revealResult();
+    });
+  }
+  function jumpWithin(url,target,link,follow) {
     const id = pending, oldURL = location.href;
     const current = () => pending === id && location.href === oldURL;
     const previous = document.querySelector('main.lesson-active .lesson-step:not([hidden])');
@@ -6143,11 +6163,12 @@ function startReader(mountGuide, startShell) {
       event.guideLink = true;
       window.dispatchEvent(event);
       if (!url.hash) scrollTo({top:0,behavior:'instant'});
+      if (follow) followResult();
     },current,above ? -1 : 1,true);
   }
   // A second click, Back, or a local topic jump can win while the browser
   // is still taking the outgoing snapshot. Only the newest request may mount.
-  function navigate(url, name, fromHistory, direction = 0, entry = null, branchLink = null) {
+  function navigate(url, name, fromHistory, {direction = 0, entry = null, branchLink, follow} = {}) {
     cancelGuideTurn();
     const id = pending, origin = location.href;
     const current = () => pending === id && location.href === origin;
@@ -6160,6 +6181,7 @@ function startReader(mountGuide, startShell) {
         display(url,name,fromHistory,direction,entry);
         // Use the new guide's outline only after the requested navigation wins.
         if (branchLink) view.expandSelection?.(branchLink);
+        if (follow) followResult();
       };
       if (!window.WikiGuides?.[name] || entry || fromHistory || root.classList.contains('zone-view')) return swap();
       const order = [...pages];
@@ -6211,21 +6233,23 @@ function startReader(mountGuide, startShell) {
     if (url.origin !== base.origin || url.protocol !== base.protocol || !url.pathname.startsWith(base.pathname)) return;
     const name = fileOf(url);
     if (!pages.has(name)) return;
+    const saved = link.closest('.saved-row,#home-saved-list');
+    const follow = !!(saved || link.closest('#qr,.guide-results,.split-topic'));
     const local = link.getAttribute('href').startsWith('#');
     if (local || (branchLink && name === file)) {
       if (library.contains(link)) view.openLibrary(link);
       if (branchLink) view.expandSelection?.(branchLink);
     }
     if (name === file && !root.classList.contains('zone-view') && !root.hasAttribute('data-swipe-commit')) {
-      const saved = link.closest('.saved-row,#home-saved-list');
       const target = url.hash ? document.getElementById(url.hash.slice(1)) :
-        (saved || branchLink) && document.querySelector('#mainContent h1');
+        (follow || branchLink) && document.querySelector('#mainContent h1');
       if (target && (target.closest('main.lesson-active,main.page-glossary') || saved)) {
         event.preventDefault();
-        jumpWithin(url,target,link);
+        jumpWithin(url,target,link,follow);
         return;
       }
     }
+    if (follow && name === file) tools.showTopics();
     if (local) return;
     if (url.hash && url.href === location.href) return;
     event.preventDefault();
@@ -6238,7 +6262,10 @@ function startReader(mountGuide, startShell) {
     const direction = link.matches('.lesson-next') ? 1 :
       link.matches('#previous-guide,[data-direction="previous"]') ? -1 : 0;
     const entry = link.hasAttribute('data-continue-reading') && place.latest();
-    navigate(url,name,false,direction,entry && entry.file === name && entry.hash === url.hash ? entry : null,branchLink);
+    navigate(url,name,false,{
+      direction, branchLink, follow,
+      entry:entry && entry.file === name && entry.hash === url.hash ? entry : null
+    });
   });
   function begin() {
     const virtual = place.file !== file;
@@ -6457,7 +6484,7 @@ const {listen, cleanup:viewCleanup, requestAnimationFrame, cancelAnimationFrame,
       const space = innerHeight-inset;
       const goal = bottom-top>space-24 ? scrollY+top-inset-12 : mid-(innerHeight+inset)/2;
       const y = Math.max(0,Math.min(goal,document.scrollingElement.scrollHeight-innerHeight));
-      view.savedLanding = {target,y};
+      view.savedLanding = {target,y,node:selection?.[0]?.startContainer};
       window.scrollTo({top:y,behavior:jump || reduced?'instant':'smooth'});
       view.flashText([],parts);
     }
@@ -9859,7 +9886,7 @@ function medicationRipple(entries) {
     if (link.bottom > box.bottom || link.top < top)
       parent.scrollTop += link.top - top - (box.bottom - top) * .4;
   };
-  // Only the right outline follows reading progress. The left tree belongs to the reader.
+  // Only the right outline follows ordinary reading progress.
   function revealTopic(link) {
     const group = link?.closest('.nav-topic');
     if (group) group.open = true;
@@ -10078,6 +10105,40 @@ function medicationRipple(entries) {
   }
   // Commit the parent and leaf together in track(), after positioning.
   revealSkill();
+
+  // Open only the chain leading to the chosen result. Never simulate a
+  // title click: that would fold an open branch or expand every sibling.
+  view.revealResult = () => {
+    const page = side.querySelector('.guide-row a[href="'+view.slug+'.html"],.shortcuts a[href="'+view.slug+'.html"]');
+    const row = view.resultRow?.() || page;
+    if (!row) return;
+    const topic = row.closest('.nav-topic');
+    const guide = row.closest('.guide-branch');
+    const skill = row.closest('.skill-branch');
+    const closed = topic && !topic.open;
+    revealTopic(row);
+    let opened;
+    for (const branch of [guide,skill]) {
+      if (!branch || branch.querySelector('button[aria-controls]').getAttribute('aria-expanded') === 'true') continue;
+      const links = expandBranch(branch,true);
+      opened ||= links;
+    }
+    if (closed) revealBranch(topic,topic.querySelectorAll(':scope>div>.guide-branch'));
+    else if (opened) revealBranch(opened);
+
+    // Scroll the panel itself. scrollIntoView can also move the article,
+    // and on a phone the drawer, rather than the list, owns the scroll.
+    const {panel,top,height} = libraryWindow(menu);
+    if (!panel.contains(row) || !height) return;
+    const inset = (guide && !row.closest('.guide-row') ? guide.firstElementChild.offsetHeight : 0)
+      + (skill && row.closest('.skill-links') ? skill.querySelector(':scope>a').offsetHeight : 0);
+    const offset = treeRowTop(row)-top;
+    const space = Math.max(0,height-inset-row.offsetHeight);
+    const margin = Math.min(16,space/2);
+    stopTree(panel);
+    if (offset<inset+margin || offset>height-row.offsetHeight-margin)
+      moveTree(panel,panel.scrollTop+offset-inset-space*.42,false,true,260);
+  };
 
   let showDirectory = side.querySelector('.view-topics');
   if (!showDirectory) {
@@ -11071,6 +11132,27 @@ function medicationRipple(entries) {
   main.classList.add('lesson-active');
   let selected, turnFrame, arrival, titleSlide, departure;
   let requested, landed;
+  view.resultRow = () => {
+    const anchor = target();
+    if (!anchor) return;
+    const rows = readings.get(selected);
+    if (!rows) return;
+    // A result can point at a whole section while the matched sentence
+    // sits under a more specific heading. Prefer an exact linked leaf.
+    const direct = rows.find(row=>row.heading === anchor);
+    const node = view.savedLanding?.node || (view.searchJump && selected.querySelector('.search-hit'));
+    const nearest = point => point && selected.contains(point) && rows.findLast(({heading})=>
+      heading.contains(point) || (heading.compareDocumentPosition(point) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const row = (direct?.part && direct) || nearest(node) || direct || nearest(anchor);
+    if (!row) return jumps.get(anchor.id);
+    requested = row;
+    landed = scrollY;
+    const {item,part} = row;
+    revealTopic(item.link);
+    if (part) item.parts.setOpen(true);
+    if (document.documentElement.dataset.linkMove !== 'layout') view.syncReading();
+    return part ? skills.get(part.link.hash) : jumps.get(item.heading.id);
+  };
   function displayLesson(section, outgoing) {
     if (selected !== section) {
       selected?.querySelectorAll('video').forEach(clip => clip.pause());

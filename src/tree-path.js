@@ -12,7 +12,7 @@ function stopTree(tree) {
   cancelAnimationFrame(move.frame);
   movingTrees.delete(tree);
 }
-function moveTree(tree,top,instant,growing = false) {
+function moveTree(tree,top,instant,growing = false,travelTime) {
   stopTree(tree);
   const from = tree.scrollTop;
   // An opening branch provides more scroll range with each frame. Let
@@ -24,14 +24,18 @@ function moveTree(tree,top,instant,growing = false) {
   }
   const move = {to,at:from};
   movingTrees.set(tree,move);
-  const start = performance.now(), duration = growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45);
+  // Give a result the full scroll interval after its article has mounted.
+  let start = travelTime ? undefined : performance.now();
+  const duration = travelTime ?? (growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45));
   function tick(now) {
     // A collapsing branch can shorten the scroll range faster than the
     // return animation. Keep going if the browser clamped the last frame.
     if (!tree.isConnected || (tree.scrollTop !== move.at &&
         Math.abs(tree.scrollTop - Math.min(move.at,tree.scrollHeight-tree.clientHeight))>1)) return stopTree(tree);
+    start ??= now;
     const t = Math.min(1,Math.max(0,now-start)/duration);
-    tree.scrollTop = to+(from-to)*(1-t)**3;
+    const ease = travelTime ? t*t*(3-2*t) : 1-(1-t)**3;
+    tree.scrollTop = from+(to-from)*ease;
     move.at = tree.scrollTop;
     if (t < 1 || (growing && move.at < to-1 && now-start<220)) move.frame = requestAnimationFrame(tick);
     else movingTrees.delete(tree);

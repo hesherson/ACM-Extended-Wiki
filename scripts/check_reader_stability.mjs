@@ -149,6 +149,27 @@ async function linkMoves(){
   await p.close();
 }
 
+async function searchBranch(motion) {
+  const p=await open(1440,760,'airway.html#tube-depth',motion);
+  const original=p.locator('.library #sections-airway .skill-links a[href$="#tube-depth"]');
+  await original.waitFor();
+  assert(await p.locator('#page-breathing').isHidden());
+  await p.locator('.side #q').fill('Breath controls');
+  await p.locator('#qr a[href="breathing.html#bvm-controls"]').click();
+  await p.locator('main .search-hit').first().waitFor();
+  await p.waitForFunction(()=>{
+    if (location.hash!=='#bvm-controls' || document.querySelector('html[data-guide-turn],main.reading-scroll')) return false;
+    const target=document.querySelector('.library .skill-links a.on[href="#bvm-controls"]');
+    if (!target || target.closest('[inert]')) return false;
+    const r=target.getBoundingClientRect();
+    // A row behind a sticky ancestor or outside the scrolling pane is not usable.
+    return r.height>0 && [r.top+2,r.bottom-2].every(y=>target.contains(document.elementFromPoint(r.left+r.width/2,y)));
+  });
+  assert(await original.isVisible(),'Search should preserve the previously expanded guide');
+  assert(await p.locator('main #bvm-controls').isVisible());
+  await p.close();
+}
+
 async function historyTurns(){
   const p=await open(1440,760,'airway.html','no-preference');
   const topic=async id=>{
@@ -215,6 +236,7 @@ try {
   }
   await historyTurns();
   await linkMoves();
+  for (const motion of ['reduce','no-preference']) await searchBranch(motion);
   assert.deepEqual(errors,[]);
-  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history and local links passed.');
+  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history, local links and sidebar search passed.');
 } finally {await browser.close();}

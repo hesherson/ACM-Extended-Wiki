@@ -101,13 +101,17 @@ function readerTools({side,library,pages,fileOf}) {
     });
   }
   window.addEventListener('resize',()=>{if (!shelf.hidden) requestAnimationFrame(fitShelf);});
-  function showSaved(on,previewOnly=false) {
+  function showSaved(on,previewOnly=false,focus=true) {
     if (on === !shelf.hidden) return;
     if (on) {
       libraryTop = library.scrollTop;
       sideTop = side.scrollTop;
     }
-    else savedTop = rows.scrollTop;
+    // Restore old branches at their full height before measuring the next
+    // result. Otherwise every open list replays its entrance from zero.
+    const restore = !on && !library.hasAttribute('data-restoring');
+    if (!on) savedTop = rows.scrollTop;
+    if (restore) library.setAttribute('data-restoring','');
     trigger.setAttribute('aria-pressed',String(on));
     shelf.hidden = !on;
     shelf.toggleAttribute('open',on);
@@ -122,8 +126,9 @@ function readerTools({side,library,pages,fileOf}) {
       if (!previewOnly) sync?.dismissed?.();
       library.scrollTop = libraryTop;
       side.scrollTop = sideTop;
+      if (restore) library.removeAttribute('data-restoring');
     }
-    if (!previewOnly) (on ? trigger : topics).focus({preventScroll:true});
+    if (focus && !previewOnly) (on ? trigger : topics).focus({preventScroll:true});
   }
   topics.addEventListener('click',()=>showSaved(false));
   empty.addEventListener('click',()=>showSaved(false));
@@ -569,7 +574,9 @@ function readerTools({side,library,pages,fileOf}) {
   },true);
   window.addEventListener('hashchange',syncReturn);
   window.addEventListener('pagehide',remember);
-  return {mount, remember, restore, recalled, syncReturn, openingSaved:()=>pendingSave?.href === fileNow+location.hash,
+  return {mount, remember, restore, recalled, syncReturn,
+    showTopics:()=>showSaved(false,false,shelf.contains(document.activeElement)),
+    openingSaved:()=>pendingSave?.href === fileNow+location.hash,
     scissors,
     // A tour visits the tree without cancelling a pending Discord save.
     previewTopics() {

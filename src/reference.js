@@ -181,7 +181,7 @@
       const space = innerHeight-inset;
       const goal = bottom-top>space-24 ? scrollY+top-inset-12 : mid-(innerHeight+inset)/2;
       const y = Math.max(0,Math.min(goal,document.scrollingElement.scrollHeight-innerHeight));
-      view.savedLanding = {target,y};
+      view.savedLanding = {target,y,node:selection?.[0]?.startContainer};
       window.scrollTo({top:y,behavior:jump || reduced?'instant':'smooth'});
       view.flashText([],parts);
     }

@@ -141,7 +141,7 @@ const SearchFocus = (() => {
         }
         timer = view.setTimeout(clear,2700);
       }
-      if (document.documentElement.dataset.linkMove === 'layout') view.atLanding(selectAnswer);
+      if (document.querySelector('main.lesson-active') || document.documentElement.dataset.linkMove === 'layout') view.atLanding(selectAnswer);
       else view.requestAnimationFrame(() => view.requestAnimationFrame(selectAnswer));
     }
     view.cleanup(clear);

@@ -70,6 +70,19 @@ async function focused(page,minimumLines=1) {
   assert(result.covered && result.exact,'Highlight only the saved words on each line');
 }
 
+// The shell stays mounted. A saved jump must reveal even a folded path,
+// without discarding another branch that the reader left open.
+async function revealed(page) {
+  await page.locator('.open-topics[aria-pressed=true]').waitFor();
+  await page.waitForFunction(()=>{
+    const link=document.querySelector('.library .skill-links a.on[href="#tube-depth"]');
+    if (!link || link.closest('[inert]')) return false;
+    const r=link.getBoundingClientRect();
+    return r.height>0 && [r.top+2,r.bottom-2].every(y=>link.contains(document.elementFromPoint(r.left+r.width/2,y)));
+  });
+  assert(await page.locator('.saved-topics').isHidden());
+}
+
 async function finderPadding(page,minimumLines) {
   await page.locator('html.finder .snippet-boxes i').nth(minimumLines-1).waitFor();
   assert(await page.evaluate(name=>{
@@ -92,14 +105,21 @@ try {
   await p.mouse.click(...await select(text,offset),{button:'right'});
   await save.click();
   await saved(p,[['the',offset]]);
-  await p.locator('.open-bookmarks').click();
+  const airway=p.locator('.library details:has(#page-airway)>summary');
+  const other=p.locator('.library button[aria-controls="sections-breathing"]');
+  await airway.click();
+  await p.locator('.library details:has(#page-breathing)>summary').click();
+  await other.click();
   // Reopening the same fragment must replay the effect, even without hashchange.
   for (let i=0;i<2;i++) {
     await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await p.locator('.open-bookmarks').click();
     await row.locator('a').click();
     await focused(p);
+    await revealed(p);
+    assert.equal(await other.getAttribute('aria-expanded'),'true');
+    assert(await other.isVisible(),'A saved jump closed the other topic');
   }
-  await p.locator('.open-topics').click();
   await p.reload();
   await ready(p);
   await saved(p,[['the',offset]]);
@@ -140,16 +160,21 @@ try {
   await p.locator('.shortcuts a[href="items.html"]').click();
   await p.locator('.page-items').waitFor();
   await saved(p,[]);
+  await airway.click();
+  await p.emulateMedia({reducedMotion:'no-preference'});
   await p.locator('.open-bookmarks').click();
   assert(await row.locator('.snippet-scissors').isVisible());
   assert.match(await row.locator('a').getAttribute('aria-label'),/^Snippet/);
   await row.locator('a').click();
   await saved(p,[[quote,0]]);
+  await p.locator('html:not([data-guide-turn])').waitFor();
   await focused(p);
+  await revealed(p);
+  await p.emulateMedia({reducedMotion:'reduce'});
   await p.locator('#nightBtn').click();
   await finderPadding(p,1);
   assert.equal(await text.evaluate((e,name)=>getComputedStyle(e,'::highlight('+name+')').color,mark),'rgb(255, 255, 255)');
-  if (!await row.isVisible()) await p.locator('.open-bookmarks').click();
+  await p.locator('.open-bookmarks').click();
   await row.locator('.saved-remove').click();
   await saved(p,[]);
   await p.reload();
@@ -171,6 +196,8 @@ try {
   await focused(phone,2);
   await finderPadding(phone,2);
   assert.equal(await phone.locator('.snippet-boxes').evaluate(e=>getComputedStyle(e).pointerEvents),'none');
+  await phone.locator('#navBtn').tap();
+  await revealed(phone);
   assert.deepEqual(errors,[]);
   console.log('Verified saved text, reload, keyboard removal, navigation, Finder outlines and touch selection.');
 } finally {

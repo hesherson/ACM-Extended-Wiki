@@ -51,7 +51,7 @@
     if (link.bottom > box.bottom || link.top < top)
       parent.scrollTop += link.top - top - (box.bottom - top) * .4;
   };
-  // Only the right outline follows reading progress. The left tree belongs to the reader.
+  // Only the right outline follows ordinary reading progress.
   function revealTopic(link) {
     const group = link?.closest('.nav-topic');
     if (group) group.open = true;
@@ -270,6 +270,40 @@
   }
   // Commit the parent and leaf together in track(), after positioning.
   revealSkill();
+
+  // Open only the chain leading to the chosen result. Never simulate a
+  // title click: that would fold an open branch or expand every sibling.
+  view.revealResult = () => {
+    const page = side.querySelector('.guide-row a[href="'+view.slug+'.html"],.shortcuts a[href="'+view.slug+'.html"]');
+    const row = view.resultRow?.() || page;
+    if (!row) return;
+    const topic = row.closest('.nav-topic');
+    const guide = row.closest('.guide-branch');
+    const skill = row.closest('.skill-branch');
+    const closed = topic && !topic.open;
+    revealTopic(row);
+    let opened;
+    for (const branch of [guide,skill]) {
+      if (!branch || branch.querySelector('button[aria-controls]').getAttribute('aria-expanded') === 'true') continue;
+      const links = expandBranch(branch,true);
+      opened ||= links;
+    }
+    if (closed) revealBranch(topic,topic.querySelectorAll(':scope>div>.guide-branch'));
+    else if (opened) revealBranch(opened);
+
+    // Scroll the panel itself. scrollIntoView can also move the article,
+    // and on a phone the drawer, rather than the list, owns the scroll.
+    const {panel,top,height} = libraryWindow(menu);
+    if (!panel.contains(row) || !height) return;
+    const inset = (guide && !row.closest('.guide-row') ? guide.firstElementChild.offsetHeight : 0)
+      + (skill && row.closest('.skill-links') ? skill.querySelector(':scope>a').offsetHeight : 0);
+    const offset = treeRowTop(row)-top;
+    const space = Math.max(0,height-inset-row.offsetHeight);
+    const margin = Math.min(16,space/2);
+    stopTree(panel);
+    if (offset<inset+margin || offset>height-row.offsetHeight-margin)
+      moveTree(panel,panel.scrollTop+offset-inset-space*.42,false,true,260);
+  };
 
   let showDirectory = side.querySelector('.view-topics');
   if (!showDirectory) {
@@ -1263,6 +1297,27 @@
   main.classList.add('lesson-active');
   let selected, turnFrame, arrival, titleSlide, departure;
   let requested, landed;
+  view.resultRow = () => {
+    const anchor = target();
+    if (!anchor) return;
+    const rows = readings.get(selected);
+    if (!rows) return;
+    // A result can point at a whole section while the matched sentence
+    // sits under a more specific heading. Prefer an exact linked leaf.
+    const direct = rows.find(row=>row.heading === anchor);
+    const node = view.savedLanding?.node || (view.searchJump && selected.querySelector('.search-hit'));
+    const nearest = point => point && selected.contains(point) && rows.findLast(({heading})=>
+      heading.contains(point) || (heading.compareDocumentPosition(point) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const row = (direct?.part && direct) || nearest(node) || direct || nearest(anchor);
+    if (!row) return jumps.get(anchor.id);
+    requested = row;
+    landed = scrollY;
+    const {item,part} = row;
+    revealTopic(item.link);
+    if (part) item.parts.setOpen(true);
+    if (document.documentElement.dataset.linkMove !== 'layout') view.syncReading();
+    return part ? skills.get(part.link.hash) : jumps.get(item.heading.id);
+  };
   function displayLesson(section, outgoing) {
     if (selected !== section) {
       selected?.querySelectorAll('video').forEach(clip => clip.pause());
