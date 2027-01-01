@@ -365,7 +365,6 @@ const GuideAnswers = (() => {
     return [first];
   }
   function answer(url,q,h) {
-    if (url==='index.html#practice') return [translate('Practice')+' · '+translate('Guided tour')];
     const href=url.replace(/\?practice=1/,'');
     const [left,right]=href.split('+');
     const r=catalog.get(left) || catalog.get(left+'#') || catalog.get(left.split('#')[0]+'#');

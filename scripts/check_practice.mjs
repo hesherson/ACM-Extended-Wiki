@@ -19,6 +19,32 @@ async function progress(page,value) {
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
 }
 try {
+  for (const width of [390,1440]) {
+    const training = await visit('physics.html#dalton',width);
+    if (width===390) await training.locator('#navBtn').click();
+    await training.locator('.nav-topic:has(#page-zeus)>summary').click();
+    await training.locator('#page-zeus').click();
+    await training.locator('main.page-zeus #practice-with-zeus').waitFor();
+    const links = training.locator('[data-training-drills] a');
+    assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.getAttribute('href'))),[
+      'monitors.html?practice=1#tempus-tour','ventilator.html?practice=1#ventway-tour',
+      'circulation.html?practice=1#choose-the-treatment-path','access.html?practice=1#iv-catheter-slideshow'
+    ]);
+    const modules = training.locator('main.page-zeus [data-module]');
+    assert.equal(await modules.count(),19+2+3+3);  // Patient controls, hazards, save tools and Eden categories
+    for (const mark of ['zeus-arrest','zeus-hazard-zone','eden-evacuation']) {
+      const title = await training.locator('main #'+mark).textContent();
+      assert.equal(await training.locator('#sections-zeus a[href="#'+mark+'"]').textContent(),title);
+    }
+    await training.locator('main dt a[href="#eden-modules"]').click();
+    await training.locator('#eden-evacuation').waitFor({state:'visible'});
+    await training.goBack();
+    await links.last().click();
+    await waitForGuide(training,'access.html?practice=1#iv-catheter-slideshow');
+    await training.locator('.practice-task').waitFor({state:'visible'});
+    await training.close();
+  }
+
   const phone = await visit('index.html#practice');
   const practice = phone.locator('#practice a');
   assert.equal(await practice.count(),4);

@@ -84,6 +84,13 @@
   html:lang(ar) .main :is(p,li:not(.item-slot),.table-value,.gd,.med-fact dd,figcaption,h1,h2,h3) {
     direction:rtl;text-align:start;unicode-bidi:plaintext
   }
+  /* Mirror the guide margin and its bookmarks without reversing diagrams or controls. */
+  html:lang(ar) .main .guide-save {float:right;direction:rtl}
+  html:lang(ar) .main .sec.lesson-step {padding-inline:0 var(--info-inset)}
+  html:lang(ar) .main .lesson-step :is(.sec-head,h4:has(>.part-save),h5:has(>.part-save)),
+  html:lang(ar) .main .lesson-step .info-body::before {direction:rtl}
+  html:lang(ar) .main .lesson-step .item-entry:has(> :is(h3,h4,h5)) {margin-inline:0 calc(-1 * var(--info-inset))}
+  html:lang(ar) .main .lesson-step .item-entry:has(> :is(h3,h4,h5))>.info-body {margin-inline:0 var(--info-inset)}
   html:lang(ar) .main :is(ul,ol):not([class]),html:lang(ar) .main :is(ol.steps,.fact-list,.item-places,#item-places,#item-other-places) {
     direction:rtl;padding-left:0;padding-right:1.45rem
   }

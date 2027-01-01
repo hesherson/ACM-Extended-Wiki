@@ -3,7 +3,7 @@
 @media screen {
   :root {--tree-ink:color-mix(in srgb,var(--rule-2) 80%,var(--accent))}
   :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-row,.skill-branch,.guide-rail .nav-topic)>a,
-  .practice-entry,.jump-label,
+  .jump-label,
   .guide-rail .sb-list>a.subentry,
   .main :is(li,dd)>ul.fact-list>li,
   .main .item-places>li {
@@ -14,7 +14,7 @@
     --branch-gap:0px
   }
   :where(.guide-jumps,.jump-children,.skill-links,.guide-column,.guide-row,.skill-branch,.guide-rail .nav-topic)>a::after,
-  .practice-entry::after,.jump-label::after,
+  .jump-label::after,
   .guide-rail .sb-list>a.subentry::after,
   .main :is(li,dd)>ul.fact-list>li::after,
   .main .item-places>li::after {
@@ -154,7 +154,7 @@
     --browse-rest:.38s cubic-bezier(.2,.74,.24,1)
   }
   html:lang(ar) .shell .shortcuts {--browse-shift:-.25rem}
-  .shell :is(.library,.guide-rail .sb-list) :is(.tree-label,.topic-label,.practice-entry>span),
+  .shell :is(.library,.guide-rail .sb-list) :is(.tree-label,.topic-label),
   .shell .side .shortcuts :is(a,button)>:is(span,svg) {
     transform:translateX(var(--label-shift,0px))
   }
@@ -162,7 +162,7 @@
   .shell .side .shortcuts .on,
   .shell .library .nav-topic[open]>summary {--label-shift:var(--browse-shift)}
   @media (prefers-reduced-motion:no-preference) {
-    .shell :is(.library,.guide-rail .sb-list) :is(.tree-label,.topic-label,.practice-entry>span),
+    .shell :is(.library,.guide-rail .sb-list) :is(.tree-label,.topic-label),
     .shell .side .shortcuts :is(a,button)>:is(span,svg) {
       transition:opacity .14s ease-out,transform var(--browse-time,var(--browse-rest))
     }
@@ -306,8 +306,9 @@
   .side .library .skill-branch:last-child>a::after {bottom:auto;height:calc(var(--branch-y) + 1px)}
   .side .library .medication-tree>.guide-branch>.guide-row>a::after {content:none}
   .side .nav.library .medication-tree .guide-row>a {font-size:var(--tree-topic);font-weight:700}
-  /* Keep one marker on the deepest visible selection. */
-  .side .nav.library a.on,
+  /* Only rows without a branch need a separate selection bar. A full
+     height inset shadow would continue the stem past the last elbow. */
+  .side .nav.library .medication-tree>.guide-branch>.guide-row>a.on,
   .side .nav.library .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
   .side .nav.library :is(.nav-topic,.medication-tree) a.on,
   .shell .guide-rail .sb-list .rail-parts a.part-current {
@@ -409,9 +410,6 @@
   .shell :is(.guide-rail,.library) a.part-phase:not(.on,.part-current,:hover,:focus-visible) {color:var(--muted)}
   .shell .guide-rail .sb-list .rail-parts a:not(.part-current):is(:hover,:focus-visible) {
     background:var(--active-bg);color:var(--heading)
-  }
-  .shell .guide-rail .sb-list .rail-parts a.part-current {
-    box-shadow:inset 2px 0 var(--accent)
   }
 
   /* Follow the selected branch. A sibling above the turn carries only

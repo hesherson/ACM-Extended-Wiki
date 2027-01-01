@@ -1,6 +1,7 @@
 /* One inset for the article body, even where a section contains several
    short entries. Return the titles and full width media to the outer edge. */
 @media screen {
+  .main {--info-axis:2px}
   .main:not(.page-index,.page-medications,.page-quick-reference) {
     --info-inset:clamp(1.15rem,1.55vw,1.55rem);
     --info-gap:clamp(.55rem,.95vw,.85rem)
@@ -27,9 +28,12 @@
     min-width:0;position:relative;display:flow-root;margin-block:.82rem 1.55rem
   }
   .main .info-body::before,.main.page-glossary .gitem>.gd::before {
-    content:"";position:absolute;inset-block:0;inset-inline-start:calc(1px - var(--info-inset));
+    content:"";position:absolute;inset-block:0;inset-inline-start:calc(var(--info-axis) - 1px - var(--info-inset));
     width:2px;background:color-mix(in srgb,var(--accent) 48%,var(--rule));pointer-events:none
   }
+  /* Short module descriptions stay close to their menu names. */
+  .main .sec>h3[data-module] {margin-block:1.5rem 0}
+  .main .sec>h3[data-module]+.info-body {margin-block:.6rem 1rem}
   .main .sec .info-body>:first-child {margin-block-start:0}
   .main .sec .info-body>:last-child {margin-block-end:0}
   .main .sec .info-body:last-child {margin-block-end:0}

@@ -1,19 +1,27 @@
 /* Reading controls use the guide type, colors and branch spacing. */
 .reader-return,.reader-save,.saved-topics {display:none}
 @media screen {
+  .main,.saved-row {--ribbon-target:2.2rem}
   .main .reader-save,.saved-row button {
     display:inline-grid;place-items:center;padding:0;border:0;cursor:pointer;
     background:transparent;color:var(--muted);font-size:1rem;line-height:1;
-    min-height:2.2rem;min-width:2.2rem;flex:none
+    min-height:var(--ribbon-target);min-width:var(--ribbon-target);flex:none
   }
-  /* Keep the ribbon on the same line as its heading. The extra area
-     around the icon is a touch target and never touches the branch. */
+  /* Place the ribbon on the content rule, independent of the extra
+     button width reserved for touch. Keep each heading in place. */
+  .main .reader-save:is(.guide-save,.part-save,.sec-head>.reader-save) {
+    margin-inline-start:calc(-1 * var(--ribbon-overhang) - var(--part-indent,0px))
+  }
+  .main .reader-save:is(.guide-save,.part-save,.sec-head>.reader-save) svg {
+    width:var(--ribbon-size);height:var(--ribbon-size);justify-self:start;
+    margin-inline-start:calc(var(--ribbon-overhang) + var(--info-axis) - var(--ribbon-size)/2)
+  }
   .shell .main .lesson-step > .sec-head:has(>.reader-save) {
     display:flex;align-items:flex-start;gap:.5rem;flex-wrap:nowrap
   }
   .main .sec-head>.reader-save {
     flex:none;align-self:flex-start;width:2.25rem;margin-block:-.17rem;
-    margin-inline-start:-.54rem;margin-inline-end:-.32rem
+    --ribbon-size:1.28rem;--ribbon-overhang:.54rem;margin-inline-end:-.32rem
   }
   /* Wrap View code before it can squeeze the heading away at large text sizes. */
   .show-stats .shell .main .lesson-step > .sec-head:has(>.view-code) {flex-wrap:wrap}
@@ -21,7 +29,6 @@
     flex:1 1 min(12rem,calc(100% - 2.25rem))
   }
   .show-stats .main .sec-head>.view-code {max-width:100%;overflow-wrap:anywhere}
-  .main .sec-head>.reader-save svg {width:1.28rem;height:1.28rem}
   .main .sec-head>.reader-save+:is(h2,h3) {flex:1;min-width:0}
   .main .reader-save:is([aria-pressed=true],:hover,:focus-visible),.saved-row button:hover {color:var(--accent)}
   .main .reader-save[aria-pressed=true] svg {fill:currentColor}
@@ -36,7 +43,6 @@
     }
   }
   .main .item-links>.reader-save {margin-inline-start:auto;padding:0;background:none;color:var(--link-ink)}
-  .side .nav.library .practice-entry {display:block;padding-inline-start:2rem;min-height:44px}
   .shell .side .topic-bar:has(.library-switch) {
     display:grid;grid-template-columns:minmax(0,1fr) 2rem;gap:.4rem;align-items:stretch;
     padding:.5rem 0 .38rem;scrollbar-gutter:auto;overflow:visible
@@ -208,8 +214,8 @@
   .question-box a:has(.answer) .tb-p {grid-area:auto;max-width:none}
 }
 @media screen and (pointer:coarse) {
-  .main .reader-save,.saved-row button {min-width:44px;min-height:44px}
-  .main .sec-head>.reader-save {margin-block:-.55rem;margin-inline-start:-.8rem}
+  .main,.saved-row {--ribbon-target:44px}
+  .main .sec-head>.reader-save {margin-block:-.55rem;--ribbon-overhang:.8rem}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .reader-save svg {transition:transform .18s,color .18s}
@@ -235,13 +241,29 @@
   html:lang(ar) .saved-topics {direction:rtl;text-align:start}
   .main .guide-save {
     position:relative;float:inline-start;width:2.25rem;height:2.25rem;
-    margin-inline:-.52rem -2rem;margin-block:clamp(0rem,1.65vw - 1rem,.46rem) -3rem;
+    --ribbon-size:1.48rem;--ribbon-overhang:.52rem;margin-inline-end:-2rem;margin-block:clamp(0rem,1.65vw - 1rem,.46rem) -3rem;
   }
-  .main .guide-save svg {width:1.48rem;height:1.48rem}
   .main .guide-save+h1 {padding-inline-start:1.92rem}
   .main:is(.title-compact,.moving-title) .guide-save {visibility:hidden;opacity:0}
-  .main .part-save {vertical-align:middle;margin-block:-.6rem;margin-inline:-.65rem -.35rem}
-  .main .part-save svg {width:1rem;height:1rem}
+  /* Reserve the inline button's net width on every line of a wrapped title. */
+  .main :is(h3,h4,h5):has(>.part-save) {
+    --part-indent:calc(var(--ribbon-target) - 1rem);
+    padding-inline-start:var(--part-indent)
+  }
+  /* Subheadings within a single continuous rule interrupt the line
+     only across the ribbon, leaving diagrams in their own coordinate space. */
+  .main .lesson-step .info-body > h4:has(>.part-save),
+  .main .lesson-step .info-body :is(.mixture-interactions,.quick-card)>h4:has(>.part-save) {
+    margin-inline-start:calc(-1 * var(--info-inset))
+  }
+  .main .lesson-step :is(.info-body,.mixture-interactions,.quick-card)>h4>.part-save svg {
+    position:relative;background:var(--page-bg);
+    box-shadow:0 0 0 4px var(--page-bg)
+  }
+  .main .part-save {
+    --ribbon-size:1rem;--ribbon-overhang:.65rem;
+    vertical-align:middle;margin-block:-.6rem;margin-inline-end:-.35rem
+  }
 }
 @media screen and (max-width:819px) {
   .shell .side .saved-topics[open] {order:2;min-height:clamp(10rem,48dvh,16rem)}
@@ -250,7 +272,7 @@
   .shell .side .shortcuts :is(a,button) {font-size:.88rem;gap:.25rem;padding-inline:.2rem}
   .side .topic-bar .library-switch button {font-size:.87rem}
   .open-bookmarks small {display:none}
-  .main .guide-save {margin-block-start:-.34rem;margin-inline-start:-.7rem}
+  .main .guide-save {margin-block-start:-.34rem;--ribbon-overhang:.7rem}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .guide-save {transition:opacity .12s ease-out,visibility .12s}

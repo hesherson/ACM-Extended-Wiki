@@ -8,7 +8,7 @@
     if (el.matches('summary')) {
       const section = el.parentElement;
       if (section.open) return [];
-      const guides = section.querySelectorAll('.guide-row>a,.practice-entry');
+      const guides = section.querySelectorAll('.guide-row>a');
       // A single guide often has the same name as its topic. Show its skills.
       if (guides.length === 1) {
         const steps = section.querySelectorAll('.guide-jumps>a,.guide-jumps>.jump-label,.guide-jumps>.skill-branch>a');

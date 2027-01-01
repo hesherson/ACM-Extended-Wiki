@@ -1,21 +1,37 @@
-<div class="eyebrow">ACM EXTENDED <span class="tag">/</span> REFERENCE</div>
-<h1>Zeus modules</h1>
-<p class="lede">Drop a patient module on the casualty. Place a blood fridge or Megacode Kelly directly on the map.</p>
-<div class="rule"></div>
+<h1>Zeus and Eden modules</h1>
 
-<section class="sec"><div class="sec-head"><h2 id="injury-modules-junctional-obtundation-amp-tbi">ACM Extended injury and access modules</h2></div>
-<div class="scroll" role="region" aria-label="ACM Extended modules" tabindex="0"><table class="t"><thead><tr><th scope="col">Module</th><th scope="col">Result</th></tr></thead><tbody>
-<tr><th scope="row">Inflict Pulmonary Edema</th><td>Sets fluid overload from 0.9 to just under 1.5 L. Check <a href="ventilator.html">oxygenation and ventilation</a>.</td></tr>
-<tr><th scope="row">Clear Pulmonary Edema</th><td>Clears overload while leaving pleural air, blood and blast injury unchanged.</td></tr>
-<tr><th scope="row">Inflict Blast Lung</th><td>Adds 0.45 to just under 0.85 severity, capped at 1. Can cause pneumothorax.</td></tr>
-<tr><th scope="row">Inflict Junctional Bleed</th><td>Each use adds a <a href="bleeding.html#junctional-haemorrhage-amp-aajt-s">junctional bleed</a> to a random unaffected limb.</td></tr>
-<tr><th scope="row">Induce / Clear Confusion</th><td>Toggles swimming vision and altered speech on a living player.</td></tr>
-<tr><th scope="row">Induce / Clear Obtundation</th><td>Toggles reduced awareness, blurred vision, muffled sound and possible falls in living players. Check <a href="obtunded.html">Obtundation settings</a> first.</td></tr>
-<tr><th scope="row">Inflict TBI</th><td>Opens <a href="#zeus-tbi">severity and initial state</a>. Reapplying replaces the TBI.</td></tr>
-<tr><th scope="row">Clear TBI</th><td>Clears TBI, its history and vital effects. Other injuries and medications remain.</td></tr>
-<tr><th scope="row">Place IV</th><td>Places a <a href="#zeus-place-iv">catheter</a> at an unused site without attaching a bag.</td></tr>
-</tbody></table></div>
-<h3 id="zeus-tbi">Set up a head injury</h3>
+<section class="sec"><div class="sec-head"><h2 id="practice-with-zeus">Practice with Zeus</h2></div>
+<p>In Zeus, open <span translate="no" dir="ltr"><span class="game-action" data-no-glossary>Modules</span> &gt; <span class="game-action" data-no-glossary>ACME</span></span> to set up a training session.</p>
+<dl class="procedure-facts">
+<dt><a href="#scenario-modules" translate="no">Spawn Megacode Kelly</a></dt><dd>Place a training manikin and control its vital signs from the instructor laptop.</dd>
+<dt><a href="#injury-modules-junctional-obtundation-amp-tbi">Injuries and vascular access</a></dt><dd>Give a casualty a specific injury or place a catheter before the exercise.</dd>
+<dt><a href="#acm-modules">Vital signs and treatment</a></dt><dd>Change vital signs, trigger cardiac arrest or assign a treatment facility.</dd>
+<dt><a href="#logistics-modules-blood-fridge-amp-resupply" translate="no">Place Blood Fridge</a></dt><dd>Stock a supply point with blood and set its refill interval.</dd>
+<dt><a href="#zeus-saves">Mission saves</a></dt><dd>Check the mission save, update it or clear it between sessions.</dd>
+<dt><a href="#zeus-hazards">Hazards and devices</a></dt><dd>Use <span translate="no" dir="ltr"><span class="game-action" data-no-glossary>Modules</span> &gt; <span class="game-action" data-no-glossary>ACME CBRN</span></span> for hazard zones and chemical devices.</dd>
+<dt><a href="#eden-modules">Eden modules</a></dt><dd>Set up the mission before players join.</dd>
+</dl>
+<h3 id="wiki-drills">Practice in the wiki</h3>
+<p>Choose a drill to practice without launching the game.</p>
+<div data-training-drills></div>
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="injury-modules-junctional-obtundation-amp-tbi">Injuries and vascular access</h2></div>
+<p>Select <span translate="no" dir="ltr"><span class="game-action" data-no-glossary>Modules</span> &gt; <span class="game-action" data-no-glossary>ACME</span></span> and drop the module on the casualty.</p>
+<h3 id="zeus-edema" data-module translate="no">Inflict Pulmonary Edema</h3>
+<p>Simulate fluid overload to practice <a href="ventilator.html">oxygenation and ventilation</a>. The module sets excess fluid to at least 0.9L and less than 1.5L.</p>
+<h3 id="zeus-clear-edema" data-module translate="no">Clear Pulmonary Edema</h3>
+<p>Clears fluid overload. Air or blood in the chest and blast injuries remain.</p>
+<h3 id="zeus-blast-lung" data-module translate="no">Inflict Blast Lung</h3>
+<p>Simulate lung damage from an explosion. Each use adds 0.45 to just under 0.85 severity, up to 1. Pneumothorax can develop.</p>
+<h3 id="zeus-junctional" data-module translate="no">Inflict Junctional Bleed</h3>
+<p>Each use adds a <a href="bleeding.html#junctional-haemorrhage-amp-aajt-s">junctional bleed</a> to a random unaffected limb.</p>
+<h3 id="zeus-confusion" data-module translate="no">Induce / Clear Confusion</h3>
+<p>Apply this to a player to distort vision and speech. Apply it again to clear confusion.</p>
+<h3 id="zeus-obtundation" data-module translate="no">Induce / Clear Obtundation</h3>
+<p>Affects the player’s awareness, vision and hearing and can cause falls. Apply it again to remove the effect. Check <a href="obtunded.html">Obtundation settings</a> first.</p>
+<h3 id="zeus-tbi" data-module translate="no">Inflict TBI</h3>
+<p>Reapplying the module replaces the previous brain injury.</p>
 <ul class="fact-list"><li><b>Severity</b> sets acute and structural injury together.</li> <li><b>Initial state</b> sets pressure independently.</li> <li>For progression, meet or exceed the mission’s <a href="tbi.html">TBI progression threshold</a> (default 0.50).</li> <li>Lower values limit subsequent ICP.</li></ul><div aria-label="TBI initial state presets" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th scope="col">Initial state</th><th scope="col">ICP with default settings</th><th scope="col">Starting condition</th></tr></thead>
 <tbody>
@@ -26,15 +42,44 @@
 </tbody>
 </table></div>
 <ul class="fact-list"><li>In the <a href="debug.html#tbi-icp-and-infusions">debug menu</a>, <b>Acute</b> can fall during recovery.</li> <li><b>Brain damage</b> retains the structural grade.</li> <li>Check its <a href="tbi.html#pressure-and-recovery-gates">pressure requirements</a>.</li></ul>
-<h3 id="zeus-place-iv">Place IV</h3>
+<h3 id="zeus-clear-tbi" data-module translate="no">Clear TBI</h3>
+<p>Clears the brain injury and its effects on vital signs. Other injuries and medications remain.</p>
+<h3 id="zeus-place-iv" data-module translate="no">Place IV</h3>
+<p>Place a catheter at an unused site to start training with access already established. Attach a bag separately.</p>
 <ol class="steps"><li>Choose an arm, a leg or <b>Neck (EJ)</b>.</li>
 <li>Choose <b>Upper</b>, <b>Middle</b> or <b>Lower</b> on a limb. For <b>Neck</b>, choose <b>Left (EJ)</b> or <b>Right (EJ)</b>.</li>
 <li>Confirm <b>14G</b>, <b>16G</b>, <b>18G</b> or <b>20G</b>. Default is Left arm, Middle, 16G.</li>
 <li>Check the <a href="access.html">access screen</a> before attaching a bag or giving medication. Placement supports IV or EJ only.</li></ol>
 </section>
 
+<section class="sec"><div class="sec-head"><h2 id="acm-modules">Vital signs and treatment</h2></div>
+<p>Use <span class="game-action" data-no-glossary>Assign Full Heal Facility</span> on an intact building. Drop the other modules on a living casualty.</p>
+<h3 id="zeus-volume" data-module translate="no">Set Blood Volume</h3>
+<p>Set blood, plasma and saline separately to simulate blood loss or dilution. Each slider runs from 0 to 6L in steps of 0.1L. Bleeding continues.</p>
+<h3 id="zeus-oxygen" data-module translate="no">Set Oxygen</h3>
+<p>Set oxygen saturation from 0 to 100%. Breathing and circulation can change it again immediately.</p>
+<h3 id="zeus-pain" data-module translate="no">Give Pain</h3>
+<p>Adjust pain without adding a wound. The slider runs from 0 to 1 in steps of 0.01.</p>
+<h3 id="zeus-blood-type" data-module translate="no">Set Blood Type</h3>
+<p>Choose the blood group for a compatibility check. Reopen the dog tags to see the new type.</p>
+<h3 id="zeus-arrest" data-module translate="no">Inflict Cardiac Arrest</h3>
+<p>Choose asystole, VF or pulseless VT to practice resuscitation. Random picks one of the three. Sinus requests ROSC.</p>
+<h3 id="zeus-rosc" data-module translate="no">Un-Cardiac Arrest</h3>
+<p>Attempts to restore circulation. The casualty must meet the usual ROSC conditions and keeps any injuries.</p>
+<h3 id="zeus-wake" data-module translate="no">Force Wake-up</h3>
+<p>Tries to wake the casualty and triggers CPR success if the heart has stopped. Injuries and abnormal readings can persist.</p>
+<h3 id="zeus-chest" data-module translate="no">Inflict Chest Injury</h3>
+<p>Choose pneumothorax or hemothorax, with or without tension. There is no side selector. Tension hemothorax adds 1.2L of fluid to the chest.</p>
+<h3 id="zeus-armor" data-module translate="no">Toggle Plot Armor</h3>
+<p>Protect a unit from instant death during training. The same switch lets AI fall unconscious. Wounds, pain and bleeding still apply.</p>
+<h3 id="zeus-facility" data-module translate="no">Assign Full Heal Facility</h3>
+<p>Adds Full Heal to the building’s ACE interaction menu. The default interaction distance is 5m. The list shows casualties within 5.5m who have not been claimed for evacuation.</p>
+</section>
+
 <section class="sec"><div class="sec-head"><h2 id="logistics-modules-blood-fridge-amp-resupply">Place Blood Fridge</h2></div>
-<p>Choose ACM Extended &gt; <span class="game-action" data-no-glossary>Place Blood Fridge</span>. Click the supply point, set stock and select <span class="game-action" data-no-glossary>Place</span>.</p><div class="quick-grid zeus-media-grid">
+<p>Use a fridge to limit the blood available to a team or replenish it during a long exercise.</p>
+<p>Select <span class="game-action" data-no-glossary>Place Blood Fridge</span>, click the supply point, set the stock and confirm with <span class="game-action" data-no-glossary>Place</span>.</p>
+<div class="quick-grid zeus-media-grid">
 <figure class="quick-card"><a href="img/zeus/place-blood-fridge.png"><img alt="Place Blood Fridge dialog showing six O positive units, two O negative units, zero of each other type and regeneration every 24 hours" class="zeus-screenshot" height="380" loading="lazy" src="img/zeus/place-blood-fridge.png" width="420"/></a><figcaption>Choose the stock and refill interval, then select <span class="game-action" data-no-glossary>Place</span>.</figcaption></figure>
 <figure class="quick-card"><a href="img/zeus/blood-fridge-contents.png"><img alt="Blood Fridge contents screen with eight units totaling 4000 milliliters, including two O negative and six O positive units" class="zeus-screenshot" height="442" loading="lazy" src="img/zeus/blood-fridge-contents.png" width="463"/></a><figcaption>Check Contents shows eight 500 mL units in this example.</figcaption></figure>
 </div>
@@ -58,7 +103,8 @@
 </section>
 
 <section class="sec"><div class="sec-head"><h2 id="scenario-modules">Spawn Megacode Kelly</h2></div>
-<ol class="fact-list"><li>Place the manikin and open <span class="game-action" data-no-glossary>Megacode Control Panel</span> on the instructor laptop.</li> <li>Set training values and injuries.</li></ol>
+<p>Use the manikin to repeat an assessment without injuring a player.</p>
+<p>Place <span class="game-action" data-no-glossary>Spawn Megacode Kelly</span> on the map and use <span class="game-action" data-no-glossary>Megacode Control Panel</span> on the instructor laptop.</p>
 <p>Scheduled scenarios can override changes.</p><div aria-label="Megacode instructor controls" class="scroll" role="region" tabindex="0"><table class="t">
 <thead><tr><th scope="col">Tab or button</th><th scope="col">Available controls</th><th scope="col">How to use it</th></tr></thead>
 <tbody>
@@ -91,31 +137,48 @@
 <div class="law-source" data-extra-stats data-no-glossary><span translate="no" dir="ltr"><a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_megacodeWatch.sqf#L71">megacodeWatch · L71</a></span></div>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="acm-modules">ACM Modules</h2></div>
-<ul class="fact-list"><li>Select a living casualty or, for <span class="game-action" data-no-glossary>Assign Full Heal Facility</span>, an intact building.</li> <li>Confirm rhythm or chest injury before submitting.</li></ul><div aria-label="Base ACM Zeus modules" class="scroll" role="region" tabindex="0"><table class="t">
-<thead><tr><th scope="col">Module</th><th scope="col">Fields or action</th><th scope="col">Practical limit</th></tr></thead>
-<tbody>
-<tr><th scope="row">Set Blood Volume</th><td>Blood, plasma and saline start at current values. Each slider spans 0 to 6 L in 0.1 L steps.</td><td>Sets volumes directly without administering a bag or stopping bleeding.</td></tr>
-<tr><th scope="row">Set Oxygen</th><td>Oxygen slider starts at current saturation, range 0 to 100%.</td><td>Sets SpO2 until airway, breathing or perfusion changes it again.</td></tr>
-<tr><th scope="row">Give Pain</th><td>Pain slider starts at current pain, range 0 to 1 in 0.01 steps.</td><td>Adjusts pain toward the target without creating a wound.</td></tr>
-<tr><th scope="row">Set Blood Type</th><td>The selector starts at the stored type and offers O+, O negative, A+, A negative, B+, B negative, AB+ or AB negative.</td><td>Changes blood group and clears cached dog tag data for refresh.</td></tr>
-<tr><th scope="row">Inflict Cardiac Arrest</th><td>Target Rhythm: Sinus, Asystole, Ventricular Fibrillation, Ventricular Tachycardia or Random.</td><td>VT selects pulseless VT. Random picks asystole, VF or pulseless VT. Sinus requests ROSC.</td></tr>
-<tr><th scope="row">Un Cardiac Arrest</th><td>Requests the ordinary ROSC transaction.</td><td>Requires ROSC conditions and leaves injuries unchanged.</td></tr>
-<tr><th scope="row">Force Wake up</th><td>In arrest, triggers CPR success, clears the Zeus knockout flag and requests consciousness.</td><td>Underlying injuries and abnormal readings can persist.</td></tr>
-<tr><th scope="row">Inflict Chest Injury</th><td>Pneumothorax, Tension Pneumothorax, Hemothorax or Tension Hemothorax.</td><td>The module has no side selector. Tension pneumo sets tension. Tension hemothorax adds 1.2 L of pleural fluid. Recheck the chest.</td></tr>
-<tr><th scope="row">Toggle Plot Armor</th><td>Toggles instant death immunity and AI unconsciousness for that unit together.</td><td>Wounds, pain and blood loss remain. Other causes of death still apply.</td></tr>
-<tr><th scope="row">Assign Full Heal Facility</th><td>Drop on a living building to add the full heal interaction.</td><td>Use ACE interaction within 5 m by default. The individual list includes casualties within 5.5 m unless already claimed for evacuation.</td></tr>
-</tbody>
-</table></div>
+<section class="sec"><div class="sec-head"><h2 id="zeus-hazards">Hazards and devices</h2></div>
+<p>In <span translate="no" dir="ltr"><span class="game-action" data-no-glossary>ACME: Systems</span> &gt; <span class="game-action" data-no-glossary>Systems</span></span>, turn on <a href="cbrn.html#cbrn" translate="no">Enable CBRN</a> before placing either module.</p>
+<p><span translate="no" dir="ltr"><span class="game-action" data-no-glossary>Zeus</span> &gt; <span class="game-action" data-no-glossary>Modules</span> &gt; <span class="game-action" data-no-glossary>ACME CBRN</span></span></p>
+<h3 id="zeus-hazard-zone" data-module translate="no">Create Hazard Zone</h3>
+<p>Create a training area for gas mask and detector practice. Set the radius and duration, or attach the zone to an object.</p>
+<p>Use <span class="game-action" data-no-glossary>Effect Time 0</span> for a zone that stays active until the mission ends.</p>
+<h3 id="zeus-device" data-module translate="no">Create Chemical Device</h3>
+<p>Select an intact object to trigger exposure when it is destroyed.</p>
 </section>
 
-<section class="sec"><div class="sec-head"><h2 id="resetting-a-scenario">Resetting a scenario</h2></div>
+<section class="sec"><div class="sec-head"><h2 id="zeus-saves">Mission saves</h2></div>
+<p>Open <span translate="no" dir="ltr"><span class="game-action" data-no-glossary>Zeus</span> &gt; <span class="game-action" data-no-glossary>Modules</span> &gt; <span class="game-action" data-no-glossary>ACME</span></span> to check the save or change what loads next time.</p>
+<h3 id="persistence-tools" data-module translate="no">Persistence: status</h3>
+<p>Check the saved mission state. If persistence is off, Zeus reports it.</p>
+<h3 id="zeus-save-now" data-module translate="no">Persistence: save now</h3>
+<p>Save the current mission state. If persistence is off, this enables it with the default settings.</p>
+<h3 id="zeus-clear-save" data-module translate="no">Persistence: forget saved state</h3>
+<p>Erase the save without changing live casualties. Autosave can create a new save.</p>
+<h3 id="resetting-a-scenario">Resetting a scenario</h3>
 <ul class="fact-list"><li>Clear the effect or reapply the confusion or obtundation module.</li> <li>Before restarting, check wounds, volume, rhythm, oxygenation, medications and devices.</li></ul>
-<h3 id="persistence-tools">Persistence</h3>
-<p>Configure server restoration in <b>Eden Persistence</b>. These Zeus actions affect the mission save.</p><div class="scroll" role="region" aria-label="Persistence modules" tabindex="0"><table class="t"><thead><tr><th scope="col">Action</th><th scope="col">Result</th></tr></thead><tbody>
-<tr><th scope="row">Persistence: status</th><td>Shows the server save summary or reports disabled persistence.</td></tr>
-<tr><th scope="row">Persistence: save now</th><td>Saves current state, enabling persistence with defaults if necessary.</td></tr>
-<tr><th scope="row">Persistence: forget saved state</th><td>Clears the saved state when persistence is on without changing current casualties.</td></tr>
-</tbody></table></div>
+
+</section>
+
+<section class="sec"><div class="sec-head"><h2 id="eden-modules">Eden modules</h2></div>
+<p>In Eden, open <span class="game-action" data-no-glossary>Modules</span> and choose a category.</p>
+<h3 id="eden-acme" data-module translate="no">ACME</h3>
+<dl class="procedure-facts">
+<dt><span class="game-action" data-no-glossary>Full Heal Facility</span></dt><dd>Sync the module to each object that should offer full treatment.</dd>
+<dt><span class="game-action" data-no-glossary>ACME Elevation Override</span></dt><dd>Place the module at a known elevation and enter the correct altitude. The terrain keeps its local height differences.</dd>
+<dt><span class="game-action" data-no-glossary>Persistence</span></dt><dd>Choose what the server restores when players reconnect or the mission restarts.</dd>
+<dt><a href="#logistics-modules-blood-fridge-amp-resupply" translate="no">Place Blood Fridge</a><br><a href="#scenario-modules" translate="no">Spawn Megacode Kelly</a></dt><dd>Set the starting stock or place a training manikin before the mission begins.</dd>
+</dl>
+<h3 id="eden-evacuation" data-module translate="no">ACME Evacuation</h3>
+<p>Enable evacuation, respawn and tickets. Match both points to the same side.</p>
+<dl class="procedure-facts">
+<dt><span class="game-action" data-no-glossary>Reinforce Point</span></dt><dd>Place this point where players should respawn after casualty conversion.</dd>
+<dt><span class="game-action" data-no-glossary>Evacuation Point</span></dt><dd>Sync the point to the receiving object. Deliver converted casualties here to recover tickets.</dd>
+</dl>
+<h3 id="eden-hazards" data-module translate="no">ACME CBRN</h3>
+<dl class="procedure-facts">
+<dt><span class="game-action" data-no-glossary>Hazard Zone</span></dt><dd>Start a hazard at the module or attach it to a synced object.</dd>
+<dt><span class="game-action" data-no-glossary>Chemical Device</span></dt><dd>Sync the module to an object to start the hazard when the object is destroyed.</dd>
+</dl>
 <p class="source-note">B456 · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/config.cpp">Modules</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_zeusInduceConfusion.sqf">Confusion</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/functions/fn_persistZeusModule.sqf">Persistence</a> · <a href="https://github.com/hesherson/ACM-Extended/blob/8c0955b0bd28c5fb8ce591a54eacd0e312a22f8a/addons/acm_extended/XEH_settings.hpp">Storage settings</a></p>
 </section>

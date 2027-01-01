@@ -93,7 +93,7 @@ PAGES = [
     ("menu", "menu.html", "Medical menu", "Interface"),
     ("accessibility", "accessibility.html", "Accessibility", "Interface"),
     ("settings", "settings.html", "Addon options", "Reference"),
-    ("zeus", "zeus.html", "Zeus modules", "Reference"),
+    ("zeus", "zeus.html", "Zeus and Eden modules", "Reference"),
     ("debug", "debug.html", "Debug menu", "Reference"),
     ("physics", "physics.html", "Core principles", "Physics in ACME"),
     ("physics-flight", "physics-flight.html", "Flight physiology", "Physics in ACME"),

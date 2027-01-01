@@ -47,5 +47,7 @@
   {"href": "ventilator.html?practice=1#ventway-tour", "title": "Ventway practice", "match": ["ventway|ventilator|sparrow", "practice|practise|quiz|challenge|exercise|train|training"]},
   {"href": "circulation.html?practice=1#choose-the-treatment-path", "title": "Rhythm practice", "match": ["rhythm(?:s)?|ecg|ekg", "practice|practise|quiz|challenge|exercise|train|training"]},
   {"href": "access.html?practice=1#iv-catheter-slideshow", "title": "IV practice", "match": ["iv|catheter", "practice|practise|quiz|challenge|exercise|train|training"]},
-  {"href": "index.html#practice", "title": "Practice", "match": ["^practice$|^practise$|^practice mode$"]}
+  {"href": "zeus.html#practice-with-zeus", "title": "Practice with Zeus", "match": ["^training$|^zeus(?: modules?)?$|^zeus (?:training|practice)$"], "answer": [["In Zeus, open [1] to set up a training session.", "Modules > ACME"]]},
+  {"href": "zeus.html#eden-modules", "title": "Eden modules", "match": ["^eden(?: modules?| editor)?$"]},
+  {"href": "zeus.html#wiki-drills", "title": "Practice in the wiki", "match": ["^practice$|^practise$|^practice mode$"]}
 ]

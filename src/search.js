@@ -113,11 +113,15 @@
     const groups = item.match.map(group => new RegExp('(?:^| )(?:'+group+')(?: |$)'));
     return {...item,groups,r:{p:page?.p || 'Guide',f:file,a,h:item.title}};
   });
+  // An instructor is looking for the control for setting up an exercise.
+  const moduleQuery = /\b(?:zeus|eden)\b|^inflict /;
   function quickMatch(raw,entered) {
     const phrase = questionKey(entered);
     if (/\b(?:settings?|configure|multiplier|inventory|arsenal|stock|weight)\b/.test(raw)) return;
     const compare = /\b(?:versus|vs|compare|difference between)\b/.test(raw);
+    const inEditor = moduleQuery.test(phrase);
     return shortcuts.find(route => {
+      if (inEditor && route.r.f !== 'zeus.html') return false;
       if (route.delivery) {
         if (/\b(?:chloride|cacl2)\b.*\bgluconate\b|\bgluconate\b.*\b(?:chloride|cacl2)\b/.test(raw)) return false;
         if (namedDrugs(raw).some(({r})=> !r.a.startsWith('d-calcium-'))) return false;
@@ -408,7 +412,8 @@
     const code = term.code && normalize(term.code);
     // A question about stock should lead to the item, while a treatment
     // search should still lead to the procedure or medication card.
-    const lookingForGear = !GuideAnswers.placement(raw) && /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
+    const inEditor = moduleQuery.test(raw);
+    const lookingForGear = !inEditor && !GuideAnswers.placement(raw) && /\b(?:where|find|arsenal|inventory|items?|gear|picture|supplies)\b/.test(raw);
     const shortQuery = code && code !== raw && !['in','at','ac','pr','o2'].includes(code);
     const queryWords = wordsOf(shortQuery && !definition ? code : raw);
     const gearWords = queryWords.filter(word => !/^(?:find|inventory|items?|gear|picture|supplies)$/.test(word));
@@ -594,6 +599,9 @@
       for (const hit of hits) {
         if (hit.r.f === 'settings.html' && hit.s < 280 && normalize(hit.r.h) !== v) hit.s -= 22;
       }
+    }
+    if (inEditor && !exactTask) {
+      for (const hit of hits) if (hit.r.f === 'zeus.html') hit.s += 100;
     }
     hits.sort(function(a,b){return b.s-a.s;});
     render(hits);

@@ -63,7 +63,7 @@ class GuideOutline(HTMLParser):
                 elif not any(
                         'data-hardcore-setting' in p or 'data-capno-pattern-note' in p and tag == 'h5'
                         for _,_,p,_ in self.stack):
-                    info = (key,pos,'detail' if tag in ('h5','h6') else '')
+                    info = (key,pos,'module' if 'data-module' in props else 'detail' if tag in ('h5','h6') else '')
             elif 'skill-restriction' in classes:
                 info = (key,pos,'phase')
             elif tag == 'summary' and self.stack:

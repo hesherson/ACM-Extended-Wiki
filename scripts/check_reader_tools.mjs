@@ -128,6 +128,32 @@ try {
     await open('items.html#item-combat-gauze');
     await p.locator('#item-combat-gauze .reader-save').click();
     assert.equal(await saved.count(),3);
+
+    for (const language of ['en-US','ar']) {
+      await open('physics.html?wiki-language='+language+'#bernoulli');
+      await p.evaluate(()=>WikiLanguage.ready);
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Guide fits the viewport');
+      const aligned = await p.evaluate(() => {
+        const body = document.querySelector('#bernoulli+.info-body');
+        const line = getComputedStyle(body,'::before');
+        const axis = body.getBoundingClientRect().left + parseFloat(line.left) + parseFloat(line.width)/2;
+        const marks = document.querySelectorAll('main .guide-save,.lesson-step:has(#bernoulli) .reader-save');
+        return [...marks].map(mark => {
+          const svg = mark.querySelector('svg').getBoundingClientRect();
+          return {error:Math.abs(svg.left + svg.width/2 - axis),width:mark.offsetWidth,height:mark.offsetHeight};
+        });
+      });
+      assert(aligned.length>=3 && aligned.every(mark=>mark.error<.5),'Center each heading bookmark over the content line');
+      if (phone) assert(aligned.every(mark=>mark.width>=44 && mark.height>=44),'Preserve bookmark touch targets');
+      if (phone && language==='en-US') {
+        const starts = await p.locator('#bernoulli').evaluate(heading=>{
+          const range = document.createRange();
+          range.selectNodeContents(heading.lastChild);
+          return [...range.getClientRects()].map(rect=>rect.left);
+        });
+        assert(starts.length>1 && starts.every(x=>Math.abs(x-starts[0])<.5),'Wrap heading text clear of the bookmark');
+      }
+    }
     await p.close();
     console.log('Saved entries, reorder, individual progress, return and topic memory passed at '+width+'px');
   }

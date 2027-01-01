@@ -213,7 +213,9 @@
     color:var(--heading);background:rgba(var(--fill-rgb),.065)
   }
   .shell .guide-rail .sb-list a[data-a].on {
-    color:var(--heading);background:rgba(var(--accent-rgb),.16);
+    color:var(--heading);background:rgba(var(--accent-rgb),.16)
+  }
+  .shell .guide-rail .sb-list>a[data-a].on:not(.subentry) {
     box-shadow:inset 2px 0 var(--accent)
   }
   .guide-rail .sb-list a[data-a]::before {

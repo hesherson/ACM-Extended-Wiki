@@ -28,12 +28,13 @@
       }
     });
   }
-  if (view.slug === 'index') {
-    const group = main.querySelector('#practice');
+  if (view.slug === 'index' || view.slug === 'zeus') {
+    const group = main.querySelector('#practice, [data-training-drills]');
     if (!group) return;
     localize(group);
     const list = make('ul','practice-links');
-    group.append(make('h2','practice-heading','Practice'),list);
+    if (view.slug === 'index') group.append(make('h2','practice-heading','Practice'));
+    group.append(list);
     for (const [slug,[id,,label]] of Object.entries(paths)) {
       const row = make('li','');
       const link = make('a','',label);

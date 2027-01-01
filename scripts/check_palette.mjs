@@ -186,14 +186,18 @@ try {
     const parent=leaf.closest('.rail-parts').previousElementSibling;
     return getComputedStyle(parent).backgroundColor!==getComputedStyle(leaf).backgroundColor;
   }),'Highlight the current entry without also highlighting the parent');
-  const selection=await p.evaluate(()=>{
+  const selection=await p.evaluate(async()=>{
     const library=document.querySelector('.side .library');
     const item=library.querySelector('.skill-links a.on');
     const skill=item.closest('.skill-branch'), branch=item.closest('.guide-branch');
     const topic=item.closest('.nav-topic'), summary=topic.querySelector('summary');
-    const markers=()=>[...library.querySelectorAll('a.on,summary')].filter(el=>
-      el.checkVisibility() && getComputedStyle(el).boxShadow.includes('2px 0px'));
-    function selected(el) {const list=markers();return list.length===1 && list[0]===el;}
+    async function selected(el) {
+      // Let the tree observer move the endpoint after a disclosure changes.
+      await Promise.resolve();
+      const markers=[...library.querySelectorAll('a.on:has(>.tree-end),summary')].filter(row=>
+        row.checkVisibility() && (row.matches('a') || getComputedStyle(row).boxShadow.includes('2px 0px')));
+      return markers.length===1 && markers[0]===el;
+    }
     const expand=(el,open)=>{
       const btn=el.querySelector('button');
       if(btn.getAttribute('aria-expanded')!==String(open)) btn.click();
@@ -201,17 +205,17 @@ try {
     topic.open=true;
     expand(branch,true);
     expand(skill,true);
-    const leaf=selected(item);
+    const leaf=await selected(item);
     expand(skill,false);
-    const parent=selected(skill.querySelector('a'));
+    const parent=await selected(skill.querySelector('a'));
     expand(branch,false);
-    const guide=selected(branch.querySelector('a'));
+    const guide=await selected(branch.querySelector('a'));
     summary.click();
-    const closed=selected(summary);
+    const closed=await selected(summary);
     summary.click();
     expand(branch,true);
     expand(skill,true);
-    return {leaf,parent,guide,closed,restored:selected(item)};
+    return {leaf,parent,guide,closed,restored:await selected(item)};
   });
   assert.deepEqual(selection,{leaf:true,parent:true,guide:true,closed:true,restored:true});
   await open('accessibility.html?wiki-language=de#wiki-controls');

@@ -48,7 +48,27 @@ async function checkTopicMotion() {
     const end = box.left + parseFloat(getComputedStyle(row,'::after').width);
     return row.matches('a.on') && Math.abs(tip.left+tip.width/2-end)<1 && Math.abs(tip.top+tip.height/2-(box.top+box.height/2))<1;
   }),'One dot must end the active branch at the selected row');
-  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const width of [1440,390]) {
+    await page.setViewportSize({width,height:844});
+    await page.goto(new URL('physics.html#dalton',medications).href);
+    await page.evaluate(()=>document.fonts.ready);
+    for (const tree of ['.library','#sbList']) {
+      if (width===390) await page.locator(tree==='.library' ? '#navBtn' : '#sbNow').click();
+      const last = page.locator(tree+' a[href="#dalton"]');
+      await last.waitFor({state:'visible',timeout:5000});
+      assert(await last.evaluate(row=>{
+        const stroke = getComputedStyle(row,'::after');
+        const end = parseFloat(stroke.height);
+        const above = row.previousElementSibling;
+        return row.matches('.on,.part-current') && getComputedStyle(row).boxShadow==='none' &&
+          Math.abs(end-row.getBoundingClientRect().height/2-1)<1 &&
+          Math.abs(parseFloat(getComputedStyle(above,'::after').height)-above.getBoundingClientRect().height)<1;
+      }),tree+' ends at the last elbow and runs through earlier rows');
+      if (width===390) await page.keyboard.press('Escape');
+    }
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto(new URL('monitors.html#part-connect-tempus-ls-defibrillator',medications).href);
   await page.locator('#navBtn').click();
   await page.locator('.library .part-item.on > .tree-end').waitFor({state:'visible',timeout:5000});
@@ -175,11 +195,9 @@ async function checkNavigation(page, width) {
     const visible = group.locator('a:visible');
     const count = await visible.count();
     assert(count > 0, 'A topic must reveal a guide');
-    const practice = group.locator('.practice-entry:visible');
-    const training = await group.locator('summary .topic-label').textContent() === 'Training';
-    assert.equal(await practice.count(), training ? 1 : 0, 'Show the practice shortcut only in Training');
-    if (training) assert.equal(await practice.getAttribute('href'), 'index.html#practice');
-    assert.equal(count, await group.locator('.guide-row a').count() + Number(training),
+    assert.equal(await group.locator('a[href="index.html#practice"]').count(), 0,
+      'Open practice from the Zeus guide without routing Training back to Home');
+    assert.equal(count, await group.locator('.guide-row a').count(),
       'Keep subtopics folded until their guide is expanded');
     assert(await visible.evaluateAll(items => items.every(el => {
       const style = getComputedStyle(el);
