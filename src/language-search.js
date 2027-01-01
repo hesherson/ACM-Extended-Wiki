@@ -97,6 +97,9 @@ window.WikiLanguageSearch = (() => {
     ],
     'start cpr': [
       terms.resuscitation, 'CPR|RCP',
+      'Wie starte ich die CPR|Cómo inicio la RCP|Comment commencer la RCP|Come inizio la RCP',
+      'Hoe start ik de reanimatie|Jak rozpocząć RKO|Como inicio a RCP|CPR’a nasıl başlarım',
+      'Как начать СЛР|Як почати СЛР|كيف أبدأ الإنعاش القلبي الرئوي|如何开始心肺复苏|CPRを始めるには|CPR을 어떻게 시작하나요',
       'CPR beginnen|CPR starten|HLW starten|Herz Lungen Wiederbelebung|Wiederbeleben',
       'iniciar la RCP|hacer RCP|cómo hacer RCP|reanimación cardiopulmonar|compresiones torácicas',
       'commencer la RCP|faire un massage cardiaque|massage cardiaque|réanimation cardio pulmonaire|compressions thoraciques',

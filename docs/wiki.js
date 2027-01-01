@@ -1256,6 +1256,9 @@ window.WikiLanguageSearch = (() => {
     ],
     'start cpr': [
       terms.resuscitation, 'CPR|RCP',
+      'Wie starte ich die CPR|Cómo inicio la RCP|Comment commencer la RCP|Come inizio la RCP',
+      'Hoe start ik de reanimatie|Jak rozpocząć RKO|Como inicio a RCP|CPR’a nasıl başlarım',
+      'Как начать СЛР|Як почати СЛР|كيف أبدأ الإنعاش القلبي الرئوي|如何开始心肺复苏|CPRを始めるには|CPR을 어떻게 시작하나요',
       'CPR beginnen|CPR starten|HLW starten|Herz Lungen Wiederbelebung|Wiederbeleben',
       'iniciar la RCP|hacer RCP|cómo hacer RCP|reanimación cardiopulmonar|compresiones torácicas',
       'commencer la RCP|faire un massage cardiaque|massage cardiaque|réanimation cardio pulmonaire|compressions thoraciques',
@@ -11577,6 +11580,8 @@ function flyCarpet() {
     }
     function cycle() {
       if (!idle()) return;
+      // Keep the real prompt still while the tour types its example.
+      if (document.documentElement.classList.contains('tour-open')) return schedule();
       // Choose only complete questions that fit the input at its current width.
       const minimum = Math.min(17, parseFloat(getComputedStyle(prompt).fontSize) * .9);
       for (let attempt = 0; attempt < prompts.length; attempt++) {
@@ -12701,6 +12706,7 @@ if (view.slug === 'index') {
 // A short, replayable introduction using the actual controls on Home.
 (() => {
   const launch = document.querySelector('.quick-tour-start');
+  const startPage = launch.closest('.start-page');
   const side = document.getElementById('sideNav');
   const nav = document.getElementById('navBtn');
   const library = side.querySelector('.library');
@@ -12722,6 +12728,12 @@ if (view.slug === 'index') {
     '<svg class="tour-leader" aria-hidden="true"><path pathLength="1"/><circle r="3"/></svg>'+
     '<div class="tour-note"><div class="tour-head"><b></b><span></span></div>'+
     '<p id="quick-tip" aria-live="polite"></p>'+
+    '<div class="tour-search" dir="auto" hidden inert aria-hidden="true">'+
+      '<div class="tour-input"><span class="tour-question"></span>'+
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+
+          '<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></div>'+
+      '<div class="tour-result"></div><div class="tour-result"></div>'+
+    '</div>'+
     '<div class="tour-bookmark" hidden inert aria-hidden="true">'+
       '<div class="tour-topic-row"><i></i><span class="tour-topic-name"></span>'+
         '<svg class="tour-ribbon" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4-7 4z"/></svg></div>'+
@@ -12734,7 +12746,21 @@ if (view.slug === 'index') {
     '<div class="tour-example" dir="auto" hidden inert aria-hidden="true">'+
       '<div class="tour-passage"><b></b><div><span class="tour-excerpt"></span></div></div>'+
       '<div class="tour-menu"><span class="tour-save"></span><span class="tour-copy"></span></div>'+
-    '</div><div class="tour-actions">'+
+    '</div>'+
+    '<div class="tour-stats" dir="auto" hidden inert aria-hidden="true">'+
+      '<div class="tour-tool"><img src="img/stats-nerd.png" width="26" height="26" alt=""><span></span><i></i></div>'+
+      '<code class="tour-code" dir="ltr">((_map / _ref) <b>max</b> _lo) <b>min</b> _hi</code>'+
+      '<div class="tour-plot" dir="ltr">'+
+        '<svg class="tour-chart" viewBox="0 0 168 56">'+
+          '<path d="M4 4V52H164M4 28H164"/><polyline pathLength="1"/><circle r="3.5"/></svg>'+
+        '<div><span>MAP 90mmHg</span><strong></strong></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tour-finder" dir="auto" hidden inert aria-hidden="true">'+
+      '<div class="tour-tool"><span></span></div>'+
+      '<div class="tour-heading"></div><div class="tour-highlight"></div>'+
+    '</div>'+
+    '<div class="tour-actions">'+
     '<button class="tour-exit" type="button"></button><button class="tour-next" type="button"></button>'+
     '</div><div class="tour-wait" aria-hidden="true"></div></div>';
   document.body.append(tour);
@@ -12743,8 +12769,50 @@ if (view.slug === 'index') {
   const line = tour.querySelector('path'), dot = tour.querySelector('circle');
   const next = tour.querySelector('.tour-next'), exit = tour.querySelector('.tour-exit');
   const time = tour.querySelector('.tour-wait');
-  const example = tour.querySelector('.tour-example');
-  const bookmark = tour.querySelector('.tour-bookmark');
+  const demos = [...note.querySelectorAll(':scope > [inert]')];
+  const [search,bookmark,example,stats,finder] = demos;
+  const passage = 'Open the bandage menu on the bleeding body part.';
+  finder.querySelector('.tour-heading').append(bookmark.querySelector('.tour-ribbon').cloneNode(true));
+  finder.querySelector('.tour-tool').prepend(document.querySelector('#nightBtn .finder-eye').cloneNode(true));
+
+  // Reserve the full line before revealing characters or selecting words.
+  function revealText(host,text,granularity,duration) {
+    const parts = Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(document.documentElement.lang,{granularity}).segment(text),s=>s.segment)
+      : Array.from(text);
+    host.style.setProperty('--interval',duration/parts.length+'ms');
+    host.replaceChildren(...parts.map((part,i)=>{
+      const span = document.createElement('span');
+      span.textContent = part;
+      span.style.setProperty('--delay',(200+duration*i/parts.length)+'ms');
+      return span;
+    }));
+  }
+  function previewSearch() {
+    revealText(search.querySelector('.tour-question'),tr('How do I start CPR?'),'grapheme',980);
+    const [first,second] = search.querySelectorAll('.tour-result');
+    first.textContent = tr('Start CPR');
+    second.textContent = tr('CPR fatigue');
+  }
+  // Same pressure curve as the guide, with the code from fn_permHypoBleedMult.sqf.
+  function previewStats() {
+    stats.querySelector('.tour-tool span').textContent = tr('Stats for Nerds');
+    const cfg = ACMEWiki.statsChart('pressure-bleeding');
+    const y = x => 52 - 48 * cfg.values(x)[0] / cfg.ymax;
+    const curve = Array.from({length:cfg.max},(_,i)=>(5+i)+','+y(i+1).toFixed(2));
+    stats.querySelector('polyline').setAttribute('points',curve.join(' '));
+    const dot = stats.querySelector('circle');
+    dot.setAttribute('cx',94);
+    dot.setAttribute('cy',y(90));
+    const factor = cfg.values(90)[0].toLocaleString(document.documentElement.lang,{maximumFractionDigits:2});
+    stats.querySelector('strong').textContent = tr('Bleeding')+' '+factor+cfg.valueUnit;
+  }
+  function previewFinder() {
+    finder.querySelector('.tour-tool span').textContent = tr('Finder Mode');
+    const heading = finder.querySelector('.tour-heading');
+    heading.replaceChildren(heading.querySelector('svg'),tr('Direct Pressure'));
+    finder.querySelector('.tour-highlight').textContent = tr(passage);
+  }
   // Mirror the highlighted topic without firing real gestures or opening an account.
   function previewBookmark() {
     const name = document.querySelector(steps[1][0]).textContent.trim();
@@ -12757,16 +12825,7 @@ if (view.slug === 'index') {
   // Simulate a selection without changing the reader's selection or saved snippets.
   function previewSnippet(coarse) {
     example.querySelector('b').textContent = tr('Direct Pressure');
-    const text = tr('Open the bandage menu on the bleeding body part.');
-    const words = Intl.Segmenter
-      ? Array.from(new Intl.Segmenter(document.documentElement.lang,{granularity:'word'}).segment(text),w=>w.segment)
-      : Array.from(text);
-    example.querySelector('.tour-excerpt').replaceChildren(...words.map((word,i)=>{
-      const span = document.createElement('span');
-      span.textContent = word;
-      span.style.setProperty('--delay', (200+750*i/words.length)+'ms');
-      return span;
-    }));
+    revealText(example.querySelector('.tour-excerpt'),tr(passage),'word',750);
     example.querySelector('.tour-save').textContent = tr('Save highlight');
     const copy = example.querySelector('.tour-copy');
     copy.textContent = tr('Copy');
@@ -12809,6 +12868,7 @@ if (view.slug === 'index') {
   }
   function locate() {
     if (!tour.open) return;
+    startPage.style.removeProperty('--tour-offset');
     drawer(index>0);
     target = document.querySelector(steps[index][0]);
     if (!target) return finish();
@@ -12829,9 +12889,16 @@ if (view.slug === 'index') {
       if (rect.top<4 || rect.bottom>innerHeight-98 || (phone.matches && space<note.offsetHeight+24))
         side.scrollTop += rect.top-14;
     } else if (!index) {
-      const rect = target.getBoundingClientRect();
-      if (rect.top<55 || rect.bottom>innerHeight-40)
+      let rect = target.getBoundingClientRect();
+      if (rect.top<55 || rect.bottom>innerHeight-40) {
         window.scrollBy({top:rect.top-82,behavior:'instant'});
+        rect = target.getBoundingClientRect();
+      }
+      // Home can fit the viewport exactly, leaving no room to scroll the field.
+      if (Math.max(rect.top,innerHeight-rect.bottom)<note.offsetHeight+30) {
+        const offset = innerHeight-rect.bottom-note.offsetHeight-48;
+        startPage.style.setProperty('--tour-offset',Math.max(offset,(phone.matches ? 62 : 12)-rect.top)+'px');
+      }
     }
     align();
   }
@@ -12867,10 +12934,9 @@ if (view.slug === 'index') {
     const [,mouse,touch] = steps[index];
     const coarse = matchMedia('(pointer:coarse)').matches;
     tour.querySelector('p').textContent = tr(touch && coarse ? touch : mouse);
-    bookmark.hidden = index !== 1;
-    if (!bookmark.hidden) previewBookmark();
-    example.hidden = index !== 2;
-    if (!example.hidden) previewSnippet(coarse);
+    demos.forEach((demo,i)=>{demo.hidden = i !== index;});
+    const preview = [previewSearch,previewBookmark,previewSnippet,previewStats,previewFinder][index];
+    preview(coarse);
     exit.textContent = tr('Exit tour');
     exit.hidden = index === steps.length-1;
     next.textContent = tr(exit.hidden ? 'Finish tour' : 'Next tip');
@@ -12899,6 +12965,7 @@ if (view.slug === 'index') {
     cancelAnimationFrame(frame);
     tour.close();
     document.documentElement.classList.remove('tour-open');
+    startPage.style.removeProperty('--tour-offset');
     drawer(false);
     library.scrollTop = saved.tree;
     side.scrollTop = saved.side;

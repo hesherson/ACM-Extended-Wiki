@@ -707,6 +707,8 @@
     }
     function cycle() {
       if (!idle()) return;
+      // Keep the real prompt still while the tour types its example.
+      if (document.documentElement.classList.contains('tour-open')) return schedule();
       // Choose only complete questions that fit the input at its current width.
       const minimum = Math.min(17, parseFloat(getComputedStyle(prompt).fontSize) * .9);
       for (let attempt = 0; attempt < prompts.length; attempt++) {

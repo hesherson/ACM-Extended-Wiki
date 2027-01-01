@@ -10,6 +10,7 @@
   .start-page .quick-tour-start:is(:hover,:focus-visible) {background:var(--panel-bg);color:var(--heading)}
   .start-page:has(.home-motion[hidden]) .quick-tour-start {right:0}
   html.tour-open {overflow:hidden}
+  html.tour-open .start-page {top:var(--tour-offset,0px)}
   dialog.quick-tour {
     position:fixed;inset:0;width:100%;height:100%;height:100dvh;
     max-width:none;max-height:none;overflow:hidden;padding:0;border:none;margin:0;
@@ -26,7 +27,7 @@
   }
   .tour-leader path {stroke:var(--accent);stroke-width:2;stroke-dasharray:1;fill:none}
   .quick-tour .tour-note {
-    position:absolute;box-sizing:border-box;width:min(18rem,calc(100% - 20px));
+    position:absolute;box-sizing:border-box;width:min(22rem,calc(100% - 20px));
     padding:.85rem 1rem .8rem;background:var(--panel-bg);border:1px solid var(--rule-2);
     box-shadow:0 10px 28px #0006
   }
@@ -34,7 +35,49 @@
   .tour-head {font:700 .88rem/1.2 var(--label-face);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
   .tour-head span {color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
   .tour-note p {margin:.55rem 0 .8rem;font:500 1.03rem/1.4 Roboto,sans-serif;text-wrap:pretty}
-  .tour-note:has(:is(.tour-example,.tour-bookmark):not([hidden])) {width:min(22rem,calc(100% - 20px))}
+  .tour-note > [inert] {user-select:none;pointer-events:none;overflow-wrap:anywhere}
+  .tour-note > [inert][hidden] {display:none}
+  .tour-search,.tour-stats,.tour-finder {
+    padding:.55rem;margin-bottom:.85rem;background:var(--page-bg);color:var(--text);
+    font:500 .95rem/1.3 Roboto,sans-serif
+  }
+  .tour-input,.tour-tool,.tour-heading {display:flex;align-items:center;gap:.52rem}
+  .tour-input {
+    padding:.56rem .62rem;justify-content:space-between;background:var(--panel-bg);
+    border:1px solid var(--accent);color:var(--heading);font-weight:600
+  }
+  .tour-input svg {flex:none;color:var(--link-ink)}
+  .tour-result {padding:.44rem .7rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .tour-result::after {
+    content:"";flex:none;width:.38rem;height:.38rem;border-block-start:2px solid currentColor;
+    border-inline-end:2px solid currentColor;transform:rotate(45deg)
+  }
+  .tour-result:dir(rtl)::after {transform:rotate(-45deg)}
+  .tour-input+.tour-result {background:var(--active-bg);color:var(--link-ink);margin-top:.28rem}
+  .tour-tool {font:700 1rem/1.2 var(--label-face);color:var(--link-ink)}
+  .tour-tool img,.tour-tool svg {flex:none;display:block}
+  .tour-tool i {
+    margin-inline-start:auto;flex:none;width:1.72rem;height:.95rem;border:1px solid currentColor;
+    background:linear-gradient(currentColor,currentColor) 86% center/.57rem .57rem no-repeat
+  }
+  .tour-code {
+    display:block;padding:.42rem .35rem;margin:.36rem 0;background:var(--raised-bg);color:var(--link-ink);
+    font:500 .8rem/1.35 ui-monospace,Consolas,monospace;text-align:center
+  }
+  .tour-code b {color:var(--label)}
+  .tour-plot {display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:.55rem;font:500 .9rem/1.25 var(--label-face)}
+  .tour-plot strong {display:block;color:var(--link-ink)}
+  .tour-chart {width:100%;max-height:3.6rem;fill:none}
+  .tour-chart path {stroke:var(--chart-grid);opacity:.65}
+  .tour-chart polyline {stroke:var(--chart-main);stroke-width:2.5;stroke-dasharray:1}
+  .tour-chart circle {stroke:var(--heading);fill:var(--chart-main);stroke-width:1.5}
+  .tour-finder {background:#000;padding:.7rem}
+  .tour-finder .tour-tool {color:#e88372}
+  .tour-finder .finder-lens {transform-origin:16px 16px;stroke:#ef5651}
+  .tour-finder .finder-core {filter:drop-shadow(0 0 3px #f03827)}
+  .tour-heading {margin-block:.48rem;color:white;font:800 1.12rem/1.14 var(--title-face);text-transform:uppercase}
+  .tour-heading .tour-ribbon {width:1rem;height:1rem;flex:none;fill:currentColor;color:inherit}
+  .tour-highlight {border:1px solid white;padding:.36rem .48rem;background:#ffffff1f;color:white;font-weight:400}
   /* A miniature of the two library views. Keep the real switch and saves untouched. */
   .tour-bookmark:not([hidden]) {
     position:relative;display:grid;isolation:isolate;gap:.35rem;align-items:stretch;
@@ -119,7 +162,7 @@
     background:radial-gradient(circle,transparent 46%,var(--accent) 50% 57%,transparent 61%);opacity:0;
     animation:tour-click .23s .4s ease-out 3,tour-click .28s 1.62s ease-out
   }
-  .tour-ribbon {animation:tour-pin .52s .9s ease-out backwards}
+  .tour-bookmark .tour-ribbon {animation:tour-pin .52s .9s ease-out backwards}
   .tour-bookmarks-tab small {animation:tour-pin .32s .9s ease-out backwards}
   .tour-tabs::before {animation:tour-switch .25s 1.65s ease-out backwards}
   .tour-topics-tab {animation:tour-unselect .18s 1.65s backwards}
@@ -143,6 +186,39 @@
   @keyframes tour-activate {from {color:var(--muted)}}
   @keyframes tour-leave {to {opacity:0;transform:translateY(-4px)}}
   @keyframes tour-arrive {from {opacity:0;transform:translateY(6px)}}
+  .tour-question span {animation:tour-type 1ms var(--delay) backwards}
+  .tour-question span::after {
+    content:"";position:absolute;height:1.2em;border-inline-start:1px solid var(--link-ink);opacity:0;
+    animation:tour-caret var(--interval) var(--delay) steps(1,end)
+  }
+  .tour-result {animation:tour-rise .23s 1.22s ease-out backwards}
+  .tour-result:last-child {animation-delay:1.36s}
+  @keyframes tour-type {from {opacity:0}}
+  @keyframes tour-caret {from {opacity:1}}
+  @keyframes tour-rise {from {opacity:0;transform:translateY(6px)}}
+  .tour-stats .tour-tool {animation:tour-activate .25s .36s backwards}
+  .tour-tool i {animation:tour-toggle .28s .3s ease-out backwards}
+  .tour-tool img {animation:tour-nerd .5s .32s backwards}
+  .tour-code {animation:tour-rise .24s .6s ease-out backwards}
+  .tour-plot {animation:tour-rise .22s .78s ease-out backwards}
+  .tour-chart polyline {animation:tour-draw .9s .86s ease-in-out backwards}
+  .tour-plot div,.tour-chart circle {animation:tour-type .24s 1.34s backwards}
+  @keyframes tour-toggle {from {background-position:14% center}}
+  @keyframes tour-nerd {from {filter:grayscale(1);opacity:.7} 55% {transform:rotate(-10deg) scale(1.1)}}
+  @keyframes tour-draw {from {stroke-dashoffset:1}}
+  .tour-finder {animation:tour-dim .55s .34s backwards}
+  .tour-finder .tour-tool {animation:tour-eye .47s .34s backwards}
+  .tour-finder .finder-lens {animation:tour-lens .55s .32s ease-out backwards}
+  .tour-heading {animation:tour-brighten .9s .34s backwards}
+  .tour-highlight {animation:tour-frame 1.18s .34s backwards}
+  @keyframes tour-dim {from {background:var(--page-bg)}}
+  @keyframes tour-eye {from {color:var(--muted)}}
+  @keyframes tour-lens {from {transform:rotate(-180deg);stroke:var(--muted)}}
+  @keyframes tour-brighten {from {color:var(--link-ink)} 48% {color:#e88372}}
+  @keyframes tour-frame {
+    0%,32% {color:#ffe496;background:#ffc5332e;border-color:transparent}
+    55% {color:#cf7065;background:transparent;border-color:transparent}
+  }
   .tour-excerpt span {animation:tour-select 70ms var(--delay) backwards}
   .tour-menu {animation:tour-popup .18s 1.03s ease-out backwards}
   .tour-save {animation:tour-target .16s 1.36s backwards}
@@ -181,9 +257,8 @@
   .tour-actions button {min-height:44px}
 }
 @media screen and (max-height:450px) {
-  .quick-tour .tour-note {width:min(23rem,calc(100% - 20px));padding:.6rem .8rem}
+  .quick-tour .tour-note {width:min(34rem,calc(100% - 20px));padding:.6rem .8rem}
   .tour-note p {margin:.32rem 0 .48rem;font-size:.98rem}
-  .tour-note:has(:is(.tour-example,.tour-bookmark):not([hidden])) {width:min(34rem,calc(100% - 20px))}
   .tour-bookmark:not([hidden]) {padding:.25rem;gap:.15rem;margin-bottom:.48rem}
   .tour-topic-row,.tour-saved-row,.tour-tabs>span {min-height:1.68rem}
   .tour-example:not([hidden]) {
@@ -192,5 +267,14 @@
   .tour-passage {flex:1}
   .tour-example .tour-menu {max-width:48%;margin:0}
   .tour-passage b {margin-bottom:.2rem}
+}
+@media screen and (max-height:450px) and (min-width:480px) {
+  .quick-tour .tour-note:has(:is(.tour-search,.tour-stats,.tour-finder):not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:auto 1fr auto;
+    column-gap:.85rem;align-items:center
+  }
+  .tour-search,.tour-stats,.tour-finder {grid-column:2;grid-row:1/4;margin:0;padding:.4rem}
+  .tour-actions button {min-width:0;padding-inline:.55rem}
+  .tour-actions .tour-next {min-width:0}
 }
 @media print {.quick-tour-start,dialog.quick-tour {display:none!important}}

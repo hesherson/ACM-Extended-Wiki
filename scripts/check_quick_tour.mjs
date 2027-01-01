@@ -19,11 +19,48 @@ try {
     const tour = p.locator('dialog.quick-tour');
     const next = tour.locator('.tour-next');
     const counter = tour.locator('.tour-head span');
+    const search = tour.locator('.tour-search');
     const bookmark = tour.locator('.tour-bookmark');
     const example = tour.locator('.tour-example');
+    const stats = tour.locator('.tour-stats');
+    const finder = tour.locator('.tour-finder');
+    const demos = [search,bookmark,example,stats,finder];
+    const controls = () => p.evaluate(()=>[
+      document.querySelector('#q').value,
+      document.querySelector('#statsToggle').getAttribute('aria-pressed'),
+      document.querySelector('#nightBtn').getAttribute('aria-pressed')
+    ]);
+    const original = await controls();
     const checkInert = async demo => {
       assert(await demo.evaluate(el=>el.inert && el.getAttribute('aria-hidden')==='true'));
       assert.equal(await demo.locator('a,button,input,select,textarea,[role=button],[tabindex]').count(),0);
+    };
+    const checkSearch = async () => {
+      await checkInert(search);
+      assert.match(await search.locator('.tour-question').innerText(),/\?\s*$/);
+      const results = search.locator('.tour-result:visible');
+      assert.equal(await results.count(),2);
+      for (const row of await results.allInnerTexts()) assert(row.trim());
+    };
+    const checkStats = async () => {
+      await checkInert(stats);
+      const code = stats.locator('.tour-code');
+      assert(await code.isVisible() && (await code.textContent()).trim());
+      assert(await stats.locator('svg.tour-chart').isVisible());
+    };
+    const checkFinder = async () => {
+      await checkInert(finder);
+      assert(await finder.evaluate(el=>{
+        const white = 'rgb(255, 255, 255)';
+        const heading = el.querySelector('.tour-heading'), highlight = el.querySelector('.tour-highlight');
+        const bright = node => node.textContent.trim() && getComputedStyle(node).color===white &&
+          node.checkVisibility({opacityProperty:true,visibilityProperty:true});
+        const framed = node => {
+          const style = getComputedStyle(node);
+          return ['outline','borderTop'].some(prop=>style[prop+'Color']===white && parseFloat(style[prop+'Width'])>0);
+        };
+        return bright(heading) && bright(highlight) && (framed(highlight) || framed(highlight.parentElement));
+      }),'Show the bright saved heading and outlined snippet in Finder at '+width);
     };
     const checkBookmark = async () => {
       await checkInert(bookmark);
@@ -83,13 +120,15 @@ try {
       await p.keyboard.press('Enter');
       assert.equal(await counter.textContent(),label);
       assert(await tour.isVisible());
-      assert.equal(await bookmark.isVisible(),i===1);
+      for (const [step,demo] of demos.entries()) assert.equal(await demo.isVisible(),step===i);
+      if (i===0) await checkSearch();
       if (i===1) {
         assert.match(await tour.locator('#quick-tip').textContent(),phone ? /^Hold/ : /^Triple click/);
         await checkBookmark();
       }
-      assert.equal(await example.isVisible(),i===2);
       if (i===2) await checkExample();
+      if (i===3) await checkStats();
+      if (i===4) await checkFinder();
       const geometry = await tour.evaluate((el,selector)=>{
         const spot = el.querySelector('.tour-spot').getBoundingClientRect();
         const note = el.querySelector('.tour-note').getBoundingClientRect();
@@ -107,6 +146,7 @@ try {
       assert.equal(await next.getAttribute('aria-disabled'),'true');
       await p.clock.fastForward(1100);
       assert.equal(await next.getAttribute('aria-disabled'),'false');
+      assert.deepEqual(await controls(),original,'The tour changed a real control on '+label);
       await press(next);
     }
     assert.equal(await tour.isVisible(),false);
@@ -130,7 +170,20 @@ try {
     assert(await start.evaluate(el=>el===document.activeElement));
     if (width===390 || width===1440) {
       await p.emulateMedia({reducedMotion:'no-preference'});
+      const seek = (demo,ms)=>demo.evaluate((el,t)=>{
+        for (const anim of el.closest('.tour-note').getAnimations()) anim.finish();
+        for (const anim of el.getAnimations({subtree:true})) {anim.pause();anim.currentTime=t;}
+      },ms);
       await start.click();
+      await seek(search,630);
+      const partial = await search.evaluate(el=>{
+        const letters = [...el.querySelectorAll('.tour-question span')];
+        const seen = letters.filter(s=>getComputedStyle(s).opacity==='1').length;
+        return seen>0 && seen<letters.length && getComputedStyle(el.querySelector('.tour-result')).opacity==='0';
+      });
+      assert(partial,'Type the question before revealing results');
+      await seek(search,1750);
+      for (const row of await search.locator('.tour-result').all()) assert.equal(await row.evaluate(el=>getComputedStyle(el).opacity),'1');
       await p.clock.fastForward(2600);
       await p.keyboard.press('Enter');
       await p.keyboard.press('Escape');
@@ -164,8 +217,30 @@ try {
       await p.clock.fastForward(2600);
       await p.keyboard.press('Enter');
       assert.equal(await counter.textContent(),'3 / 5');
-      await p.clock.fastForward(2300);
+      await p.clock.fastForward(2600);
       await checkExample();
+      await p.keyboard.press('Enter');
+      await seek(stats,200);
+      assert.equal(await stats.locator('.tour-code').evaluate(el=>getComputedStyle(el).opacity),'0');
+      await seek(stats,1250);
+      const drawing = await stats.locator('polyline').evaluate(el=>parseFloat(getComputedStyle(el).strokeDashoffset));
+      assert(drawing>0 && drawing<1,'Draw the chart after revealing the code');
+      await seek(stats,2050);
+      await checkStats();
+      await p.clock.fastForward(2600);
+      await p.keyboard.press('Enter');
+      await seek(finder,100);
+      assert.notEqual(await finder.locator('.tour-highlight').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+      await seek(finder,1900);
+      await checkFinder();
+      assert.equal(await finder.locator('.tour-highlight').textContent(),await example.locator('.tour-excerpt').textContent());
+      await p.clock.fastForward(2600);
+      await p.keyboard.press('Enter');
+      assert.deepEqual(await controls(),original);
+      await p.fill('#q',await search.locator('.tour-question').textContent());
+      await p.locator('.tb-res a').first().waitFor();
+      assert.deepEqual((await p.locator('.tb-res a .tb-h').allTextContents()).slice(0,2),
+        await search.locator('.tour-result').allTextContents(),'Demo titles must match the real search');
     }
     await p.close();
   }
