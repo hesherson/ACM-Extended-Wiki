@@ -230,6 +230,24 @@
   }
   .side .library .nav-topic>div:not(.guide-jumps) {padding-left:var(--tree-step)}
   .side .library .guide-branch,.side .library .guide-row,.side .library .skill-branch {position:relative}
+  /* Keep the original controls in their own branch. A long skill can sit
+     below its guide, and each releases as its final row scrolls past. */
+  .side .library {isolation:isolate;--pin-top:0px}
+  .side .library :is(.guide-branch[data-tall]>.guide-row,.nav-topic[data-tall]:not(:has(.guide-branch[data-tall]))>summary) {
+    position:sticky;top:var(--pin-top);z-index:5;background-color:var(--panel-bg)
+  }
+  .shell .side .nav.library .skill-branch[data-tall]>:is(button,a) {
+    position:sticky;top:calc(var(--pin-top) + 2 * var(--tree-join));z-index:3
+  }
+  .shell .side .nav.library .skill-branch[data-tall]>button[aria-controls] {z-index:4}
+  .shell .side .nav.library .skill-branch[data-tall]>a {
+    background-color:var(--panel-bg);
+    background-image:var(--tree-grain),linear-gradient(var(--tree-shade),var(--tree-shade))
+  }
+  .side .library .guide-branch[data-tall] .guide-jumps {scroll-margin-top:calc(2 * var(--tree-join))}
+  .side .library .guide-branch[data-tall] {--pin-space:calc(2 * var(--tree-join))}
+  .side .library .guide-branch[data-tall] .guide-jumps :is(a,button) {scroll-margin-top:var(--pin-space)}
+  .side .library .skill-branch[data-tall] .skill-links a {scroll-margin-top:calc(2 * var(--pin-space))}
   .side .library :is(.guide-row,.skill-branch) {
     display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch
   }
@@ -320,6 +338,7 @@
   }
 }
 @media screen and (max-width:819px) {
+  .side .library {--pin-top:-1.3rem}
   .library {
     --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
     --tree-detail:var(--tree-skill)
@@ -492,6 +511,8 @@
       interpolate-size:allow-keywords;height:auto;
       transition:height .21s cubic-bezier(.24,.72,.22,1),display .21s allow-discrete,opacity .15s ease-out
     }
+    .side .library :is(.guide-jumps,.skill-links) {transition-duration:.14s,.14s,.1s}
+    .side .library .nav-topic::details-content {transition-duration:.14s}
     /* The first layout must start with closed branches already folded. */
     html[data-preparing] .side .library :is(.guide-jumps,.skill-links),
     .side .library[data-restoring] :is(.guide-jumps,.skill-links),

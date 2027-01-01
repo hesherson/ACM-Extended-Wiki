@@ -22,7 +22,7 @@ function revealWikiRows(rows, {parts = false, columns = 1, upward = false, tree 
         opacity:[.32,1],translate:[upward ? '0 5px' : '0 -5px','none']
       };
       animations.push(part.animate(frames,{
-        id,duration:tree ? 120 : 155,delay:tree ? 8+step*10 : 24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'
+        id,duration:tree ? 95 : 155,delay:tree ? step*6 : 24+step*15,fill:'backwards',easing:'cubic-bezier(.2,.75,.2,1)'
       }));
     }
   }
@@ -280,8 +280,19 @@ function startReader(mountGuide, startShell) {
       transition.ready.catch(error => { if (error.name !== 'AbortError') throw error; });
       transition.finished.then(() => { if (turn === transition) stopTurn(); });
     };
-    if (window.WikiGuides) show();
-    else catalog.then(show);
+    const expanding = branchLink && library.contains(branchLink) && view.openLibrary(branchLink);
+    if (!window.WikiGuides) catalog.then(show);
+    else if (expanding && !side.inert && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Mount after the sidebar has moved so the first frames are free
+      // to paint. A second selection or gesture can interrupt the move.
+      const move = movingTrees.get(library);
+      function afterOpen() {
+        if (!current()) return;
+        if (move && movingTrees.get(library) === move) requestAnimationFrame(afterOpen);
+        else setTimeout(show,0);
+      }
+      requestAnimationFrame(afterOpen);
+    } else show();
   }
   history.scrollRestoration = 'manual';
   window.addEventListener('popstate', () => {
@@ -311,6 +322,7 @@ function startReader(mountGuide, startShell) {
     if (!link || link.target || link.hasAttribute('download')) return;
     const branchLink = library.contains(link) || link.matches('#sbList a[data-a]') ? link : null;
     if (link.getAttribute('href').startsWith('#')) {
+      if (library.contains(link)) view.openLibrary(link);
       if (branchLink) view.expandSelection?.(branchLink);
       return;
     }
@@ -349,6 +361,7 @@ function startReader(mountGuide, startShell) {
     place.prepare();
     mount(true,false,virtual);
     startShell();
+    pinLibrary(library,side);
     traceTree(library);
     const initial = view;
     window.WikiReadingReady = () => place.ready(initial);

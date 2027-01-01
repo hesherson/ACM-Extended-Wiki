@@ -10,26 +10,68 @@ function stopTree(tree) {
   cancelAnimationFrame(move.frame);
   movingTrees.delete(tree);
 }
-function moveTree(tree,top,instant) {
+function moveTree(tree,top,instant,growing = false) {
   stopTree(tree);
   const from = tree.scrollTop;
-  const to = Math.max(0,Math.min(top,tree.scrollHeight-tree.clientHeight));
+  // An opening branch provides more scroll range with each frame. Let
+  // the browser clamp each step instead of clamping to the closed height.
+  const to = Math.max(0,growing ? top : Math.min(top,tree.scrollHeight-tree.clientHeight));
   if (instant || Math.abs(to-from)<2 || matchMedia('(prefers-reduced-motion:reduce)').matches) {
     tree.scrollTop = to;
     return;
   }
   const move = {to,at:from};
   movingTrees.set(tree,move);
-  const start = performance.now(), duration = Math.min(160,85+Math.abs(to-from)*.45);
+  const start = performance.now(), duration = growing ? 125 : Math.min(160,85+Math.abs(to-from)*.45);
   function tick(now) {
     if (!tree.isConnected || tree.scrollTop !== move.at) return stopTree(tree);
     const t = Math.min(1,Math.max(0,now-start)/duration);
     tree.scrollTop = to+(from-to)*(1-t)**3;
     move.at = tree.scrollTop;
-    if (t < 1) move.frame = requestAnimationFrame(tick);
+    if (t < 1 || (growing && move.at < to-1 && now-start<220)) move.frame = requestAnimationFrame(tick);
     else movingTrees.delete(tree);
   }
   move.frame = requestAnimationFrame(tick);
+}
+
+function libraryWindow(tree) {
+  const panel = getComputedStyle(tree).overflowY === 'visible' ? tree.closest('.side') : tree;
+  const box = panel.getBoundingClientRect();
+  const footer = panel !== tree && panel.querySelector('#statsToggle');
+  const bottom = footer && getComputedStyle(footer).position === 'sticky'
+    ? Math.min(box.bottom,footer.getBoundingClientRect().top) : box.bottom;
+  return {panel,top:box.top,height:bottom-box.top};
+}
+
+// A sticky title moves independently of its branch. Use the branch itself
+// for scroll targets, while painting the trace against the visible title.
+function treeRowTop(row) {
+  const branch = row.matches('.guide-row>a') ? row.parentElement.parentElement : row.parentElement;
+  if (branch.hasAttribute('data-tall') && row.matches('summary,.guide-row>a,.skill-branch>a')) {
+    return branch.getBoundingClientRect().top + branch.clientTop;
+  }
+  return row.getBoundingClientRect().top;
+}
+
+function pinLibrary(tree,side) {
+  // Recheck only branches that actually change height, including restored
+  // guides. A resized viewport can make an existing long list fit again.
+  const roots = '.guide-branch,.skill-branch,.nav-topic';
+  const observer = new ResizeObserver(entries => {
+    if (tree.hidden || !tree.clientHeight) return;
+    const {height} = libraryWindow(tree);
+    const changed = entries.some(e=>e.target===tree || e.target===side)
+      ? tree.querySelectorAll('[data-tall],.guide-branch:has(>.guide-row>[aria-expanded=true]),.skill-branch:has(>[aria-expanded=true]),.nav-topic[open]')
+      : entries.map(e=>e.target);
+    for (const branch of changed) {
+      const tall = branch.offsetHeight>height+1 &&
+        (!branch.matches('.nav-topic') || treeReturns.has(branch.firstElementChild));
+      branch.toggleAttribute('data-tall',tall);
+    }
+  });
+  observer.observe(tree);
+  observer.observe(side);
+  for (const branch of tree.querySelectorAll(roots)) observer.observe(branch);
 }
 
 // Only discrete mouse wheel ticks step between actual row tops. Preserve
@@ -54,7 +96,11 @@ function stepTree(tree,event) {
   for (let i=dir>0 ? 0 : rows.length-1; i>=0 && i<rows.length; i+=dir) {
     const rect = rows[i].getBoundingClientRect();
     if (!rect.height) continue;
-    const top = tree.scrollTop+rect.top-edge;
+    const guide = rows[i].closest('.guide-branch[data-tall]');
+    const skill = rows[i].closest('.skill-branch[data-tall]');
+    const inset = (guide && !rows[i].closest('.guide-row') ? guide.firstElementChild.offsetHeight : 0)
+      + (skill && rows[i].closest('.skill-links') ? skill.firstElementChild.offsetHeight : 0);
+    const top = tree.scrollTop+(guide || skill ? treeRowTop(rows[i]) : rect.top)-edge-inset;
     if ((top-start)*dir > 1 && --count === 0) return moveTree(tree,top);
   }
   moveTree(tree,dir>0 ? tree.scrollHeight : 0);

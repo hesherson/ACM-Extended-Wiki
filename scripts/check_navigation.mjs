@@ -290,16 +290,55 @@ try {
     const originalSpot = await treeSpot();
     assert(originalSpot[0]>60,'Start near the bottom of the list');
     await zeus.click();
+    await page.waitForURL(base+'zeus.html');
     await page.waitForSelector('#sections-zeus:not([inert])');
     await drawer();
     await page.waitForTimeout(450);
     assert(Math.abs((await treeSpot())[0])<1,'Long guide title should lead the visible tree at '+width);
+    // A pinned row still owns the real button. Collapse while deep in
+    // the list without taking the article or the surrounding tree along.
+    await zeus.evaluate(row=>{
+      const tree=row.closest('.library');
+      const panel=getComputedStyle(tree).overflowY==='visible' ? tree.closest('.side') : tree;
+      panel.scrollTop+=420;
+    });
+    await page.waitForTimeout(100);
+    const pinned = await treeSpot();
+    assert(Math.abs(pinned[0])<1 && pinned[1]+pinned[2]>originalSpot[1]+originalSpot[2]+410,
+      'Keep the heading at the top while the branch scrolls at '+width);
+    const collapse = page.locator('button[aria-controls="sections-zeus"]');
+    assert(await collapse.evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      return document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)===button;
+    }),'Keep the pinned triangle clickable');
     const article = await page.evaluate(()=>[location.href,scrollY]);
-    await zeus.click();
+    if (width<820) await collapse.click();
+    else await zeus.click();
     await page.waitForTimeout(350);
     assert.deepEqual(await treeSpot(),originalSpot,'Folding returns the exact sidebar offset at '+width);
     assert.deepEqual(await page.evaluate(()=>[location.href,scrollY]),article);
     assert.equal(await page.locator('#sections-zeus button[aria-expanded=true]').count(),0);
+
+    // A child opened by its parent has no personal return point. Its
+    // triangle should stay within reach after a fold at either depth.
+    if (width===1440) {
+      await page.setViewportSize({width,height:720});
+      await page.locator('.library details:has(#page-access) summary').click();
+      await page.locator('#page-access').click();
+      await page.waitForURL(base+'access.html');
+      const skill=page.locator('#sections-access .skill-branch>a').filter({hasText:/^Peripheral IV$/});
+      await skill.evaluate(link=>{
+        const tree=link.closest('.library');
+        tree.scrollTop+=link.getBoundingClientRect().top-tree.getBoundingClientRect().top+190;
+      });
+      const level=()=>skill.evaluate(link=>link.getBoundingClientRect().top -
+        link.closest('.guide-branch').firstElementChild.getBoundingClientRect().bottom);
+      await page.waitForTimeout(150);
+      assert(Math.abs(await level())<1,'Keep the nested title below the pinned guide');
+      await skill.locator('xpath=preceding-sibling::button').click();
+      await page.waitForTimeout(320);
+      assert(Math.abs(await level())<1,'The folded skill must remain in reach');
+    }
     await page.close();
     console.log('Verified downloads, shared resources, cached pages and preview at',width);
   }

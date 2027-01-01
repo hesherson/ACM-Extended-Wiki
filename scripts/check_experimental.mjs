@@ -61,6 +61,19 @@ async function switchMode(page, activate, on) {
     }));
   });
   assert.deepEqual(await page.evaluate(() => window.missedSwitch),[],'Every frame needs exactly one reading surface');
+  const tape = await page.evaluate(() => {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    function pair(el) {
+      return ['::before','::after'].map(side => {
+        const css = getComputedStyle(el,side);
+        return [css.animationName,css.animationDirection];
+      });
+    }
+    return {motion,bands:pair(document.documentElement),ends:pair(document.querySelector('.zone-link'))};
+  });
+  const still = [['none','normal'],['none','normal']];
+  assert.deepEqual(tape.bands,on && tape.motion ? [['tape-roll','normal'],['tape-roll','reverse']] : still);
+  assert.deepEqual(tape.ends,tape.motion ? [['tape-feed','normal'],['tape-feed','reverse']] : still);
   if (!motion) {
     assert.deepEqual(seen, [], 'Closed drawers and reduced motion skip the wipe and menu animations');
     return;
@@ -178,7 +191,13 @@ try {
     const expectMode = async (on, open = false) => {
       assert.equal(await p.evaluate(() => document.documentElement.classList.contains('experimental')),on);
       assert.equal(await toggle.getAttribute('aria-pressed'),String(on));
-      assert.equal(await toggle.innerText(), on ? 'Exit experimental zone' : 'Click for experimental zone');
+      assert.equal(await toggle.innerText(), on ? 'EXIT EXPERIMENTAL ZONE' : 'CLICK FOR EXPERIMENTAL ZONE');
+      const ink = await toggle.evaluate(button => {
+        const label = button.querySelector(button.ariaPressed === 'true' ? 'b:last-child' : 'b:first-child');
+        return [getComputedStyle(label).color,getComputedStyle(button).color];
+      });
+      assert.equal(ink[0],ink[1],'Global bold text must not override the caution button');
+      if (on) assert.equal(ink[0],'rgb(21, 22, 18)','Dark text on the yellow exit switch');
       assert.equal(await p.locator('.zone-tools button').count(),1);
       assert.equal(await p.locator('.zone-close, #exitZone').count(),0,'Use the same switch to exit');
       if (mobile) assert.equal(await drawer.getAttribute('aria-expanded'),String(open));
@@ -372,6 +391,8 @@ try {
     assert.equal(await phone.locator('.experiment-bar strong').textContent(),labels['Ongoing Experiments'][i]);
     assert.equal(await phone.locator('.experiment-list .nav-topic summary').count(),2);
     assert(await phone.locator('.experiment-list').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    assert(await phone.locator('.zone-link span').evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+      lang+' must fit both button labels at 320px');
     await phone.keyboard.press('Escape');
     for (const fragment of ['#torso-zones','#efast']) {
       await phone.locator('.zone-tabs a[href="'+fragment+'"]').tap();

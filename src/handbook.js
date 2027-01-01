@@ -59,52 +59,44 @@
   // Track the expanding rows so the last link stays above the language control.
   const side = menu.closest('.side');
   const footer = side.querySelector('#statsToggle') || side.querySelector('.sidebar-tools');
-  let growing;
-  function stopExpansion() {
-    growing?.disconnect();
-    growing = null;
-    stopTree(side);
-  }
   // The entire drawer scrolls on phones and short landscape screens.
-  // Let a new gesture take over, even during the first frames of opening.
   for (const type of ['wheel','pointerdown','touchstart','keydown']) {
-    listen(side,type,stopExpansion,{capture:true,passive:true});
+    listen(side,type,() => stopTree(side),{capture:true,passive:true});
   }
   function frameBranch(title, content, opening) {
     if (!menu.contains(title) || menu.hasAttribute('data-restoring')) return;
-    stopExpansion();
-    const panel = getComputedStyle(menu).overflowY === 'visible' ? side : menu;
+    const {panel,top,height} = libraryWindow(menu);
     stopTree(panel);
-    const box = panel.getBoundingClientRect(), row = title.getBoundingClientRect();
     if (!opening) {
-      // Folding an ancestor can close several nested return points at once.
-      const saved = treeReturns.get(title);
+      // Read the original row position, even if its button is pinned or
+      // the reader has scrolled hundreds of rows into a nested branch.
       let target;
       for (const [anchor,offset] of treeReturns) {
         if (anchor !== title && !content.contains(anchor)) continue;
-        target ??= anchor.getBoundingClientRect().top - offset;
+        if (anchor === title || target == null) target = treeRowTop(anchor)-offset;
         treeReturns.delete(anchor);
       }
-      if (target != null) moveTree(panel,panel.scrollTop+(saved == null ? target : row.top-saved)-box.top);
+      // A parent or deep link can open a skill without a saved position.
+      // Keep that skill where its pinned control was when it was folded.
+      const natural = treeRowTop(title), pinned = title.getBoundingClientRect().top;
+      if (target == null && natural < pinned-1) target = natural+top-pinned;
+      if (target != null) moveTree(panel,panel.scrollTop+target-top);
       return;
     }
-    const bottom = panel === side && getComputedStyle(footer).position === 'sticky'
-      ? Math.min(box.bottom,footer.getBoundingClientRect().top) : box.bottom;
-    if (!row.height || row.bottom <= box.top || row.top >= bottom) return;
-    const offset = row.top-box.top;
-    // Wait for the opening animation to actually fill the viewport. Short
-    // branches, previews and leaf navigation never reposition the tree.
-    growing = new ResizeObserver(() => {
-      const top = title.getBoundingClientRect().top;
-      if (content.getBoundingClientRect().bottom-top > bottom-box.top+1) {
-        if (!treeReturns.has(title)) treeReturns.set(title,offset);
-        moveTree(panel,panel.scrollTop+top-box.top);
-      } else if (content.getAnimations({subtree:true}).some(a =>
-        a.transitionProperty === 'height' || a.id === 'tree-drop')) return;
-      growing.disconnect();
-      growing = null;
-    });
-    growing.observe(content);
+    const row = title.getBoundingClientRect();
+    if (!row.height || row.bottom <= top || row.top >= top+height) return;
+    // Measure the open rows on the first layout. Nested lists can still
+    // report zero visible height while their contents are already laid out.
+    let full = row.height + content.scrollHeight;
+    for (const sub of content.querySelectorAll('.skill-links:not([inert])')) {
+      full += sub.scrollHeight-sub.clientHeight;
+    }
+    if (full <= height+1) return;
+    const parent = title.closest('.skill-branch')?.closest('.guide-branch');
+    const inset = parent ? parent.querySelector('.guide-row').offsetHeight : 0;
+    if (!treeReturns.has(title)) treeReturns.set(title,row.top-top);
+    moveTree(panel,panel.scrollTop+treeRowTop(title)-top-inset,false,true);
+    return true;
   }
   function fitGroup(group) {
     if (!group.open || !group.isConnected || group.closest('[data-restoring]')) return;
@@ -177,8 +169,14 @@
     if (!menu.contains(group)) resizing.observe(group);
     listen(group.querySelector('summary'),'click', event => {
       if (event.defaultPrevented) return;
-      frameBranch(event.currentTarget,group,!group.open);
-      if (group.open) return foldChildren(group);
+      const summary = event.currentTarget;
+      if (group.open) {
+        frameBranch(summary,group,false);
+        return foldChildren(group);
+      }
+      if (menu.contains(group)) requestAnimationFrame(() => {
+        if (group.open) frameBranch(summary,summary.nextElementSibling,true);
+      });
       revealBranch(group,group.querySelectorAll(':scope>div>:is(.guide-branch,a),:scope>a[data-a]'));
     });
     listen(group, 'toggle', () => {
@@ -192,7 +190,9 @@
     const button = branch.querySelector('button[aria-controls]');
     button.setAttribute('aria-expanded', String(open));
     // The ordinary tree can be detached during Back from a preview.
-    branch.querySelector('#' + CSS.escape(button.getAttribute('aria-controls'))).inert = !open;
+    const links = branch.querySelector('#' + CSS.escape(button.getAttribute('aria-controls')));
+    links.inert = !open;
+    return links;
   }
   for (const branch of menu.querySelectorAll('.guide-branch,.skill-branch')) {
     const button = branch.querySelector('button[aria-controls]');
@@ -202,13 +202,29 @@
       const group = branch.closest('.nav-topic');
       if (group) resizing.observe(group);
       const opening = button.getAttribute('aria-expanded') !== 'true';
-      frameBranch(button.nextElementSibling,branch,opening);
-      expandBranch(branch,opening);
+      if (!opening) frameBranch(button.nextElementSibling,branch,false);
+      const links = expandBranch(branch,opening);
       if (!opening) return foldChildren(branch);
-      const links = document.getElementById(button.getAttribute('aria-controls'));
-      if (links) revealBranch(links);
+      frameBranch(button.nextElementSibling,links,true);
+      revealBranch(links);
     });
   }
+
+  // The library persists across articles. Start opening it before laying
+  // out a new article, then update the right outline after navigation.
+  view.openLibrary = link => {
+    const row = link.closest('.guide-row');
+    const children = (row || link).nextElementSibling;
+    if (!children?.matches('.guide-jumps,.jump-children,.skill-links')) return;
+    const opening = link.previousElementSibling?.matches('button[aria-expanded=false]');
+    const scope = children.matches('.skill-links') ? link.parentElement : children;
+    if (!opening && !scope.querySelector('.skill-branch > button[aria-expanded=false]')) return;
+    if (row) expandBranch(row.parentElement,true);
+    for (const links of scope.querySelectorAll('.skill-links')) expandBranch(links.parentElement,true);
+    const long = frameBranch(link,children,true);
+    if (opening) revealBranch(children);
+    return long;
+  };
 
   // An open, selected title folds in place, including in the phone drawer.
   // A different title must still take readers to its section even when its
@@ -1195,17 +1211,6 @@
     if (!children?.matches('.guide-jumps,.jump-children,.skill-links')) return;
 
     const scope = children.matches('.skill-links') ? jump.parentElement : children;
-    if (menu.contains(link)) {
-      const opening = jump.previousElementSibling?.matches('button[aria-expanded=false]');
-      if (opening || scope.querySelector('.skill-branch > button[aria-expanded=false]')) {
-        frameBranch(jump,children,true);
-      }
-      if (row) expandBranch(row.parentElement,true);
-      for (const links of scope.querySelectorAll('.skill-links')) {
-        expandBranch(links.parentElement,true);
-      }
-      if (opening) revealBranch(children);
-    }
     // Pin the matching entries in Contents so progress tracking won't fold
     // the other skills as soon as the first heading comes into view.
     if (row) for (const group of list.querySelectorAll('.nav-topic')) group.open = true;
