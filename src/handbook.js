@@ -254,21 +254,16 @@
     activeSkill = next;
     activeSkill?.classList.add('on');
   }
-  function revealSkill() {
-    if (target()?.closest('#experimental-zone')) return;
-    const selected = skills.get(location.hash);
-    if (!selected) return;
-    // Only a fresh bookmark should choose which branches the reader sees.
-    if (view.initial && !view.resuming && !view.ready) {
-      revealTopic(selected);
-      const guide = selected.closest('.guide-branch');
-      if (guide) expandBranch(guide, true);
-      expandBranch(selected.closest('.skill-branch'), true);
-      if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
-    }
+  // Prepare the linked branch before measuring it. Restoring a reading
+  // position owns the entire tree, including the branches left closed.
+  const initialSkill = view.initial && !view.resuming && !target()?.closest('#experimental-zone')
+    ? skills.get(location.hash) : null;
+  if (initialSkill) {
+    revealTopic(initialSkill);
+    const guide = initialSkill.closest('.guide-branch');
+    if (guide) expandBranch(guide,true);
+    expandBranch(initialSkill.closest('.skill-branch'),true);
   }
-  // Commit the parent and leaf together in track(), after positioning.
-  revealSkill();
 
   // Open only the chain leading to the chosen result. Never simulate a
   // title click: that would fold an open branch or expand every sibling.
@@ -276,7 +271,7 @@
     const page = side.querySelector('.guide-row a[href="'+view.slug+'.html"],.shortcuts a[href="'+view.slug+'.html"]');
     revealLibraryRow(view.resultRow?.() || page);
   };
-  function revealLibraryRow(row, reading = false) {
+  function revealLibraryRow(row, {reading,instant} = {}) {
     if (!row || menu.hasAttribute('data-restoring') || !menu.clientHeight) return;
     const topic = row.closest('.nav-topic');
     const guide = row.closest('.guide-branch');
@@ -308,7 +303,7 @@
     if (offset >= first && offset <= last) return;
     const nearby = reading && offset >= inset-space && offset <= height+space;
     const goal = nearby ? Math.max(first,Math.min(offset,last)) : inset+space*.42;
-    moveTree(panel,panel.scrollTop+offset-goal,{growing:true,travelTime:nearby ? 155 : 260});
+    moveTree(panel,panel.scrollTop+offset-goal,{instant,growing:true,travelTime:nearby ? 155 : 260});
   }
 
   let showDirectory = side.querySelector('.view-topics');
@@ -479,7 +474,12 @@
   function layout() {
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
-    if (view.initial && !view.resuming && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
+    if (view.initial && !view.resuming && !view.ready) {
+      view.requestAnimationFrame(() => {
+        if (initialSkill) revealLibraryRow(initialSkill,{instant:true});
+        else if (desktop.matches) position(menu.querySelector('[aria-current="page"]'),menu);
+      });
+    }
     preferences.open = false;
     openList(false);
   }
@@ -2046,7 +2046,7 @@
     if (follow && !browsingOutline) followRow(part && !part.link.parentElement.hidden ? part.link : here.link,first);
     if (reading && followedRow !== row) {
       followedRow = row;
-      revealLibraryRow(activeSkill || jumps.get(here.heading.id),true);
+      revealLibraryRow(activeSkill || jumps.get(here.heading.id),{reading:true});
     }
     const head = selected.getBoundingClientRect().top;
     const bottom = tails.get(selected)?.getBoundingClientRect().top ?? selected.getBoundingClientRect().bottom;

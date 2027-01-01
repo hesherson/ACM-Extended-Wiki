@@ -55,7 +55,7 @@
     scroll-padding-bottom:calc(var(--tools-height,4rem) + 3.4rem)
   }
   html.stats-ready .shell .side #statsToggle {
-    position:sticky;bottom:var(--tools-height,4rem);z-index:3;margin:auto 0 -.65rem
+    position:sticky;bottom:var(--tools-height,4rem);z-index:3;margin:auto 0 calc(-1 * var(--drawer-gap))
   }
   html.stats-ready #statsToggle+.sidebar-tools {margin-top:0}
 }

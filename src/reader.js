@@ -217,7 +217,8 @@ function startReader(mountGuide, startShell) {
     }
     if (!entry) {
       library.scrollTop = position[0];
-      side.scrollTop = position[1];
+      // Back can reopen mobile search during mount. Keep its results in view.
+      if (!document.body.classList.contains('nav-open')) side.scrollTop = position[1];
     }
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (direction) view.slideTitle?.(oldTitle,direction);

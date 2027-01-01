@@ -256,8 +256,8 @@ var QUICK={quick};
       side=document.getElementById('sideNav'),
       msearch=document.getElementById('mSearch');
   if(!btn||!side) return;
-  var lastFocus=null;
-  function setOpen(on){{
+  var lastFocus=null, searchReturn=null;
+  function setOpen(on,search){{
     var mobile=window.innerWidth<820;
     side.inert=mobile&&!on;
     var main=document.querySelector('main');
@@ -270,10 +270,18 @@ var QUICK={quick};
     btn.setAttribute('aria-expanded',on?'true':'false');
     if(on){{
       lastFocus=document.activeElement;
+      // A deep link can leave the search field above the visible rows.
+      if(search && mobile && side.scrollTop>0){{
+        searchReturn=side.scrollTop;
+        side.scrollTop=0;
+      }}
       var first=side.querySelector('a,button,input');
       if(first) first.focus({{preventScroll:true}});
+    }} else {{
+      if(mobile && searchReturn!==null && !side.scrollTop) side.scrollTop=searchReturn;
+      searchReturn=null;
+      if(lastFocus&&lastFocus.focus) lastFocus.focus({{preventScroll:true}});
     }}
-    else if(lastFocus&&lastFocus.focus){{ lastFocus.focus({{preventScroll:true}}); }}
   }}
   btn.addEventListener('click',function(){{ setOpen(!document.body.classList.contains('nav-open')); }});
   if(scr) scr.addEventListener('click',function(){{ setOpen(false); }});
@@ -293,7 +301,7 @@ var QUICK={quick};
       q.scrollIntoView({{ block: 'center' }});
       return;
     }}
-    setOpen(true);
+    setOpen(true,true);
     if(q) q.focus({{preventScroll:true}});
   }});
   /* Rotating to a wide screen must not leave the body locked from a drawer that no longer exists. */

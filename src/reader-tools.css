@@ -266,6 +266,10 @@
   }
 }
 @media screen and (max-width:819px) {
+  .shell .side .topic-bar:has(.library-switch) {
+    grid-template-columns:minmax(0,1fr) 2.75rem;margin:0;padding-block:0
+  }
+  .side .topic-bar .library-switch button {min-height:2.75rem}
   .shell .side .saved-topics[open] {order:2;min-height:clamp(10rem,48dvh,16rem)}
 }
 @media screen and (max-width:355px) {

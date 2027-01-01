@@ -76,8 +76,8 @@ var QUICK=[{"href":"fluids.html#calcium-delivery","title":"Calcium infusion or p
       side=document.getElementById('sideNav'),
       msearch=document.getElementById('mSearch');
   if(!btn||!side) return;
-  var lastFocus=null;
-  function setOpen(on){
+  var lastFocus=null, searchReturn=null;
+  function setOpen(on,search){
     var mobile=window.innerWidth<820;
     side.inert=mobile&&!on;
     var main=document.querySelector('main');
@@ -90,10 +90,18 @@ var QUICK=[{"href":"fluids.html#calcium-delivery","title":"Calcium infusion or p
     btn.setAttribute('aria-expanded',on?'true':'false');
     if(on){
       lastFocus=document.activeElement;
+      // A deep link can leave the search field above the visible rows.
+      if(search && mobile && side.scrollTop>0){
+        searchReturn=side.scrollTop;
+        side.scrollTop=0;
+      }
       var first=side.querySelector('a,button,input');
       if(first) first.focus({preventScroll:true});
+    } else {
+      if(mobile && searchReturn!==null && !side.scrollTop) side.scrollTop=searchReturn;
+      searchReturn=null;
+      if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
     }
-    else if(lastFocus&&lastFocus.focus){ lastFocus.focus({preventScroll:true}); }
   }
   btn.addEventListener('click',function(){ setOpen(!document.body.classList.contains('nav-open')); });
   if(scr) scr.addEventListener('click',function(){ setOpen(false); });
@@ -113,7 +121,7 @@ var QUICK=[{"href":"fluids.html#calcium-delivery","title":"Calcium infusion or p
       q.scrollIntoView({ block: 'center' });
       return;
     }
-    setOpen(true);
+    setOpen(true,true);
     if(q) q.focus({preventScroll:true});
   });
   /* Rotating to a wide screen must not leave the body locked from a drawer that no longer exists. */
@@ -6058,7 +6066,8 @@ function startReader(mountGuide, startShell) {
     }
     if (!entry) {
       library.scrollTop = position[0];
-      side.scrollTop = position[1];
+      // Back can reopen mobile search during mount. Keep its results in view.
+      if (!document.body.classList.contains('nav-open')) side.scrollTop = position[1];
     }
     if (!document.documentElement.hasAttribute('data-swipe-commit') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (direction) view.slideTitle?.(oldTitle,direction);
@@ -10091,21 +10100,16 @@ function medicationRipple(entries) {
     activeSkill = next;
     activeSkill?.classList.add('on');
   }
-  function revealSkill() {
-    if (target()?.closest('#experimental-zone')) return;
-    const selected = skills.get(location.hash);
-    if (!selected) return;
-    // Only a fresh bookmark should choose which branches the reader sees.
-    if (view.initial && !view.resuming && !view.ready) {
-      revealTopic(selected);
-      const guide = selected.closest('.guide-branch');
-      if (guide) expandBranch(guide, true);
-      expandBranch(selected.closest('.skill-branch'), true);
-      if (desktop.matches) requestAnimationFrame(() => position(selected, menu));
-    }
+  // Prepare the linked branch before measuring it. Restoring a reading
+  // position owns the entire tree, including the branches left closed.
+  const initialSkill = view.initial && !view.resuming && !target()?.closest('#experimental-zone')
+    ? skills.get(location.hash) : null;
+  if (initialSkill) {
+    revealTopic(initialSkill);
+    const guide = initialSkill.closest('.guide-branch');
+    if (guide) expandBranch(guide,true);
+    expandBranch(initialSkill.closest('.skill-branch'),true);
   }
-  // Commit the parent and leaf together in track(), after positioning.
-  revealSkill();
 
   // Open only the chain leading to the chosen result. Never simulate a
   // title click: that would fold an open branch or expand every sibling.
@@ -10113,7 +10117,7 @@ function medicationRipple(entries) {
     const page = side.querySelector('.guide-row a[href="'+view.slug+'.html"],.shortcuts a[href="'+view.slug+'.html"]');
     revealLibraryRow(view.resultRow?.() || page);
   };
-  function revealLibraryRow(row, reading = false) {
+  function revealLibraryRow(row, {reading,instant} = {}) {
     if (!row || menu.hasAttribute('data-restoring') || !menu.clientHeight) return;
     const topic = row.closest('.nav-topic');
     const guide = row.closest('.guide-branch');
@@ -10145,7 +10149,7 @@ function medicationRipple(entries) {
     if (offset >= first && offset <= last) return;
     const nearby = reading && offset >= inset-space && offset <= height+space;
     const goal = nearby ? Math.max(first,Math.min(offset,last)) : inset+space*.42;
-    moveTree(panel,panel.scrollTop+offset-goal,{growing:true,travelTime:nearby ? 155 : 260});
+    moveTree(panel,panel.scrollTop+offset-goal,{instant,growing:true,travelTime:nearby ? 155 : 260});
   }
 
   let showDirectory = side.querySelector('.view-topics');
@@ -10316,7 +10320,12 @@ function medicationRipple(entries) {
   function layout() {
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
-    if (view.initial && !view.resuming && !view.ready && desktop.matches) requestAnimationFrame(() => position(menu.querySelector('[aria-current="page"]'), menu));
+    if (view.initial && !view.resuming && !view.ready) {
+      view.requestAnimationFrame(() => {
+        if (initialSkill) revealLibraryRow(initialSkill,{instant:true});
+        else if (desktop.matches) position(menu.querySelector('[aria-current="page"]'),menu);
+      });
+    }
     preferences.open = false;
     openList(false);
   }
@@ -11883,7 +11892,7 @@ function medicationRipple(entries) {
     if (follow && !browsingOutline) followRow(part && !part.link.parentElement.hidden ? part.link : here.link,first);
     if (reading && followedRow !== row) {
       followedRow = row;
-      revealLibraryRow(activeSkill || jumps.get(here.heading.id),true);
+      revealLibraryRow(activeSkill || jumps.get(here.heading.id),{reading:true});
     }
     const head = selected.getBoundingClientRect().top;
     const bottom = tails.get(selected)?.getBoundingClientRect().top ?? selected.getBoundingClientRect().bottom;
@@ -13106,6 +13115,7 @@ function flyCarpet() {
     // Use the normal drawer controls, including inert regions and Escape.
     // Focus the result instead of the input to avoid opening a phone keyboard.
     if (side?.inert) document.getElementById('navBtn').click();
+    if (side && window.innerWidth < 820) side.scrollTop = 0;
     q.value = saved.query;
     q.dispatchEvent(new Event('input', {bubbles:true}));
     const links = [...results.querySelectorAll('a[href]')];

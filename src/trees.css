@@ -38,10 +38,10 @@
   /* The check column stays clear, even for a completed two line title. */
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
   .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
-  .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
+  .shell .guide-rail .sb-list a[data-a].on:where(:not([data-stuck])):has(+.rail-parts:not([hidden]) .part-current) {
     background-color:transparent;box-shadow:none;color:var(--heading)
   }
-  .shell .guide-rail .sb-list .nav-topic>a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
+  .shell .guide-rail .sb-list .nav-topic>a[data-a].on:where(:not([data-stuck])):has(+.rail-parts:not([hidden]) .part-current) {
     background-color:var(--tree-shade)
   }
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].viewed::before {top:var(--branch-y)}
@@ -111,7 +111,7 @@
     background-image:var(--tree-grain)
   }
   .shell .guide-rail .sb-list .rail-parts {background-image:var(--tree-grain)}
-  .shell .guide-rail .sb-list .nav-topic>a[data-a]:not(.on,:hover,:focus-visible),
+  .shell .guide-rail .sb-list .nav-topic>a[data-a]:not(.on,:hover,:focus-visible,[data-stuck]),
   .shell .guide-rail .sb-list .nav-topic>.rail-parts,
   .shell .guide-rail .sb-list .rail-parts>a:not(.part-current,:hover,:focus-visible) {
     background-color:var(--tree-shade)
@@ -343,16 +343,19 @@
   }
 }
 @media screen and (max-width:819px) {
-  .side .library {--pin-top:-1.3rem;--max-trim:2px}
+  .side .library {--pin-top:calc(-1 * var(--drawer-top))}
   .library {
-    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
-    --tree-detail:var(--tree-skill)
+    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--touch-join);
+    --max-trim:1px;--tree-detail:var(--tree-skill)
   }
+  .library .skill-links {--tree-join:var(--touch-detail)}
+  .side .nav.library .nav-topic>summary {min-height:2.75rem;padding-block:.5rem}
+  .side .nav.library .nav-topic>div {padding-bottom:.25rem}
 }
 
 @media screen and (max-width:380px) {
   .shell .side {padding-inline:.5rem}
-  .library {--tree-step:1rem;--tree-gutter:3rem;--tree-join:1.5rem}
+  .library {--tree-step:1rem;--tree-gutter:3rem}
 }
 
 /* Both trees use article headings. Parts sit under the owning topic and
@@ -546,10 +549,19 @@
   .guide-rail .rail-parts {--tree-join:.9375rem}
 }
 @media screen and (max-width:1199px) {
+  /* The join is the row midpoint. Keep 44px for the whole touch row,
+     plus a pixel on either side of a title until it pins. */
+  :is(.library,.guide-rail) {
+    --touch-detail:max(22px,1.375rem);--touch-join:calc(var(--touch-detail) + 1px)
+  }
   .guide-rail {
-    --max-trim:2px;--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
+    --max-trim:1px;--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--touch-join);
     --tree-detail:var(--tree-skill)
   }
+  .guide-rail .rail-parts {--tree-join:var(--touch-detail)}
+  .shell .guide-rail .sb-list .nav-topic>summary {min-height:2.75rem;padding-block:.5rem}
+  .shell .guide-rail .sb-list .nav-topic[open] {padding-bottom:.25rem}
+  .shell .guide-rail .sb-list .outline-head {padding-block:.45rem .6rem}
   .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}
   .shell .secbar .med-views a {flex:1;min-height:44px}
 }

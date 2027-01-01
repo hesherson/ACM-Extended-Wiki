@@ -51,6 +51,7 @@
     // Use the normal drawer controls, including inert regions and Escape.
     // Focus the result instead of the input to avoid opening a phone keyboard.
     if (side?.inert) document.getElementById('navBtn').click();
+    if (side && window.innerWidth < 820) side.scrollTop = 0;
     q.value = saved.query;
     q.dispatchEvent(new Event('input', {bubbles:true}));
     const links = [...results.querySelectorAll('a[href]')];

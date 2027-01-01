@@ -160,6 +160,60 @@ async function visibleBranch(p,hash) {
   },hash);
 }
 
+async function mobileTree(width,height) {
+  const p=await open(width,height,'breathing.html#bvm-controls');
+  const drawer=p.locator('.side');
+  await p.locator('#navBtn').click();
+  await visibleBranch(p,'#bvm-controls');
+  await p.keyboard.press('Escape');
+  await p.locator('#mSearch').click();
+  const search=await p.locator('#q').boundingBox();
+  assert(search.y>=0 && search.y+search.height<=height,'Mobile search opened outside the drawer');
+  await p.keyboard.press('Escape');
+  await p.locator('#navBtn').click();
+  await visibleBranch(p,'#bvm-controls');
+  await drawer.evaluate(el=>{el.scrollTop=0});
+  await p.keyboard.press('Escape');
+  await p.locator('#navBtn').click();
+  assert.equal(await drawer.evaluate(el=>el.scrollTop),0,'Reopening the drawer lost the chosen position');
+  const first=await drawer.locator('.library .nav-topic>summary').first().boundingBox();
+  const footer=await drawer.locator('#statsToggle').boundingBox();
+  assert(first.y<=370 && first.y+first.height<=footer.y+1,'The controls pushed the first topic out of reach');
+  for (const selector of ['.library .nav-topic>summary','.library .guide-row a.on',
+    '.library .skill-branch>a.on','.library .skill-links a.on','.library-switch button']) {
+    const row=await drawer.locator(selector).first().boundingBox();
+    assert(row.height>=44 && row.height<=46,selector+' has an unexpected height at '+width);
+  }
+  await p.keyboard.press('Escape');
+  await p.locator('#sbNow').click();
+  const step=p.locator('#sbList .rail-parts .part-current');
+  await step.waitFor();
+  assert.equal((await step.boundingBox()).height,44);
+  if (height<500) {
+    const pinned=p.locator('#sbList a.on[data-stuck]');
+    await pinned.waitFor();
+    const opaque=await pinned.evaluate(el=>{
+      const ctx=document.createElement('canvas').getContext('2d');
+      ctx.fillStyle=getComputedStyle(el).backgroundColor;
+      ctx.fillRect(0,0,1,1);
+      return ctx.getImageData(0,0,1,1).data[3]===255;
+    });
+    assert(opaque,'Scrolling text shows through the pinned title');
+  }
+  if (width===390) {
+    await p.keyboard.press('Escape');
+    await p.locator('#mSearch').click();
+    await p.locator('#q').fill('Direct pressure');
+    await p.locator('#qr a').first().click();
+    await p.locator('main .search-hit').first().waitFor();
+    await p.goBack();
+    await p.locator('#qr a:focus').waitFor();
+    const result=await p.locator('#qr a:focus').boundingBox();
+    assert(result.y>=0 && result.y+result.height<=height,'Back hid the restored result above the drawer');
+  }
+  await p.close();
+}
+
 async function readingBranch(motion) {
   const p=await open(1440,720,'breathing.html#positive-pressure-and-circulation',motion);
   const tree=p.locator('.library');
@@ -326,6 +380,11 @@ try {
   for(const [width,height] of [[320,480],[390,844],[820,520],[1200,780],[1440,900],[1920,1080]]) {
     await menu(width,height);
   }
+  await mobileTree(320,480);
+  await mobileTree(390,844);
+  const tablet=await open(820,640,'breathing.html#bvm-controls','no-preference');
+  await visibleBranch(tablet,'#bvm-controls');
+  await tablet.close();
   await historyTurns();
   await scrollbarDrag();
   await linkMoves();
@@ -334,5 +393,5 @@ try {
     await readingBranch(motion);
   }
   assert.deepEqual(errors,[]);
-  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history, local links, sidebar search and manual scroll takeover passed.');
+  console.log('Stable scrollbar gutters, 16 language flags, keyboard selection, interrupted turns, reading history, local links, mobile drawer spacing, pinned titles, sidebar search and manual scroll takeover passed.');
 } finally {await browser.close();}

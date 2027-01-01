@@ -65,7 +65,8 @@
   .sidebar-tools .language-options {width:calc(100% + 1.3rem);left:-.65rem}
   .shell .side:has(.sidebar-tools) {padding-bottom:0;scroll-padding-bottom:4.5rem}
   .shell .side .sidebar-tools {
-    position:sticky;bottom:0;z-index:4;padding-bottom:max(.45rem,env(safe-area-inset-bottom))
+    position:sticky;bottom:0;z-index:4;
+    padding-block:calc(var(--drawer-gap) / 2) max(calc(var(--drawer-gap) / 2),env(safe-area-inset-bottom))
   }
 }
 @media print {

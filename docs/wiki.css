@@ -2964,9 +2964,17 @@ html body *,html body *::before,html body *::after {border-radius:0!important}
 }
 @media screen and (max-width:819px) {
   .side .nav.library :is(.nav-topic,.medication-tree) a,.secbar .sb-list .nav-topic a {min-height:2.82rem;padding-block:.68rem}
-  .side .shortcuts {padding-bottom:.7rem}
-  .shell .side {gap:.65rem}
-  .shell .side .nav.library {padding-top:0}
+  /* Use one gap between drawer controls. The pin and footer offsets
+     follow it even on a short phone. */
+  .shell .side {
+    --drawer-top:.75rem;--drawer-gap:.5rem;
+    gap:var(--drawer-gap);padding-top:var(--drawer-top)
+  }
+  .shell .side .shortcuts {row-gap:0;padding-bottom:0}
+  .shell .side .nav.library {padding-top:0;margin-top:0}
+}
+@media screen and (max-width:819px) and (max-height:560px) {
+  .shell .side {--drawer-top:.375rem;--drawer-gap:.25rem}
 }
 @media screen {
   @container wiki-table (width > 47.5rem) {
@@ -5077,7 +5085,8 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .sidebar-tools .language-options {width:calc(100% + 1.3rem);left:-.65rem}
   .shell .side:has(.sidebar-tools) {padding-bottom:0;scroll-padding-bottom:4.5rem}
   .shell .side .sidebar-tools {
-    position:sticky;bottom:0;z-index:4;padding-bottom:max(.45rem,env(safe-area-inset-bottom))
+    position:sticky;bottom:0;z-index:4;
+    padding-block:calc(var(--drawer-gap) / 2) max(calc(var(--drawer-gap) / 2),env(safe-area-inset-bottom))
   }
 }
 @media print {
@@ -5263,10 +5272,10 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   /* The check column stays clear, even for a completed two line title. */
   .guide-rail .sb-list a[data-a]:not(.viewed)::before {content:none}
   .shell .guide-rail .nav-topic:not([open]):has(a.on)>summary {box-shadow:inset 2px 0 var(--accent)}
-  .shell .guide-rail .sb-list a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
+  .shell .guide-rail .sb-list a[data-a].on:where(:not([data-stuck])):has(+.rail-parts:not([hidden]) .part-current) {
     background-color:transparent;box-shadow:none;color:var(--heading)
   }
-  .shell .guide-rail .sb-list .nav-topic>a[data-a].on:has(+.rail-parts:not([hidden]) .part-current) {
+  .shell .guide-rail .sb-list .nav-topic>a[data-a].on:where(:not([data-stuck])):has(+.rail-parts:not([hidden]) .part-current) {
     background-color:var(--tree-shade)
   }
   .guide-rail .sb-list :is(.nav-topic>a,a.subentry)[data-a].viewed::before {top:var(--branch-y)}
@@ -5336,7 +5345,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     background-image:var(--tree-grain)
   }
   .shell .guide-rail .sb-list .rail-parts {background-image:var(--tree-grain)}
-  .shell .guide-rail .sb-list .nav-topic>a[data-a]:not(.on,:hover,:focus-visible),
+  .shell .guide-rail .sb-list .nav-topic>a[data-a]:not(.on,:hover,:focus-visible,[data-stuck]),
   .shell .guide-rail .sb-list .nav-topic>.rail-parts,
   .shell .guide-rail .sb-list .rail-parts>a:not(.part-current,:hover,:focus-visible) {
     background-color:var(--tree-shade)
@@ -5568,16 +5577,19 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   }
 }
 @media screen and (max-width:819px) {
-  .side .library {--pin-top:-1.3rem;--max-trim:2px}
+  .side .library {--pin-top:calc(-1 * var(--drawer-top))}
   .library {
-    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
-    --tree-detail:var(--tree-skill)
+    --tree-step:calc(3 * var(--tree-unit));--tree-join:var(--touch-join);
+    --max-trim:1px;--tree-detail:var(--tree-skill)
   }
+  .library .skill-links {--tree-join:var(--touch-detail)}
+  .side .nav.library .nav-topic>summary {min-height:2.75rem;padding-block:.5rem}
+  .side .nav.library .nav-topic>div {padding-bottom:.25rem}
 }
 
 @media screen and (max-width:380px) {
   .shell .side {padding-inline:.5rem}
-  .library {--tree-step:1rem;--tree-gutter:3rem;--tree-join:1.5rem}
+  .library {--tree-step:1rem;--tree-gutter:3rem}
 }
 
 /* Both trees use article headings. Parts sit under the owning topic and
@@ -5771,10 +5783,19 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
   .guide-rail .rail-parts {--tree-join:.9375rem}
 }
 @media screen and (max-width:1199px) {
+  /* The join is the row midpoint. Keep 44px for the whole touch row,
+     plus a pixel on either side of a title until it pins. */
+  :is(.library,.guide-rail) {
+    --touch-detail:max(22px,1.375rem);--touch-join:calc(var(--touch-detail) + 1px)
+  }
   .guide-rail {
-    --max-trim:2px;--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--tree-step);
+    --max-trim:1px;--tree-step:calc(3 * var(--tree-unit));--tree-join:var(--touch-join);
     --tree-detail:var(--tree-skill)
   }
+  .guide-rail .rail-parts {--tree-join:var(--touch-detail)}
+  .shell .guide-rail .sb-list .nav-topic>summary {min-height:2.75rem;padding-block:.5rem}
+  .shell .guide-rail .sb-list .nav-topic[open] {padding-bottom:.25rem}
+  .shell .guide-rail .sb-list .outline-head {padding-block:.45rem .6rem}
   .shell .secbar .sb-list .med-views {flex-direction:row;margin-bottom:.55rem}
   .shell .secbar .med-views a {flex:1;min-height:44px}
 }
@@ -6062,7 +6083,7 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
     scroll-padding-bottom:calc(var(--tools-height,4rem) + 3.4rem)
   }
   html.stats-ready .shell .side #statsToggle {
-    position:sticky;bottom:var(--tools-height,4rem);z-index:3;margin:auto 0 -.65rem
+    position:sticky;bottom:var(--tools-height,4rem);z-index:3;margin:auto 0 calc(-1 * var(--drawer-gap))
   }
   html.stats-ready #statsToggle+.sidebar-tools {margin-top:0}
 }
@@ -7616,6 +7637,10 @@ body .main .ace-group>summary .game-action {
   }
 }
 @media screen and (max-width:819px) {
+  .shell .side .topic-bar:has(.library-switch) {
+    grid-template-columns:minmax(0,1fr) 2.75rem;margin:0;padding-block:0
+  }
+  .side .topic-bar .library-switch button {min-height:2.75rem}
   .shell .side .saved-topics[open] {order:2;min-height:clamp(10rem,48dvh,16rem)}
 }
 @media screen and (max-width:355px) {

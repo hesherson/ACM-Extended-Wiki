@@ -214,9 +214,12 @@ async function checkReadingPath(page) {
   await page.evaluate(() => document.fonts.ready);
   if (page.viewportSize().width === 1440) {
     const guide = page.locator('#page-breathing');
-    await guide.evaluate(row => {
+    // A linked step can start partway down the branch. Its pinned title
+    // stays at the top even when the first rows are above the viewport.
+    const start = await guide.evaluate(row => {
       const tree = row.closest('.library');
-      tree.scrollTop += row.getBoundingClientRect().top - tree.getBoundingClientRect().top;
+      tree.scrollTop += row.closest('.guide-branch').getBoundingClientRect().top - tree.getBoundingClientRect().top;
+      return tree.scrollTop;
     });
     const box = await guide.boundingBox();
     assert(Math.abs(box.height - 36) <= 1 && await guide.evaluate(a => a.scrollWidth <= a.clientWidth),
@@ -237,6 +240,7 @@ async function checkReadingPath(page) {
         return Math.abs(row.getBoundingClientRect().top - tree.getBoundingClientRect().top) <= 1;
       },selector,{timeout:3000});
     }
+    await page.waitForFunction(start => Math.abs(document.querySelector('.library').scrollTop-start)<=1,start,{timeout:3000});
   }
 
   // Reverse past the original fragment while it is still visible. Both
