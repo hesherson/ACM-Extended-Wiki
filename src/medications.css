@@ -821,24 +821,16 @@ html:lang(ar) :is(.iv-values>div+div,.iv-into)::before {transform:scaleX(-1)}
 .main .med-identity .dn .med-ripple-name:active {color:var(--accent)}
 @media screen and (prefers-reduced-motion:no-preference) {
   .main:not(.comparing) .med-identity .dn .med-ripple-name {display:inline-block}
+  /* Keep the root filter off the body. A filtered body moves fixed controls. */
+  html.med-underwater {filter:url("#med-water")}
   .med-bloom,.med-mist {
-    position:fixed;inset:0;z-index:14000;pointer-events:none;
-    transition:opacity .38s ease-out
+    position:fixed;inset:0;z-index:14000;pointer-events:none
   }
   .med-mist {
     -webkit-backdrop-filter:blur(calc(.48px + 2px * var(--strength))) brightness(1.12);
     backdrop-filter:blur(calc(.48px + 2px * var(--strength))) brightness(1.12);
-    background:radial-gradient(ellipse at center,transparent 30%,#43c9fa1f 75%,#007fa954);
-    overflow:hidden
+    background:radial-gradient(ellipse at center,transparent 30%,#43c9fa1f 75%,#007fa954)
   }
-  .med-mist::after {
-    content:"";position:absolute;inset:-5%;opacity:var(--strength);
-    background:radial-gradient(ellipse 65% 75% at 28% -46%,transparent 94%,#91fff934 99%,transparent),
-      radial-gradient(ellipse 57% 68% at 74% -43%,transparent 93%,#d9fafa38 98%,transparent),
-      radial-gradient(ellipse 80% 60% at 65% 144%,transparent 91%,#8ffaf929 98%,transparent);
-    animation:water-glint 2.6s ease-in-out infinite alternate
-  }
-  @keyframes water-glint {to {transform:translate(1%,1.5%) skewX(2deg)}}
   .med-bloom {
     -webkit-backdrop-filter:blur(7px) brightness(2.2) contrast(1.6);
     backdrop-filter:blur(7px) brightness(2.2) contrast(1.6);
