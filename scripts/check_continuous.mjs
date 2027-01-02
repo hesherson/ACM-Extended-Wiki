@@ -252,7 +252,11 @@ async function checkReadingPath(page) {
   ]);
   const initial = await layout();
   const prefix = 'part-positive-pressure-and-circulation-';
-  for (const id of [prefix+'procedure','restrictions-bvm',prefix+'oxygen-tank-d',
+  // Procedure now fits above the centered controls. Return to the opening
+  // first so the next move really does leave the linked reading position.
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  await page.waitForFunction(()=>!document.querySelector('#sbList a.part-current[href="#bvm-controls"]'));
+  for (const id of [prefix+'equipment',prefix+'procedure','restrictions-bvm',prefix+'oxygen-tank-d',
                     'restrictions-bvm',prefix+'procedure',prefix+'equipment']) {
     await page.evaluate(id => {
       const heading = document.getElementById(id);

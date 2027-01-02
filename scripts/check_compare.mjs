@@ -84,9 +84,11 @@ async function checkTopicPositions() {
   // First measure with a short outline, then expand it to force a scrollbar.
   await page.locator('.side .library .nav-topic[open]').evaluateAll(groups => groups.forEach(g => g.open = false));
   await page.locator('#sbList .nav-topic:not(:first-of-type)').evaluateAll(groups => groups.forEach(g => g.open = false));
-  await page.locator('.shell').evaluate(async el => {
-    await Promise.all(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
-  });
+  // Only the outlines affect this measurement. The page can keep other
+  // animations paused while its device is out of view.
+  await page.waitForFunction(() => [...document.querySelectorAll('.side .library, #sbList')].every(tree =>
+    tree.getAnimations({subtree:true}).every(a => a.effect.getTiming().iterations === Infinity ||
+      (!a.pending && a.playState !== 'running'))),null,{timeout:5000});
   const positions = [];
   for (const selector of ['.side .library', '#sbList']) {
     const panel = page.locator(selector);

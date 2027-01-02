@@ -8000,6 +8000,69 @@ body .main .ace-group>summary .game-action {
   .main .sec .skill-help > summary {min-height:0;padding:0}
 }
 
+/* Lead with the purpose. Compare equipment across a row only when it fits.
+   Let the real names wrap rather than shrinking them or clipping the weights. */
+.main .sec .skill-purpose {line-height:1.48; margin-block:0 1rem}
+.main .sec .info-body:has(> .skill-purpose:only-child) {margin-block-end:1rem}
+.main .sec .gear-options,
+.main .sec:has(.skill-purpose) .gear-set:has(> .gear-row + .gear-row) {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  align-items:start;gap:.65rem 1rem
+}
+.main .sec .gear-options > .gear-set {margin:0;gap:.32rem}
+.main .sec:has(.skill-purpose) .gear-set > .item-actions {grid-column:1/-1}
+.main .sec:has(.skill-purpose) .gear-row {row-gap:.08rem}
+.main .sec:has(.skill-purpose) .skill-phase:not(:first-child) {margin-block-start:1.25rem}
+.main .sec:has(.skill-purpose) .skill-phase {margin-block-end:.44rem}
+.main .sec .skill-purpose + .skill-phase {margin-block-start:0}
+.main .sec:has(.skill-purpose) .skill-phase + .fact-list {margin-block-start:0}
+.main .sec:has(.skill-purpose) .skill-phase + :is(p,.fact-list) {line-height:1.5}
+.main .sec .info-body:has(> .skill-purpose:only-child) + .item-entry {padding-block-start:0}
+.main .sec:has(.skill-purpose) .skill-phase + .fact-list > li {line-height:inherit}
+.main .sec:has(.skill-purpose) .skill-phase + .fact-list > li + li {margin-block-start:.34rem}
+.main .sec:has(.skill-purpose) .skill-phase + .fact-list > li:last-child {margin-block-end:0}
+
+/* Field supplies are compared in pairs on smaller screens. */
+.main .sec .field-kit {container:field-kit / inline-size}
+.main .sec .field-kit .gear-set {margin:0}
+.main .sec .field-kit .gear-set:has(> .gear-row + .gear-row) {
+  grid-template-columns:repeat(3,minmax(0,1fr))
+}
+@container field-kit (max-width:42rem) {
+  .main .sec .field-kit .gear-set:has(> .gear-row + .gear-row) {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem
+  }
+  .main .sec .field-kit .gear-set .gear-row {--art-size:2rem;--art-gap:.4rem}
+  .main .sec .field-kit .gear-row > strong {font-size:1.04rem}
+}
+@container field-kit (max-width:18rem) {
+  .main .sec .field-kit .gear-set:has(> .gear-row + .gear-row) {grid-template-columns:minmax(0,1fr)}
+}
+
+/* On narrow screens keep each unit beside its site, with the actions below.
+   The semantic table headers remain available to screen readers. */
+@media screen {
+  @container wiki-table (max-width:47.5rem) {
+    .main .scroll.sensor-locations table.t tbody tr {
+      display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;
+      gap:.25rem 1rem;padding:.4rem 0
+    }
+    .main .scroll.sensor-locations table.t tbody tr:has(>th) > :is(td,th) {padding:0}
+    .main .scroll.sensor-locations table.t tbody tr > td:last-child {grid-column:1/-1}
+    .main .scroll.sensor-locations table.t tbody tr > td:last-child .table-value {
+      display:flex;flex-direction:column;align-items:flex-start;gap:.34rem
+    }
+    .main .scroll.sensor-locations table.t tbody tr > td:first-of-type {color:var(--heading);font-weight:600}
+    .main .scroll.sensor-locations table.t :is(.mobile-column-label,br) {display:none}
+    @container wiki-table (min-width:36rem) {
+      .main .scroll.sensor-locations table.t tbody tr {
+        grid-template-columns:3rem 7rem minmax(0,1fr);
+      }
+      .main .scroll.sensor-locations table.t tbody tr > td:last-child {grid-column:3}
+    }
+  }
+}
+
 /* Body map, arm then leg. As in fn_updateJunctionalImage, only packed gauze
    overlays the open wound. The wrap uses the default tint and XStat stands alone. */
 .procedure-facts dd:has(.junctional-link) {text-wrap:balance}

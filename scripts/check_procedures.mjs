@@ -58,6 +58,59 @@ try {
     await summary.click();
     assert.equal(await help.evaluate(el=>el.open),false);
   }
+  // A visible heading or the first line of a wrapped action is not enough.
+  // Check actual topic landings, after fonts, practice controls and translations.
+  const skills = [
+    'breathing.html#positive-pressure-and-circulation',
+    'access.html#iv-catheter-slideshow','access.html#field-iv','access.html#ej-access',
+    'monitors.html#connect','monitors.html#field-mounts'
+  ];
+  for (const [width,height,language] of [[390,844,'en-US'],[1440,900,'en-US'],[320,640,'de']]) {
+    await page.setViewportSize({width,height});
+    for (const skill of skills) {
+      const destination = new URL(skill,docs);
+      destination.searchParams.set('wiki-language',language);
+      await page.goto(destination.href);
+      await page.waitForSelector('html:not([data-preparing])');
+      await page.evaluate(async () => { await WikiLanguage.ready; await document.fonts.ready; });
+      const section = page.locator('main .lesson-step:visible');
+      const layout = await section.evaluate(el=>{
+        const header = el.querySelector('.sec-head :is(h2,h3)');
+        const phase = name=>el.querySelector('[data-phase="'+name+'"]');
+        const first = phase('procedure').nextElementSibling;
+        const step = first.querySelector('li') || first;
+        const purpose = el.querySelector('.skill-purpose');
+        const top = n => n.getBoundingClientRect().top;
+        const areas = el.querySelectorAll('.gear-row,.gear-options,.game-action,.sensor-locations tr,.skill-purpose');
+        return {
+          anchor:header.id, opening:purpose.textContent,
+          before:top(header)<top(purpose) && top(purpose)<top(phase('equipment')),
+          clipped:[...areas].filter(n=>n.offsetWidth && n.scrollWidth>n.clientWidth+2).map(n=>n.textContent.slice(0,45)),
+          first:step.innerText, y:top(step), end:step.getBoundingClientRect().bottom,
+          media:[...el.querySelectorAll('.procedure-video,.shot-pair')].every(n=>top(n)>top(step))
+        };
+      });
+      const note = skill+' '+width+'px';
+      assert.equal('#'+layout.anchor,destination.hash,note);
+      assert(layout.before && layout.opening && layout.first && layout.media,note+' lead and sequence');
+      assert.deepEqual(layout.clipped,[],note+' overflow');
+      if (language==='en-US') {
+        assert(layout.y>0 && layout.end<=height,note+' first step ends at '+layout.end);
+      } else {
+        assert.equal(await page.evaluate(()=>document.documentElement.lang),language,note);
+        assert(!/^(A BVM |Use the neck |If the outer |Use the Pro |An IV |Secure a Tempus )/.test(layout.opening),note+' translate the purpose');
+      }
+      if (skill.endsWith('#iv-catheter-slideshow')) {
+        assert.match(layout.first,/IV \/ Medication/);
+        assert.doesNotMatch(await section.innerText(),/at least three times/);
+      }
+      if (skill.endsWith('#connect')) {
+        assert.equal(await section.locator('.sensor-locations tbody tr:visible').count(),4);
+        assert.equal(await section.locator('.sensor-locations .game-action:visible').count(),7);
+      }
+    }
+  }
+
   // Offline copies must support captions without a separate VTT request.
   const clips = [
     ['access.html#iv-catheter-slideshow','iv-start',1440,'#field-iv'],
