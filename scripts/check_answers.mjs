@@ -49,6 +49,11 @@ try {
     }
     // These examples are independent of the phrases generated from the guides.
     for (const example of [
+      ['Which arm takes the Tempus cuff?', 'monitors.html#tempus-sensors', 'Right arm'],
+      ['Where do you select the pulse oximeter sensor and cuff for a Tempus Pro?', 'monitors.html#tempus-sensors', 'Right arm'],
+      ['Where do I connect the Tempus LS electrodes?', 'monitors.html#tempus-sensors', 'Torso · LS'],
+      ['Where do I put the Tempus CO2 line?', 'monitors.html#tempus-sensors', 'Head'],
+      ['How do I feel for the vein?', 'access.html#iv-palpation', 'Empty hand required · Hold LMB'],
       ['How do I find the 5th intercostal space?', 'chest.html#needle-decompression', 'fifth rib space'],
       ['Which rhythms should not be shocked?', 'circulation.html#choose-the-treatment-path', 'Nonshockable arrest Pulseless electrical activity'],
       ['Which rhythms can I shock?', 'circulation.html#choose-the-treatment-path', 'Shockable arrest Ventricular fibrillation'],

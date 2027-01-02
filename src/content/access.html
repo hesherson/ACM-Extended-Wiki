@@ -56,16 +56,22 @@
 <div data-phase="equipment"></div>
 <div data-equipment="ACME_IVStartKit_14g" data-actions="Establish IV"></div>
 <div data-phase="requirements"></div>
-<p>The <b>IV Start Kit</b> opens automatically when you use the first item from it.</p>
+<p>Stay within medical menu range, 3m by default.</p>
 <div data-phase="procedure"></div>
 <ol class="fact-list">
 <li data-clip-step="0,6.2">Select an arm or leg in the medical menu (<kbd>H</kbd> by default) and open <span class="game-action" data-no-glossary>IV / Medication</span>.</li>
-<li data-clip-step="6.2,20.5">Each kit holds two catheters of the marked gauge, a BOA band, alcohol pad, Tegaderm, saline lock, extension set and 10 mL flush.</li>
+<li data-clip-step="6.2,20.5">The <b>IV Start Kit</b> opens automatically when you use the first item from it.</li>
 <li data-clip-step="20.5,21.8">If using a NAR BOA band, place it at or above the IV site.</li>
-<li data-clip-step="21.8,26.9">With an empty hand, hold <kbd>LMB</kbd> to feel for the vein.</li>
+<li class="vein-step" data-clip-step="21.8,26.9">
+<h4 id="iv-palpation">Feel for the vein</h4>
+<strong class="hand-required">Empty hand required</strong>
+<p>Hold <kbd>LMB</kbd> and move over the skin to find the vein.</p>
+<p>With the default settings, the dot shrinks as you approach the vein.</p>
+<p>If you picked up a catheter, select the same size in the tray to put it back.</p>
+</li>
 <li>Hold <kbd>LMB</kbd> and move the alcohol pad across the site until the area is clean.</li>
 </ol>
-<!-- video: iv-start 1:02 The IV Start Kit includes the extension set in B456. -->
+<!-- video: iv-start 1:02 Each kit holds two catheters of the marked gauge, a BOA band, alcohol pad, Tegaderm, saline lock, extension set and 10 mL flush. -->
 <div aria-label="IV catheter procedure slideshow" class="iv-slideshow" data-slideshow="" role="region" tabindex="0">
 <div class="slideshow-controls" data-slide-controls="" hidden=""><button data-slide-prev="" type="button">Previous</button><label><span class="slide-status">Step</span><select data-slide-select=""><option value="0">1. Aim the tip</option><option value="1">2. Advance</option><option value="2">3. Thread</option><option value="3">4. Retract the needle</option><option value="4">5. Wait for withdrawal</option><option value="5">6. Remove the band</option></select></label><button data-slide-next="" type="button">Next</button><button aria-pressed="false" data-slide-all="" type="button">Show all stages</button><button aria-pressed="false" data-slide-play="" type="button">Pause slideshow</button></div>
 <p class="slide-status" data-slide-hint="" hidden="">Use the left and right arrows for steps or drag the slider to see individual frames.</p>
@@ -95,13 +101,12 @@
 <li>Connect tubing or select <a href="iv-sets.html#y-set"><span class="game-action" data-no-glossary>Hang Set</span></a> for a prepared set.</li>
 <li>Watch the bag volume to confirm flow.</li>
 </ol></dd>
-<dt class="skill-restriction" id="restrictions-peripheral-iv">Restrictions</dt><dd>Stay within medical menu range, 3m by default.</dd>
+<dt class="skill-restriction" id="restrictions-peripheral-iv">Restrictions</dt><dd>The insertion animation can show blood even if the needle missed the vein.</dd>
 </dl>
 <details class="skill-help wiki-disclosure"><summary>Troubleshooting</summary>
 <dl class="procedure-facts">
 <dt id="iv-insertion">Needle stops</dt><dd>Push the needle along its shaft. Sideways movement does nothing.</dd>
-<dt id="iv-missed-vein">Missed vein</dt><dd><ul class="fact-list"><li>The insertion animation can show blood even if the needle missed the vein.</li>
-<li>If the flush meets resistance or the site bruises, change sites.</li></ul></dd>
+<dt id="iv-missed-vein">Missed vein</dt><dd>If the flush meets resistance or the site bruises, change sites.</dd>
 <dt><a href="troubleshooting.html#iv-leak">Infiltration</a></dt><dd><a href="drip.html#fluid-loss-at-a-compromised-site">A missed or torn vein lets fluid leak into tissue.</a></dd>
 <dt><a href="troubleshooting.html#iv-no-flow">IV bag stops draining</a></dt><dd>Check the tubing, roller clamp and limb for a blockage.</dd>
 </dl>
@@ -128,7 +133,8 @@
 <p>The casualty must be unconscious or prone.</p>
 <div data-phase="procedure"></div>
 <ol class="fact-list"><li>Select the head and open <span class="game-action" data-no-glossary>IV / Medication</span>.</li>
-<li>Feel for the vein on either side of the neck and watch it move with breathing.</li>
+<li>With an empty hand, hold <kbd>LMB</kbd> and feel for the vein on either side of the neck.</li>
+<li>Watch the vein move as the casualty breathes.</li>
 <li>Wipe the site, use the <a href="#iv-catheter-slideshow">limb IV controls</a> and <a href="#verify-iv">check blood return</a>.</li></ol>
 <div data-phase="confirmation"></div>
 <p>Watch the bag volume to confirm flow.</p>

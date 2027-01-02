@@ -73,6 +73,9 @@
   task.append(copy);
   practice.append(top,task);
   if (box) box.querySelector('.tp-bar').after(practice);
+  else if (view.slug === 'access' && new URL(location.href).searchParams.get('practice') !== '1') {
+    section.querySelector('.iv-slideshow').before(practice);
+  }
   else section.querySelector('.sec-head').after(practice);
 
   let active = false;

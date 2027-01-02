@@ -1,4 +1,9 @@
 {
+  "How do I feel for the vein?": "move over the skin",
+  "What do I hold to find the vein?": "move over the skin",
+  "How do I palpate an IV site?": "move over the skin",
+  "Why does the dot shrink when I move?": "the dot shrinks",
+  "How do I put the catheter back?": "select the same size",
   "Which IV is easiest to place?": "14G gives the fastest flow and 20G",
   "Is a 14G harder to hit than a 20G?": "14G gives the fastest flow and 20G",
   "What do I give up by choosing a smaller catheter?": "14G gives the fastest flow and 20G",

@@ -1,5 +1,31 @@
 // One stop per control or menu. Sequences use the same buttons as free exploration.
 (() => {
+  // Keep the body at its original aspect ratio. Only the leaders change
+  // when a translated label wraps or the setup section becomes visible.
+  const map = document.querySelector('.sensor-body');
+  if (map) {
+    const sites = [...map.querySelectorAll('g')].map(group => ({
+      path:group.querySelector('path'), dot:group.querySelector('circle'),
+      label:map.parentElement.querySelector('a.' + group.getAttribute('class'))
+    }));
+    const align = new ResizeObserver(() => {
+      const rect = map.getBoundingClientRect();
+      if (!rect.width) return;
+      const view = map.viewBox.baseVal;
+      const targets = sites.map(({label}) => {
+        const box = label.getBoundingClientRect();
+        return view.y + (box.top + box.height / 2 - rect.top) * view.width / rect.width;
+      });
+      sites.forEach(({path,dot}, i) => {
+        const x = dot.cx.baseVal.value, y = dot.cy.baseVal.value;
+        const end = view.x + view.width, target = Math.round(targets[i]);
+        const bend = Math.min(end - 32, x + Math.abs(target - y));
+        path.setAttribute('d', 'M'+x+' '+y+'L'+bend+' '+target+'H'+end);
+      });
+    });
+    align.observe(map);
+    for (const {label} of sites) align.observe(label);
+  }
   const box = document.querySelector('.tp-guide');
   if (!box) return;
   const $ = sel => box.querySelector(sel);

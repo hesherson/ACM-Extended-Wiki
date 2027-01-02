@@ -81,7 +81,7 @@ try {
         const step = first.querySelector('li') || first;
         const purpose = el.querySelector('.skill-purpose');
         const top = n => n.getBoundingClientRect().top;
-        const areas = el.querySelectorAll('.gear-row,.gear-options,.game-action,.sensor-locations tr,.skill-purpose');
+        const areas = el.querySelectorAll('.gear-row,.gear-options,.game-action,.sensor-locations tr,.sensor-sites a,.skill-purpose,.vein-step');
         return {
           anchor:header.id, opening:purpose.textContent,
           before:top(header)<top(purpose) && top(purpose)<top(phase('equipment')),
@@ -103,10 +103,42 @@ try {
       if (skill.endsWith('#iv-catheter-slideshow')) {
         assert.match(layout.first,/IV \/ Medication/);
         assert.doesNotMatch(await section.innerText(),/at least three times/);
+        const vein = section.locator('.vein-step');
+        assert.equal(await vein.getAttribute('data-clip-step'),'21.8,26.9');
+        assert.equal(await vein.locator('kbd').textContent(),'LMB');
+        const hand = await vein.locator('.hand-required').innerText();
+        assert(hand && (hand==='Empty hand required')===(language==='en-US'),note+' empty hand cue');
+        if (language==='en-US') {
+          assert(await vein.locator('p').first().evaluate(n=>n.getBoundingClientRect().bottom<=innerHeight),
+            note+' show the control and hand requirement together');
+        }
       }
       if (skill.endsWith('#connect')) {
         assert.equal(await section.locator('.sensor-locations tbody tr:visible').count(),4);
         assert.equal(await section.locator('.sensor-locations .game-action:visible').count(),7);
+        const map = section.locator('.sensor-sites');
+        assert.equal(await map.locator('a:visible').count(),3);
+        // Include the narrow translated view. A leader ending on the wrong
+        // line is worse than a wrapped label.
+        await map.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const sites = await map.evaluate(el=>[...el.querySelectorAll('a')].map(link=>{
+          const line = el.querySelector('g.'+link.className+' path');
+          const end = line.getPointAtLength(line.getTotalLength()).matrixTransform(line.getScreenCTM());
+          const r = link.getBoundingClientRect();
+          const row = document.getElementById(link.hash.slice(1));
+          return [row.id, r.top>0 && r.bottom<=innerHeight, Math.abs(end.y-r.top-r.height/2)<2,
+            Math.abs(end.x-r.left)<2, row.cells[1].querySelector('.table-value').innerText===link.querySelector('strong').innerText];
+        }));
+        assert.deepEqual(sites,['head','torso','arm'].map(site=>['tempus-'+site,true,true,true,true]),note+' map leaders');
+        if (language==='en-US') {
+          for (const site of ['arm','head','torso']) {
+            await map.locator('a.site-'+site).click();
+            await page.waitForFunction(id=>{
+              const r = document.getElementById(id).getBoundingClientRect();
+              return location.hash==='#'+id && r.top>60 && r.bottom<=innerHeight;
+            },'tempus-'+site);
+          }
+        }
       }
     }
   }

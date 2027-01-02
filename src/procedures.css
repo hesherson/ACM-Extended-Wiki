@@ -73,6 +73,57 @@
   .main .sec .field-kit .gear-set:has(> .gear-row + .gear-row) {grid-template-columns:minmax(0,1fr)}
 }
 
+.main .sec .vein-step #iv-palpation {
+  display:inline;margin:0 .5rem 0 0;color:var(--heading);
+  font:700 1.16rem/1.4 var(--label-face);text-transform:none
+}
+.main .sec .hand-required {
+  display:inline-block;color:var(--accent);background:var(--active-bg);
+  font:700 1rem/1.5 var(--label-face);padding:0 .4rem
+}
+.main .sec .vein-step p {margin:.2rem 0 0;line-height:1.45}
+
+/* Keep the same front view as the medical menu, including in RTL locales. */
+.main .sec .info-body:has(> .sensor-key) {container:monitor / inline-size}
+.main .sec .sensor-key {margin-block:1rem;break-inside:avoid}
+.main .sec .sensor-key h4 {margin:0 0 .35rem;color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);text-transform:uppercase;letter-spacing:.035em}
+.sensor-sites {
+  display:grid;grid-template-columns:min(32%,9.5rem) minmax(0,1fr);
+  align-items:stretch;direction:ltr;
+  max-inline-size:38rem;background:var(--panel-bg)
+}
+.sensor-body {grid-row:1/4;align-self:center;width:100%;display:block;overflow:visible;pointer-events:none}
+.sensor-body image {clip-path:inset(0 0 42.5%)}
+.sensor-body path {fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.sensor-body circle {fill:var(--accent);stroke:var(--page-bg);stroke-width:3}
+.main .sensor-sites > a[href] {
+  display:flex;flex-direction:column;justify-content:center;min-height:44px;
+  padding:.22rem .36rem;color:var(--text);text-decoration:none;
+  font:400 .965rem/1.18 var(--label-face);overflow-wrap:anywhere
+}
+.sensor-sites > a:lang(ar) {direction:rtl}
+.main .sensor-sites > a[href]:is(:hover,:focus-visible) {background:var(--active-bg)}
+.sensor-sites strong {font-size:1.1rem;color:var(--link-ink)}
+.sensor-sites b {display:inline-block;min-width:1.5em;color:var(--heading)}
+.sensor-sites:has(.site-head:is(:hover,:focus-visible)) .site-head circle,
+.sensor-sites:has(.site-torso:is(:hover,:focus-visible)) .site-torso circle,
+.sensor-sites:has(.site-arm:is(:hover,:focus-visible)) .site-arm circle {r:10px}
+@media (prefers-reduced-motion:no-preference) {.sensor-body circle {transition:r .15s}}
+@container monitor (min-width:19rem) and (max-width:30rem) {
+  .main .sec .gear-options {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .main .sec .gear-options .gear-row {--art-size:1.95rem;--art-gap:.38rem}
+  .main .sec .gear-options .gear-row > strong {font:700 1.08rem/1.15 var(--label-face)}
+  .main .sec .gear-options .gear-row .gear-weight {font-size:.83rem}
+  .main .sec .gear-options .gear-set > .item-actions {margin-inline-start:0}
+  .main .sec .gear-options .gear-set > .item-actions .action-label {display:none}
+  .main .sec .gear-options .game-action {font-size:1rem}
+}
+@container monitor (max-width:30rem) {
+  .main .sec .skill-phase:not(:first-child) {margin-block-start:.8rem}
+  .main .sec .sensor-key {margin-block:.65rem}
+  .main .sec .skill-purpose {margin-bottom:.5rem}
+}
+
 /* On narrow screens keep each unit beside its site, with the actions below.
    The semantic table headers remain available to screen readers. */
 @media screen {
@@ -221,5 +272,13 @@ b:has(> .map-mark), .wound-marks {white-space:nowrap}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .main .sec [data-clip-step] {transition:background-color .12s,box-shadow .12s,color .12s}
+}
+@media screen and (max-width:40rem) {
+  .main .sec:has(.vein-step) .skill-phase:not(:first-child) {margin-block-start:.85rem}
+  .main .sec:has(.vein-step) .skill-purpose {margin-bottom:.7rem}
+  .main .sec:has(.vein-step) .skill-phase ~ ol.fact-list {margin-inline-start:0}
+  .main .sec:has(.vein-step) .fact-list>li:has(>.step-seek) {padding:.2rem 0 .2rem 3.6rem;line-height:1.4;text-wrap:wrap}
+  .main .sec:has(.vein-step) .fact-list .step-seek {width:3.2rem;font-size:.87rem;gap:.2rem}
+  .main .sec:has(.vein-step) .fact-list:has(.step-seek)>li:not([data-clip-step]) {margin-inline-start:3.6rem}
 }
 @media print {.step-seek {display:none!important}}

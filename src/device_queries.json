@@ -1,4 +1,5 @@
 {
+  "monitors.html#tempus-sensors": ["Where does the Tempus SpO2 sensor go", "Which arm takes the Tempus blood pressure cuff", "Where does the Tempus NIBP cuff go", "Where do I put the EtCO2 line on the Tempus", "Where do I attach Tempus Pro ECG leads", "Where does the Tempus temperature probe go", "Where do I place Tempus LS pads", "Where do the Tempus LS ECG leads go", "Where do I attach the ECG leads on a Tempus LS", "Where do I attach the ECG leads on a Tempus Pro"],
   "airway.html#quick-assessment": ["How do I tell if the airway is clear", "Where do I check for airway collapse or fluid"],
   "airway.html#airway-collapse": ["How do I let go of a head tilt before bagging", "What does a chin lift do for a collapsed airway"],
   "airway.html#blood-or-vomit": ["When is turning the head enough to clear vomit", "Why do I still need suction after turning the head"],

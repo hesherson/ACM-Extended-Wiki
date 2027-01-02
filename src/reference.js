@@ -130,6 +130,7 @@
     else if (target.matches('.gear-row')) label = target.querySelector('strong');
     else if (target.matches('.gitem')) label = target.querySelector('.gt');
     else if (target.matches('details')) label = target.querySelector('summary');
+    else if (target.matches('.sensor-locations tr')) label = target.cells[1].querySelector('.table-value') || target.cells[1];
     else if (target.matches('tr')) label = target.cells[0];
     else if (target.matches('.mixture-recipe')) label = target.querySelector('h3,h4,h5,strong');
     else if (target.matches('.item-line:has(.gear-set)>:is(h3,h4,h5)')) label = target.parentElement.querySelector('.gear-row strong');

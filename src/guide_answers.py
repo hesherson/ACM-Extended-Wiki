@@ -105,8 +105,15 @@ def facts(root, records):
             key, phase = node.id, ''
             order.append(key)
             levels[key] = int(tag[1]) if tag.startswith('h') else 4
-        if 'skill-phase' in node.classes:
+        if node.classes & {'skill-phase','hand-required'}:
             phase = node.text()
+            return
+        if 'sensor-sites' in node.classes:
+            for link in node.children():
+                if link.tag == 'a':
+                    site, *units = link.children()
+                    for unit in units:
+                        add(site.text(), unit.template())
             return
         if 'ik' in node.classes:
             icon, description = list(node.children())[:2]
@@ -153,7 +160,7 @@ def facts(root, records):
         for child in node.children():
             parent, stage = key, phase
             visit(child, label)
-            if 'item-entry' in child.classes or child.tag == 'details':
+            if child.classes & {'item-entry','sensor-key','vein-step'} or child.tag == 'details':
                 key, phase = parent, stage
     visit(root)
     # Section introductions can be empty when the first fact sits one level down.

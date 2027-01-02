@@ -44,6 +44,21 @@
 </section>
 <section class="sec"><div class="sec-head"><span class="sec-num">02</span><h2 id="connect">Monitor setup</h2></div>
 <p class="skill-purpose">Use the Pro to monitor and record readings. The LS can deliver shocks and pace without a paired Pro.</p>
+<nav class="sensor-key" aria-labelledby="tempus-sensors" data-no-glossary>
+<h4 id="tempus-sensors">Sensor placement</h4>
+<div class="sensor-sites">
+<svg class="sensor-body" aria-hidden="true" viewBox="145 20 237 275" xmlns="http://www.w3.org/2000/svg">
+<image href="experimental/torso/ace_body.png" width="512" height="512"/>
+<g class="site-head"><path d="M256 61H382"/><circle cx="256" cy="61" r="6"/></g>
+<g class="site-torso"><path d="M256 140H305L322 157H382"/><circle cx="256" cy="140" r="6"/></g>
+<g class="site-arm"><path d="M194 185L264 255H382"/><circle cx="194" cy="185" r="6"/></g>
+</svg>
+<a href="#tempus-head" class="site-head"><strong>Head</strong><span><b translate="no">Pro</b> <span>EtCO₂ line</span></span></a>
+<a href="#tempus-torso" class="site-torso"><strong>Torso</strong><span><b translate="no">Pro</b> <span>ECG leads</span> · <span>Temperature probe</span></span>
+<span><b translate="no">LS</b> <span>ECG leads</span> · <span>Defibrillator pads</span></span></a>
+<a href="#tempus-arm" class="site-arm"><strong>Right arm</strong><span><b translate="no">Pro</b> <span>SpO₂ sensor</span> · <span>NIBP cuff</span></span></a>
+</div>
+</nav>
 <div data-phase="equipment"></div>
 <div class="gear-options">
 <div data-equipment="ACME_TempusPro_Item" data-actions="Set Up Tempus Pro"></div>
@@ -58,10 +73,10 @@
 <li>In <b>Advanced Treatments</b>, select each body part below.</li></ol>
 <p>Setup assigns the device to the casualty without attaching sensors.</p>
 <div class="scroll sensor-locations" role="region" tabindex="0" aria-label="Tempus sensor locations"><table class="t"><thead><tr><th scope="col">Unit</th><th scope="col">Select</th><th scope="col">Sensor actions</th></tr></thead><tbody>
-<tr><th scope="row">Pro</th><td>Torso</td><td><span class="game-action" data-no-glossary>Attach ECG Leads (Tempus Pro)</span><br><span class="game-action" data-no-glossary>Attach Temperature Probe (Tempus Pro)</span></td></tr>
-<tr><th scope="row">Pro</th><td>Right arm</td><td><span class="game-action" data-no-glossary>Attach SpO2 Sensor (Tempus Pro)</span><br><span class="game-action" data-no-glossary>Attach NIBP Cuff (Tempus Pro)</span></td></tr>
-<tr><th scope="row">Pro</th><td>Head</td><td><span class="game-action" data-no-glossary>Attach EtCO2 Line (Tempus Pro)</span></td></tr>
-<tr><th scope="row">LS</th><td>Torso</td><td><span class="game-action" data-no-glossary>Attach Defibrillator Pads (Tempus LS)</span><br><span class="game-action" data-no-glossary>Attach ECG Leads (Tempus LS)</span></td></tr>
+<tr id="tempus-head"><th scope="row">Pro</th><td>Head</td><td><span class="game-action" data-no-glossary>Attach EtCO2 Line (Tempus Pro)</span></td></tr>
+<tr id="tempus-torso"><th scope="row">Pro</th><td>Torso</td><td><span class="game-action" data-no-glossary>Attach ECG Leads (Tempus Pro)</span><br><span class="game-action" data-no-glossary>Attach Temperature Probe (Tempus Pro)</span></td></tr>
+<tr id="tempus-pads"><th scope="row">LS</th><td>Torso</td><td><span class="game-action" data-no-glossary>Attach Defibrillator Pads (Tempus LS)</span><br><span class="game-action" data-no-glossary>Attach ECG Leads (Tempus LS)</span></td></tr>
+<tr id="tempus-arm"><th scope="row">Pro</th><td>Right arm</td><td><span class="game-action" data-no-glossary>Attach SpO2 Sensor (Tempus Pro)</span><br><span class="game-action" data-no-glossary>Attach NIBP Cuff (Tempus Pro)</span></td></tr>
 </tbody></table></div>
 <div data-phase="confirmation"></div>
 <p>Choose <span class="game-action" data-no-glossary>View Tempus Pro</span> or <span class="game-action" data-no-glossary>View Tempus LS</span> in the medical menu, or <span class="game-action" data-no-glossary>Use Screen</span> on the unit.</p>

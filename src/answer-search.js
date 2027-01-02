@@ -311,7 +311,7 @@ const GuideAnswers = (() => {
     const wanted=new Set(q.wanted.filter(w=>!subject.has(w)));
     // Remember the passage that made a paraphrase relevant. Never transfer a
     // negative answer to its opposite or use a weak match as a direct answer.
-    let target=aliases.get(key(q.typed));
+    let target=passage(q.typed);
     let confidence=target?.r===r && target.index!==undefined ? 1 : .7;
     if (confidence<1) {
       const queryWords=new Set(q.wanted);
@@ -369,7 +369,7 @@ const GuideAnswers = (() => {
     const [left,right]=href.split('+');
     const r=catalog.get(left) || catalog.get(left+'#') || catalog.get(left.split('#')[0]+'#');
     if (!r) return;
-    if (r.facts && aliases.get(key(q.typed))?.index!==undefined) return bestFact(r,q,h);
+    if (r.facts && passage(q.typed)?.index!==undefined) return bestFact(r,q,h);
     if (right) {
       const other=catalog.get(r.f+'#'+right);
       const pair=r.pairs?.[right] || other?.pairs?.[r.a];
@@ -408,5 +408,22 @@ const GuideAnswers = (() => {
     return bestFact(r,q,h);
   }
   for (const r of IDX) for (const [phrase,index] of r.queries||[]) aliases.set(key(phrase),{r,index});
-  return {answer,lookup,equipment,named,question,placement,factText:row=>line(['',...row.slice(1)]),exact:text=>aliases.get(key(text))?.r};
+  // A standalone pulse oximeter and the Tempus sensor use different sites.
+  // Resolve placement queries against the map itself, including the LS leads.
+  const sensorMap = IDX.find(row=>row.a==='tempus-sensors');
+  function passage(text) {
+    const query = key(text), direct = aliases.get(query);
+    if (direct || !sensorMap || !/\btempus\b/.test(query) ||
+        !/\b(where|which arm|what arm|body part|attach|placement|place|put|connect|goes on)\b/.test(query) ||
+        /\b(no|not|cant|cannot|wont|fail(?:ed|s)?|doesnt|why|remove|disconnect|missing|lost|error|lifepak|inventory|arsenal|alarms?|settings?)\b/.test(query)) return direct;
+    const feature = /\b(pulse ox(?:imeter)?|spo2|sats?|cuff|bp|blood pressure|nibp)\b/.test(query) ? 'nibp'
+      : /\b(etco2|co2|capnography)\b/.test(query) ? 'etco2'
+      : /\bpads?\b/.test(query) ? 'pads'
+      : /\b(temp(?:erature)?|thermometer)\b/.test(query) ? 'temperature'
+      : /\b(ecg|ekg|leads?|electrodes?)\b/.test(query) ? (/\bls\b/.test(query) ? 'ls ecg' : 'pro ecg') : '';
+    if (!feature) return;
+    const index = sensorMap.facts.findIndex(row=>key(sourceText(row)).includes(feature));
+    if (index>=0) return {r:sensorMap,index};
+  }
+  return {answer,lookup,equipment,named,question,placement,factText:row=>line(['',...row.slice(1)]),exact:text=>passage(text)?.r};
 })();
