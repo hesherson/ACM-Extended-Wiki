@@ -8050,30 +8050,38 @@ body .main .ace-group>summary .game-action {
 .main .sec .vein-step p {margin:.2rem 0 0;line-height:1.45}
 
 /* Keep the same front view as the medical menu, including in RTL locales. */
-.main .sec .info-body:has(> .sensor-key) {container:monitor / inline-size}
+.main .sec .info-body:has(> .sensor-key[data-monitor]) {container:monitor / inline-size}
 .main .sec .sensor-key {margin-block:1rem;break-inside:avoid}
-.main .sec .sensor-key h4 {margin:0 0 .35rem;color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);text-transform:uppercase;letter-spacing:.035em}
+.main .sec .sensor-key :is(h3,h4,h5) {margin:0 0 .35rem;color:var(--link-ink);font:700 1.09rem/1.35 var(--label-face);text-transform:uppercase;letter-spacing:.035em}
 .sensor-sites {
   display:grid;grid-template-columns:min(32%,9.5rem) minmax(0,1fr);
   align-items:stretch;direction:ltr;
   max-inline-size:38rem;background:var(--panel-bg)
 }
-.sensor-body {grid-row:1/4;align-self:center;width:100%;display:block;overflow:visible;pointer-events:none}
-.sensor-body image {clip-path:inset(0 0 42.5%)}
+.sensor-body {align-self:center;width:100%;display:block;overflow:visible;pointer-events:none}
 .sensor-body path {fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.sensor-body line {stroke:var(--page-bg);stroke-width:1.3;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;opacity:.65}
 .sensor-body circle {fill:var(--accent);stroke:var(--page-bg);stroke-width:3}
-.main .sensor-sites > a[href] {
+.main .sensor-sites > :is(a[href],div) {
   display:flex;flex-direction:column;justify-content:center;min-height:44px;
   padding:.22rem .36rem;color:var(--text);text-decoration:none;
   font:400 .965rem/1.18 var(--label-face);overflow-wrap:anywhere
 }
-.sensor-sites > a:lang(ar) {direction:rtl}
-.main .sensor-sites > a[href]:is(:hover,:focus-visible) {background:var(--active-bg)}
+.sensor-sites > :is(a,div):lang(ar) {direction:rtl}
+.main .sensor-sites > :is(a[href],div):is(:hover,:focus-within,.site-focus) {background:var(--active-bg)}
+.main .sensor-sites > div a {color:var(--text);display:inline-block;max-width:100%;padding-block:.2rem}
+.main .sensor-sites > div a:is(:hover,:focus-visible) {color:var(--link-ink)}
 .sensor-sites strong {font-size:1.1rem;color:var(--link-ink)}
 .sensor-sites b {display:inline-block;min-width:1.5em;color:var(--heading)}
-.sensor-sites:has(.site-head:is(:hover,:focus-visible)) .site-head circle,
-.sensor-sites:has(.site-torso:is(:hover,:focus-visible)) .site-torso circle,
-.sensor-sites:has(.site-arm:is(:hover,:focus-visible)) .site-arm circle {r:10px}
+.sensor-body g.site-focus circle {r:9px;fill:var(--heading)}
+.sensor-body g.site-focus path {stroke:var(--heading);stroke-width:2}
+.sensor-body g.site-focus line {stroke:var(--heading);opacity:1}
+.sensor-body g[data-jump] circle {pointer-events:all;cursor:pointer}
+.sensor-body g[data-jump] circle.hit {fill:transparent;stroke:none;r:19px}
+.main .sec .sensor-actions {display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+.main .sec .sensor-actions > p {margin:0;line-height:1.5}
+.sensor-sites[data-view="chest"] {grid-template-columns:min(32%,8.5rem) minmax(0,1fr)}
+.sensor-sites:is([data-view="limbs"],[data-view="full"]) {grid-template-columns:min(32%,8rem) minmax(0,1fr)}
 @media (prefers-reduced-motion:no-preference) {.sensor-body circle {transition:r .15s}}
 @container monitor (min-width:19rem) and (max-width:30rem) {
   .main .sec .gear-options {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}

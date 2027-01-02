@@ -641,7 +641,7 @@ def build():
     permanent = permanent.replace("/*MEDICATION_NAMES*/{}", json.dumps(names, ensure_ascii=False))
     permanent = permanent.replace("/*MEDICATION_KEYS*/[]", json.dumps(list(names)))
     permanent = permanent.replace("/*SERVER_RULES*/{}", profile_options(source("content/settings.html")))
-    article = scripts("reference", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
+    article = scripts("reference", "placement", "slideshow", "procedure-video", "chart-readouts", "suction-guide", "capnography",
                       "rhythm-waveforms", "chest-seal", "chest-walk", "infusion-guide", "infusion-clamp", "infusion-explorer",
                       "mixture-guide", "print-reference", "screens", "menu-photos", "topic-peek", "medication-ripple", "handbook",
                       "magic-carpet", "search", "search-history", "stats", "stats-toggle")

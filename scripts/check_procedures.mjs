@@ -143,6 +143,47 @@ try {
     }
   }
 
+  // Check game selections separately from translated labels and anatomy.
+  const placements = [
+    ['monitors.html#lifepak', ['head','torso','arms']],
+    ['monitors.html#spot-checks', ['neck','torso','arms','wrists','groin']],
+    ['menu.html#body-map-key', ['head','torso','arms','legs']],
+    ['access.html#pressure-and-site-difficulty', ['neck','sternum','arms','legs']],
+    ['access.html#io-access', ['shoulders','sternum','shins']],
+    ['bleeding.html#item-aajt-s', ['axilla','abdomen','groin']],
+    ['ventilator.html#start-and-reassess', ['head','torso']]
+  ];
+  for (const [topic,sites] of placements) {
+    await page.goto(new URL(topic,docs).href);
+    await page.waitForSelector('html:not([data-preparing])');
+    await page.evaluate(async () => {await WikiLanguage.ready; await document.fonts.ready;});
+    const panel = page.locator('main .lesson-step:visible .sensor-sites');
+    await panel.waitFor();
+    const marks = await panel.evaluate(el=>[...el.querySelectorAll('g')].map(group=>[
+      group.classList[0].slice(5),group.querySelectorAll('circle:not(.hit)').length]));
+    assert.deepEqual(marks,sites.map(site=>[site,/^(arms|legs|shoulders|shins|wrists|groin|axilla)$/.test(site)?2:1]),topic);
+    for (const width of [320,1440]) {
+      await page.setViewportSize({width,height:900});
+      const ok = await panel.evaluate(async el=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const rows = [...el.children].slice(1);
+        return [...el.querySelectorAll('g path')].every((line,i)=>{
+          const end = line.getPointAtLength(line.getTotalLength()).matrixTransform(line.getScreenCTM());
+          const box = rows[i].getBoundingClientRect();
+          return Math.abs(end.y-box.top-box.height/2)<2 && Math.abs(end.x-box.left)<2 &&
+            rows[i].scrollWidth<=rows[i].clientWidth+2;
+        });
+      });
+      assert(ok,topic+' leader alignment at '+width);
+    }
+    if (topic.endsWith('#lifepak')) {
+      for (const site of sites) {
+        await panel.locator('g.site-'+site+' circle.hit').last().click();
+        await page.waitForFunction(id=>location.hash==='#'+id && document.getElementById(id).getBoundingClientRect().top<innerHeight,'lp15-'+site);
+      }
+    }
+  }
+
   // Offline copies must support captions without a separate VTT request.
   const clips = [
     ['access.html#iv-catheter-slideshow','iv-start',1440,'#field-iv'],

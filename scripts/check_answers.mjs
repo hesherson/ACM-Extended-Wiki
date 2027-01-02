@@ -50,6 +50,11 @@ try {
     // These examples are independent of the phrases generated from the guides.
     for (const example of [
       ['Which arm takes the Tempus cuff?', 'monitors.html#tempus-sensors', 'Right arm'],
+      ['Which arm do I put a LifePak 15 saturation probe on?', 'monitors.html#lifepak-sensors', 'Either arm'],
+      ['Where do I connect the LP15 EtCO2 line?', 'monitors.html#lifepak-sensors', 'Head'],
+      ['Where can I attach the LifePak pads?', 'monitors.html#lifepak-sensors', 'Torso'],
+      ['Where do I put the LP15 pressure cuff?', 'monitors.html#lifepak-sensors', 'Either arm'],
+      ['Where is the radial pulse?', 'monitors.html#spot-sites', 'Either arm'],
       ['Where do you select the pulse oximeter sensor and cuff for a Tempus Pro?', 'monitors.html#tempus-sensors', 'Right arm'],
       ['Where do I connect the Tempus LS electrodes?', 'monitors.html#tempus-sensors', 'Torso · LS'],
       ['Where do I put the Tempus CO2 line?', 'monitors.html#tempus-sensors', 'Head'],

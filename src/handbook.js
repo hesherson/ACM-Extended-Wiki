@@ -125,9 +125,16 @@
     }
     const parent = title.closest('.skill-branch')?.closest('.guide-branch');
     const inset = parent ? parent.querySelector('.guide-row').offsetHeight : treeInset(title);
-    if (full <= height-inset+1) return;
+    let distance = treeRowTop(title)-top-inset;
+    if (full <= height-inset+1) {
+      // Keep short lists in place unless the final step would be cut off.
+      // Reveal only the missing rows, leaving the title in reach.
+      const overflow = Math.ceil(row.top+full-top-height);
+      if (!content.matches('.skill-links') || overflow <= 0 || overflow > distance) return;
+      distance = overflow;
+    }
     if (!returns.has(title)) returns.set(title,row.top-top-shift);
-    moveTree(panel,panel.scrollTop+treeRowTop(title)-top-inset,{growing:true});
+    moveTree(panel,panel.scrollTop+distance,{growing:true});
     return true;
   }
   function fitGroup(group) {

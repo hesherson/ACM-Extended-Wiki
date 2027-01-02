@@ -1,6 +1,13 @@
 <div class="eyebrow">ACM EXTENDED <span class="tag">/</span> SYSTEMS</div><h1>Ventway Sparrow</h1>
 <!-- VENTWAY_TOUR -->
 <section class="sec"><div class="sec-head icon-heading"><span class="sec-num">01</span><h2 id="start-and-reassess">Ventilator setup</h2></div>
+<nav class="sensor-key" aria-labelledby="ventway-sites" data-no-glossary>
+<h4 id="ventway-sites">Menu locations</h4>
+<div class="sensor-sites" data-view="chest">
+<a class="site-head" href="#ventway-airway"><strong>Head</strong><span>Airway connection</span></a>
+<a class="site-torso" href="#ventway-battery"><strong>Torso</strong><span>Battery replacement</span></a>
+</div>
+</nav>
 <div data-phase="equipment"></div>
 <div data-equipment="ACME_Ventilator" data-actions="Connect Airway > Ventilator|Connect CPAP Mask"></div>
 <p class="print-entry"><a class="print-link" href="quick-reference.html#ventilator-chart">Printable ventilator chart</a></p>
@@ -8,7 +15,7 @@
 <p>Stay within 2.5 m and in the same cabin for startup.</p>
 <div data-phase="procedure"></div>
 <ol class="steps">
-<li>Select the casualty’s head and open <b>Advanced Treatments</b>.<ul class="fact-list"><li>Cancel the recovery position first.</li> <li>Choose <span class="game-action" data-no-glossary>Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway.</li></ul></li>
+<li id="ventway-airway">Select the casualty’s head and open <b>Advanced Treatments</b>.<ul class="fact-list"><li>Cancel the recovery position first.</li> <li>Choose <span class="game-action" data-no-glossary>Connect Airway &gt; Ventilator</span> for an i-gel, a cuffed endotracheal tube or a cuffed surgical airway.</li></ul></li>
 <li>For an awake casualty breathing spontaneously, remove any oxygen mask and choose <span class="game-action" data-no-glossary>Connect CPAP Mask</span> instead. The mask cannot deliver timed breaths.</li>
 <li>Select the head and choose <span class="game-action" data-no-glossary>Open Ventilator</span>.</li>
 </ol>
@@ -311,7 +318,7 @@
 <tr><td>PEEP 20, RR 35, PIP 50</td><td class="mono">2.46x</td><td class="mono">22 min</td></tr>
 </tbody>
 </table></div><div class="reading-block"><p class="reading-label">Battery and vehicle power</p>
-<div data-equipment="ACME_VentBattery" data-actions="Replace Ventilator Battery"></div><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li>Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
+<div data-equipment="ACME_VentBattery" data-actions="Replace Ventilator Battery"></div><ul><li>Higher PEEP, rate or PIP can shorten the nominal runtime of 55 minutes.</li><li>A running vehicle powers the device and recharges it from empty in about 90 minutes, including on cabin floor litters.</li><li>The display shows <b>LOW BATTERY</b> at 25% and <b>BATTERY CRITICAL</b> at 10%. Ventilation stops at 0% without vehicle power.</li><li id="ventway-battery">Below 90%, select the torso and choose <span class="game-action" data-no-glossary>Replace Ventilator Battery</span>. The swap takes 6 seconds and consumes a spare.</li></ul></div><figure>
 <img width="1200" height="1200" alt="Ventway Sparrow Robust" src="img/ventway_sparrow_robust_ca.png"/>
 <figcaption>Ventway Sparrow Robust with dial, display and circuit.</figcaption>
 </figure>

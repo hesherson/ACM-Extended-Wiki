@@ -110,7 +110,7 @@ def facts(root, records):
             return
         if 'sensor-sites' in node.classes:
             for link in node.children():
-                if link.tag == 'a':
+                if link.tag in ('a', 'div'):
                     site, *units = link.children()
                     for unit in units:
                         add(site.text(), unit.template())

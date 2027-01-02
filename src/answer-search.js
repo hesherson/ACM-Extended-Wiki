@@ -408,22 +408,31 @@ const GuideAnswers = (() => {
     return bestFact(r,q,h);
   }
   for (const r of IDX) for (const [phrase,index] of r.queries||[]) aliases.set(key(phrase),{r,index});
-  // A standalone pulse oximeter and the Tempus sensor use different sites.
-  // Resolve placement queries against the map itself, including the LS leads.
-  const sensorMap = IDX.find(row=>row.a==='tempus-sensors');
+  // A standalone oximeter, a LifePak and a Tempus use different menu sites.
+  // Only route placement questions here. Faults and inventory have their own answers.
+  const maps = new Map(IDX.filter(row=>row.a.endsWith('-sensors') || row.a.endsWith('-sites')).map(row=>[row.a,row]));
   function passage(text) {
     const query = key(text), direct = aliases.get(query);
-    if (direct || !sensorMap || !/\btempus\b/.test(query) ||
-        !/\b(where|which arm|what arm|body part|attach|placement|place|put|connect|goes on)\b/.test(query) ||
-        /\b(no|not|cant|cannot|wont|fail(?:ed|s)?|doesnt|why|remove|disconnect|missing|lost|error|lifepak|inventory|arsenal|alarms?|settings?)\b/.test(query)) return direct;
-    const feature = /\b(pulse ox(?:imeter)?|spo2|sats?|cuff|bp|blood pressure|nibp)\b/.test(query) ? 'nibp'
-      : /\b(etco2|co2|capnography)\b/.test(query) ? 'etco2'
-      : /\bpads?\b/.test(query) ? 'pads'
-      : /\b(temp(?:erature)?|thermometer)\b/.test(query) ? 'temperature'
-      : /\b(ecg|ekg|leads?|electrodes?)\b/.test(query) ? (/\bls\b/.test(query) ? 'ls ecg' : 'pro ecg') : '';
+    if (direct || !/\b(where|which arm|what arm|body part|attach|placement|place|put|connect|goes on)\b/.test(query) ||
+        /\b(no|not|cant|cannot|wont|fail(?:ed|s)?|doesnt|why|remove|disconnect|missing|lost|error|inventory|arsenal|alarms?|settings?)\b/.test(query)) return direct;
+    const lp = /\b(life\s*pak(?:\s*15)?|lp\s*15)\b/.test(query);
+    const tempus = /\btempus\b/.test(query);
+    if (lp && tempus) return;
+    const map = maps.get(lp ? 'lifepak-sensors' : tempus ? 'tempus-sensors' : 'spot-sites');
+    if (!map?.facts) return;
+    let feature = '';
+    if (lp || tempus) {
+      if (/\b(pulse ox(?:imeter)?|oximeter|spo2|sats?|saturation|cuff|bp|blood pressure|nibp)\b/.test(query)) feature = 'cuff';
+      else if (/\b(etco2|co2|capnography?)\b/.test(query)) feature = lp ? 'capnograph' : 'etco2';
+      else if (/\bpads?\b/.test(query)) feature = 'pads';
+      else if (tempus && /\b(temp(?:erature)?|thermometer)\b/.test(query)) feature = 'temperature';
+      else if (tempus && /\b(ecg|ekg|leads?|electrodes?)\b/.test(query)) feature = /\bls\b/.test(query) ? 'ls ecg' : 'pro ecg';
+    } else if (/\bpulse\b/.test(query)) {
+      feature = query.match(/\b(carotid|radial|femoral)\b/)?.[0];
+    }
     if (!feature) return;
-    const index = sensorMap.facts.findIndex(row=>key(sourceText(row)).includes(feature));
-    if (index>=0) return {r:sensorMap,index};
+    const index = map.facts.findIndex(row=>key(sourceText(row)).includes(feature));
+    if (index>=0) return {r:map,index};
   }
   return {answer,lookup,equipment,named,question,placement,factText:row=>line(['',...row.slice(1)]),exact:text=>passage(text)?.r};
 })();
