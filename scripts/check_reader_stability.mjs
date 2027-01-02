@@ -160,6 +160,43 @@ async function visibleBranch(p,hash) {
   },hash);
 }
 
+async function phoneShortcuts(p) {
+  const shortcuts=p.locator('.side .shortcuts');
+  const layout=()=>shortcuts.evaluate(nav=>[...nav.querySelectorAll('a')].map(a=>{
+    const rect=a.getBoundingClientRect();
+    return [rect.y,rect.width,rect.height];
+  }));
+  const icons=await layout();
+  assert.equal(icons.length,6);
+  assert(icons.every(([y,w,h])=>y===icons[0][0] && w>=44 && h>=44),'Keep six full tap targets in one row');
+  const link=shortcuts.getByRole('link',{name:'Medications',exact:true});
+  await p.keyboard.press('Tab');
+  await link.focus();
+  assert(await link.evaluate(a=>{
+    const text=a.querySelector('span'), r=text.getBoundingClientRect();
+    text.style.pointerEvents='auto';
+    const covering=document.elementFromPoint(r.x+4,r.y+r.height/2);
+    text.style.removeProperty('pointer-events');
+    return getComputedStyle(text).opacity==='1' && r.width>32 && covering===text;
+  }),'Keyboard users need the shortcut label above the search field');
+
+  const toggle=id=>p.locator('#sections-breathing [aria-controls="skills-jump-breathing-'+id+'"]');
+  const bvm=toggle('positive-pressure-and-circulation');
+  const exam=toggle('breathing-assessment');
+  await exam.click();
+  await bvm.click();
+  assert.deepEqual((await layout()).map(row=>row[1]),icons.map(row=>row[1]),
+    'Keep the compact row while a sibling is open');
+  await exam.click();
+  assert.equal(new Set((await layout()).map(row=>row[0])).size,3,'Restore labels when the last step list closes');
+  const spot=()=>exam.evaluate(b=>b.getBoundingClientRect().top);
+  await exam.evaluate(b=>{b.closest('.side').scrollTop+=b.getBoundingClientRect().top-112});
+  const before=await spot();
+  await exam.click();
+  assert(Math.abs(await spot()-before)<1,'A shortcut change above the screen moved the selected row');
+  assert.equal(new Set((await layout()).map(row=>row[0])).size,1);
+}
+
 async function mobileTree(width,height) {
   const p=await open(width,height,'breathing.html#bvm-controls');
   const drawer=p.locator('.side');
@@ -184,6 +221,7 @@ async function mobileTree(width,height) {
     const row=await drawer.locator(selector).first().boundingBox();
     assert(row.height>=44 && row.height<=46,selector+' has an unexpected height at '+width);
   }
+  await phoneShortcuts(p);
   await p.keyboard.press('Escape');
   await p.locator('#sbNow').click();
   const step=p.locator('#sbList .rail-parts .part-current');

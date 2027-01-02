@@ -62,11 +62,39 @@
   for (const type of ['wheel','pointerdown','touchstart','keydown']) {
     listen(side,type,() => stopTree(side),{capture:true,passive:true});
   }
+  const shortcuts = side.querySelector('.shortcuts');
+  // A guide can open or fold several skills at once. Measure only once,
+  // at the boundary between an outline and a list of individual steps.
+  function fitShortcuts(closing, animate = false) {
+    if (desktop.matches) return 0;
+    const deep = [...menu.querySelectorAll('.skill-links:not([inert])')].some(links =>
+      !closing?.contains(links) && !links.closest('.guide-jumps:is([inert],[hidden]),details:not([open])'));
+    if (deep === shortcuts.hasAttribute('data-condensed')) return 0;
+    const height = shortcuts.offsetHeight;
+    const top = side.scrollTop;
+    shortcuts.toggleAttribute('data-condensed',deep);
+    const delta = shortcuts.offsetHeight-height;
+    // The drawer owns scrolling. Absorb any change above the viewport
+    // before positioning a branch or a search result.
+    if (top && !menu.hasAttribute('data-restoring')) side.scrollTop = Math.max(0,top+delta);
+    const shift = delta+top-side.scrollTop;
+    if (animate && shift && !side.inert && matchMedia('(prefers-reduced-motion:no-preference)').matches) {
+      view.requestAnimationFrame(() => {
+        const timing = {duration:165,easing:'cubic-bezier(.2,.75,.22,1)'};
+        for (const el of [side.querySelector('.zone-tools'),side.querySelector('.topic-bar'),menu]) {
+          el.animate({translate:['0 '+(-shift)+'px','0 0']},timing);
+        }
+        shortcuts.animate({opacity:[.4,1]},timing);
+      });
+    }
+    return shift;
+  }
   function frameBranch(title, content, opening) {
     const outline = list?.contains(title);
     const tree = outline ? list : menu;
     if (!tree.contains(title) || tree.hasAttribute('data-restoring')) return;
     const returns = outline ? outlineReturns : treeReturns;
+    const shift = outline ? 0 : fitShortcuts(opening ? null : content,true);
     const {panel,top,height} = outline ? outlineWindow(list) : libraryWindow(menu);
     stopTree(panel);
     if (!opening) {
@@ -98,7 +126,7 @@
     const parent = title.closest('.skill-branch')?.closest('.guide-branch');
     const inset = parent ? parent.querySelector('.guide-row').offsetHeight : treeInset(title);
     if (full <= height-inset+1) return;
-    if (!returns.has(title)) returns.set(title,row.top-top);
+    if (!returns.has(title)) returns.set(title,row.top-top-shift);
     moveTree(panel,panel.scrollTop+treeRowTop(title)-top-inset,{growing:true});
     return true;
   }
@@ -284,6 +312,7 @@
       const links = expandBranch(branch,true);
       opened ||= links;
     }
+    if (closed || opened) fitShortcuts();
     if (closed) revealBranch(topic,topic.querySelectorAll(':scope>div>.guide-branch'));
     else if (opened) revealBranch(opened);
 
@@ -472,6 +501,7 @@
     }
   }
   function layout() {
+    fitShortcuts();
     // Measure the sidebar after inactive topics have been folded, without
     // closing the initial medication list on compact screens.
     if (view.initial && !view.resuming && !view.ready) {
